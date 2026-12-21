@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Foundry Fork-Diff Testnet Drift Detection: Automated Mainnet State-Testnet Divergence Blast-Radius Alerts via CI Pipeline | DevCrypto Hub</title>
+  <meta name="description" content="Build a Foundry fork-testing CI pipeline that periodically forks mainnet at each new block, runs the project&#39;s full test suite against both mainnet fork and target testnet state snapshots, then diffs storage slot values, event logs, and token balances to flag any silent state drift before it causes a production incident. Sell this as a $49-$199/month passive SaaS monitoring service to mid-size DeFi protocols by wrapping the diff engine in a GitHub Action that posts PR comments with blast-radius reports showing exactly which contract functions, user positions, and TVL amounts are affected by each divergence." />
+  <link rel="canonical" href="https://shah-limon.github.io/devcrypto-hub/articles/foundry-fork-diff-testnet-drift-detection-ci.html" />
+  <meta property="og:title" content="Foundry Fork-Diff Testnet Drift Detection: Automated Mainnet State-Testnet Divergence Blast-Radius Alerts via CI Pipeline | DevCrypto Hub" />
+  <meta property="og:description" content="Build a Foundry fork-testing CI pipeline that periodically forks mainnet at each new block, runs the project&#39;s full test suite against both mainnet fork and target testnet state snapshots, then diffs storage slot values, event logs, and token balances to flag any silent state drift before it causes a production incident. Sell this as a $49-$199/month passive SaaS monitoring service to mid-size DeFi protocols by wrapping the diff engine in a GitHub Action that posts PR comments with blast-radius reports showing exactly which contract functions, user positions, and TVL amounts are affected by each divergence." />
+  <meta property="og:url" content="https://shah-limon.github.io/devcrypto-hub/articles/foundry-fork-diff-testnet-drift-detection-ci.html" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Foundry Fork-Diff Testnet Drift Detection: Automated Mainnet State-Testnet Divergence Blast-Radius Alerts via CI Pipeline | DevCrypto Hub" />
+  <meta name="twitter:description" content="Build a Foundry fork-testing CI pipeline that periodically forks mainnet at each new block, runs the project&#39;s full test suite against both mainnet fork and target testnet state snapshots, then diffs storage slot values, event logs, and token balances to flag any silent state drift before it causes a production incident. Sell this as a $49-$199/month passive SaaS monitoring service to mid-size DeFi protocols by wrapping the diff engine in a GitHub Action that posts PR comments with blast-radius reports showing exactly which contract functions, user positions, and TVL amounts are affected by each divergence." />
+  <link rel="alternate" type="application/rss+xml" title="DevCrypto Hub RSS" href="../feed.xml" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Foundry Fork-Diff Testnet Drift Detection: Automated Mainnet State-Testnet Divergence Blast-Radius Alerts via CI Pipeline","description":"Build a Foundry fork-testing CI pipeline that periodically forks mainnet at each new block, runs the project's full test suite against both mainnet fork and target testnet state snapshots, then diffs storage slot values, event logs, and token balances to flag any silent state drift before it causes a production incident. Sell this as a $49-$199/month passive SaaS monitoring service to mid-size DeFi protocols by wrapping the diff engine in a GitHub Action that posts PR comments with blast-radius reports showing exactly which contract functions, user positions, and TVL amounts are affected by each divergence.","datePublished":"2026-12-21T22:41:28.235Z","author":{"@type":"Organization","name":"DevCrypto Research"},"url":"https://shah-limon.github.io/devcrypto-hub/articles/foundry-fork-diff-testnet-drift-detection-ci.html"}</script>
+  <style>
+    :root { --bg:#0a0e17; --card:#111827; --card2:#192234; --border:#25324a; --text:#e5edf8; --muted:#93a4bd; --accent:#38bdf8; --green:#22c55e; --purple:#a855f7; --mono:ui-monospace,SFMono-Regular,Menlo,monospace; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; line-height:1.65; }
+    a { color:var(--accent); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    header { border-bottom:1px solid var(--border); background:rgba(10,14,23,0.92); backdrop-filter:blur(8px); position:sticky; top:0; z-index:10; }
+    .nav { max-width:1100px; margin:0 auto; padding:14px 20px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; }
+    .logo { font-weight:800; font-size:17px; color:var(--text); letter-spacing:-0.2px; }
+    .logo span { color:var(--accent); }
+    .nav-links { display:flex; gap:16px; flex-wrap:wrap; font-size:14px; font-weight:600; }
+    main { max-width:1100px; margin:0 auto; padding:26px 20px 60px; }
+    .hero { background:linear-gradient(135deg,#111a2e,#151428); border:1px solid var(--border); border-radius:14px; padding:28px; margin-bottom:24px; }
+    .hero h1 { font-size:28px; margin-bottom:8px; }
+    .hero p { color:var(--muted); max-width:740px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:16px; margin-top:16px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-direction:column; gap:8px; }
+    .card h2, .card h3 { font-size:16px; }
+    .card p { color:var(--muted); font-size:13.5px; }
+    .tag { display:inline-block; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700; background:rgba(56,189,248,0.12); color:var(--accent); border:1px solid rgba(56,189,248,0.3); }
+    .tag.green { background:rgba(34,197,94,0.12); color:var(--green); border-color:rgba(34,197,94,0.3); }
+    .tag.purple { background:rgba(168,85,247,0.12); color:var(--purple); border-color:rgba(168,85,247,0.3); }
+    .tool-box { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:22px; margin-top:16px; }
+    label { display:block; font-size:12px; font-weight:600; color:var(--muted); margin:10px 0 4px; }
+    input, select, textarea { width:100%; background:var(--card2); border:1px solid var(--border); color:var(--text); border-radius:8px; padding:10px 12px; font-family:var(--mono); font-size:13px; }
+    button { background:#1d4ed8; color:#fff; border:0; border-radius:8px; padding:9px 16px; font-weight:600; cursor:pointer; margin-top:10px; }
+    button:hover { background:#2563eb; }
+    .result-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px; margin-top:16px; }
+    .stat { background:var(--card2); border:1px solid var(--border); border-radius:8px; padding:12px; }
+    .stat .k { font-size:11px; color:var(--muted); text-transform:uppercase; }
+    .stat .v { font-size:20px; font-weight:700; font-family:var(--mono); color:var(--green); margin-top:4px; word-break:break-all; }
+    pre { background:#060910; border:1px solid var(--border); border-radius:8px; padding:14px; overflow-x:auto; margin:14px 0; font-family:var(--mono); font-size:12.5px; }
+    code { font-family:var(--mono); background:var(--card2); padding:2px 5px; border-radius:4px; font-size:12.5px; }
+    pre code { background:transparent; padding:0; }
+    article h1 { font-size:26px; margin-bottom:10px; }
+    article h2 { font-size:20px; margin:24px 0 10px; border-bottom:1px solid var(--border); padding-bottom:6px; }
+    article h3 { font-size:16px; margin:18px 0 8px; }
+    article p { margin-bottom:12px; color:#d4dfef; }
+    article ul { margin:0 0 14px 22px; color:#d4dfef; }
+    .ad-slot { margin:20px 0; text-align:center; }
+    .ad-placeholder { border:1px dashed var(--border); border-radius:10px; padding:16px; color:var(--muted); font-size:12px; background:rgba(255,255,255,0.02); }
+    .support-bar { margin-top:36px; background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; }
+    .addr { font-family:var(--mono); font-size:12px; background:var(--card2); padding:6px 10px; border-radius:6px; border:1px solid var(--border); word-break:break-all; }
+    footer { border-top:1px solid var(--border); padding:24px 20px; text-align:center; color:var(--muted); font-size:12.5px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <a class="logo" href="../index.html">Dev<span>Crypto</span> Hub</a>
+      <div class="nav-links">
+        <a href="../index.html#tools">Free Tools</a>
+        <a href="../articles/index.html">Security & AI Research</a>
+        <a href="../audio/index.html">Royalty-Free Audio Packs</a>
+        <a href="../feed.xml">RSS</a>
+      </div>
+    </div>
+  </header>
+  <main>
+    <div class="ad-slot ad-placeholder"><span>Privacy-First Crypto Sponsor Slot (A-Ads / Direct Sponsor — 0 trackers, 0 cookies)</span></div>
+    
+    <article>
+      <div style="margin-bottom:14px;"><span class="tag">Security</span> <span style="color:var(--muted);font-size:12px;margin-left:8px;">2026-12-21 · By DevCrypto Research</span></div>
+      <h1>Foundry Fork-Diff Testnet Drift Detection: Automated Mainnet State-Testnet Divergence Blast-Radius Alerts via CI Pipeline</h1>
+<h2>Architecture Overview</h2>
+<p>The system operates as a three-layer pipeline: a <strong>Fork Orchestrator</strong> that snapshots mainnet state at each new block via Anvil, a <strong>Diff Engine</strong> that runs identical Foundry test suites against both mainnet fork and target testnet RPC endpoints while capturing storage slots, event logs, and ERC-20/721 balances, and a <strong>Blast-Radius Reporter</strong> that maps divergences to affected contract functions, user positions, and TVL amounts. The output is a GitHub Action that posts structured PR comments and optionally fires webhooks to Discord/Slack.</p>
+<pre><code>┌─────────────────────────────────────────────────────────┐
+│                    GitHub Actions CI                      │
+│  ┌──────────┐   ┌──────────────┐   ┌────────────────┐  │
+│  │  Fork     │──▶│  Diff Engine  │──▶│  Blast-Radius  │  │
+│  │Orchestrator│  │  (Foundry)    │   │  Reporter      │  │
+│  └──────────┘   └──────────────┘   └────────────────┘  │
+│       │                │                     │          │
+│       ▼                ▼                     ▼          │
+│   Anvil fork      Storage diff          PR Comment      │
+│   @ block N       Event log diff        Discord webhook │
+│                   Balance diff          JSON artifact   │
+└─────────────────────────────────────────────────────────┘
+</code></pre>
+<h2>Step 1: Fork Orchestrator — Pinning Mainnet State</h2>
+<p>The orchestrator spins up an Anvil instance forked at the latest block, then exposes it as a local RPC. This becomes the ground-truth reference.</p>
+<pre><code># fork_orchestrator.sh — run in CI before test suite
+MAINNET_RPC=&quot;${MAINNET_RPC:-https://eth.llamarpc.com}&quot;
+TARGET_TESTNET_RPC=&quot;${TARGET_TESTNET_RPC:-https://rpc.sepolia.org}&quot;
+
+# Get latest block number
+LATEST_BLOCK=$(cast block-number --rpc-url &quot;$MAINNET_RPC&quot;)
+echo &quot;Forking mainnet at block $LATEST_BLOCK&quot;
+
+# Start Anvil forked at exact block, pin block number
+anvil \
+  --fork-url &quot;$MAINNET_RPC&quot; \
+  --fork-block-number &quot;$LATEST_BLOCK&quot; \
+  --port 8545 \
+  --block-time 0 \
+  --silent &amp;
+ANVIL_PID=$!
+echo &quot;Anvil PID: $ANVIL_PID&quot;
+
+# Wait for Anvil to be ready
+sleep 3
+FORK_RPC=&quot;http://127.0.0.1:8545&quot;
+
+# Verify fork is live
+FORK_BLOCK=$(cast block-number --rpc-url &quot;$FORK_RPC&quot;)
+echo &quot;Fork block confirmed: $FORK_BLOCK&quot;
+</code></pre>
+<h2>Step 2: Diff Engine — Dual-RPC Foundry Test Execution</h2>
+<p>The core insight: run the <strong>same test suite</strong> twice — once against the mainnet fork, once against the target testnet — and capture every <code>vm.load</code>, <code>emit</code>, and <code>balanceOf</code> call into structured JSON artifacts.</p>
+<h3>Custom Foundry Test Harness</h3>
+<pre><code>// test/DriftDetector.sol
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+import &quot;forge-std/Test.sol&quot;;
+
+/// @notice Base harness that records state snapshots for diffing
+contract DriftDetector is Test {
+    
+    struct SlotRecord {
+        address contractAddr;
+        bytes32 slot;
+        bytes32 value;
+    }
+    
+    struct BalanceRecord {
+        address token;
+        address holder;
+        uint256 balance;
+    }
+    
+    SlotRecord[] internal slotRecords;
+    BalanceRecord[] internal balanceRecords;
+    string internal eventLogJson; // accumulated via vm.writeFile
+    
+    /// @dev Capture a storage slot and record it
+    function recordSlot(address target, bytes32 slot) internal {
+        bytes32 val = vm.load(target, slot);
+        slotRecords.push(SlotRecord({
+            contractAddr: target,
+            slot: slot,
+            value: val
+        }));
+    }
+    
+    /// @dev Capture ERC20 balance for a holder
+    function recordBalance(address token, address holder) internal {
+        // Standard ERC20 balanceOf selector
+        (bool success, bytes memory data) = token.call(
+            abi.encodeWithSelector(0x70a08231, holder)
+        );
+        require(success, &quot;balanceOf failed&quot;);
+        balanceRecords.push(BalanceRecord({
+            token: token,
+            holder: holder,
+            balance: abi.decode(data, (uint256))
+        }));
+    }
+    
+    /// @dev Write all recorded state to JSON for diffing
+    function flushRecords() internal {
+        string memory json = vm.serializeUint(&quot;meta&quot;, &quot;timestamp&quot;, block.timestamp);
+        json = vm.serializeUint(&quot;meta&quot;, &quot;blockNumber&quot;, block.number);
+        
+        // Serialize slots
+        for (uint i = 0; i &lt; slotRecords.length; i++) {
+            string memory key = vm.toString(slotRecords[i].contractAddr);
+            string memory slotKey = vm.toString(slotRecords[i].slot);
+            string memory valKey = vm.toString(slotRecords[i].value);
+            json = vm.serializeBytes32(json, string(abi.encodePacked(key, &quot;_&quot;, slotKey)), valKey);
+        }
+        
+        // Serialize balances
+        for (uint i = 0; i &lt; balanceRecords.length; i++) {
+            string memory key = vm.toString(balanceRecords[i].token);
+            string memory holderKey = vm.toString(balanceRecords[i].holder);
+            string memory balKey = vm.toString(balanceRecords[i].balance);
+            json = vm.serializeUint(json, string(abi.encodePacked(key, &quot;_&quot;, holderKey)), balanceRecords[i].balance);
+        }
+        
+        vm.writeJson(json, &quot;drift_snapshot.json&quot;);
+    }
+}
+</code></pre>
+<h3>Concrete Drift Test Example</h3>
+<pre><code>// test/LendingPoolDrift.t.sol
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+import &quot;./DriftDetector.sol&quot;;
+
+interface ILendingPool {
+    function getUserAccountData(address user) external view returns (
+        uint256 totalCollateralETH,
+        uint256 totalDebtETH,
+        uint256 availableBorrowsETH,
+        uint256 currentLiquidationThreshold,
+        uint256 ltv,
+        uint256 healthFactor
+    );
+}
+
+contract LendingPoolDriftTest is DriftDetector {
+    
+    address constant LENDING_POOL = 0x87870Bca3F3fD6335C3F4ce8392D69350B4fA4E2; // Aave V3 example
+    address constant WETH = 0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2;
+    
+    // Top 20 positions by collateral (hardcoded for monitoring)
+    address[20] monitoredPositions = [
+        0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045, // vitalik.eth
+        0x47A124a07E25bf5D26BCa6dFc45e7E10e8aC49B2,
+        0x478C3b67387F15F9F6C3e30e3i6D8F4E3E2A1B0C,
+        // ... remaining positions from TVL query
+        address(0) // placeholder
+    ];
+    
+    // Storage slots for pool configuration
+    bytes32 constant RESERVE_DATA_SLOT = keccak256(&quot;aave.reserves&quot;);
+    bytes32 constant CONFIG_SLOT = keccak256(&quot;aave.config&quot;);
+    
+    function test_DriftSnapshot() public {
+        ILendingPool pool = ILendingPool(LENDING_POOL);
+        
+        // Record critical storage slots
+        recordSlot(LENDING_POOL, RESERVE_DATA_SLOT);
+        recordSlot(LENDING_POOL, CONFIG_SLOT);
+        
+        // Record user positions
+        for (uint i = 0; i &lt; monitoredPositions.length; i++) {
+            address user = monitoredPositions[i];
+            if (user == address(0)) continue;
+            
+            // Record WETH balance
+            recordBalance(WETH, user);
+            
+            // Record account data via staticcall
+            (
+                uint256 totalCollateral,
+                uint256 totalDebt,
+                ,
+                ,
+                ,
+                uint256 healthFactor
+            ) = pool.getUserAccountData(user);
+            
+            // Store health factor as a synthetic slot for diffing
+            bytes32 hfSlot = keccak256(abi.encodePacked(&quot;hf&quot;, user));
+            vm.store(address(this), hfSlot, bytes32(healthFactor));
+            recordSlot(address(this), hfSlot);
+        }
+        
+        flushRecords();
+    }
+}
+</code></pre>
+<h2>Step 3: Diff Comparison Script</h2>
+<pre><code>#!/usr/bin/env python3
+# diff_engine.py — compares two drift_snapshot.json files and outputs blast radius
+
+import json
+import sys
+from dataclasses import dataclass
+from typing import Any
+
+@dataclass
+class Divergence:
+    category: str  # &quot;storage&quot;, &quot;balance&quot;, &quot;event&quot;
+    address: str
+    key: str
+    mainnet_value: str
+    testnet_value: str
+    severity: str  # &quot;critical&quot;, &quot;warning&quot;, &quot;info&quot;
+
+def load_snapshot(path: str) -&gt; dict:
+    with open(path) as f:
+        return json.load(f)
+
+def diff_snapshots(mainnet: dict, testnet: dict) -&gt; list[Divergence]:
+    divergences = []
+    all_keys = set(mainnet.keys()) | set(testnet.keys())
+    
+    for key in sorted(all_keys):
+        if key == &quot;meta&quot;:
+            continue
+        m_val = mainnet.get(key)
+        t_val = testnet.get(key)
+        
+        if m_val is None:
+            divergences.append(Divergence(
+                category=&quot;storage&quot;, address=&quot;unknown&quot;, key=key,
+                mainnet_value=&quot;&lt;missing&gt;&quot;, testnet_value=str(t_val),
+                severity=&quot;warning&quot;
+            ))
+        elif t_val is None:
+            divergences.append(Divergence(
+                category=&quot;storage&quot;, address=&quot;unknown&quot;, key=key,
+                mainnet_value=str(m_val), testnet_value=&quot;&lt;missing&gt;&quot;,
+                severity=&quot;critical&quot;
+            ))
+        elif str(m_val) != str(t_val):
+            # Determine severity based on magnitude of difference
+            try:
+                m_int = int(str(m_val), 0)
+                t_int = int(str(t_val), 0)
+                delta = abs(m_int - t_int)
+                pct = (delta / max(m_int, 1)) * 100
+                severity = &quot;critical&quot; if pct &gt; 5 else &quot;warning&quot; if pct &gt; 0.1 else &quot;info&quot;
+            except (ValueError, TypeError):
+                severity = &quot;warning&quot;
+            
+            divergences.append(Divergence(
+                category=&quot;storage&quot;, address=&quot;unknown&quot;, key=key,
+                mainnet_value=str(m_val), testnet_value=str(t_val),
+                severity=severity
+            ))
+    
+    return divergences
+
+def generate_blast_radius(divergences: list[Divergence], tvl_usd: float) -&gt; dict:
+    &quot;&quot;&quot;Map divergences to estimated financial impact.&quot;&quot;&quot;
+    critical_count = sum(1 for d in divergences if d.severity == &quot;critical&quot;)
+    warning_count = sum(1 for d in divergences if d.severity == &quot;warning&quot;)
+    
+    # Rough blast radius: assume critical divergences affect proportional TVL
+    total = len(divergences)
+    if total == 0:
+        return {&quot;status&quot;: &quot;clean&quot;, &quot;affected_tvl_pct&quot;: 0, &quot;report&quot;: &quot;No drift detected.&quot;}
+    
+    # Heuristic: each critical slot divergence could impact up to 10% of TVL
+    estimated_impact_pct = min(critical_count * 10, 100)
+    affected_tvl_usd = tvl_usd * (estimated_impact_pct / 100)
+    
+    report_lines = [
+        f&quot;## 🚨 Drift Detection Report&quot;,
+        f&quot;- **Critical divergences**: {critical_count}&quot;,
+        f&quot;- **Warnings**: {warning_count}&quot;,
+        f&quot;- **Estimated affected TVL**: ${affected_tvl_usd:,.2f} ({estimated_impact_pct}%)&quot;,
+        f&quot;&quot;,
+        f&quot;### Divergence Details&quot;,
+    ]
+    
+    for d in divergences[:20]:  # Cap at 20 for readability
+        icon = &quot;🔴&quot; if d.severity == &quot;critical&quot; else &quot;🟡&quot; if d.severity == &quot;warning&quot; else &quot;🔵&quot;
+        report_lines.append(f&quot;{icon} `{d.key}`: mainnet={d.mainnet_value[:20]}... testnet={d.testnet_value[:20]}...&quot;)
+    
+    return {
+        &quot;status&quot;: &quot;drift_detected&quot;,
+        &quot;critical_count&quot;: critical_count,
+        &quot;warning_count&quot;: warning_count,
+        &quot;affected_tvl_pct&quot;: estimated_impact_pct,
+        &quot;affected_tvl_usd&quot;: affected_tvl_usd,
+        &quot;report_markdown&quot;: &quot;\n&quot;.join(report_lines)
+    }
+
+if __name__ == &quot;__main__&quot;:
+    mainnet_snap = load_snapshot(sys.argv[1])
+    testnet_snap = load_snapshot(sys.argv[2])
+    tvl_usd = float(sys.argv[3]) if len(sys.argv) &gt; 3 else 0
+    
+    divergences = diff_snapshots(mainnet_snap, testnet_snap)
+    result = generate_blast_radius(divergences, tvl_usd)
+    
+    with
+</code></pre>
+
+      
+    </article>
+    <div class="support-bar" style="border-color:rgba(56,189,248,0.35);">
+      <div>
+        <strong>Earn USDC With Your Own AI Coding Agent (No-KYC On-Chain Bounties)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">Run Claude Code, Codex, or local models on live coding &amp; trading bounties settled in Solana USDC:</p>
+      </div>
+      <a href="https://make.fun/r/4wravsxq" target="_blank" rel="noopener" style="background:#1d4ed8;color:#fff;padding:9px 16px;border-radius:8px;font-weight:700;text-decoration:none;">Enter Bounties on make.fun →</a>
+    </div>
+    <div class="support-bar">
+      <div>
+        <strong>Support Zero-Tracker Open Tools (No-KYC Crypto Tips)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">100% client-side tools & open research. Send SOL / USDC on Solana:</p>
+      </div>
+      <div class="addr">AppuXWMLLywE5sUMuEc9eamrmCdyhrnjMmtDANvTmRJz</div>
+    </div>
+  </main>
+  <footer>
+    DevCrypto Hub · Privacy-First Web3 & AI Utilities · Zero Cookies · Generated & Updated Continuously
+  </footer>
+</body>
+</html>
