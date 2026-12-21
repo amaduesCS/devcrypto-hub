@@ -4,9 +4,9 @@
 
 라이브 사이트: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah-limon.github.io/devcrypto-hub/feed.xml** | AI 인덱스: **https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% 브라우저 로컬 실행 · 로그인/쿠키 없음. **129개 개발자 유틸리티**, **128개 보안·AI 수익화 가이드**, **9개 로열티 프리 오디오 팩** 무료 제공.
+> 100% 브라우저 로컬 실행 · 로그인/쿠키 없음. **130개 개발자 유틸리티**, **128개 보안·AI 수익화 가이드**, **9개 로열티 프리 오디오 팩** 무료 제공.
 
-## 무료 온라인 도구 (129개 라이브)
+## 무료 온라인 도구 (130개 라이브)
 - **[Solana Lamports, SOL & Priority Fee Calculator](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html)** (`Solana`) — Convert SOL to Lamports, estimate Solana compute unit priority fees in micro-lamports, and calculate USD cost instantly.
 - **[EVM Wei / Gwei / ETH & Gas Cost Calculator](https://shah-limon.github.io/devcrypto-hub/tools/evm-gas-calculator.html)** (`EVM / Solidity`) — Convert Wei, Gwei, and ETH accurately and estimate EIP-1559 Ethereum, Base, and Arbitrum transaction gas costs.
 - **[DeFi Impermanent Loss & APY/APR Compounding Calculator](https://shah-limon.github.io/devcrypto-hub/tools/defi-il-calculator.html)** (`DeFi Math`) — Simulate Uniswap v2/v3 / Raydium 50-50 liquidity pool impermanent loss vs HODL and compute exact daily compounding APY.
@@ -126,6 +126,7 @@
 - **[LTV Health Factor & Liquidation Distance Calculator](https://shah-limon.github.io/devcrypto-hub/tools/defi-borrow-ltv-health-factor-liquidation-di.html)** (`DeFi`) — Calculate your borrowing health factor, liquidation price, and safe debt ceiling in real-time across Aave, Compound, and MakerDAO using live pool parameters and a built-in price simulator.
 - **[Tokenomics Vesting, Cliff & Unlock Schedule Simulator](https://shah-limon.github.io/devcrypto-hub/tools/crypto-token-vesting-cliff-simulator.html)** (`DeFi Math`) — Model linear/monthly token vesting schedules, cliff unlocks, circulating supply inflation, and FDV dilution.
 - **[Cron Expression & CRON_TZ Next-Runs Visualizer](https://shah-limon.github.io/devcrypto-hub/tools/cron-expression-timezone-visualizer.html)** (`DevTools`) — Parse 5-field cron schedules with IANA timezones, explain in plain English, and preview the next 10 run timestamps.
+- **[CLMM Liquidity Range IL & Fee Yield Calculator](https://shah-limon.github.io/devcrypto-hub/tools/clmm-liquidity-range-il-fee-yield-calculator.html)** (`DeFi`) — Compute impermanent loss, fee APR, and net yield for any concentrated liquidity range in Uniswap v3-style pools.
 - **[Claude Code / OpenClaw / Local LLM Proxy & Env One-Click Config Generator](https://shah-limon.github.io/devcrypto-hub/tools/claude-code-openclaw-proxy-config-generator.html)** (`AI Agents`) — Generate ready-to-paste macOS/Linux/Windows shell scripts, NO_PROXY bypass rules, and local MLX/vLLM/OpenRouter configs for Claude Code, OpenClaw, and Pi.
 - **[Bitcoin PSBT Multisig Step-by-Step Construction & Co-Signer Flow Visualizer](https://shah-limon.github.io/devcrypto-hub/tools/bitcoin-psbt-multisig-construction-co-signer.html)** (`DevTools`) — Visually construct, validate, and debug Bitcoin PSBT (BIP-174) multisig wallets step-by-step, showing exactly how each co-signer adds signatures and how to verify final transaction validity without trusting any server.
 - **[Anchor IDL to TypeScript Client Generator](https://shah-limon.github.io/devcrypto-hub/tools/anchor-idl-to-typescript-client-generator.html)** (`Solana`) — Drag-and-drop an Anchor IDL JSON to instantly generate typed TypeScript client code for accounts, instructions, and events.
