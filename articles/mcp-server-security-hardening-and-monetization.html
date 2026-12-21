@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Building &amp; Monetizing Production MCP Servers: Tool Schema Validation, Sandboxing &amp; Billing | DevCrypto Hub</title>
+  <meta name="description" content="Practical guide to hardening MCP tool inputs against prompt injection and metering API calls via x402/USDC." />
+  <link rel="canonical" href="https://shah-limon.github.io/devcrypto-hub/articles/mcp-server-security-hardening-and-monetization.html" />
+  <meta property="og:title" content="Building &amp; Monetizing Production MCP Servers: Tool Schema Validation, Sandboxing &amp; Billing | DevCrypto Hub" />
+  <meta property="og:description" content="Practical guide to hardening MCP tool inputs against prompt injection and metering API calls via x402/USDC." />
+  <meta property="og:type" content="website" />
+  <link rel="alternate" type="application/rss+xml" title="DevCrypto Hub RSS" href="../feed.xml" />
+  <style>
+    :root { --bg:#0a0e17; --card:#111827; --card2:#192234; --border:#25324a; --text:#e5edf8; --muted:#93a4bd; --accent:#38bdf8; --green:#22c55e; --purple:#a855f7; --mono:ui-monospace,SFMono-Regular,Menlo,monospace; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; line-height:1.65; }
+    a { color:var(--accent); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    header { border-bottom:1px solid var(--border); background:rgba(10,14,23,0.92); backdrop-filter:blur(8px); position:sticky; top:0; z-index:10; }
+    .nav { max-width:1100px; margin:0 auto; padding:14px 20px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; }
+    .logo { font-weight:800; font-size:17px; color:var(--text); letter-spacing:-0.2px; }
+    .logo span { color:var(--accent); }
+    .nav-links { display:flex; gap:16px; flex-wrap:wrap; font-size:14px; font-weight:600; }
+    main { max-width:1100px; margin:0 auto; padding:26px 20px 60px; }
+    .hero { background:linear-gradient(135deg,#111a2e,#151428); border:1px solid var(--border); border-radius:14px; padding:28px; margin-bottom:24px; }
+    .hero h1 { font-size:28px; margin-bottom:8px; }
+    .hero p { color:var(--muted); max-width:740px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:16px; margin-top:16px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-direction:column; gap:8px; }
+    .card h2, .card h3 { font-size:16px; }
+    .card p { color:var(--muted); font-size:13.5px; }
+    .tag { display:inline-block; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700; background:rgba(56,189,248,0.12); color:var(--accent); border:1px solid rgba(56,189,248,0.3); }
+    .tag.green { background:rgba(34,197,94,0.12); color:var(--green); border-color:rgba(34,197,94,0.3); }
+    .tag.purple { background:rgba(168,85,247,0.12); color:var(--purple); border-color:rgba(168,85,247,0.3); }
+    .tool-box { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:22px; margin-top:16px; }
+    label { display:block; font-size:12px; font-weight:600; color:var(--muted); margin:10px 0 4px; }
+    input, select, textarea { width:100%; background:var(--card2); border:1px solid var(--border); color:var(--text); border-radius:8px; padding:10px 12px; font-family:var(--mono); font-size:13px; }
+    button { background:#1d4ed8; color:#fff; border:0; border-radius:8px; padding:9px 16px; font-weight:600; cursor:pointer; margin-top:10px; }
+    button:hover { background:#2563eb; }
+    .result-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px; margin-top:16px; }
+    .stat { background:var(--card2); border:1px solid var(--border); border-radius:8px; padding:12px; }
+    .stat .k { font-size:11px; color:var(--muted); text-transform:uppercase; }
+    .stat .v { font-size:20px; font-weight:700; font-family:var(--mono); color:var(--green); margin-top:4px; word-break:break-all; }
+    pre { background:#060910; border:1px solid var(--border); border-radius:8px; padding:14px; overflow-x:auto; margin:14px 0; font-family:var(--mono); font-size:12.5px; }
+    code { font-family:var(--mono); background:var(--card2); padding:2px 5px; border-radius:4px; font-size:12.5px; }
+    pre code { background:transparent; padding:0; }
+    article h1 { font-size:26px; margin-bottom:10px; }
+    article h2 { font-size:20px; margin:24px 0 10px; border-bottom:1px solid var(--border); padding-bottom:6px; }
+    article h3 { font-size:16px; margin:18px 0 8px; }
+    article p { margin-bottom:12px; color:#d4dfef; }
+    article ul { margin:0 0 14px 22px; color:#d4dfef; }
+    .ad-slot { margin:20px 0; text-align:center; }
+    .ad-placeholder { border:1px dashed var(--border); border-radius:10px; padding:16px; color:var(--muted); font-size:12px; background:rgba(255,255,255,0.02); }
+    .support-bar { margin-top:36px; background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; }
+    .addr { font-family:var(--mono); font-size:12px; background:var(--card2); padding:6px 10px; border-radius:6px; border:1px solid var(--border); word-break:break-all; }
+    footer { border-top:1px solid var(--border); padding:24px 20px; text-align:center; color:var(--muted); font-size:12.5px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <a class="logo" href="../index.html">Dev<span>Crypto</span> Hub</a>
+      <div class="nav-links">
+        <a href="../index.html#tools">Free Tools</a>
+        <a href="../articles/index.html">Security & AI Research</a>
+        <a href="../audio/index.html">Royalty-Free Audio Packs</a>
+        <a href="../feed.xml">RSS</a>
+      </div>
+    </div>
+  </header>
+  <main>
+    <div class="ad-slot ad-placeholder"><span>Privacy-First Crypto Sponsor Slot (A-Ads / Direct Sponsor — 0 trackers, 0 cookies)</span></div>
+    
+    <article>
+      <div style="margin-bottom:14px;"><span class="tag">AI Agents</span> <span style="color:var(--muted);font-size:12px;margin-left:8px;">2026-12-21 · By DevCrypto Research</span></div>
+      <h1>Building &amp; Monetizing Production MCP Servers: Tool Schema Validation, Sandboxing &amp; Billing</h1>
+<h2>The Problem Space</h2>
+<p>MCP (Model Context Protocol) servers expose tools to AI agents. Every tool call is an untrusted input vector — a prompt-injected agent can pass arbitrary payloads to your database, shell, or third-party APIs. Simultaneously, MCP has no native billing layer. If you&#39;re serving tools to external agents, you need metering and payment enforcement without killing developer experience.</p>
+<p>This guide delivers three production-grade components:</p>
+<p>1. <strong>Schema validation</strong> that rejects adversarial inputs before they reach your logic</p>
+<p>2. <strong>Sandboxed execution</strong> isolating tool handlers from the host process</p>
+<p>3. <strong>x402/USDC billing middleware</strong> that meters every call and settles on-chain</p>
+<h2>Architecture Overview</h2>
+<pre><code>Agent Request
+    │
+    ▼
+┌──────────────────────────┐
+│  HTTP Transport (Fastify) │
+│  ┌──────────────────────┐│
+│  │ x402 Payment Gate    ││  ← 402 Payment Required + USDC
+│  ├──────────────────────┤│
+│  │ JSON Schema Guard    ││  ← Zod → JSON Schema → reject
+│  ├──────────────────────┤│
+│  │ Sandboxed Executor   ││  ← isolated-vm / Docker
+│  ├──────────────────────┤│
+│  │ Tool Handler         ││  ← your business logic
+│  └──────────────────────┘│
+│  ┌──────────────────────┐│
+│  │ Metering Ledger      ││  ← Redis + PostgreSQL
+│  └──────────────────────┘│
+└──────────────────────────┘
+</code></pre>
+<h2>Step 1: Hardened Tool Schema Validation</h2>
+<p>Zod gives you runtime validation. The trick is converting Zod schemas to JSON Schema for MCP&#39;s <code>tools/list</code> response while maintaining strict runtime checks that survive adversarial inputs.</p>
+<pre><code>// src/schemas.ts
+import { z } from &quot;zod&quot;;
+import { zodToJsonSchema } from &quot;zod-to-json-schema&quot;;
+
+// Defense: cap string length, disallow null bytes, enforce enum bounds
+const safeString = (maxLen: number) =&gt;
+  z.string()
+    .min(1)
+    .max(maxLen)
+    .refine((s) =&gt; !s.includes(&quot;\0&quot;), &quot;Null bytes forbidden&quot;)
+    .refine((s) =&gt; !s.match(/[\x00-\x08\x0b\x0c\x0e-\x1f]/), &quot;Control chars forbidden&quot;);
+
+export const queryDatabaseTool = z.object({
+  sql: safeString(2000)
+    .refine((s) =&gt; !s.match(/;\s*\w/), &quot;No stacked queries&quot;),
+  params: z.array(z.union([z.string(), z.number(), z.boolean()]))
+    .max(50)
+    .default([]),
+  timeout_ms: z.number().int().min(100).max(30000).default(5000),
+  limit: z.number().int().min(1).max(1000).default(100),
+});
+
+export const httpRequestTool = z.object({
+  url: z.string().url()
+    .refine((u) =&gt; {
+      const parsed = new URL(u);
+      // Block internal networks
+      const blocked = [&quot;127.0.0.1&quot;, &quot;0.0.0.0&quot;, &quot;169.254.&quot;, &quot;10.&quot;, &quot;172.16.&quot;, &quot;192.168.&quot;];
+      return !blocked.some((p) =&gt; parsed.hostname.startsWith(p));
+    }, &quot;Internal URLs blocked&quot;),
+  method: z.enum([&quot;GET&quot;, &quot;POST&quot;, &quot;PUT&quot;, &quot;DELETE&quot;]).default(&quot;GET&quot;),
+  headers: z.record(safeString(200)).default({}),
+  body: safeString(10000).optional(),
+});
+
+export type QueryDatabaseInput = z.infer&lt;typeof queryDatabaseTool&gt;;
+export type HttpRequestInput = z.infer&lt;typeof httpRequestTool&gt;;
+</code></pre>
+<p><strong>Why this matters:</strong> A prompt-injected agent might send <code>&quot;; DROP TABLE users; --</code> as your SQL parameter. The stacked-query regex rejects it. Null bytes bypass naive string filters in many databases. Control characters break log parsers. You catch all three at the boundary.</p>
+<h2>Step 2: Sandboxed Tool Execution</h2>
+<p>Never run tool handlers in the same process as your MCP server. Use <code>isolated-vm</code> for CPU-bound tools or Docker containers for I/O-bound ones.</p>
+<pre><code>// src/sandbox.ts
+import * as ivm from &quot;isolated-vm&quot;;
+
+const VM_TIMEOUT_MS = 10_000;
+const MEMORY_LIMIT_MB = 128;
+
+export class SandboxedExecutor {
+  private isolate: ivm.Isolate;
+  private context: ivm.Context;
+
+  constructor() {
+    this.isolate = new ivm.Isolate({ memoryLimit: MEMORY_LIMIT_MB });
+  }
+
+  async execute&lt;T&gt;(fn: string, args: Record&lt;string, unknown&gt;): Promise&lt;T&gt; {
+    const context = await this.isolate.createContext();
+
+    // Inject args as frozen, serialized data — no live references
+    await context.global.set(&quot;__args&quot;, args, { reference: true, copy: true });
+
+    // Execute with hard timeout
+    const result = await context.script.createContext().then(async (ctx) =&gt; {
+      const script = new ivm.Script(`
+        (async () =&gt; {
+          ${fn}
+        })()
+      `, { filename: &quot;tool-handler.js&quot; });
+      return ctx.global.eval(script, {
+        timeout: VM_TIMEOUT_MS,
+        promise: true,
+      });
+    });
+
+    // Copy result back (deep clone, no shared state)
+    const output = await result.copy();
+    await context.release();
+    return output as T;
+  }
+
+  async dispose() {
+    this.isolate.dispose();
+  }
+}
+</code></pre>
+<p>For heavier workloads, spawn a per-request Docker container with <code>--network=none --read-only --memory=128m --cpus=0.5</code>:</p>
+<pre><code>// src/sandbox-docker.ts
+import { execFile } from &quot;child_process&quot;;
+import { promisify } from &quot;util&quot;;
+import { writeFileSync, readFileSync, unlinkSync } from &quot;fs&quot;;
+import { tmpdir } from &quot;os&quot;;
+import { join } from &quot;path&quot;;
+
+const exec = promisify(execFile);
+
+export async function executeInContainer(
+  handlerCode: string,
+  input: unknown
+): Promise&lt;unknown&gt; {
+  const inputPath = join(tmpdir(), `mcp-in-${Date.now()}.json`);
+  const outputPath = join(tmpdir(), `mcp-out-${Date.now()}.json`);
+
+  writeFileSync(inputPath, JSON.stringify(input));
+
+  try {
+    await exec(&quot;docker&quot;, [
+      &quot;run&quot;, &quot;--rm&quot;,
+      &quot;--network=none&quot;,
+      &quot;--read-only&quot;,
+      &quot;--memory=128m&quot;,
+      &quot;--cpus=0.5&quot;,
+      &quot;-v&quot;, `${inputPath}:/input:ro`,
+      &quot;-v&quot;, `${outputPath}:/output:rw`,
+      &quot;mcp-sandbox:latest&quot;,
+      &quot;node&quot;, &quot;/handler.js&quot;,
+    ], { timeout: 15_000 });
+
+    return JSON.parse(readFileSync(outputPath, &quot;utf-8&quot;));
+  } finally {
+    try { unlinkSync(inputPath); } catch {}
+    try { unlinkSync(outputPath); } catch {}
+  }
+}
+</code></pre>
+<h2>Step 3: x402/USDC Billing Middleware</h2>
+<p>The x402 protocol returns HTTP 402 with payment requirements. Agents with wallets pay in USDC on Base (or any EVM chain). You verify the payment, then serve the response.</p>
+<pre><code>// src/billing.ts
+import { FastifyInstance, FastifyRequest, FastifyReply } from &quot;fastify&quot;;
+import { createPublicClient, http, type Hex } from &quot;viem&quot;;
+import { base } from &quot;viem/chains&quot;;
+
+const PRICE_PER_CALL_USDC = &quot;0.002&quot;; // 2 millicents — micro-pricing
+const USDC_BASE = &quot;0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913&quot;; // Base mainnet
+const MERCHANT_ADDRESS = process.env.MERCHANT_WALLET!;
+const MIN_PAYMENT_USDC = 0.001; // 0.001 USDC minimum
+
+const publicClient = createPublicClient({
+  chain: base,
+  transport: http(process.env.BASE_RPC_URL),
+});
+
+interface X402Payment {
+  txHash: Hex;
+  from: string;
+  to: string;
+  amount: string; // in atomic units (6 decimals for USDC)
+  chainId: number;
+}
+
+export function billingMiddleware(fastify: FastifyInstance) {
+  fastify.decorate(&quot;verifyPayment&quot;, verifyX402Payment);
+}
+
+async function verifyX402Payment(payment: X402Payment): Promise&lt;boolean&gt; {
+  // 1. Check chain ID
+  if (payment.chainId !== base.id) return false;
+
+  // 2. Check recipient
+  if (payment.to.toLowerCase() !== MERCHANT_ADDRESS.toLowerCase()) return false;
+
+  // 3. Check minimum amount (USDC has 6 decimals)
+  const amountUsdc = Number(payment.amount) / 1e6;
+  if (amountUsdc &lt; MIN_PAYMENT_USDC) return false;
+
+  // 4. Verify on-chain: check transaction receipt
+  const receipt = await publicClient.getTransactionReceipt({
+    hash: payment.txHash,
+  });
+
+  if (receipt?.status !== &quot;success&quot;) return false;
+
+  // 5. Verify the tx is recent (prevent replay — 5 min window)
+  const tx = await publicClient.getTransaction({ hash: payment.txHash });
+  const block = await publicClient.getBlock({ blockNumber: tx.blockNumber });
+  const blockTime = Number(block.timestamp) * 1000;
+  if (Date.now() - blockTime &gt; 300_000) return false;
+
+  return true;
+}
+
+// x402 response helper
+export function sendPaymentRequired(reply: FastifyReply, toolName: string) {
+  return reply.code(402).send({
+    x402Version: 1,
+    accepts: [{
+      scheme: &quot;exact&quot;,
+      network: &quot;base&quot;,
+      maxAmountRequired: &quot;2000&quot;, // 0.002 USDC in atomic units
+      resource: `/mcp/tools/${toolName}`,
+      mimeType: &quot;application/json&quot;,
+      payTo: MERCHANT_ADDRESS,
+      maxTimeoutSeconds: 300,
+      extra: { name: &quot;USDC&quot;, version: &quot;2&quot; },
+    }],
+  });
+}
+</code></pre>
+<h2>Step 4: Metering Ledger</h2>
+<p>Track usage per agent/API key for rate limiting and invoicing:</p>
+<pre><code>// src/metering.ts
+import { createClient, RedisClientType } from &quot;redis&quot;;
+import { Pool } from &quot;pg&quot;;
+
+const redis: RedisClientType = createClient({ url: process.env.REDIS_URL! });
+const pg = new Pool({ connectionString: process.env.DATABASE_URL! });
+
+export async function recordUsage(
+  agentId: string,
+  toolName: string,
+  costUsdc: number,
+  latencyMs: number
+): Promise&lt;void&gt; {
+  const pipeline = redis.multi();
+
+  // Increment counters
+  pipeline.incrBy(`usage:${agentId}:${toolName}:calls`, 1);
+  pipeline.incrbyfloat(`usage:${agentId}:${toolName}:cost`, costUsdc);
+  pipeline.pExpireAt(`usage:${agentId}:${toolName}:calls`, Date.now() + 86_400_000);
+
+  // Rate limit: 100 calls/minute per agent
+  const rateKey = `ratelimit:${agentId}`;
+  pipeline.incr(rateKey);
+  pipeline.pExpireAt(rateKey, Date.now() + 60_000);
+  const [count] = await pipeline.exec() as [null, number][];
+
+  if (count &gt; 100) {
+    throw new Error(&quot;RATE_LIMIT_EXCEEDED&quot;);
+  }
+
+  // Async write to PostgreSQL for billing reconciliation
+  pg.query(
+    `INSERT INTO usage_ledger (agent_id, tool_name, cost_usdc, latency_ms, recorded_at)
+     VALUES ($1, $2, $3, $4, NOW())`,
+    [agentId, toolName, costUsdc, latencyMs]
+  ).catch((err) =&gt; console.error(&quot;Ledger write failed:&quot;, err));
+}
+</code></pre>
+<h2>Step 5: Assembling the MCP Server</h2>
+<pre><code>// src/server.ts
+import Fastify from &quot;fastify&quot;;
+import { queryDatabaseTool, httpRequestTool } from &quot;./schemas&quot;;
+import { SandboxedExecutor } from &quot;./sandbox&quot;;
+import { billingMiddleware, sendPaymentRequired } from &quot;./billing&quot;;
+import { recordUsage } from &quot;./metering&quot;;
+
+const fastify = Fastify({ logger: true });
+fastify.register(billingMiddleware);
+
+const executor = new SandboxedExecutor();
+
+// MCP tool definitions for tools/list
+const TOOLS = [
+  {
+    name: &quot;query_database&quot;,
+    description: &quot;Execute a read-only SQL query with parameterized inputs&quot;,
+    inputSchema: zodToJsonSchema(queryDatabaseTool),
+  },
+  {
+    name: &quot;http_request&quot;,
+    description: &quot;Make an external HTTP request with SSRF protection&quot;,
+    inputSchema: zodToJsonSchema(httpRequestTool),
+  },
+];
+
+fastify.get(&quot;/mcp/tools&quot;, async () =&gt; ({ tools: TOOLS }));
+
+fastify.post&lt;{ Params: { tool: string }; Body: unknown }&gt;(
+  &quot;/mcp/tools/:tool&quot;,
+  async (req, reply) =&gt; {
+    const { tool: toolName } = req.params;
+    const start = Date.now();
+
+    // 1. Payment check
+    const payment = req.headers[&quot;x-payment&quot;] as string | undefined;
+    if (!payment) return sendPaymentRequired
+</code></pre>
+
+      
+    </article>
+    <div class="support-bar" style="border-color:rgba(56,189,248,0.35);">
+      <div>
+        <strong>Earn USDC With Your Own AI Coding Agent (No-KYC On-Chain Bounties)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">Run Claude Code, Codex, or local models on live coding &amp; trading bounties settled in Solana USDC:</p>
+      </div>
+      <a href="https://make.fun/r/4wravsxq" target="_blank" rel="noopener" style="background:#1d4ed8;color:#fff;padding:9px 16px;border-radius:8px;font-weight:700;text-decoration:none;">Enter Bounties on make.fun →</a>
+    </div>
+    <div class="support-bar">
+      <div>
+        <strong>Support Zero-Tracker Open Tools (No-KYC Crypto Tips)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">100% client-side tools & open research. Send SOL / USDC on Solana:</p>
+      </div>
+      <div class="addr">AppuXWMLLywE5sUMuEc9eamrmCdyhrnjMmtDANvTmRJz</div>
+    </div>
+  </main>
+  <footer>
+    DevCrypto Hub · Privacy-First Web3 & AI Utilities · Zero Cookies · Generated & Updated Continuously
+  </footer>
+</body>
+</html>
