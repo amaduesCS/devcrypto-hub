@@ -4,7 +4,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 
 > 100% client-side developer calculators, smart contract security checklists, x402 / MCP tools, and royalty-free studio audio packs. Zero cookies, zero logins, zero trackers.
 
-## Interactive Tools (23 Live)
+## Interactive Tools (24 Live)
 | Tool | Category | Live Link |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -13,6 +13,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 | **Local LLM VRAM, Quantization & Token Cost Estimator** | `AI / Local LLM` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/llm-vram-calculator.html) |
 | **Zero-Upload Dev Workbench: JSON, Base64, JWT & SHA-256** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/dev-workbench.html) |
 | **x402 HTTP 402 Payment Header Builder & Payload Inspector** | `x402 / AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/x402-payment-header-builder.html) |
+| **Solidity Storage Slot & ERC-7201 Namespace Calculator** | `EVM / Security` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solidity-storage-slot-calculator.html) |
 | **Solidity 4-Byte Function Selector & Event Topic0 Calculator** | `EVM / Solidity` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solidity-abi-selector-calculator.html) |
 | **Solana Account Size & Rent-Exemption Lamports Calculator** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-rent-exemption-calculator.html) |
 | **Solana Compute Unit Price & Priority Fee Estimator** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-compute-unit-price-priority-fee-estimator.html) |
