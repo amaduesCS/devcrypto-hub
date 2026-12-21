@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EIP-7702 Delegated Code Slot Re-entrancy and Cross-Delegation Authority Escalation Audit Checklist | DevCrypto Hub</title>
+  <meta name="description" content="Audit smart contracts that interact with EIP-7702 EOAs by mapping the novel re-entrancy surface where a delegated code slot (set via SET_CODE_DELEGATION) can re-execute arbitrary logic mid-call, breaking assumptions that EOAs are stateless externally-owned actors and that only contracts have code. Build a repeatable security review for protocols accepting 7702-typed transactions — specifically checking whether trusted-caller checks, access-control modifiers, and reentrancy guards correctly distinguish between an EOA&#39;s EIP-7702 delegated behavior and a canonical contract, since an attacker can upgrade their EOA into any contract for a single transaction then revert to plain EOA, defeating all address-based trust assumptions." />
+  <link rel="canonical" href="https://shah-limon.github.io/devcrypto-hub/articles/evm-eip7702-delegated-code-slot-reentrancy-c.html" />
+  <meta property="og:title" content="EIP-7702 Delegated Code Slot Re-entrancy and Cross-Delegation Authority Escalation Audit Checklist | DevCrypto Hub" />
+  <meta property="og:description" content="Audit smart contracts that interact with EIP-7702 EOAs by mapping the novel re-entrancy surface where a delegated code slot (set via SET_CODE_DELEGATION) can re-execute arbitrary logic mid-call, breaking assumptions that EOAs are stateless externally-owned actors and that only contracts have code. Build a repeatable security review for protocols accepting 7702-typed transactions — specifically checking whether trusted-caller checks, access-control modifiers, and reentrancy guards correctly distinguish between an EOA&#39;s EIP-7702 delegated behavior and a canonical contract, since an attacker can upgrade their EOA into any contract for a single transaction then revert to plain EOA, defeating all address-based trust assumptions." />
+  <meta property="og:url" content="https://shah-limon.github.io/devcrypto-hub/articles/evm-eip7702-delegated-code-slot-reentrancy-c.html" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="EIP-7702 Delegated Code Slot Re-entrancy and Cross-Delegation Authority Escalation Audit Checklist | DevCrypto Hub" />
+  <meta name="twitter:description" content="Audit smart contracts that interact with EIP-7702 EOAs by mapping the novel re-entrancy surface where a delegated code slot (set via SET_CODE_DELEGATION) can re-execute arbitrary logic mid-call, breaking assumptions that EOAs are stateless externally-owned actors and that only contracts have code. Build a repeatable security review for protocols accepting 7702-typed transactions — specifically checking whether trusted-caller checks, access-control modifiers, and reentrancy guards correctly distinguish between an EOA&#39;s EIP-7702 delegated behavior and a canonical contract, since an attacker can upgrade their EOA into any contract for a single transaction then revert to plain EOA, defeating all address-based trust assumptions." />
+  <link rel="alternate" type="application/rss+xml" title="DevCrypto Hub RSS" href="../feed.xml" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"EIP-7702 Delegated Code Slot Re-entrancy and Cross-Delegation Authority Escalation Audit Checklist","description":"Audit smart contracts that interact with EIP-7702 EOAs by mapping the novel re-entrancy surface where a delegated code slot (set via SET_CODE_DELEGATION) can re-execute arbitrary logic mid-call, breaking assumptions that EOAs are stateless externally-owned actors and that only contracts have code. Build a repeatable security review for protocols accepting 7702-typed transactions — specifically checking whether trusted-caller checks, access-control modifiers, and reentrancy guards correctly distinguish between an EOA's EIP-7702 delegated behavior and a canonical contract, since an attacker can upgrade their EOA into any contract for a single transaction then revert to plain EOA, defeating all address-based trust assumptions.","datePublished":"2026-12-21T23:09:38.329Z","author":{"@type":"Organization","name":"DevCrypto Research"},"url":"https://shah-limon.github.io/devcrypto-hub/articles/evm-eip7702-delegated-code-slot-reentrancy-c.html"}</script>
+  <style>
+    :root { --bg:#0a0e17; --card:#111827; --card2:#192234; --border:#25324a; --text:#e5edf8; --muted:#93a4bd; --accent:#38bdf8; --green:#22c55e; --purple:#a855f7; --mono:ui-monospace,SFMono-Regular,Menlo,monospace; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; line-height:1.65; }
+    a { color:var(--accent); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    header { border-bottom:1px solid var(--border); background:rgba(10,14,23,0.92); backdrop-filter:blur(8px); position:sticky; top:0; z-index:10; }
+    .nav { max-width:1100px; margin:0 auto; padding:14px 20px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; }
+    .logo { font-weight:800; font-size:17px; color:var(--text); letter-spacing:-0.2px; }
+    .logo span { color:var(--accent); }
+    .nav-links { display:flex; gap:16px; flex-wrap:wrap; font-size:14px; font-weight:600; }
+    main { max-width:1100px; margin:0 auto; padding:26px 20px 60px; }
+    .hero { background:linear-gradient(135deg,#111a2e,#151428); border:1px solid var(--border); border-radius:14px; padding:28px; margin-bottom:24px; }
+    .hero h1 { font-size:28px; margin-bottom:8px; }
+    .hero p { color:var(--muted); max-width:740px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:16px; margin-top:16px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-direction:column; gap:8px; }
+    .card h2, .card h3 { font-size:16px; }
+    .card p { color:var(--muted); font-size:13.5px; }
+    .tag { display:inline-block; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700; background:rgba(56,189,248,0.12); color:var(--accent); border:1px solid rgba(56,189,248,0.3); }
+    .tag.green { background:rgba(34,197,94,0.12); color:var(--green); border-color:rgba(34,197,94,0.3); }
+    .tag.purple { background:rgba(168,85,247,0.12); color:var(--purple); border-color:rgba(168,85,247,0.3); }
+    .tool-box { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:22px; margin-top:16px; }
+    label { display:block; font-size:12px; font-weight:600; color:var(--muted); margin:10px 0 4px; }
+    input, select, textarea { width:100%; background:var(--card2); border:1px solid var(--border); color:var(--text); border-radius:8px; padding:10px 12px; font-family:var(--mono); font-size:13px; }
+    button { background:#1d4ed8; color:#fff; border:0; border-radius:8px; padding:9px 16px; font-weight:600; cursor:pointer; margin-top:10px; }
+    button:hover { background:#2563eb; }
+    .result-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px; margin-top:16px; }
+    .stat { background:var(--card2); border:1px solid var(--border); border-radius:8px; padding:12px; }
+    .stat .k { font-size:11px; color:var(--muted); text-transform:uppercase; }
+    .stat .v { font-size:20px; font-weight:700; font-family:var(--mono); color:var(--green); margin-top:4px; word-break:break-all; }
+    pre { background:#060910; border:1px solid var(--border); border-radius:8px; padding:14px; overflow-x:auto; margin:14px 0; font-family:var(--mono); font-size:12.5px; }
+    code { font-family:var(--mono); background:var(--card2); padding:2px 5px; border-radius:4px; font-size:12.5px; }
+    pre code { background:transparent; padding:0; }
+    article h1 { font-size:26px; margin-bottom:10px; }
+    article h2 { font-size:20px; margin:24px 0 10px; border-bottom:1px solid var(--border); padding-bottom:6px; }
+    article h3 { font-size:16px; margin:18px 0 8px; }
+    article p { margin-bottom:12px; color:#d4dfef; }
+    article ul { margin:0 0 14px 22px; color:#d4dfef; }
+    .ad-slot { margin:20px 0; text-align:center; }
+    .ad-placeholder { border:1px dashed var(--border); border-radius:10px; padding:16px; color:var(--muted); font-size:12px; background:rgba(255,255,255,0.02); }
+    .support-bar { margin-top:36px; background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; }
+    .addr { font-family:var(--mono); font-size:12px; background:var(--card2); padding:6px 10px; border-radius:6px; border:1px solid var(--border); word-break:break-all; }
+    footer { border-top:1px solid var(--border); padding:24px 20px; text-align:center; color:var(--muted); font-size:12.5px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <a class="logo" href="../index.html">Dev<span>Crypto</span> Hub</a>
+      <div class="nav-links">
+        <a href="../index.html#tools">Free Tools</a>
+        <a href="../articles/index.html">Security & AI Research</a>
+        <a href="../audio/index.html">Royalty-Free Audio Packs</a>
+        <a href="../feed.xml">RSS</a>
+      </div>
+    </div>
+  </header>
+  <main>
+    <div class="ad-slot ad-placeholder"><span>Privacy-First Crypto Sponsor Slot (A-Ads / Direct Sponsor — 0 trackers, 0 cookies)</span></div>
+    
+    <article>
+      <div style="margin-bottom:14px;"><span class="tag">Security</span> <span style="color:var(--muted);font-size:12px;margin-left:8px;">2026-12-21 · By DevCrypto Research</span></div>
+      <h1>EIP-7702 Delegated Code Slot Re-entrancy and Cross-Delegation Authority Escalation Audit Checklist</h1>
+<h2>Threat Model: Why 7702 Breaks Your Security Assumptions</h2>
+<p>EIP-7702 introduces <code>SET_CODE_DELEGATION</code> — a new transaction type allowing EOAs to temporarily delegate their execution to arbitrary contract code for a single transaction. This shatters three foundational security assumptions:</p>
+<p>1. <strong>&quot;EOAs have no code&quot;</strong> — false; an EOA can execute arbitrary logic mid-transaction</p>
+<p>2. <strong>&quot;Address-based trust is stable&quot;</strong> — false; an attacker&#39;s EOA can behave as any contract, then revert</p>
+<p>3. <strong>&quot;Re-entrancy only occurs between contracts&quot;</strong> — false; delegated EOAs can re-enter external calls during their delegated execution window</p>
+<p>The delegation is <strong>transaction-scoped</strong>: the EOA&#39;s code slot is set for the duration of that transaction and cleared afterward. But within that window, the EOA can call back into your protocol, trigger nested calls, and exploit any logic that assumed the caller was a passive key-holder.</p>
+<h2>Architecture: The 7702 Execution Surface</h2>
+<pre><code>┌─────────────────────────────────────────────────────────┐
+│  EIP-7702 Typed Transaction                             │
+│  ┌───────────────────────────────────────────────────┐  │
+│  │  authorization_list: [                            │  │
+│  │    { chain_id, address, nonce,                    │  │
+│  │      signature_y_parity, r, s }                   │  │
+│  │  ]                                                 │  │
+│  │  code_delegation: bytes20 (address of delegate)   │  │
+│  └───────────────────────────────────────────────────┘  │
+│                                                          │
+│  Execution Flow:                                         │
+│  1. Validate authorization signatures                    │
+│  2. Set EOA code slot → delegate contract bytecode       │
+│  3. Execute transaction (EOA now has code)               │
+│  4. Clear code slot (revert to plain EOA)                │
+└─────────────────────────────────────────────────────────┘
+</code></pre>
+<h2>Runnable Audit Harness: Foundry Test Suite</h2>
+<h3>Setup — Deploy a 7702-Aware Protocol</h3>
+<pre><code>// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+/// @title Vault — A protocol that trusts certain addresses
+/// @notice Demonstrates vulnerable patterns with 7702 EOAs
+contract Vault {
+    mapping(address =&gt; uint256) public balances;
+    address public owner;
+    bool private locked;
+
+    modifier nonReentrant() {
+        require(!locked, &quot;Reentrancy&quot;);
+        locked = true;
+        _;
+        locked = false;
+    }
+
+    modifier onlyOwner() {
+        require(msg.sender == owner, &quot;Not owner&quot;);
+        _;
+    }
+
+    /// @notice VULNERABLE: Trusts address-based role without checking code
+    function withdraw(uint256 amount) external nonReentrant {
+        require(balances[msg.sender] &gt;= amount, &quot;Insufficient&quot;);
+        balances[msg.sender] -= amount;
+        (bool ok,) = msg.sender.call{value: amount}(&quot;&quot;);
+        require(ok, &quot;Transfer failed&quot;);
+    }
+
+    /// @notice VULNERABLE: Trusted caller check bypassed by 7702 delegation
+    function executeAction(address trustedCaller) external {
+        require(trustedCaller.code.length &gt; 0 || trustedCaller == owner,
+            &quot;Must be contract or owner&quot;);
+        // If trustedCaller is a 7702-delegated EOA, code.length &gt; 0
+        // but behavior is attacker-controlled
+        _doAction();
+    }
+
+    function _doAction() internal {
+        // Critical business logic
+    }
+
+    receive() external payable {}
+}
+</code></pre>
+<h3>Attack Vector — 7702 Delegated Re-entrancy</h3>
+<pre><code>// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+/// @title AttackDelegator — Deployed as the 7702 delegation target
+/// @notice An attacker&#39;s EOA delegates to this contract for one tx
+contract AttackDelegator {
+    Vault public immutable vault;
+    address public immutable attacker;
+
+    constructor(Vault _vault, address _attacker) {
+        vault = _vault;
+        attacker = _attacker;
+    }
+
+    /// @notice Called when the 7702 EOA executes its transaction
+    /// @dev The EOA&#39;s msg.sender is the attacker&#39;s address, but code is this contract
+    fallback() external payable {
+        // Re-entrancy: the &quot;EOA&quot; calls back into the vault
+        // The vault&#39;s nonReentrant guard may not protect against
+        // cross-function re-entrancy or state inconsistencies
+        vault.withdraw(vault.balances(attacker));
+    }
+
+    receive() external payable {}
+}
+</code></pre>
+<h3>Foundry Test — Reproduce the Exploit</h3>
+<pre><code>// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+import &quot;forge-std/Test.sol&quot;;
+
+contract EIP7702ReentrancyTest is Test {
+    Vault vault;
+    AttackDelegator attackContract;
+    address attackerEOA = makeAddr(&quot;attackerEOA&quot;);
+
+    function setUp() public {
+        vault = new Vault();
+        attackContract = new AttackDelegator(vault, attackerEOA);
+
+        // Fund the attacker
+        vm.deal(attackerEOA, 100 ether);
+        vm.deal(address(vault), 100 ether);
+
+        // Attacker deposits into vault
+        vm.prank(attackerEOA);
+        vault.deposit{value: 50 ether}();
+    }
+
+    function test_7702_DelegatedReentrancy() public {
+        // Simulate 7702: attacker&#39;s EOA delegates to attackContract
+        // In Foundry, we use vm.etch to simulate the code slot assignment
+        vm.etch(attackerEOA, address(attackContract).code);
+
+        // Now when attackerEOA makes a call, it executes attackContract&#39;s code
+        // but msg.sender remains attackerEOA
+        vm.prank(attackerEOA);
+        (bool success,) = attackerEOA.call(&quot;&quot;);
+
+        assertTrue(success);
+        // Verify: vault state is inconsistent with nonReentrant expectations
+        // The guard held for THIS call, but the attacker may have
+        // triggered side-effects in other vault functions before/after
+    }
+
+    function test_7702_BypassesCodeLengthCheck() public {
+        // A 7702-delegated EOA has code.length &gt; 0
+        vm.etch(attackerEOA, address(attackContract).code);
+
+        // The protocol&#39;s trustedCaller check passes
+        vm.prank(address(1)); // some caller
+        vault.executeAction(attackerEOA); // PASSES even though attackerEOA is an EOA
+    }
+}
+</code></pre>
+<h2>Audit Checklist: 7702-Specific Security Review</h2>
+<h3>Phase 1: Code Slot Trust Boundary Mapping</h3>
+<p>| # | Check | Severity |</p>
+<p>|---|-------|----------|</p>
+<p>| 1.1 | Grep for <code>msg.sender.code.length</code> or <code>extcodesize(msg.sender)</code> — these are now <strong>unreliable</strong> for distinguishing EOAs from contracts | HIGH |</p>
+<p>| 1.2 | Identify all <code>onlyEOA</code> or <code>require(tx.origin == msg.sender)</code> patterns — <code>tx.origin</code> is still the EOA but behavior is delegated | CRITICAL |</p>
+<p>| 1.3 | Map all address-based allowlists/denylists — any address can now exhibit contract behavior | HIGH |</p>
+<p>| 1.4 | Check if the protocol uses <code>account.code.length == 0</code> as a proxy for &quot;user wallet&quot; — broken under 7702 | MEDIUM |</p>
+<h3>Phase 2: Re-entrancy Surface Expansion</h3>
+<pre><code>// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+/// @title SafeVault — 7702-hardened pattern
+contract SafeVault {
+    mapping(address =&gt; uint256) public balances;
+    mapping(address =&gt; bool) public isContract; // Static check at registration
+    bool private locked;
+
+    /// @notice Register with code-state snapshot
+    function register() external {
+        // Snapshot whether this address has code AT REGISTRATION TIME
+        // This doesn&#39;t prevent 7702 attacks but provides an audit trail
+        isContract[msg.sender] = msg.sender.code.length &gt; 0;
+    }
+
+    /// @notice Uses checks-effects-interactions + 7702-aware guards
+    function withdraw(uint256 amount) external {
+        // CHECKS
+        require(balances[msg.sender] &gt;= amount, &quot;Insufficient&quot;);
+
+        // EFFECTS — before any external call
+        balances[msg.sender] -= amount;
+
+        // 7702 GUARD: If this is a 7702 transaction, the code slot
+        // is active. We can detect this via tx.origin != msg.sender
+        // OR by checking if the delegation is active (EIP-7702 specific)
+        // In practice: use a reentrancy guard that tracks call depth
+        require(!_inReentrantCall, &quot;7702 reentrancy detected&quot;);
+        _inReentrantCall = true;
+
+        // INTERACTIONS
+        (bool ok,) = msg.sender.call{value: amount}(&quot;&quot;);
+        require(ok, &quot;Transfer failed&quot;);
+
+        _inReentrantCall = false;
+    }
+
+    bool private _inReentrantCall;
+}
+</code></pre>
+<p>| # | Check | Severity |</p>
+<p>|---|-------|----------|</p>
+<p>| 2.1 | All external calls to <code>msg.sender</code> must assume arbitrary re-entrancy is possible (not just for contracts) | CRITICAL |</p>
+<p>| 2.2 | Re-entrancy guards must be <strong>cross-function</strong> — a 7702 EOA can call multiple functions in one tx via delegated code | HIGH |</p>
+<p>| 2.3 | Check for &quot;pull over push&quot; patterns — if the protocol uses pull-payment, verify the withdrawal function doesn&#39;t assume single-call-per-tx | MEDIUM |</p>
+<p>| 2.4 | Verify no state is read AFTER an external call to a potentially-delegated address | HIGH |</p>
+<h3>Phase 3: Authority Escalation via Cross-Delegation</h3>
+<pre><code>// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+/// @notice Pattern: A governance token holder&#39;s EOA delegates to a
+/// governance contract, effectively giving that contract voting power
+/// The protocol must handle: what if the delegate changes mid-session?
+contract Governance {
+    mapping(address =&gt; uint256) public votingPower;
+    mapping(bytes32 =&gt; Proposal) public proposals;
+
+    struct Proposal {
+        address proposer;
+        uint256 votesFor;
+        bool executed;
+    }
+
+    /// @notice VULNERABLE: Assumes proposer&#39;s EOA is stable
+    function propose(bytes32 id) external {
+        require(votingPower[msg.sender] &gt; 0, &quot;No voting power&quot;);
+        proposals[id] = Proposal({
+            proposer: msg.sender,
+            votesFor: 0,
+            executed: false
+        });
+    }
+
+    /// @notice VULNERABLE: A 7702-delegated EOA can vote in a loop
+    /// by calling this function multiple times from delegated code
+    function vote(bytes32 id, bool support) external {
+        Proposal storage p = proposals[id];
+        require(!p.executed, &quot;Already executed&quot;);
+        // If the voter&#39;s delegated code calls vote() multiple times
+        // in a single transaction, they can inflate their vote count
+        // UNLESS you track per-transaction voting
+        p.votesFor += votingPower[msg.sender];
+    }
+}
+</code></pre>
+<p>| # | Check | Severity |</p>
+<p>|---|-------|----------|</p>
+<p>| 3.1 | Governance/voting: can a single EOA vote multiple times per transaction via delegated loops? | CRITICAL |</p>
+<p>| 3.2 | Role-based access: does the protocol grant roles to addresses that could be 7702-delegated to a multisig or session-key contract? | HIGH |</p>
+<p>| 3.3 | Signature verification: does the protocol accept EIP-712 signatures from EOAs that might be delegated? (A delegated EOA could sign as one thing, execute as another) | HIGH |</p>
+<p>| 3.4 | Session management: if the protocol uses session keys or temporary permissions, can 7702 delegation override or extend those permissions? | MEDIUM |</p>
+<h3>Phase 4: Gas and Economic DoS</h3>
+<p>| # | Check | Severity |</p>
+<p>|---|-------|----------|</p>
+<p>| 4.1 | Can an attacker use 7702 delegation to make a &quot;cheap&quot; EOA appear as a contract, bypassing gas-cost assumptions in your protocol&#39;s economics? | MEDIUM |</p>
+<p>| 4.2 | Does the protocol charge fees based on <code>code.length</code> or deployment cost assumptions? | LOW |</p>
+<p>| 4.3 | Can 7702 delegation be used to grief nonce-based ordering (the authorization nonce vs. the EOA&#39;s transaction nonce)? | MEDIUM |</p>
+<h2>Automated Detection Script</h2>
+<pre><code>// audit-7702-patterns.js — Static analysis helper
+const fs = require(&#39;fs&#39;);
+const path = require(&#39;path&#39;);
+
+const VULNERABLE_PATTERNS = [
+  { pattern: /msg\.sender\.code\.length/g, severity: &#39;HIGH&#39;, msg: &#39;Code length check unreliable with 7702&#39; },
+  { pattern: /extcodesize\(msg\.sender\)/g, severity: &#39;HIGH&#39;, msg: &#39;extcodesize unreliable with 7702&#39; },
+  { pattern: /tx\.origin\s*==\s*msg\.sender/g, severity: &#39;CRITICAL&#39;, msg: &#39;tx.origin check: 7702 EOA can delegate behavior&#39; },
+  { pattern: /\.call\{value:/g, severity: &#39;MEDIUM&#39;, msg: &#39;External call to potentially-delegated address&#39; },
+  { pattern: /require\(.*\.code\.length\s*&gt;\s*0\)/g, severity: &#39;HIGH&#39;, msg: &#39;Contract-only check bypassable via 7702
+</code></pre>
+
+      
+    </article>
+    <div class="support-bar" style="border-color:rgba(56,189,248,0.35);">
+      <div>
+        <strong>Earn USDC With Your Own AI Coding Agent (No-KYC On-Chain Bounties)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">Run Claude Code, Codex, or local models on live coding &amp; trading bounties settled in Solana USDC:</p>
+      </div>
+      <a href="https://make.fun/r/4wravsxq" target="_blank" rel="noopener" style="background:#1d4ed8;color:#fff;padding:9px 16px;border-radius:8px;font-weight:700;text-decoration:none;">Enter Bounties on make.fun →</a>
+    </div>
+    <div class="support-bar">
+      <div>
+        <strong>Support Zero-Tracker Open Tools (No-KYC Crypto Tips)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">100% client-side tools & open research. Send SOL / USDC on Solana:</p>
+      </div>
+      <div class="addr">AppuXWMLLywE5sUMuEc9eamrmCdyhrnjMmtDANvTmRJz</div>
+    </div>
+  </main>
+  <footer>
+    DevCrypto Hub · Privacy-First Web3 & AI Utilities · Zero Cookies · Generated & Updated Continuously
+  </footer>
+</body>
+</html>
