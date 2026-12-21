@@ -6,7 +6,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 
 > 100% client-side developer calculators, smart contract security tools, x402 / MCP utilities, and royalty-free studio audio packs. Zero cookies, zero logins, zero trackers.
 
-## Interactive Tools (244 Live)
+## Interactive Tools (245 Live)
 | Tool | Category | Live Link |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -166,6 +166,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 | **Foundry Invariant Sequence Bloat Minimizer** | `Security` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/foundry-invariant-fuzzer-sequence-bloat-mini.html) |
 | **Foundry Invariant Sequence Bisector & Handler Whitelist Filter Generator** | `Security` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/foundry-invariant-fuzz-sequence-bisect-and-w.html) |
 | **Foundry Gas Snapshot Regression Diff Analyzer** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/foundry-gas-snapshot-regression-diff-analyze.html) |
+| **Foundry Gas Cost Estimator & Optimization Advisor** | `EVM` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/foundry-gas-cost-estimator-solidity-optimiza.html) |
 | **Foundry Fuzz Invariant Correlation Matrix Generator** | `Security` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/foundry-fuzz-invariant-correlation-matrix-ge.html) |
 | **Foundry Fork Test State Diff Anomaly Detector** | `Security` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/foundry-fork-test-state-diff-anomaly-detecto.html) |
 | **Foundry Forge Test Generator: Invariant & Fuzz Assertion Builder** | `Security` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/foundry-forge-test-assertion-generator-invar.html) |

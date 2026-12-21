@@ -4,9 +4,9 @@
 
 ライブサイト: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah-limon.github.io/devcrypto-hub/feed.xml** | AIインデックス: **https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% ブラウザ完結・登録不要・Cookieゼロ。**244 個の開発者ツール**、**285 本のセキュリティ・AI収益化ガイド**、**13 セットのロイヤリティフリー音源**を無料公開中。
+> 100% ブラウザ完結・登録不要・Cookieゼロ。**245 個の開発者ツール**、**285 本のセキュリティ・AI収益化ガイド**、**13 セットのロイヤリティフリー音源**を無料公開中。
 
-## インタラクティブツール一覧 (244)
+## インタラクティブツール一覧 (245)
 - **[Solana Lamports, SOL & Priority Fee Calculator](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html)** (`Solana`) — Convert SOL to Lamports, estimate Solana compute unit priority fees in micro-lamports, and calculate USD cost instantly.
 - **[EVM Wei / Gwei / ETH & Gas Cost Calculator](https://shah-limon.github.io/devcrypto-hub/tools/evm-gas-calculator.html)** (`EVM / Solidity`) — Convert Wei, Gwei, and ETH accurately and estimate EIP-1559 Ethereum, Base, and Arbitrum transaction gas costs.
 - **[DeFi Impermanent Loss & APY/APR Compounding Calculator](https://shah-limon.github.io/devcrypto-hub/tools/defi-il-calculator.html)** (`DeFi Math`) — Simulate Uniswap v2/v3 / Raydium 50-50 liquidity pool impermanent loss vs HODL and compute exact daily compounding APY.
@@ -164,6 +164,7 @@
 - **[Foundry Invariant Sequence Bloat Minimizer](https://shah-limon.github.io/devcrypto-hub/tools/foundry-invariant-fuzzer-sequence-bloat-mini.html)** (`Security`) — Client-side tool that trims and canonicalizes Foundry invariant fuzz failure sequences into minimal reproducible call traces before filing audit findings.
 - **[Foundry Invariant Sequence Bisector & Handler Whitelist Filter Generator](https://shah-limon.github.io/devcrypto-hub/tools/foundry-invariant-fuzz-sequence-bisect-and-w.html)** (`Security`) — Paste a failing Foundry invariant counterexample call sequence to bisect the minimal failing prefix and generate a targeted handler selector whitelist that reproduces the violation.
 - **[Foundry Gas Snapshot Regression Diff Analyzer](https://shah-limon.github.io/devcrypto-hub/tools/foundry-gas-snapshot-regression-diff-analyze.html)** (`DevTools`) — Paste two Foundry gas snapshot outputs to instantly visualize per-function gas cost regressions, flag >5% bloat, and compute total suite overhead delta with a shareable report.
+- **[Foundry Gas Cost Estimator & Optimization Advisor](https://shah-limon.github.io/devcrypto-hub/tools/foundry-gas-cost-estimator-solidity-optimiza.html)** (`EVM`) — Free browser tool that analyzes Solidity function patterns, estimates Foundry gas costs for common operations, and recommends optimization strategies with projected savings.
 - **[Foundry Fuzz Invariant Correlation Matrix Generator](https://shah-limon.github.io/devcrypto-hub/tools/foundry-fuzz-invariant-correlation-matrix-ge.html)** (`Security`) — Generate a correlation matrix of Solidity storage variable pairs from Foundry invariant fuzzing runs to identify which state variables most frequently co-trigger reverts and guide targeted fuzz sequence construction.
 - **[Foundry Fork Test State Diff Anomaly Detector](https://shah-limon.github.io/devcrypto-hub/tools/foundry-fork-test-state-diff-anomaly-detecto.html)** (`Security`) — Parse Forge test traces and state diffs client-side to flag suspicious storage writes, unexpected balance changes, and privileged-call anomalies in fork tests.
 - **[Foundry Forge Test Generator: Invariant & Fuzz Assertion Builder](https://shah-limon.github.io/devcrypto-hub/tools/foundry-forge-test-assertion-generator-invar.html)** (`Security`) — Generate Foundry Solidity test templates with invariant and fuzz assertions from an ABI signature, state variable names, and risk checklist — client-side, zero-backend.
