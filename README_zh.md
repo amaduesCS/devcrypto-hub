@@ -4,9 +4,9 @@
 
 在线站点：**https://shah-limon.github.io/devcrypto-hub/** ｜ RSS：**https://shah-limon.github.io/devcrypto-hub/feed.xml** ｜ AI 索引：**https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **88 款免费开发/链上/AI 计算器**、**85 篇实战安全与无 KYC 变现蓝图**，以及 **8 套免版权游戏音乐与音效包**。
+> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **89 款免费开发/链上/AI 计算器**、**85 篇实战安全与无 KYC 变现蓝图**，以及 **8 套免版权游戏音乐与音效包**。
 
-## 免费在线工具（已上线 88 款）
+## 免费在线工具（已上线 89 款）
 | 工具名称 | 分类 | 在线直达 |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -86,6 +86,7 @@
 | **EIP-7702 Delegation Authorization Risk Analyzer** | `EVM` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/eip-7702-delegation-authorization-risk-analy.html) |
 | **EIP-7702 Delegation Authorization Replay & Chain-ID Auditor** | `EVM` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/eip-7702-delegation-authorization-replay-aud.html) |
 | **Stablecoin Depeg Probability & Historical Stress Test Calculator** | `DeFi` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/defi-stablecoin-peg-depeg-historical-probabi.html) |
+| **Perp Funding Rate & Basis Arbitrage PnL Calculator** | `DeFi` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/defi-perp-funding-rate-basis-arb-calculator.html) |
 | **Perp DEX Funding Rate APR & Basis Arbitrage Calculator** | `DeFi Math` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/defi-funding-rate-apr-calculator.html) |
 | **LTV Health Factor & Liquidation Distance Calculator** | `DeFi` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/defi-borrow-ltv-health-factor-liquidation-di.html) |
 | **Tokenomics Vesting, Cliff & Unlock Schedule Simulator** | `DeFi Math` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/crypto-token-vesting-cliff-simulator.html) |
