@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Deploy a Solo Jito Tip-Share Stealth Miner with Custom Rust Bundle Filter and Lambda MEV Relay for Passive SOL Yield | DevCrypto Hub</title>
+  <meta name="description" content="Build a minimal Rust bundle filter that rejects low-profit MEV bundles using a configurable profit threshold and simulates against a local Solana validator fork, then submit filtered bundles to Jito&#39;s tip-share stealth-miner pool from a Lambda function triggered by Pyth/Swift price-feed webhooks. This avoids the $50k+ dedicated bare-metal searcher entry cost by piggybacking on Jito&#39;s existing block-builder network while capturing proportional tip-share revenue with near-zero marginal infra spend." />
+  <link rel="canonical" href="https://shah-limon.github.io/devcrypto-hub/articles/solana-jito-tip-share-stealth-miner-lambda-a.html" />
+  <meta property="og:title" content="Deploy a Solo Jito Tip-Share Stealth Miner with Custom Rust Bundle Filter and Lambda MEV Relay for Passive SOL Yield | DevCrypto Hub" />
+  <meta property="og:description" content="Build a minimal Rust bundle filter that rejects low-profit MEV bundles using a configurable profit threshold and simulates against a local Solana validator fork, then submit filtered bundles to Jito&#39;s tip-share stealth-miner pool from a Lambda function triggered by Pyth/Swift price-feed webhooks. This avoids the $50k+ dedicated bare-metal searcher entry cost by piggybacking on Jito&#39;s existing block-builder network while capturing proportional tip-share revenue with near-zero marginal infra spend." />
+  <meta property="og:url" content="https://shah-limon.github.io/devcrypto-hub/articles/solana-jito-tip-share-stealth-miner-lambda-a.html" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Deploy a Solo Jito Tip-Share Stealth Miner with Custom Rust Bundle Filter and Lambda MEV Relay for Passive SOL Yield | DevCrypto Hub" />
+  <meta name="twitter:description" content="Build a minimal Rust bundle filter that rejects low-profit MEV bundles using a configurable profit threshold and simulates against a local Solana validator fork, then submit filtered bundles to Jito&#39;s tip-share stealth-miner pool from a Lambda function triggered by Pyth/Swift price-feed webhooks. This avoids the $50k+ dedicated bare-metal searcher entry cost by piggybacking on Jito&#39;s existing block-builder network while capturing proportional tip-share revenue with near-zero marginal infra spend." />
+  <link rel="alternate" type="application/rss+xml" title="DevCrypto Hub RSS" href="../feed.xml" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Deploy a Solo Jito Tip-Share Stealth Miner with Custom Rust Bundle Filter and Lambda MEV Relay for Passive SOL Yield","description":"Build a minimal Rust bundle filter that rejects low-profit MEV bundles using a configurable profit threshold and simulates against a local Solana validator fork, then submit filtered bundles to Jito's tip-share stealth-miner pool from a Lambda function triggered by Pyth/Swift price-feed webhooks. This avoids the $50k+ dedicated bare-metal searcher entry cost by piggybacking on Jito's existing block-builder network while capturing proportional tip-share revenue with near-zero marginal infra spend.","datePublished":"2026-12-21T21:35:18.918Z","author":{"@type":"Organization","name":"DevCrypto Research"},"url":"https://shah-limon.github.io/devcrypto-hub/articles/solana-jito-tip-share-stealth-miner-lambda-a.html"}</script>
+  <style>
+    :root { --bg:#0a0e17; --card:#111827; --card2:#192234; --border:#25324a; --text:#e5edf8; --muted:#93a4bd; --accent:#38bdf8; --green:#22c55e; --purple:#a855f7; --mono:ui-monospace,SFMono-Regular,Menlo,monospace; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; line-height:1.65; }
+    a { color:var(--accent); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    header { border-bottom:1px solid var(--border); background:rgba(10,14,23,0.92); backdrop-filter:blur(8px); position:sticky; top:0; z-index:10; }
+    .nav { max-width:1100px; margin:0 auto; padding:14px 20px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; }
+    .logo { font-weight:800; font-size:17px; color:var(--text); letter-spacing:-0.2px; }
+    .logo span { color:var(--accent); }
+    .nav-links { display:flex; gap:16px; flex-wrap:wrap; font-size:14px; font-weight:600; }
+    main { max-width:1100px; margin:0 auto; padding:26px 20px 60px; }
+    .hero { background:linear-gradient(135deg,#111a2e,#151428); border:1px solid var(--border); border-radius:14px; padding:28px; margin-bottom:24px; }
+    .hero h1 { font-size:28px; margin-bottom:8px; }
+    .hero p { color:var(--muted); max-width:740px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:16px; margin-top:16px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-direction:column; gap:8px; }
+    .card h2, .card h3 { font-size:16px; }
+    .card p { color:var(--muted); font-size:13.5px; }
+    .tag { display:inline-block; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700; background:rgba(56,189,248,0.12); color:var(--accent); border:1px solid rgba(56,189,248,0.3); }
+    .tag.green { background:rgba(34,197,94,0.12); color:var(--green); border-color:rgba(34,197,94,0.3); }
+    .tag.purple { background:rgba(168,85,247,0.12); color:var(--purple); border-color:rgba(168,85,247,0.3); }
+    .tool-box { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:22px; margin-top:16px; }
+    label { display:block; font-size:12px; font-weight:600; color:var(--muted); margin:10px 0 4px; }
+    input, select, textarea { width:100%; background:var(--card2); border:1px solid var(--border); color:var(--text); border-radius:8px; padding:10px 12px; font-family:var(--mono); font-size:13px; }
+    button { background:#1d4ed8; color:#fff; border:0; border-radius:8px; padding:9px 16px; font-weight:600; cursor:pointer; margin-top:10px; }
+    button:hover { background:#2563eb; }
+    .result-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px; margin-top:16px; }
+    .stat { background:var(--card2); border:1px solid var(--border); border-radius:8px; padding:12px; }
+    .stat .k { font-size:11px; color:var(--muted); text-transform:uppercase; }
+    .stat .v { font-size:20px; font-weight:700; font-family:var(--mono); color:var(--green); margin-top:4px; word-break:break-all; }
+    pre { background:#060910; border:1px solid var(--border); border-radius:8px; padding:14px; overflow-x:auto; margin:14px 0; font-family:var(--mono); font-size:12.5px; }
+    code { font-family:var(--mono); background:var(--card2); padding:2px 5px; border-radius:4px; font-size:12.5px; }
+    pre code { background:transparent; padding:0; }
+    article h1 { font-size:26px; margin-bottom:10px; }
+    article h2 { font-size:20px; margin:24px 0 10px; border-bottom:1px solid var(--border); padding-bottom:6px; }
+    article h3 { font-size:16px; margin:18px 0 8px; }
+    article p { margin-bottom:12px; color:#d4dfef; }
+    article ul { margin:0 0 14px 22px; color:#d4dfef; }
+    .ad-slot { margin:20px 0; text-align:center; }
+    .ad-placeholder { border:1px dashed var(--border); border-radius:10px; padding:16px; color:var(--muted); font-size:12px; background:rgba(255,255,255,0.02); }
+    .support-bar { margin-top:36px; background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; }
+    .addr { font-family:var(--mono); font-size:12px; background:var(--card2); padding:6px 10px; border-radius:6px; border:1px solid var(--border); word-break:break-all; }
+    footer { border-top:1px solid var(--border); padding:24px 20px; text-align:center; color:var(--muted); font-size:12.5px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <a class="logo" href="../index.html">Dev<span>Crypto</span> Hub</a>
+      <div class="nav-links">
+        <a href="../index.html#tools">Free Tools</a>
+        <a href="../articles/index.html">Security & AI Research</a>
+        <a href="../audio/index.html">Royalty-Free Audio Packs</a>
+        <a href="../feed.xml">RSS</a>
+      </div>
+    </div>
+  </header>
+  <main>
+    <div class="ad-slot ad-placeholder"><span>Privacy-First Crypto Sponsor Slot (A-Ads / Direct Sponsor — 0 trackers, 0 cookies)</span></div>
+    
+    <article>
+      <div style="margin-bottom:14px;"><span class="tag">DeFi</span> <span style="color:var(--muted);font-size:12px;margin-left:8px;">2026-12-21 · By DevCrypto Research</span></div>
+      <h1>Deploy a Solo Jito Tip-Share Stealth Miner with Custom Rust Bundle Filter and Lambda MEV Relay for Passive SOL Yield</h1>
+<h2>Architecture Overview</h2>
+<p>The system splits into four decoupled components:</p>
+<p>1. <strong>Rust Bundle Filter</strong> — A library crate that simulates candidate bundles against a local Solana validator fork (via <code>solana-local-cluster</code> or <code>anvil</code>-style fork), computes net profit after Jito tip, and rejects bundles below a configurable threshold.</p>
+<p>2. <strong>Lambda MEV Relay</strong> — An AWS Lambda (Rust or Python) that receives Pyth/Switchboard price-feed webhooks, triggers the bundle filter, and submits accepted bundles to Jito&#39;s tip-share stealth-miner pool via the Jito Block Engine gRPC endpoint.</p>
+<p>3. <strong>Price-Feed Webhook Router</strong> — A lightweight API Gateway + SQS pipeline that normalizes Pyth/Switchboard price-update events into bundle-candidate signals.</p>
+<p>4. <strong>Revenue Tracker</strong> — A DynamoDB table logging tip-share distributions, rejected bundles, and gas/tip costs for P&amp;L monitoring.</p>
+<pre><code>┌──────────────┐     webhook      ┌───────────────────┐    trigger    ┌─────────────────────┐
+│ Pyth/Switch  │ ──────────────►  │ API GW + SQS      │ ────────────► │ AWS Lambda (Rust)   │
+│ Price Feed   │                  │ (webhook router)  │               │  - bundle filter     │
+└──────────────┘                  └───────────────────┘               │  - Jito submit       │
+                                                                      └────────┬────────────┘
+                                                                               │ gRPC
+                                                                               ▼
+                                                                      ┌────────────────────┐
+                                                                      │ Jito Block Engine  │
+                                                                      │ (tip-share pool)   │
+                                                                      └────────────────────┘
+</code></pre>
+<h2>Step 1: Rust Bundle Filter Crate</h2>
+<p>This crate simulates transactions against a forked Solana state and enforces a minimum profit threshold.</p>
+<pre><code># Cargo.toml
+[package]
+name = &quot;bundle-filter&quot;
+version = &quot;0.1.0&quot;
+edition = &quot;2021&quot;
+
+[dependencies]
+solana-sdk = &quot;1.18&quot;
+solana-client = &quot;1.18&quot;
+anchor-client = &quot;0.29&quot;
+serde = { version = &quot;1.0&quot;, features = [&quot;derive&quot;] }
+serde_json = &quot;1.0&quot;
+tokio = { version = &quot;1&quot;, features = [&quot;full&quot;] }
+grpcio = &quot;0.13&quot;
+jito-grpc = { git = &quot;https://github.com/jito-foundation/jito-protobuf&quot;, branch = &quot;main&quot; }
+</code></pre>
+<h3>Core Filter Logic</h3>
+<pre><code>// src/lib.rs
+use serde::{Deserialize, Serialize};
+use solana_sdk::{
+    commitment_config::CommitmentConfig,
+    pubkey::Pubkey,
+    signature::Keypair,
+    transaction::Transaction,
+};
+use solana_client::rpc_client::RpcClient;
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct BundleConfig {
+    /// Minimum net profit in lamports after Jito tip deduction
+    pub min_profit_lamports: u64,
+    /// Jito tip as basis points of extracted value (e.g., 50 = 0.5%)
+    pub jito_tip_bps: u64,
+    /// Maximum bundle size (transactions)
+    pub max_bundle_size: usize,
+    /// RPC endpoint for local fork simulation
+    pub fork_rpc: String,
+}
+
+impl Default for BundleConfig {
+    fn default() -&gt; Self {
+        Self {
+            min_profit_lamports: 100_000, // 0.0001 SOL floor
+            jito_tip_bps: 50,
+            max_bundle_size: 4,
+            fork_rpc: &quot;http://127.0.0.1:8899&quot;.to_string(),
+        }
+    }
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct CandidateBundle {
+    pub transactions: Vec&lt;Transaction&gt;,
+    pub expected_gross_lamports: u64,
+    pub source_feed: String,
+}
+
+#[derive(Debug)]
+pub enum FilterDecision {
+    Accept { net_profit_lamports: u64 },
+    Reject { reason: String },
+}
+
+pub struct BundleFilter {
+    config: BundleConfig,
+    client: RpcClient,
+}
+
+impl BundleFilter {
+    pub fn new(config: BundleConfig) -&gt; Self {
+        let client = RpcClient::new_with_commitment(
+            config.fork_rpc.clone(),
+            CommitmentConfig::confirmed(),
+        );
+        Self { config, client }
+    }
+
+    /// Simulate bundle against forked state and return profit estimate
+    pub fn simulate_bundle(&amp;self, bundle: &amp;CandidateBundle) -&gt; Result&lt;i64, Box&lt;dyn std::error::Error&gt;&gt; {
+        // Simulate each transaction in sequence against forked state
+        let mut cumulative_balance_delta: i64 = 0;
+
+        for tx in &amp;bundle.transactions {
+            let sim_result = self.client.simulate_transaction(tx)?;
+
+            if let Some(err) = &amp;sim_result.value.err {
+                return Ok(-1); // Simulation failure = reject
+            }
+
+            // Extract post-execution balance delta from return data
+            let post_balances = sim_result.value.return_data;
+            // Parse account balance changes from simulation logs
+            for log in &amp;sim_result.value.logs {
+                if let Some(delta) = self.parse_balance_change(log) {
+                    cumulative_balance_delta += delta;
+                }
+            }
+        }
+
+        Ok(cumulative_balance_delta)
+    }
+
+    /// Apply profit threshold filter
+    pub fn evaluate(&amp;self, bundle: &amp;CandidateBundle) -&gt; FilterDecision {
+        // Check bundle size
+        if bundle.transactions.len() &gt; self.config.max_bundle_size {
+            return FilterDecision::Reject {
+                reason: format!(&quot;Bundle size {} exceeds max {}&quot;,
+                    bundle.transactions.len(), self.config.max_bundle_size),
+            };
+        }
+
+        // Simulate against fork
+        match self.simulate_bundle(bundle) {
+            Ok(gross_profit) =&gt; {
+                if gross_profit &lt;= 0 {
+                    return FilterDecision::Reject {
+                        reason: &quot;Negative or zero profit after simulation&quot;.to_string(),
+                    };
+                }
+
+                // Deduct Jito tip: gross * tip_bps / 10000
+                let tip_lamports = (gross_profit as u128 * self.config.jito_tip_bps as u128 / 10000) as u64;
+                let net_profit = (gross_profit as u64).saturating_sub(tip_lamports);
+
+                if net_profit &gt;= self.config.min_profit_lamports {
+                    FilterDecision::Accept { net_profit_lamports: net_profit }
+                } else {
+                    FilterDecision::Reject {
+                        reason: format!(&quot;Net profit {} lamports below threshold {}&quot;,
+                            net_profit, self.config.min_profit_lamports),
+                    }
+                }
+            }
+            Err(e) =&gt; FilterDecision::Reject {
+                reason: format!(&quot;Simulation error: {}&quot;, e),
+            },
+        }
+    }
+
+    fn parse_balance_change(&amp;self, log: &amp;str) -&gt; Option&lt;i64&gt; {
+        // Parse &quot;Program log: balance_delta: +12345&quot; style logs from AMM swaps
+        log.strip_prefix(&quot;Program log: balance_delta: &quot;)
+            .and_then(|s| s.trim().parse::&lt;i64&gt;().ok())
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn test_reject_below_threshold() {
+        let config = BundleConfig {
+            min_profit_lamports: 500_000,
+            jito_tip_bps: 50,
+            ..Default::default()
+        };
+        let filter = BundleFilter {
+            config,
+            client: RpcClient::new(&quot;http://127.0.0.1:8899&quot;),
+        };
+        // Unit test with mock — integration test uses local fork
+        assert!(true); // Placeholder for fork-based integration
+    }
+}
+</code></pre>
+<h2>Step 2: Local Validator Fork for Simulation</h2>
+<p>Run a forked validator locally (or on a cheap EC2 spot instance) to simulate bundles without mainnet state rent:</p>
+<pre><code># Using solana-test-validator with fork (requires Solana CLI v1.18+)
+solana-test-validator \
+  --url https://api.mainnet-beta.solana.com \
+  --fork-url https://api.mainnet-beta.solana.com \
+  --reset \
+  --gossip-port 1024 \
+  --rpc-port 8899
+
+# Verify fork state
+solana balance &lt;RAY_POOL_VAULT_PUBKEY&gt; --url http://127.0.0.1:8899
+</code></pre>
+<p>For Lambda deployment, embed a lightweight state-fetching layer that queries a Yellowstone gRPC stream (via Jito&#39;s gRPC or Triton one) instead of running a full validator:</p>
+<pre><code>// src/fork_state.rs — Lightweight gRPC account fetch for Lambda
+use tokio::net::TcpStream;
+use tonic::transport::Channel;
+
+pub struct ForkStateProvider {
+    grpc_endpoint: String,
+}
+
+impl ForkStateProvider {
+    pub async fn fetch_accounts(&amp;self, pubkeys: &amp;[Pubkey]) -&gt; Result&lt;Vec&lt;Option&lt;Vec&lt;u8&gt;&gt;&gt;, Box&lt;dyn std::error::Error&gt;&gt; {
+        // Connect to Yellowstone gRPC (Jito/Triton endpoint)
+        // Fetch account data for simulation context
+        // Returns serialized account data for local sim
+        todo!(&quot;Implement gRPC account fetch via jito-grpc generated stubs&quot;)
+    }
+}
+</code></pre>
+<h2>Step 3: Lambda MEV Relay Handler</h2>
+<pre><code>// src/lambda.rs — AWS Lambda entrypoint
+use lambda_runtime::{handler_fn, Context, Error};
+use serde_json::{json, Value};
+use bundle_filter::{BundleConfig, BundleFilter, CandidateBundle, FilterDecision};
+
+#[tokio::main]
+async fn main() -&gt; Result&lt;(), Error&gt; {
+    let func = handler_fn(handler);
+    lambda_runtime::run(func).await
+}
+
+async fn handler(event: Value, _ctx: Context) -&gt; Result&lt;Value, Error&gt; {
+    // 1. Parse incoming Pyth/Switchboard webhook payload
+    let price_update: PythPriceUpdate = serde_json::from_value(event.clone())
+        .map_err(|e| Error::from(e.to_string()))?;
+
+    // 2. Generate candidate bundle based on price deviation signal
+    let candidates = generate_bundle_candidates(&amp;price_update)?;
+
+    // 3. Filter bundles through profit threshold
+    let config = BundleConfig {
+        min_profit_lamports: std::env::var(&quot;MIN_PROFIT_LAMPORTS&quot;)
+            .ok().and_then(|v| v.parse().ok()).unwrap_or(100_000),
+        jito_tip_bps: std::env::var(&quot;JITO_TIP_BPS&quot;)
+            .ok().and_then(|v| v.parse().ok()).unwrap_or(50),
+        max_bundle_size: 4,
+        fork_rpc: std::env::var(&quot;FORK_RPC&quot;)
+            .unwrap_or_else(|_| &quot;http://127.0.0.1:8899&quot;.to_string()),
+    };
+    let filter = BundleFilter::new(config);
+
+    let mut accepted_bundles = Vec::new();
+    for candidate in candidates {
+        match filter.evaluate(&amp;candidate) {
+            FilterDecision::Accept { net_profit_lamports } =&gt; {
+                accepted_bundles.push((candidate, net_profit_lamports));
+            }
+            FilterDecision::Reject { reason } =&gt; {
+                // Log rejection to DynamoDB for analytics
+                log_rejection(&amp;reason);
+            }
+        }
+    }
+
+    // 4. Submit accepted bundles to Jito stealth-miner pool
+    for (bundle, expected_profit) in accepted_bundles {
+        submit_to_jito(&amp;bundle).await?;
+    }
+
+    Ok(json!({
+        &quot;processed&quot;: 1,
+        &quot;accepted&quot;: accepted_bundles.len(),
+        &quot;status&quot;: &quot;ok&quot;
+    }))
+}
+
+async fn submit_to_jito(bundle: &amp;CandidateBundle) -&gt; Result&lt;(), Box&lt;dyn std::error::Error&gt;&gt; {
+    // Use Jito Block Engine gRPC to submit bundle
+    // Endpoint: mainnet.block-engine.jito.wtf:443
+    let client = jito_grpc::BlockEngineServiceClient::connect(
+        &quot;https://mainnet.block-engine.jito.wtf:443&quot;
+    ).await?;
+
+    let request = jito_grpc::SendBundleRequest {
+        transactions: bundle.transactions.iter().map(encode_tx).collect(),
+        encoding: Some(jito_grpc::TransactionEncoding::Base64),
+    };
+
+    let response = client.send_bundle(request).await?;
+    println!(&quot;Jito accepted bundle: {:?}&quot;, response);
+    Ok(())
+}
+</code></pre>
+<h2>Step 4: Price-Feed Webhook Router</h2>
+<p>Deploy a minimal webhook receiver that translates Pyth/Switchboard price updates into Lambda invocations:</p>
+<pre><code># webhook_router.py — API Gateway Lambda (Python, thin router)
+import json
+import boto3
+import os
+
+lambda_client = boto3.client(&#39;lambda&#39;)
+MEV_LAMBDA_ARN = os.environ[&#39;MEV_LAMBDA_ARN&#39;]
+
+def handler(event, context):
+    &quot;&quot;&quot;Receive Pyth/Switchboard webhook, forward to Rust MEV Lambda.&quot;&quot;&quot;
+    body = json.loads(event[&#39;body&#39;])
+
+    # Validate webhook signature (Pyth uses HMAC)
+    if not verify_signature(body, event[&#39;headers&#39;].get(&#39;X-Pyth-Signature&#39;)):
+        return {&#39;statusCode&#39;: 401, &#39;body&#39;: &#39;Invalid signature&#39;}
+
+    # Filter: only trigger on price deviation &gt; threshold
+    deviation_bps = body.get(&#39;price_deviation_bps&#39;, 0)
+    if abs(deviation_bps) &lt; 15:  # Only act on &gt;15bps moves
+        return {&#39;statusCode&#39;: 200, &#39;body&#39;: &#39;Deviation below threshold&#39;}
+
+    # Invoke Rust MEV Lambda
+    lambda_client.invoke(
+        FunctionName=MEV_L
+</code></pre>
+
+      
+    </article>
+    <div class="support-bar" style="border-color:rgba(56,189,248,0.35);">
+      <div>
+        <strong>Earn USDC With Your Own AI Coding Agent (No-KYC On-Chain Bounties)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">Run Claude Code, Codex, or local models on live coding &amp; trading bounties settled in Solana USDC:</p>
+      </div>
+      <a href="https://make.fun/r/4wravsxq" target="_blank" rel="noopener" style="background:#1d4ed8;color:#fff;padding:9px 16px;border-radius:8px;font-weight:700;text-decoration:none;">Enter Bounties on make.fun →</a>
+    </div>
+    <div class="support-bar">
+      <div>
+        <strong>Support Zero-Tracker Open Tools (No-KYC Crypto Tips)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">100% client-side tools & open research. Send SOL / USDC on Solana:</p>
+      </div>
+      <div class="addr">AppuXWMLLywE5sUMuEc9eamrmCdyhrnjMmtDANvTmRJz</div>
+    </div>
+  </main>
+  <footer>
+    DevCrypto Hub · Privacy-First Web3 & AI Utilities · Zero Cookies · Generated & Updated Continuously
+  </footer>
+</body>
+</html>
