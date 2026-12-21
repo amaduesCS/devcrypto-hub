@@ -4,9 +4,9 @@
 
 在线站点：**https://shah-limon.github.io/devcrypto-hub/** ｜ RSS：**https://shah-limon.github.io/devcrypto-hub/feed.xml** ｜ AI 索引：**https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **239 款免费开发/链上/AI 计算器**、**280 篇实战安全与无 KYC 变现蓝图**，以及 **13 套免版权游戏音乐与音效包**。
+> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **240 款免费开发/链上/AI 计算器**、**280 篇实战安全与无 KYC 变现蓝图**，以及 **13 套免版权游戏音乐与音效包**。
 
-## 免费在线工具（已上线 239 款）
+## 免费在线工具（已上线 240 款）
 | 工具名称 | 分类 | 在线直达 |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -200,6 +200,7 @@
 | **EVM Calldata & 4-Byte Selector Decoder** | `EVM` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/evm-calldata-4byte-selector-decoder.html) |
 | **ERC-8004 On-Chain Agent Identity Registry & DID Resolver Validator** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/erc8004-onchain-agent-identity-did-resolver-.html) |
 | **ERC-4626 Vault Inflation Attack Profit Calculator** | `DeFi` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/erc4626-inflation-attack-profit-calculator-f.html) |
+| **ERC-4626 Inflation Attack Cost Simulator & Share Price Calculator** | `Security` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/erc4626-inflation-attack-cost-simulator-shar.html) |
 | **ERC-4337 UserOperation Nonce Gap & Paymaster Validation Audit** | `EVM` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/erc4337-userop-nonce-sequence-gap-and-paymas.html) |
 | **ERC-4337 UserOperation Calldata & Gas Padding Validator** | `EVM` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/erc4337-userop-calldata-gas-padding-validato.html) |
 | **ERC-4337 Paymaster Gas Sponsorship & Billing Engine** | `EVM` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/erc4337-paymaster-gas-sponsorship-billing-engine.html) |
