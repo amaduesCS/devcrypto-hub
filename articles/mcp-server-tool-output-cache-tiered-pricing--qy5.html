@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Solve LLM context-window redundancy by building a tiered cache layer for MCP tool outputs — hash results, dedupe across sessions, and charge per unique query at 10× margin | DevCrypto Hub</title>
+  <meta name="description" content="Build CacheMCP: hash MCP tool outputs, TTL-cache across sessions, bill unique queries via Stripe at 10× margin — turn agent redundancy into MRR." />
+  <link rel="canonical" href="https://shah-limon.github.io/devcrypto-hub/articles/mcp-server-tool-output-cache-tiered-pricing--qy5.html" />
+  <meta property="og:title" content="Solve LLM context-window redundancy by building a tiered cache layer for MCP tool outputs — hash results, dedupe across sessions, and charge per unique query at 10× margin | DevCrypto Hub" />
+  <meta property="og:description" content="Build CacheMCP: hash MCP tool outputs, TTL-cache across sessions, bill unique queries via Stripe at 10× margin — turn agent redundancy into MRR." />
+  <meta property="og:url" content="https://shah-limon.github.io/devcrypto-hub/articles/mcp-server-tool-output-cache-tiered-pricing--qy5.html" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Solve LLM context-window redundancy by building a tiered cache layer for MCP tool outputs — hash results, dedupe across sessions, and charge per unique query at 10× margin | DevCrypto Hub" />
+  <meta name="twitter:description" content="Build CacheMCP: hash MCP tool outputs, TTL-cache across sessions, bill unique queries via Stripe at 10× margin — turn agent redundancy into MRR." />
+  <link rel="alternate" type="application/rss+xml" title="DevCrypto Hub RSS" href="../feed.xml" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Solve LLM context-window redundancy by building a tiered cache layer for MCP tool outputs — hash results, dedupe across sessions, and charge per unique query at 10× margin","description":"Build CacheMCP: hash MCP tool outputs, TTL-cache across sessions, bill unique queries via Stripe at 10× margin — turn agent redundancy into MRR.","datePublished":"2026-12-21T21:38:56.889Z","author":{"@type":"Organization","name":"DevCrypto Research"},"url":"https://shah-limon.github.io/devcrypto-hub/articles/mcp-server-tool-output-cache-tiered-pricing--qy5.html"}</script>
+  <style>
+    :root { --bg:#0a0e17; --card:#111827; --card2:#192234; --border:#25324a; --text:#e5edf8; --muted:#93a4bd; --accent:#38bdf8; --green:#22c55e; --purple:#a855f7; --mono:ui-monospace,SFMono-Regular,Menlo,monospace; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; line-height:1.65; }
+    a { color:var(--accent); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    header { border-bottom:1px solid var(--border); background:rgba(10,14,23,0.92); backdrop-filter:blur(8px); position:sticky; top:0; z-index:10; }
+    .nav { max-width:1100px; margin:0 auto; padding:14px 20px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; }
+    .logo { font-weight:800; font-size:17px; color:var(--text); letter-spacing:-0.2px; }
+    .logo span { color:var(--accent); }
+    .nav-links { display:flex; gap:16px; flex-wrap:wrap; font-size:14px; font-weight:600; }
+    main { max-width:1100px; margin:0 auto; padding:26px 20px 60px; }
+    .hero { background:linear-gradient(135deg,#111a2e,#151428); border:1px solid var(--border); border-radius:14px; padding:28px; margin-bottom:24px; }
+    .hero h1 { font-size:28px; margin-bottom:8px; }
+    .hero p { color:var(--muted); max-width:740px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:16px; margin-top:16px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-direction:column; gap:8px; }
+    .card h2, .card h3 { font-size:16px; }
+    .card p { color:var(--muted); font-size:13.5px; }
+    .tag { display:inline-block; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700; background:rgba(56,189,248,0.12); color:var(--accent); border:1px solid rgba(56,189,248,0.3); }
+    .tag.green { background:rgba(34,197,94,0.12); color:var(--green); border-color:rgba(34,197,94,0.3); }
+    .tag.purple { background:rgba(168,85,247,0.12); color:var(--purple); border-color:rgba(168,85,247,0.3); }
+    .tool-box { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:22px; margin-top:16px; }
+    label { display:block; font-size:12px; font-weight:600; color:var(--muted); margin:10px 0 4px; }
+    input, select, textarea { width:100%; background:var(--card2); border:1px solid var(--border); color:var(--text); border-radius:8px; padding:10px 12px; font-family:var(--mono); font-size:13px; }
+    button { background:#1d4ed8; color:#fff; border:0; border-radius:8px; padding:9px 16px; font-weight:600; cursor:pointer; margin-top:10px; }
+    button:hover { background:#2563eb; }
+    .result-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px; margin-top:16px; }
+    .stat { background:var(--card2); border:1px solid var(--border); border-radius:8px; padding:12px; }
+    .stat .k { font-size:11px; color:var(--muted); text-transform:uppercase; }
+    .stat .v { font-size:20px; font-weight:700; font-family:var(--mono); color:var(--green); margin-top:4px; word-break:break-all; }
+    pre { background:#060910; border:1px solid var(--border); border-radius:8px; padding:14px; overflow-x:auto; margin:14px 0; font-family:var(--mono); font-size:12.5px; }
+    code { font-family:var(--mono); background:var(--card2); padding:2px 5px; border-radius:4px; font-size:12.5px; }
+    pre code { background:transparent; padding:0; }
+    article h1 { font-size:26px; margin-bottom:10px; }
+    article h2 { font-size:20px; margin:24px 0 10px; border-bottom:1px solid var(--border); padding-bottom:6px; }
+    article h3 { font-size:16px; margin:18px 0 8px; }
+    article p { margin-bottom:12px; color:#d4dfef; }
+    article ul { margin:0 0 14px 22px; color:#d4dfef; }
+    .ad-slot { margin:20px 0; text-align:center; }
+    .ad-placeholder { border:1px dashed var(--border); border-radius:10px; padding:16px; color:var(--muted); font-size:12px; background:rgba(255,255,255,0.02); }
+    .support-bar { margin-top:36px; background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; }
+    .addr { font-family:var(--mono); font-size:12px; background:var(--card2); padding:6px 10px; border-radius:6px; border:1px solid var(--border); word-break:break-all; }
+    footer { border-top:1px solid var(--border); padding:24px 20px; text-align:center; color:var(--muted); font-size:12.5px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <a class="logo" href="../index.html">Dev<span>Crypto</span> Hub</a>
+      <div class="nav-links">
+        <a href="../index.html#tools">Free Tools</a>
+        <a href="../articles/index.html">Security & AI Research</a>
+        <a href="../audio/index.html">Royalty-Free Audio Packs</a>
+        <a href="../feed.xml">RSS</a>
+      </div>
+    </div>
+  </header>
+  <main>
+    <div class="ad-slot ad-placeholder"><span>Privacy-First Crypto Sponsor Slot (A-Ads / Direct Sponsor — 0 trackers, 0 cookies)</span></div>
+    
+    <article>
+      <div style="margin-bottom:14px;"><span class="tag">AI Agents</span> <span style="color:var(--muted);font-size:12px;margin-left:8px;">2026-12-21 · By DevCrypto Research</span></div>
+      <h1>Solve LLM Context-Window Redundancy by Building a Tiered Cache Layer for MCP Tool Outputs — Hash Results, Dedupe Across Sessions, and Charge Per Unique Query at 10× Margin</h1>
+<p>LLM agents burn 30–60% of their context window re-fetching identical tool outputs (same price feed, same on-chain balance, same doc chunk) within a session and across users. This playbook ships <strong>CacheMCP</strong>: a drop-in MCP server that hashes tool calls, returns cached results with TTL invalidation, and bills per unique query via Stripe metered billing. You monetize the redundancy.</p>
+<p>---</p>
+<h2>1. Architecture (30-second read)</h2>
+<pre><code>Agent (Claude/GPT/Cursor)
+   │  MCP stdio/SSE
+   ▼
+┌─────────────────────────────────────────┐
+│  CacheMCP Server (FastMCP)              │
+│  ┌───────────┐  ┌──────────┐  ┌──────┐  │
+│  │ Normalizer│→ │ Hash Key │→ │Redis │  │  ← L1 (60s–1h TTL)
+│  └───────────┘  └──────────┘  └──────┘  │
+│                     │           │       │
+│                     ▼           ▼       │
+│              ┌────────────┐  ┌────────┐ │
+│              │ Upstream   │  │ Postgres│ │ ← L2 (audit + billing)
+│              │ Fetcher    │  │ ledger │ │
+│              └────────────┘  └────────┘ │
+│                     │                   │
+│                     ▼                   │
+│              ┌────────────┐             │
+│              │ Stripe     │             │
+│              │ Meter API  │             │
+│              └────────────┘             │
+└─────────────────────────────────────────┘
+</code></pre>
+<p><strong>Key invariant:</strong> bill on <strong>cache miss</strong> (unique query), not on hit. Hits are free — that&#39;s the value prop. Misses are the metered unit.</p>
+<p>---</p>
+<h2>2. Core: Hash + Normalize + TTL Cache</h2>
+<pre><code># cachecore.py
+import hashlib, json, time, os
+from typing import Any
+import redis.asyncio as redis
+
+R = redis.from_url(os.environ[&quot;REDIS_URL&quot;], decode_responses=True)
+
+def canonical_key(tool: str, args: dict[str, Any]) -&gt; str:
+    # Sort keys, strip volatile fields, normalize numbers
+    clean = {k: v for k, v in sorted(args.items()) if k not in {&quot;_ts&quot;, &quot;request_id&quot;}}
+    blob = json.dumps({&quot;t&quot;: tool, &quot;a&quot;: clean}, sort_keys=True, separators=(&quot;,&quot;, &quot;:&quot;))
+    return f&quot;cmcp:{tool}:{hashlib.sha256(blob.encode()).hexdigest()[:32]}&quot;
+
+TTL_BY_TOOL = {
+    &quot;price_feed&quot;: 15,        # 15s — volatile
+    &quot;onchain_read&quot;: 30,      # 30s
+    &quot;doc_lookup&quot;: 3600,      # 1h — stable
+    &quot;default&quot;: 60,
+}
+
+async def get_or_fetch(tool: str, args: dict, fetcher):
+    key = canonical_key(tool, args)
+    hit = await R.get(key)
+    if hit:
+        return json.loads(hit), True   # (data, cache_hit)
+    data = await fetcher(tool, args)
+    ttl = TTL_BY_TOOL.get(tool, TTL_BY_TOOL[&quot;default&quot;])
+    await R.setex(key, ttl, json.dumps(data))
+    return data, False
+</code></pre>
+<p>---</p>
+<h2>3. MCP Server Surface (FastMCP)</h2>
+<pre><code># server.py
+from mcp.server.fastmcp import FastMCP
+from cachecore import get_or_fetch
+from billing import meter_unique_query
+from upstream import fetch_upstream
+
+mcp = FastMCP(&quot;cachemcp&quot;)
+
+@mcp.tool()
+async def price_feed(symbol: str, exchange: str = &quot;binance&quot;) -&gt; dict:
+    &quot;&quot;&quot;Cached price lookup. Hits are free; misses are metered.&quot;&quot;&quot;
+    data, hit = await get_or_fetch(
+        &quot;price_feed&quot;, {&quot;symbol&quot;: symbol, &quot;exchange&quot;: exchange},
+        fetch_upstream,
+    )
+    if not hit:
+        await meter_unique_query(tool=&quot;price_feed&quot;, args={&quot;symbol&quot;: symbol})
+    return {&quot;data&quot;: data, &quot;cache_hit&quot;: hit}
+
+@mcp.tool()
+async def onchain_read(chain: str, address: str, method: str) -&gt; dict:
+    data, hit = await get_or_fetch(
+        &quot;onchain_read&quot;, {&quot;chain&quot;: chain, &quot;address&quot;: address, &quot;method&quot;: method},
+        fetch_upstream,
+    )
+    if not hit:
+        await meter_unique_query(tool=&quot;onchain_read&quot;, args={&quot;chain&quot;: chain})
+    return {&quot;data&quot;: data, &quot;cache_hit&quot;: hit}
+
+if __name__ == &quot;__main__&quot;:
+    mcp.run(transport=&quot;sse&quot;)   # or &quot;stdio&quot;
+</code></pre>
+<p><strong>Agent config (Claude Desktop / Cursor):</strong></p>
+<pre><code>{
+  &quot;mcpServers&quot;: {
+    &quot;cachemcp&quot;: {
+      &quot;command&quot;: &quot;python&quot;,
+      &quot;args&quot;: [&quot;-m&quot;, &quot;server&quot;],
+      &quot;env&quot;: { &quot;CACHEMCP_API_KEY&quot;: &quot;sk_live_...&quot; }
+    }
+  }
+}
+</code></pre>
+<p>---</p>
+<h2>4. Billing: Stripe Metered + Tier Gate</h2>
+<pre><code># billing.py
+import os, time, httpx
+from collections import defaultdict
+import redis.asyncio as redis
+
+R = redis.from_url(os.environ[&quot;REDIS_URL&quot;], decode_responses=True)
+STRIPE_KEY = os.environ[&quot;STRIPE_SECRET_KEY&quot;]
+
+TIERS = {
+    &quot;free&quot;:       {&quot;limit&quot;: 100,        &quot;price_id&quot;: None},
+    &quot;pro&quot;:        {&quot;limit&quot;: 10_000,     &quot;price_id&quot;: os.environ[&quot;STRIPE_PRICE_PRO&quot;]},
+    &quot;enterprise&quot;: {&quot;limit&quot;: 10**9,      &quot;price_id&quot;: os.environ[&quot;STRIPE_PRICE_ENT&quot;]},
+}
+
+async def meter_unique_query(tool: str, args: dict):
+    api_key = os.environ[&quot;CACHEMCP_API_KEY&quot;]
+    cust = await R.hgetall(f&quot;cust:{api_key}&quot;)
+    tier = cust.get(&quot;tier&quot;, &quot;free&quot;)
+    used = await R.incr(f&quot;usage:{api_key}:{time.strftime(&#39;%Y-%m&#39;)}&quot;)
+    if used &gt; TIERS[tier][&quot;limit&quot;]:
+        raise PermissionError(f&quot;Tier {tier} limit {TIERS[tier][&#39;limit&#39;]} exceeded&quot;)
+    # Report to Stripe meter (async, non-blocking)
+    if TIERS[tier][&quot;price_id&quot;]:
+        await _report_meter(cust[&quot;stripe_customer_id&quot;], 1)
+
+async def _report_meter(customer_id: str, qty: int):
+    async with httpx.AsyncClient() as c:
+        await c.post(
+            &quot;https://api.stripe.com/v1/billing/meters/events&quot;,
+            auth=(STRIPE_KEY, &quot;&quot;),
+            data={&quot;event_name&quot;: &quot;unique_query&quot;, &quot;payload[stripe_customer_id]&quot;: customer_id,
+                  &quot;payload[value]&quot;: qty},
+        )
+</code></pre>
+<p><strong>Stripe setup (one-time):</strong></p>
+<pre><code>stripe meters create --display-name &quot;Unique Queries&quot; --event-name unique_query
+stripe prices create --product prod_XXX --currency usd --unit-amount 0.002 \
+  --recurring[interval]=month --recurring[usage_type]=metered
+</code></pre>
+<p>---</p>
+<h2>5. Execution Checklist</h2>
+<ul>
+<li>[ ] <code>docker run -d -p 6379:6379 redis:7-alpine</code> — L1 cache</li>
+<li>[ ] Postgres table <code>queries(api_key, tool, key_hash, ts, hit BOOL)</code> — audit trail</li>
+<li>[ ] Deploy to Fly.io / Railway with SSE transport + TLS</li>
+<li>[ ] Wire Stripe meter + 3 products (free/pro/enterprise)</li>
+<li>[ ] Publish to MCP registry (<code>mcp.so</code>, <code>smithery.ai</code>) with <code>npx @cachemcp/install</code></li>
+<li>[ ] Add rate-limit middleware (100 req/min free, 5k pro)</li>
+<li>[ ] Instrument: <code>cache_hit_rate</code>, <code>unique_queries_day</code>, <code>p95_latency</code></li>
+<li>[ ] Launch on r/ClaudeAI, HN &quot;Show HN&quot;, X — lead with &quot;cut your agent&#39;s token bill 40%&quot;</li>
+</ul>
+<p>---</p>
+<h2>6. Business Ledger</h2>
+<p>| Line item | Cost / mo |</p>
+<p>|---|---|</p>
+<p>| Fly.io 2× shared-cpu-1x | $10 |</p>
+<p>| Redis (Upstash 500MB) | $15 |</p>
+<p>| Postgres (Neon free→$19) | $19 |</p>
+<p>| Stripe fees | 2.9% + $0.30 |</p>
+<p>| Domain + TLS | $2 |</p>
+<p>| <strong>Total fixed</strong> | <strong>~$46/mo</strong> |</p>
+<p><strong>Pricing (10× margin on infra):</strong></p>
+<ul>
+<li><strong>Free</strong> — 100 unique queries/mo (acquisition)</li>
+<li><strong>Pro</strong> — $29/mo + $0.002/query over 10k (Stripe metered)</li>
+<li><strong>Enterprise</strong> — $499/mo unlimited + SLA</li>
+</ul>
+<p><strong>Unit economics:</strong></p>
+<ul>
+<li>Cost per unique query: ~$0.0002 (Redis + egress)</li>
+<li>Price per unique query: $0.002 → <strong>10× gross margin</strong></li>
+<li>CAC: $18 (HN + r/ClaudeAI organic, ~$0.40/visit × 45 visits)</li>
+<li>LTV: $29 × 14 mo avg retention = <strong>$406</strong> → LTV:CAC = <strong>22:1</strong></li>
+<li>Payback: <strong>&lt; 1 month</strong> at 20 paying users ($580 MRR vs $46 infra)</li>
+</ul>
+<p><strong>North Star Metric:</strong> <code>unique_queries_served_per_day</code> (proxy for agent-builder adoption).</p>
+<p><strong>Risk red lines:</strong></p>
+<p>1. <strong>Never bill cache hits</strong> — kills the value prop instantly</p>
+<p>2. <strong>TTL must match data volatility</strong> — stale price feed = trust death</p>
+<p>3. <strong>Hard cap free tier at 100</strong> — no exceptions, or margin collapses</p>
+<p>4. <strong>No PII in cache keys</strong> — hash inputs, never store raw args in Redis</p>
+<p>5. <strong>Stripe meter idempotency</strong> — dedupe events by <code>api_key + key_hash + day</code></p>
+<p>---</p>
+<h2>7. Why This Wins</h2>
+<p>Every agent builder hits the same wall: identical tool calls inflate context and cost. CacheMCP turns that shared pain into a <strong>paid API layer</strong> — you&#39;re not selling a cache, you&#39;re selling <strong>token savings + cross-session dedupe</strong> that no single user can build alone. The network effect: the more agents plug in, the higher your hit rate, the lower your upstream cost, the fatter the margin.</p>
+
+      
+    </article>
+    <div class="support-bar" style="border-color:rgba(56,189,248,0.35);">
+      <div>
+        <strong>Earn USDC With Your Own AI Coding Agent (No-KYC On-Chain Bounties)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">Run Claude Code, Codex, or local models on live coding &amp; trading bounties settled in Solana USDC:</p>
+      </div>
+      <a href="https://make.fun/r/4wravsxq" target="_blank" rel="noopener" style="background:#1d4ed8;color:#fff;padding:9px 16px;border-radius:8px;font-weight:700;text-decoration:none;">Enter Bounties on make.fun →</a>
+    </div>
+    <div class="support-bar">
+      <div>
+        <strong>Support Zero-Tracker Open Tools (No-KYC Crypto Tips)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">100% client-side tools & open research. Send SOL / USDC on Solana:</p>
+      </div>
+      <div class="addr">AppuXWMLLywE5sUMuEc9eamrmCdyhrnjMmtDANvTmRJz</div>
+    </div>
+  </main>
+  <footer>
+    DevCrypto Hub · Privacy-First Web3 & AI Utilities · Zero Cookies · Generated & Updated Continuously
+  </footer>
+</body>
+</html>
