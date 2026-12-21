@@ -4,9 +4,9 @@
 
 ライブサイト: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah-limon.github.io/devcrypto-hub/feed.xml** | AIインデックス: **https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% ブラウザ完結・登録不要・Cookieゼロ。**124 個の開発者ツール**、**125 本のセキュリティ・AI収益化ガイド**、**9 セットのロイヤリティフリー音源**を無料公開中。
+> 100% ブラウザ完結・登録不要・Cookieゼロ。**125 個の開発者ツール**、**125 本のセキュリティ・AI収益化ガイド**、**9 セットのロイヤリティフリー音源**を無料公開中。
 
-## インタラクティブツール一覧 (124)
+## インタラクティブツール一覧 (125)
 - **[Solana Lamports, SOL & Priority Fee Calculator](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html)** (`Solana`) — Convert SOL to Lamports, estimate Solana compute unit priority fees in micro-lamports, and calculate USD cost instantly.
 - **[EVM Wei / Gwei / ETH & Gas Cost Calculator](https://shah-limon.github.io/devcrypto-hub/tools/evm-gas-calculator.html)** (`EVM / Solidity`) — Convert Wei, Gwei, and ETH accurately and estimate EIP-1559 Ethereum, Base, and Arbitrum transaction gas costs.
 - **[DeFi Impermanent Loss & APY/APR Compounding Calculator](https://shah-limon.github.io/devcrypto-hub/tools/defi-il-calculator.html)** (`DeFi Math`) — Simulate Uniswap v2/v3 / Raydium 50-50 liquidity pool impermanent loss vs HODL and compute exact daily compounding APY.
@@ -79,6 +79,7 @@
 - **[MCP App Manifest & OAuth Scope Validator](https://shah-limon.github.io/devcrypto-hub/tools/mcp-app-manifest-validator.html)** (`AI Agents`) — Validate MCP App manifests, OAuth scopes, and tool schemas client-side to catch security and compatibility issues before deployment.
 - **[MCP App Manifest Auditor & Permission Risk Scanner](https://shah-limon.github.io/devcrypto-hub/tools/mcp-app-manifest-auditor.html)** (`AI Agents`) — Audit MCP app manifests for risky permissions, missing scopes, and insecure defaults with a client-side risk score and remediation checklist.
 - **[Markdown to Nostr NIP-23 Event JSON & Tag Builder](https://shah-limon.github.io/devcrypto-hub/tools/markdown-to-nostr-nip23-formatter.html)** (`Web3 / Nostr`) — Format Markdown articles into valid NIP-23 kind-30023 Nostr event JSON with d-tag, summary, hashtags, and reading time.
+- **[LLM API Cost Estimator - Estimate Monthly AI Fleet Spend](https://shah-limon.github.io/devcrypto-hub/tools/llm-cost-estimator.html)** (`AI Agents`) — Input daily request volume and token counts per model to estimate monthly API costs across providers
 - **[LLM API Cost & Efficiency Comparator](https://shah-limon.github.io/devcrypto-hub/tools/llm-cost-comparator.html)** (`AI Agents`) — Compare token pricing, effective cost per task, and token efficiency across Gemini 4 Helium, Claude Opus 5.6, GPT models to pick cheapest for workload
 - **[LLM Context Window Token Budget & KV-Cache VRAM Calculator](https://shah-limon.github.io/devcrypto-hub/tools/llm-context-window-token-budget-calculator-g.html)** (`Local LLM Ops`) — Calculate whether a local LLM fits in your GPU VRAM by estimating KV-cache size, context budget, and max batch/context tradeoffs for Llama, Qwen, DeepSeek, and Mistral architectures.
 - **[2026 LLM API vs Local GPU Cost & Break-Even Calculator](https://shah-limon.github.io/devcrypto-hub/tools/llm-api-cost-comparator.html)** (`Local AI`) — Compare monthly token spend across hosted LLM APIs vs self-hosting DeepSeek/Qwen on Mac Studio or NVIDIA GB10.
