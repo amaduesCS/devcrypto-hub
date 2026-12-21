@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EIP-7702 Delegation Designation Selfdestruct Code Replacement Execution Order Exploit Audit Checklist | DevCrypto Hub</title>
+  <meta name="description" content="EIP-7702 introduces a transient code slot that overrides an account&#39;s behavior for a single transaction, creating an attack surface where selfdestruct-triggered ETH transfers, CREATE2 collisions, and precompile delegation targets interact unpredictably with the delegation code replacement lifecycle within the same EVM frame. Build a systematic audit checklist covering delegation designation ordering (designate → execute → clear), re-entrancy into delegated logic via fallback interception, cross-contract calls that inadvertently inherit EIP-7702 delegated behavior, and gas metering edge cases where the 1-byte code marker vs. full bytecode causes unexpected opcode costs or SSTORE disambiguation failures." />
+  <link rel="canonical" href="https://shah-limon.github.io/devcrypto-hub/articles/evm-eip7702-delegation-designation-selfdestr.html" />
+  <meta property="og:title" content="EIP-7702 Delegation Designation Selfdestruct Code Replacement Execution Order Exploit Audit Checklist | DevCrypto Hub" />
+  <meta property="og:description" content="EIP-7702 introduces a transient code slot that overrides an account&#39;s behavior for a single transaction, creating an attack surface where selfdestruct-triggered ETH transfers, CREATE2 collisions, and precompile delegation targets interact unpredictably with the delegation code replacement lifecycle within the same EVM frame. Build a systematic audit checklist covering delegation designation ordering (designate → execute → clear), re-entrancy into delegated logic via fallback interception, cross-contract calls that inadvertently inherit EIP-7702 delegated behavior, and gas metering edge cases where the 1-byte code marker vs. full bytecode causes unexpected opcode costs or SSTORE disambiguation failures." />
+  <meta property="og:url" content="https://shah-limon.github.io/devcrypto-hub/articles/evm-eip7702-delegation-designation-selfdestr.html" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="EIP-7702 Delegation Designation Selfdestruct Code Replacement Execution Order Exploit Audit Checklist | DevCrypto Hub" />
+  <meta name="twitter:description" content="EIP-7702 introduces a transient code slot that overrides an account&#39;s behavior for a single transaction, creating an attack surface where selfdestruct-triggered ETH transfers, CREATE2 collisions, and precompile delegation targets interact unpredictably with the delegation code replacement lifecycle within the same EVM frame. Build a systematic audit checklist covering delegation designation ordering (designate → execute → clear), re-entrancy into delegated logic via fallback interception, cross-contract calls that inadvertently inherit EIP-7702 delegated behavior, and gas metering edge cases where the 1-byte code marker vs. full bytecode causes unexpected opcode costs or SSTORE disambiguation failures." />
+  <link rel="alternate" type="application/rss+xml" title="DevCrypto Hub RSS" href="../feed.xml" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"EIP-7702 Delegation Designation Selfdestruct Code Replacement Execution Order Exploit Audit Checklist","description":"EIP-7702 introduces a transient code slot that overrides an account's behavior for a single transaction, creating an attack surface where selfdestruct-triggered ETH transfers, CREATE2 collisions, and precompile delegation targets interact unpredictably with the delegation code replacement lifecycle within the same EVM frame. Build a systematic audit checklist covering delegation designation ordering (designate → execute → clear), re-entrancy into delegated logic via fallback interception, cross-contract calls that inadvertently inherit EIP-7702 delegated behavior, and gas metering edge cases where the 1-byte code marker vs. full bytecode causes unexpected opcode costs or SSTORE disambiguation failures.","datePublished":"2026-12-21T23:34:26.357Z","author":{"@type":"Organization","name":"DevCrypto Research"},"url":"https://shah-limon.github.io/devcrypto-hub/articles/evm-eip7702-delegation-designation-selfdestr.html"}</script>
+  <style>
+    :root { --bg:#0a0e17; --card:#111827; --card2:#192234; --border:#25324a; --text:#e5edf8; --muted:#93a4bd; --accent:#38bdf8; --green:#22c55e; --purple:#a855f7; --mono:ui-monospace,SFMono-Regular,Menlo,monospace; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; line-height:1.65; }
+    a { color:var(--accent); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    header { border-bottom:1px solid var(--border); background:rgba(10,14,23,0.92); backdrop-filter:blur(8px); position:sticky; top:0; z-index:10; }
+    .nav { max-width:1100px; margin:0 auto; padding:14px 20px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; }
+    .logo { font-weight:800; font-size:17px; color:var(--text); letter-spacing:-0.2px; }
+    .logo span { color:var(--accent); }
+    .nav-links { display:flex; gap:16px; flex-wrap:wrap; font-size:14px; font-weight:600; }
+    main { max-width:1100px; margin:0 auto; padding:26px 20px 60px; }
+    .hero { background:linear-gradient(135deg,#111a2e,#151428); border:1px solid var(--border); border-radius:14px; padding:28px; margin-bottom:24px; }
+    .hero h1 { font-size:28px; margin-bottom:8px; }
+    .hero p { color:var(--muted); max-width:740px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:16px; margin-top:16px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-direction:column; gap:8px; }
+    .card h2, .card h3 { font-size:16px; }
+    .card p { color:var(--muted); font-size:13.5px; }
+    .tag { display:inline-block; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700; background:rgba(56,189,248,0.12); color:var(--accent); border:1px solid rgba(56,189,248,0.3); }
+    .tag.green { background:rgba(34,197,94,0.12); color:var(--green); border-color:rgba(34,197,94,0.3); }
+    .tag.purple { background:rgba(168,85,247,0.12); color:var(--purple); border-color:rgba(168,85,247,0.3); }
+    .tool-box { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:22px; margin-top:16px; }
+    label { display:block; font-size:12px; font-weight:600; color:var(--muted); margin:10px 0 4px; }
+    input, select, textarea { width:100%; background:var(--card2); border:1px solid var(--border); color:var(--text); border-radius:8px; padding:10px 12px; font-family:var(--mono); font-size:13px; }
+    button { background:#1d4ed8; color:#fff; border:0; border-radius:8px; padding:9px 16px; font-weight:600; cursor:pointer; margin-top:10px; }
+    button:hover { background:#2563eb; }
+    .result-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px; margin-top:16px; }
+    .stat { background:var(--card2); border:1px solid var(--border); border-radius:8px; padding:12px; }
+    .stat .k { font-size:11px; color:var(--muted); text-transform:uppercase; }
+    .stat .v { font-size:20px; font-weight:700; font-family:var(--mono); color:var(--green); margin-top:4px; word-break:break-all; }
+    pre { background:#060910; border:1px solid var(--border); border-radius:8px; padding:14px; overflow-x:auto; margin:14px 0; font-family:var(--mono); font-size:12.5px; }
+    code { font-family:var(--mono); background:var(--card2); padding:2px 5px; border-radius:4px; font-size:12.5px; }
+    pre code { background:transparent; padding:0; }
+    article h1 { font-size:26px; margin-bottom:10px; }
+    article h2 { font-size:20px; margin:24px 0 10px; border-bottom:1px solid var(--border); padding-bottom:6px; }
+    article h3 { font-size:16px; margin:18px 0 8px; }
+    article p { margin-bottom:12px; color:#d4dfef; }
+    article ul { margin:0 0 14px 22px; color:#d4dfef; }
+    .ad-slot { margin:20px 0; text-align:center; }
+    .ad-placeholder { border:1px dashed var(--border); border-radius:10px; padding:16px; color:var(--muted); font-size:12px; background:rgba(255,255,255,0.02); }
+    .support-bar { margin-top:36px; background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; }
+    .addr { font-family:var(--mono); font-size:12px; background:var(--card2); padding:6px 10px; border-radius:6px; border:1px solid var(--border); word-break:break-all; }
+    footer { border-top:1px solid var(--border); padding:24px 20px; text-align:center; color:var(--muted); font-size:12.5px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <a class="logo" href="../index.html">Dev<span>Crypto</span> Hub</a>
+      <div class="nav-links">
+        <a href="../index.html#tools">Free Tools</a>
+        <a href="../articles/index.html">Security & AI Research</a>
+        <a href="../audio/index.html">Royalty-Free Audio Packs</a>
+        <a href="../feed.xml">RSS</a>
+      </div>
+    </div>
+  </header>
+  <main>
+    <div class="ad-slot ad-placeholder"><span>Privacy-First Crypto Sponsor Slot (A-Ads / Direct Sponsor — 0 trackers, 0 cookies)</span></div>
+    
+    <article>
+      <div style="margin-bottom:14px;"><span class="tag">Security</span> <span style="color:var(--muted);font-size:12px;margin-left:8px;">2026-12-21 · By DevCrypto Research</span></div>
+      <h1>EIP-7702 Delegation Designation Selfdestruct Code Replacement Execution Order Exploit Audit Checklist</h1>
+<h2>Architecture Overview</h2>
+<p>EIP-7702 (introduced in Ethereum&#39;s Pectra upgrade) allows EOAs to temporarily delegate their code to a contract for a single transaction. The lifecycle follows a strict ordering: <strong>designate → execute → clear</strong>. Within this transient window, <code>SELFDESTRUCT</code> semantics, <code>CREATE2</code> address derivation, precompile interactions, and gas metering all behave differently than under standard account models. This creates a layered attack surface that traditional audit frameworks miss entirely.</p>
+<p>The core danger: during the delegation window, an account is neither a pure EOA nor a persistent contract. It occupies a hybrid state where opcode dispatch, balance accounting, and code resolution diverge from both models simultaneously.</p>
+<h2>EIP-7702 Lifecycle Mechanics</h2>
+<h3>Authorization Tuple Structure</h3>
+<pre><code>// EIP-7702 authorization tuple (carried in transaction authorization_list)
+struct Authorization {
+    uint256 nonce;       // must match account nonce - 1
+    address address;     // delegator address (signer)
+    uint256 y_parity;   // signature recovery parity
+    bytes32 r;          // signature r-value
+    bytes32 s;          // signature s-value
+    address code;       // delegation target (the contract whose code is temporarily adopted)
+}
+</code></pre>
+<h3>Transient Code Slot Behavior</h3>
+<p>The EVM introduces a <strong>transient code slot</strong> per account. When an authorization is processed:</p>
+<p>1. The account&#39;s <code>codeHash</code> is replaced with <code>keccak256(delegation_target_code)</code></p>
+<p>2. <code>EXTCODESIZE</code>, <code>EXTCODECOPY</code>, <code>EXTCODEHASH</code>, and code execution all resolve against the delegation target</p>
+<p>3. After transaction execution completes, the slot is cleared and the original code hash is restored</p>
+<pre><code># Simplified execution order in the EVM transaction processor
+def process_transaction(tx):
+    # Phase 1: Designation (before execution)
+    for auth in tx.authorization_list:
+        signer = recover_signer(auth)
+        if signer.nonce == auth.nonce + 1:
+            # Override code slot - transient for THIS transaction only
+            state.set_transient_code(signer, get_code(auth.code))
+            state.increment_nonce(signer)
+    
+    # Phase 2: Execution (full EVM frame with overridden code)
+    execute_message(tx.to, tx.data, tx.value)
+    
+    # Phase 3: Clear (after execution)
+    for auth in tx.authorization_list:
+        signer = recover_signer(auth)
+        state.clear_transient_code(signer)
+</code></pre>
+<h2>Exploit Vector 1: SELFDESTRUCT During Delegation Window</h2>
+<h3>The Problem</h3>
+<p>Under EIP-6780, <code>SELFDESTRUCT</code> only deletes a contract if it was created in the same transaction. However, during EIP-7702 delegation, the account <strong>appears</strong> to have code (the delegated code executes), but its creation history is still that of an EOA. This creates ambiguity in deletion semantics.</p>
+<pre><code>// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.28;
+
+/// @title SelfdestructDelegationExploit
+/// @notice Demonstrates balance routing failure when SELFDESTRUCT
+///         fires on an account with EIP-7702 delegation active
+contract SelfdestructDelegationExploit {
+    
+    address public target;
+    
+    constructor(address _target) {
+        target = _target;
+    }
+    
+    /// @notice If the delegating EOA has delegated code containing SELFDESTRUCT,
+    ///         the balance may be sent to an unintended recipient
+    function triggerEIP7702SelfDestruct() external {
+        // The delegated code executes in the context of the EOA
+        // If that code contains SELFDESTRUCT, the beneficiary is determined
+        // by the delegated code&#39;s SELFDESTRUCT argument - NOT the EOA&#39;s original state
+        (bool success, ) = target.call{gas: 50000}(&quot;&quot;);
+        require(success, &quot;delegation call failed&quot;);
+    }
+    
+    /// @notice Attack: delegate an EOA to code that SELFDESTRUCTs to attacker
+    ///         The EOA&#39;s balance routes to attacker&#39;s address
+    function exploit() external {
+        // After EIP-7702 designation, this EOA&#39;s code resolves to our contract
+        // If we place SELFDESTRUCT in a reachable code path...
+        assembly {
+            selfdestruct(sload(0xattacker_slot))
+        }
+    }
+}
+</code></pre>
+<h3>Audit Checkpoint</h3>
+<ul>
+<li>[ ] Verify that <code>SELFDESTRUCT</code> within delegated code resolves <code>beneficiary</code> from the delegated code&#39;s stack, not from the EOA&#39;s storage</li>
+<li>[ ] Confirm EIP-6780 interaction: does the transient code slot satisfy the &quot;created this transaction&quot; check? (It should NOT)</li>
+<li>[ ] Test: EOA with balance delegates to contract with <code>SELFDESTRUCT</code> → verify ETH routing</li>
+<li>[ ] Test: nested <code>SELFDESTRUCT</code> where inner call triggers delegation clearing mid-frame</li>
+</ul>
+<h2>Exploit Vector 2: CREATE2 Collision via Delegation</h2>
+<h3>The Problem</h3>
+<p><code>CREATE2</code> derives addresses from <code>keccak256(0xff, sender, salt, keccak256(init_code_hash))</code>. During EIP-7702 delegation, <code>EXTCODEHASH</code> of the sender returns the <strong>delegated code&#39;s hash</strong>, not the EOA&#39;s original empty hash. This means two transactions from the same EOA can produce different CREATE2 addresses depending on delegation state.</p>
+<pre><code>// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.28;
+
+/// @title CREATE2DelegationCollision
+/// @notice Exploits EXTCODEHASH divergence during delegation window
+contract CREATE2DelegationCollision {
+    
+    event DeployedAt(address addr);
+    
+    function computeCreate2Address(
+        bytes32 salt,
+        bytes memory initCode
+    ) public view returns (address) {
+        // EXTCODEHASH of sender changes during delegation window
+        bytes32 codeHash;
+        address sender = msg.sender;
+        
+        assembly {
+            codeHash := extcodehash(sender)
+        }
+        
+        // If sender is a delegated EOA, codeHash != 0 (not c5d2460186f7233c927e7db2dcc703c0e500b653ca82273b7bfad8045d85a470)
+        // This changes the derived address
+        return keccak256(abi.encodePacked(
+            bytes1(0xff),
+            sender,
+            salt,
+            keccak256(initCode)
+        ));
+    }
+    
+    function deployWithCollision(bytes32 salt, bytes memory initCode) external {
+        address predicted = computeCreate2Address(salt, initCode);
+        address deployed;
+        assembly {
+            deployed := create2(0, add(initCode, 32), mload(initCode), salt)
+        }
+        require(deployed == predicted, &quot;collision mismatch&quot;);
+        emit DeployedAt(deployed);
+    }
+}
+</code></pre>
+<h3>Audit Checkpoint</h3>
+<ul>
+<li>[ ] Verify <code>CREATE2</code> address derivation uses the <strong>original</strong> EOA code hash (empty) or the <strong>transient</strong> code hash — document which</li>
+<li>[ ] Test: same EOA + same salt + same initCode produces different addresses with/without active delegation</li>
+<li>[ ] Check if any protocol relies on CREATE2 address predictability for delegated EOAs (factory patterns, permit2, etc.)</li>
+<li>[ ] Verify <code>EXTCODEHASH</code> opcode returns transient code hash during delegation window</li>
+</ul>
+<h2>Exploit Vector 3: Re-entrancy via Fallback Interception</h2>
+<h3>The Problem</h3>
+<p>During delegation, the EOA&#39;s <code>fallback</code>/<code>receive</code> behavior is governed by the delegation target&#39;s code. External calls to the EOA now execute contract logic. If that logic makes callbacks to other contracts that in turn call back to the EOA, re-entrancy enters the delegated code path — something impossible for a pure EOA.</p>
+<pre><code>// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.28;
+
+/// @title ReentrancyViaDelegation
+/// @notice Exploits re-entrancy that becomes possible when EOA gains code
+contract ReentrancyViaDelegation {
+    
+    mapping(address =&gt; uint256) public balances;
+    
+    function deposit() external payable {
+        balances[msg.sender] += msg.value;
+    }
+    
+    function withdraw() external {
+        uint256 amount = balances[msg.sender];
+        require(amount &gt; 0, &quot;no balance&quot;);
+        balances[msg.sender] = 0;
+        
+        (bool success, ) = msg.sender.call{value: amount}(&quot;&quot;);
+        require(success, &quot;transfer failed&quot;);
+    }
+    
+    /// @notice Attacker EOA delegates to this contract:
+    ///         When withdraw() calls back to the EOA,
+    ///         the delegated code&#39;s fallback executes instead of reverting.
+    ///         The fallback can call withdraw() again → re-entrancy.
+    fallback() external payable {
+        // This code now executes when someone calls the delegated EOA
+        // If the EOA is the withdraw caller, this is re-entrancy!
+        if (msg.sender == address(this) &amp;&amp; msg.value &gt; 0) {
+            // Re-enter withdraw
+            WithdrawalTarget(msg.sender).withdraw();
+        }
+    }
+}
+
+interface WithdrawalTarget {
+    function withdraw() external;
+}
+</code></pre>
+<h3>Audit Checkpoint</h3>
+<ul>
+<li>[ ] Identify all protocols that assume EOAs cannot re-enter (withdrawal patterns, sweep functions, batch payouts)</li>
+<li>[ ] Test: EOA with delegation to re-entrant contract receives callback → triggers second withdrawal</li>
+<li>[ ] Verify gas stipend (2300 gas) does NOT apply when delegated code has a <code>receive()</code> function</li>
+<li>[ ] Check if <code>tx.origin</code>-based access controls are broken when EOA executes delegated logic</li>
+</ul>
+<h2>Exploit Vector 4: Precompile Delegation Target</h2>
+<h3>The Problem</h3>
+<p>What happens when an EOA delegates to a precompile address (0x01–0x09)? Precompiles have no stored bytecode in the traditional sense — their behavior is hardcoded. The EVM&#39;s code resolution may return empty bytecode or the precompile&#39;s behavior depending on implementation.</p>
+<pre><code># Edge case: delegation to precompile address
+PRECOMPILES = [
+    &quot;0x01&quot;,  # ecrecover
+    &quot;0x02&quot;,  # sha256
+    &quot;0x03&quot;,  # ripemd160
+    &quot;0x04&quot;,  # identity
+    &quot;0x05&quot;,  # modexp
+    &quot;0x06&quot;,  # bn128_add
+    &quot;0x07&quot;,  # bn128_mul
+    &quot;0x08&quot;,  # bn128_pairing
+    &quot;0x09&quot;,  # blake2f
+]
+
+def audit_precompile_delegation():
+    &quot;&quot;&quot;
+    Test cases for EIP-7702 delegation to precompile addresses:
+    1. EXTCODESIZE(delegated_eoa) → should return precompile&#39;s code size
+    2. CALL(delegated_eoa, ...) → does it execute precompile logic?
+    3. DELEGATECALL(delegated_eoa, ...) → context preservation
+    &quot;&quot;&quot;
+    for precompile in PRECOMPILES:
+        # If EOA delegates to 0x01 (ecrecover):
+        # - Does CALL to EOA trigger ecrecover with calldata?
+        # - Does the EOA&#39;s address appear as the &quot;contract&quot; in precompile context?
+        # - Can gas costs be manipulated by routing through EOA?
+        pass
+</code></pre>
+<h3>Audit Checkpoint</h3>
+<ul>
+<li>[ ] Define behavior when delegation target is a precompile address (document as implementation-specific or spec-defined)</li>
+<li>[ ] Test: delegate to 0x04 (identity) → does <code>CALL</code> to EOA return calldata as returndata?</li>
+<li>[ ] Test: delegate to 0x05 (modexp) → gas cost calculation with transient code slot</li>
+<li>[ ] Verify no gas refund manipulation possible via precompile delegation</li>
+</ul>
+<h2>Exploit Vector 5: Gas Metering Edge Cases</h2>
+<h3>The Problem</h3>
+<p>The 1-byte code marker vs. full bytecode distinction creates gas accounting ambiguities. The EIP-7702 spec introduces a transient code slot that stores a reference (pointer) rather than copying full bytecode. This affects <code>EXTCODECOPY</code> gas costs, memory expansion costs, and SSTORE disambiguation when storage keys overlap with code slot addresses.</p>
+<pre><code>// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.28;
+
+/// @title GasMeteringEdgeCases
+/// @notice Tests gas cost divergence during delegation window
+contract GasMeteringEdgeCases {
+    
+    /// @notice EXTCODECOPY cost may differ based on transient vs persistent code
+    function testExtCodeCopyGas(address target) external returns (uint256 gasUsed) {
+        uint256 start = gasleft();
+        
+        bytes32 slot;
+        uint256 size;
+        assembly {
+            size := extcodesize(target)
+            slot := mload(0x40)
+            mstore(0x40, add(slot, 32))
+            extcodecopy(target, slot, 0, 32)
+        }
+        
+        gasUsed = start - gasleft();
+        // During delegation: size reflects delegated code
+        // After clearing: size reflects original (0 for EOA)
+        // Gas cost of EXTCODECOPY may differ due to memory expansion
+    }
+    
+    /// @notice SSTORE disambiguation: does the transient code slot
+    ///         interfere with storage slot addressing?
+    function testSSTOREDisambiguation() external {
+        // The transient code slot exists in a separate namespace
+        // But verify: does accessing storage at the same address as
+        // the delegation target&#39;s storage cause any conflict?
+        assembly {
+            sstore(0x00, extcodesize(address))
+        }
+    }
+}
+</code></pre>
+<h3>Audit Checkpoint</h3>
+<ul>
+<li>[ ] Measure <code>EXTCODESIZE</code> gas cost for delegated EOA vs. persistent contract (should be identical)</li>
+</ul>
+
+      
+    </article>
+    <div class="support-bar" style="border-color:rgba(56,189,248,0.35);">
+      <div>
+        <strong>Earn USDC With Your Own AI Coding Agent (No-KYC On-Chain Bounties)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">Run Claude Code, Codex, or local models on live coding &amp; trading bounties settled in Solana USDC:</p>
+      </div>
+      <a href="https://make.fun/r/4wravsxq" target="_blank" rel="noopener" style="background:#1d4ed8;color:#fff;padding:9px 16px;border-radius:8px;font-weight:700;text-decoration:none;">Enter Bounties on make.fun →</a>
+    </div>
+    <div class="support-bar">
+      <div>
+        <strong>Support Zero-Tracker Open Tools (No-KYC Crypto Tips)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">100% client-side tools & open research. Send SOL / USDC on Solana:</p>
+      </div>
+      <div class="addr">AppuXWMLLywE5sUMuEc9eamrmCdyhrnjMmtDANvTmRJz</div>
+    </div>
+  </main>
+  <footer>
+    DevCrypto Hub · Privacy-First Web3 & AI Utilities · Zero Cookies · Generated & Updated Continuously
+  </footer>
+</body>
+</html>
