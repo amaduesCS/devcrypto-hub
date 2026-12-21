@@ -4,9 +4,9 @@
 
 在线站点：**https://shah-limon.github.io/devcrypto-hub/** ｜ RSS：**https://shah-limon.github.io/devcrypto-hub/feed.xml** ｜ AI 索引：**https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **154 款免费开发/链上/AI 计算器**、**158 篇实战安全与无 KYC 变现蓝图**，以及 **10 套免版权游戏音乐与音效包**。
+> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **155 款免费开发/链上/AI 计算器**、**158 篇实战安全与无 KYC 变现蓝图**，以及 **10 套免版权游戏音乐与音效包**。
 
-## 免费在线工具（已上线 154 款）
+## 免费在线工具（已上线 155 款）
 | 工具名称 | 分类 | 在线直达 |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -35,6 +35,7 @@
 | **Solidity Storage Slot & ERC-7201 Namespace Calculator** | `EVM / Security` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solidity-storage-slot-calculator.html) |
 | **Solidity Storage Layout Upgrade Safety Validator** | `Security` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solidity-storage-layout-upgrade-safety-valid.html) |
 | **Solidity Storage Layout Upgrade Breakage Finder** | `Security` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solidity-storage-layout-upgrade-breakage-fin.html) |
+| **Solidity Storage Layout & Slot Packing Visualizer** | `EVM` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solidity-storage-layout-slot-packing-visuali.html) |
 | **Solidity Storage Layout Slot Collision Checker** | `Security` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solidity-storage-layout-slot-collision-check.html) |
 | **Solidity Delegatecall Storage Slot Collision Static Analyzer** | `Security` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solidity-delegatecall-storage-slot-collision.html) |
 | **Solidity 4-Byte Function Selector & Event Topic0 Calculator** | `EVM / Solidity` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solidity-abi-selector-calculator.html) |
