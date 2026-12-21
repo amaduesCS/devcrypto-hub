@@ -6,7 +6,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 
 > 100% client-side developer calculators, smart contract security tools, x402 / MCP utilities, and royalty-free studio audio packs. Zero cookies, zero logins, zero trackers.
 
-## Interactive Tools (56 Live)
+## Interactive Tools (57 Live)
 | Tool | Category | Live Link |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -54,6 +54,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 | **EVM Deployment Bytecode Verification Diff Checker** | `EVM` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/evm-deployment-bytecode-verification-diff-ch.html) |
 | **EVM Calldata & Function Selector Decoder (Offline, Client-Side)** | `EVM` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/evm-calldata-selector-calldata-decoder-offli.html) |
 | **EVM Calldata & 4-Byte Selector Decoder** | `EVM` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/evm-calldata-4byte-selector-decoder.html) |
+| **ERC-4626 Vault Inflation Attack Profit Calculator** | `DeFi` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/erc4626-inflation-attack-profit-calculator-f.html) |
 | **ERC-4337 Paymaster Gas Sponsorship & Billing Engine** | `EVM` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/erc4337-paymaster-gas-sponsorship-billing-engine.html) |
 | **EIP-7702 Delegation Authorization Security Linter** | `EVM` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/eip7702-delegation-authorization-security-li.html) |
 | **EIP-712 TypedData JSON Schema Validator & Security Auditor** | `EVM / Security` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/eip712-typed-data-validator.html) |
