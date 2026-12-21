@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Solana Versioned Transactions: Address Lookup Table Stale-Entry and Expiry Exploitation Audit | DevCrypto Hub</title>
+  <meta name="description" content="Audit Solana ALT stale-entry risks where writable lookup table indices resolve to wrong addresses between simulation and execution, causing silent CPI failures." />
+  <link rel="canonical" href="https://shah-limon.github.io/devcrypto-hub/articles/solana-versioned-transaction-alt-address-lookup-table-expiry-stale-resolution-audit.html" />
+  <meta property="og:title" content="Solana Versioned Transactions: Address Lookup Table Stale-Entry and Expiry Exploitation Audit | DevCrypto Hub" />
+  <meta property="og:description" content="Audit Solana ALT stale-entry risks where writable lookup table indices resolve to wrong addresses between simulation and execution, causing silent CPI failures." />
+  <meta property="og:url" content="https://shah-limon.github.io/devcrypto-hub/articles/solana-versioned-transaction-alt-address-lookup-table-expiry-stale-resolution-audit.html" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Solana Versioned Transactions: Address Lookup Table Stale-Entry and Expiry Exploitation Audit | DevCrypto Hub" />
+  <meta name="twitter:description" content="Audit Solana ALT stale-entry risks where writable lookup table indices resolve to wrong addresses between simulation and execution, causing silent CPI failures." />
+  <link rel="alternate" type="application/rss+xml" title="DevCrypto Hub RSS" href="../feed.xml" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Solana Versioned Transactions: Address Lookup Table Stale-Entry and Expiry Exploitation Audit","description":"Audit Solana ALT stale-entry risks where writable lookup table indices resolve to wrong addresses between simulation and execution, causing silent CPI failures.","datePublished":"2026-12-21T21:04:32.428Z","author":{"@type":"Organization","name":"DevCrypto Research"},"url":"https://shah-limon.github.io/devcrypto-hub/articles/solana-versioned-transaction-alt-address-lookup-table-expiry-stale-resolution-audit.html"}</script>
+  <style>
+    :root { --bg:#0a0e17; --card:#111827; --card2:#192234; --border:#25324a; --text:#e5edf8; --muted:#93a4bd; --accent:#38bdf8; --green:#22c55e; --purple:#a855f7; --mono:ui-monospace,SFMono-Regular,Menlo,monospace; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; line-height:1.65; }
+    a { color:var(--accent); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    header { border-bottom:1px solid var(--border); background:rgba(10,14,23,0.92); backdrop-filter:blur(8px); position:sticky; top:0; z-index:10; }
+    .nav { max-width:1100px; margin:0 auto; padding:14px 20px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; }
+    .logo { font-weight:800; font-size:17px; color:var(--text); letter-spacing:-0.2px; }
+    .logo span { color:var(--accent); }
+    .nav-links { display:flex; gap:16px; flex-wrap:wrap; font-size:14px; font-weight:600; }
+    main { max-width:1100px; margin:0 auto; padding:26px 20px 60px; }
+    .hero { background:linear-gradient(135deg,#111a2e,#151428); border:1px solid var(--border); border-radius:14px; padding:28px; margin-bottom:24px; }
+    .hero h1 { font-size:28px; margin-bottom:8px; }
+    .hero p { color:var(--muted); max-width:740px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:16px; margin-top:16px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-direction:column; gap:8px; }
+    .card h2, .card h3 { font-size:16px; }
+    .card p { color:var(--muted); font-size:13.5px; }
+    .tag { display:inline-block; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700; background:rgba(56,189,248,0.12); color:var(--accent); border:1px solid rgba(56,189,248,0.3); }
+    .tag.green { background:rgba(34,197,94,0.12); color:var(--green); border-color:rgba(34,197,94,0.3); }
+    .tag.purple { background:rgba(168,85,247,0.12); color:var(--purple); border-color:rgba(168,85,247,0.3); }
+    .tool-box { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:22px; margin-top:16px; }
+    label { display:block; font-size:12px; font-weight:600; color:var(--muted); margin:10px 0 4px; }
+    input, select, textarea { width:100%; background:var(--card2); border:1px solid var(--border); color:var(--text); border-radius:8px; padding:10px 12px; font-family:var(--mono); font-size:13px; }
+    button { background:#1d4ed8; color:#fff; border:0; border-radius:8px; padding:9px 16px; font-weight:600; cursor:pointer; margin-top:10px; }
+    button:hover { background:#2563eb; }
+    .result-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px; margin-top:16px; }
+    .stat { background:var(--card2); border:1px solid var(--border); border-radius:8px; padding:12px; }
+    .stat .k { font-size:11px; color:var(--muted); text-transform:uppercase; }
+    .stat .v { font-size:20px; font-weight:700; font-family:var(--mono); color:var(--green); margin-top:4px; word-break:break-all; }
+    pre { background:#060910; border:1px solid var(--border); border-radius:8px; padding:14px; overflow-x:auto; margin:14px 0; font-family:var(--mono); font-size:12.5px; }
+    code { font-family:var(--mono); background:var(--card2); padding:2px 5px; border-radius:4px; font-size:12.5px; }
+    pre code { background:transparent; padding:0; }
+    article h1 { font-size:26px; margin-bottom:10px; }
+    article h2 { font-size:20px; margin:24px 0 10px; border-bottom:1px solid var(--border); padding-bottom:6px; }
+    article h3 { font-size:16px; margin:18px 0 8px; }
+    article p { margin-bottom:12px; color:#d4dfef; }
+    article ul { margin:0 0 14px 22px; color:#d4dfef; }
+    .ad-slot { margin:20px 0; text-align:center; }
+    .ad-placeholder { border:1px dashed var(--border); border-radius:10px; padding:16px; color:var(--muted); font-size:12px; background:rgba(255,255,255,0.02); }
+    .support-bar { margin-top:36px; background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; }
+    .addr { font-family:var(--mono); font-size:12px; background:var(--card2); padding:6px 10px; border-radius:6px; border:1px solid var(--border); word-break:break-all; }
+    footer { border-top:1px solid var(--border); padding:24px 20px; text-align:center; color:var(--muted); font-size:12.5px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <a class="logo" href="../index.html">Dev<span>Crypto</span> Hub</a>
+      <div class="nav-links">
+        <a href="../index.html#tools">Free Tools</a>
+        <a href="../articles/index.html">Security & AI Research</a>
+        <a href="../audio/index.html">Royalty-Free Audio Packs</a>
+        <a href="../feed.xml">RSS</a>
+      </div>
+    </div>
+  </header>
+  <main>
+    <div class="ad-slot ad-placeholder"><span>Privacy-First Crypto Sponsor Slot (A-Ads / Direct Sponsor — 0 trackers, 0 cookies)</span></div>
+    
+    <article>
+      <div style="margin-bottom:14px;"><span class="tag">Security</span> <span style="color:var(--muted);font-size:12px;margin-left:8px;">2026-12-21 · By DevCrypto Research</span></div>
+      <h1>Solana Versioned Transactions: Address Lookup Table Stale-Entry and Expiry Exploitation Audit</h1>
+<h2>The Core Problem: Silent Address Resolution Failures</h2>
+<p>Solana&#39;s Address Lookup Tables (ALTs) introduced with SIMD-0047 allow versioned transactions to reference accounts by a compact 1-byte index instead of a full 32-byte address. This reduces transaction size but introduces a critical attack surface: <strong>the mapping from index to address is resolved at execution time, not at transaction construction time</strong>. If a lookup table entry is evicted, overwritten, or expires between the moment a transaction is simulated and the moment it lands on-chain, the transaction either resolves to a stale address or fails with an opaque error that propagates unpredictably through CPI call chains.</p>
+<p>This is not a theoretical edge case. In high-contention blocks—NFT mints, liquidation cascades, oracle updates—multiple transactions can mutate the same writable ALT entry within a single slot. The runtime processes leader-scheduled transactions sequentially, but the state of a lookup table at instruction <code>i</code> may differ from its state at instruction <code>i+1</code> if instruction <code>i</code> wrote to the table.</p>
+<h2>How ALT Entries Are Stored and Resolved</h2>
+<p>A lookup table is a Solana account owned by the BPF Loader. Its data layout is:</p>
+<pre><code>Offset 0:   1 byte   -- version (currently 1)
+Offset 1:   4 bytes  -- number of readable/writable addresses (u32 LE)
+Offset 5:   32 bytes -- authority pubkey (if writable authority)
+Offset 37:  variable -- packed addresses (32 bytes each)
+</code></pre>
+<p>When a versioned transaction (<code>v0</code>) references a lookup table, the runtime resolves each address index <strong>at the start of transaction execution</strong>, after loading the table account data. The resolved addresses are then frozen for the duration of that transaction&#39;s execution. However, a subsequent transaction in the same block that references the same table will resolve against the <strong>updated</strong> table state if the prior transaction modified it.</p>
+<p>The critical formula for entry validity:</p>
+<pre><code>is_valid(table, index) :=
+    index &lt; table.num_entries
+    AND table.data[offset(5 + index * 32) .. offset(5 + (index + 1) * 32)] != ZERO_PUBKEY
+    AND table.is_writable_entry(index)
+</code></pre>
+<p>An entry becomes &quot;stale&quot; when a transaction was constructed assuming <code>table[index] == addr_A</code>, but by execution time <code>table[index] == addr_B</code> (or <code>ZERO_PUBKEY</code> if the entry was deallocated).</p>
+<h2>The Simulation vs. Execution Divergence</h2>
+<p>The <code>simulateTransaction</code> RPC call executes against a <strong>snapshot</strong> of the bank state. It does not account for transactions that land in the same slot after simulation but before the transaction is included in a block. This creates a window:</p>
+<pre><code>T0: Client calls simulateTransaction(tx) -&gt; resolves table[3] = 0xAAA...
+T1: Other transactions in slot N mutate table[3] -&gt; now 0xBBB...
+T2: tx is included in block, runtime resolves table[3] = 0xBBB...
+T3: CPI call to program expects 0xAAA... -&gt; signature mismatch or silent wrong-account access
+</code></pre>
+<p>The runtime does not re-validate that the resolved addresses match what the transaction signer intended. The <code>MessageHeader</code> and <code>AccountMetas</code> in the versioned message are positional—once resolved, the program sees whatever address the runtime placed at that index.</p>
+<h2>Expiry Offsets and Entry Lifecycle</h2>
+<p>Lookup table entries can carry an <strong>expiration slot</strong> via the <code>DeactivateLookupTable</code> instruction and subsequent <code>CloseLookupTable</code>. However, individual entries do not have per-entry TTLs in the current protocol. The &quot;expiry&quot; concept applies at the <strong>table level</strong>:</p>
+<ul>
+<li>A lookup table can be <strong>deactivated</strong> (no new entries can be written, but existing entries remain readable).</li>
+<li>A lookup table can be <strong>closed</strong> (rent reclaimed, all entries destroyed).</li>
+<li>A writable entry can be <strong>overwritten</strong> by any transaction with write access to the table.</li>
+</ul>
+<p>The audit risk is that a program or client assumes an entry persists indefinitely. If the table is closed or the entry is overwritten by a competing transaction, subsequent transactions referencing that index will resolve incorrectly.</p>
+<pre><code>// Audit check: verify entry stability before transaction submission
+async function validateAltEntryStability(
+  connection: Connection,
+  tableAddress: PublicKey,
+  entryIndex: number,
+  expectedAddress: PublicKey
+): Promise&lt;boolean&gt; {
+  const tableInfo = await connection.getAccountInfo(tableAddress, &#39;confirmed&#39;);
+  if (!tableInfo) throw new Error(&#39;Table account not found&#39;);
+
+  const data = tableInfo.data;
+  const version = data.readUInt8(0);
+  if (version !== 0) throw new Error(`Unsupported ALT version: ${version}`);
+
+  const numEntries = data.readUInt32LE(1);
+  if (entryIndex &gt;= numEntries) return false;
+
+  const entryOffset = 5 + entryIndex * 32;
+  const resolvedKey = new PublicKey(data.subarray(entryOffset, entryOffset + 32));
+
+  return resolvedKey.equals(expectedAddress);
+}
+</code></pre>
+<h2>Interaction with CPI Call Chains</h2>
+<p>When a program invokes CPI into another program, the callee receives the resolved account addresses from the caller&#39;s frame. If the caller&#39;s ALT resolution was stale, the callee operates on the wrong account. The callee has no way to detect this—it sees a valid <code>AccountInfo</code> with the correct owner and data, just not the account the caller intended.</p>
+<p>This is particularly dangerous for:</p>
+<ul>
+<li><strong>DeFi protocols</strong> that use ALTs to reference pool addresses and compress transaction size.</li>
+<li><strong>Metaplex Core</strong> and similar programs where asset accounts are referenced by index.</li>
+<li><strong>Oracle programs</strong> where the price feed account is resolved via lookup table.</li>
+</ul>
+<h2>Audit Checklist</h2>
+<p>| Check | Severity | Description |</p>
+<p>|-------|----------|-------------|</p>
+<p>| ALT entry pinning | HIGH | Verify that programs validate resolved addresses match expected pubkeys before critical state transitions |</p>
+<p>| Table deactivation guard | MEDIUM | Ensure no new transactions are submitted against a table after <code>DeactivateLookupTable</code> is called |</p>
+<p>| Contention window analysis | HIGH | Identify all writable ALT entries shared across concurrent transaction flows in the same program |</p>
+<p>| Simulation staleness tolerance | MEDIUM | Confirm that <code>simulateTransaction</code> results are treated as advisory, not authoritative |</p>
+<p>| Zero-pubkey check | HIGH | After resolution, verify no resolved address is the zero pubkey (indicates deallocated entry) |</p>
+<p>| Table close race | CRITICAL | If a table can be closed by another transaction, ensure no dependent transactions remain in flight |</p>
+<p>| CPI address propagation | HIGH | Trace resolved addresses through CPI boundaries; confirm callee validates account identity |</p>
+<p>| Rent-exempt lifecycle | MEDIUM | Verify table rent exemption is maintained; lamport shortfall can cause table closure |</p>
+<p>| Blockhash expiry alignment | LOW | Ensure transaction blockhash expiry is shorter than the expected ALT mutation window |</p>
+<p>| Idempotent resolution | MEDIUM | Design program logic to be safe if the same index resolves to different addresses across retries |</p>
+<h2>Mitigation Patterns</h2>
+<p><strong>1. On-chain address validation.</strong> Programs that depend on specific accounts should include an explicit check:</p>
+<pre><code>// Inside a Solana program
+let expected_pool = Pubkey::from([/* hardcoded */]);
+let resolved_pool = instruction_accounts[0].key;
+if *resolved_pool != expected_pool {
+    return Err(ProgramError::InvalidArgument);
+}
+</code></pre>
+<p><strong>2. Transaction-level duplication for critical paths.</strong> For high-value operations, embed full 32-byte addresses in the transaction message rather than relying on ALT resolution. This eliminates the staleness vector entirely at the cost of transaction size.</p>
+<p><strong>3. Table versioning.</strong> Maintain multiple lookup tables and rotate them. When a table is about to be modified, publish a new table with the updated entries and migrate dependent transactions.</p>
+<p><strong>4. Blockhash freshness enforcement.</strong> Reject transactions whose blockhash age exceeds a threshold shorter than the observed ALT mutation frequency for that table.</p>
+<h2>Conclusion</h2>
+<p>ALT stale-entry exploitation is a systemic risk that emerges from the temporal gap between address resolution and transaction intent. It is not a bug—it is an architectural consequence of the lookup table design. Auditing requires treating every ALT index reference as a <strong>potentially mutable pointer</strong> and validating resolved addresses at the point of use, not at the point of construction. Programs that skip this validation inherit an implicit dependency on lookup table stability that the Solana runtime does not guarantee.</p>
+
+      
+    </article>
+    <div class="support-bar" style="border-color:rgba(56,189,248,0.35);">
+      <div>
+        <strong>Earn USDC With Your Own AI Coding Agent (No-KYC On-Chain Bounties)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">Run Claude Code, Codex, or local models on live coding &amp; trading bounties settled in Solana USDC:</p>
+      </div>
+      <a href="https://make.fun/r/4wravsxq" target="_blank" rel="noopener" style="background:#1d4ed8;color:#fff;padding:9px 16px;border-radius:8px;font-weight:700;text-decoration:none;">Enter Bounties on make.fun →</a>
+    </div>
+    <div class="support-bar">
+      <div>
+        <strong>Support Zero-Tracker Open Tools (No-KYC Crypto Tips)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">100% client-side tools & open research. Send SOL / USDC on Solana:</p>
+      </div>
+      <div class="addr">AppuXWMLLywE5sUMuEc9eamrmCdyhrnjMmtDANvTmRJz</div>
+    </div>
+  </main>
+  <footer>
+    DevCrypto Hub · Privacy-First Web3 & AI Utilities · Zero Cookies · Generated & Updated Continuously
+  </footer>
+</body>
+</html>
