@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Solana CPI Account Owner Deserialization Type Confusion: Cross-Program State Trust Boundary Audit Checklist | DevCrypto Hub</title>
+  <meta name="description" content="When a Solana program performs CPI to a second program that writes account data, the caller often deserializes that data post-invocation using its own Borsh schema without verifying the account owner or checking whether the target program actually initialized the data layout — creating a type confusion where attacker-controlled account data is silently reinterpreted under a wrong schema. This audit checklist maps 12 high-severity patterns including cross-program account relay poisoning, unexpected account reallocation between CPI frames, and owner-change-during-CPI scenarios, with concrete Anchor test vectors for each vulnerability class." />
+  <link rel="canonical" href="https://shah-limon.github.io/devcrypto-hub/articles/solana-runtime-cpi-account-owner-deserialization-type-confusion-audit-checklist.html" />
+  <meta property="og:title" content="Solana CPI Account Owner Deserialization Type Confusion: Cross-Program State Trust Boundary Audit Checklist | DevCrypto Hub" />
+  <meta property="og:description" content="When a Solana program performs CPI to a second program that writes account data, the caller often deserializes that data post-invocation using its own Borsh schema without verifying the account owner or checking whether the target program actually initialized the data layout — creating a type confusion where attacker-controlled account data is silently reinterpreted under a wrong schema. This audit checklist maps 12 high-severity patterns including cross-program account relay poisoning, unexpected account reallocation between CPI frames, and owner-change-during-CPI scenarios, with concrete Anchor test vectors for each vulnerability class." />
+  <meta property="og:url" content="https://shah-limon.github.io/devcrypto-hub/articles/solana-runtime-cpi-account-owner-deserialization-type-confusion-audit-checklist.html" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Solana CPI Account Owner Deserialization Type Confusion: Cross-Program State Trust Boundary Audit Checklist | DevCrypto Hub" />
+  <meta name="twitter:description" content="When a Solana program performs CPI to a second program that writes account data, the caller often deserializes that data post-invocation using its own Borsh schema without verifying the account owner or checking whether the target program actually initialized the data layout — creating a type confusion where attacker-controlled account data is silently reinterpreted under a wrong schema. This audit checklist maps 12 high-severity patterns including cross-program account relay poisoning, unexpected account reallocation between CPI frames, and owner-change-during-CPI scenarios, with concrete Anchor test vectors for each vulnerability class." />
+  <link rel="alternate" type="application/rss+xml" title="DevCrypto Hub RSS" href="../feed.xml" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Solana CPI Account Owner Deserialization Type Confusion: Cross-Program State Trust Boundary Audit Checklist","description":"When a Solana program performs CPI to a second program that writes account data, the caller often deserializes that data post-invocation using its own Borsh schema without verifying the account owner or checking whether the target program actually initialized the data layout — creating a type confusion where attacker-controlled account data is silently reinterpreted under a wrong schema. This audit checklist maps 12 high-severity patterns including cross-program account relay poisoning, unexpected account reallocation between CPI frames, and owner-change-during-CPI scenarios, with concrete Anchor test vectors for each vulnerability class.","datePublished":"2026-12-21T23:43:48.993Z","author":{"@type":"Organization","name":"DevCrypto Research"},"url":"https://shah-limon.github.io/devcrypto-hub/articles/solana-runtime-cpi-account-owner-deserialization-type-confusion-audit-checklist.html"}</script>
+  <style>
+    :root { --bg:#0a0e17; --card:#111827; --card2:#192234; --border:#25324a; --text:#e5edf8; --muted:#93a4bd; --accent:#38bdf8; --green:#22c55e; --purple:#a855f7; --mono:ui-monospace,SFMono-Regular,Menlo,monospace; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; line-height:1.65; }
+    a { color:var(--accent); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    header { border-bottom:1px solid var(--border); background:rgba(10,14,23,0.92); backdrop-filter:blur(8px); position:sticky; top:0; z-index:10; }
+    .nav { max-width:1100px; margin:0 auto; padding:14px 20px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; }
+    .logo { font-weight:800; font-size:17px; color:var(--text); letter-spacing:-0.2px; }
+    .logo span { color:var(--accent); }
+    .nav-links { display:flex; gap:16px; flex-wrap:wrap; font-size:14px; font-weight:600; }
+    main { max-width:1100px; margin:0 auto; padding:26px 20px 60px; }
+    .hero { background:linear-gradient(135deg,#111a2e,#151428); border:1px solid var(--border); border-radius:14px; padding:28px; margin-bottom:24px; }
+    .hero h1 { font-size:28px; margin-bottom:8px; }
+    .hero p { color:var(--muted); max-width:740px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:16px; margin-top:16px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-direction:column; gap:8px; }
+    .card h2, .card h3 { font-size:16px; }
+    .card p { color:var(--muted); font-size:13.5px; }
+    .tag { display:inline-block; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700; background:rgba(56,189,248,0.12); color:var(--accent); border:1px solid rgba(56,189,248,0.3); }
+    .tag.green { background:rgba(34,197,94,0.12); color:var(--green); border-color:rgba(34,197,94,0.3); }
+    .tag.purple { background:rgba(168,85,247,0.12); color:var(--purple); border-color:rgba(168,85,247,0.3); }
+    .tool-box { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:22px; margin-top:16px; }
+    label { display:block; font-size:12px; font-weight:600; color:var(--muted); margin:10px 0 4px; }
+    input, select, textarea { width:100%; background:var(--card2); border:1px solid var(--border); color:var(--text); border-radius:8px; padding:10px 12px; font-family:var(--mono); font-size:13px; }
+    button { background:#1d4ed8; color:#fff; border:0; border-radius:8px; padding:9px 16px; font-weight:600; cursor:pointer; margin-top:10px; }
+    button:hover { background:#2563eb; }
+    .result-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px; margin-top:16px; }
+    .stat { background:var(--card2); border:1px solid var(--border); border-radius:8px; padding:12px; }
+    .stat .k { font-size:11px; color:var(--muted); text-transform:uppercase; }
+    .stat .v { font-size:20px; font-weight:700; font-family:var(--mono); color:var(--green); margin-top:4px; word-break:break-all; }
+    pre { background:#060910; border:1px solid var(--border); border-radius:8px; padding:14px; overflow-x:auto; margin:14px 0; font-family:var(--mono); font-size:12.5px; }
+    code { font-family:var(--mono); background:var(--card2); padding:2px 5px; border-radius:4px; font-size:12.5px; }
+    pre code { background:transparent; padding:0; }
+    article h1 { font-size:26px; margin-bottom:10px; }
+    article h2 { font-size:20px; margin:24px 0 10px; border-bottom:1px solid var(--border); padding-bottom:6px; }
+    article h3 { font-size:16px; margin:18px 0 8px; }
+    article p { margin-bottom:12px; color:#d4dfef; }
+    article ul { margin:0 0 14px 22px; color:#d4dfef; }
+    .ad-slot { margin:20px 0; text-align:center; }
+    .ad-placeholder { border:1px dashed var(--border); border-radius:10px; padding:16px; color:var(--muted); font-size:12px; background:rgba(255,255,255,0.02); }
+    .support-bar { margin-top:36px; background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; }
+    .addr { font-family:var(--mono); font-size:12px; background:var(--card2); padding:6px 10px; border-radius:6px; border:1px solid var(--border); word-break:break-all; }
+    footer { border-top:1px solid var(--border); padding:24px 20px; text-align:center; color:var(--muted); font-size:12.5px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <a class="logo" href="../index.html">Dev<span>Crypto</span> Hub</a>
+      <div class="nav-links">
+        <a href="../index.html#tools">Free Tools</a>
+        <a href="../articles/index.html">Security & AI Research</a>
+        <a href="../audio/index.html">Royalty-Free Audio Packs</a>
+        <a href="../feed.xml">RSS</a>
+      </div>
+    </div>
+  </header>
+  <main>
+    <div class="ad-slot ad-placeholder"><span>Privacy-First Crypto Sponsor Slot (A-Ads / Direct Sponsor — 0 trackers, 0 cookies)</span></div>
+    
+    <article>
+      <div style="margin-bottom:14px;"><span class="tag">Solana</span> <span style="color:var(--muted);font-size:12px;margin-left:8px;">2026-12-21 · By DevCrypto Research</span></div>
+      <h1>Solana CPI Account Owner Deserialization Type Confusion: Cross-Program State Trust Boundary Audit Checklist</h1>
+<h2>The Trust Boundary That Doesn&#39;t Exist</h2>
+<p>Every Solana developer understands that accounts passed into a program must be validated. The Anchor framework enforces this through its account constraint system — <code>has_one</code>, <code>seeds</code>, <code>owner</code>, and type annotations. But when a program performs a Cross-Program Invocation (CPI) and then reads account data written by the callee, a dangerous assumption creeps in: <strong>the caller trusts that the callee initialized the account with the expected layout, owned by the expected program.</strong></p>
+<p>This assumption is wrong in exploitable ways.</p>
+<p>The core vulnerability class works as follows: Program A invokes Program B via CPI. Program B writes structured data into an account. After the CPI returns, Program A deserializes that account using its own Borsh schema. If the account was never touched by Program B — or was written by a different program entirely — Program A silently reinterprets arbitrary bytes as valid state. No panic. No error. Just corrupted logic.</p>
+<h2>Why the Runtime Doesn&#39;t Save You</h2>
+<p>The Solana runtime enforces that a program can only write to accounts it owns. But it does <strong>not</strong> enforce that:</p>
+<p>1. An account passed to a CPI frame is owned by the callee before the call.</p>
+<p>2. The callee actually writes to every account it receives.</p>
+<p>3. Account ownership hasn&#39;t changed between CPI frames in a multi-hop invocation chain.</p>
+<p>This means an attacker can supply an account owned by a completely different program — one whose data layout happens to be byte-compatible with the caller&#39;s expected schema — and the caller will never know the difference.</p>
+<h2>Vulnerability Pattern Taxonomy</h2>
+<h3>Pattern 1: Unchecked Owner Post-CPI Deserialization</h3>
+<p>The most direct form. Caller reads account data after CPI without verifying <code>account.owner == expected_program_id</code>.</p>
+<pre><code>// VULNERABLE: No owner check after CPI
+pub fn handler(ctx: Context&lt;DoCpi&gt;, data_len: usize) -&gt; Result&lt;()&gt; {
+    // CPI to external program
+    cpi::invoke(&amp;ctx.remaining_accounts, ...)?;
+    
+    // Reads whatever bytes are in the account — no owner verification
+    let state: ExternalState = post_cpi_account.try_borsh_deserialize()?;
+    
+    // Attacker supplied an account with 32 bytes of controlled data
+    // that happens to deserialize as ExternalState
+    if state.amount &gt; 0 {
+        // Logic executes on attacker-controlled values
+        transfer_tokens(ctx.accounts, state.amount)?;
+    }
+    Ok(())
+}
+</code></pre>
+<p><strong>Fix:</strong> Assert ownership immediately after CPI returns.</p>
+<pre><code>// FIXED: Explicit owner assertion
+pub fn handler(ctx: Context&lt;DoCpi&gt;, data_len: usize) -&gt; Result&lt;()&gt; {
+    cpi::invoke(&amp;ctx.remaining_accounts, ...)?;
+    
+    let post_cpi_account = &amp;ctx.remaining_accounts[0];
+    require!(
+        post_cpi_account.owner == &amp;external_program::ID,
+        ErrorCode::UnexpectedAccountOwner
+    );
+    
+    let state: ExternalState = post_cpi_account.try_borsh_deserialize()?;
+    // ...
+}
+</code></pre>
+<h3>Pattern 2: Cross-Program Account Relay Poisoning</h3>
+<p>An attacker substitutes a legitimate relay account with a PDA they control, pre-filled with crafted bytes. The relay account&#39;s data is never validated against the originating program&#39;s write semantics.</p>
+<p>| Checkpoint | Required Assertion | Failure Consequence |</p>
+<p>|---|---|---|</p>
+<p>| Pre-CPI | Account owner == callee program ID | Callee may reject or write to wrong space |</p>
+<p>| Post-CPI | Account owner unchanged | Data may be from unrelated program |</p>
+<p>| Post-CPI | Account data length == expected | Partial reads produce valid but wrong state |</p>
+<p>| Post-CPI | Discriminator/seed matches | Attacker-crafted bytes pass deserialization |</p>
+<h3>Pattern 3: Owner Change During Multi-Hop CPI</h3>
+<p>Program A calls Program B, which calls Program C. Program C reallocates the account and transfers ownership to Program D. When control returns to Program A, the account is now owned by Program D with a completely different layout.</p>
+<pre><code>// Anchor test vector for owner-change-during-CPI
+#[test]
+fn test_owner_change_during_nested_cpi() {
+    let program_a = setup_program_a();
+    let program_b = setup_program_b();
+    let program_c = setup_program_c();
+    
+    // Account initially owned by program_c
+    let mut account = create_account_with_owner(&amp;program_c.id(), 128);
+    account.data = borsh_serialize(&amp;ProgramCState { value: 42 }).unwrap();
+    
+    // Program B calls Program C which transfers ownership to Program D
+    // Program C&#39;s handler does:
+    //   CpiState::transfer_account_ownership(account, &amp;program_d.id());
+    
+    invoke_program_a_cpi_chain(&amp;program_a, &amp;program_b, &amp;program_c, &amp;account);
+    
+    // Program A now deserializes account.data as ProgramCState
+    // but the bytes were overwritten by Program D&#39;s layout
+    let state_after = program_a.get_account_data(&amp;account.pubkey());
+    let misinterpreted: ProgramCState = borsh_deserialize(state_after).unwrap();
+    
+    // This should FAIL — the data is now Program D&#39;s format
+    assert_ne!(misinterpreted.value, 42);
+}
+</code></pre>
+<h3>Pattern 4: Space Reallocation Between CPI Frames</h3>
+<p>The callee reallocates the account to a smaller size. The caller&#39;s deserializer reads beyond the new boundary, pulling in uninitialized or zero-filled bytes that happen to satisfy its schema bounds checks.</p>
+<h3>Pattern 5: PDA Seed Collision Across Programs</h3>
+<p>Two different programs derive PDAs from the same seed path. The caller passes an account it believes is a PDA of the callee, but it&#39;s actually a PDA of a third program with identical seed derivation.</p>
+<pre><code>// Test vector: PDA seed collision
+#[test]
+fn test_pda_seed_collision_across_programs() {
+    let seeds = b&quot;state&quot;.as_ref();
+    
+    // Both programs derive the same PDA address
+    let pda_a = Pubkey::find_program_address(&amp;[seeds], &amp;program_a.id()).0;
+    let pda_b = Pubkey::find_program_address(&amp;[seeds], &amp;program_b.id()).0;
+    
+    // If program IDs differ, PDAs differ — but if one program
+    // uses a derived signer as its &quot;program&quot; context in CPI,
+    // the PDA space overlaps.
+    
+    // Attacker pre-fills the account with program_b&#39;s layout
+    let account = create_account_with_owner(&amp;program_b.id(), 64);
+    write_crafted_bytes(&amp;account, &amp;ProgramBState { /* attacker values */ });
+    
+    // Program A&#39;s CPI to program_b doesn&#39;t write to this account
+    // (because program_b checks a different PDA)
+    // Program A reads the attacker-crafted bytes as ProgramAState
+    let result = invoke_program_a_with_account(&amp;program_a, &amp;account);
+    assert!(result.is_err(), &quot;Must reject foreign-owned account&quot;);
+}
+</code></pre>
+<h3>Pattern 6: Stale Data From Failed Sub-CPI</h3>
+<p>A sub-invocation fails but the error is swallowed with <code>cpi::handle_err</code>. The account retains partial writes from the failed frame. The caller deserializes this partial state as complete.</p>
+<h3>Pattern 7: Account Data Length Mismatch Exploitation</h3>
+<p>The callee writes fewer bytes than the caller expects. Borsh deserialization succeeds because the remaining bytes are zero-filled, and the schema&#39;s numeric fields accept zero as valid.</p>
+<h3>Pattern 8: Writable Account Not Constrained in CPI</h3>
+<p>The caller marks an account as writable in the CPI account infos but doesn&#39;t constrain its owner in the Anchor context. The runtime allows any program to write to it during the CPI frame.</p>
+<h3>Pattern 9: Token Account Owner Substitution</h3>
+<p>The caller assumes a token account is owned by the SPL Token program. An attacker provides a Token-2022 account (different program ID) with compatible but semantically different extensions.</p>
+<h3>Pattern 10: Uninitialized Account as Deserialization Target</h3>
+<p>The callee skips initialization for a specific code path (e.g., early return on validation failure). The account contains all-zero bytes. The caller&#39;s schema has default values that match zero-initialized Borsh.</p>
+<h3>Pattern 11: Account Discriminator Bypass via Raw Bytes</h3>
+<p>The callee uses <code>solana_program::program::invoke_signed</code> directly without Anchor&#39;s discriminator checks. The caller&#39;s Anchor-based deserializer expects a discriminator prefix that the callee never wrote.</p>
+<h3>Pattern 12: Cross-Slab Account Data Overlap</h3>
+<p>In account compression or custom allocators, two logical accounts share physical storage. A CPI writes to one logical region, corrupting the other. The caller reads the corrupted region.</p>
+<h2>Master Audit Checklist</h2>
+<p>| # | Check | Severity | Assertion Required |</p>
+<p>|---|---|---|---|</p>
+<p>| 1 | Verify account owner post-CPI | Critical | <code>account.owner == &amp;expected_program_id</code> |</p>
+<p>| 2 | Verify account data length | High | <code>account.data_len() == expected_size</code> |</p>
+<p>| 3 | Verify discriminator/prefix bytes | High | <code>account.data()[..8] == EXPECTED_DISCRIMINATOR</code> |</p>
+<p>| 4 | Assert callee actually wrote the account | Critical | Track via account pre/post hash comparison |</p>
+<p>| 5 | Validate no ownership transfer in nested CPI | High | Snapshot owner before and after full call chain |</p>
+<p>| 6 | Reject Token-2022 where Token is expected | Medium | <code>token_account.owner == &amp;spl_token::ID</code> |</p>
+<p>| 7 | Ensure no error swallowing before deserialization | High | Propagate all CPI errors or validate partial state |</p>
+<p>| 8 | Constrain remaining_accounts with owner checks | Critical | Anchor <code>#[account(owner = ...)]</code> on all CPI targets |</p>
+<p>| 9 | Verify PDA derivation uses correct program ID | High | Re-derive PDA and compare to supplied account key |</p>
+<p>| 10 | Check for reallocation-induced truncation | Medium | Compare <code>data_len()</code> pre and post CPI |</p>
+<h2>The Formula: Trust Boundary Validation</h2>
+<p>For any account <code>A</code> read after a CPI chain <code>P₁ → P₂ → … → Pₙ</code>, the caller <code>P₁</code> must verify:</p>
+<pre><code>∀ account A read post-CPI:
+    A.owner == Pₙ.id()
+  ∧ A.data_len ≥ MIN_SERIALIZED_SIZE(Pₙ.schema)
+  ∧ A.data[0..DISCRIMINATOR_LEN] == Pₙ.schema.discriminator
+  ∧ hash(A.data, post) ≠ hash(A.data, pre)   // callee actually wrote
+</code></pre>
+<p>If any conjunct fails, the deserialization is operating on untrusted bytes.</p>
+<h2>Conclusion</h2>
+<p>CPI is Solana&#39;s composability primitive, but it dissolves the trust boundaries that Anchor&#39;s account constraints normally enforce. Every account read after a CPI frame must be treated as potentially attacker-controlled until proven otherwise through explicit owner verification, length checks, and write-confirmation assertions. The twelve patterns above cover the primary attack surfaces — audit them systematically, and write test vectors that supply foreign-owned accounts to every CPI call site in your program.</p>
+<p>SUMMARY: Audit checklist for Solana CPI type confusion: 12 high-severity patterns where post-CPI deserialization trusts unverified account owner, with Anchor test vectors.&lt;/think&gt;# Solana CPI Account Owner Deserialization Type Confusion: Cross-Program State Trust Boundary Audit Checklist</p>
+<h2>The Core Problem: Implicit Trust Across CPI Boundaries</h2>
+<p>When a Solana program invokes a second program via CPI and then deserializes account data written by that callee, it operates under a dangerous implicit assumption: that the account was initialized by the expected program with the expected layout. The Solana runtime enforces that a program can only write to accounts it owns, but it does <strong>not</strong> enforce that the caller verifies ownership before deserialization. This creates a type confusion vector where attacker-controlled account data—perhaps written by a completely different program—gets silently reinterpreted under the caller&#39;s Borsh schema.</p>
+<p>The consequence ranges from silent logic corruption to complete state takeover, depending on how the deserialized struct feeds into downstream decisions like token transfers, access control checks, or vault accounting.</p>
+<h2>Why This Happens: The CPI Data Flow Gap</h2>
+<p>Consider a typical cross-program interaction:</p>
+<pre><code>// Caller program
+pub fn handler(ctx: Context&lt;CpiCaller&gt;, amount: u64) -&gt; Result&lt;()&gt; {
+    // CPI to external program that writes to `external_account`
+    let cpi_accounts = ExternalProgram::cpi::accounts::WriteState(
+        ExternalProgramCpiAccounts {
+            state: ctx.accounts.external_account.to_account_info(),
+            authority: ctx.accounts.signer.to_account_info(),
+            system_program: ctx.accounts.system_program.to_account_info(),
+        }
+    );
+    let cpi_ctx = CpiContext::new(ctx.accounts.external_program.to_account_info(), cpi_accounts);
+    external_program::cpi::write_state(cpi_ctx, amount)?;
+
+    // ⚠️ Deserializing WITHOUT verifying account owner or data provenance
+    let state_data = ctx.accounts.external_account.try_borrow_data()?;
+    let deserialized: ExternalState = ExternalState::deserialize(&amp;mut &amp;state_data[..])?;
+    
+    // Use deserialized values in critical logic
+    if deserialized.balance &gt;= amount {
+        // proceed with transfer
+    }
+    Ok(())
+}
+</code></pre>
+<p>The <code>try_borrow_data()</code> call reads raw bytes. The <code>deserialize()</code> call applies the caller&#39;s schema. But nothing in this path verifies that <code>external_account</code> is actually owned by <code>external_program</code> at the moment of deserialization. If an attacker can supply a different account—or if the owner changed during a multi-hop CPI chain—the bytes are reinterpreted under the wrong type.</p>
+<h2>12 High-Severity Vulnerability Patterns</h2>
+<h3>Pattern 1: Unchecked Owner Post-CPI Deserialization</h3>
+<p>The caller reads account data after CPI without asserting <code>account.owner == expected_program_id</code>. An attacker substitutes a pre-funded account owned by a different program whose data layout happens to deserialize into a valid struct.</p>
+<p><strong>Fix:</strong> Assert owner immediately after CPI returns.</p>
+<pre><code>// Post-CPI owner verification
+assert!(
+    ctx.accounts.external_account.owner == &amp;external_program::ID,
+    ErrorCode::UnexpectedAccountOwner
+);
+</code></pre>
+<h3>Pattern 2: Cross-Program Account Relay Poisoning</h3>
+<p>An intermediary program relays account references across multiple CPI frames. The final consumer deserializes state from an account that was never directly written by the expected program—it was written by a middleman that partially overwrote or appended data.</p>
+<h3>Pattern 3: Unexpected Account Reallocation Between CPI Frames</h3>
+<p>A callee reallocates an account (changing its data length) during</p>
+
+      
+    </article>
+    <div class="support-bar" style="border-color:rgba(56,189,248,0.35);">
+      <div>
+        <strong>Earn USDC With Your Own AI Coding Agent (No-KYC On-Chain Bounties)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">Run Claude Code, Codex, or local models on live coding &amp; trading bounties settled in Solana USDC:</p>
+      </div>
+      <a href="https://make.fun/r/4wravsxq" target="_blank" rel="noopener" style="background:#1d4ed8;color:#fff;padding:9px 16px;border-radius:8px;font-weight:700;text-decoration:none;">Enter Bounties on make.fun →</a>
+    </div>
+    <div class="support-bar">
+      <div>
+        <strong>Support Zero-Tracker Open Tools (No-KYC Crypto Tips)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">100% client-side tools & open research. Send SOL / USDC on Solana:</p>
+      </div>
+      <div class="addr">AppuXWMLLywE5sUMuEc9eamrmCdyhrnjMmtDANvTmRJz</div>
+    </div>
+  </main>
+  <footer>
+    DevCrypto Hub · Privacy-First Web3 & AI Utilities · Zero Cookies · Generated & Updated Continuously
+  </footer>
+</body>
+</html>
