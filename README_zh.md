@@ -4,9 +4,9 @@
 
 在线站点：**https://shah-limon.github.io/devcrypto-hub/** ｜ RSS：**https://shah-limon.github.io/devcrypto-hub/feed.xml** ｜ AI 索引：**https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **218 款免费开发/链上/AI 计算器**、**244 篇实战安全与无 KYC 变现蓝图**，以及 **12 套免版权游戏音乐与音效包**。
+> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **219 款免费开发/链上/AI 计算器**、**244 篇实战安全与无 KYC 变现蓝图**，以及 **12 套免版权游戏音乐与音效包**。
 
-## 免费在线工具（已上线 218 款）
+## 免费在线工具（已上线 219 款）
 | 工具名称 | 分类 | 在线直达 |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -170,6 +170,7 @@
 | **EVM Storage Slot Layout Analyzer (Foundry JSON)** | `EVM` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/evm-storage-slot-layout-analyzer-foundry-jso.html) |
 | **EVM Storage Slot Calculator & Solidity Layout Mapper** | `EVM` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/evm-storage-slot-calculator-solidity-layout-.html) |
 | **EVM Storage Layout & Slot Packing Analyzer** | `DevTools` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/evm-storage-layout-slot-packing-optimizer-so.html) |
+| **EVM Storage Slot0 Layout Visualizer & Upgrade Collision Detector** | `Security` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/evm-slot0-storage-layout-visualizer-foundry-.html) |
 | **EVM Storage Slot Collision & Upgrade Layout Auditor** | `Security` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/evm-slot-storage-layout-collision-auditor.html) |
 | **MEV Bundle Profitability Simulator** | `DeFi` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/evm-mev-bundle-profitability-simulator.html) |
 | **EVM Gas Cost Calculator & ERC-20 Operation Budget Optimizer** | `DevTools` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/evm-erc20-gas-cost-calculator-optimization.html) |
