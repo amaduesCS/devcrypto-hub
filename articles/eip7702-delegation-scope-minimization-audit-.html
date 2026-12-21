@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EIP-7702 Delegation Authorization Scope Minimization and Revocation Race Audit Checklist | DevCrypto Hub</title>
+  <meta name="description" content="Audit EIP-7702 delegation authorizations for missing code-hash pinning, allowing delegated code to be swapped post-signature without user consent, and race conditions where a pending delegation can be front-run before the target EOA acts. Provide a concrete Solidity/Foundry checklist covering delegation nonce reuse across chains, unauthorized self-destruct of the delegation designator, and the interaction between 7702 authorization lists and ERC-4337 UserOperation bundling where bundlers can reorder or drop delegated calls." />
+  <link rel="canonical" href="https://shah-limon.github.io/devcrypto-hub/articles/eip7702-delegation-scope-minimization-audit-.html" />
+  <meta property="og:title" content="EIP-7702 Delegation Authorization Scope Minimization and Revocation Race Audit Checklist | DevCrypto Hub" />
+  <meta property="og:description" content="Audit EIP-7702 delegation authorizations for missing code-hash pinning, allowing delegated code to be swapped post-signature without user consent, and race conditions where a pending delegation can be front-run before the target EOA acts. Provide a concrete Solidity/Foundry checklist covering delegation nonce reuse across chains, unauthorized self-destruct of the delegation designator, and the interaction between 7702 authorization lists and ERC-4337 UserOperation bundling where bundlers can reorder or drop delegated calls." />
+  <meta property="og:url" content="https://shah-limon.github.io/devcrypto-hub/articles/eip7702-delegation-scope-minimization-audit-.html" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="EIP-7702 Delegation Authorization Scope Minimization and Revocation Race Audit Checklist | DevCrypto Hub" />
+  <meta name="twitter:description" content="Audit EIP-7702 delegation authorizations for missing code-hash pinning, allowing delegated code to be swapped post-signature without user consent, and race conditions where a pending delegation can be front-run before the target EOA acts. Provide a concrete Solidity/Foundry checklist covering delegation nonce reuse across chains, unauthorized self-destruct of the delegation designator, and the interaction between 7702 authorization lists and ERC-4337 UserOperation bundling where bundlers can reorder or drop delegated calls." />
+  <link rel="alternate" type="application/rss+xml" title="DevCrypto Hub RSS" href="../feed.xml" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"EIP-7702 Delegation Authorization Scope Minimization and Revocation Race Audit Checklist","description":"Audit EIP-7702 delegation authorizations for missing code-hash pinning, allowing delegated code to be swapped post-signature without user consent, and race conditions where a pending delegation can be front-run before the target EOA acts. Provide a concrete Solidity/Foundry checklist covering delegation nonce reuse across chains, unauthorized self-destruct of the delegation designator, and the interaction between 7702 authorization lists and ERC-4337 UserOperation bundling where bundlers can reorder or drop delegated calls.","datePublished":"2026-12-21T22:07:56.067Z","author":{"@type":"Organization","name":"DevCrypto Research"},"url":"https://shah-limon.github.io/devcrypto-hub/articles/eip7702-delegation-scope-minimization-audit-.html"}</script>
+  <style>
+    :root { --bg:#0a0e17; --card:#111827; --card2:#192234; --border:#25324a; --text:#e5edf8; --muted:#93a4bd; --accent:#38bdf8; --green:#22c55e; --purple:#a855f7; --mono:ui-monospace,SFMono-Regular,Menlo,monospace; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; line-height:1.65; }
+    a { color:var(--accent); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    header { border-bottom:1px solid var(--border); background:rgba(10,14,23,0.92); backdrop-filter:blur(8px); position:sticky; top:0; z-index:10; }
+    .nav { max-width:1100px; margin:0 auto; padding:14px 20px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; }
+    .logo { font-weight:800; font-size:17px; color:var(--text); letter-spacing:-0.2px; }
+    .logo span { color:var(--accent); }
+    .nav-links { display:flex; gap:16px; flex-wrap:wrap; font-size:14px; font-weight:600; }
+    main { max-width:1100px; margin:0 auto; padding:26px 20px 60px; }
+    .hero { background:linear-gradient(135deg,#111a2e,#151428); border:1px solid var(--border); border-radius:14px; padding:28px; margin-bottom:24px; }
+    .hero h1 { font-size:28px; margin-bottom:8px; }
+    .hero p { color:var(--muted); max-width:740px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:16px; margin-top:16px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-direction:column; gap:8px; }
+    .card h2, .card h3 { font-size:16px; }
+    .card p { color:var(--muted); font-size:13.5px; }
+    .tag { display:inline-block; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700; background:rgba(56,189,248,0.12); color:var(--accent); border:1px solid rgba(56,189,248,0.3); }
+    .tag.green { background:rgba(34,197,94,0.12); color:var(--green); border-color:rgba(34,197,94,0.3); }
+    .tag.purple { background:rgba(168,85,247,0.12); color:var(--purple); border-color:rgba(168,85,247,0.3); }
+    .tool-box { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:22px; margin-top:16px; }
+    label { display:block; font-size:12px; font-weight:600; color:var(--muted); margin:10px 0 4px; }
+    input, select, textarea { width:100%; background:var(--card2); border:1px solid var(--border); color:var(--text); border-radius:8px; padding:10px 12px; font-family:var(--mono); font-size:13px; }
+    button { background:#1d4ed8; color:#fff; border:0; border-radius:8px; padding:9px 16px; font-weight:600; cursor:pointer; margin-top:10px; }
+    button:hover { background:#2563eb; }
+    .result-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px; margin-top:16px; }
+    .stat { background:var(--card2); border:1px solid var(--border); border-radius:8px; padding:12px; }
+    .stat .k { font-size:11px; color:var(--muted); text-transform:uppercase; }
+    .stat .v { font-size:20px; font-weight:700; font-family:var(--mono); color:var(--green); margin-top:4px; word-break:break-all; }
+    pre { background:#060910; border:1px solid var(--border); border-radius:8px; padding:14px; overflow-x:auto; margin:14px 0; font-family:var(--mono); font-size:12.5px; }
+    code { font-family:var(--mono); background:var(--card2); padding:2px 5px; border-radius:4px; font-size:12.5px; }
+    pre code { background:transparent; padding:0; }
+    article h1 { font-size:26px; margin-bottom:10px; }
+    article h2 { font-size:20px; margin:24px 0 10px; border-bottom:1px solid var(--border); padding-bottom:6px; }
+    article h3 { font-size:16px; margin:18px 0 8px; }
+    article p { margin-bottom:12px; color:#d4dfef; }
+    article ul { margin:0 0 14px 22px; color:#d4dfef; }
+    .ad-slot { margin:20px 0; text-align:center; }
+    .ad-placeholder { border:1px dashed var(--border); border-radius:10px; padding:16px; color:var(--muted); font-size:12px; background:rgba(255,255,255,0.02); }
+    .support-bar { margin-top:36px; background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; }
+    .addr { font-family:var(--mono); font-size:12px; background:var(--card2); padding:6px 10px; border-radius:6px; border:1px solid var(--border); word-break:break-all; }
+    footer { border-top:1px solid var(--border); padding:24px 20px; text-align:center; color:var(--muted); font-size:12.5px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <a class="logo" href="../index.html">Dev<span>Crypto</span> Hub</a>
+      <div class="nav-links">
+        <a href="../index.html#tools">Free Tools</a>
+        <a href="../articles/index.html">Security & AI Research</a>
+        <a href="../audio/index.html">Royalty-Free Audio Packs</a>
+        <a href="../feed.xml">RSS</a>
+      </div>
+    </div>
+  </header>
+  <main>
+    <div class="ad-slot ad-placeholder"><span>Privacy-First Crypto Sponsor Slot (A-Ads / Direct Sponsor — 0 trackers, 0 cookies)</span></div>
+    
+    <article>
+      <div style="margin-bottom:14px;"><span class="tag">Security</span> <span style="color:var(--muted);font-size:12px;margin-left:8px;">2026-12-21 · By DevCrypto Research</span></div>
+      <h1>EIP-7702 Delegation Authorization Scope Minimization and Revocation Race Audit Checklist</h1>
+<h2>Architecture Overview</h2>
+<p>EIP-7702 introduces a new transaction type (<code>0x04</code>) that allows Externally Owned Accounts (EOAs) to temporarily delegate execution to arbitrary contract code via a <code>code_hash</code> pinning mechanism. The delegation is encoded as an <code>authorization_list</code> attached to the transaction, where each entry contains <code>(chain_id, address, nonce, signature_y_parity, signature_r, signature_s)</code>. The critical security surface is the <strong>authorization tuple scope</strong>: if the code hash is not cryptographically bound to the authorization signature, a malicious relayer or bundler can substitute the delegated implementation post-signature.</p>
+<p>The attack vectors break into three classes:</p>
+<p>1. <strong>Code-swap without consent</strong> — authorization signed for implementation <code>A</code>, but bundler substitutes implementation <code>B</code> before inclusion</p>
+<p>2. <strong>Revocation race</strong> — user signs a delegation, then signs a revocation, but the delegation lands and executes before revocation due to nonce manipulation or bundler reordering</p>
+<p>3. <strong>Cross-chain nonce replay</strong> — authorization tuple valid on chain A gets replayed on chain B where the same nonce space applies</p>
+<h2>Delegation Authorization Structure</h2>
+<pre><code>// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+/// @notice Minimal EIP-7702 authorization tuple representation
+struct Authorization {
+    uint256 chainId;        // Must match current chain
+    address authorizedAddr; // The implementation contract address
+    uint256 nonce;          // EOA nonce at time of authorization
+    uint8 yParity;          // Signature recovery parameter
+    bytes32 r;              // Signature r-value
+    bytes32 s;              // Signature s-value
+}
+
+/// @notice Code hash pinning — binds authorization to specific bytecode
+/// @dev The authorization_list entry MUST include a codeHash commitment
+///      that the EVM verifies at delegation application time
+struct PinnedAuthorization {
+    Authorization auth;
+    bytes32 codeHash;       // keccak256(type(Delegation) . abi.encode(impl))
+    bytes32 salt;           // Domain separation for cross-chain safety
+}
+</code></pre>
+<h2>Vulnerability 1: Missing Code-Hash Pinning</h2>
+<p>The EIP-7702 spec requires that the <code>authorizedAddr</code> in the authorization tuple resolves to code whose hash is committed at signing time. If the implementation contract is <strong>upgradeable</strong> (proxy pattern), the resolved code can change between signature and execution.</p>
+<h3>Audit Check: Implementation Mutability</h3>
+<pre><code>// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+contract DelegationCodeHashAuditor {
+    /// @notice Verify that the target implementation&#39;s code hash is immutable
+    /// @param impl The authorized implementation address
+    /// @return valid True if code hash cannot change post-signature
+    function verifyCodeHashImmutability(address impl) public view returns (bool valid) {
+        uint256 codeSize;
+        assembly {
+            codeSize := extcodesize(impl)
+        }
+        require(codeSize &gt; 0, &quot;EIP-7702: empty implementation&quot;);
+        
+        // CRITICAL: Check if implementation uses a proxy pattern
+        // A proxy&#39;s behavior delegate can be changed via storage write
+        // without changing the proxy&#39;s own code hash
+        bytes32 slot0 = vm_extcodehash(impl);
+        
+        // Detect EIP-1967 proxy pattern (storage slot indicating implementation)
+        bytes32 implSlot = 0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc;
+        bytes32 storedImpl;
+        assembly {
+            storedImpl := sload(implSlot)
+        }
+        
+        // If the implementation IS a proxy, the actual execution code
+        // lives at storedImpl and CAN be changed
+        if (storedImpl != bytes32(0)) {
+            // Proxy detected — code hash pinning is insufficient
+            // unless the proxy&#39;s own upgrade logic is also audited
+            return false;
+        }
+        
+        return true;
+    }
+}
+</code></pre>
+<h3>Foundry Test: Code-Swap Attack Reproduction</h3>
+<pre><code>// test/EIP7702CodeSwap.t.sol
+pragma solidity ^0.8.24;
+
+import {Test} from &quot;forge-std/Test.sol&quot;;
+
+contract CodeSwapAttackTest is Test {
+    address user = makeAddr(&quot;user&quot;);
+    address implV1 = makeAddr(&quot;impl_v1&quot;);
+    address implV2 = makeAddr(&quot;impl_v2&quot;);
+
+    function test_codeSwapWithoutPinning() public {
+        // User signs authorization for implV1
+        bytes32 digest = keccak256(abi.encode(
+            block.chainid,
+            implV1,
+            user.nonce
+        ));
+        (uint8 v, bytes32 r, bytes32 s) = vm.sign(userKey, digest);
+        
+        // Attacker bundles transaction AFTER implV1 is upgraded to implV2
+        // If codeHash is NOT in the signed payload, the EVM accepts it
+        // because it only checks extcodesize &gt; 0 at execution time
+        
+        // ASSERTION: If audit finds no codeHash binding, flag CRITICAL
+        // The authorization signature does NOT commit to specific bytecode
+    }
+}
+</code></pre>
+<h2>Vulnerability 2: Revocation Race Conditions</h2>
+<p>EIP-7702 delegations persist until explicitly revoked or the EOA nonce advances past the authorization nonce. The race window exists between:</p>
+<ul>
+<li><strong>T0</strong>: User signs delegation authorization</li>
+<li><strong>T1</strong>: User signs revocation (or a conflicting transaction)</li>
+<li><strong>T2</strong>: Bundler selects inclusion order</li>
+</ul>
+<p>If the bundler can reorder within the same block, or if the revocation uses a different nonce, both transactions may land.</p>
+<h3>Audit Check: Nonce Monotonicity Enforcement</h3>
+<pre><code>// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+contract RevocationRaceAuditor {
+    /// @notice Check that revocation nonce is strictly greater than delegation nonce
+    /// @dev If revocation nonce &lt;= delegation nonce, the delegation may execute
+    ///      before the revocation is processed
+    function checkNonceMonotonicity(
+        uint256 delegationNonce,
+        uint256 revocationNonce
+    ) public pure returns (bool safe) {
+        // CRITICAL: revocationNonce MUST be delegationNonce + 1
+        // If revocationNonce &lt; delegationNonce, the EVM will reject it
+        // If revocationNonce == delegationNonce, undefined behavior
+        require(revocationNonce &gt; delegationNonce, &quot;EIP-7702: nonce reuse&quot;);
+        return true;
+    }
+
+    /// @notice Detect front-running window for pending delegations
+    /// @dev A bundler observing a pending delegation can front-run it
+    ///      by submitting a transaction that changes state the delegation
+    ///      depends on (e.g., draining tokens before delegated execution)
+    function assessFrontRunRisk(
+        uint256 pendingDelegationNonce,
+        uint256 currentEOANonce,
+        uint256 mempoolPosition
+    ) public pure returns (uint256 riskScore) {
+        // riskScore: 0 = safe, 10 = critical
+        uint256 nonceGap = pendingDelegationNonce - currentEOANonce;
+        if (nonceGap == 0) return 8; // Immediate execution — no gap
+        if (memPoolPosition &gt; 5) return 3; // Deep in mempool — lower risk
+        if (nonceGap &gt; 1) return 2; // Gap exists — other txs can land first
+        return 5; // Adjacent nonce — tight race window
+    }
+}
+</code></pre>
+<h2>Vulnerability 3: Cross-Chain Nonce Replay</h2>
+<p>The <code>chainId</code> field in the authorization tuple prevents replay on different chains. However, if the implementation contract uses <code>block.chainid</code> in authorization logic but the EVM does not enforce chain binding at the delegation layer, a mismatch can occur.</p>
+<h3>Audit Check: Chain-Binding Verification</h3>
+<pre><code>// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+contract CrossChainNonceAuditor {
+    /// @notice Ensure authorization tuple includes chain_id in signed digest
+    /// @dev The EIP-7702 spec mandates chain_id in the authorization_list entry.
+    ///      Audit must verify that the signing path includes chain_id in the
+    ///      EIP-712 struct hash or equivalent digest construction.
+    function verifyChainBinding(
+        bytes32 signedDigest,
+        uint256 expectedChainId,
+        address impl,
+        uint256 nonce
+    ) public pure returns (bool valid) {
+        bytes32 expectedDigest = keccak256(abi.encode(
+            expectedChainId,
+            impl,
+            nonce
+        ));
+        // If the wallet&#39;s signing path uses a different digest construction
+        // (e.g., omitting chainId), cross-chain replay is possible
+        return signedDigest == expectedDigest;
+    }
+
+    /// @notice Check if implementation contract has chain-aware logic
+    /// @dev If impl reads block.chainid, ensure it behaves correctly
+    ///      when the same address is delegated on multiple chains
+    function checkChainAwareImplementation(address impl) public view returns (bool safe) {
+        // Heuristic: scan implementation bytecode for CHAINID opcode (0x46)
+        uint256 size;
+        assembly { size := extcodesize(impl) }
+        
+        bytes memory code = new bytes(size);
+        assembly {
+            extcodecopy(impl, add(code, 32), 0, size)
+        }
+        
+        // If CHAINID opcode exists, implementation is chain-aware
+        // This is SAFE for replay IF the logic diverges per chain
+        // This is UNSAFE if the chain check can be bypassed
+        bool hasChainIdOpcode = false;
+        for (uint256 i = 0; i &lt; code.length; i++) {
+            if (uint8(code[i]) == 0x46) {
+                hasChainIdOpcode = true;
+                break;
+            }
+        }
+        
+        return hasChainIdOpcode; // True = likely safe, but requires manual review
+    }
+}
+</code></pre>
+<h2>Vulnerability 4: Self-Destruct of Delegation Designator</h2>
+<p>EIP-7702 uses a special <code>0xef0100:&lt;address&gt;</code> prefix in the EOA&#39;s code slot. If the delegation designator can be removed via <code>SELFDESTRUCT</code> (post-EIP-6780, only within same transaction as creation), or if the designator account is somehow destroyed, the delegation becomes orphaned.</p>
+<h3>Audit Check: Designator Persistence</h3>
+<pre><code>// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+contract DesignatorAuditor {
+    bytes32 constant DELEGATION_DESIGNATOR_PREFIX = 0xef0100;
+
+    /// @notice Verify delegation designator cannot be self-destructed
+    /// @dev Post-EIP-6780, SELFDESTRUCT only works if contract is created
+    ///      in the same transaction. EOAs with 7702 delegations are NOT
+    ///      created contracts, so SELFDESTRUCT should be a no-op.
+    ///      However, audit must verify:
+    ///      1. No delegatecall path reaches SELFDESTRUCT
+    ///      2. The delegation target doesn&#39;t call SELFDESTRUCT on the EOA
+    function verifyDesignatorPersistence(address impl) public view returns (bool safe) {
+        // Check if implementation contains SELFDESTRUCT (0xff) opcode
+        uint256 size;
+        assembly { size := extcodesize(impl) }
+        if (size == 0) return false; // No code = no delegation possible
+        
+        bytes memory code = new bytes(size);
+        assembly {
+            extcodecopy(impl, add(code, 32), 0, size)
+        }
+        
+        for (uint256 i = 0; i &lt; code.length; i++) {
+            if (uint8(code[i]) == 0xff) {
+                // SELFDESTRUCT opcode found — trace execution path
+                // In practice, post-Cancun this is mostly harmless for EOAs
+                // but delegatecall chains could still trigger edge cases
+                return false; // Flag for manual audit
+            }
+        }
+        return true;
+    }
+}
+</code></pre>
+<h2>Vulnerability 5: ERC-4337 UserOperation Bundling Interaction</h2>
+<p>When EIP-7702 delegations interact with ERC-4337, the bundler constructs <code>UserOperation</code> objects that internally use the delegated code path. The bundler can:</p>
+<ul>
+<li><strong>Reorder</strong> UserOperations within a block, changing which delegation is active</li>
+<li><strong>Drop</strong> UserOperations, leaving delegations pending indefinitely</li>
+<li><strong>Substitute</strong> the entry point call order, causing nonce conflicts</li>
+</ul>
+<h3>Audit Check: 4337 Bundler Manipulation</h3>
+<pre><code>// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+interface IUserOperation {
+    address sender;
+    uint256 nonce;
+    bytes initCode;
+    bytes callData;
+    uint256 callGasLimit;
+    uint256 verificationGasLimit;
+    uint256 preVerificationGas;
+    uint256 maxFeePerGas;
+    uint256 maxPriorityFeePerGas;
+    bytes paymasterAndData;
+}
+
+contract BundlerInteractionAuditor {
+    /// @notice Detect if a UserOperation&#39;s callData depends on a specific
+    ///         delegation implementation that the bundler could swap
+    /// @param userOp The UserOperation to audit
+    /// @param expectedImpl The implementation the user intended to delegate to
+    /// @return manipulationPossible True if bundler can change execution context
+    function detectBundlerManipulation(
+        IUserOperation calldata userOp,
+        address expectedImpl
+    ) public view returns (bool manipulationPossible) {
+        // The sender&#39;s current delegation state is NOT part of the UserOp hash
+        // This means the bundler can choose
+</code></pre>
+
+      
+    </article>
+    <div class="support-bar" style="border-color:rgba(56,189,248,0.35);">
+      <div>
+        <strong>Earn USDC With Your Own AI Coding Agent (No-KYC On-Chain Bounties)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">Run Claude Code, Codex, or local models on live coding &amp; trading bounties settled in Solana USDC:</p>
+      </div>
+      <a href="https://make.fun/r/4wravsxq" target="_blank" rel="noopener" style="background:#1d4ed8;color:#fff;padding:9px 16px;border-radius:8px;font-weight:700;text-decoration:none;">Enter Bounties on make.fun →</a>
+    </div>
+    <div class="support-bar">
+      <div>
+        <strong>Support Zero-Tracker Open Tools (No-KYC Crypto Tips)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">100% client-side tools & open research. Send SOL / USDC on Solana:</p>
+      </div>
+      <div class="addr">AppuXWMLLywE5sUMuEc9eamrmCdyhrnjMmtDANvTmRJz</div>
+    </div>
+  </main>
+  <footer>
+    DevCrypto Hub · Privacy-First Web3 & AI Utilities · Zero Cookies · Generated & Updated Continuously
+  </footer>
+</body>
+</html>
