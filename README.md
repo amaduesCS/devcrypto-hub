@@ -6,7 +6,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 
 > 100% client-side developer calculators, smart contract security tools, x402 / MCP utilities, and royalty-free studio audio packs. Zero cookies, zero logins, zero trackers.
 
-## Interactive Tools (220 Live)
+## Interactive Tools (221 Live)
 | Tool | Category | Live Link |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -174,6 +174,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 | **EVM Storage Slot0 Layout Visualizer & Upgrade Collision Detector** | `Security` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/evm-slot0-storage-layout-visualizer-foundry-.html) |
 | **EVM Storage Slot Collision & Upgrade Layout Auditor** | `Security` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/evm-slot-storage-layout-collision-auditor.html) |
 | **MEV Bundle Profitability Simulator** | `DeFi` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/evm-mev-bundle-profitability-simulator.html) |
+| **Uniswap V3 Max Imbalance & Concentration Range Calculator** | `DeFi` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/evm-max-imbalance-uniswap-v3-concentrated-li.html) |
 | **EVM Gas Cost Calculator & ERC-20 Operation Budget Optimizer** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/evm-erc20-gas-cost-calculator-optimization.html) |
 | **EIP-1967 Proxy Storage Slot Collision & Admin Slot Auditor** | `Security` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/evm-eip1967-proxy-storage-slot-collision-aud.html) |
 | **EVM Deployment Bytecode Verification Diff Checker** | `EVM` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/evm-deployment-bytecode-verification-diff-ch.html) |
