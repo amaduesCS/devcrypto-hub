@@ -4,9 +4,9 @@
 
 在线站点：**https://shah-limon.github.io/devcrypto-hub/** ｜ RSS：**https://shah-limon.github.io/devcrypto-hub/feed.xml** ｜ AI 索引：**https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **301 款免费开发/链上/AI 计算器**、**362 篇实战安全与无 KYC 变现蓝图**，以及 **15 套免版权游戏音乐与音效包**。
+> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **302 款免费开发/链上/AI 计算器**、**362 篇实战安全与无 KYC 变现蓝图**，以及 **15 套免版权游戏音乐与音效包**。
 
-## 免费在线工具（已上线 301 款）
+## 免费在线工具（已上线 302 款）
 | 工具名称 | 分类 | 在线直达 |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -264,6 +264,7 @@
 | **EIP-7702 Delegation Code Approval & Execution Audit Tool** | `EVM` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/eip7702-delegation-code-approval-execution-a.html) |
 | **EIP-7702 Delegation Authorization & Replay Vulnerability Auditor** | `EVM` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/eip7702-delegation-chainid-nonce-authorizati.html) |
 | **EIP-7702 Delegation Authorization Safety Simulator** | `EVM` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/eip7702-delegation-authorization-tx-safety-s.html) |
+| **EIP-7702 Delegation Authorization Tuple & Replay Nonce Auditor** | `EVM` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/eip7702-delegation-authorization-tuple-repla.html) |
 | **EIP-7702 Delegation Authorization Signature and Front-Run Risk Auditor** | `EVM` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/eip7702-delegation-authorization-signature-f.html) |
 | **EIP-7702 Delegation Authorization Security Linter** | `EVM` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/eip7702-delegation-authorization-security-li.html) |
 | **EIP-7702 Authorization Tuple Replay & Nonce Audit Checklist** | `Security` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/eip7702-delegation-authorization-replay-audi.html) |
