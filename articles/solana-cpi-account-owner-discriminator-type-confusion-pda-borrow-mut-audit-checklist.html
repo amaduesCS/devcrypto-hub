@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CPI Account Owner Discriminator Type Confusion via PDA Borrow-Mutable Cross-Program Deserialization | DevCrypto Hub</title>
+  <meta name="description" content="Anchor CPI type confusion occurs when PDA discriminators match across programs but struct layouts differ, causing silent arithmetic errors. Fix with owner checks and length validation." />
+  <link rel="canonical" href="https://shah-limon.github.io/devcrypto-hub/articles/solana-cpi-account-owner-discriminator-type-confusion-pda-borrow-mut-audit-checklist.html" />
+  <meta property="og:title" content="CPI Account Owner Discriminator Type Confusion via PDA Borrow-Mutable Cross-Program Deserialization | DevCrypto Hub" />
+  <meta property="og:description" content="Anchor CPI type confusion occurs when PDA discriminators match across programs but struct layouts differ, causing silent arithmetic errors. Fix with owner checks and length validation." />
+  <meta property="og:url" content="https://shah-limon.github.io/devcrypto-hub/articles/solana-cpi-account-owner-discriminator-type-confusion-pda-borrow-mut-audit-checklist.html" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="CPI Account Owner Discriminator Type Confusion via PDA Borrow-Mutable Cross-Program Deserialization | DevCrypto Hub" />
+  <meta name="twitter:description" content="Anchor CPI type confusion occurs when PDA discriminators match across programs but struct layouts differ, causing silent arithmetic errors. Fix with owner checks and length validation." />
+  <link rel="alternate" type="application/rss+xml" title="DevCrypto Hub RSS" href="../feed.xml" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"CPI Account Owner Discriminator Type Confusion via PDA Borrow-Mutable Cross-Program Deserialization","description":"Anchor CPI type confusion occurs when PDA discriminators match across programs but struct layouts differ, causing silent arithmetic errors. Fix with owner checks and length validation.","datePublished":"2026-12-21T23:51:02.415Z","author":{"@type":"Organization","name":"DevCrypto Research"},"url":"https://shah-limon.github.io/devcrypto-hub/articles/solana-cpi-account-owner-discriminator-type-confusion-pda-borrow-mut-audit-checklist.html"}</script>
+  <style>
+    :root { --bg:#0a0e17; --card:#111827; --card2:#192234; --border:#25324a; --text:#e5edf8; --muted:#93a4bd; --accent:#38bdf8; --green:#22c55e; --purple:#a855f7; --mono:ui-monospace,SFMono-Regular,Menlo,monospace; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; line-height:1.65; }
+    a { color:var(--accent); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    header { border-bottom:1px solid var(--border); background:rgba(10,14,23,0.92); backdrop-filter:blur(8px); position:sticky; top:0; z-index:10; }
+    .nav { max-width:1100px; margin:0 auto; padding:14px 20px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; }
+    .logo { font-weight:800; font-size:17px; color:var(--text); letter-spacing:-0.2px; }
+    .logo span { color:var(--accent); }
+    .nav-links { display:flex; gap:16px; flex-wrap:wrap; font-size:14px; font-weight:600; }
+    main { max-width:1100px; margin:0 auto; padding:26px 20px 60px; }
+    .hero { background:linear-gradient(135deg,#111a2e,#151428); border:1px solid var(--border); border-radius:14px; padding:28px; margin-bottom:24px; }
+    .hero h1 { font-size:28px; margin-bottom:8px; }
+    .hero p { color:var(--muted); max-width:740px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:16px; margin-top:16px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-direction:column; gap:8px; }
+    .card h2, .card h3 { font-size:16px; }
+    .card p { color:var(--muted); font-size:13.5px; }
+    .tag { display:inline-block; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700; background:rgba(56,189,248,0.12); color:var(--accent); border:1px solid rgba(56,189,248,0.3); }
+    .tag.green { background:rgba(34,197,94,0.12); color:var(--green); border-color:rgba(34,197,94,0.3); }
+    .tag.purple { background:rgba(168,85,247,0.12); color:var(--purple); border-color:rgba(168,85,247,0.3); }
+    .tool-box { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:22px; margin-top:16px; }
+    label { display:block; font-size:12px; font-weight:600; color:var(--muted); margin:10px 0 4px; }
+    input, select, textarea { width:100%; background:var(--card2); border:1px solid var(--border); color:var(--text); border-radius:8px; padding:10px 12px; font-family:var(--mono); font-size:13px; }
+    button { background:#1d4ed8; color:#fff; border:0; border-radius:8px; padding:9px 16px; font-weight:600; cursor:pointer; margin-top:10px; }
+    button:hover { background:#2563eb; }
+    .result-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px; margin-top:16px; }
+    .stat { background:var(--card2); border:1px solid var(--border); border-radius:8px; padding:12px; }
+    .stat .k { font-size:11px; color:var(--muted); text-transform:uppercase; }
+    .stat .v { font-size:20px; font-weight:700; font-family:var(--mono); color:var(--green); margin-top:4px; word-break:break-all; }
+    pre { background:#060910; border:1px solid var(--border); border-radius:8px; padding:14px; overflow-x:auto; margin:14px 0; font-family:var(--mono); font-size:12.5px; }
+    code { font-family:var(--mono); background:var(--card2); padding:2px 5px; border-radius:4px; font-size:12.5px; }
+    pre code { background:transparent; padding:0; }
+    article h1 { font-size:26px; margin-bottom:10px; }
+    article h2 { font-size:20px; margin:24px 0 10px; border-bottom:1px solid var(--border); padding-bottom:6px; }
+    article h3 { font-size:16px; margin:18px 0 8px; }
+    article p { margin-bottom:12px; color:#d4dfef; }
+    article ul { margin:0 0 14px 22px; color:#d4dfef; }
+    .ad-slot { margin:20px 0; text-align:center; }
+    .ad-placeholder { border:1px dashed var(--border); border-radius:10px; padding:16px; color:var(--muted); font-size:12px; background:rgba(255,255,255,0.02); }
+    .support-bar { margin-top:36px; background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; }
+    .addr { font-family:var(--mono); font-size:12px; background:var(--card2); padding:6px 10px; border-radius:6px; border:1px solid var(--border); word-break:break-all; }
+    footer { border-top:1px solid var(--border); padding:24px 20px; text-align:center; color:var(--muted); font-size:12.5px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <a class="logo" href="../index.html">Dev<span>Crypto</span> Hub</a>
+      <div class="nav-links">
+        <a href="../index.html#tools">Free Tools</a>
+        <a href="../articles/index.html">Security & AI Research</a>
+        <a href="../audio/index.html">Royalty-Free Audio Packs</a>
+        <a href="../feed.xml">RSS</a>
+      </div>
+    </div>
+  </header>
+  <main>
+    <div class="ad-slot ad-placeholder"><span>Privacy-First Crypto Sponsor Slot (A-Ads / Direct Sponsor — 0 trackers, 0 cookies)</span></div>
+    
+    <article>
+      <div style="margin-bottom:14px;"><span class="tag">Security</span> <span style="color:var(--muted);font-size:12px;margin-left:8px;">2026-12-21 · By DevCrypto Research</span></div>
+      <h1>CPI Account Owner Discriminator Type Confusion via PDA Borrow-Mutable Cross-Program Deserialization</h1>
+<p>Anchor&#39;s code generation pipeline produces CPI instruction wrappers that accept raw <code>AccountInfo</code> objects and deserialize them into typed structs using <code>try_borrow_mut</code>. The generated <code>CpiContext::new</code> and <code>accounts</code> helpers call <code>try_borrow_mut(data)</code> on each account, then reinterpret the raw byte buffer as the expected struct layout after validating the 8-byte Anchor discriminator. The critical failure mode: <strong>the discriminator check validates against the caller&#39;s expected type, but the PDA can be owned by a completely different program that stores a different struct with the same discriminator prefix</strong> — or more subtly, when a PDA&#39;s owner is the callee program but the account was initialized with a struct layout from a different version or a different module sharing the same discriminator seed.</p>
+<p>This article maps every boundary where this type confusion occurs, provides concrete exploitation patterns, and delivers actionable mitigations including zero-copy casting and explicit discriminator validation.</p>
+<h2>The Deserialization Boundary in Anchor CPI</h2>
+<p>When Anchor generates a <code>#[derive(Accounts)]</code> context for an instruction handler, it produces code that deserializes each account&#39;s data. The generated deserialization path looks like this internally:</p>
+<pre><code>// Anchor-generated deserialization (simplified)
+fn try_accounts(ctx: Context&lt;MyInstruction&gt;) -&gt; Result&lt;MyAccounts&gt; {
+    let account_data = ctx.accounts.vault.try_borrow_mut()?;
+
+    // Discriminator check — 8 bytes derived from sha256(&quot;account:Vault&quot;)
+    let expected_disc: [u8; 8] = [/* hash prefix */];
+    if account_data[0..8] != expected_disc {
+        return Err(ProgramError::InvalidAccountData.into());
+    }
+
+    // Reinterpret remaining bytes as the typed struct
+    let vault: Vault = bytemuck::from_bytes(&amp;account_data[8..]);
+    Ok(MyAccounts { vault: &amp;vault })
+}
+</code></pre>
+<p>The discriminator is computed as <code>sha256(&quot;account:&lt;StructName&gt;&quot;)[:8]</code>. This means <strong>two different programs that both define a struct named <code>Vault</code> will produce identical discriminators</strong>. If Program A creates a PDA with a <code>Vault</code> struct containing <code>{ amount: u64, authority: Pubkey }</code> (24 bytes of data after discriminator), and Program B defines <code>Vault</code> as <code>{ amount: u128, authority: Pubkey, bump: u8 }</code> (41 bytes), the raw bytes at offset 8 are reinterpreted differently depending on which program&#39;s context processes them.</p>
+<h2>Where the Owner Check Passes but Layout Diverges</h2>
+<p>The Solana runtime enforces that <code>account.owner</code> matches the program that owns the account&#39;s data. However, Anchor&#39;s CPI boundary introduces several scenarios where this check is insufficient:</p>
+<h3>Scenario 1: Shared PDA Seeds Across Programs</h3>
+<p>Two programs use the same PDA seed derivation (<code>[&quot;vault&quot;, user_key]</code>) but are different programs. An attacker initializes the PDA under Program A, then passes it to Program B&#39;s CPI call. If Program B&#39;s handler does not re-derive the PDA or check <code>account.owner</code>, the <code>try_borrow_mut</code> succeeds because the account is writable and the discriminator matches.</p>
+<h3>Scenario 2: Version Migration with Identical Struct Names</h3>
+<p>Program v1 defines <code>Vault { amount: u64 }</code>. Program v2 redefines <code>Vault { amount: u128, fee: u64 }</code>. The discriminator changes because the struct name is the same but the module path or crate differs — <strong>unless</strong> both versions use the same crate name and struct name, in which case the discriminator is identical. Old accounts written by v1 are now deserialized as v2 structs, silently reading 16 bytes where only 8 were written.</p>
+<h3>Scenario 3: Cross-Program PDA Signing with Attacker-Controlled Data</h3>
+<p>A program accepts a PDA and passes it to a CPI call. The PDA&#39;s data was written by a third program that happens to use the same discriminator. The callee&#39;s <code>try_borrow_mut</code> succeeds, the discriminator matches, but the field semantics are wrong — <code>amount</code> in one layout maps to <code>authority</code> bytes in another.</p>
+<h2>Arithmetic and Authorization Corruption Patterns</h2>
+<p>The most dangerous outcome is not a panic but <strong>silent arithmetic corruption</strong>. Consider:</p>
+<pre><code>// Expected layout (Program A&#39;s Vault):
+// offset 8:  amount    : u64  (8 bytes)
+// offset 16: authority : Pubkey (32 bytes)
+// Total data: 40 bytes after discriminator
+
+// Attacker-controlled layout (Program B&#39;s Vault):
+// offset 8:  amount    : u128 (16 bytes)
+// offset 24: authority : Pubkey (32 bytes)
+// Total data: 48 bytes after discriminator
+
+// When Program A reads Program B&#39;s account:
+let vault_a: Vault = bytemuck::from_bytes(&amp;data[8..]);
+// vault_a.amount reads first 8 bytes of what was actually a u128
+// vault_a.authority reads bytes 8..40 of the u128 + first 8 bytes of the real authority
+// Result: wrong amount, wrong authority — no error raised
+</code></pre>
+<p>The formula for discriminator collision is:</p>
+<pre><code>discriminator = SHA256(&quot;account:&quot; + struct_name)[0..8]
+collision_condition: struct_name_A == struct_name_B
+</code></pre>
+<p>Since the discriminator is only 8 bytes (64 bits), even if struct names differ, the birthday bound gives a collision probability of approximately <code>1 - e^{-n²/2^65}</code> for <code>n</code> structs — negligible for small <code>n</code>, but the <strong>name collision</strong> case is the practical attack vector.</p>
+<h2>Mitigation Checklist</h2>
+<p>| Check | What to Verify | Implementation |</p>
+<p>|-------|---------------|----------------|</p>
+<p>| <strong>Explicit owner assertion</strong> | <code>account.owner == expected_program_id</code> before deserialization | Add <code>owner = &quot;target_program&quot;</code> in <code>#[account]</code> constraint |</p>
+<p>| <strong>Discriminator + length validation</strong> | Data length matches expected struct size | <code>constraint = data.len() == 8 + std::mem::size_of::&lt;Vault&gt;()</code> |</p>
+<p>| <strong>PDA re-derivation</strong> | PDA is derived with the correct program ID in seeds | <code>seeds = [b&quot;vault&quot;, program_id.as_ref()]</code> |</p>
+<p>| <strong>Zero-copy with type tag</strong> | Embed a version or type identifier in the struct | Add <code>version: u8</code> as first field after discriminator |</p>
+<p>| <strong>CPI account validation</strong> | Callee validates all account constraints, not just discriminator | Never trust caller&#39;s account selection |</p>
+<p>| <strong>Borsh over bytemuck</strong> | Use Borsh deserialization which validates length | <code>#[derive(AnchorSerialize, AnchorDeserialize)]</code> with explicit size |</p>
+<p>| <strong>Separate crate namespaces</strong> | Different programs use different crate/struct names | Ensures discriminator uniqueness |</p>
+<h2>Concrete Fix: Explicit Discriminator Validation Before Borrow</h2>
+<pre><code>use sha2::{Sha256, Digest};
+
+fn validate_account_type(
+    data: &amp;[u8],
+    struct_name: &amp;str,
+    expected_len: usize,
+) -&gt; Result&lt;(), ProgramError&gt; {
+    // Compute expected discriminator
+    let mut hasher = Sha256::new();
+    hasher.update(format!(&quot;account:{}&quot;, struct_name).as_bytes());
+    let expected_disc = &amp;hasher.finalize()[..8];
+
+    // Validate discriminator
+    if data.len() &lt; 8 || data[..8] != *expected_disc {
+        return Err(ProgramError::InvalidAccountData.into());
+    }
+
+    // Validate exact data length matches struct layout
+    if data.len() != 8 + expected_len {
+        return Err(ProgramError::InvalidAccountData.into());
+    }
+
+    Ok(())
+}
+
+// Usage in instruction handler
+fn handler(ctx: Context&lt;ProcessVault&gt;) -&gt; Result&lt;()&gt; {
+    let raw = ctx.accounts.vault_account.try_borrow_data()?;
+
+    // Explicit validation BEFORE deserialization
+    validate_account_type(&amp;raw, &quot;vault::Vault&quot;, 40)?;
+
+    // Now safe to deserialize
+    let vault: Vault = bytemuck::from_bytes(&amp;raw[8..]);
+    // ... proceed with correct arithmetic
+    Ok(())
+}
+</code></pre>
+<h2>Anchor-Level Constraint Pattern</h2>
+<p>The most idiomatic fix leverages Anchor&#39;s constraint system to enforce owner and data length at the framework level:</p>
+<pre><code>#[derive(Accounts)]
+pub struct ProcessVault&lt;&#39;info&gt; {
+    #[account(
+        seeds = [b&quot;vault&quot;, config.key().as_ref()],
+        bump,
+        // CRITICAL: pin the owner to the expected program
+        owner = program::ID,
+        // CRITICAL: validate data layout size
+        constraint = vault_account.to_account_info().data_len()
+            == 8 + 8 + 32, // discriminator + u64 + Pubkey
+    )]
+    vault_account: Box&lt;Account&lt;&#39;info, Vault&gt;&gt;,
+}
+</code></pre>
+<p>The <code>owner</code> constraint ensures the PDA was created by the expected program. The <code>data_len</code> constraint catches layout mismatches from version migrations or cross-program PDA collisions. Together, these two constraints eliminate the entire class of type confusion bugs at the CPI boundary.</p>
+<h2>Key Takeaway</h2>
+<p>Anchor&#39;s <code>try_borrow_mut</code> deserialization is a <strong>trust-the-discriminator</strong> pattern that breaks at cross-program boundaries when struct names collide or PDA ownership is ambiguous. Every CPI call that accepts accounts from external programs must validate <code>owner</code>, <code>data_len</code>, and ideally embed a version tag in the account struct. The discriminator alone is not a type-safe identifier — it is a name hash, not a schema hash.</p>
+
+      
+    </article>
+    <div class="support-bar" style="border-color:rgba(56,189,248,0.35);">
+      <div>
+        <strong>Earn USDC With Your Own AI Coding Agent (No-KYC On-Chain Bounties)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">Run Claude Code, Codex, or local models on live coding &amp; trading bounties settled in Solana USDC:</p>
+      </div>
+      <a href="https://make.fun/r/4wravsxq" target="_blank" rel="noopener" style="background:#1d4ed8;color:#fff;padding:9px 16px;border-radius:8px;font-weight:700;text-decoration:none;">Enter Bounties on make.fun →</a>
+    </div>
+    <div class="support-bar">
+      <div>
+        <strong>Support Zero-Tracker Open Tools (No-KYC Crypto Tips)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">100% client-side tools & open research. Send SOL / USDC on Solana:</p>
+      </div>
+      <div class="addr">AppuXWMLLywE5sUMuEc9eamrmCdyhrnjMmtDANvTmRJz</div>
+    </div>
+  </main>
+  <footer>
+    DevCrypto Hub · Privacy-First Web3 & AI Utilities · Zero Cookies · Generated & Updated Continuously
+  </footer>
+</body>
+</html>
