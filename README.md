@@ -6,7 +6,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 
 > 100% client-side developer calculators, smart contract security tools, x402 / MCP utilities, and royalty-free studio audio packs. Zero cookies, zero logins, zero trackers.
 
-## Interactive Tools (111 Live)
+## Interactive Tools (112 Live)
 | Tool | Category | Live Link |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -101,6 +101,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 | **EIP-191 Personal Sign Message Builder & Verifier** | `EVM` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/eip191-personal-sign-payload-builder.html) |
 | **EIP-7702 Delegation Authorization Risk Analyzer** | `EVM` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/eip-7702-delegation-authorization-risk-analy.html) |
 | **EIP-7702 Delegation Authorization Replay & Chain-ID Auditor** | `EVM` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/eip-7702-delegation-authorization-replay-aud.html) |
+| **Token Vesting Cliff & Linear Unlock Schedule Calculator** | `DeFi` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/defi-token-vesting-cliff-schedule-calculator.html) |
 | **Stablecoin Depeg Probability & Historical Stress Test Calculator** | `DeFi` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/defi-stablecoin-peg-depeg-historical-probabi.html) |
 | **Perpetual Funding Rate PnL Calculator** | `DeFi` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/defi-perp-funding-rate-pnl-calculator.html) |
 | **Perp Funding Rate & Basis Arbitrage PnL Calculator** | `DeFi` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/defi-perp-funding-rate-basis-arb-calculator.html) |

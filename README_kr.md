@@ -4,9 +4,9 @@
 
 라이브 사이트: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah-limon.github.io/devcrypto-hub/feed.xml** | AI 인덱스: **https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% 브라우저 로컬 실행 · 로그인/쿠키 없음. **111개 개발자 유틸리티**, **113개 보안·AI 수익화 가이드**, **9개 로열티 프리 오디오 팩** 무료 제공.
+> 100% 브라우저 로컬 실행 · 로그인/쿠키 없음. **112개 개발자 유틸리티**, **113개 보안·AI 수익화 가이드**, **9개 로열티 프리 오디오 팩** 무료 제공.
 
-## 무료 온라인 도구 (111개 라이브)
+## 무료 온라인 도구 (112개 라이브)
 - **[Solana Lamports, SOL & Priority Fee Calculator](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html)** (`Solana`) — Convert SOL to Lamports, estimate Solana compute unit priority fees in micro-lamports, and calculate USD cost instantly.
 - **[EVM Wei / Gwei / ETH & Gas Cost Calculator](https://shah-limon.github.io/devcrypto-hub/tools/evm-gas-calculator.html)** (`EVM / Solidity`) — Convert Wei, Gwei, and ETH accurately and estimate EIP-1559 Ethereum, Base, and Arbitrum transaction gas costs.
 - **[DeFi Impermanent Loss & APY/APR Compounding Calculator](https://shah-limon.github.io/devcrypto-hub/tools/defi-il-calculator.html)** (`DeFi Math`) — Simulate Uniswap v2/v3 / Raydium 50-50 liquidity pool impermanent loss vs HODL and compute exact daily compounding APY.
@@ -99,6 +99,7 @@
 - **[EIP-191 Personal Sign Message Builder & Verifier](https://shah-limon.github.io/devcrypto-hub/tools/eip191-personal-sign-payload-builder.html)** (`EVM`) — Build, sign, and verify EIP-191 personal_sign messages with typed data hashing, keccak256 checksum, and signature recovery entirely in the browser.
 - **[EIP-7702 Delegation Authorization Risk Analyzer](https://shah-limon.github.io/devcrypto-hub/tools/eip-7702-delegation-authorization-risk-analy.html)** (`EVM`) — Analyze EIP-7702 authorization tuples, delegation targets, and authority risks before signing or submitting them on-chain.
 - **[EIP-7702 Delegation Authorization Replay & Chain-ID Auditor](https://shah-limon.github.io/devcrypto-hub/tools/eip-7702-delegation-authorization-replay-aud.html)** (`EVM`) — Audit EIP-7702 delegation authorizations client-side for chain-ID binding, nonce reuse, signature malleability, and cross-chain replay risk before broadcasting a type-4 transaction.
+- **[Token Vesting Cliff & Linear Unlock Schedule Calculator](https://shah-limon.github.io/devcrypto-hub/tools/defi-token-vesting-cliff-schedule-calculator.html)** (`DeFi`) — Calculate token vesting schedules with cliff periods, linear unlocks, and TGE allocations to visualize and quantify emission timelines for DeFi tokenomics.
 - **[Stablecoin Depeg Probability & Historical Stress Test Calculator](https://shah-limon.github.io/devcrypto-hub/tools/defi-stablecoin-peg-depeg-historical-probabi.html)** (`DeFi`) — Calculate stablecoin depeg probability using historical deviation data, peg deviation history, and Monte Carlo simulation directly in your browser — no backend needed.
 - **[Perpetual Funding Rate PnL Calculator](https://shah-limon.github.io/devcrypto-hub/tools/defi-perp-funding-rate-pnl-calculator.html)** (`DeFi`) — Calculate accumulated funding rate payments, effective borrow cost, and projected PnL for perpetual futures positions across multiple exchanges using interactive inputs.
 - **[Perp Funding Rate & Basis Arbitrage PnL Calculator](https://shah-limon.github.io/devcrypto-hub/tools/defi-perp-funding-rate-basis-arb-calculator.html)** (`DeFi`) — Calculate net APR, breakeven funding, and liquidation risk for spot-long vs perp-short cash-and-carry basis trades across major perpetual DEXs and CEXs.
