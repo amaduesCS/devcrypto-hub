@@ -4,9 +4,9 @@
 
 ライブサイト: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah-limon.github.io/devcrypto-hub/feed.xml** | AIインデックス: **https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% ブラウザ完結・登録不要・Cookieゼロ。**49 個の開発者ツール**、**46 本のセキュリティ・AI収益化ガイド**、**7 セットのロイヤリティフリー音源**を無料公開中。
+> 100% ブラウザ完結・登録不要・Cookieゼロ。**50 個の開発者ツール**、**46 本のセキュリティ・AI収益化ガイド**、**7 セットのロイヤリティフリー音源**を無料公開中。
 
-## インタラクティブツール一覧 (49)
+## インタラクティブツール一覧 (50)
 - **[Solana Lamports, SOL & Priority Fee Calculator](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html)** (`Solana`) — Convert SOL to Lamports, estimate Solana compute unit priority fees in micro-lamports, and calculate USD cost instantly.
 - **[EVM Wei / Gwei / ETH & Gas Cost Calculator](https://shah-limon.github.io/devcrypto-hub/tools/evm-gas-calculator.html)** (`EVM / Solidity`) — Convert Wei, Gwei, and ETH accurately and estimate EIP-1559 Ethereum, Base, and Arbitrum transaction gas costs.
 - **[DeFi Impermanent Loss & APY/APR Compounding Calculator](https://shah-limon.github.io/devcrypto-hub/tools/defi-il-calculator.html)** (`DeFi Math`) — Simulate Uniswap v2/v3 / Raydium 50-50 liquidity pool impermanent loss vs HODL and compute exact daily compounding APY.
@@ -50,6 +50,7 @@
 - **[EIP-7702 Delegation Authorization Security Linter](https://shah-limon.github.io/devcrypto-hub/tools/eip7702-delegation-authorization-security-li.html)** (`EVM`) — Client-side linter for EIP-7702 delegation authorization tuples that flags nonce reuse, chain-id omission, signer mismatches, and known delegate-code hazards before submission.
 - **[EIP-712 TypedData JSON Schema Validator & Security Auditor](https://shah-limon.github.io/devcrypto-hub/tools/eip712-typed-data-validator.html)** (`EVM / Security`) — Lint EIP-712 signTypedData_v4 payloads for missing chainId, verifyingContract, nonce, and deadline replay hazards.
 - **[EIP-7702 Delegation Authorization Risk Analyzer](https://shah-limon.github.io/devcrypto-hub/tools/eip-7702-delegation-authorization-risk-analy.html)** (`EVM`) — Analyze EIP-7702 authorization tuples, delegation targets, and authority risks before signing or submitting them on-chain.
+- **[EIP-7702 Delegation Authorization Replay & Chain-ID Auditor](https://shah-limon.github.io/devcrypto-hub/tools/eip-7702-delegation-authorization-replay-aud.html)** (`EVM`) — Audit EIP-7702 delegation authorizations client-side for chain-ID binding, nonce reuse, signature malleability, and cross-chain replay risk before broadcasting a type-4 transaction.
 - **[Perp DEX Funding Rate APR & Basis Arbitrage Calculator](https://shah-limon.github.io/devcrypto-hub/tools/defi-funding-rate-apr-calculator.html)** (`DeFi Math`) — Convert 1h/8h perpetual funding rates into annualized APR, delta-neutral hedge yield, and maker/taker fee breakeven.
 - **[Tokenomics Vesting, Cliff & Unlock Schedule Simulator](https://shah-limon.github.io/devcrypto-hub/tools/crypto-token-vesting-cliff-simulator.html)** (`DeFi Math`) — Model linear/monthly token vesting schedules, cliff unlocks, circulating supply inflation, and FDV dilution.
 - **[Cron Expression & CRON_TZ Next-Runs Visualizer](https://shah-limon.github.io/devcrypto-hub/tools/cron-expression-timezone-visualizer.html)** (`DevTools`) — Parse 5-field cron schedules with IANA timezones, explain in plain English, and preview the next 10 run timestamps.
