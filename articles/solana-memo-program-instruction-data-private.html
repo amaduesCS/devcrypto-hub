@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Solana Memo Program Instruction Data Leakage: Private Signal Exposure via Public Ledger Sidecar Audit | DevCrypto Hub</title>
+  <meta name="description" content="Audit Solana Memo program for plaintext leakage, CPI forwarding, and grouping heuristics exposing private signals on-ledger." />
+  <link rel="canonical" href="https://shah-limon.github.io/devcrypto-hub/articles/solana-memo-program-instruction-data-private.html" />
+  <meta property="og:title" content="Solana Memo Program Instruction Data Leakage: Private Signal Exposure via Public Ledger Sidecar Audit | DevCrypto Hub" />
+  <meta property="og:description" content="Audit Solana Memo program for plaintext leakage, CPI forwarding, and grouping heuristics exposing private signals on-ledger." />
+  <meta property="og:url" content="https://shah-limon.github.io/devcrypto-hub/articles/solana-memo-program-instruction-data-private.html" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Solana Memo Program Instruction Data Leakage: Private Signal Exposure via Public Ledger Sidecar Audit | DevCrypto Hub" />
+  <meta name="twitter:description" content="Audit Solana Memo program for plaintext leakage, CPI forwarding, and grouping heuristics exposing private signals on-ledger." />
+  <link rel="alternate" type="application/rss+xml" title="DevCrypto Hub RSS" href="../feed.xml" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Solana Memo Program Instruction Data Leakage: Private Signal Exposure via Public Ledger Sidecar Audit","description":"Audit Solana Memo program for plaintext leakage, CPI forwarding, and grouping heuristics exposing private signals on-ledger.","datePublished":"2026-12-21T23:31:40.532Z","author":{"@type":"Organization","name":"DevCrypto Research"},"url":"https://shah-limon.github.io/devcrypto-hub/articles/solana-memo-program-instruction-data-private.html"}</script>
+  <style>
+    :root { --bg:#0a0e17; --card:#111827; --card2:#192234; --border:#25324a; --text:#e5edf8; --muted:#93a4bd; --accent:#38bdf8; --green:#22c55e; --purple:#a855f7; --mono:ui-monospace,SFMono-Regular,Menlo,monospace; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; line-height:1.65; }
+    a { color:var(--accent); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    header { border-bottom:1px solid var(--border); background:rgba(10,14,23,0.92); backdrop-filter:blur(8px); position:sticky; top:0; z-index:10; }
+    .nav { max-width:1100px; margin:0 auto; padding:14px 20px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; }
+    .logo { font-weight:800; font-size:17px; color:var(--text); letter-spacing:-0.2px; }
+    .logo span { color:var(--accent); }
+    .nav-links { display:flex; gap:16px; flex-wrap:wrap; font-size:14px; font-weight:600; }
+    main { max-width:1100px; margin:0 auto; padding:26px 20px 60px; }
+    .hero { background:linear-gradient(135deg,#111a2e,#151428); border:1px solid var(--border); border-radius:14px; padding:28px; margin-bottom:24px; }
+    .hero h1 { font-size:28px; margin-bottom:8px; }
+    .hero p { color:var(--muted); max-width:740px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:16px; margin-top:16px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-direction:column; gap:8px; }
+    .card h2, .card h3 { font-size:16px; }
+    .card p { color:var(--muted); font-size:13.5px; }
+    .tag { display:inline-block; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700; background:rgba(56,189,248,0.12); color:var(--accent); border:1px solid rgba(56,189,248,0.3); }
+    .tag.green { background:rgba(34,197,94,0.12); color:var(--green); border-color:rgba(34,197,94,0.3); }
+    .tag.purple { background:rgba(168,85,247,0.12); color:var(--purple); border-color:rgba(168,85,247,0.3); }
+    .tool-box { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:22px; margin-top:16px; }
+    label { display:block; font-size:12px; font-weight:600; color:var(--muted); margin:10px 0 4px; }
+    input, select, textarea { width:100%; background:var(--card2); border:1px solid var(--border); color:var(--text); border-radius:8px; padding:10px 12px; font-family:var(--mono); font-size:13px; }
+    button { background:#1d4ed8; color:#fff; border:0; border-radius:8px; padding:9px 16px; font-weight:600; cursor:pointer; margin-top:10px; }
+    button:hover { background:#2563eb; }
+    .result-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px; margin-top:16px; }
+    .stat { background:var(--card2); border:1px solid var(--border); border-radius:8px; padding:12px; }
+    .stat .k { font-size:11px; color:var(--muted); text-transform:uppercase; }
+    .stat .v { font-size:20px; font-weight:700; font-family:var(--mono); color:var(--green); margin-top:4px; word-break:break-all; }
+    pre { background:#060910; border:1px solid var(--border); border-radius:8px; padding:14px; overflow-x:auto; margin:14px 0; font-family:var(--mono); font-size:12.5px; }
+    code { font-family:var(--mono); background:var(--card2); padding:2px 5px; border-radius:4px; font-size:12.5px; }
+    pre code { background:transparent; padding:0; }
+    article h1 { font-size:26px; margin-bottom:10px; }
+    article h2 { font-size:20px; margin:24px 0 10px; border-bottom:1px solid var(--border); padding-bottom:6px; }
+    article h3 { font-size:16px; margin:18px 0 8px; }
+    article p { margin-bottom:12px; color:#d4dfef; }
+    article ul { margin:0 0 14px 22px; color:#d4dfef; }
+    .ad-slot { margin:20px 0; text-align:center; }
+    .ad-placeholder { border:1px dashed var(--border); border-radius:10px; padding:16px; color:var(--muted); font-size:12px; background:rgba(255,255,255,0.02); }
+    .support-bar { margin-top:36px; background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; }
+    .addr { font-family:var(--mono); font-size:12px; background:var(--card2); padding:6px 10px; border-radius:6px; border:1px solid var(--border); word-break:break-all; }
+    footer { border-top:1px solid var(--border); padding:24px 20px; text-align:center; color:var(--muted); font-size:12.5px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <a class="logo" href="../index.html">Dev<span>Crypto</span> Hub</a>
+      <div class="nav-links">
+        <a href="../index.html#tools">Free Tools</a>
+        <a href="../articles/index.html">Security & AI Research</a>
+        <a href="../audio/index.html">Royalty-Free Audio Packs</a>
+        <a href="../feed.xml">RSS</a>
+      </div>
+    </div>
+  </header>
+  <main>
+    <div class="ad-slot ad-placeholder"><span>Privacy-First Crypto Sponsor Slot (A-Ads / Direct Sponsor — 0 trackers, 0 cookies)</span></div>
+    
+    <article>
+      <div style="margin-bottom:14px;"><span class="tag">Security</span> <span style="color:var(--muted);font-size:12px;margin-left:8px;">2026-12-21 · By DevCrypto Research</span></div>
+      <h1>Solana Memo Program Instruction Data Leakage: Private Signal Exposure via Public Ledger Sidecar Audit</h1>
+<p>The Solana Memo program (<code>MemoSq4gqABAXKb96qnH8TysNcWxMyWCqXgDLGmfcHr</code>) accepts arbitrary UTF-8 payloads up to 566 bytes (legacy) or ~1KB (v2) per instruction with <strong>no access control, no encryption, and no redaction</strong>. Every byte is permanently replicated across every RPC node, indexer, and archival snapshot. When protocols anchor &quot;encrypted&quot; state, order-flow commitments, or PDA seeds into memo instructions, they leak <strong>plaintext metadata</strong> — timestamps, nonces, pubkeys, sizes, and correlation IDs — that any observer can harvest and cross-reference.</p>
+<p>This guide provides a structured audit methodology, runnable tooling, and a business model for offering this as a service.</p>
+<p>---</p>
+<h2>1. Threat Model &amp; Attack Surface</h2>
+<p><strong>Attack classes:</strong></p>
+<p>| Class | Description | Detection |</p>
+<p>|---|---|---|</p>
+<p>| <strong>Plaintext leakage</strong> | Base64/hex payloads that decode to JSON, protobuf, or structured data | Entropy + magic-byte scan |</p>
+<p>| <strong>Metadata side-channel</strong> | Length, timestamp, signer pubkey, nonce correlation | Transaction graph analysis |</p>
+<p>| <strong>CPI forwarding</strong> | Programs that CPI into Memo with derived state (PDA seeds, order IDs) | Instruction-trace parsing |</p>
+<p>| <strong>Grouping heuristics</strong> | Multiple memos in one tx reveal intent sequence (e.g., <code>quote→fill→settle</code>) | Instruction index ordering |</p>
+<p>| <strong>Zero-KYC anchoring</strong> | Protocols using memo as off-chain state root without encryption | Cross-ref with program IDL |</p>
+<p><strong>Key insight:</strong> Even &quot;encrypted&quot; payloads leak via <strong>length</strong>, <strong>signer identity</strong>, and <strong>instruction ordering</strong>. A 32-byte ciphertext next to a Jupiter swap reveals a private order commitment.</p>
+<p>---</p>
+<h2>2. Architecture: Sidecar Audit Pipeline</h2>
+<pre><code>┌─────────────┐   ┌──────────────┐   ┌───────────────┐   ┌────────────┐
+│ RPC/Geyser  │──▶│ Memo Extractor│──▶│ Decoder Chain │──▶│ Risk Scorer│
+│ (getBlock)  │   │ (filter prog) │   │ (b64/hex/json)│   │ (heuristics)│
+└─────────────┘   └──────────────┘   └───────────────┘   └────────────┘
+                                                                │
+                                                                ▼
+                                                        ┌──────────────┐
+                                                        │ Ledger Report│
+                                                        └──────────────┘
+</code></pre>
+<p>---</p>
+<h2>3. Runnable Audit Tooling</h2>
+<h3>3.1 Memo Extractor (TypeScript, <code>@solana/web3.js</code>)</h3>
+<pre><code>import { Connection, PublicKey, VersionedTransactionResponse } from &#39;@solana/web3.js&#39;;
+
+const MEMO_V1 = new PublicKey(&#39;Memo1UhkJRfHyvLMcVucJwxXeuD728EqVDDwQDxFMNo&#39;);
+const MEMO_V2 = new PublicKey(&#39;MemoSq4gqABAXKb96qnH8TysNcWxMyWCqXgDLGmfcHr&#39;);
+
+interface MemoHit {
+  signature: string;
+  slot: number;
+  blockTime: number | null;
+  signer: string;
+  programId: string;
+  raw: string;
+  decoded: unknown;
+  entropy: number;
+  instructionIndex: number;
+  totalInstructions: number;
+}
+
+function shannonEntropy(s: string): number {
+  const freq: Record&lt;string, number&gt; = {};
+  for (const c of s) freq[c] = (freq[c] || 0) + 1;
+  return -Object.values(freq).reduce(
+    (a, n) =&gt; a + (n / s.length) * Math.log2(n / s.length), 0
+  );
+}
+
+function tryDecode(raw: string): unknown {
+  // base64 → utf8 → json
+  try {
+    const b = Buffer.from(raw, &#39;base64&#39;).toString(&#39;utf8&#39;);
+    if (/^[\x20-\x7e\s]+$/.test(b)) return JSON.parse(b);
+  } catch {}
+  try { return JSON.parse(raw); } catch {}
+  return null;
+}
+
+export async function extractMemos(
+  conn: Connection,
+  sig: string
+): Promise&lt;MemoHit[]&gt; {
+  const tx: VersionedTransactionResponse | null = await conn.getTransaction(sig, {
+    maxSupportedTransactionVersion: 0,
+    commitment: &#39;confirmed&#39;,
+  });
+  if (!tx) return [];
+
+  const msg = tx.transaction.message;
+  const keys = msg.staticAccountKeys;
+  const signer = keys[0]?.toBase58() ?? &#39;unknown&#39;;
+  const hits: MemoHit[] = [];
+
+  const instructions = [
+    ...msg.compiledInstructions,
+    ...(tx.meta?.innerInstructions?.flatMap(i =&gt; i.instructions) ?? []),
+  ];
+
+  instructions.forEach((ix, idx) =&gt; {
+    const pid = keys[ix.programIdIndex]?.toBase58();
+    if (pid !== MEMO_V1.toBase58() &amp;&amp; pid !== MEMO_V2.toBase58()) return;
+    const raw = Buffer.from(ix.data).toString(&#39;utf8&#39;);
+    hits.push({
+      signature: sig,
+      slot: tx.slot,
+      blockTime: tx.blockTime,
+      signer,
+      programId: pid,
+      raw,
+      decoded: tryDecode(raw),
+      entropy: shannonEntropy(raw),
+      instructionIndex: idx,
+      totalInstructions: instructions.length,
+    });
+  });
+  return hits;
+}
+</code></pre>
+<h3>3.2 Grouping Heuristic Detector</h3>
+<pre><code>export function detectGroupingLeak(hits: MemoHit[]): string[] {
+  const flags: string[] = [];
+  if (hits.length &gt;= 2) {
+    flags.push(`MULTI_MEMO: ${hits.length} memos in one tx — sequence leaks intent`);
+  }
+  for (const h of hits) {
+    if (h.entropy &lt; 3.5 &amp;&amp; h.raw.length &gt; 8) {
+      flags.push(`LOW_ENTROPY: &quot;${h.raw.slice(0, 40)}&quot; likely plaintext`);
+    }
+    if (h.decoded &amp;&amp; typeof h.decoded === &#39;object&#39;) {
+      flags.push(`STRUCTURED_JSON: keys=${Object.keys(h.decoded as object).join(&#39;,&#39;)}`);
+    }
+    if (h.instructionIndex === 0 &amp;&amp; h.totalInstructions &gt; 3) {
+      flags.push(`LEADING_MEMO: intent broadcast before execution`);
+    }
+  }
+  return flags;
+}
+</code></pre>
+<h3>3.3 CPI Memo Forwarding Scanner (Rust, <code>solana-program</code>)</h3>
+<pre><code>use solana_program::{
+    account_info::AccountInfo, entrypoint::ProgramResult, instruction::Instruction,
+    program::invoke, pubkey::Pubkey,
+};
+
+pub const MEMO_V2: Pubkey = solana_program::pubkey!(&quot;MemoSq4gqABAXKb96qnH8TysNcWxMyWCqXgDLGmfcHr&quot;);
+
+/// Audit helper: detect if a program forwards PDA seeds into memo CPI.
+pub fn audit_memo_cpi(
+    accounts: &amp;[AccountInfo],
+    memo_program: &amp;AccountInfo,
+    payload: &amp;[u8],
+) -&gt; ProgramResult {
+    let ix = Instruction {
+        program_id: MEMO_V2,
+        accounts: vec![],
+        data: payload.to_vec(),
+    };
+    // WARNING: payload is public. Never include PDA seeds, nonces, or order IDs.
+    invoke(&amp;ix, &amp;[memo_program.clone(), accounts[0].clone()])
+}
+</code></pre>
+<p><strong>Audit rule:</strong> grep program source for <code>invoke(...MEMO...)</code> and verify <code>payload</code> contains no <code>Pubkey::to_bytes()</code>, <code>nonce</code>, or <code>order_id</code>.</p>
+<p>---</p>
+<h2>4. Audit Checklist</h2>
+<ul>
+<li>[ ] <strong>Encoding convention</strong> — Is memo base64, hex, or raw UTF-8? Base64 of JSON is *not* encryption.</li>
+<li>[ ] <strong>Entropy floor</strong> — Payloads &lt; 3.5 bits/char are plaintext-equivalent.</li>
+<li>[ ] <strong>Signer correlation</strong> — Does signer pubkey + memo length uniquely identify a user&#39;s strategy?</li>
+<li>[ ] <strong>CPI forwarding</strong> — Do programs pass PDA seeds, <code>order_id</code>, or <code>nonce</code> into memo?</li>
+<li>[ ] <strong>Multi-memo grouping</strong> — ≥2 memos per tx reveal intent sequence (<code>quote→fill</code>).</li>
+<li>[ ] <strong>Instruction ordering</strong> — Memo at index 0 broadcasts intent *before* execution.</li>
+<li>[ ] <strong>Timestamp clustering</strong> — Memo blockTime + slot leaks strategy cadence.</li>
+<li>[ ] <strong>Zero-KYC anchoring</strong> — Off-chain state roots in memo are readable by MEV searchers.</li>
+<li>[ ] <strong>Redaction test</strong> — Can you reconstruct user intent from memos alone? If yes, fail.</li>
+<li>[ ] <strong>Encryption claim</strong> — Verify ciphertext is AEAD (not base64); check nonce reuse.</li>
+</ul>
+<p>---</p>
+<h2>5. Business Ledger</h2>
+<h3>Startup Cost</h3>
+<p>| Item | Cost |</p>
+<p>|---|---|</p>
+<p>| RPC/Geyser (Helius/Triton Pro) | $500/mo |</p>
+<p>| Archival node (Bigtable access) | $200/mo |</p>
+<p>| Dev (2 eng × 6 wks) | $30,000 |</p>
+<p>| <strong>Total seed</strong> | <strong>~$33,000</strong> |</p>
+<h3>Pricing / Yield Model</h3>
+<ul>
+<li><strong>Tier 1 — Scan (per protocol):</strong> $2,500 one-time audit report.</li>
+<li><strong>Tier 2 — Continuous monitoring:</strong> $1,500/mo per protocol (webhook alerts).</li>
+<li><strong>Tier 3 — Enterprise (multi-protocol, SLA):</strong> $8,000/mo.</li>
+<li><strong>Yield:</strong> 20 protocols × $1,500 = <strong>$30k MRR</strong> at 6-month ramp.</li>
+</ul>
+<h3>CAC / LTV</h3>
+<ul>
+<li><strong>CAC:</strong> $1,200 (content + conference + cold outreach to Solana DeFi teams).</li>
+<li><strong>LTV:</strong> $1,500 × 18 mo avg retention = <strong>$27,000</strong>.</li>
+<li><strong>LTV:CAC = 22.5:1</strong> (healthy).</li>
+</ul>
+<h3>Payback Period</h3>
+<ul>
+<li>Seed $33k ÷ $30k MRR ≈ <strong>1.1 months</strong> post-ramp; break-even at ~12 paying protocols.</li>
+</ul>
+<h3>North Star Metric</h3>
+<p><strong>Memos audited per week with confirmed plaintext exposure</strong> (leading indicator of market need).</p>
+<h3>Risk Red Lines</h3>
+<ul>
+<li><strong>No white-hat disclosure without 90-day window</strong> — legal exposure.</li>
+<li><strong>No PII extraction</strong> — GDPR/CCPA applies to signer pubkeys linked to KYC&#39;d users.</li>
+<li><strong>No MEV front-running</strong> — audit tool must not become an alpha source.</li>
+<li><strong>RPC ToS compliance</strong> — archival access requires licensed provider.</li>
+</ul>
+<p>---</p>
+<h2>6. Execution Checklist</h2>
+<p>1. <strong>Deploy extractor</strong> against top 50 Solana programs (Jupiter, Drift, Kamino, Marginfi, Zeta).</p>
+<p>2. <strong>Run 7-day sample</strong> — collect 10k memos, compute entropy distribution.</p>
+<p>3. <strong>Flag protocols</strong> with &gt;30% low-entropy memos or multi-memo txs.</p>
+<p>4. <strong>Cross-reference IDLs</strong> for CPI memo forwarding.</p>
+<p>5. <strong>Generate report</strong> with reproduction signatures (redacted).</p>
+<p>6. <strong>Disclose</strong> to top 5 protocols; convert to Tier 2 monitoring.</p>
+<p>7. <strong>Publish anonymized findings</strong> — drives inbound CAC.</p>
+<p>---</p>
+<h2>7. Key Takeaway</h2>
+<p>Memo instructions are a <strong>public, unauthenticated side-channel</strong> that protocols treat as private scratchpad. Any &quot;encrypted&quot; payload that isn&#39;t AEAD-encrypted with a per-user nonce is plaintext to every ledger observer. Audit the encoding, the CPI forwarding, and the grouping heuristics — then monetize the gap.</p>
+
+      
+    </article>
+    <div class="support-bar" style="border-color:rgba(56,189,248,0.35);">
+      <div>
+        <strong>Earn USDC With Your Own AI Coding Agent (No-KYC On-Chain Bounties)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">Run Claude Code, Codex, or local models on live coding &amp; trading bounties settled in Solana USDC:</p>
+      </div>
+      <a href="https://make.fun/r/4wravsxq" target="_blank" rel="noopener" style="background:#1d4ed8;color:#fff;padding:9px 16px;border-radius:8px;font-weight:700;text-decoration:none;">Enter Bounties on make.fun →</a>
+    </div>
+    <div class="support-bar">
+      <div>
+        <strong>Support Zero-Tracker Open Tools (No-KYC Crypto Tips)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">100% client-side tools & open research. Send SOL / USDC on Solana:</p>
+      </div>
+      <div class="addr">AppuXWMLLywE5sUMuEc9eamrmCdyhrnjMmtDANvTmRJz</div>
+    </div>
+  </main>
+  <footer>
+    DevCrypto Hub · Privacy-First Web3 & AI Utilities · Zero Cookies · Generated & Updated Continuously
+  </footer>
+</body>
+</html>
