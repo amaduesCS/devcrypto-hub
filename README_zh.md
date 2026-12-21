@@ -4,9 +4,9 @@
 
 在线站点：**https://shah-limon.github.io/devcrypto-hub/** ｜ RSS：**https://shah-limon.github.io/devcrypto-hub/feed.xml** ｜ AI 索引：**https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **193 款免费开发/链上/AI 计算器**、**213 篇实战安全与无 KYC 变现蓝图**，以及 **11 套免版权游戏音乐与音效包**。
+> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **194 款免费开发/链上/AI 计算器**、**213 篇实战安全与无 KYC 变现蓝图**，以及 **11 套免版权游戏音乐与音效包**。
 
-## 免费在线工具（已上线 193 款）
+## 免费在线工具（已上线 194 款）
 | 工具名称 | 分类 | 在线直达 |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -48,6 +48,7 @@
 | **Solidity 4-Byte Function Selector & Event Topic0 Calculator** | `EVM / Solidity` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solidity-abi-selector-calculator.html) |
 | **Solana Transaction Wire Size and Serialization Calculator** | `Solana` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-transaction-size-wire-format-serializ.html) |
 | **Solana Transaction Fee & Remittance Cost Calculator** | `Solana` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-transaction-fee-explainer-remittance-.html) |
+| **Solana Transaction Cost Estimator & Compute Unit Budget Planner** | `DevTools` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-transaction-cost-estimator-compute-un.html) |
 | **Token-2022 Transfer Hook Allowlist Diff Audit** | `Solana` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-token2022-transfer-hook-allowlist-dif.html) |
 | **Solana Token-2022 Transfer Fee & Fee Recipient Split Calculator** | `DeFi` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-token2022-transfer-fee-split-calculat.html) |
 | **Token-2022 Transfer Fee Net Amount Calculator & Audit** | `Solana` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-token2022-transfer-fee-net-amount-cal.html) |
