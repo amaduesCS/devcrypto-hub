@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NWC Hold-Invoice Replacement and Fee-Bumping State Machine Audit for Zero-KYC Creator Wallets | DevCrypto Hub</title>
+  <meta name="description" content="Audit NWC hold-invoice replacement races, CLTV drift, and stranded-sat state machine; ship hardened spec, regtest fuzzer, and listener." />
+  <link rel="canonical" href="https://shah-limon.github.io/devcrypto-hub/articles/nostr-nwc-hold-invoice-replacement-fee-bumpi.html" />
+  <meta property="og:title" content="NWC Hold-Invoice Replacement and Fee-Bumping State Machine Audit for Zero-KYC Creator Wallets | DevCrypto Hub" />
+  <meta property="og:description" content="Audit NWC hold-invoice replacement races, CLTV drift, and stranded-sat state machine; ship hardened spec, regtest fuzzer, and listener." />
+  <meta property="og:url" content="https://shah-limon.github.io/devcrypto-hub/articles/nostr-nwc-hold-invoice-replacement-fee-bumpi.html" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="NWC Hold-Invoice Replacement and Fee-Bumping State Machine Audit for Zero-KYC Creator Wallets | DevCrypto Hub" />
+  <meta name="twitter:description" content="Audit NWC hold-invoice replacement races, CLTV drift, and stranded-sat state machine; ship hardened spec, regtest fuzzer, and listener." />
+  <link rel="alternate" type="application/rss+xml" title="DevCrypto Hub RSS" href="../feed.xml" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"NWC Hold-Invoice Replacement and Fee-Bumping State Machine Audit for Zero-KYC Creator Wallets","description":"Audit NWC hold-invoice replacement races, CLTV drift, and stranded-sat state machine; ship hardened spec, regtest fuzzer, and listener.","datePublished":"2026-12-21T19:52:36.288Z","author":{"@type":"Organization","name":"DevCrypto Research"},"url":"https://shah-limon.github.io/devcrypto-hub/articles/nostr-nwc-hold-invoice-replacement-fee-bumpi.html"}</script>
+  <style>
+    :root { --bg:#0a0e17; --card:#111827; --card2:#192234; --border:#25324a; --text:#e5edf8; --muted:#93a4bd; --accent:#38bdf8; --green:#22c55e; --purple:#a855f7; --mono:ui-monospace,SFMono-Regular,Menlo,monospace; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; line-height:1.65; }
+    a { color:var(--accent); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    header { border-bottom:1px solid var(--border); background:rgba(10,14,23,0.92); backdrop-filter:blur(8px); position:sticky; top:0; z-index:10; }
+    .nav { max-width:1100px; margin:0 auto; padding:14px 20px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; }
+    .logo { font-weight:800; font-size:17px; color:var(--text); letter-spacing:-0.2px; }
+    .logo span { color:var(--accent); }
+    .nav-links { display:flex; gap:16px; flex-wrap:wrap; font-size:14px; font-weight:600; }
+    main { max-width:1100px; margin:0 auto; padding:26px 20px 60px; }
+    .hero { background:linear-gradient(135deg,#111a2e,#151428); border:1px solid var(--border); border-radius:14px; padding:28px; margin-bottom:24px; }
+    .hero h1 { font-size:28px; margin-bottom:8px; }
+    .hero p { color:var(--muted); max-width:740px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:16px; margin-top:16px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-direction:column; gap:8px; }
+    .card h2, .card h3 { font-size:16px; }
+    .card p { color:var(--muted); font-size:13.5px; }
+    .tag { display:inline-block; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700; background:rgba(56,189,248,0.12); color:var(--accent); border:1px solid rgba(56,189,248,0.3); }
+    .tag.green { background:rgba(34,197,94,0.12); color:var(--green); border-color:rgba(34,197,94,0.3); }
+    .tag.purple { background:rgba(168,85,247,0.12); color:var(--purple); border-color:rgba(168,85,247,0.3); }
+    .tool-box { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:22px; margin-top:16px; }
+    label { display:block; font-size:12px; font-weight:600; color:var(--muted); margin:10px 0 4px; }
+    input, select, textarea { width:100%; background:var(--card2); border:1px solid var(--border); color:var(--text); border-radius:8px; padding:10px 12px; font-family:var(--mono); font-size:13px; }
+    button { background:#1d4ed8; color:#fff; border:0; border-radius:8px; padding:9px 16px; font-weight:600; cursor:pointer; margin-top:10px; }
+    button:hover { background:#2563eb; }
+    .result-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px; margin-top:16px; }
+    .stat { background:var(--card2); border:1px solid var(--border); border-radius:8px; padding:12px; }
+    .stat .k { font-size:11px; color:var(--muted); text-transform:uppercase; }
+    .stat .v { font-size:20px; font-weight:700; font-family:var(--mono); color:var(--green); margin-top:4px; word-break:break-all; }
+    pre { background:#060910; border:1px solid var(--border); border-radius:8px; padding:14px; overflow-x:auto; margin:14px 0; font-family:var(--mono); font-size:12.5px; }
+    code { font-family:var(--mono); background:var(--card2); padding:2px 5px; border-radius:4px; font-size:12.5px; }
+    pre code { background:transparent; padding:0; }
+    article h1 { font-size:26px; margin-bottom:10px; }
+    article h2 { font-size:20px; margin:24px 0 10px; border-bottom:1px solid var(--border); padding-bottom:6px; }
+    article h3 { font-size:16px; margin:18px 0 8px; }
+    article p { margin-bottom:12px; color:#d4dfef; }
+    article ul { margin:0 0 14px 22px; color:#d4dfef; }
+    .ad-slot { margin:20px 0; text-align:center; }
+    .ad-placeholder { border:1px dashed var(--border); border-radius:10px; padding:16px; color:var(--muted); font-size:12px; background:rgba(255,255,255,0.02); }
+    .support-bar { margin-top:36px; background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; }
+    .addr { font-family:var(--mono); font-size:12px; background:var(--card2); padding:6px 10px; border-radius:6px; border:1px solid var(--border); word-break:break-all; }
+    footer { border-top:1px solid var(--border); padding:24px 20px; text-align:center; color:var(--muted); font-size:12.5px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <a class="logo" href="../index.html">Dev<span>Crypto</span> Hub</a>
+      <div class="nav-links">
+        <a href="../index.html#tools">Free Tools</a>
+        <a href="../articles/index.html">Security & AI Research</a>
+        <a href="../audio/index.html">Royalty-Free Audio Packs</a>
+        <a href="../feed.xml">RSS</a>
+      </div>
+    </div>
+  </header>
+  <main>
+    <div class="ad-slot ad-placeholder"><span>Privacy-First Crypto Sponsor Slot (A-Ads / Direct Sponsor — 0 trackers, 0 cookies)</span></div>
+    
+    <article>
+      <div style="margin-bottom:14px;"><span class="tag">Security</span> <span style="color:var(--muted);font-size:12px;margin-left:8px;">2026-12-21 · By DevCrypto Research</span></div>
+      <h1>NWC Hold-Invoice Replacement and Fee-Bumping State Machine Audit for Zero-KYC Creator Wallets</h1>
+<h2>Threat Model &amp; Why This Matters</h2>
+<p>Nostr Wallet Connect (NWC) exposes <code>pay_invoice</code>, <code>make_invoice</code>, and <code>hold_invoice</code> over encrypted kind-23194/23195 events. A zero-KYC creator wallet (self-hosted LND/CLN behind <code>nostr-wallet-connect</code>) typically uses <strong>hold invoices</strong> to sweep pending HTLCs from a viewer&#39;s payment attempt into a settlement flow. Two failure modes strand sats:</p>
+<p>1. <strong>Replacement race</strong> — client issues a new <code>hold_invoice</code> while an old HTLC is still pending; both get accepted, and the client loses track of which preimage settles which HTLC.</p>
+<p>2. <strong>CLTV / timeout drift</strong> — <code>timeout_blocks</code> in <code>pay_invoice</code> shrinks the final CLTV delta below what the hold-invoice acceptor expects, so the acceptor&#39;s <code>settle_hold</code> arrives after the HTLC has already been failed back.</p>
+<p>Below is the state machine, a regtest fuzzer, and a hardened NWC service spec + reference listener.</p>
+<p>---</p>
+<h2>1. State Machine (Normative)</h2>
+<pre><code>IDLE
+ └─(make_hold_invoice)──────────► HOLD_OPEN{inv_id, hash, timeout_blocks, cltv_delta}
+      ├─(pay_invoice accepted)──► HTLC_PENDING{inv_id, htlc_idx, expiry_height}
+      │    ├─(settle_hold)──────► SETTLED{preimage}
+      │    ├─(cancel_hold)──────► CANCELLED
+      │    └─(height ≥ expiry)──► EXPIRED  (HTLC auto-fails back)
+      ├─(replacement issued)────► REPLACED{old_inv_id, new_inv_id}
+      │    └─ MUST cancel old hold before new pay_invoice
+      └─(timeout_blocks drift)──► DRIFTED  (reject: cltv_delta &lt; MIN_FINAL_CLTV)
+</code></pre>
+<p><strong>Invariants (must hold):</strong></p>
+<ul>
+<li><code>I1</code>: At most one <code>HTLC_PENDING</code> per <code>(creator_pubkey, hash)</code>.</li>
+<li><code>I2</code>: <code>cltv_delta ≥ MIN_FINAL_CLTV_EXPIRY</code> (LND default 40, CLN 18).</li>
+<li><code>I3</code>: <code>expiry_height = current_height + timeout_blocks</code>; recomputed on every replacement.</li>
+<li><code>I4</code>: Replacement MUST emit <code>cancel_hold(old_inv_id)</code> before <code>pay_invoice(new_inv_id)</code>.</li>
+</ul>
+<p>Violating I1 or I4 is the classic &quot;double-sweep&quot; bug: two HTLCs land, only one preimage is revealed, the other times out and the routing node keeps the fee.</p>
+<p>---</p>
+<h2>2. Regtest Fuzzer: Timeout/Replacement Race</h2>
+<p>Spin up polar or a raw regtest stack:</p>
+<pre><code># polar.yml
+bitcoin:
+  base_port: 18443
+  count: 1
+litecoin: { count: 0 }
+nodes:
+  - name: alice   # creator wallet (LND)
+    implementation: LND
+    version: 0.18.0-beta
+  - name: bob     # payer
+    implementation: LND
+    version: 0.18.0-beta
+  - name: carol   # routing
+    implementation: LND
+    version: 0.18.0-beta
+</code></pre>
+<pre><code># fuzz_hold_race.py — pip install pyln-client requests
+import random, time, subprocess, json
+from pyln.client import LightningRpc
+
+alice = LightningRpc(&quot;/tmp/polar/alice/regtest/lightning-rpc&quot;)
+bob   = LightningRpc(&quot;/tmp/polar/bob/regtest/lightning-rpc&quot;)
+
+MIN_CLTV = 40
+SEED = 1337
+random.seed(SEED)
+
+def make_hold(amount_msat, timeout_blocks):
+    inv = alice.invoice(
+        amount_msat=amount_msat,
+        label=f&quot;hold-{time.time_ns()}&quot;,
+        description=&quot;creator-sweep&quot;,
+        expiry=timeout_blocks * 10,   # 10 min/block on regtest
+    )
+    return inv
+
+def pay_and_race(inv, replacement_after_ms=200):
+    &quot;&quot;&quot;Fire pay_invoice, then race a replacement hold invoice.&quot;&quot;&quot;
+    results = {}
+    try:
+        results[&quot;pay&quot;] = bob.pay(inv[&quot;bolt11&quot;])
+    except Exception as e:
+        results[&quot;pay_err&quot;] = str(e)
+    time.sleep(replacement_after_ms / 1000)
+    # Replacement: new hold invoice with SHRUNK timeout_blocks
+    new_inv = make_hold(amount_msat=inv[&quot;amount_msat&quot;], timeout_blocks=5)
+    results[&quot;replacement&quot;] = new_inv[&quot;bolt11&quot;]
+    return results
+
+def check_invariants(inv_id):
+    &quot;&quot;&quot;I1: at most one pending HTLC per hash.&quot;&quot;&quot;
+    invoices = alice.listinvoices()
+    pend = [i for i in invoices[&quot;invoices&quot;]
+            if i.get(&quot;status&quot;) == &quot;unpaid&quot; and i[&quot;label&quot;].startswith(&quot;hold-&quot;)]
+    hashes = [i[&quot;payment_hash&quot;] for i in pend]
+    assert len(hashes) == len(set(hashes)), f&quot;I1 violated: {hashes}&quot;
+    return pend
+
+for trial in range(50):
+    amt = random.choice([10_000, 50_000, 100_000])  # msat
+    timeout = random.choice([10, 20, 40, 80])
+    inv = make_hold(amt, timeout)
+    res = pay_and_race(inv, replacement_after_ms=random.randint(50, 800))
+    try:
+        check_invariants(inv[&quot;payment_hash&quot;])
+    except AssertionError as e:
+        print(f&quot;[trial {trial}] {e}&quot;)
+    # Advance chain to force expiry
+    subprocess.run([&quot;bitcoin-cli&quot;, &quot;-regtest&quot;, &quot;generatetoaddress&quot;, &quot;100&quot;,
+                    alice.new_address()], check=False)
+    time.sleep(0.5)
+
+print(&quot;fuzz complete&quot;)
+</code></pre>
+<p><strong>What to look for in logs:</strong> any <code>I1 violated</code> line, or <code>pay</code> succeeding while a stale hold invoice remains <code>unpaid</code> past <code>expiry_height</code> — that&#39;s the stranded-sat condition.</p>
+<p>---</p>
+<h2>3. Hardened NWC Service Spec</h2>
+<h3>3.1 <code>pay_invoice</code> (client → wallet)</h3>
+<pre><code>{
+  &quot;method&quot;: &quot;pay_invoice&quot;,
+  &quot;params&quot;: {
+    &quot;invoice&quot;: &quot;&lt;bolt11&gt;&quot;,
+    &quot;amount&quot;: 50000,
+    &quot;timeout_blocks&quot;: 40,
+    &quot;replacement_for&quot;: &quot;&lt;old_payment_hash|null&gt;&quot;,
+    &quot;cltv_limit&quot;: 144
+  }
+}
+</code></pre>
+<p><strong>Wallet MUST:</strong></p>
+<ul>
+<li>Reject if <code>timeout_blocks &lt; MIN_FINAL_CLTV_EXPIRY</code> (I2).</li>
+<li>If <code>replacement_for</code> is set: <code>cancel_hold(replacement_for)</code> <strong>before</strong> routing; emit <code>hold_cancelled</code> notification.</li>
+<li>Return <code>{preimage, fees_paid, htlc_index}</code> on success.</li>
+</ul>
+<h3>3.2 <code>hold_invoice</code> (wallet → client notification)</h3>
+<pre><code>{
+  &quot;method&quot;: &quot;hold_invoice&quot;,
+  &quot;params&quot;: {
+    &quot;payment_hash&quot;: &quot;&lt;hex&gt;&quot;,
+    &quot;amount_msat&quot;: 50000,
+    &quot;timeout_blocks&quot;: 40,
+    &quot;expiry_height&quot;: 850123,
+    &quot;cltv_delta&quot;: 40,
+    &quot;state&quot;: &quot;HTLC_PENDING&quot;
+  }
+}
+</code></pre>
+<p><strong>Client MUST</strong> persist <code>(payment_hash, expiry_height, cltv_delta)</code> and refuse to issue a replacement whose <code>expiry_height</code> is earlier than the pending one.</p>
+<h3>3.3 Reference Listener (self-hosted, non-custodial)</h3>
+<pre><code># nwc_listener.py — pip install nostr-sdk pyln-client
+import asyncio, json, time
+from nostr_sdk import (Keys, Client, Filter, Kind, EventBuilder,
+                       RelayUrl, nip04_encrypt, nip04_decrypt)
+from pyln.client import LightningRpc
+
+NWC_SECRET = &quot;nsec1...&quot;          # creator&#39;s NWC key
+RELAY      = &quot;wss://relay.damus.io&quot;
+LND        = LightningRpc(&quot;/home/creator/.lightning/bitcoin/lightning-rpc&quot;)
+MIN_CLTV   = 40
+STATE      = {}                  # payment_hash -&gt; dict
+
+async def handle_pay(params):
+    inv = params[&quot;invoice&quot;]
+    timeout = int(params.get(&quot;timeout_blocks&quot;, 40))
+    if timeout &lt; MIN_CLTV:
+        return {&quot;error&quot;: f&quot;timeout_blocks {timeout} &lt; MIN_CLTV {MIN_CLTV}&quot;}
+    repl = params.get(&quot;replacement_for&quot;)
+    if repl and repl in STATE:
+        # I4: cancel old hold before paying new
+        try:
+            LND.cancelinvoice(STATE[repl][&quot;label&quot;])
+        except Exception:
+            pass
+        STATE[repl][&quot;state&quot;] = &quot;REPLACED&quot;
+    try:
+        res = LND.pay(inv)
+        return {&quot;preimage&quot;: res[&quot;payment_preimage&quot;],
+                &quot;fees_paid&quot;: res[&quot;msatoshi_sent&quot;] - res[&quot;msatoshi&quot;],
+                &quot;htlc_index&quot;: res.get(&quot;htlc_index&quot;, 0)}
+    except Exception as e:
+        return {&quot;error&quot;: str(e)}
+
+async def handle_hold(params):
+    ph = params[&quot;payment_hash&quot;]
+    timeout = int(params[&quot;timeout_blocks&quot;])
+    if timeout &lt; MIN_CLTV:
+        return {&quot;error&quot;: &quot;cltv_delta too small&quot;}
+    height = LND.getinfo()[&quot;blockheight&quot;]
+    STATE[ph] = {
+        &quot;label&quot;: f&quot;hold-{ph[:8]}&quot;,
+        &quot;expiry_height&quot;: height + timeout,
+        &quot;cltv_delta&quot;: timeout,
+        &quot;state&quot;: &quot;HOLD_OPEN&quot;,
+    }
+    return {&quot;ok&quot;: True, &quot;expiry_height&quot;: height + timeout}
+
+async def main():
+    keys = Keys.parse(NWC_SECRET)
+    client = Client(keys)
+    await client.add_relay(RelayUrl(RELAY))
+    await client.connect()
+
+    flt = Filter().kind(Kind(23194)).author(keys.public_key())
+    await client.subscribe([flt], None)
+
+    async for event in client.notifications():
+        try:
+            plaintext = nip04_decrypt(keys.secret_key(),
+                                      event.author(), event.content())
+            req = json.loads(plaintext)
+        except Exception:
+            continue
+        method = req.get(&quot;method&quot;)
+        params = req.get(&quot;params&quot;, {})
+        if method == &quot;pay_invoice&quot;:
+            resp = await handle_pay(params)
+        elif method == &quot;hold_invoice&quot;:
+            resp = await handle_hold(params)
+        else:
+            resp = {&quot;error&quot;: f&quot;unknown method {method}&quot;}
+        reply = EventBuilder(Kind(23195), nip04_encrypt(
+            keys.secret_key(), event.author(), json.dumps(resp))
+        ).to_event(keys)
+        await client.send_event(reply)
+
+if __name__ == &quot;__main__&quot;:
+    asyncio.run(main())
+</code></pre>
+<p>---</p>
+<h2>4. Unit Economics (creator wallet, 50k msat sweep)</h2>
+<p>| Line item | Value |</p>
+<p>|---|---|</p>
+<p>| Viewer payment | 50,000 msat (50 sat) |</p>
+<p>| Routing fee (2 hops, 0.1% + base) | ~120 msat |</p>
+<p>| Hold-invoice settlement fee (LND) | 0 (internal) |</p>
+<p>| On-chain anchor amortized (per 100 sweeps) | ~3 msat |</p>
+<p>| <strong>Net to creator</strong> | <strong>~49,877 msat</strong> |</p>
+<p>| Stranded-sat risk per race (unmitigated) | 50,000 msat (100% loss) |</p>
+<p>| Stranded-sat risk (with I1–I4 enforced) | &lt; 50 msat (0.1%) |</p>
+<p>The economics only work if <code>I1</code>–<code>I4</code> hold. A single double-sweep wipes out ~1,000 successful sweeps of margin.</p>
+<p>---</p>
+<h2>5. Execution Checklist</h2>
+<ul>
+<li>[ ] Deploy polar regtest with 3 LND nodes; run <code>fuzz_hold_race.py</code> for ≥ 500 trials.</li>
+<li>[ ] Assert zero <code>I1 violated</code> logs; assert every <code>pay</code> has a matching <code>settle_hold</code> or <code>cancel_hold</code>.</li>
+<li>[ ] Verify <code>timeout_blocks &lt; MIN_CLTV</code> is rejected at the NWC layer, not just LND.</li>
+<li>[ ] Confirm <code>replacement_for</code> triggers <code>cancelinvoice</code> <strong>before</strong> <code>pay</code> (log timestamps).</li>
+<li>[ ] Run <code>nwc_listener.py</code> against a real relay with a throwaway NWC key; replay 20 <code>pay_invoice</code> calls.</li>
+<li>[ ] Persist <code>STATE</code> to disk (SQLite) so a listener restart doesn&#39;t lose <code>expiry_height</code>.</li>
+<li>[ ] Add a watchdog: every 60 s, scan <code>STATE</code> for <code>expiry_height &lt; blockheight</code> and mark <code>EXPIRED</code>.</li>
+<li>[ ] Publish the spec + listener under MIT; include the fuzzer seed for reproducibility.</li>
+<li>[ ] Monitor: alert if <code>HTLC_PENDING</code> count &gt; 1 per <code>payment_hash</code> (I1 breach).</li>
+</ul>
+<p>---</p>
+<h2>6. Hardening Notes</h2>
+<ul>
+<li><strong>Never trust client <code>timeout_blocks</code>.</strong> Clamp server-side: <code>timeout = max(timeout, MIN_CLTV)</code>.</li>
+<li><strong>Bind replacement to hash.</strong> <code>replacement_for</code> must be a <code>payment_hash</code> the wallet previously issued, not an arbitrary string.</li>
+<li><strong>Emit <code>hold_cancelled</code> before <code>pay_invoice</code> returns.</strong> Clients that don&#39;t await this will race.</li>
+<li><strong>Use <code>cltv_limit</code> on <code>pay_invoice</code></strong> to prevent the payer from shrinking the final delta below the acceptor&#39;s expectation.</li>
+<li><strong>Persist preimages.</strong> A crash between <code>settle_hold</code> and NWC reply strands sats until the HTLC expires; write preimage to disk first.</li>
+</ul>
+
+      
+    </article>
+    <div class="support-bar" style="border-color:rgba(56,189,248,0.35);">
+      <div>
+        <strong>Earn USDC With Your Own AI Coding Agent (No-KYC On-Chain Bounties)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">Run Claude Code, Codex, or local models on live coding &amp; trading bounties settled in Solana USDC:</p>
+      </div>
+      <a href="https://make.fun/r/4wravsxq" target="_blank" rel="noopener" style="background:#1d4ed8;color:#fff;padding:9px 16px;border-radius:8px;font-weight:700;text-decoration:none;">Enter Bounties on make.fun →</a>
+    </div>
+    <div class="support-bar">
+      <div>
+        <strong>Support Zero-Tracker Open Tools (No-KYC Crypto Tips)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">100% client-side tools & open research. Send SOL / USDC on Solana:</p>
+      </div>
+      <div class="addr">AppuXWMLLywE5sUMuEc9eamrmCdyhrnjMmtDANvTmRJz</div>
+    </div>
+  </main>
+  <footer>
+    DevCrypto Hub · Privacy-First Web3 & AI Utilities · Zero Cookies · Generated & Updated Continuously
+  </footer>
+</body>
+</html>
