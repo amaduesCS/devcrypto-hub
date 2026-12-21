@@ -4,7 +4,7 @@
 
 在线站点：**https://shah-limon.github.io/devcrypto-hub/** ｜ RSS：**https://shah-limon.github.io/devcrypto-hub/feed.xml** ｜ AI 索引：**https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **309 款免费开发/链上/AI 计算器**、**371 篇实战安全与无 KYC 变现蓝图**，以及 **15 套免版权游戏音乐与音效包**。
+> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **309 款免费开发/链上/AI 计算器**、**371 篇实战安全与无 KYC 变现蓝图**，以及 **16 套免版权游戏音乐与音效包**。
 
 ## 免费在线工具（已上线 309 款）
 | 工具名称 | 分类 | 在线直达 |
@@ -346,7 +346,7 @@
 - **[Build an x402 HTTP 402 Payment Facilitator That Routes Micro-Charges Across Multi-Chain Settlement to Capture the Spread Between Agent-Quoted Price and On-Chain Clearing Cost](https://shah-limon.github.io/devcrypto-hub/articles/x402-facilitator-fee-routing-arbitrage-middl.html)** (`Monetization`) — Deploy a facilitator node that intercepts x402 HTTP 402 responses from API providers, batches pending micropayments into a single on-chain settlement transaction on the cheapest available chain (Base, Solana, or a dedicated rollup), and pockets the spread between per-request token pricing and gas-adjusted batch clearing cost. Wire an intent-based quoting layer that dynamically re-routes between chains based on real-time fee oracle data, so each sub-cent API call a paying AI agent makes generates your margin without the agent or provider ever touching KYC.
 - **[Deploy x402-Payment-Enforcing Middleware Around Open-Source LLM Inference to Earn Passive Per-Token Revenue From Autonomous Agents](https://shah-limon.github.io/devcrypto-hub/articles/x402-agent-wallet-spend-policy-middleware-ze.html)** (`Monetization`) — Wrap a self-hosted vLLM or Ollama endpoint with a lightweight Node.js middleware that intercepts every inference request, issues an HTTP 402 with x402 payment metadata (price per token, accepted USDC amount, settlement address), and only streams the response after on-chain USDC transfer verification — then list the endpoint on agent marketplaces so autonomous agents discover and pay it programmatically. Configure a maximum-spend-per-agent policy stored in a SQLite ledger with automatic revocation on anomalous usage patterns, turning idle GPU capacity into a zero-KYC, always-on revenue stream that compounds as agent-to-agent commerce grows.
 
-## 免版权 AI 工作室音频与游戏音效包（15 套）
+## 免版权 AI 工作室音频与游戏音效包（16 套）
 在线试听 CC0 音频或通过 Solana USDC 解锁商业授权：[音频商店 →](https://shah-limon.github.io/devcrypto-hub/audio/)
 
 ## 用 AI 编程 Agent 赚取 Solana USDC（0 KYC 链上悬赏）
