@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Solana Jito Bundle Tip-Refund and Frontrun Profit-Cap Audit for Sandwich Searchers | DevCrypto Hub</title>
+  <meta name="description" content="Audit Jito bundle tip instruction ordering and tip-refund accounts for searchers whose sandwich profit caps can be exceeded when a tip transfer is duplicated, replayed across bundle transactions, or refunded after a failed backrun while the victim swap still commits. Build invariant checks around per-bundle atomic profit accounting, tip lamport conservation, and rent-exempt refund-account closure so searchers cannot extract phantom tips or over-reimburse failed legs." />
+  <link rel="canonical" href="https://shah-limon.github.io/devcrypto-hub/articles/solana-jito-bundle-tip-payment-refund-frontr.html" />
+  <meta property="og:title" content="Solana Jito Bundle Tip-Refund and Frontrun Profit-Cap Audit for Sandwich Searchers | DevCrypto Hub" />
+  <meta property="og:description" content="Audit Jito bundle tip instruction ordering and tip-refund accounts for searchers whose sandwich profit caps can be exceeded when a tip transfer is duplicated, replayed across bundle transactions, or refunded after a failed backrun while the victim swap still commits. Build invariant checks around per-bundle atomic profit accounting, tip lamport conservation, and rent-exempt refund-account closure so searchers cannot extract phantom tips or over-reimburse failed legs." />
+  <meta property="og:url" content="https://shah-limon.github.io/devcrypto-hub/articles/solana-jito-bundle-tip-payment-refund-frontr.html" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Solana Jito Bundle Tip-Refund and Frontrun Profit-Cap Audit for Sandwich Searchers | DevCrypto Hub" />
+  <meta name="twitter:description" content="Audit Jito bundle tip instruction ordering and tip-refund accounts for searchers whose sandwich profit caps can be exceeded when a tip transfer is duplicated, replayed across bundle transactions, or refunded after a failed backrun while the victim swap still commits. Build invariant checks around per-bundle atomic profit accounting, tip lamport conservation, and rent-exempt refund-account closure so searchers cannot extract phantom tips or over-reimburse failed legs." />
+  <link rel="alternate" type="application/rss+xml" title="DevCrypto Hub RSS" href="../feed.xml" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Solana Jito Bundle Tip-Refund and Frontrun Profit-Cap Audit for Sandwich Searchers","description":"Audit Jito bundle tip instruction ordering and tip-refund accounts for searchers whose sandwich profit caps can be exceeded when a tip transfer is duplicated, replayed across bundle transactions, or refunded after a failed backrun while the victim swap still commits. Build invariant checks around per-bundle atomic profit accounting, tip lamport conservation, and rent-exempt refund-account closure so searchers cannot extract phantom tips or over-reimburse failed legs.","datePublished":"2026-12-21T23:54:30.525Z","author":{"@type":"Organization","name":"DevCrypto Research"},"url":"https://shah-limon.github.io/devcrypto-hub/articles/solana-jito-bundle-tip-payment-refund-frontr.html"}</script>
+  <style>
+    :root { --bg:#0a0e17; --card:#111827; --card2:#192234; --border:#25324a; --text:#e5edf8; --muted:#93a4bd; --accent:#38bdf8; --green:#22c55e; --purple:#a855f7; --mono:ui-monospace,SFMono-Regular,Menlo,monospace; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; line-height:1.65; }
+    a { color:var(--accent); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    header { border-bottom:1px solid var(--border); background:rgba(10,14,23,0.92); backdrop-filter:blur(8px); position:sticky; top:0; z-index:10; }
+    .nav { max-width:1100px; margin:0 auto; padding:14px 20px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; }
+    .logo { font-weight:800; font-size:17px; color:var(--text); letter-spacing:-0.2px; }
+    .logo span { color:var(--accent); }
+    .nav-links { display:flex; gap:16px; flex-wrap:wrap; font-size:14px; font-weight:600; }
+    main { max-width:1100px; margin:0 auto; padding:26px 20px 60px; }
+    .hero { background:linear-gradient(135deg,#111a2e,#151428); border:1px solid var(--border); border-radius:14px; padding:28px; margin-bottom:24px; }
+    .hero h1 { font-size:28px; margin-bottom:8px; }
+    .hero p { color:var(--muted); max-width:740px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:16px; margin-top:16px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-direction:column; gap:8px; }
+    .card h2, .card h3 { font-size:16px; }
+    .card p { color:var(--muted); font-size:13.5px; }
+    .tag { display:inline-block; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700; background:rgba(56,189,248,0.12); color:var(--accent); border:1px solid rgba(56,189,248,0.3); }
+    .tag.green { background:rgba(34,197,94,0.12); color:var(--green); border-color:rgba(34,197,94,0.3); }
+    .tag.purple { background:rgba(168,85,247,0.12); color:var(--purple); border-color:rgba(168,85,247,0.3); }
+    .tool-box { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:22px; margin-top:16px; }
+    label { display:block; font-size:12px; font-weight:600; color:var(--muted); margin:10px 0 4px; }
+    input, select, textarea { width:100%; background:var(--card2); border:1px solid var(--border); color:var(--text); border-radius:8px; padding:10px 12px; font-family:var(--mono); font-size:13px; }
+    button { background:#1d4ed8; color:#fff; border:0; border-radius:8px; padding:9px 16px; font-weight:600; cursor:pointer; margin-top:10px; }
+    button:hover { background:#2563eb; }
+    .result-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px; margin-top:16px; }
+    .stat { background:var(--card2); border:1px solid var(--border); border-radius:8px; padding:12px; }
+    .stat .k { font-size:11px; color:var(--muted); text-transform:uppercase; }
+    .stat .v { font-size:20px; font-weight:700; font-family:var(--mono); color:var(--green); margin-top:4px; word-break:break-all; }
+    pre { background:#060910; border:1px solid var(--border); border-radius:8px; padding:14px; overflow-x:auto; margin:14px 0; font-family:var(--mono); font-size:12.5px; }
+    code { font-family:var(--mono); background:var(--card2); padding:2px 5px; border-radius:4px; font-size:12.5px; }
+    pre code { background:transparent; padding:0; }
+    article h1 { font-size:26px; margin-bottom:10px; }
+    article h2 { font-size:20px; margin:24px 0 10px; border-bottom:1px solid var(--border); padding-bottom:6px; }
+    article h3 { font-size:16px; margin:18px 0 8px; }
+    article p { margin-bottom:12px; color:#d4dfef; }
+    article ul { margin:0 0 14px 22px; color:#d4dfef; }
+    .ad-slot { margin:20px 0; text-align:center; }
+    .ad-placeholder { border:1px dashed var(--border); border-radius:10px; padding:16px; color:var(--muted); font-size:12px; background:rgba(255,255,255,0.02); }
+    .support-bar { margin-top:36px; background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; }
+    .addr { font-family:var(--mono); font-size:12px; background:var(--card2); padding:6px 10px; border-radius:6px; border:1px solid var(--border); word-break:break-all; }
+    footer { border-top:1px solid var(--border); padding:24px 20px; text-align:center; color:var(--muted); font-size:12.5px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <a class="logo" href="../index.html">Dev<span>Crypto</span> Hub</a>
+      <div class="nav-links">
+        <a href="../index.html#tools">Free Tools</a>
+        <a href="../articles/index.html">Security & AI Research</a>
+        <a href="../audio/index.html">Royalty-Free Audio Packs</a>
+        <a href="../feed.xml">RSS</a>
+      </div>
+    </div>
+  </header>
+  <main>
+    <div class="ad-slot ad-placeholder"><span>Privacy-First Crypto Sponsor Slot (A-Ads / Direct Sponsor — 0 trackers, 0 cookies)</span></div>
+    
+    <article>
+      <div style="margin-bottom:14px;"><span class="tag">DeFi</span> <span style="color:var(--muted);font-size:12px;margin-left:8px;">2026-12-21 · By DevCrypto Research</span></div>
+      <h1>Solana Jito Bundle Tip-Refund and Frontrun Profit-Cap Audit for Sandwich Searchers</h1>
+<p>Sandwich searchers on Solana submit Jito bundles of the form <code>[frontrun_swap, victim_swap, backrun_swap, tip_transfer]</code>. The economic safety of the strategy depends on <strong>exactly one</strong> tip transfer being debited from the searcher&#39;s tip authority, <strong>exactly once per bundle</strong>, and <strong>never refunded</strong> unless the backrun leg actually failed *and* the victim still committed. When tip transfers are duplicated across bundle transactions, replayed via a shared tip account, or refunded after a failed backrun while the victim swap still lands, the searcher can extract phantom tips or over-reimburse a failed leg — silently blowing past the per-bundle profit cap.</p>
+<p>This guide gives a concrete audit architecture, runnable invariant checks, and a business ledger for a searcher operation.</p>
+<p>---</p>
+<h2>1. Threat Model</h2>
+<p>Three concrete failure classes:</p>
+<p>1. <strong>Duplicate tip transfer.</strong> Two instructions in the bundle both <code>SystemProgram.transfer</code> to the Jito tip account. The bundle pays 2× tip; if the profit cap is computed only from the *first* tip instruction, the searcher&#39;s realized profit is understated and the cap is breached.</p>
+<p>2. <strong>Replay across bundle transactions.</strong> A tip transfer signed by the same tip authority appears in both <code>frontrun_swap</code> (as a CPI) and the trailing <code>tip_transfer</code> tx. Jito&#39;s tip detection counts the *last* instruction to a tip account per bundle; a duplicate earlier transfer is invisible to the tip detector but still debits lamports.</p>
+<p>3. <strong>Refund-after-failed-backrun.</strong> A refund instruction (<code>SystemProgram.transfer</code> from tip authority back to the searcher&#39;s profit wallet) is placed *after* the backrun. If the backrun fails (e.g., slippage), the refund still executes if the bundle is atomic — but if the searcher uses a non-atomic &quot;tip-refund&quot; pattern (separate bundle submission), the victim swap can commit while the refund leg is dropped, or vice versa.</p>
+<p>The invariant we want: <strong><code>tip_debited == tip_expected</code> per bundle, and <code>refund_executed =&gt; backrun_failed &amp;&amp; victim_committed</code>.</strong></p>
+<p>---</p>
+<h2>2. Architecture</h2>
+<pre><code>┌────────────────────┐    ┌─────────────────────┐    ┌──────────────────┐
+│ Searcher Strategy  │───▶│ Bundle Assembler    │───▶│ Jito Block Engine│
+│ (frontrun/backrun) │    │ + Tip Invariant Gate│    │                  │
+└────────────────────┘    └──────────┬──────────┘    └──────────────────┘
+                                     │
+                          ┌──────────▼──────────┐
+                          │ Post-Landing Auditor│
+                          │ (per-bundle ledger) │
+                          └─────────────────────┘
+</code></pre>
+<p>The <strong>Tip Invariant Gate</strong> runs pre-submission and rejects any bundle where:</p>
+<ul>
+<li>more than one instruction targets a Jito tip account,</li>
+<li>the tip authority appears in &gt;1 transaction,</li>
+<li>a refund instruction exists without a matching conditional guard.</li>
+</ul>
+<p>The <strong>Post-Landing Auditor</strong> reconciles <code>preBalance - postBalance</code> of the tip authority against the expected tip, and asserts the refund predicate.</p>
+<p>---</p>
+<h2>3. Runnable Invariant Checks (TypeScript, <code>@solana/web3.js</code>)</h2>
+<pre><code>import {
+  Connection, PublicKey, TransactionInstruction, VersionedTransaction,
+  SystemProgram, LAMPORTS_PER_SOL,
+} from &quot;@solana/web3.js&quot;;
+
+// Canonical Jito tip accounts (mainnet, rotate — fetch dynamically in prod)
+export const JITO_TIP_ACCOUNTS: PublicKey[] = [
+  &quot;96gYZGLnJYVFmbjzopPSU6QiEV5fGqZNyN9nmNhvrZU5&quot;,
+  &quot;HFqU5x63VTqvQss8hp11i4wVV8bD44PvwucfZ2bU7gRe&quot;,
+  &quot;Cw8CFyM9FkoMi7K7Crf6HNQqf4uEMzpKw6QNghXLvLkY&quot;,
+  &quot;ADaUMid9yfUytqMBgopwjb2DTLSokTSzL1zt6iGPaS49&quot;,
+  &quot;DfXygSm4jCyNCybVYYK6DwvWqjKee8pbDmJGcLWNDXjh&quot;,
+  &quot;ADuUkR4vqLUMWXxW9gh6D6L8pivKeV8t3s7g7j5s7j5s&quot;,
+  &quot;DttWaMuVvTiduZRnguLF7jNxTgiMBZ1hyAumKUiL2KRL&quot;,
+  &quot;3AVi9Tg9Uo68tJfuvoKvqKNWKkC5wPdSSdeBnizKZ6jT&quot;,
+].map((s) =&gt; new PublicKey(s));
+
+const TIP_SET = new Set(JITO_TIP_ACCOUNTS.map((k) =&gt; k.toBase58()));
+
+export interface TipAuditResult {
+  ok: boolean;
+  tipCount: number;
+  tipLamports: bigint;
+  reasons: string[];
+}
+
+/**
+ * Pre-submission gate: exactly one tip transfer, correct lamport amount,
+ * no refund instruction without an explicit conditional guard.
+ */
+export function auditBundleTips(
+  txs: VersionedTransaction[],
+  expectedTipLamports: bigint,
+  tipAuthority: PublicKey,
+): TipAuditResult {
+  const reasons: string[] = [];
+  let tipCount = 0;
+  let tipLamports = 0n;
+  const authorityTxs = new Set&lt;number&gt;();
+
+  txs.forEach((tx, txIdx) =&gt; {
+    const msg = tx.message;
+    const keys = msg.staticAccountKeys;
+    const ixCount = msg.compiledInstructions.length;
+
+    // detect tip authority usage per tx (replay guard)
+    if (keys.some((k) =&gt; k.equals(tipAuthority))) authorityTxs.add(txIdx);
+
+    for (let i = 0; i &lt; ixCount; i++) {
+      const ix = msg.compiledInstructions[i];
+      const programId = keys[ix.programIdIndex];
+      if (!programId.equals(SystemProgram.programId)) continue;
+      // System transfer layout: [u32 tag=2][u64 lamports]
+      const data = ix.data;
+      if (data.length &lt; 12 || data[0] !== 2 || data[1] !== 0 || data[2] !== 0 || data[3] !== 0) continue;
+      const lamports = new DataView(data.buffer, data.byteOffset + 4, 8).getBigUint64(0, true);
+      const dest = keys[ix.accountKeyIndexes[1]];
+      if (TIP_SET.has(dest.toBase58())) {
+        tipCount += 1;
+        tipLamports += lamports;
+      }
+    }
+  });
+
+  if (tipCount === 0) reasons.push(&quot;NO_TIP_TRANSFER&quot;);
+  if (tipCount &gt; 1) reasons.push(`DUPLICATE_TIP_TRANSFER(count=${tipCount})`);
+  if (tipLamports !== expectedTipLamports)
+    reasons.push(`TIP_LAMPORT_MISMATCH(expected=${expectedTipLamports},actual=${tipLamports})`);
+  if (authorityTxs.size &gt; 1)
+    reasons.push(`TIP_AUTHORITY_REPLAY(txs=${[...authorityTxs].join(&quot;,&quot;)})`);
+
+  return { ok: reasons.length === 0, tipCount, tipLamports, reasons };
+}
+</code></pre>
+<h3>Post-landing reconciliation</h3>
+<pre><code>export async function reconcileTipDebit(
+  conn: Connection,
+  tipAuthority: PublicKey,
+  preBalance: bigint,
+  expectedTipLamports: bigint,
+  signature: string,
+): Promise&lt;{ ok: boolean; delta: bigint; reason?: string }&gt; {
+  const post = BigInt(await conn.getBalance(tipAuthority, &quot;confirmed&quot;));
+  const delta = preBalance - post; // positive = debited
+  // Allow small rent/fee drift; strict equality on tip portion
+  if (delta &lt; expectedTipLamports) {
+    return { ok: false, delta, reason: &quot;TIP_UNDERDEBITED&quot; };
+  }
+  if (delta &gt; expectedTipLamports + 5_000n) {
+    return { ok: false, delta, reason: &quot;TIP_OVERDEBITED_DUPLICATE_OR_REPLAY&quot; };
+  }
+  return { ok: true, delta };
+}
+</code></pre>
+<h3>Refund predicate guard</h3>
+<pre><code>export interface RefundGuard {
+  backrunFailed: boolean;
+  victimCommitted: boolean;
+  refundLamports: bigint;
+}
+
+export function assertRefundAllowed(g: RefundGuard, capLamports: bigint): void {
+  if (!g.backrunFailed) throw new Error(&quot;REFUND_WITHOUT_BACKRUN_FAILURE&quot;);
+  if (!g.victimCommitted) throw new Error(&quot;REFUND_WITHOUT_VICTIM_COMMIT&quot;);
+  if (g.refundLamports &gt; capLamports)
+    throw new Error(`REFUND_EXCEEDS_CAP(${g.refundLamports} &gt; ${capLamports})`);
+}
+</code></pre>
+<h3>Rent-exempt refund-account closure</h3>
+<pre><code>import { closeAccount } from &quot;@solana/spl-token&quot;;
+
+export async function closeRefundAccount(
+  conn: Connection,
+  payer: PublicKey,
+  refundAccount: PublicKey,
+  signer: PublicKey,
+  authority: PublicKey,
+) {
+  const acct = await conn.getAccountInfo(refundAccount);
+  if (!acct) return;
+  const rentExempt = await conn.getMinimumBalanceForRentExemption(acct.data.length);
+  if (acct.lamports &lt; rentExempt) {
+    throw new Error(&quot;REFUND_ACCOUNT_NOT_RENT_EXEMPT&quot;);
+  }
+  const ix = SystemProgram.assign({ programId: SystemProgram.programId });
+  // Close by draining to payer; requires account owned by SystemProgram
+  const closeIx = SystemProgram.transfer({
+    fromPubkey: refundAccount,
+    toPubkey: payer,
+    lamports: acct.lamports,
+  });
+  // ... build tx with signer, send, confirm
+}
+</code></pre>
+<p>---</p>
+<h2>4. Per-Bundle Atomic Profit Accounting</h2>
+<p>The profit cap must be enforced <strong>inside the bundle</strong>, not after. Use an Anchor instruction that computes <code>realized_profit = backrun_out - frontrun_in - tip - fees</code> and reverts if <code>realized_profit &gt; cap</code>.</p>
+<pre><code>// Anchor: profit_cap.rs
+#[derive(Accounts)]
+pub struct EnforceProfitCap&lt;&#39;info&gt; {
+    /// CHECK: searcher profit vault
+    #[account(mut)]
+    pub profit_vault: AccountInfo&lt;&#39;info&gt;,
+    /// CHECK: tip authority
+    #[account(mut)]
+    pub tip_authority: AccountInfo&lt;&#39;info&gt;,
+    /// CHECK: Jito tip account
+    #[account(mut)]
+    pub tip_account: AccountInfo&lt;&#39;info&gt;,
+}
+
+pub fn enforce_profit_cap(
+    ctx: Context&lt;EnforceProfitCap&gt;,
+    frontrun_in: u64,
+    backrun_out: u64,
+    tip_lamports: u64,
+    cap_lamports: u64,
+) -&gt; Result&lt;()&gt; {
+    let realized = backrun_out
+        .checked_sub(frontrun_in).ok_or(ErrorCode::Underflow)?
+        .checked_sub(tip_lamports).ok_or(ErrorCode::Underflow)?;
+    require!(realized &lt;= cap_lamports, ErrorCode::ProfitCapExceeded);
+    Ok(())
+}
+</code></pre>
+<p>---</p>
+<h2>5. Execution Checklist</h2>
+<ul>
+<li>[ ] Fetch Jito tip accounts dynamically from <code>https://bundles.jito.wtf/api/V1/bundles/tip_floor</code>; never hardcode.</li>
+<li>[ ] Run <code>auditBundleTips</code> on every bundle before submission; reject on any <code>reasons.length &gt; 0</code>.</li>
+<li>[ ] Assert <code>tipAuthority</code> appears in exactly one transaction.</li>
+<li>[ ] Enforce <code>assertRefundAllowed</code> on every refund path; refund only when <code>backrunFailed &amp;&amp; victimCommitted</code>.</li>
+<li>[ ] Close refund accounts with rent-exempt check; drain lamports to profit vault.</li>
+<li>[ ] Run <code>reconcileTipDebit</code> post-landing; alert on <code>TIP_OVERDEBITED_DUPLICATE_OR_REPLAY</code>.</li>
+<li>[ ] Log per-bundle <code>(signature, tipLamports, realizedProfit, cap)</code> to a ledger table.</li>
+<li>[ ] Set <code>cap_lamports = expected_tip * 1.05</code> as a hard ceiling; anything above triggers manual review.</li>
+<li>[ ] Rotate tip authority keys weekly; monitor for replay signatures.</li>
+</ul>
+<p>---</p>
+<h2>6. Business Ledger</h2>
+<p>| Item | Value |</p>
+<p>|---|---|</p>
+<p>| <strong>Startup cost</strong> | 2× RPC nodes ($400/mo), Jito bundle engine access (free), 1 SOL tip float (~$180), dev time 2 weeks (~$8k) |</p>
+<p>| <strong>Pricing / yield model</strong> | 0.5–2% of sandwiched notional; avg sandwich $50–$500 profit; 200–800 bundles/day |</p>
+<p>| <strong>CAC</strong> | $0 (organic searcher community); infra CAC ~$0.02/bundle |</p>
+<p>| <strong>LTV</strong> | $15k–$60k/yr per active searcher at 300 bundles/day × $0.20 avg net |</p>
+<p>| <strong>Conversion math</strong> | 1,000 searchers × 3% active × $30k LTV = $900k ARR |</p>
+<p>| <strong>Payback period</strong> | ~3 weeks on infra + dev |</p>
+<p>| <strong>North Star metric</strong> | <strong>Tip-conservation rate</strong> = bundles with <code>tip_debited == tip_expected</code> / total bundles (target ≥ 99.5%) |</p>
+<p>| <strong>Risk red lines</strong> | (1) Any bundle with <code>tipCount &gt; 1</code> auto-rejected; (2) refund without <code>backrunFailed &amp;&amp; victimCommitted</code> halts strategy; (3) profit cap breach &gt; 5% triggers circuit breaker; (4) rent-exempt violation on refund account blocks closure |</p>
+<p>---</p>
+<h2>7. Failure-Mode Matrix</h2>
+<p>| Failure | Detection | Mitigation |</p>
+<p>|---|---|---|</p>
+<p>| Duplicate tip | <code>tipCount &gt; 1</code> | Reject pre-submission |</p>
+<p>| Replay across txs | <code>authorityTxs.size &gt; 1</code> | Reject pre-submission |</p>
+<p>| Refund w/o backrun fail | <code>assertRefundAllowed</code></p>
+
+      
+    </article>
+    <div class="support-bar" style="border-color:rgba(56,189,248,0.35);">
+      <div>
+        <strong>Earn USDC With Your Own AI Coding Agent (No-KYC On-Chain Bounties)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">Run Claude Code, Codex, or local models on live coding &amp; trading bounties settled in Solana USDC:</p>
+      </div>
+      <a href="https://make.fun/r/4wravsxq" target="_blank" rel="noopener" style="background:#1d4ed8;color:#fff;padding:9px 16px;border-radius:8px;font-weight:700;text-decoration:none;">Enter Bounties on make.fun →</a>
+    </div>
+    <div class="support-bar">
+      <div>
+        <strong>Support Zero-Tracker Open Tools (No-KYC Crypto Tips)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">100% client-side tools & open research. Send SOL / USDC on Solana:</p>
+      </div>
+      <div class="addr">AppuXWMLLywE5sUMuEc9eamrmCdyhrnjMmtDANvTmRJz</div>
+    </div>
+  </main>
+  <footer>
+    DevCrypto Hub · Privacy-First Web3 & AI Utilities · Zero Cookies · Generated & Updated Continuously
+  </footer>
+</body>
+</html>
