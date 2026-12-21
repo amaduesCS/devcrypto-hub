@@ -6,7 +6,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 
 > 100% client-side developer calculators, smart contract security tools, x402 / MCP utilities, and royalty-free studio audio packs. Zero cookies, zero logins, zero trackers.
 
-## Interactive Tools (210 Live)
+## Interactive Tools (211 Live)
 | Tool | Category | Live Link |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -72,6 +72,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 | **Token-2022 Transfer Fee Calculator and Net Received Amount Tool** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-token-2022-transfer-fee-calculate-net.html) |
 | **Token-2022 Confidential Transfer Proof Verifier & Ciphertext Commitment Checker** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-token-2022-confidential-transfer-proo.html) |
 | **Token-2022 Account Rent Exemption & Extension Cost Calculator** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-token-2022-account-rent-exemption-cal.html) |
+| **Solana Stake Account Rent & Delegation Optimizer** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-stake-account-rent-delegation-optimiz.html) |
 | **Solana Slot Clock Drift & Transaction Confirmation Timing Estimator** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-slot-clock-drift-latency-estimator-co.html) |
 | **Solana Account Size & Rent-Exemption Lamports Calculator** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-rent-exemption-calculator.html) |
 | **Solana Rent-Exemption Lamport Calculator** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-rent-exemption-calculator-live-lampor.html) |
