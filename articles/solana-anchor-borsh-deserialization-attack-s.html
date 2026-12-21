@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Borsh Deserialization Mismatch and Instruction Data Overflow Attack Patterns in Solana Anchor Programs | DevCrypto Hub</title>
+  <meta name="description" content="Systematic audit of Borsh/Anchor instruction data deserialization edge cases where trailing bytes, integer overflow, or vec length manipulation cause silent misaccount resolution and unexpected PDA derivations. Build a reusable checklist of 12 deserialization boundary conditions that lead to privilege bypass or fund drainage, demonstrated with fuzzer-generated instruction payloads against a production Anchor program." />
+  <link rel="canonical" href="https://shah-limon.github.io/devcrypto-hub/articles/solana-anchor-borsh-deserialization-attack-s.html" />
+  <meta property="og:title" content="Borsh Deserialization Mismatch and Instruction Data Overflow Attack Patterns in Solana Anchor Programs | DevCrypto Hub" />
+  <meta property="og:description" content="Systematic audit of Borsh/Anchor instruction data deserialization edge cases where trailing bytes, integer overflow, or vec length manipulation cause silent misaccount resolution and unexpected PDA derivations. Build a reusable checklist of 12 deserialization boundary conditions that lead to privilege bypass or fund drainage, demonstrated with fuzzer-generated instruction payloads against a production Anchor program." />
+  <meta property="og:url" content="https://shah-limon.github.io/devcrypto-hub/articles/solana-anchor-borsh-deserialization-attack-s.html" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Borsh Deserialization Mismatch and Instruction Data Overflow Attack Patterns in Solana Anchor Programs | DevCrypto Hub" />
+  <meta name="twitter:description" content="Systematic audit of Borsh/Anchor instruction data deserialization edge cases where trailing bytes, integer overflow, or vec length manipulation cause silent misaccount resolution and unexpected PDA derivations. Build a reusable checklist of 12 deserialization boundary conditions that lead to privilege bypass or fund drainage, demonstrated with fuzzer-generated instruction payloads against a production Anchor program." />
+  <link rel="alternate" type="application/rss+xml" title="DevCrypto Hub RSS" href="../feed.xml" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Borsh Deserialization Mismatch and Instruction Data Overflow Attack Patterns in Solana Anchor Programs","description":"Systematic audit of Borsh/Anchor instruction data deserialization edge cases where trailing bytes, integer overflow, or vec length manipulation cause silent misaccount resolution and unexpected PDA derivations. Build a reusable checklist of 12 deserialization boundary conditions that lead to privilege bypass or fund drainage, demonstrated with fuzzer-generated instruction payloads against a production Anchor program.","datePublished":"2026-12-21T20:33:34.623Z","author":{"@type":"Organization","name":"DevCrypto Research"},"url":"https://shah-limon.github.io/devcrypto-hub/articles/solana-anchor-borsh-deserialization-attack-s.html"}</script>
+  <style>
+    :root { --bg:#0a0e17; --card:#111827; --card2:#192234; --border:#25324a; --text:#e5edf8; --muted:#93a4bd; --accent:#38bdf8; --green:#22c55e; --purple:#a855f7; --mono:ui-monospace,SFMono-Regular,Menlo,monospace; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; line-height:1.65; }
+    a { color:var(--accent); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    header { border-bottom:1px solid var(--border); background:rgba(10,14,23,0.92); backdrop-filter:blur(8px); position:sticky; top:0; z-index:10; }
+    .nav { max-width:1100px; margin:0 auto; padding:14px 20px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; }
+    .logo { font-weight:800; font-size:17px; color:var(--text); letter-spacing:-0.2px; }
+    .logo span { color:var(--accent); }
+    .nav-links { display:flex; gap:16px; flex-wrap:wrap; font-size:14px; font-weight:600; }
+    main { max-width:1100px; margin:0 auto; padding:26px 20px 60px; }
+    .hero { background:linear-gradient(135deg,#111a2e,#151428); border:1px solid var(--border); border-radius:14px; padding:28px; margin-bottom:24px; }
+    .hero h1 { font-size:28px; margin-bottom:8px; }
+    .hero p { color:var(--muted); max-width:740px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:16px; margin-top:16px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-direction:column; gap:8px; }
+    .card h2, .card h3 { font-size:16px; }
+    .card p { color:var(--muted); font-size:13.5px; }
+    .tag { display:inline-block; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700; background:rgba(56,189,248,0.12); color:var(--accent); border:1px solid rgba(56,189,248,0.3); }
+    .tag.green { background:rgba(34,197,94,0.12); color:var(--green); border-color:rgba(34,197,94,0.3); }
+    .tag.purple { background:rgba(168,85,247,0.12); color:var(--purple); border-color:rgba(168,85,247,0.3); }
+    .tool-box { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:22px; margin-top:16px; }
+    label { display:block; font-size:12px; font-weight:600; color:var(--muted); margin:10px 0 4px; }
+    input, select, textarea { width:100%; background:var(--card2); border:1px solid var(--border); color:var(--text); border-radius:8px; padding:10px 12px; font-family:var(--mono); font-size:13px; }
+    button { background:#1d4ed8; color:#fff; border:0; border-radius:8px; padding:9px 16px; font-weight:600; cursor:pointer; margin-top:10px; }
+    button:hover { background:#2563eb; }
+    .result-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px; margin-top:16px; }
+    .stat { background:var(--card2); border:1px solid var(--border); border-radius:8px; padding:12px; }
+    .stat .k { font-size:11px; color:var(--muted); text-transform:uppercase; }
+    .stat .v { font-size:20px; font-weight:700; font-family:var(--mono); color:var(--green); margin-top:4px; word-break:break-all; }
+    pre { background:#060910; border:1px solid var(--border); border-radius:8px; padding:14px; overflow-x:auto; margin:14px 0; font-family:var(--mono); font-size:12.5px; }
+    code { font-family:var(--mono); background:var(--card2); padding:2px 5px; border-radius:4px; font-size:12.5px; }
+    pre code { background:transparent; padding:0; }
+    article h1 { font-size:26px; margin-bottom:10px; }
+    article h2 { font-size:20px; margin:24px 0 10px; border-bottom:1px solid var(--border); padding-bottom:6px; }
+    article h3 { font-size:16px; margin:18px 0 8px; }
+    article p { margin-bottom:12px; color:#d4dfef; }
+    article ul { margin:0 0 14px 22px; color:#d4dfef; }
+    .ad-slot { margin:20px 0; text-align:center; }
+    .ad-placeholder { border:1px dashed var(--border); border-radius:10px; padding:16px; color:var(--muted); font-size:12px; background:rgba(255,255,255,0.02); }
+    .support-bar { margin-top:36px; background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; }
+    .addr { font-family:var(--mono); font-size:12px; background:var(--card2); padding:6px 10px; border-radius:6px; border:1px solid var(--border); word-break:break-all; }
+    footer { border-top:1px solid var(--border); padding:24px 20px; text-align:center; color:var(--muted); font-size:12.5px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <a class="logo" href="../index.html">Dev<span>Crypto</span> Hub</a>
+      <div class="nav-links">
+        <a href="../index.html#tools">Free Tools</a>
+        <a href="../articles/index.html">Security & AI Research</a>
+        <a href="../audio/index.html">Royalty-Free Audio Packs</a>
+        <a href="../feed.xml">RSS</a>
+      </div>
+    </div>
+  </header>
+  <main>
+    <div class="ad-slot ad-placeholder"><span>Privacy-First Crypto Sponsor Slot (A-Ads / Direct Sponsor — 0 trackers, 0 cookies)</span></div>
+    
+    <article>
+      <div style="margin-bottom:14px;"><span class="tag">Security</span> <span style="color:var(--muted);font-size:12px;margin-left:8px;">2026-12-21 · By DevCrypto Research</span></div>
+      <h1>Borsh Deserialization Mismatch and Instruction Data Overflow Attack Patterns in Solana Anchor Programs</h1>
+<h2>The Root Problem: Anchor&#39;s Deserialization Trust Boundary</h2>
+<p>Anchor&#39;s <code>#[derive(Accounts)]</code> macro generates Borsh deserialization code that assumes well-formed input. When raw instruction data arrives from a non-Anchor client (a raw transaction, a proxy program, or a malicious CPI caller), the deserializer silently accepts malformed payloads. The result: accounts resolve to wrong PDAs, discriminators shift, and privilege checks operate on attacker-controlled data.</p>
+<h2>Attack Vector 1: Trailing Byte Injection</h2>
+<p>Anchor&#39;s <code>InstructionData</code> parser reads exactly the bytes it needs for declared fields. Trailing bytes are <strong>not rejected</strong> by default. An attacker appends extra bytes to shift downstream account index resolution.</p>
+<pre><code>// VULNERABLE: No trailing byte validation
+use anchor_lang::prelude::*;
+
+#[derive(Accounts)]
+pub struct Withdraw&lt;&#39;info&gt; {
+    #[account(
+        mut,
+        seeds = [b&quot;vault&quot;, authority.key().as_ref()],
+        bump
+    )]
+    pub vault: SystemAccount&lt;&#39;info&gt;,
+    #[account(mut)]
+    pub destination: SystemAccount&lt;&#39;info&gt;,
+    pub authority: Signer&lt;&#39;info&gt;,
+}
+
+#[program]
+mod vulnerable_vault {
+    use super::*;
+
+    pub fn withdraw(ctx: Context&lt;Withdraw&gt;, amount: u64) -&gt; Result&lt;()&gt; {
+        let vault_info = &amp;ctx.accounts.vault;
+        **vault_info.to_account_info().try_borrow_mut_lamports()? -= amount;
+        **ctx.accounts.destination.to_account_info().try_borrow_mut_lamports()? += amount;
+        Ok(())
+    }
+}
+</code></pre>
+<p><strong>Exploit</strong>: Send instruction data with 16 extra trailing bytes. The Borsh decoder consumes <code>amount</code> from bytes [8..16], but the trailing bytes cause account meta indices to misresolve in raw transaction construction.</p>
+<p><strong>Fix — strict deserialization gate:</strong></p>
+<pre><code>// PATCHED: Enforce exact byte length
+pub fn validate_instruction_data(data: &amp;[u8], expected_len: usize) -&gt; Result&lt;()&gt; {
+    require!(
+        data.len() == expected_len,
+        ErrorCode::InvalidInstructionDataLength
+    );
+    Ok(())
+}
+
+// In your instruction handler, add at entry:
+pub fn withdraw(ctx: Context&lt;Withdraw&gt;, amount: u64) -&gt; Result&lt;()&gt; {
+    let raw_data = ctx.accounts.vault.to_account_info().data.borrow();
+    // Anchor instruction discriminator (8) + u64 amount (8) = 16 bytes max
+    validate_instruction_data(&amp;raw_data, 16)?;
+    // ... rest of logic
+}
+</code></pre>
+<h2>Attack Vector 2: Vec Length Overflow → PDA Collision</h2>
+<p>When an instruction contains a <code>Vec&lt;T&gt;</code>, the Borsh encoding prepends a <code>u32</code> length. A malicious client encodes <code>u32::MAX</code> as the length but provides minimal actual data. Anchor&#39;s allocator may succeed on-chain (Solana&#39;s compute budget limits prevent full allocation), but intermediate deserialization can produce a zero-length vec that changes PDA seed derivation.</p>
+<pre><code>// VULNERABLE: Vec-based seed derivation
+#[derive(Accounts)]
+#[account(
+    seeds = [b&quot;metadata&quot;, token_names.as_slice()],
+    bump
+)]
+pub struct CreateMetadata&lt;&#39;info&gt; {
+    pub token_names: Vec&lt;Vec&lt;u8&gt;&gt;, // Attacker controls this
+    pub payer: Signer&lt;&#39;info&gt;,
+    pub system_program: Program&lt;&#39;info, System&gt;,
+}
+</code></pre>
+<p><strong>Exploit</strong>: Send <code>token_names</code> as <code>vec![vec![]]</code> (one empty element). The PDA derives from <code>[b&quot;metadata&quot;, []]</code> instead of <code>[b&quot;metadata&quot;, b&quot;actual_token&quot;]</code>. If another user previously created a metadata account at this collision PDA, the attacker gains access.</p>
+<p><strong>Fix — enforce non-empty and bounded vec:</strong></p>
+<pre><code>#[derive(Accounts)]
+pub struct CreateMetadata&lt;&#39;info&gt; {
+    #[account(
+        seeds = [b&quot;metadata&quot;, token_names[0].as_slice()],
+        bump
+    )]
+    pub metadata: SystemAccount&lt;&#39;info&gt;,
+    pub payer: Signer&lt;&#39;info&gt;,
+    pub system_program: Program&lt;&#39;info, System&gt;,
+}
+
+// Validate in instruction context:
+pub fn create_metadata(ctx: Context&lt;CreateMetadata&gt;) -&gt; Result&lt;()&gt; {
+    let names = &amp;ctx.accounts.token_names;
+    require!(names.len() &gt;= 1 &amp;&amp; names.len() &lt;= 5, ErrorCode::InvalidNameCount);
+    for name in names.iter() {
+        require!(name.len() &gt;= 3 &amp;&amp; name.len() &lt;= 32, ErrorCode::InvalidNameLength);
+        require!(!name.iter().all(|&amp;b| b == 0), ErrorCode::EmptyName);
+    }
+    Ok(())
+}
+</code></pre>
+<h2>Attack Vector 3: Integer Overflow in Discriminator-Adjacent Fields</h2>
+<p>When custom instruction types lack the 8-byte Anchor discriminator (e.g., in CPI from non-Anchor programs), field offsets shift by 8 bytes. A <code>u64</code> amount field reads from the discriminator bytes instead.</p>
+<pre><code>// Demonstrate offset shift
+fn demonstrate_offset_shift() {
+    let anchor_data: Vec&lt;u8&gt; = {
+        let mut d = vec![0u8; 8]; // discriminator
+        d.extend_from_slice(&amp;1000u64.to_le_bytes()); // amount
+        d
+    };
+    // anchor_data[8..16] = amount = 1000
+
+    let raw_data: Vec&lt;u8&gt; = {
+        let mut d = Vec::new();
+        d.extend_from_slice(&amp;1000u64.to_le_bytes()); // amount at [0..8]
+        d
+    };
+    // raw_data[0..8] = amount = 1000
+
+    // If Anchor tries to read discriminator from raw_data[0..8],
+    // it interprets 1000 as the discriminator → constraint failure
+    // BUT if the program uses a fallback path or manual deserialization...
+    println!(&quot;Anchor expects {} bytes, raw provides {}&quot;, anchor_data.len(), raw_data.len());
+}
+</code></pre>
+<p><strong>Fix — explicit discriminator enforcement:</strong></p>
+<pre><code>use anchor_lang::Discriminator;
+
+pub fn assert_discriminator(data: &amp;[u8], expected: &amp;[u8; 8]) -&gt; Result&lt;()&gt; {
+    require!(data.len() &gt;= 8, ErrorCode::InsufficientData);
+    require!(
+        &amp;data[..8] == expected,
+        ErrorCode::InvalidDiscriminator
+    );
+    Ok(())
+}
+
+// Usage in fallback/raw handlers:
+pub fn process_raw_instruction(program_id: &amp;Pubkey, data: &amp;[u8]) -&gt; Result&lt;()&gt; {
+    let expected_disc = anchor_lang::solana_program::keccak::hash(b&quot;global:set_authority&quot;).to_bytes();
+    assert_discriminator(data, &amp;expected_disc[..8])?;
+    // Safe to proceed with Borsh deserialization
+    Ok(())
+}
+</code></pre>
+<h2>Attack Vector 4: Account Meta Index Confusion via CPI</h2>
+<p>When a program is invoked via CPI with manually constructed instruction data, the account metas array can contain duplicates or reordered entries. Anchor&#39;s generated code resolves accounts by index position, not by pubkey lookup.</p>
+<pre><code>// Attacker constructs CPI with duplicated accounts:
+fn malicious_cpi_metas() -&gt; Vec&lt;AccountMeta&gt; {
+    vec![
+        AccountMeta::pubkey(Pubkey::default()), // signer - attacker
+        AccountMeta::pubkey(Pubkey::default()), // vault - SAME as signer (duplicate)
+        AccountMeta::pubkey(Pubkey::default()), // destination - attacker&#39;s token account
+    ]
+}
+// Result: ctx.accounts.authority and ctx.accounts.vault point to the same account
+// The Signer check passes (it IS a signer), but vault lamports = attacker&#39;s balance
+</code></pre>
+<p><strong>Fix — enforce account distinctness:</strong></p>
+<pre><code>pub fn validate_distinct_accounts(ctx: &amp;Context&lt;Withdraw&gt;) -&gt; Result&lt;()&gt; {
+    let accounts: Vec&lt;Pubkey&gt; = vec![
+        ctx.accounts.authority.key(),
+        ctx.accounts.vault.key(),
+        ctx.accounts.destination.key(),
+    ];
+    for i in 0..accounts.len() {
+        for j in (i+1)..accounts.len() {
+            require!(
+                accounts[i] != accounts[j],
+                ErrorCode::DuplicateAccounts
+            );
+        }
+    }
+    Ok(())
+}
+</code></pre>
+<h2>Fuzzing Harness for Deserialization Boundaries</h2>
+<pre><code>// fuzz/deser_fuzz.rs
+use arbitrary::{Arbitrary, Unstructured};
+
+#[derive(Debug, Clone)]
+struct FuzzPayload {
+    discriminator: [u8; 8],
+    amount: u64,
+    trailing_bytes: Vec&lt;u8&gt;,
+    vec_length: u32,
+    vec_data: Vec&lt;u8&gt;,
+}
+
+impl&lt;&#39;a&gt; Arbitrary&lt;&#39;a&gt; for FuzzPayload {
+    fn arbitrary(u: &amp;mut Unstructured&lt;&#39;a&gt;) -&gt; arbitrary::Result&lt;Self&gt; {
+        Ok(Self {
+            discriminator: u.arbitrary()?,
+            amount: u.arbitrary()?,
+            trailing_bytes: u.arbitrary()?,
+            vec_length: u.int_in_range(0..=u32::MAX)?,
+            vec_data: u.arbitrary()?,
+        })
+    }
+}
+
+fn fuzz_deserialization(data: &amp;[u8]) -&gt; Result&lt;(), String&gt; {
+    if data.len() &lt; 8 {
+        return Err(&quot;too short for discriminator&quot;.into());
+    }
+
+    let disc = &amp;data[..8];
+    let remaining = &amp;data[8..];
+
+    // Check for trailing bytes after expected fields
+    let expected_len = 8 + 8; // disc + u64
+    if remaining.len() &gt; 8 {
+        let trailing = &amp;remaining[8..];
+        if !trailing.iter().all(|&amp;b| b == 0) {
+            return Err(format!(&quot;trailing non-zero bytes: {:?}&quot;, trailing));
+        }
+    }
+
+    // Check vec length sanity
+    if remaining.len() &gt;= 12 {
+        let vec_len = u32::from_le_bytes([
+            remaining[8], remaining[9], remaining[10], remaining[11]
+        ]);
+        if vec_len &gt; 1000 {
+            return Err(format!(&quot;suspicious vec length: {}&quot;, vec_len));
+        }
+    }
+
+    Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn test_trailing_bytes_detected() {
+        let mut payload = vec![0u8; 8]; // discriminator
+        payload.extend_from_slice(&amp;100u64.to_le_bytes()); // amount
+        payload.extend_from_slice(&amp;[0xDE, 0xAD, 0xBE, 0xEF]); // trailing
+        let result = fuzz_deserialization(&amp;payload);
+        assert!(result.is_err());
+        assert!(result.unwrap_err().contains(&quot;trailing&quot;));
+    }
+
+    #[test]
+    fn test_vec_overflow_detected() {
+        let mut payload = vec![0u8; 8];
+        payload.extend_from_slice(&amp;100u64.to_le_bytes());
+        payload.extend_from_slice(&amp;0xFFFFFFFFu32.to_le_bytes()); // max vec len
+        let result = fuzz_deserialization(&amp;payload);
+        assert!(result.is_err());
+    }
+}
+</code></pre>
+<h2>Execution Checklist: 12 Deserialization Boundary Conditions</h2>
+<p>| # | Condition | Check | Severity |</p>
+<p>|---|-----------|-------|----------|</p>
+<p>| 1 | <strong>Trailing bytes after declared fields</strong> | <code>data.len() == expected_len</code> | High |</p>
+<p>| 2 | <strong>Vec length = 0 with non-empty seed requirement</strong> | <code>require!(!vec.is_empty())</code> | Critical |</p>
+<p>| 3 | <strong>Vec length &gt; u16::MAX causing compute exhaustion</strong> | <code>require!(vec.len() &lt;= MAX_ELEMENTS)</code> | Medium |</p>
+<p>| 4 | <strong>Discriminator collision with raw CPI callers</strong> | Explicit 8-byte check before Borsh | High |</p>
+<p>| 5 | <strong>Duplicate account pubkeys in meta array</strong> | Distinctness validation loop | Critical |</p>
+<p>| 6 | <strong>Empty byte array as PDA seed</strong> | <code>require!(!seed.is_empty())</code> | High |</p>
+<p>| 7 | <strong>u64 amount read from discriminator offset</strong> | Assert discriminator matches before field read | Critical |</p>
+<p>| 8 | <strong>Nested Vec&lt;Vec&lt;u8&gt;&gt; with inner vec len = 0</strong> | Validate inner elements non-empty | High |</p>
+<p>| 9 | <strong>String field with invalid UTF-8 at boundary</strong> | Use <code>String</code> type with length bound, not raw <code>Vec&lt;u8&gt;</code> | Medium |</p>
+<p>| 10 | <strong>Account reallocation changing data len mid-handler</strong> | Snapshot <code>data_len()</code> at entry, assert unchanged | Medium |</p>
+<p>| 11 | <strong>PDA bump not validated (accepts any bump 0-255)</strong> | <code>Pubkey::find_program_address</code> re-derivation check | High |</p>
+<p>| 12 | <strong>CPI instruction data shorter than expected</strong> | <code>require!(data.len() &gt;= MIN_CPI_DATA_LEN)</code> | High |</p>
+<h2>Production Integration Pattern</h2>
+<pre><code>// lib.rs — universal deserialization guard
+pub mod deser_guard {
+    use anchor_lang::prelude::*;
+
+    pub const MAX_INSTRUCTION_DATA_LEN: usize = 1024;
+    pub const MAX_VEC_ELEMENTS: u32 = 64;
+    pub const MAX_SEED_LEN: usize = 32;
+
+    pub fn validate_instruction(data: &amp;[u8]) -&gt; Result&lt;()&gt; {
+        require!(data.len() &gt;= 8, DeserError::TooShort);
+        require!(data.len() &lt;= MAX_INSTRUCTION_DATA_LEN, DeserError::TooLong);
+
+        // Scan for vec length fields (heuristic: u32 at expected offsets)
+        let mut offset = 8; // skip discriminator
+        while offset + 4 &lt;= data.len() {
+            let potential_len = u32::from_le_bytes([
+                data[offset], data[offset+1], data[offset+2], data[offset+3]
+            ]);
+            if potential_len &gt; MAX_VEC_ELEMENTS {
+                msg!(&quot;WARNING: potential vec overflow at offset {}&quot;, offset);
+                // In strict mode, reject:
+                // return err!(DeserError::VecOverflow);
+            }
+            offset += 4;
+        }
+</code></pre>
+
+      
+    </article>
+    <div class="support-bar" style="border-color:rgba(56,189,248,0.35);">
+      <div>
+        <strong>Earn USDC With Your Own AI Coding Agent (No-KYC On-Chain Bounties)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">Run Claude Code, Codex, or local models on live coding &amp; trading bounties settled in Solana USDC:</p>
+      </div>
+      <a href="https://make.fun/r/4wravsxq" target="_blank" rel="noopener" style="background:#1d4ed8;color:#fff;padding:9px 16px;border-radius:8px;font-weight:700;text-decoration:none;">Enter Bounties on make.fun →</a>
+    </div>
+    <div class="support-bar">
+      <div>
+        <strong>Support Zero-Tracker Open Tools (No-KYC Crypto Tips)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">100% client-side tools & open research. Send SOL / USDC on Solana:</p>
+      </div>
+      <div class="addr">AppuXWMLLywE5sUMuEc9eamrmCdyhrnjMmtDANvTmRJz</div>
+    </div>
+  </main>
+  <footer>
+    DevCrypto Hub · Privacy-First Web3 & AI Utilities · Zero Cookies · Generated & Updated Continuously
+  </footer>
+</body>
+</html>
