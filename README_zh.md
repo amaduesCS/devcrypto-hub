@@ -4,9 +4,9 @@
 
 在线站点：**https://shah-limon.github.io/devcrypto-hub/** ｜ RSS：**https://shah-limon.github.io/devcrypto-hub/feed.xml** ｜ AI 索引：**https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **45 款免费开发/链上/AI 计算器**、**45 篇实战安全与无 KYC 变现蓝图**，以及 **7 套免版权游戏音乐与音效包**。
+> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **46 款免费开发/链上/AI 计算器**、**45 篇实战安全与无 KYC 变现蓝图**，以及 **7 套免版权游戏音乐与音效包**。
 
-## 免费在线工具（已上线 45 款）
+## 免费在线工具（已上线 46 款）
 | 工具名称 | 分类 | 在线直达 |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -30,6 +30,7 @@
 | **Zero-Upload Regex Live Debugger & Capture Group Inspector** | `DevTools` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/regex-live-debugger-cheat-sheet.html) |
 | **Quantum Readiness Risk Checker for Chains** | `Security` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/quantum-chain-risk-checker.html) |
 | **Prompt Injection Attack Surface Tester & Scorer (Free)** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/prompt-injection-surface-tester.html) |
+| **Perpetual Funding Rate PnL & Profit Balancer Calculator** | `DeFi` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/perps-funding-rate-pnl-calculator-profit-bal.html) |
 | **Nostr NIP-44 DM Key Rotation & Conversation Migration Auditor** | `Security` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/nostr-nip44-encrypted-dm-key-rotation-migrat.html) |
 | **Nostr NIP-05 DNS Verification Validator** | `DevTools` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/nostr-nip05-dns-verification-validator.html) |
 | **MCP Tool Schema Validator & JSON Schema Linter** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/mcp-tool-schema-validator.html) |
