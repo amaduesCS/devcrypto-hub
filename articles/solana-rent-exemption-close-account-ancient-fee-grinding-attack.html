@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Solana Rent Exemption and Close-Account Exploits: Ancient Fee Grinding and Lamport Drain Vectors | DevCrypto Hub</title>
+  <meta name="description" content="Analyze how Solana close_account exploits enable lamport drain attacks via fee grinding, recipient manipulation, and rent sysvar trust gaps in program accounts." />
+  <link rel="canonical" href="https://shah-limon.github.io/devcrypto-hub/articles/solana-rent-exemption-close-account-ancient-fee-grinding-attack.html" />
+  <meta property="og:title" content="Solana Rent Exemption and Close-Account Exploits: Ancient Fee Grinding and Lamport Drain Vectors | DevCrypto Hub" />
+  <meta property="og:description" content="Analyze how Solana close_account exploits enable lamport drain attacks via fee grinding, recipient manipulation, and rent sysvar trust gaps in program accounts." />
+  <meta property="og:url" content="https://shah-limon.github.io/devcrypto-hub/articles/solana-rent-exemption-close-account-ancient-fee-grinding-attack.html" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Solana Rent Exemption and Close-Account Exploits: Ancient Fee Grinding and Lamport Drain Vectors | DevCrypto Hub" />
+  <meta name="twitter:description" content="Analyze how Solana close_account exploits enable lamport drain attacks via fee grinding, recipient manipulation, and rent sysvar trust gaps in program accounts." />
+  <link rel="alternate" type="application/rss+xml" title="DevCrypto Hub RSS" href="../feed.xml" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Solana Rent Exemption and Close-Account Exploits: Ancient Fee Grinding and Lamport Drain Vectors","description":"Analyze how Solana close_account exploits enable lamport drain attacks via fee grinding, recipient manipulation, and rent sysvar trust gaps in program accounts.","datePublished":"2026-12-21T20:08:29.221Z","author":{"@type":"Organization","name":"DevCrypto Research"},"url":"https://shah-limon.github.io/devcrypto-hub/articles/solana-rent-exemption-close-account-ancient-fee-grinding-attack.html"}</script>
+  <style>
+    :root { --bg:#0a0e17; --card:#111827; --card2:#192234; --border:#25324a; --text:#e5edf8; --muted:#93a4bd; --accent:#38bdf8; --green:#22c55e; --purple:#a855f7; --mono:ui-monospace,SFMono-Regular,Menlo,monospace; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; line-height:1.65; }
+    a { color:var(--accent); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    header { border-bottom:1px solid var(--border); background:rgba(10,14,23,0.92); backdrop-filter:blur(8px); position:sticky; top:0; z-index:10; }
+    .nav { max-width:1100px; margin:0 auto; padding:14px 20px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; }
+    .logo { font-weight:800; font-size:17px; color:var(--text); letter-spacing:-0.2px; }
+    .logo span { color:var(--accent); }
+    .nav-links { display:flex; gap:16px; flex-wrap:wrap; font-size:14px; font-weight:600; }
+    main { max-width:1100px; margin:0 auto; padding:26px 20px 60px; }
+    .hero { background:linear-gradient(135deg,#111a2e,#151428); border:1px solid var(--border); border-radius:14px; padding:28px; margin-bottom:24px; }
+    .hero h1 { font-size:28px; margin-bottom:8px; }
+    .hero p { color:var(--muted); max-width:740px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:16px; margin-top:16px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-direction:column; gap:8px; }
+    .card h2, .card h3 { font-size:16px; }
+    .card p { color:var(--muted); font-size:13.5px; }
+    .tag { display:inline-block; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700; background:rgba(56,189,248,0.12); color:var(--accent); border:1px solid rgba(56,189,248,0.3); }
+    .tag.green { background:rgba(34,197,94,0.12); color:var(--green); border-color:rgba(34,197,94,0.3); }
+    .tag.purple { background:rgba(168,85,247,0.12); color:var(--purple); border-color:rgba(168,85,247,0.3); }
+    .tool-box { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:22px; margin-top:16px; }
+    label { display:block; font-size:12px; font-weight:600; color:var(--muted); margin:10px 0 4px; }
+    input, select, textarea { width:100%; background:var(--card2); border:1px solid var(--border); color:var(--text); border-radius:8px; padding:10px 12px; font-family:var(--mono); font-size:13px; }
+    button { background:#1d4ed8; color:#fff; border:0; border-radius:8px; padding:9px 16px; font-weight:600; cursor:pointer; margin-top:10px; }
+    button:hover { background:#2563eb; }
+    .result-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px; margin-top:16px; }
+    .stat { background:var(--card2); border:1px solid var(--border); border-radius:8px; padding:12px; }
+    .stat .k { font-size:11px; color:var(--muted); text-transform:uppercase; }
+    .stat .v { font-size:20px; font-weight:700; font-family:var(--mono); color:var(--green); margin-top:4px; word-break:break-all; }
+    pre { background:#060910; border:1px solid var(--border); border-radius:8px; padding:14px; overflow-x:auto; margin:14px 0; font-family:var(--mono); font-size:12.5px; }
+    code { font-family:var(--mono); background:var(--card2); padding:2px 5px; border-radius:4px; font-size:12.5px; }
+    pre code { background:transparent; padding:0; }
+    article h1 { font-size:26px; margin-bottom:10px; }
+    article h2 { font-size:20px; margin:24px 0 10px; border-bottom:1px solid var(--border); padding-bottom:6px; }
+    article h3 { font-size:16px; margin:18px 0 8px; }
+    article p { margin-bottom:12px; color:#d4dfef; }
+    article ul { margin:0 0 14px 22px; color:#d4dfef; }
+    .ad-slot { margin:20px 0; text-align:center; }
+    .ad-placeholder { border:1px dashed var(--border); border-radius:10px; padding:16px; color:var(--muted); font-size:12px; background:rgba(255,255,255,0.02); }
+    .support-bar { margin-top:36px; background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; }
+    .addr { font-family:var(--mono); font-size:12px; background:var(--card2); padding:6px 10px; border-radius:6px; border:1px solid var(--border); word-break:break-all; }
+    footer { border-top:1px solid var(--border); padding:24px 20px; text-align:center; color:var(--muted); font-size:12.5px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <a class="logo" href="../index.html">Dev<span>Crypto</span> Hub</a>
+      <div class="nav-links">
+        <a href="../index.html#tools">Free Tools</a>
+        <a href="../articles/index.html">Security & AI Research</a>
+        <a href="../audio/index.html">Royalty-Free Audio Packs</a>
+        <a href="../feed.xml">RSS</a>
+      </div>
+    </div>
+  </header>
+  <main>
+    <div class="ad-slot ad-placeholder"><span>Privacy-First Crypto Sponsor Slot (A-Ads / Direct Sponsor — 0 trackers, 0 cookies)</span></div>
+    
+    <article>
+      <div style="margin-bottom:14px;"><span class="tag">Security</span> <span style="color:var(--muted);font-size:12px;margin-left:8px;">2026-12-21 · By DevCrypto Research</span></div>
+      <h1>Solana Rent Exemption and Close-Account Exploits: Ancient Fee Grinding and Lamport Drain Vectors</h1>
+<h2>The Close-Account Assumption That Breaks</h2>
+<p>Every Solana protocol that manages user-owned accounts relies on a fundamental invariant: when you call <code>close_account</code>, the lamports in the closed account are transferred to a designated recipient, and that recipient is trustworthy. The Solana runtime enforces this mechanically — the instruction succeeds, lamports move, the account is zeroed. What the runtime does <strong>not</strong> enforce is whether the recipient was honestly chosen at transaction construction time.</p>
+<p>This gap between runtime enforcement and application-level trust is where an entire class of drainer attacks lives.</p>
+<h2>How Rent Exemption Creates the Attack Surface</h2>
+<p>Every account on Solana that holds data must maintain a minimum lamport balance determined by the <strong>rent-exempt reserve</strong> formula. As of the current protocol parameters, this is computed as:</p>
+<pre><code>rent_exempt_lamports = RENT_EXEMPT_LAMPORTS_PER_BYTE * account_data_len + base_508_lamports
+
+Where:
+  RENT_EXEMPT_LAMPORTS_PER_BYTE = 6960  (lamports per byte per year, frozen since inception)
+  base_508_lamports = 128 + 128 * account_data_len  // simplified from Rent::default()
+  
+// Concrete example: a 165-byte account
+rent_exempt = 6960 * 165 + 128 + 128 * 165
+            = 1,148,400 + 128 + 21,120
+            = 1,169,648 lamports  (~0.00117 SOL)
+</code></pre>
+<p>Protocols create these accounts, fund them with the rent-exempt minimum, and promise users they can reclaim those lamports via <code>close_account</code>. The problem emerges when the <strong>recipient address</strong> for those lamports is not a user-controlled keypair but a <strong>program-derived address (PDA)</strong> or an account whose ownership can be manipulated between transaction signing and execution.</p>
+<h2>The Fee Grinding Vector: Manipulating Lamport Recipients</h2>
+<p>The core exploit chain works as follows:</p>
+<h3>Step 1: Understanding the <code>close_account</code> Instruction</h3>
+<p>The <code>close_account</code> system instruction takes two accounts:</p>
+<ul>
+<li><code>from</code>: the account to close (must be owned by the signer or have the right authority)</li>
+<li><code>to</code>: the lamport recipient</li>
+</ul>
+<pre><code>// Anchor-style close_account in a Solana program
+pub fn close_user_account(ctx: Context&lt;CloseUserAccount&gt;) -&gt; Result&lt;()&gt; {
+    let user_account = &amp;mut ctx.accounts.user_account;
+    let recipient = &amp;mut ctx.accounts.recipient;
+
+    // CRITICAL: recipient is passed as a mutable account
+    // The program transfers lamports but does NOT validate
+    // that recipient is the actual user&#39;s wallet
+    **recipient = user_account.to_account_info();
+    user_account.close();
+    Ok(())
+}
+</code></pre>
+<h3>Step 2: The Transaction Fee Grinding Attack</h3>
+<p>Solana transactions pay a base fee of <strong>5000 lamports</strong> per signature, plus optional priority fees. The fee is collected by the <strong>fee-paying account&#39;s</strong> designated validator via the write-lock on the fee payer. An attacker who controls transaction construction can exploit the separation between:</p>
+<p>1. <strong>Transaction signing</strong> (off-chain, by the user)</p>
+<p>2. <strong>Transaction submission</strong> (which validator processes it)</p>
+<p>3. <strong>Block-level account state</strong> (which can differ from the user&#39;s expectation)</p>
+<p>The attack vector manifests when a <strong>front-end or relayer</strong> constructs the close transaction and selects the <code>recipient</code> account. A malicious relayer or MEV searcher can:</p>
+<pre><code>Attack Flow:
+┌─────────────────────────────────────────────────────────┐
+│ 1. User requests close_account(user_acc, user_wallet)   │
+│ 2. Malicious relayer intercepts / constructs tx         │
+│ 3. Relayer substitutes recipient → attacker_PDA         │
+│ 4. Relayer grinds fee payment through attacker          │
+│    controlled fee payer to ensure tx lands              │
+│ 5. Rent-exempt lamports flow to attacker_PDA            │
+│ 6. User account closed, user sees &quot;success&quot;             │
+└─────────────────────────────────────────────────────────┘
+</code></pre>
+<h3>Step 3: Ancient Fee Grinding — Priority Fee Manipulation</h3>
+<p>The term &quot;ancient fee grinding&quot; refers to a technique where the attacker constructs transactions with <strong>historically low fee floors</strong> but injects priority fees through a controlled fee payer account. By repeatedly submitting transactions with the same blockhash (the &quot;ancient&quot; part — using a blockhash near expiry), the attacker can:</p>
+<ul>
+<li>Control which validator processes the transaction</li>
+<li>Ensure the transaction lands in a specific slot</li>
+<li>Manipulate the effective lamport flow by combining the close instruction with additional transfers in the same transaction</li>
+</ul>
+<pre><code>// Attacker&#39;s transaction construction
+Transaction {
+    instructions: [
+        // 1. Close user&#39;s account, send lamports to attacker PDA
+        CloseAccount {
+            from: user_account,        // user&#39;s account (signer)
+            to: attacker_pda,           // SUBSTITUTED recipient
+        },
+        // 2. Grind: transfer extra lamports to self via
+        //    a second instruction that the relayer won&#39;t inspect
+        Transfer {
+            from: attacker_fee_payer,
+            to: attacker_pda,
+            lamports: priority_fee_grind_amount,
+        },
+    ],
+    fee_payer: attacker_fee_payer,     // attacker pays the fee
+    recent_blockhash: near_expiry_hash, // &quot;ancient&quot; blockhash
+}
+</code></pre>
+<h2>Programs That Trust <code>close_account</code> Blindly</h2>
+<p>The vulnerability is most acute in protocols with these patterns:</p>
+<p>| Pattern | Risk Level | Why |</p>
+<p>|---------|-----------|-----|</p>
+<p>| <code>close_account</code> with user-supplied recipient | <strong>Critical</strong> | Recipient can be swapped by tx builder |</p>
+<p>| <code>close_account</code> with PDA recipient, PDA not validated | <strong>High</strong> | PDA seed derivation may be bypassable |</p>
+<p>| Close + refund in single instruction | <strong>Medium</strong> | Partial mitigation if atomicity enforced |</p>
+<p>| Close with CPI to system program, recipient hardcoded | <strong>Low</strong> | Recipient is compile-time constant |</p>
+<p>| Close via Anchor <code>close = owner</code> constraint | <strong>Low-Medium</strong> | Anchor checks owner but not recipient identity |</p>
+<h2>Defense: Validating the Lamport Destination</h2>
+<p>The fix is straightforward but must be applied consistently:</p>
+<h3>1. Derive and Validate the Recipient On-Chain</h3>
+<pre><code>pub fn close_user_account(ctx: Context&lt;CloseUserAccount&gt;) -&gt; Result&lt;()&gt; {
+    // Derive the expected recipient from the user&#39;s public key
+    let expected_recipient_pubkey = Pubkey::find_program_address(
+        &amp;[b&quot;recipient&quot;, ctx.accounts.user_account.user.key().as_ref()],
+        ctx.program_id,
+    ).0;
+
+    // OR simply require recipient == user&#39;s signer key
+    require!(
+        ctx.accounts.recipient.key() == ctx.accounts.user_signer.key(),
+        CloseError::InvalidRecipient
+    );
+
+    let user_account = &amp;mut ctx.accounts.user_account;
+    let recipient = &amp;mut ctx.accounts.recipient;
+
+    **recipient = user_account.to_account_info();
+    user_account.close();
+    Ok(())
+}
+</code></pre>
+<h3>2. Enforce Lamport Amount Invariants</h3>
+<pre><code>// Before closing, verify the account holds expected rent
+let expected_rent = Rent::get()?.minimum_balance(user_account.size());
+let actual_lamports = user_account.to_account_info().lamports();
+
+require!(
+    actual_lamports &gt;= expected_rent,
+    CloseError::InsufficientLamports { expected: expected_rent, actual: actual_lamports }
+);
+</code></pre>
+<h3>3. Reject Transactions with Unexpected Instruction Combinations</h3>
+<p>If your program is invoked via CPI, validate that the transaction&#39;s remaining accounts match your expectations. An attacker who bundles a <code>close_account</code> with a <code>system_program::transfer</code> in the same transaction can create accounting divergences.</p>
+<h2>Security Checklist</h2>
+<pre><code>[ ] close_account recipient is derived on-chain, not taken from tx accounts
+[ ] Recipient is validated against the signer or a known PDA seed
+[ ] Lamport balance is checked against rent-exempt minimum before close
+[ ] No protocol-critical state depends on close_account succeeding atomically
+[ ] CPI callers validate that close instructions target expected accounts
+[ ] Front-end/relayer code does not allow recipient substitution
+[ ] Transaction simulation (simulateTransaction) is used to preview lamport flows
+[ ] Anchor accounts use #[account(close = ...)] with explicit owner constraints
+[ ] Priority fee and compute budget are bounded to prevent grinding attacks
+</code></pre>
+<h2>The Deeper Lesson</h2>
+<p>Solana&#39;s execution model gives programs raw primitives — <code>close_account</code>, <code>system_program::transfer</code>, <code>create_account</code> — and delegates all semantic validation to the program developer. The runtime guarantees that lamports move; it does not guarantee they move *correctly*. Every protocol that treats <code>close_account</code> as a safe fund-recovery mechanism without on-chain recipient validation is one malicious transaction builder away from a silent drain. The rent-exempt minimum, while small per account, becomes significant at protocol scale — thousands of closed accounts across a DeFi venue represent SOL that flows to whoever controls the transaction construction pipeline.</p>
+
+      
+    </article>
+    <div class="support-bar" style="border-color:rgba(56,189,248,0.35);">
+      <div>
+        <strong>Earn USDC With Your Own AI Coding Agent (No-KYC On-Chain Bounties)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">Run Claude Code, Codex, or local models on live coding &amp; trading bounties settled in Solana USDC:</p>
+      </div>
+      <a href="https://make.fun/r/4wravsxq" target="_blank" rel="noopener" style="background:#1d4ed8;color:#fff;padding:9px 16px;border-radius:8px;font-weight:700;text-decoration:none;">Enter Bounties on make.fun →</a>
+    </div>
+    <div class="support-bar">
+      <div>
+        <strong>Support Zero-Tracker Open Tools (No-KYC Crypto Tips)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">100% client-side tools & open research. Send SOL / USDC on Solana:</p>
+      </div>
+      <div class="addr">AppuXWMLLywE5sUMuEc9eamrmCdyhrnjMmtDANvTmRJz</div>
+    </div>
+  </main>
+  <footer>
+    DevCrypto Hub · Privacy-First Web3 & AI Utilities · Zero Cookies · Generated & Updated Continuously
+  </footer>
+</body>
+</html>
