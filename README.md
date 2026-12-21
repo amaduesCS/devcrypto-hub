@@ -6,7 +6,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 
 > 100% client-side developer calculators, smart contract security tools, x402 / MCP utilities, and royalty-free studio audio packs. Zero cookies, zero logins, zero trackers.
 
-## Interactive Tools (48 Live)
+## Interactive Tools (49 Live)
 | Tool | Category | Live Link |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -26,6 +26,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 | **Solana Account Size & Rent-Exemption Lamports Calculator** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-rent-exemption-calculator.html) |
 | **Solana Rent-Exemption Lamport Calculator** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-rent-exemption-calculator-live-lampor.html) |
 | **Solana Compute Unit Price & Priority Fee Estimator** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-compute-unit-price-priority-fee-estimator.html) |
+| **Solana Compute Unit Price Bid Simulator** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-compute-unit-price-bid-simulator.html) |
 | **Solana Base58 / Hex / Byte-Array Converter & Validator** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-base58-hex-key-converter.html) |
 | **Client-Side Regex PII Scrubber & Log Redactor** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/regex-pii-scrubber-log-redactor-browser.html) |
 | **Zero-Upload Regex Live Debugger & Capture Group Inspector** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/regex-live-debugger-cheat-sheet.html) |

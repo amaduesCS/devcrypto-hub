@@ -4,9 +4,9 @@
 
 在线站点：**https://shah-limon.github.io/devcrypto-hub/** ｜ RSS：**https://shah-limon.github.io/devcrypto-hub/feed.xml** ｜ AI 索引：**https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **48 款免费开发/链上/AI 计算器**、**46 篇实战安全与无 KYC 变现蓝图**，以及 **7 套免版权游戏音乐与音效包**。
+> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **49 款免费开发/链上/AI 计算器**、**46 篇实战安全与无 KYC 变现蓝图**，以及 **7 套免版权游戏音乐与音效包**。
 
-## 免费在线工具（已上线 48 款）
+## 免费在线工具（已上线 49 款）
 | 工具名称 | 分类 | 在线直达 |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -26,6 +26,7 @@
 | **Solana Account Size & Rent-Exemption Lamports Calculator** | `Solana` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-rent-exemption-calculator.html) |
 | **Solana Rent-Exemption Lamport Calculator** | `DevTools` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-rent-exemption-calculator-live-lampor.html) |
 | **Solana Compute Unit Price & Priority Fee Estimator** | `Solana` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-compute-unit-price-priority-fee-estimator.html) |
+| **Solana Compute Unit Price Bid Simulator** | `Solana` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-compute-unit-price-bid-simulator.html) |
 | **Solana Base58 / Hex / Byte-Array Converter & Validator** | `Solana` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-base58-hex-key-converter.html) |
 | **Client-Side Regex PII Scrubber & Log Redactor** | `DevTools` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/regex-pii-scrubber-log-redactor-browser.html) |
 | **Zero-Upload Regex Live Debugger & Capture Group Inspector** | `DevTools` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/regex-live-debugger-cheat-sheet.html) |
