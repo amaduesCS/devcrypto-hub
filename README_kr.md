@@ -4,9 +4,9 @@
 
 라이브 사이트: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah-limon.github.io/devcrypto-hub/feed.xml** | AI 인덱스: **https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% 브라우저 로컬 실행 · 로그인/쿠키 없음. **358개 개발자 유틸리티**, **448개 보안·AI 수익화 가이드**, **17개 로열티 프리 오디오 팩** 무료 제공.
+> 100% 브라우저 로컬 실행 · 로그인/쿠키 없음. **359개 개발자 유틸리티**, **449개 보안·AI 수익화 가이드**, **17개 로열티 프리 오디오 팩** 무료 제공.
 
-## 무료 온라인 도구 (358개 라이브)
+## 무료 온라인 도구 (359개 라이브)
 - **[Solana Lamports, SOL & Priority Fee Calculator](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html)** (`Solana`) — Convert SOL to Lamports, estimate Solana compute unit priority fees in micro-lamports, and calculate USD cost instantly.
 - **[EVM Wei / Gwei / ETH & Gas Cost Calculator](https://shah-limon.github.io/devcrypto-hub/tools/evm-gas-calculator.html)** (`EVM / Solidity`) — Convert Wei, Gwei, and ETH accurately and estimate EIP-1559 Ethereum, Base, and Arbitrum transaction gas costs.
 - **[DeFi Impermanent Loss & APY/APR Compounding Calculator](https://shah-limon.github.io/devcrypto-hub/tools/defi-il-calculator.html)** (`DeFi Math`) — Simulate Uniswap v2/v3 / Raydium 50-50 liquidity pool impermanent loss vs HODL and compute exact daily compounding APY.
@@ -60,6 +60,7 @@
 - **[Solidity Storage Layout & Slot Packing Visualizer](https://shah-limon.github.io/devcrypto-hub/tools/solidity-storage-layout-slot-packing-visuali.html)** (`EVM`) — Paste a Solidity contract to visualize storage slot assignments, detect packing gaps, and calculate gas waste from mispacked state variables.
 - **[Solidity Storage Layout Slot Collision Checker](https://shah-limon.github.io/devcrypto-hub/tools/solidity-storage-layout-slot-collision-check.html)** (`Security`) — Paste two Solidity storage layout JSON outputs from solc or Foundry to detect slot collisions, packing overlaps, and upgrade-safety hazards in inherited or proxied contracts.
 - **[Solidity Storage Layout Slot Collision Auditor](https://shah-limon.github.io/devcrypto-hub/tools/solidity-storage-layout-slot-collision-audit.html)** (`Security`) — Paste two or more Solidity contract definitions to visualize storage slot assignments, detect inheritance layout collisions, and verify upgrade safety with Foundry storage layout compatibility checks.
+- **[Solidity Storage Layout & Slot Collision Auditor](https://shah-limon.github.io/devcrypto-hub/tools/solidity-storage-layout-mapping-slot-collisi.html)** (`Security`) — Paste Solidity contracts to visualize storage slot assignments, detect layout collisions in upgradeable proxies, and verify inheritance slot ordering across UUPS/Transparent proxy upgrades.
 - **[Solidity Inline Assembly Memory Safety Analyzer](https://shah-limon.github.io/devcrypto-hub/tools/solidity-inline-assembly-memory-safety-audit.html)** (`Security`) — Paste Solidity inline assembly blocks to detect memory corruption, free memory pointer clobbering, and unchecked mload/mstore offsets client-side.
 - **[Solidity Delegatecall Storage Slot Collision Static Analyzer](https://shah-limon.github.io/devcrypto-hub/tools/solidity-delegatecall-storage-slot-collision.html)** (`Security`) — Paste an implementation and proxy contract to detect delegatecall storage layout collisions, slot overlaps, and upgrade-safety hazards entirely in your browser.
 - **[Solidity 4-Byte Function Selector & Event Topic0 Calculator](https://shah-limon.github.io/devcrypto-hub/tools/solidity-abi-selector-calculator.html)** (`EVM / Solidity`) — Compute Keccak-256 / SHA-256 function selectors, ABI encoding previews, and signature collisions client-side.
