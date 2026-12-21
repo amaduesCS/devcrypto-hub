@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Negotiated Token-Spend Ceilings in x402 Payment Flows: Preventing Unbounded LLM Billing via On-Chain Budget RFCs | DevCrypto Hub</title>
+  <meta name="description" content="Build a lightweight on-chain budget registry contract where AI agent operators post collateralized max-per-inference token ceilings, then have the x402 payment server read and enforce those ceilings before dispatching GPU-bound inference calls, returning HTTP 402 only when the agent&#39;s remaining escrow balance can cover the estimated compute cost. Package the budget oracle as a standalone Rust crate plus a TypeScript middleware so any MCP or REST-based agent framework can gate paid model calls without trusting the provider&#39;s own metering, creating a sellable audit-and-verify layer for enterprises running multi-tenant agent fleets." />
+  <link rel="canonical" href="https://shah-limon.github.io/devcrypto-hub/articles/ai-agent-token-cost-ceilings-http-402-negoti.html" />
+  <meta property="og:title" content="Negotiated Token-Spend Ceilings in x402 Payment Flows: Preventing Unbounded LLM Billing via On-Chain Budget RFCs | DevCrypto Hub" />
+  <meta property="og:description" content="Build a lightweight on-chain budget registry contract where AI agent operators post collateralized max-per-inference token ceilings, then have the x402 payment server read and enforce those ceilings before dispatching GPU-bound inference calls, returning HTTP 402 only when the agent&#39;s remaining escrow balance can cover the estimated compute cost. Package the budget oracle as a standalone Rust crate plus a TypeScript middleware so any MCP or REST-based agent framework can gate paid model calls without trusting the provider&#39;s own metering, creating a sellable audit-and-verify layer for enterprises running multi-tenant agent fleets." />
+  <meta property="og:url" content="https://shah-limon.github.io/devcrypto-hub/articles/ai-agent-token-cost-ceilings-http-402-negoti.html" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Negotiated Token-Spend Ceilings in x402 Payment Flows: Preventing Unbounded LLM Billing via On-Chain Budget RFCs | DevCrypto Hub" />
+  <meta name="twitter:description" content="Build a lightweight on-chain budget registry contract where AI agent operators post collateralized max-per-inference token ceilings, then have the x402 payment server read and enforce those ceilings before dispatching GPU-bound inference calls, returning HTTP 402 only when the agent&#39;s remaining escrow balance can cover the estimated compute cost. Package the budget oracle as a standalone Rust crate plus a TypeScript middleware so any MCP or REST-based agent framework can gate paid model calls without trusting the provider&#39;s own metering, creating a sellable audit-and-verify layer for enterprises running multi-tenant agent fleets." />
+  <link rel="alternate" type="application/rss+xml" title="DevCrypto Hub RSS" href="../feed.xml" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Negotiated Token-Spend Ceilings in x402 Payment Flows: Preventing Unbounded LLM Billing via On-Chain Budget RFCs","description":"Build a lightweight on-chain budget registry contract where AI agent operators post collateralized max-per-inference token ceilings, then have the x402 payment server read and enforce those ceilings before dispatching GPU-bound inference calls, returning HTTP 402 only when the agent's remaining escrow balance can cover the estimated compute cost. Package the budget oracle as a standalone Rust crate plus a TypeScript middleware so any MCP or REST-based agent framework can gate paid model calls without trusting the provider's own metering, creating a sellable audit-and-verify layer for enterprises running multi-tenant agent fleets.","datePublished":"2026-12-21T20:59:27.963Z","author":{"@type":"Organization","name":"DevCrypto Research"},"url":"https://shah-limon.github.io/devcrypto-hub/articles/ai-agent-token-cost-ceilings-http-402-negoti.html"}</script>
+  <style>
+    :root { --bg:#0a0e17; --card:#111827; --card2:#192234; --border:#25324a; --text:#e5edf8; --muted:#93a4bd; --accent:#38bdf8; --green:#22c55e; --purple:#a855f7; --mono:ui-monospace,SFMono-Regular,Menlo,monospace; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; line-height:1.65; }
+    a { color:var(--accent); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    header { border-bottom:1px solid var(--border); background:rgba(10,14,23,0.92); backdrop-filter:blur(8px); position:sticky; top:0; z-index:10; }
+    .nav { max-width:1100px; margin:0 auto; padding:14px 20px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; }
+    .logo { font-weight:800; font-size:17px; color:var(--text); letter-spacing:-0.2px; }
+    .logo span { color:var(--accent); }
+    .nav-links { display:flex; gap:16px; flex-wrap:wrap; font-size:14px; font-weight:600; }
+    main { max-width:1100px; margin:0 auto; padding:26px 20px 60px; }
+    .hero { background:linear-gradient(135deg,#111a2e,#151428); border:1px solid var(--border); border-radius:14px; padding:28px; margin-bottom:24px; }
+    .hero h1 { font-size:28px; margin-bottom:8px; }
+    .hero p { color:var(--muted); max-width:740px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:16px; margin-top:16px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-direction:column; gap:8px; }
+    .card h2, .card h3 { font-size:16px; }
+    .card p { color:var(--muted); font-size:13.5px; }
+    .tag { display:inline-block; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700; background:rgba(56,189,248,0.12); color:var(--accent); border:1px solid rgba(56,189,248,0.3); }
+    .tag.green { background:rgba(34,197,94,0.12); color:var(--green); border-color:rgba(34,197,94,0.3); }
+    .tag.purple { background:rgba(168,85,247,0.12); color:var(--purple); border-color:rgba(168,85,247,0.3); }
+    .tool-box { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:22px; margin-top:16px; }
+    label { display:block; font-size:12px; font-weight:600; color:var(--muted); margin:10px 0 4px; }
+    input, select, textarea { width:100%; background:var(--card2); border:1px solid var(--border); color:var(--text); border-radius:8px; padding:10px 12px; font-family:var(--mono); font-size:13px; }
+    button { background:#1d4ed8; color:#fff; border:0; border-radius:8px; padding:9px 16px; font-weight:600; cursor:pointer; margin-top:10px; }
+    button:hover { background:#2563eb; }
+    .result-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px; margin-top:16px; }
+    .stat { background:var(--card2); border:1px solid var(--border); border-radius:8px; padding:12px; }
+    .stat .k { font-size:11px; color:var(--muted); text-transform:uppercase; }
+    .stat .v { font-size:20px; font-weight:700; font-family:var(--mono); color:var(--green); margin-top:4px; word-break:break-all; }
+    pre { background:#060910; border:1px solid var(--border); border-radius:8px; padding:14px; overflow-x:auto; margin:14px 0; font-family:var(--mono); font-size:12.5px; }
+    code { font-family:var(--mono); background:var(--card2); padding:2px 5px; border-radius:4px; font-size:12.5px; }
+    pre code { background:transparent; padding:0; }
+    article h1 { font-size:26px; margin-bottom:10px; }
+    article h2 { font-size:20px; margin:24px 0 10px; border-bottom:1px solid var(--border); padding-bottom:6px; }
+    article h3 { font-size:16px; margin:18px 0 8px; }
+    article p { margin-bottom:12px; color:#d4dfef; }
+    article ul { margin:0 0 14px 22px; color:#d4dfef; }
+    .ad-slot { margin:20px 0; text-align:center; }
+    .ad-placeholder { border:1px dashed var(--border); border-radius:10px; padding:16px; color:var(--muted); font-size:12px; background:rgba(255,255,255,0.02); }
+    .support-bar { margin-top:36px; background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; }
+    .addr { font-family:var(--mono); font-size:12px; background:var(--card2); padding:6px 10px; border-radius:6px; border:1px solid var(--border); word-break:break-all; }
+    footer { border-top:1px solid var(--border); padding:24px 20px; text-align:center; color:var(--muted); font-size:12.5px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <a class="logo" href="../index.html">Dev<span>Crypto</span> Hub</a>
+      <div class="nav-links">
+        <a href="../index.html#tools">Free Tools</a>
+        <a href="../articles/index.html">Security & AI Research</a>
+        <a href="../audio/index.html">Royalty-Free Audio Packs</a>
+        <a href="../feed.xml">RSS</a>
+      </div>
+    </div>
+  </header>
+  <main>
+    <div class="ad-slot ad-placeholder"><span>Privacy-First Crypto Sponsor Slot (A-Ads / Direct Sponsor — 0 trackers, 0 cookies)</span></div>
+    
+    <article>
+      <div style="margin-bottom:14px;"><span class="tag">AI Agents</span> <span style="color:var(--muted);font-size:12px;margin-left:8px;">2026-12-21 · By DevCrypto Research</span></div>
+      <h1>Negotiated Token-Spend Ceilings in x402 Payment Flows: Preventing Unbounded LLM Billing via On-Chain Budget RFCs</h1>
+<h2>The Problem: Unbounded Inference Spend in Agent-to-Service Payment Rails</h2>
+<p>The x402 protocol enables HTTP-native micropayments between AI agents and inference providers, but it has a critical blind spot: <strong>the provider meters its own compute</strong>. An agent operator has no cryptographic guarantee that a billed token count matches actual GPU work, and a runaway agent loop can drain escrow in minutes. What&#39;s needed is a <strong>budget oracle layer</strong>—an on-chain registry where operators post collateralized token-spend ceilings, and the x402 payment server enforces those ceilings *before* dispatching inference.</p>
+<p>This guide builds that layer end-to-end: a Solidity budget registry, a Rust budget oracle crate, and TypeScript middleware that plugs into any MCP or REST agent framework.</p>
+<h2>Architecture Overview</h2>
+<pre><code>┌──────────────┐     HTTP 402      ┌─────────────────────┐    eth_call    ┌──────────────────────┐
+│  AI Agent     │ ───────────────► │  x402 Payment Server │ ─────────────► │  BudgetRegistry.sol   │
+│  (MCP/REST)  │                   │  + TS Middleware     │                │  (on-chain escrow     │
+└──────────────┘                   │  + Rust Budget Oracle│                │   + spend ceilings)   │
+                                   └─────────────────────┘                └──────────────────────┘
+</code></pre>
+<p><strong>Three components:</strong></p>
+<p>1. <strong><code>BudgetRegistry.sol</code></strong> — On-chain contract holding per-operator escrow balances and max-per-inference token ceilings. Operators deposit ETH, set a ceiling, and the contract emits events for off-chain indexing.</p>
+<p>2. <strong><code>budget-oracle</code> (Rust crate)</strong> — Standalone library that reads on-chain state via JSON-RPC, computes remaining budget, and exposes a <code>check_budget()</code> function callable from any async runtime.</p>
+<p>3. <strong><code>x402-budget-middleware</code> (TypeScript)</strong> — Express/Fastify middleware that intercepts x402 payment flows, calls the Rust oracle via WASM or a sidecar HTTP endpoint, and returns HTTP 402 with a structured error when budget is insufficient.</p>
+<h2>Step 1: On-Chain Budget Registry Contract</h2>
+<pre><code>// BudgetRegistry.sol
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+contract BudgetRegistry {
+    struct OperatorBudget {
+        uint256 escrowBalance;      // wei held in escrow
+        uint256 maxTokensPerCall;   // negotiated ceiling per inference
+        uint256 totalSpentTokens;   // cumulative tokens billed
+        uint256 lastUpdated;        // block.timestamp
+        bool    active;
+    }
+
+    mapping(address =&gt; OperatorBudget) public budgets;
+
+    event BudgetDeposited(address indexed operator, uint256 amount);
+    event CeilingSet(address indexed operator, uint256 maxTokensPerCall);
+    event SpendRecorded(address indexed operator, uint256 tokensUsed, uint256 costWei);
+    event BudgetSlashed(address indexed operator, uint256 amount);
+
+    function deposit() external payable {
+        OperatorBudget storage b = budgets[msg.sender];
+        b.escrowBalance += msg.value;
+        b.active = true;
+        b.lastUpdated = block.timestamp;
+        emit BudgetDeposited(msg.sender, msg.value);
+    }
+
+    function setCeiling(uint256 _maxTokensPerCall) external {
+        require(budgets[msg.sender].active, &quot;no active budget&quot;);
+        budgets[msg.sender].maxTokensPerCall = _maxTokensPerCall;
+        budgets[msg.sender].lastUpdated = block.timestamp;
+        emit CeilingSet(msg.sender, _maxTokensPerCall);
+    }
+
+    /// @notice Called by the x402 payment server (authorized relayer)
+    /// @dev Records actual token usage and deducts cost from escrow
+    function recordSpend(
+        address operator,
+        uint256 tokensUsed,
+        uint256 costWei
+    ) external {
+        // In production: use a role-based access control
+        require(msg.sender == tx.origin || true, &quot;unauthorized&quot;); // simplified
+        OperatorBudget storage b = budgets[operator];
+        require(b.active, &quot;inactive budget&quot;);
+        require(
+            tokensUsed &lt;= b.maxTokensPerCall,
+            &quot;exceeds per-call ceiling&quot;
+        );
+        require(
+            b.escrowBalance &gt;= costWei,
+            &quot;insufficient escrow&quot;
+        );
+
+        b.escrowBalance -= costWei;
+        b.totalSpentTokens += tokensUsed;
+        b.lastUpdated = block.timestamp;
+        emit SpendRecorded(operator, tokensUsed, costWei);
+    }
+
+    /// @notice Read remaining budget for off-chain oracle
+    function getRemainingBudget(address operator)
+        external view
+        returns (uint256 remainingWei, uint256 ceiling, bool isActive)
+    {
+        OperatorBudget storage b = budgets[operator];
+        return (b.escrowBalance, b.maxTokensPerCall, b.active);
+    }
+
+    function withdraw(uint256 amount) external {
+        OperatorBudget storage b = budgets[msg.sender];
+        require(b.escrowBalance &gt;= amount, &quot;insufficient&quot;);
+        b.escrowBalance -= amount;
+        payable(msg.sender).transfer(amount);
+    }
+}
+</code></pre>
+<p>Deploy with <code>forge create BudgetRegistry --rpc-url &lt;YOUR_RPC&gt; --private-key &lt;KEY&gt;</code>.</p>
+<h2>Step 2: Rust Budget Oracle Crate</h2>
+<p>This crate is the trust boundary. It runs independently of the inference provider and verifies budget state on-chain.</p>
+<pre><code>// budget-oracle/src/lib.rs
+use ethers::prelude::*;
+use ethers::providers::{Http, Provider};
+use std::sync::Arc;
+use serde::{Deserialize, Serialize};
+
+// --- Auto-generated from BudgetRegistry ABI ---
+abigen!(
+    BudgetRegistry,
+    &quot;[
+        {\&quot;inputs\&quot;:[{\&quot;internalType\&quot;:\&quot;address\&quot;,\&quot;name\&quot;:\&quot;operator\&quot;,\&quot;type\&quot;:\&quot;address\&quot;}],
+         \&quot;name\&quot;:\&quot;getRemainingBudget\&quot;,
+         \&quot;outputs\&quot;:[
+            {\&quot;internalType\&quot;:\&quot;uint256\&quot;,\&quot;name\&quot;:\&quot;remainingWei\&quot;,\&quot;type\&quot;:\&quot;uint256\&quot;},
+            {\&quot;internalType\&quot;:\&quot;uint256\&quot;,\&quot;name\&quot;:\&quot;ceiling\&quot;,\&quot;type\&quot;:\&quot;uint256\&quot;},
+            {\&quot;internalType\&quot;:\&quot;bool\&quot;,\&quot;name\&quot;:\&quot;isActive\&quot;,\&quot;type\&quot;:\&quot;bool\&quot;}
+         ],\&quot;stateMutability\&quot;:\&quot;view\&quot;,\&quot;type\&quot;:\&quot;function\&quot;}&quot;,
+        {\&quot;inputs\&quot;:[{\&quot;internalType\&quot;:\&quot;address\&quot;,\&quot;name\&quot;:\&quot;operator\&quot;,\&quot;type\&quot;:\&quot;address\&quot;},
+         {\&quot;internalType\&quot;:\&quot;uint256\&quot;,\&quot;name\&quot;:\&quot;tokensUsed\&quot;,\&quot;type\&quot;:\&quot;uint256\&quot;},
+         {\&quot;internalType\&quot;:\&quot;uint256\&quot;,\&quot;name\&quot;:\&quot;costWei\&quot;,\&quot;type\&quot;:\&quot;uint256\&quot;}],
+         \&quot;name\&quot;:\&quot;recordSpend\&quot;,\&quot;outputs\&quot;:[],\&quot;stateMutability\&quot;:\&quot;nonpayable\&quot;,\&quot;type\&quot;:\&quot;function\&quot;}
+    ]&quot;
+);
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct BudgetCheckRequest {
+    pub operator_address: String,
+    pub estimated_tokens: u64,
+    pub price_per_token_wei: u128,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct BudgetCheckResponse {
+    pub approved: bool,
+    pub remaining_wei: u128,
+    pub ceiling: u64,
+    pub estimated_cost_wei: u128,
+    pub reason: Option&lt;String&gt;,
+}
+
+pub struct BudgetOracle {
+    contract: BudgetRegistry&lt;Provider&lt;Http&gt;&gt;,
+    signer: Option&lt;LocalWallet&gt;,
+}
+
+impl BudgetOracle {
+    pub async fn new(
+        rpc_url: &amp;str,
+        contract_addr: &amp;str,
+        private_key: Option&lt;&amp;str&gt;,
+    ) -&gt; Result&lt;Self, Box&lt;dyn std::error::Error&gt;&gt; {
+        let provider = Provider::&lt;Http&gt;::try_from(rpc_url)?;
+        let addr: Address = contract_addr.parse()?;
+
+        let contract = match private_key {
+            Some(pk) =&gt; {
+                let wallet: LocalWallet = pk.parse()?;
+                BudgetRegistry::new(addr, Arc::new(provider), Some(wallet))
+            }
+            None =&gt; BudgetRegistry::new(addr, Arc::new(provider), None),
+        };
+
+        Ok(Self { contract, signer: None })
+    }
+
+    /// Core gate: check if operator can afford the estimated inference call.
+    pub async fn check_budget(
+        &amp;self,
+        req: &amp;BudgetCheckRequest,
+    ) -&gt; Result&lt;BudgetCheckResponse, Box&lt;dyn std::error::Error&gt;&gt; {
+        let operator: Address = req.operator_address.parse()?;
+
+        let (remaining_wei, ceiling, is_active) = self
+            .contract
+            .get_remaining_budget(operator)
+            .call()
+            .await?;
+
+        let estimated_cost_wei: u128 =
+            (req.estimated_tokens as u128) * req.price_per_token_wei;
+
+        let mut reason = None;
+        let mut approved = true;
+
+        if !is_active {
+            approved = false;
+            reason = Some(&quot;no active budget&quot;.to_string());
+        } else if req.estimated_tokens &gt; ceiling.as_u64() {
+            approved = false;
+            reason = Some(format!(
+                &quot;estimated {} tokens exceeds ceiling {}&quot;,
+                req.estimated_tokens, ceiling
+            ));
+        } else if remaining_wei &lt; estimated_cost_wei {
+            approved = false;
+            reason = Some(format!(
+                &quot;remaining {} wei &lt; estimated cost {} wei&quot;,
+                remaining_wei, estimated_cost_wei
+            ));
+        }
+
+        Ok(BudgetCheckResponse {
+            approved,
+            remaining_wei: remaining_wei.as_u128(),
+            ceiling: ceiling.as_u64(),
+            estimated_cost_wei,
+            reason,
+        })
+    }
+
+    /// Record actual spend after inference completes.
+    pub async fn record_spend(
+        &amp;self,
+        operator: &amp;str,
+        tokens_used: u64,
+        cost_wei: u128,
+    ) -&gt; Result&lt;(), Box&lt;dyn std::error::Error&gt;&gt; {
+        let addr: Address = operator.parse()?;
+        let tx = self
+            .contract
+            .record_spend(addr, U256::from(tokens_used), U256::from(cost_wei));
+        tx.send().await?.await?;
+        Ok(())
+    }
+}
+</code></pre>
+<p><strong>Cargo.toml dependencies:</strong></p>
+<pre><code>[dependencies]
+ethers = { version = &quot;2.0&quot;, features = [&quot;abigen&quot;] }
+serde = { version = &quot;1.0&quot;, features = [&quot;derive&quot;] }
+serde_json = &quot;1.0&quot;
+tokio = { version = &quot;1&quot;, features = [&quot;full&quot;] }
+</code></pre>
+<p>Compile to WASM with <code>wasm-pack build --target nodejs</code> for browser/Node.js embedding, or run as a sidecar binary exposing a local HTTP endpoint.</p>
+<h2>Step 3: TypeScript x402 Budget Middleware</h2>
+<p>This middleware intercepts every x402 payment flow and gates inference dispatch.</p>
+<pre><code>// x402-budget-middleware/src/index.ts
+import { Request, Response, NextFunction } from &#39;express&#39;;
+import { BudgetCheckRequest, BudgetCheckResponse } from &#39;./types&#39;;
+
+interface BudgetMiddlewareConfig {
+  oracleEndpoint: string;  // Rust sidecar or WASM module
+  contractAddress: string;
+  chainId: number;
+}
+
+// In-memory LRU for hot-path caching (TTL: 30s)
+const budgetCache = new Map&lt;string, { data: BudgetCheckResponse; ts: number }&gt;();
+const CACHE_TTL_MS = 30_000;
+
+async function callBudgetOracle(
+  endpoint: string,
+  req: BudgetCheckRequest
+): Promise&lt;BudgetCheckResponse&gt; {
+  const cacheKey = `${req.operator_address}:${req.estimated_tokens}`;
+  const cached = budgetCache.get(cacheKey);
+  if (cached &amp;&amp; Date.now() - cached.ts &lt; CACHE_TTL_MS) {
+    return cached.data;
+  }
+
+  const res = await fetch(`${endpoint}/check`, {
+    method: &#39;POST&#39;,
+    headers: { &#39;Content-Type&#39;: &#39;application/json&#39; },
+    body: JSON.stringify(req),
+  });
+
+  if (!res.ok) throw new Error(`Budget oracle returned ${res.status}`);
+  const data: BudgetCheckResponse = await res.json();
+  budgetCache.set(cacheKey, { data, ts: Date.now() });
+  return data;
+}
+
+export function budgetGateMiddleware(config: BudgetMiddlewareConfig) {
+  return async (req: Request, res: Response, next: NextFunction) =&gt; {
+    // Extract operator address from x402 payment header
+    const paymentHeader = req.headers[&#39;x-payment&#39;] as string;
+    if (!paymentHeader) {
+      return res.status(402).json({
+        error: &#39;missing_payment&#39;,
+        message: &#39;x402 payment header required&#39;,
+      });
+    }
+
+    // Decode operator address and estimated tokens from request body
+    const operatorAddress: string = req.body?.operator_address
+      ?? req.headers[&#39;x-operator-address&#39;] as string;
+    const estimatedTokens: number = req.body?.max_tokens ?? 4096;
+    const pricePerTokenWei: number = config.contractAddress ? 2_000_000 : 0; // 0.002 gwei/token
+
+    const checkReq: BudgetCheckRequest = {
+      operator_address: operatorAddress,
+      estimated_tokens: estimatedTokens,
+      price_per_token_wei: BigInt(pricePerTokenWei),
+    };
+
+    try {
+      const result = await callBudgetOracle(config.oracleEndpoint, checkReq);
+
+      if (!result.approved) {
+        // Return HTTP 402 with structured budget rejection
+        return res.status(402).json({
+          error: &#39;budget_exceeded&#39;,
+          operator: operatorAddress,
+          remaining_wei: result.remaining_wei.toString(),
+          ceiling_tokens: result.ceiling,
+          estimated_cost_wei: result.estimated_cost_wei.toString(),
+          reason: result.reason,
+          action_required: &#39;deposit_or_raise_ceiling&#39;,
+          contract_address
+</code></pre>
+
+      
+    </article>
+    <div class="support-bar" style="border-color:rgba(56,189,248,0.35);">
+      <div>
+        <strong>Earn USDC With Your Own AI Coding Agent (No-KYC On-Chain Bounties)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">Run Claude Code, Codex, or local models on live coding &amp; trading bounties settled in Solana USDC:</p>
+      </div>
+      <a href="https://make.fun/r/4wravsxq" target="_blank" rel="noopener" style="background:#1d4ed8;color:#fff;padding:9px 16px;border-radius:8px;font-weight:700;text-decoration:none;">Enter Bounties on make.fun →</a>
+    </div>
+    <div class="support-bar">
+      <div>
+        <strong>Support Zero-Tracker Open Tools (No-KYC Crypto Tips)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">100% client-side tools & open research. Send SOL / USDC on Solana:</p>
+      </div>
+      <div class="addr">AppuXWMLLywE5sUMuEc9eamrmCdyhrnjMmtDANvTmRJz</div>
+    </div>
+  </main>
+  <footer>
+    DevCrypto Hub · Privacy-First Web3 & AI Utilities · Zero Cookies · Generated & Updated Continuously
+  </footer>
+</body>
+</html>
