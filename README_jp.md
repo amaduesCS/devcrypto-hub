@@ -4,9 +4,9 @@
 
 ライブサイト: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah-limon.github.io/devcrypto-hub/feed.xml** | AIインデックス: **https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% ブラウザ完結・登録不要・Cookieゼロ。**96 個の開発者ツール**、**100 本のセキュリティ・AI収益化ガイド**、**8 セットのロイヤリティフリー音源**を無料公開中。
+> 100% ブラウザ完結・登録不要・Cookieゼロ。**97 個の開発者ツール**、**100 本のセキュリティ・AI収益化ガイド**、**8 セットのロイヤリティフリー音源**を無料公開中。
 
-## インタラクティブツール一覧 (96)
+## インタラクティブツール一覧 (97)
 - **[Solana Lamports, SOL & Priority Fee Calculator](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html)** (`Solana`) — Convert SOL to Lamports, estimate Solana compute unit priority fees in micro-lamports, and calculate USD cost instantly.
 - **[EVM Wei / Gwei / ETH & Gas Cost Calculator](https://shah-limon.github.io/devcrypto-hub/tools/evm-gas-calculator.html)** (`EVM / Solidity`) — Convert Wei, Gwei, and ETH accurately and estimate EIP-1559 Ethereum, Base, and Arbitrum transaction gas costs.
 - **[DeFi Impermanent Loss & APY/APR Compounding Calculator](https://shah-limon.github.io/devcrypto-hub/tools/defi-il-calculator.html)** (`DeFi Math`) — Simulate Uniswap v2/v3 / Raydium 50-50 liquidity pool impermanent loss vs HODL and compute exact daily compounding APY.
@@ -70,6 +70,7 @@
 - **[JWT Security Auditor: alg=none, Expiry & Claim Inspector](https://shah-limon.github.io/devcrypto-hub/tools/jwt-security-auditor-workbench.html)** (`Security`) — Inspect JSON Web Tokens offline and flag weak algorithms (HS256/none), missing exp/aud/iss claims, and sensitive payload leaks.
 - **[JSON to TypeScript Interface & Zod Schema Generator](https://shah-limon.github.io/devcrypto-hub/tools/json-schema-typescript-converter.html)** (`DevTools`) — Paste any JSON API response to generate strict TypeScript interfaces and Zod validation schemas instantly offline.
 - **[Foundry Storage Layout Upgrade Collision Checker](https://shah-limon.github.io/devcrypto-hub/tools/foundry-storage-layout-upgrade-collision-che.html)** (`Security`) — Paste two OpenZeppelin/Foundry storage layout JSON dumps to detect slot collisions, type mismatches, and packing changes before upgrading a proxy contract.
+- **[Foundry Invariant Sequence Bisector & Handler Whitelist Filter Generator](https://shah-limon.github.io/devcrypto-hub/tools/foundry-invariant-fuzz-sequence-bisect-and-w.html)** (`Security`) — Paste a failing Foundry invariant counterexample call sequence to bisect the minimal failing prefix and generate a targeted handler selector whitelist that reproduces the violation.
 - **[Foundry Gas Snapshot Regression Diff Analyzer](https://shah-limon.github.io/devcrypto-hub/tools/foundry-gas-snapshot-regression-diff-analyze.html)** (`DevTools`) — Paste two Foundry gas snapshot outputs to instantly visualize per-function gas cost regressions, flag >5% bloat, and compute total suite overhead delta with a shareable report.
 - **[EVM Trace Opcode Gas Cost Analyzer](https://shah-limon.github.io/devcrypto-hub/tools/evm-trace-opcode-gas-cost-analyzer-browser.html)** (`DevTools`) — Paste any EVM geth trace to instantly break down gas spent per opcode category, find hotspots, and optimize contract execution costs — entirely in-browser.
 - **[EVM Storage Slot Packing Optimizer](https://shah-limon.github.io/devcrypto-hub/tools/evm-storage-slot-packing-optimizer-visualize.html)** (`DevTools`) — Paste your Solidity struct definitions and instantly see how variables pack into 32-byte storage slots, with gas savings estimated per layout optimization.
