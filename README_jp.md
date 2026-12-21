@@ -4,9 +4,9 @@
 
 ライブサイト: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah-limon.github.io/devcrypto-hub/feed.xml** | AIインデックス: **https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% ブラウザ完結・登録不要・Cookieゼロ。**187 個の開発者ツール**、**208 本のセキュリティ・AI収益化ガイド**、**11 セットのロイヤリティフリー音源**を無料公開中。
+> 100% ブラウザ完結・登録不要・Cookieゼロ。**188 個の開発者ツール**、**208 本のセキュリティ・AI収益化ガイド**、**11 セットのロイヤリティフリー音源**を無料公開中。
 
-## インタラクティブツール一覧 (187)
+## インタラクティブツール一覧 (188)
 - **[Solana Lamports, SOL & Priority Fee Calculator](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html)** (`Solana`) — Convert SOL to Lamports, estimate Solana compute unit priority fees in micro-lamports, and calculate USD cost instantly.
 - **[EVM Wei / Gwei / ETH & Gas Cost Calculator](https://shah-limon.github.io/devcrypto-hub/tools/evm-gas-calculator.html)** (`EVM / Solidity`) — Convert Wei, Gwei, and ETH accurately and estimate EIP-1559 Ethereum, Base, and Arbitrum transaction gas costs.
 - **[DeFi Impermanent Loss & APY/APR Compounding Calculator](https://shah-limon.github.io/devcrypto-hub/tools/defi-il-calculator.html)** (`DeFi Math`) — Simulate Uniswap v2/v3 / Raydium 50-50 liquidity pool impermanent loss vs HODL and compute exact daily compounding APY.
@@ -111,6 +111,7 @@
 - **[MCP Server Tool Schema Diff & Compatibility Checker](https://shah-limon.github.io/devcrypto-hub/tools/mcp-server-tool-schema-diff-compatibility-ch.html)** (`DevTools`) — Compare two MCP server tool manifests to detect breaking schema changes, removed tools, and unsafe parameter renames before upgrading clients.
 - **[MCP Server Tool Schema & Capability Manifest Generator](https://shah-limon.github.io/devcrypto-hub/tools/mcp-server-tool-schema-capability-manifest-g.html)** (`AI Agents`) — Generate a valid MCP server capability manifest and per-tool JSON schemas from a plain list of tool names, descriptions, and parameters, ready to paste into your server or client config.
 - **[MCP Server Tool-Call Token Budget Calculator](https://shah-limon.github.io/devcrypto-hub/tools/mcp-server-tool-call-token-budget-calculator.html)** (`AI Agents`) — Estimate per-session token cost, context ceiling, and model spend for MCP server tool definitions before you expose them to local LLMs.
+- **[MCP Server Stdio Transport TLS Certificate Pinning & Local Endpoint Exposure Audit](https://shah-limon.github.io/devcrypto-hub/tools/mcp-server-stdio-transport-tls-cert-pinning-.html)** (`Security`) — Audit MCP server stdio transport configs for unpinned TLS, plaintext localhost exposure, and weak certificate validation before connecting an LLM agent.
 - **[MCP Server Config Generator & Validator](https://shah-limon.github.io/devcrypto-hub/tools/mcp-server-config-generator.html)** (`AI Agents`) — Generate and validate MCP server configuration files for AI agent integration with built-in security checks.
 - **[MCP Server Security Scanner & Permission Auditor](https://shah-limon.github.io/devcrypto-hub/tools/mcp-security-scanner.html)** (`AI Agents`) — Scan MCP server manifests for over-permissive scopes, exposed secrets, and unsafe tool definitions with instant client-side risk scoring.
 - **[MCP App Revenue Simulator & Manifest-to-Earnings Calculator](https://shah-limon.github.io/devcrypto-hub/tools/mcp-app-revenue-simulator.html)** (`x402`) — Simulate revenue for your MCP app under x402 micropayments, subscriptions, and usage-based pricing—paste your manifest, set pricing tiers, and see projected MRR instantly.
