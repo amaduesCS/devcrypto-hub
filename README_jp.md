@@ -4,9 +4,9 @@
 
 ライブサイト: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah-limon.github.io/devcrypto-hub/feed.xml** | AIインデックス: **https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% ブラウザ完結・登録不要・Cookieゼロ。**337 個の開発者ツール**、**418 本のセキュリティ・AI収益化ガイド**、**17 セットのロイヤリティフリー音源**を無料公開中。
+> 100% ブラウザ完結・登録不要・Cookieゼロ。**338 個の開発者ツール**、**418 本のセキュリティ・AI収益化ガイド**、**17 セットのロイヤリティフリー音源**を無料公開中。
 
-## インタラクティブツール一覧 (337)
+## インタラクティブツール一覧 (338)
 - **[Solana Lamports, SOL & Priority Fee Calculator](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html)** (`Solana`) — Convert SOL to Lamports, estimate Solana compute unit priority fees in micro-lamports, and calculate USD cost instantly.
 - **[EVM Wei / Gwei / ETH & Gas Cost Calculator](https://shah-limon.github.io/devcrypto-hub/tools/evm-gas-calculator.html)** (`EVM / Solidity`) — Convert Wei, Gwei, and ETH accurately and estimate EIP-1559 Ethereum, Base, and Arbitrum transaction gas costs.
 - **[DeFi Impermanent Loss & APY/APR Compounding Calculator](https://shah-limon.github.io/devcrypto-hub/tools/defi-il-calculator.html)** (`DeFi Math`) — Simulate Uniswap v2/v3 / Raydium 50-50 liquidity pool impermanent loss vs HODL and compute exact daily compounding APY.
@@ -154,6 +154,7 @@
 - **[Perpetual Funding Rate & PnL Calculator](https://shah-limon.github.io/devcrypto-hub/tools/perp-funding-rate-pnl-calculator-apy-convers.html)** (`DeFi`) — Calculate perp funding rate payments, cumulative PnL, and APY conversion across multiple periods for any position size on any exchange.
 - **[Perpetual Funding Rate Carry Trade APY/APR Calculator](https://shah-limon.github.io/devcrypto-hub/tools/perp-funding-rate-carry-trade-calculator-apy.html)** (`DeFi`) — Calculate funding rate carry trade profitability, annualized APY/APR, and breakeven holding period across perpetual DEX pairs with compounding simulation.
 - **[Perpetual Funding Rate PnL Calculator & Liquidation Distance Estimator](https://shah-limon.github.io/devcrypto-hub/tools/perp-funding-rate-calculator-liquidation-dis.html)** (`DeFi`) — Calculate cumulative perp funding rate payments, breakeven holding duration, and liquidation distance with cross-margin or isolated-margin logic directly in your browser.
+- **[Nostr Zap Sats Fee & Routing Split Calculator](https://shah-limon.github.io/devcrypto-hub/tools/nostr-zap-sats-fee-split-calculator-lightnin.html)** (`DevTools`) — Calculate exact sats routing, LN relay fees, and creator take-home from a Nostr zap across any Lightning route with real BOLT11 fee estimation.
 - **[Nostr Zap & Bitcoin Capital Gains Tax Estimator](https://shah-limon.github.io/devcrypto-hub/tools/nostr-zap-revenue-tax-estimate-bitcoin-capit.html)** (`DevTools`) — Estimate taxable Bitcoin capital gains from Nostr zap income across the year using real block-time BTC/USD prices and calculate your after-tax creator earnings client-side.
 - **[Nostr Zap Receipt Verifier & LN Invoice Auditor](https://shah-limon.github.io/devcrypto-hub/tools/nostr-zap-receipt-verification-tool.html)** (`DevTools`) — Verify Nostr zap receipts client-side by decoding NIP-57 zap request events, checking Lightning invoice validity, and confirmingLNURL bolt11 payment hashes — entirely in the browser with no backend.
 - **[Nostr Zap Goal Progress Bar & Widget Generator (NIP-57 Live Stats)](https://shah-limon.github.io/devcrypto-hub/tools/nostr-zap-goal-progress-widget-generator.html)** (`DevTools`) — Generate an embeddable client-side widget that shows real-time Lightning zap funding progress for any Nostr event using NIP-57 relay queries — no backend required.
