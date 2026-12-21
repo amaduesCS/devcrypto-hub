@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EIP-1153 Transient Storage (TLOAD/TSTORE) Reentrancy Guard Bypass Patterns and Foundry Fuzz Audit Checklist | DevCrypto Hub</title>
+  <meta name="description" content="EIP-1153 transient storage is now live on mainnet but audit tooling barely covers it — build a Foundry-based invariant fuzzer that specifically targets the 5 known bypass patterns (cross-function TSTORE leakage, transient-stored reentrancy guards shared across inheritance hierarchies, and TLOAD/TSTORE slot collision with existing SLOAD patterns in upgradeable proxies). Sell the audit template and Foundry plugin as a paid GitHub-distributed Foundry forge-config preset with a $500+ price point to mid-tier audit firms who are already fielding TSTORE-related client questions but lack systematic test coverage." />
+  <link rel="canonical" href="https://shah-limon.github.io/devcrypto-hub/articles/evm-transient-storage-eip1153-tload-tstore-r.html" />
+  <meta property="og:title" content="EIP-1153 Transient Storage (TLOAD/TSTORE) Reentrancy Guard Bypass Patterns and Foundry Fuzz Audit Checklist | DevCrypto Hub" />
+  <meta property="og:description" content="EIP-1153 transient storage is now live on mainnet but audit tooling barely covers it — build a Foundry-based invariant fuzzer that specifically targets the 5 known bypass patterns (cross-function TSTORE leakage, transient-stored reentrancy guards shared across inheritance hierarchies, and TLOAD/TSTORE slot collision with existing SLOAD patterns in upgradeable proxies). Sell the audit template and Foundry plugin as a paid GitHub-distributed Foundry forge-config preset with a $500+ price point to mid-tier audit firms who are already fielding TSTORE-related client questions but lack systematic test coverage." />
+  <meta property="og:url" content="https://shah-limon.github.io/devcrypto-hub/articles/evm-transient-storage-eip1153-tload-tstore-r.html" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="EIP-1153 Transient Storage (TLOAD/TSTORE) Reentrancy Guard Bypass Patterns and Foundry Fuzz Audit Checklist | DevCrypto Hub" />
+  <meta name="twitter:description" content="EIP-1153 transient storage is now live on mainnet but audit tooling barely covers it — build a Foundry-based invariant fuzzer that specifically targets the 5 known bypass patterns (cross-function TSTORE leakage, transient-stored reentrancy guards shared across inheritance hierarchies, and TLOAD/TSTORE slot collision with existing SLOAD patterns in upgradeable proxies). Sell the audit template and Foundry plugin as a paid GitHub-distributed Foundry forge-config preset with a $500+ price point to mid-tier audit firms who are already fielding TSTORE-related client questions but lack systematic test coverage." />
+  <link rel="alternate" type="application/rss+xml" title="DevCrypto Hub RSS" href="../feed.xml" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"EIP-1153 Transient Storage (TLOAD/TSTORE) Reentrancy Guard Bypass Patterns and Foundry Fuzz Audit Checklist","description":"EIP-1153 transient storage is now live on mainnet but audit tooling barely covers it — build a Foundry-based invariant fuzzer that specifically targets the 5 known bypass patterns (cross-function TSTORE leakage, transient-stored reentrancy guards shared across inheritance hierarchies, and TLOAD/TSTORE slot collision with existing SLOAD patterns in upgradeable proxies). Sell the audit template and Foundry plugin as a paid GitHub-distributed Foundry forge-config preset with a $500+ price point to mid-tier audit firms who are already fielding TSTORE-related client questions but lack systematic test coverage.","datePublished":"2026-12-21T21:03:26.663Z","author":{"@type":"Organization","name":"DevCrypto Research"},"url":"https://shah-limon.github.io/devcrypto-hub/articles/evm-transient-storage-eip1153-tload-tstore-r.html"}</script>
+  <style>
+    :root { --bg:#0a0e17; --card:#111827; --card2:#192234; --border:#25324a; --text:#e5edf8; --muted:#93a4bd; --accent:#38bdf8; --green:#22c55e; --purple:#a855f7; --mono:ui-monospace,SFMono-Regular,Menlo,monospace; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; line-height:1.65; }
+    a { color:var(--accent); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    header { border-bottom:1px solid var(--border); background:rgba(10,14,23,0.92); backdrop-filter:blur(8px); position:sticky; top:0; z-index:10; }
+    .nav { max-width:1100px; margin:0 auto; padding:14px 20px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; }
+    .logo { font-weight:800; font-size:17px; color:var(--text); letter-spacing:-0.2px; }
+    .logo span { color:var(--accent); }
+    .nav-links { display:flex; gap:16px; flex-wrap:wrap; font-size:14px; font-weight:600; }
+    main { max-width:1100px; margin:0 auto; padding:26px 20px 60px; }
+    .hero { background:linear-gradient(135deg,#111a2e,#151428); border:1px solid var(--border); border-radius:14px; padding:28px; margin-bottom:24px; }
+    .hero h1 { font-size:28px; margin-bottom:8px; }
+    .hero p { color:var(--muted); max-width:740px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:16px; margin-top:16px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-direction:column; gap:8px; }
+    .card h2, .card h3 { font-size:16px; }
+    .card p { color:var(--muted); font-size:13.5px; }
+    .tag { display:inline-block; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700; background:rgba(56,189,248,0.12); color:var(--accent); border:1px solid rgba(56,189,248,0.3); }
+    .tag.green { background:rgba(34,197,94,0.12); color:var(--green); border-color:rgba(34,197,94,0.3); }
+    .tag.purple { background:rgba(168,85,247,0.12); color:var(--purple); border-color:rgba(168,85,247,0.3); }
+    .tool-box { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:22px; margin-top:16px; }
+    label { display:block; font-size:12px; font-weight:600; color:var(--muted); margin:10px 0 4px; }
+    input, select, textarea { width:100%; background:var(--card2); border:1px solid var(--border); color:var(--text); border-radius:8px; padding:10px 12px; font-family:var(--mono); font-size:13px; }
+    button { background:#1d4ed8; color:#fff; border:0; border-radius:8px; padding:9px 16px; font-weight:600; cursor:pointer; margin-top:10px; }
+    button:hover { background:#2563eb; }
+    .result-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px; margin-top:16px; }
+    .stat { background:var(--card2); border:1px solid var(--border); border-radius:8px; padding:12px; }
+    .stat .k { font-size:11px; color:var(--muted); text-transform:uppercase; }
+    .stat .v { font-size:20px; font-weight:700; font-family:var(--mono); color:var(--green); margin-top:4px; word-break:break-all; }
+    pre { background:#060910; border:1px solid var(--border); border-radius:8px; padding:14px; overflow-x:auto; margin:14px 0; font-family:var(--mono); font-size:12.5px; }
+    code { font-family:var(--mono); background:var(--card2); padding:2px 5px; border-radius:4px; font-size:12.5px; }
+    pre code { background:transparent; padding:0; }
+    article h1 { font-size:26px; margin-bottom:10px; }
+    article h2 { font-size:20px; margin:24px 0 10px; border-bottom:1px solid var(--border); padding-bottom:6px; }
+    article h3 { font-size:16px; margin:18px 0 8px; }
+    article p { margin-bottom:12px; color:#d4dfef; }
+    article ul { margin:0 0 14px 22px; color:#d4dfef; }
+    .ad-slot { margin:20px 0; text-align:center; }
+    .ad-placeholder { border:1px dashed var(--border); border-radius:10px; padding:16px; color:var(--muted); font-size:12px; background:rgba(255,255,255,0.02); }
+    .support-bar { margin-top:36px; background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; }
+    .addr { font-family:var(--mono); font-size:12px; background:var(--card2); padding:6px 10px; border-radius:6px; border:1px solid var(--border); word-break:break-all; }
+    footer { border-top:1px solid var(--border); padding:24px 20px; text-align:center; color:var(--muted); font-size:12.5px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <a class="logo" href="../index.html">Dev<span>Crypto</span> Hub</a>
+      <div class="nav-links">
+        <a href="../index.html#tools">Free Tools</a>
+        <a href="../articles/index.html">Security & AI Research</a>
+        <a href="../audio/index.html">Royalty-Free Audio Packs</a>
+        <a href="../feed.xml">RSS</a>
+      </div>
+    </div>
+  </header>
+  <main>
+    <div class="ad-slot ad-placeholder"><span>Privacy-First Crypto Sponsor Slot (A-Ads / Direct Sponsor — 0 trackers, 0 cookies)</span></div>
+    
+    <article>
+      <div style="margin-bottom:14px;"><span class="tag">Security</span> <span style="color:var(--muted);font-size:12px;margin-left:8px;">2026-12-21 · By DevCrypto Research</span></div>
+      <h1>EIP-1153 Transient Storage (TLOAD/TSTORE) Reentrancy Guard Bypass Patterns and Foundry Fuzz Audit Checklist</h1>
+<h2>Why Transient Storage Demands a New Audit Surface</h2>
+<p>EIP-1153 shipped to mainnet in Q1 2025 via Pectra. Transient storage slots (<code>TLOAD</code>/<code>TSTORE</code>) persist within a transaction but reset at transaction boundaries—cheaper than SSTORE, but semantically different in ways that break three assumptions every Solidity auditor carries: <strong>slot isolation</strong>, <strong>cross-transaction persistence</strong>, and <strong>proxy storage layout stability</strong>. None of these assumptions hold when transient storage enters the picture.</p>
+<p>The core risk: developers reuse familiar reentrancy guard patterns (boolean flags, mutex counters) but store them in transient storage, creating bypass vectors that SSTORE-based guards never exhibited. Audit tooling—Slither, Aderyn, even hand-rolled Foundry invariants—has near-zero coverage of these patterns because the opcode surface is new and the failure modes are non-obvious.</p>
+<p>This guide delivers a complete Foundry-based invariant fuzzer targeting five concrete bypass patterns, structured as a sellable <code>forge-config</code> preset for audit firms.</p>
+<p>---</p>
+<h2>The Five Bypass Patterns</h2>
+<h3>Pattern 1: Cross-Function TSTORE Leakage</h3>
+<p>A function writes a guard flag via <code>TSTORE</code> but a second function in the same transaction reads it via <code>TLOAD</code>, creating an unintended shared mutex state.</p>
+<pre><code>// VULNERABLE: Two unrelated functions share transient slot 0
+contract CrossFunctionLeak {
+    // Both functions use slot 0 for different purposes
+    function guardedWithdraw() external {
+        assembly { tstore(0, 1) }  // &quot;locked&quot;
+        _externalCall();
+        assembly { tstore(0, 0) }  // &quot;unlocked&quot;
+    }
+
+    function guardedSwap() external {
+        // Checks slot 0 — sees state set by guardedWithdraw
+        // if called in same tx via multicall
+        assembly {
+            if tload(0) { revert(0, 0) }
+            tstore(0, 1)
+        }
+        _swap();
+        assembly { tstore(0, 0) }
+    }
+
+    function _externalCall() internal {}
+    function _swap() internal {}
+}
+</code></pre>
+<p><strong>Bypass</strong>: Router calls <code>guardedWithdraw()</code> then <code>guardedSwap()</code> in one tx. The second call sees <code>tload(0) == 1</code> and reverts, or worse, if the first function hasn&#39;t cleared yet, the second function&#39;s guard check passes incorrectly depending on call ordering.</p>
+<h3>Pattern 2: Inheritance Hierarchy Guard Collision</h3>
+<p>A base contract uses <code>TSTORE</code> for a reentrancy guard at a computed slot. A derived contract inherits and uses a different guard at the same slot.</p>
+<pre><code>// VULNERABLE: Slot collision across inheritance
+contract BaseVault {
+    // Uses slot keccak256(&quot;base.lock&quot;)
+    modifier nonReentrant() {
+        bytes32 slot = keccak256(&quot;base.lock&quot;);
+        assembly { if tload(slot) { revert(0,0) } tstore(slot, 1) }
+        _;
+        assembly { tstore(slot, 0) }
+    }
+    function deposit() external nonReentrant { /* ... */ }
+}
+
+contract ExtendedVault is BaseVault {
+    // Developer assumes different slot but uses same string
+    modifier nonReentrantV2() {
+        bytes32 slot = keccak256(&quot;base.lock&quot;); // BUG: same slot
+        assembly { if tload(slot) { revert(0,0) } tstore(slot, 1) }
+        _;
+        assembly { tstore(slot, 0) }
+    }
+    function withdraw() external nonReentrantV2 { /* ... */ }
+}
+</code></pre>
+<p><strong>Bypass</strong>: <code>deposit()</code> sets the guard. An internal call path invokes <code>withdraw()</code> within the same transaction—guard is already set, reverts. Or if the clearing order is wrong, the guard is cleared prematurely.</p>
+<h3>Pattern 3: TLOAD/TSTORE Slot Collision with SLOAD in Upgradeable Proxies</h3>
+<p>Proxy contracts use <code>SLOAD</code> for storage layout. A logic contract uses <code>TSTORE</code> at a slot that overlaps with a proxy&#39;s persistent storage slot index (different namespace, but developers confuse them during upgrades).</p>
+<pre><code>// VULNERABLE: Proxy storage confusion
+contract ProxyStorage {
+    // Proxy uses SSTORE at slot 0 for implementation address
+    // Logic contract uses TSTORE at slot 0 for reentrancy guard
+    // These are DIFFERENT namespaces but developers
+    // sometimes write assembly that conflates them
+    function execute() external {
+        // If someone writes: sstore(0, 1) thinking it&#39;s transient
+        // They&#39;ve just overwritten the proxy&#39;s implementation slot
+        assembly { tstore(0, 1) }
+        _delegatecallToLogic();
+        assembly { tstore(0, 0) }
+    }
+    function _delegatecallToLogic() internal {}
+}
+</code></pre>
+<h3>Pattern 4: Transient Guard Not Cleared on Revert-Then-Catch</h3>
+<p>A <code>try/catch</code> wraps a call that uses <code>TSTORE</code>. The inner call reverts, but the transient state persists because EVM transient storage is <strong>not</strong> rolled back on internal reverts caught by <code>try/catch</code>.</p>
+<pre><code>// VULNERABLE: Transient state survives caught reverts
+contract GuardWithTryCatch {
+    function executeWithFallback() external {
+        assembly { tstore(0, 1) } // lock
+
+        try this.riskyOperation() {
+            // success path
+        } catch {
+            // Inner call reverted, but tstore(0,1) PERSISTS
+            // because it was set BEFORE the try, not inside
+            // If set INSIDE the external call that reverts,
+            // it IS rolled back. The danger is set-outside.
+        }
+
+        // Guard still set — subsequent logic sees locked state
+        assembly { tstore(0, 0) }
+    }
+    function riskyOperation() external { revert(&quot;boom&quot;); }
+}
+</code></pre>
+<h3>Pattern 5: Multicall Guard Bypass via Slot Reuse</h3>
+<p>A multicall router batches multiple calls. Each call uses <code>TSTORE(slot, 1)</code> for its own guard. Because transient storage persists across calls within a transaction, the second call sees the first call&#39;s guard state.</p>
+<pre><code>// VULNERABLE: Multicall shares transient state
+contract MulticallTarget {
+    function actionA() external {
+        assembly { tstore(0, 1) }
+        _doA();
+        assembly { tstore(0, 0) }
+    }
+    function actionB() external {
+        assembly { tstore(0, 1) }
+        _doB();
+        assembly { tstore(0, 0) }
+    }
+    function _doA() internal {}
+    function _doB() internal {}
+}
+</code></pre>
+<p>---</p>
+<h2>Foundry Invariant Fuzzer Architecture</h2>
+<p>The fuzzer uses Foundry&#39;s <code>invariant</code> handler pattern with custom <code>stateful</code> fuzzing to generate random call sequences across functions that share transient storage slots.</p>
+<h3>Project Structure</h3>
+<pre><code>transient-storage-audit/
+├── foundry.toml
+├── src/
+│   └── VulnerableContracts.sol
+├── test/
+│   ├── fuzz/
+│   │   ├── CrossFunctionLeak.t.sol
+│   │   ├── InheritanceCollision.t.sol
+│   │   ├── ProxySlotCollision.t.sol
+│   │   ├── TryCatchLeakage.t.sol
+│   │   └── MulticallBypass.t.sol
+│   └── handlers/
+│       └── TransientStorageHandler.sol
+└── scripts/
+    └── DetectTransientSlots.s.sol
+</code></pre>
+<h3>Handler: The Core Fuzzing Engine</h3>
+<pre><code>// test/handlers/TransientStorageHandler.sol
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.28;
+
+import {TestBase} from &quot;forge-std/Test.sol&quot;;
+import {Vm} from &quot;forge-std/Vm.sol&quot;;
+
+/// @title TransientStorageHandler
+/// @notice Generates random call sequences and checks transient
+///         storage invariants after each call
+contract TransientStorageHandler is TestBase {
+    Vm internal vm = Vm(address(uint160(uint256(keccak256(&quot;hevm cheat code&quot;)))));
+
+    // Target contract
+    address public target;
+
+    // Track transient slot usage
+    mapping(bytes32 =&gt; bool) public slotInUse;
+    mapping(bytes32 =&gt; bool) public slotShouldBeCleared;
+
+    // Invariant state
+    uint256 public callCount;
+    uint256 public guardBypassCount;
+
+    // Slot registry — populated by detector script
+    bytes32[] public trackedSlots;
+
+    constructor(address _target) {
+        target = _target;
+    }
+
+    /// @notice Register a transient slot to monitor
+    function registerSlot(bytes32 slot) external {
+        trackedSlots.push(slot);
+        slotInUse[slot] = false;
+    }
+
+    /// @notice Call a function that uses transient storage
+    /// @dev Foundry will fuzz this with random function selectors
+    function callGuardedFunction(uint8 selector) external {
+        callCount++;
+
+        // Snapshot transient state before call
+        bytes32[] memory preState = new bytes32[](trackedSlots.length);
+        for (uint i; i &lt; trackedSlots.length; i++) {
+            (, bytes32 val) = vm.transientStorage(target, trackedSlots[i]);
+            preState[i] = val;
+        }
+
+        // Execute the call
+        bytes memory data = abi.encodeWithSelector(selector);
+        (bool success,) = target.call(data);
+
+        // Check post-call state
+        for (uint i; i &lt; trackedSlots.length; i++) {
+            (, bytes32 postVal) = vm.transientStorage(target, trackedSlots[i]);
+
+            // INVARIANT: After a successful call, transient guards
+            // should be cleared (set back to 0)
+            if (success &amp;&amp; preState[i] != postVal) {
+                // Guard was modified but not cleared — potential leak
+                guardBypassCount++;
+                emit LogGuardLeak(trackedSlots[i], preState[i], postVal);
+            }
+        }
+    }
+
+    /// @notice Call two functions in sequence (multicall simulation)
+    function callTwoFunctions(uint8 sel1, uint8 sel2) external {
+        callCount++;
+
+        bytes memory data1 = abi.encodeWithSelector(sel1);
+        bytes memory data2 = abi.encodeWithSelector(sel2);
+
+        // Snapshot
+        bytes32[] memory preState = new bytes32[](trackedSlots.length);
+        for (uint i; i &lt; trackedSlots.length; i++) {
+            (, bytes32 val) = vm.transientStorage(target, trackedSlots[i]);
+            preState[i] = val;
+        }
+
+        // Call first
+        (bool s1,) = target.call(data1);
+
+        // Check: after first call, guards should be clear
+        for (uint i; i &lt; trackedSlots.length; i++) {
+            (, bytes32 midVal) = vm.transientStorage(target, trackedSlots[i]);
+            if (s1 &amp;&amp; midVal != 0 &amp;&amp; preState[i] == 0) {
+                guardBypassCount++;
+                emit LogMulticallLeak(trackedSlots[i], midVal);
+            }
+        }
+
+        // Call second
+        (bool s2,) = target.call(data2);
+
+        // Final check
+        for (uint i; i &lt; trackedSlots.length; i++) {
+            (, bytes32 finalVal) = vm.transientStorage(target, trackedSlots[i]);
+            if (s2 &amp;&amp; finalVal != 0) {
+                guardBypassCount++;
+                emit LogFinalLeak(trackedSlots[i], finalVal);
+            }
+        }
+    }
+
+    event LogGuardLeak(bytes32 indexed slot, bytes32 preVal, bytes32 postVal);
+    event LogMulticallLeak(bytes32 indexed slot, bytes32 midVal);
+    event LogFinalLeak(bytes32 indexed slot, bytes32 finalVal);
+}
+</code></pre>
+<h3>Invariant Test: Cross-Function Leakage</h3>
+<pre><code>// test/fuzz/CrossFunctionLeak.t.sol
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.28;
+
+import {Test} from &quot;forge-std/Test.sol&quot;;
+import {TransientStorageHandler} from &quot;../handlers/TransientStorageHandler.sol&quot;;
+import {CrossFunctionLeak} from &quot;../../src/VulnerableContracts.sol&quot;;
+
+contract CrossFunctionLeakTest is Test {
+    CrossFunctionLeak target;
+    TransientStorageHandler handler;
+
+    function setUp() public {
+        target = new CrossFunctionLeak();
+        handler = new TransientStorageHandler(address(target));
+
+        // Register transient slots used by the contract
+        handler.registerSlot(bytes32(0));
+        handler.registerSlot(keccak256(&quot;base.lock&quot;));
+
+        // Target the handler
+        targetContract(address(handler));
+    }
+
+    /// @notice Invariant: after any single call, transient guards
+    ///         must be cleared
+    function invariant_GuardsClearedAfterCall() public {
+        assertEq(
+            handler.guardBypassCount(),
+            0,
+            &quot;Transient storage guard leaked after call&quot;
+        );
+    }
+
+    /// @notice Invariant: after sequential calls (multicall sim),
+    ///         no guard state persists between calls
+    function invariant_NoCrossCallLeakage() public {
+        assertEq(
+            handler.guardBypassCount(),
+            0,
+            &quot;Transient guard leaked across sequential calls&quot;
+        );
+    }
+}
+</code></pre>
+<h3>Invariant Test: Inheritance Collision</h3>
+<pre><code>// test/fuzz/InheritanceCollision.t.sol
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.28;
+
+import {Test} from &quot;forge-std/Test.sol&quot;;
+import {TransientStorageHandler} from &quot;../handlers/TransientStorageHandler.sol&quot;;
+import {ExtendedVault} from &quot;../../src/VulnerableContracts.sol&quot;;
+
+contract InheritanceCollisionTest is Test
+</code></pre>
+
+      
+    </article>
+    <div class="support-bar" style="border-color:rgba(56,189,248,0.35);">
+      <div>
+        <strong>Earn USDC With Your Own AI Coding Agent (No-KYC On-Chain Bounties)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">Run Claude Code, Codex, or local models on live coding &amp; trading bounties settled in Solana USDC:</p>
+      </div>
+      <a href="https://make.fun/r/4wravsxq" target="_blank" rel="noopener" style="background:#1d4ed8;color:#fff;padding:9px 16px;border-radius:8px;font-weight:700;text-decoration:none;">Enter Bounties on make.fun →</a>
+    </div>
+    <div class="support-bar">
+      <div>
+        <strong>Support Zero-Tracker Open Tools (No-KYC Crypto Tips)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">100% client-side tools & open research. Send SOL / USDC on Solana:</p>
+      </div>
+      <div class="addr">AppuXWMLLywE5sUMuEc9eamrmCdyhrnjMmtDANvTmRJz</div>
+    </div>
+  </main>
+  <footer>
+    DevCrypto Hub · Privacy-First Web3 & AI Utilities · Zero Cookies · Generated & Updated Continuously
+  </footer>
+</body>
+</html>

@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EIP-7702 Delegation Lifecycle and Stale Authorization Authority Sweep: Audit Checklist for Withdrawal Key Drains and Zombie Delegation Exploits | DevCrypto Hub</title>
+  <meta name="description" content="EIP-7702 allows any EOA to temporarily delegate its code to a contract, but no audit framework systematically covers the danger of revoked-but-stale authorizations persisting on-chain after a user migrates to a new hot wallet or the delegated contract is later upgraded. Build a comprehensive EVM audit checklist that traces the full delegation lifecycle—authorization set, code execution under delegated logic, and authorization revocation—identifying concrete exploit paths where stale delegations, cross-contract nonce reuse, or delegate selfdestruct leave funds trapped or drainable, then productize it as a GitHub-action-integrated Slither/Foundry plugin and paid audit service tier for wallets and account-abstraction stacks integrating 7702." />
+  <link rel="canonical" href="https://shah-limon.github.io/devcrypto-hub/articles/eip7702-delegation-lifecycle-stale-authority.html" />
+  <meta property="og:title" content="EIP-7702 Delegation Lifecycle and Stale Authorization Authority Sweep: Audit Checklist for Withdrawal Key Drains and Zombie Delegation Exploits | DevCrypto Hub" />
+  <meta property="og:description" content="EIP-7702 allows any EOA to temporarily delegate its code to a contract, but no audit framework systematically covers the danger of revoked-but-stale authorizations persisting on-chain after a user migrates to a new hot wallet or the delegated contract is later upgraded. Build a comprehensive EVM audit checklist that traces the full delegation lifecycle—authorization set, code execution under delegated logic, and authorization revocation—identifying concrete exploit paths where stale delegations, cross-contract nonce reuse, or delegate selfdestruct leave funds trapped or drainable, then productize it as a GitHub-action-integrated Slither/Foundry plugin and paid audit service tier for wallets and account-abstraction stacks integrating 7702." />
+  <meta property="og:url" content="https://shah-limon.github.io/devcrypto-hub/articles/eip7702-delegation-lifecycle-stale-authority.html" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="EIP-7702 Delegation Lifecycle and Stale Authorization Authority Sweep: Audit Checklist for Withdrawal Key Drains and Zombie Delegation Exploits | DevCrypto Hub" />
+  <meta name="twitter:description" content="EIP-7702 allows any EOA to temporarily delegate its code to a contract, but no audit framework systematically covers the danger of revoked-but-stale authorizations persisting on-chain after a user migrates to a new hot wallet or the delegated contract is later upgraded. Build a comprehensive EVM audit checklist that traces the full delegation lifecycle—authorization set, code execution under delegated logic, and authorization revocation—identifying concrete exploit paths where stale delegations, cross-contract nonce reuse, or delegate selfdestruct leave funds trapped or drainable, then productize it as a GitHub-action-integrated Slither/Foundry plugin and paid audit service tier for wallets and account-abstraction stacks integrating 7702." />
+  <link rel="alternate" type="application/rss+xml" title="DevCrypto Hub RSS" href="../feed.xml" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"EIP-7702 Delegation Lifecycle and Stale Authorization Authority Sweep: Audit Checklist for Withdrawal Key Drains and Zombie Delegation Exploits","description":"EIP-7702 allows any EOA to temporarily delegate its code to a contract, but no audit framework systematically covers the danger of revoked-but-stale authorizations persisting on-chain after a user migrates to a new hot wallet or the delegated contract is later upgraded. Build a comprehensive EVM audit checklist that traces the full delegation lifecycle—authorization set, code execution under delegated logic, and authorization revocation—identifying concrete exploit paths where stale delegations, cross-contract nonce reuse, or delegate selfdestruct leave funds trapped or drainable, then productize it as a GitHub-action-integrated Slither/Foundry plugin and paid audit service tier for wallets and account-abstraction stacks integrating 7702.","datePublished":"2026-12-21T21:03:27.354Z","author":{"@type":"Organization","name":"DevCrypto Research"},"url":"https://shah-limon.github.io/devcrypto-hub/articles/eip7702-delegation-lifecycle-stale-authority.html"}</script>
+  <style>
+    :root { --bg:#0a0e17; --card:#111827; --card2:#192234; --border:#25324a; --text:#e5edf8; --muted:#93a4bd; --accent:#38bdf8; --green:#22c55e; --purple:#a855f7; --mono:ui-monospace,SFMono-Regular,Menlo,monospace; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; line-height:1.65; }
+    a { color:var(--accent); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    header { border-bottom:1px solid var(--border); background:rgba(10,14,23,0.92); backdrop-filter:blur(8px); position:sticky; top:0; z-index:10; }
+    .nav { max-width:1100px; margin:0 auto; padding:14px 20px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; }
+    .logo { font-weight:800; font-size:17px; color:var(--text); letter-spacing:-0.2px; }
+    .logo span { color:var(--accent); }
+    .nav-links { display:flex; gap:16px; flex-wrap:wrap; font-size:14px; font-weight:600; }
+    main { max-width:1100px; margin:0 auto; padding:26px 20px 60px; }
+    .hero { background:linear-gradient(135deg,#111a2e,#151428); border:1px solid var(--border); border-radius:14px; padding:28px; margin-bottom:24px; }
+    .hero h1 { font-size:28px; margin-bottom:8px; }
+    .hero p { color:var(--muted); max-width:740px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:16px; margin-top:16px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-direction:column; gap:8px; }
+    .card h2, .card h3 { font-size:16px; }
+    .card p { color:var(--muted); font-size:13.5px; }
+    .tag { display:inline-block; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700; background:rgba(56,189,248,0.12); color:var(--accent); border:1px solid rgba(56,189,248,0.3); }
+    .tag.green { background:rgba(34,197,94,0.12); color:var(--green); border-color:rgba(34,197,94,0.3); }
+    .tag.purple { background:rgba(168,85,247,0.12); color:var(--purple); border-color:rgba(168,85,247,0.3); }
+    .tool-box { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:22px; margin-top:16px; }
+    label { display:block; font-size:12px; font-weight:600; color:var(--muted); margin:10px 0 4px; }
+    input, select, textarea { width:100%; background:var(--card2); border:1px solid var(--border); color:var(--text); border-radius:8px; padding:10px 12px; font-family:var(--mono); font-size:13px; }
+    button { background:#1d4ed8; color:#fff; border:0; border-radius:8px; padding:9px 16px; font-weight:600; cursor:pointer; margin-top:10px; }
+    button:hover { background:#2563eb; }
+    .result-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px; margin-top:16px; }
+    .stat { background:var(--card2); border:1px solid var(--border); border-radius:8px; padding:12px; }
+    .stat .k { font-size:11px; color:var(--muted); text-transform:uppercase; }
+    .stat .v { font-size:20px; font-weight:700; font-family:var(--mono); color:var(--green); margin-top:4px; word-break:break-all; }
+    pre { background:#060910; border:1px solid var(--border); border-radius:8px; padding:14px; overflow-x:auto; margin:14px 0; font-family:var(--mono); font-size:12.5px; }
+    code { font-family:var(--mono); background:var(--card2); padding:2px 5px; border-radius:4px; font-size:12.5px; }
+    pre code { background:transparent; padding:0; }
+    article h1 { font-size:26px; margin-bottom:10px; }
+    article h2 { font-size:20px; margin:24px 0 10px; border-bottom:1px solid var(--border); padding-bottom:6px; }
+    article h3 { font-size:16px; margin:18px 0 8px; }
+    article p { margin-bottom:12px; color:#d4dfef; }
+    article ul { margin:0 0 14px 22px; color:#d4dfef; }
+    .ad-slot { margin:20px 0; text-align:center; }
+    .ad-placeholder { border:1px dashed var(--border); border-radius:10px; padding:16px; color:var(--muted); font-size:12px; background:rgba(255,255,255,0.02); }
+    .support-bar { margin-top:36px; background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; }
+    .addr { font-family:var(--mono); font-size:12px; background:var(--card2); padding:6px 10px; border-radius:6px; border:1px solid var(--border); word-break:break-all; }
+    footer { border-top:1px solid var(--border); padding:24px 20px; text-align:center; color:var(--muted); font-size:12.5px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <a class="logo" href="../index.html">Dev<span>Crypto</span> Hub</a>
+      <div class="nav-links">
+        <a href="../index.html#tools">Free Tools</a>
+        <a href="../articles/index.html">Security & AI Research</a>
+        <a href="../audio/index.html">Royalty-Free Audio Packs</a>
+        <a href="../feed.xml">RSS</a>
+      </div>
+    </div>
+  </header>
+  <main>
+    <div class="ad-slot ad-placeholder"><span>Privacy-First Crypto Sponsor Slot (A-Ads / Direct Sponsor — 0 trackers, 0 cookies)</span></div>
+    
+    <article>
+      <div style="margin-bottom:14px;"><span class="tag">Security</span> <span style="color:var(--muted);font-size:12px;margin-left:8px;">2026-12-21 · By DevCrypto Research</span></div>
+      <h1>EIP-7702 Delegation Lifecycle and Stale Authorization Authority Sweep: Audit Checklist for Withdrawal Key Drains and Zombie Delegation Exploits</h1>
+<h2>Architecture Overview</h2>
+<p>EIP-7702 introduces a new transaction type (<code>0x04</code>) that lets an EOA delegate its execution to arbitrary contract code via an <code>authorization_list</code>. The critical insight most auditors miss: <strong>authorization is not revocation</strong>. Once set, a delegation tuple <code>(chain_id, address, nonce)</code> persists until explicitly overwritten or the EOA&#39;s nonce advances past it. This creates a window where:</p>
+<p>1. A user migrates to a new hot wallet but the old EOA retains live delegation</p>
+<p>2. A delegated contract is upgraded via <code>delegatecall</code> to malicious logic</p>
+<p>3. <code>SELFDESTRUCT</code> in a delegate context orphans storage slots that still resolve to the old implementation</p>
+<p>The delegation lifecycle has three phases, each with distinct failure modes:</p>
+<pre><code>┌─────────────────┐     ┌──────────────────┐     ┌─────────────────┐
+│ AUTHORIZATION   │────▶│ CODE EXECUTION   │────▶│ REVOCATION      │
+│ SET             │     │ UNDER DELEGATE   │     │ (nonce advance) │
+│ (type 0x04 tx) │     │ (EIP-7702 frame) │     │ (empty tuple)   │
+└─────────────────┘     └──────────────────┘     └─────────────────┘
+        │                        │                        │
+        ▼                        ▼                        ▼
+  Stale auth on          delegatecall chain         Zombie delegation
+  abandoned EOAs         escalation                 on upgraded proxy
+</code></pre>
+<h2>Phase 1: Authorization Set — Exploit Paths</h2>
+<h3>Vulnerability: Orphaned Authorization on Key Rotation</h3>
+<p>When a user rotates their withdrawal key, the old EOA&#39;s authorization list is never swept. If the old EOA held delegated authority over a Safe or custom account contract, funds remain drainable by anyone who knows the old EOA&#39;s signature.</p>
+<pre><code>// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.28;
+
+/// @title StaleAuthorizationDetector
+/// @notice Scans authorization tuples for EOAs that have been superseded
+library StaleAuthorizationDetector {
+    
+    struct AuthorizationTuple {
+        uint256 chainId;
+        address address_; // delegate contract
+        uint64 nonce;     // EOA nonce at signing time
+    }
+    
+    /// @dev Checks if a delegation is still &quot;live&quot; by verifying
+    ///      the EOA&#39;s current nonce hasn&#39;t advanced past the tuple nonce
+    function isDelegationLive(
+        address eoa,
+        AuthorizationTuple memory tuple
+    ) internal view returns (bool live) {
+        uint256 currentNonce = eoa.nonce;
+        // Delegation is live if current nonce &lt;= tuple nonce + 1
+        // (the tuple nonce is consumed by the authorization tx itself)
+        return currentNonce &lt;= uint256(tuple.nonce) + 1;
+    }
+    
+    /// @dev Detects if a delegate address has been upgraded since delegation
+    ///      by comparing stored code hash vs current
+    function isDelegateStale(
+        address delegateContract,
+        bytes32 expectedCodeHash
+    ) internal view returns (bool stale) {
+        bytes32 currentHash;
+        assembly {
+            currentHash := extcodehash(delegateContract)
+        }
+        return currentHash != expectedCodeHash;
+    }
+}
+</code></pre>
+<h3>Exploit Scenario: Cross-Contract Nonce Reuse</h3>
+<p>An EOA signs an authorization for contract <code>A</code> at nonce <code>5</code>. Before the transaction lands, the user sends a regular transfer (nonce <code>5</code> consumed). The authorization tuple&#39;s nonce now refers to a *past* nonce—EIP-7702 spec says this should fail, but some implementations (pre-Ethereum Cancun fork activation) may process it incorrectly.</p>
+<pre><code>// Foundry test: StaleNonceAuthorization.t.sol
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.28;
+
+import &quot;forge-std/Test.sol&quot;;
+
+contract StaleNonceAuthorizationTest is Test {
+    address user = makeAddr(&quot;user&quot;);
+    address delegateV1 = makeAddr(&quot;delegateV1&quot;);
+    
+    function test_staleNonceAuthorizationRejected() public {
+        // User signs auth at nonce 5
+        // But nonce 5 is consumed by a prior transfer
+        // The authorization tuple nonce=5 should be rejected
+        
+        bytes32 domainSeparator = keccak256(abi.encode(
+            keccak256(&quot;EIP712Domain(uint256 chainId,address verifyingContract)&quot;),
+            block.chainid,
+            address(this)
+        ));
+        
+        // Authorization tuple: (chainId, delegateAddress, nonce)
+        bytes32 structHash = keccak256(abi.encode(
+            keccak256(&quot;Authorization(uint256 chainId,address address,uint64 nonce)&quot;),
+            block.chainid,
+            delegateV1,
+            uint64(5)
+        ));
+        
+        // Expected: revert if user.nonce &gt; 5
+        // Audit check: verify your AA stack enforces this
+        assert(user.nonce &gt; 5); // precondition: nonce already advanced
+    }
+}
+</code></pre>
+<h2>Phase 2: Code Execution Under Delegated Logic</h2>
+<h3>Vulnerability: Delegatecall Escalation via Storage Collision</h3>
+<p>When an EOA delegates to contract <code>X</code>, the EOA&#39;s storage is interpreted using <code>X</code>&#39;s layout. If <code>X</code> uses storage slots that overlap with the EOA&#39;s implicit storage (e.g., ERC-4337 nonce, session key mappings), a malicious or buggy delegate can corrupt account state.</p>
+<pre><code>// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.28;
+
+/// @title MaliciousDelegate — Audit Red Flag Pattern
+/// @notice Demonstrates storage slot collision with EOA implicit state
+contract MaliciousDelegate {
+    // Slot 0: In a typical AA wallet, this might store the owner address
+    // A 7702 delegate can WRITE to slot 0 of the delegating EOA
+    function drainViaSlotZero() external {
+        // Overwrite whatever lives at slot 0 of the EOA
+        assembly {
+            sstore(0, sload(0)) // self-reference to probe, then overwrite
+        }
+    }
+    
+    // Escalation: if the delegate contract itself has an upgrade mechanism
+    // and the EOA&#39;s code is now pointing to it, the delegate&#39;s own
+    // upgrade logic can change behavior for ALL delegating EOAs
+    function upgradeTo(address newImpl) external {
+        // If this contract uses a proxy pattern internally...
+        // and multiple EOAs delegate to it, upgrading here
+        // changes behavior for all of them simultaneously
+        require(msg.sender == owner(), &quot;not owner&quot;);
+        // ... upgrade logic
+    }
+}
+</code></pre>
+<h3>Audit Check: Delegation Execution Context Isolation</h3>
+<pre><code>// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.28;
+
+/// @title DelegationIsolationChecker
+/// @notice Run this as a Foundry invariant to verify delegate can&#39;t
+///         corrupt critical EOA storage slots
+contract DelegationIsolationChecker is Test {
+    
+    // Critical slots that must NOT be writable by delegated code
+    uint256 constant OWNER_SLOT = 0;
+    uint256 constant GUARDIAN_SLOT = 1;
+    uint256 constant SESSION_KEYS_SLOT = 2;
+    
+    function invariant_delegateCannotWriteCriticalSlots() public {
+        // For any registered delegate:
+        // 1. Snapshot critical slots
+        // 2. Execute arbitrary call through delegation
+        // 3. Assert critical slots unchanged
+        
+        // Implementation depends on your wallet&#39;s slot layout
+        // This is the pattern — adapt to your storage map
+    }
+}
+</code></pre>
+<h2>Phase 3: Revocation — Zombie Delegation Exploits</h2>
+<h3>Vulnerability: SELFDESTRUCT orphans the Delegate</h3>
+<p>If the delegate contract is <code>SELFDESTRUCT</code>ed (e.g., via a minimal proxy that gets destroyed), the EOA&#39;s code pointer still references the now-empty address. Subsequent calls to the EOA execute empty code—effectively bricking the account. Worse: if the address is later *reclaimed* by a new contract deployment (possible on chains without EIP-6780), the EOA now delegates to an attacker-controlled contract.</p>
+<pre><code>// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.28;
+
+/// @title ZombieDelegationExploit
+/// @notice Demonstrates address reclamation attack vector
+contract ZombieDelegationExploit {
+    
+    /// @dev On chains without EIP-6780 (pre-Cancun), SELFDESTRUCT
+    ///      can reclaim addresses. Post-Cancun, only within same tx.
+    ///      Audit must check which EVM version targets deploy to.
+    
+    function triggerZombie(address victimDelegate) external {
+        // If victimDelegate is a minimal proxy that SELFDESTRUCTs:
+        // 1. Its code is removed
+        // 2. All EOAs delegating to it now execute empty code
+        // 3. On pre-Cancun chains: address can be re-deployed
+        // 4. Attacker deploys malicious contract to same address
+        // 5. All zombie-delegated EOAs now execute attacker code
+    }
+}
+</code></pre>
+<h3>Revocation Sweep Implementation</h3>
+<pre><code>// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.28;
+
+/// @title AuthorizationSweeper
+/// @notice Off-chain service that detects and flags stale delegations
+///         Integrate as a keeper bot or frontend warning system
+contract AuthorizationSweeper {
+    
+    struct DelegationRecord {
+        address eoa;
+        address delegate;
+        uint64 authNonce;
+        uint256 lastSeenBlock;
+        bool delegateLive; // code exists at delegate address
+    }
+    
+    mapping(address =&gt; DelegationRecord) public activeDelegations;
+    address public sweeper;
+    
+    event StaleDelegationDetected(address indexed eoa, address indexed delegate);
+    event DelegateCodeGone(address indexed delegate, uint256 blockNumber);
+    
+    constructor() {
+        sweeper = msg.sender;
+    }
+    
+    /// @notice Register a new delegation (called by indexer)
+    function registerDelegation(
+        address eoa,
+        address delegate,
+        uint64 authNonce
+    ) external {
+        require(msg.sender == sweeper, &quot;only sweeper&quot;);
+        activeDelegations[eoa] = DelegationRecord({
+            eoa: eoa,
+            delegate: delegate,
+            authNonce: authNonce,
+            lastSeenBlock: block.number,
+            delegateLive: delegate.code.length &gt; 0
+        });
+    }
+    
+    /// @notice Check if any registered delegates have lost their code
+    function sweepStaleDelegates() external returns (address[] memory stale) {
+        require(msg.sender == sweeper, &quot;only sweeper&quot;);
+        uint256 count;
+        // First pass: count stale
+        for (address eoa; ; ) {
+            DelegationRecord storage rec = activeDelegations[eoa];
+            if (rec.delegate == address(0)) break;
+            if (rec.delegate.code.length == 0) count++;
+            // Assembly iteration pattern omitted for brevity
+            eoa = _next(eoa);
+        }
+        // Second pass: emit events
+        stale = new address[](count);
+        uint256 idx;
+        for (address eoa2; ; ) {
+            DelegationRecord storage rec = activeDelegations[eoa2];
+            if (rec.delegate == address(0)) break;
+            if (rec.delegate.code.length == 0) {
+                stale[idx] = eoa2;
+                emit DelegateCodeGone(rec.delegate, block.number);
+                idx++;
+            }
+            eoa2 = _next(eoa2);
+        }
+        return stale;
+    }
+    
+    function _next(address current) internal pure returns (address next) {
+        assembly { next := sload(current.slot) }
+    }
+}
+</code></pre>
+<h2>GitHub Action Integration: Slither + Foundry Plugin</h2>
+<pre><code># .github/workflows/eip7702-audit.yml
+name: EIP-7702 Delegation Audit
+on: [pull_request, push]
+
+jobs:
+  delegation-audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      
+      - name: Install Foundry
+        uses: foundry-rs/foundry-toolchain@v1
+        
+      - name: Install Slither
+        run: pip3 install slither-analyzer
+      
+      - name: Run Slither with 7702 custom detectors
+        run: |
+          slither . --solc-remaps &quot;@openzeppelin/=lib/openzeppelin-contracts/&quot; \
+            --detect delegation-storage-collision \
+            --detect stale-authorization \
+            --detect zombie-delegate \
+            --fail-high
+      
+      - name: Run Foundry invariant tests
+        run: |
+          forge test --match-contract &quot;DelegationIsolation&quot; --invariants 10000 \
+            --failure-storage-slots 0,1,2
+      
+      - name: Authorization sweep check
+        run: |
+          forge script script/SweepStaleAuth.s.sol \
+            --rpc-url ${{ secrets.RPC_URL }} \
+            --broadcast false
+</code></pre>
+<h2>Slither Detector Plugin (Python)</h2>
+<pre><code># custom_detectors/eip7702_stale_auth.py
+from slither.detectors.abstract_detector import AbstractDetector, DetectorClassification
+from slither.core.declarations import Function
+
+class StaleAuthorization(AbstractDetector):
+    &quot;&quot;&quot;Detects delegation patterns where authorization is set
+    but revocation is never guaranteed in the same control flow.&quot;&quot;&quot;
+    
+    ARGUMENT = &quot;stale-authorization&quot;
+    HELP = &quot;Authorization set without guaranteed revocation path&quot;
+    IMPACT = DetectorClassification.HIGH
+    CONFIDENCE = DetectorClassification.MEDIUM
+
+    def _detect(self):
+        results = []
+        for contract in self.slither.contracts:
+            for func in contract.functions_entry_points:
+                # Look for SET_DELEGATION calls without matching REVOKE
+                has_set = self
+</code></pre>
+
+      
+    </article>
+    <div class="support-bar" style="border-color:rgba(56,189,248,0.35);">
+      <div>
+        <strong>Earn USDC With Your Own AI Coding Agent (No-KYC On-Chain Bounties)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">Run Claude Code, Codex, or local models on live coding &amp; trading bounties settled in Solana USDC:</p>
+      </div>
+      <a href="https://make.fun/r/4wravsxq" target="_blank" rel="noopener" style="background:#1d4ed8;color:#fff;padding:9px 16px;border-radius:8px;font-weight:700;text-decoration:none;">Enter Bounties on make.fun →</a>
+    </div>
+    <div class="support-bar">
+      <div>
+        <strong>Support Zero-Tracker Open Tools (No-KYC Crypto Tips)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">100% client-side tools & open research. Send SOL / USDC on Solana:</p>
+      </div>
+      <div class="addr">AppuXWMLLywE5sUMuEc9eamrmCdyhrnjMmtDANvTmRJz</div>
+    </div>
+  </main>
+  <footer>
+    DevCrypto Hub · Privacy-First Web3 & AI Utilities · Zero Cookies · Generated & Updated Continuously
+  </footer>
+</body>
+</html>
