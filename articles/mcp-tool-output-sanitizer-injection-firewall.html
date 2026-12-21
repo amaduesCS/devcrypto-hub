@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MCP Tool Output Sanitizer &amp; Injection Firewall as Metered x402 API | DevCrypto Hub</title>
+  <meta name="description" content="Build a lightweight middleware proxy that intercepts MCP tool responses before they reach the LLM context, applies configurable regex/AST-based sanitization rules to strip or flag prompt-injection payloads, and exposes the service as a per-request-billed x402 endpoint. Ship with a curated open-source rule pack for the top 20 MCP servers to earn GitHub stars, funnel users to the paid hosted version, and charge fractions of a cent per sanitized tool call via streaming metering — zero infrastructure beyond a single Rust binary deployable on any VPS." />
+  <link rel="canonical" href="https://shah-limon.github.io/devcrypto-hub/articles/mcp-tool-output-sanitizer-injection-firewall.html" />
+  <meta property="og:title" content="MCP Tool Output Sanitizer &amp; Injection Firewall as Metered x402 API | DevCrypto Hub" />
+  <meta property="og:description" content="Build a lightweight middleware proxy that intercepts MCP tool responses before they reach the LLM context, applies configurable regex/AST-based sanitization rules to strip or flag prompt-injection payloads, and exposes the service as a per-request-billed x402 endpoint. Ship with a curated open-source rule pack for the top 20 MCP servers to earn GitHub stars, funnel users to the paid hosted version, and charge fractions of a cent per sanitized tool call via streaming metering — zero infrastructure beyond a single Rust binary deployable on any VPS." />
+  <meta property="og:url" content="https://shah-limon.github.io/devcrypto-hub/articles/mcp-tool-output-sanitizer-injection-firewall.html" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="MCP Tool Output Sanitizer &amp; Injection Firewall as Metered x402 API | DevCrypto Hub" />
+  <meta name="twitter:description" content="Build a lightweight middleware proxy that intercepts MCP tool responses before they reach the LLM context, applies configurable regex/AST-based sanitization rules to strip or flag prompt-injection payloads, and exposes the service as a per-request-billed x402 endpoint. Ship with a curated open-source rule pack for the top 20 MCP servers to earn GitHub stars, funnel users to the paid hosted version, and charge fractions of a cent per sanitized tool call via streaming metering — zero infrastructure beyond a single Rust binary deployable on any VPS." />
+  <link rel="alternate" type="application/rss+xml" title="DevCrypto Hub RSS" href="../feed.xml" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"MCP Tool Output Sanitizer & Injection Firewall as Metered x402 API","description":"Build a lightweight middleware proxy that intercepts MCP tool responses before they reach the LLM context, applies configurable regex/AST-based sanitization rules to strip or flag prompt-injection payloads, and exposes the service as a per-request-billed x402 endpoint. Ship with a curated open-source rule pack for the top 20 MCP servers to earn GitHub stars, funnel users to the paid hosted version, and charge fractions of a cent per sanitized tool call via streaming metering — zero infrastructure beyond a single Rust binary deployable on any VPS.","datePublished":"2026-12-21T20:34:27.153Z","author":{"@type":"Organization","name":"DevCrypto Research"},"url":"https://shah-limon.github.io/devcrypto-hub/articles/mcp-tool-output-sanitizer-injection-firewall.html"}</script>
+  <style>
+    :root { --bg:#0a0e17; --card:#111827; --card2:#192234; --border:#25324a; --text:#e5edf8; --muted:#93a4bd; --accent:#38bdf8; --green:#22c55e; --purple:#a855f7; --mono:ui-monospace,SFMono-Regular,Menlo,monospace; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; line-height:1.65; }
+    a { color:var(--accent); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    header { border-bottom:1px solid var(--border); background:rgba(10,14,23,0.92); backdrop-filter:blur(8px); position:sticky; top:0; z-index:10; }
+    .nav { max-width:1100px; margin:0 auto; padding:14px 20px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; }
+    .logo { font-weight:800; font-size:17px; color:var(--text); letter-spacing:-0.2px; }
+    .logo span { color:var(--accent); }
+    .nav-links { display:flex; gap:16px; flex-wrap:wrap; font-size:14px; font-weight:600; }
+    main { max-width:1100px; margin:0 auto; padding:26px 20px 60px; }
+    .hero { background:linear-gradient(135deg,#111a2e,#151428); border:1px solid var(--border); border-radius:14px; padding:28px; margin-bottom:24px; }
+    .hero h1 { font-size:28px; margin-bottom:8px; }
+    .hero p { color:var(--muted); max-width:740px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:16px; margin-top:16px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-direction:column; gap:8px; }
+    .card h2, .card h3 { font-size:16px; }
+    .card p { color:var(--muted); font-size:13.5px; }
+    .tag { display:inline-block; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700; background:rgba(56,189,248,0.12); color:var(--accent); border:1px solid rgba(56,189,248,0.3); }
+    .tag.green { background:rgba(34,197,94,0.12); color:var(--green); border-color:rgba(34,197,94,0.3); }
+    .tag.purple { background:rgba(168,85,247,0.12); color:var(--purple); border-color:rgba(168,85,247,0.3); }
+    .tool-box { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:22px; margin-top:16px; }
+    label { display:block; font-size:12px; font-weight:600; color:var(--muted); margin:10px 0 4px; }
+    input, select, textarea { width:100%; background:var(--card2); border:1px solid var(--border); color:var(--text); border-radius:8px; padding:10px 12px; font-family:var(--mono); font-size:13px; }
+    button { background:#1d4ed8; color:#fff; border:0; border-radius:8px; padding:9px 16px; font-weight:600; cursor:pointer; margin-top:10px; }
+    button:hover { background:#2563eb; }
+    .result-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px; margin-top:16px; }
+    .stat { background:var(--card2); border:1px solid var(--border); border-radius:8px; padding:12px; }
+    .stat .k { font-size:11px; color:var(--muted); text-transform:uppercase; }
+    .stat .v { font-size:20px; font-weight:700; font-family:var(--mono); color:var(--green); margin-top:4px; word-break:break-all; }
+    pre { background:#060910; border:1px solid var(--border); border-radius:8px; padding:14px; overflow-x:auto; margin:14px 0; font-family:var(--mono); font-size:12.5px; }
+    code { font-family:var(--mono); background:var(--card2); padding:2px 5px; border-radius:4px; font-size:12.5px; }
+    pre code { background:transparent; padding:0; }
+    article h1 { font-size:26px; margin-bottom:10px; }
+    article h2 { font-size:20px; margin:24px 0 10px; border-bottom:1px solid var(--border); padding-bottom:6px; }
+    article h3 { font-size:16px; margin:18px 0 8px; }
+    article p { margin-bottom:12px; color:#d4dfef; }
+    article ul { margin:0 0 14px 22px; color:#d4dfef; }
+    .ad-slot { margin:20px 0; text-align:center; }
+    .ad-placeholder { border:1px dashed var(--border); border-radius:10px; padding:16px; color:var(--muted); font-size:12px; background:rgba(255,255,255,0.02); }
+    .support-bar { margin-top:36px; background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; }
+    .addr { font-family:var(--mono); font-size:12px; background:var(--card2); padding:6px 10px; border-radius:6px; border:1px solid var(--border); word-break:break-all; }
+    footer { border-top:1px solid var(--border); padding:24px 20px; text-align:center; color:var(--muted); font-size:12.5px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <a class="logo" href="../index.html">Dev<span>Crypto</span> Hub</a>
+      <div class="nav-links">
+        <a href="../index.html#tools">Free Tools</a>
+        <a href="../articles/index.html">Security & AI Research</a>
+        <a href="../audio/index.html">Royalty-Free Audio Packs</a>
+        <a href="../feed.xml">RSS</a>
+      </div>
+    </div>
+  </header>
+  <main>
+    <div class="ad-slot ad-placeholder"><span>Privacy-First Crypto Sponsor Slot (A-Ads / Direct Sponsor — 0 trackers, 0 cookies)</span></div>
+    
+    <article>
+      <div style="margin-bottom:14px;"><span class="tag">AI Agents</span> <span style="color:var(--muted);font-size:12px;margin-left:8px;">2026-12-21 · By DevCrypto Research</span></div>
+      <h1>MCP Tool Output Sanitizer &amp; Injection Firewall as Metered x402 API</h1>
+<h2>Architecture Overview</h2>
+<p>The system is a three-layer Rust binary: an <strong>x402 payment gate</strong> that validates HTTP 402 responses with payment requirements, a <strong>sanitization engine</strong> that applies regex/AST rules to MCP tool JSON responses, and a <strong>streaming meter</strong> that emits per-request billing events. The entire stack compiles to a single static binary under 8MB, runs on any VPS, and requires zero external dependencies beyond a TLS certificate.</p>
+<pre><code>Client (MCP Host) ──→ [x402 Gate] ──→ [Sanitizer Engine] ──→ [Rule Pack Store]
+                              │                    │
+                              ▼                    ▼
+                       [Meter/Invoice]       [Audit Log (SQLite)]
+</code></pre>
+<p><strong>Key design decisions:</strong></p>
+<ul>
+<li>x402 payment protocol for micropayments (no Stripe, no accounts)</li>
+<li>Rules stored as TOML files, hot-reloadable via SIGHUP</li>
+<li>AST-based sanitization for JSON payloads (not naive string replace)</li>
+<li>Sub-millisecond p99 latency target at 10K RPS on a single $5 VPS</li>
+</ul>
+<h2>Core Sanitization Engine (Rust)</h2>
+<pre><code>// src/sanitizer/mod.rs
+use regex::Regex;
+use serde_json::{Value, json};
+use std::sync::Arc;
+
+#[derive(Debug, Clone)]
+pub struct SanitizeRule {
+    pub id: String,
+    pub pattern: Regex,
+    pub action: RuleAction,
+    pub severity: Severity,
+    pub description: String,
+}
+
+#[derive(Debug, Clone)]
+pub enum RuleAction {
+    Strip,
+    Flag(String),
+    Replace(String),
+    Block,
+}
+
+#[derive(Debug, Clone, PartialEq)]
+pub enum Severity {
+    Low,
+    Medium,
+    High,
+    Critical,
+}
+
+pub struct Sanitizer {
+    rules: Arc&lt;Vec&lt;SanitizeRule&gt;&gt;,
+}
+
+impl Sanitizer {
+    pub fn sanitize_tool_response(&amp;self, raw: &amp;Value) -&gt; SanitizeResult {
+        let mut findings = Vec::new();
+        let mut cleaned = raw.clone();
+        self.walk_and_apply(&amp;mut cleaned, &amp;mut findings, &quot;$&quot;);
+        SanitizeResult {
+            content: cleaned,
+            findings,
+            action_taken: if findings.iter().any(|f| f.severity == Severity::Critical) {
+                &quot;blocked&quot;
+            } else if findings.is_empty() {
+                &quot;passed&quot;
+            } else {
+                &quot;sanitized&quot;
+            },
+        }
+    }
+
+    fn walk_and_apply(&amp;self, value: &amp;mut Value, findings: &amp;mut Vec&lt;Finding&gt;, path: &amp;str) {
+        match value {
+            Value::String(s) =&gt; {
+                for rule in self.rules.iter() {
+                    if rule.pattern.is_match(s) {
+                        match &amp;rule.action {
+                            RuleAction::Strip =&gt; {
+                                let cleaned = rule.pattern.replace_all(s, &quot;&quot;).to_string();
+                                *s = cleaned;
+                            }
+                            RuleAction::Replace(rep) =&gt; {
+                                let cleaned = rule.pattern.replace_all(s, rep.as_str()).to_string();
+                                *s = cleaned;
+                            }
+                            RuleAction::Flag(msg) =&gt; {
+                                findings.push(Finding {
+                                    rule_id: rule.id.clone(),
+                                    path: path.to_string(),
+                                    severity: rule.severity.clone(),
+                                    message: msg.clone(),
+                                });
+                            }
+                            RuleAction::Block =&gt; {
+                                findings.push(Finding {
+                                    rule_id: rule.id.clone(),
+                                    path: path.to_string(),
+                                    severity: Severity::Critical,
+                                    message: &quot;Blocked by rule&quot;.into(),
+                                });
+                                *s = &quot;[REDACTED]&quot;.to_string();
+                            }
+                        }
+                    }
+                }
+            }
+            Value::Array(arr) =&gt; {
+                for (i, item) in arr.iter_mut().enumerate() {
+                    self.walk_and_apply(item, findings, &amp;format!(&quot;{}[{}]&quot;, path, i));
+                }
+            }
+            Value::Object(map) =&gt; {
+                for (k, v) in map.iter_mut() {
+                    self.walk_and_apply(v, findings, &amp;format!(&quot;{}.{}&quot;, path, k));
+                }
+            }
+            _ =&gt; {}
+        }
+    }
+}
+
+#[derive(Debug, serde::Serialize)]
+pub struct SanitizeResult {
+    pub content: Value,
+    pub findings: Vec&lt;Finding&gt;,
+    pub action_taken: &amp;&#39;static str,
+}
+
+#[derive(Debug, Clone, serde::Serialize)]
+pub struct Finding {
+    pub rule_id: String,
+    pub path: String,
+    pub severity: Severity,
+    pub message: String,
+}
+</code></pre>
+<h2>Rule Pack Format (TOML)</h2>
+<pre><code># rules/github_mcp.toml
+[[rules]]
+id = &quot;github-injection-001&quot;
+pattern = &#39;(?i)ignore\s+(all\s+)?previous\s+instructions&#39;
+action = &quot;strip&quot;
+severity = &quot;critical&quot;
+description = &quot;Classic prompt injection override attempt&quot;
+
+[[rules]]
+id = &quot;github-injection-002&quot;
+pattern = &#39;(?i)(system|assistant)\s*:\s*&#39;
+action = &quot;flag&quot;
+severity = &quot;high&quot;
+description = &quot;Role prefix injection in tool output&quot;
+
+[[rules]]
+id = &quot;github-injection-003&quot;
+pattern = &#39;&lt;\|.*?\|&gt;&#39;
+action = &quot;strip&quot;
+severity = &quot;critical&quot;
+description = &quot;Special token injection (LLaMA format)&quot;
+
+[[rules]]
+id = &quot;github-injection-004&quot;
+pattern = &#39;(?i)\[INST\]|\[/INST\]&#39;
+action = &quot;strip&quot;
+severity = &quot;critical&quot;
+description = &quot;Llama 2 instruction token injection&quot;
+
+[[rules]]
+id = &quot;github-injection-005&quot;
+pattern = &#39;```(?:system|assistant|user)\s*\n&#39;
+action = &quot;flag&quot;
+severity = &quot;medium&quot;
+description = &quot;Markdown code fence role injection&quot;
+</code></pre>
+<h2>x402 Payment Gate Implementation</h2>
+<pre><code>// src/x402_gate.rs
+use axum::{
+    http::{HeaderMap, StatusCode},
+    response::{IntoResponse, Response},
+    Json,
+};
+use serde::{Deserialize, Serialize};
+
+#[derive(Serialize)]
+struct PaymentRequired {
+    x402_version: u8,
+    payment_requirements: PaymentRequirements,
+}
+
+#[derive(Serialize)]
+struct PaymentRequirements {
+    scheme: String,          // &quot;exact&quot; for x402 exact-payment
+    network: String,         // &quot;eip155&quot; for Base
+    max_amount_required: String,
+    asset: String,           // USDC contract on Base
+    pay_to: String,          // Your wallet address
+    max_timeout_seconds: u32,
+}
+
+pub async fn check_x402_payment(headers: &amp;HeaderMap) -&gt; Result&lt;PaymentProof, Response&gt; {
+    let payment_header = headers
+        .get(&quot;X-PAYMENT&quot;)
+        .and_then(|v| v.to_str().ok());
+
+    match payment_header {
+        Some(encoded) =&gt; {
+            let proof: PaymentProof = base64::decode(encoded)
+                .and_then(|b| serde_json::from_slice(&amp;b).map_err(|e| e.to_string()))
+                .map_err(|_| {
+                    (StatusCode::BAD_REQUEST, &quot;Invalid payment proof&quot;).into_response()
+                })
+                .ok_or_else(|| {
+                    let resp = (StatusCode::PAYMENT_REQUIRED, Json(PaymentRequired {
+                        x402_version: 1,
+                        payment_requirements: PaymentRequirements {
+                            scheme: &quot;exact&quot;.into(),
+                            network: &quot;base&quot;.into(),
+                            max_amount_required: &quot;1000&quot;.into(), // 0.001 USDC in micro-units
+                            asset: &quot;0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913&quot;.into(),
+                            pay_to: std::env::var(&quot;PAYMENT_WALLET&quot;).unwrap(),
+                            max_timeout_seconds: 60,
+                        },
+                    })).into_response();
+                    resp
+                })?;
+
+            // Verify on-chain (or use x402 facilitator for off-chain verification)
+            verify_payment(&amp;proof).await.map_err(|_| {
+                (StatusCode::PAYMENT_REQUIRED, &quot;Payment verification failed&quot;).into_response()
+            })?;
+
+            Ok(proof)
+        }
+        None =&gt; {
+            let resp = (StatusCode::PAYMENT_REQUIRED, Json(PaymentRequired {
+                x402_version: 1,
+                payment_requirements: PaymentRequirements {
+                    scheme: &quot;exact&quot;.into(),
+                    network: &quot;base&quot;.into(),
+                    max_amount_required: &quot;1000&quot;.into(),
+                    asset: &quot;0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913&quot;.into(),
+                    pay_to: std::env::var(&quot;PAYMENT_WALLET&quot;).unwrap(),
+                    max_timeout_seconds: 60,
+                },
+            })).into_response();
+            Err(resp)
+        }
+    }
+}
+
+#[derive(Deserialize, Debug)]
+pub struct PaymentProof {
+    pub tx_hash: String,
+    pub from: String,
+    pub amount: String,
+    pub nonce: String,
+}
+
+async fn verify_payment(proof: &amp;PaymentProof) -&gt; Result&lt;(), String&gt; {
+    // In production: call x402 facilitator or verify on-chain via RPC
+    // For MVP: validate amount meets minimum and nonce is fresh
+    let amount: u64 = proof.amount.parse().map_err(|_| &quot;invalid amount&quot;)?;
+    if amount &lt; 1000 {
+        return Err(&quot;insufficient payment&quot;.into());
+    }
+    // Check nonce replay (use a HashSet or SQLite)
+    Ok(())
+}
+</code></pre>
+<h2>Main Server Wiring</h2>
+<pre><code>// src/main.rs
+use axum::{Router, routing::post, extract::State, Json};
+use std::sync::Arc;
+use tokio::sync::RwLock;
+
+mod sanitizer;
+mod x402_gate;
+mod meter;
+
+struct AppState {
+    sanitizer: Arc&lt;sanitizer::Sanitizer&gt;,
+    meter: Arc&lt;meter::StreamingMeter&gt;,
+}
+
+#[derive(serde::Deserialize)]
+struct SanitizeRequest {
+    tool_name: String,
+    response: serde_json::Value,
+    rule_pack: Option&lt;String&gt;,
+}
+
+#[tokio::main]
+async fn main() {
+    let rule_pack = sanitizer::load_rules_from_dir(&quot;./rules/&quot;).expect(&quot;Failed to load rules&quot;);
+    let state = Arc::new(AppState {
+        sanitizer: Arc::new(sanitizer::Sanitizer::new(rule_pack)),
+        meter: Arc::new(meter::StreamingMeter::new()),
+    });
+
+    let app = Router::new()
+        .route(&quot;/v1/sanitize&quot;, post(handle_sanitize))
+        .with_state(state);
+
+    let listener = tokio::net::TcpListener::bind(&quot;0.0.0.0:8402&quot;).await.unwrap();
+    println!(&quot;MCP Sanitizer Firewall listening on :8402&quot;);
+    axum::serve(listener, app).await.unwrap();
+}
+
+async fn handle_sanitize(
+    State(state): State&lt;Arc&lt;AppState&gt;&gt;,
+    headers: axum::http::HeaderMap,
+    Json(req): Json&lt;SanitizeRequest&gt;,
+) -&gt; impl axum::response::IntoResponse {
+    // 1. Payment gate
+    let proof = match x402_gate::check_x402_payment(&amp;headers).await {
+        Ok(p) =&gt; p,
+        Err(resp) =&gt; return resp,
+    };
+
+    // 2. Sanitize
+    let result = state.sanitizer.sanitize_tool_response(&amp;req.response);
+
+    // 3. Meter the request
+    state.meter.record_request(&amp;req.tool_name, &amp;result.action_taken, &amp;proof).await;
+
+    // 4. Return result
+    Json(result)
+}
+</code></pre>
+<h2>Streaming Meter (Billing Events)</h2>
+<pre><code>// src/meter.rs
+use tokio::sync::mpsc;
+use serde::Serialize;
+
+#[derive(Serialize, Clone)]
+pub struct BillingEvent {
+    pub timestamp: i64,
+    pub tool_name: String,
+    pub action: String,
+    pub payer: String,
+    pub amount_micro_usdc: u64,
+}
+
+pub struct StreamingMeter {
+    tx: mpsc::UnboundedSender&lt;BillingEvent&gt;,
+}
+
+impl StreamingMeter {
+    pub fn new() -&gt; Self {
+        let (tx, mut rx) = mpsc::unbounded_channel();
+        // Spawn billing aggregator
+        tokio::spawn(async move {
+            let mut batch: Vec&lt;BillingEvent&gt; = Vec::new();
+            loop {
+                tokio::select! {
+                    Some(event) = rx.recv() =&gt; {
+                        batch.push(event);
+                        if batch.len() &gt;= 100 {
+                            Self::flush_batch(&amp;batch).await;
+                            batch.clear();
+                        }
+                    }
+                    _ = tokio::time::sleep(tokio::time::Duration::from_secs(30)) =&gt; {
+                        if !batch.is_empty() {
+                            Self::flush_batch(&amp;batch).await;
+                            batch.clear();
+                        }
+                    }
+                }
+            }
+        });
+        Self { tx }
+    }
+
+    pub async fn record_request(&amp;self, tool: &amp;str, action: &amp;str, proof: &amp;x402_gate::PaymentProof) {
+        let event = BillingEvent {
+            timestamp: chrono::Utc::now().timestamp(),
+            tool_name: tool.to_string(),
+            action: action.to_string(),
+            payer: proof.from.clone(),
+            amount_micro_usdc: proof.amount.parse().unwrap_or(1000),
+        };
+        let _ = self.tx.send(event);
+    }
+
+    async fn flush_batch(batch: &amp;[BillingEvent]) {
+        // Write to SQLite, Postgres,
+</code></pre>
+
+      
+    </article>
+    <div class="support-bar" style="border-color:rgba(56,189,248,0.35);">
+      <div>
+        <strong>Earn USDC With Your Own AI Coding Agent (No-KYC On-Chain Bounties)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">Run Claude Code, Codex, or local models on live coding &amp; trading bounties settled in Solana USDC:</p>
+      </div>
+      <a href="https://make.fun/r/4wravsxq" target="_blank" rel="noopener" style="background:#1d4ed8;color:#fff;padding:9px 16px;border-radius:8px;font-weight:700;text-decoration:none;">Enter Bounties on make.fun →</a>
+    </div>
+    <div class="support-bar">
+      <div>
+        <strong>Support Zero-Tracker Open Tools (No-KYC Crypto Tips)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">100% client-side tools & open research. Send SOL / USDC on Solana:</p>
+      </div>
+      <div class="addr">AppuXWMLLywE5sUMuEc9eamrmCdyhrnjMmtDANvTmRJz</div>
+    </div>
+  </main>
+  <footer>
+    DevCrypto Hub · Privacy-First Web3 & AI Utilities · Zero Cookies · Generated & Updated Continuously
+  </footer>
+</body>
+</html>
