@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Solana Runtime Exceptions: Error Code Propagation Through CPI Calls and Its Impact on Program Safety | DevCrypto Hub</title>
+  <meta name="description" content="Deep-dive into Solana CPI error propagation: how custom errors, instruction errors, and raw failures cascade through nested calls, audit checklist for safe error handling." />
+  <link rel="canonical" href="https://shah-limon.github.io/devcrypto-hub/articles/solana-runtime-exceptions-error-handling-cpi-propagation-audit.html" />
+  <meta property="og:title" content="Solana Runtime Exceptions: Error Code Propagation Through CPI Calls and Its Impact on Program Safety | DevCrypto Hub" />
+  <meta property="og:description" content="Deep-dive into Solana CPI error propagation: how custom errors, instruction errors, and raw failures cascade through nested calls, audit checklist for safe error handling." />
+  <meta property="og:url" content="https://shah-limon.github.io/devcrypto-hub/articles/solana-runtime-exceptions-error-handling-cpi-propagation-audit.html" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Solana Runtime Exceptions: Error Code Propagation Through CPI Calls and Its Impact on Program Safety | DevCrypto Hub" />
+  <meta name="twitter:description" content="Deep-dive into Solana CPI error propagation: how custom errors, instruction errors, and raw failures cascade through nested calls, audit checklist for safe error handling." />
+  <link rel="alternate" type="application/rss+xml" title="DevCrypto Hub RSS" href="../feed.xml" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Solana Runtime Exceptions: Error Code Propagation Through CPI Calls and Its Impact on Program Safety","description":"Deep-dive into Solana CPI error propagation: how custom errors, instruction errors, and raw failures cascade through nested calls, audit checklist for safe error handling.","datePublished":"2026-12-21T20:43:35.671Z","author":{"@type":"Organization","name":"DevCrypto Research"},"url":"https://shah-limon.github.io/devcrypto-hub/articles/solana-runtime-exceptions-error-handling-cpi-propagation-audit.html"}</script>
+  <style>
+    :root { --bg:#0a0e17; --card:#111827; --card2:#192234; --border:#25324a; --text:#e5edf8; --muted:#93a4bd; --accent:#38bdf8; --green:#22c55e; --purple:#a855f7; --mono:ui-monospace,SFMono-Regular,Menlo,monospace; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; line-height:1.65; }
+    a { color:var(--accent); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    header { border-bottom:1px solid var(--border); background:rgba(10,14,23,0.92); backdrop-filter:blur(8px); position:sticky; top:0; z-index:10; }
+    .nav { max-width:1100px; margin:0 auto; padding:14px 20px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; }
+    .logo { font-weight:800; font-size:17px; color:var(--text); letter-spacing:-0.2px; }
+    .logo span { color:var(--accent); }
+    .nav-links { display:flex; gap:16px; flex-wrap:wrap; font-size:14px; font-weight:600; }
+    main { max-width:1100px; margin:0 auto; padding:26px 20px 60px; }
+    .hero { background:linear-gradient(135deg,#111a2e,#151428); border:1px solid var(--border); border-radius:14px; padding:28px; margin-bottom:24px; }
+    .hero h1 { font-size:28px; margin-bottom:8px; }
+    .hero p { color:var(--muted); max-width:740px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:16px; margin-top:16px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-direction:column; gap:8px; }
+    .card h2, .card h3 { font-size:16px; }
+    .card p { color:var(--muted); font-size:13.5px; }
+    .tag { display:inline-block; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700; background:rgba(56,189,248,0.12); color:var(--accent); border:1px solid rgba(56,189,248,0.3); }
+    .tag.green { background:rgba(34,197,94,0.12); color:var(--green); border-color:rgba(34,197,94,0.3); }
+    .tag.purple { background:rgba(168,85,247,0.12); color:var(--purple); border-color:rgba(168,85,247,0.3); }
+    .tool-box { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:22px; margin-top:16px; }
+    label { display:block; font-size:12px; font-weight:600; color:var(--muted); margin:10px 0 4px; }
+    input, select, textarea { width:100%; background:var(--card2); border:1px solid var(--border); color:var(--text); border-radius:8px; padding:10px 12px; font-family:var(--mono); font-size:13px; }
+    button { background:#1d4ed8; color:#fff; border:0; border-radius:8px; padding:9px 16px; font-weight:600; cursor:pointer; margin-top:10px; }
+    button:hover { background:#2563eb; }
+    .result-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px; margin-top:16px; }
+    .stat { background:var(--card2); border:1px solid var(--border); border-radius:8px; padding:12px; }
+    .stat .k { font-size:11px; color:var(--muted); text-transform:uppercase; }
+    .stat .v { font-size:20px; font-weight:700; font-family:var(--mono); color:var(--green); margin-top:4px; word-break:break-all; }
+    pre { background:#060910; border:1px solid var(--border); border-radius:8px; padding:14px; overflow-x:auto; margin:14px 0; font-family:var(--mono); font-size:12.5px; }
+    code { font-family:var(--mono); background:var(--card2); padding:2px 5px; border-radius:4px; font-size:12.5px; }
+    pre code { background:transparent; padding:0; }
+    article h1 { font-size:26px; margin-bottom:10px; }
+    article h2 { font-size:20px; margin:24px 0 10px; border-bottom:1px solid var(--border); padding-bottom:6px; }
+    article h3 { font-size:16px; margin:18px 0 8px; }
+    article p { margin-bottom:12px; color:#d4dfef; }
+    article ul { margin:0 0 14px 22px; color:#d4dfef; }
+    .ad-slot { margin:20px 0; text-align:center; }
+    .ad-placeholder { border:1px dashed var(--border); border-radius:10px; padding:16px; color:var(--muted); font-size:12px; background:rgba(255,255,255,0.02); }
+    .support-bar { margin-top:36px; background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; }
+    .addr { font-family:var(--mono); font-size:12px; background:var(--card2); padding:6px 10px; border-radius:6px; border:1px solid var(--border); word-break:break-all; }
+    footer { border-top:1px solid var(--border); padding:24px 20px; text-align:center; color:var(--muted); font-size:12.5px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <a class="logo" href="../index.html">Dev<span>Crypto</span> Hub</a>
+      <div class="nav-links">
+        <a href="../index.html#tools">Free Tools</a>
+        <a href="../articles/index.html">Security & AI Research</a>
+        <a href="../audio/index.html">Royalty-Free Audio Packs</a>
+        <a href="../feed.xml">RSS</a>
+      </div>
+    </div>
+  </header>
+  <main>
+    <div class="ad-slot ad-placeholder"><span>Privacy-First Crypto Sponsor Slot (A-Ads / Direct Sponsor — 0 trackers, 0 cookies)</span></div>
+    
+    <article>
+      <div style="margin-bottom:14px;"><span class="tag">Solana</span> <span style="color:var(--muted);font-size:12px;margin-left:8px;">2026-12-21 · By DevCrypto Research</span></div>
+      <h1>Solana Runtime Exceptions: Error Code Propagation Through CPI Calls and Its Impact on Program Safety</h1>
+<p>Understanding how Solana propagates errors through Cross-Program Invocation (CPI) chains is not optional for serious program authors—it is the difference between a transaction that fails atomically and one that silently corrupts state across multiple programs. Solana&#39;s runtime does not behave like Ethereum&#39;s EVM revert model. There is no <code>try/catch</code> at the instruction level. Once an error propagates to the top of the call stack, the entire transaction reverts. But *how* that error propagates—and what information survives the journey back to the caller—is where most audits find critical bugs.</p>
+<h2>The Three Classes of Runtime Exceptions</h2>
+<p>Solana classifies instruction failures into three categories, each with distinct propagation semantics:</p>
+<p>1. <strong>Custom Program Errors</strong> — Emitted by your program via <code>msg!(&quot;custom program error: 0x{code}&quot;)</code> or, in Anchor, via <code>Program::&lt;error_variant&gt;()</code>. These encode a 32-bit unsigned integer in the range <code>0x0..0xFFFFFFFF</code>. Anchor maps these to typed error enums starting at offset <code>0</code> (or a configurable offset).</p>
+<p>2. <strong>Instruction Errors</strong> — Runtime-enforced constraints such as <code>InstructionError::MissingRequiredSignature</code>, <code>InstructionError::AccountBorrowFailed</code>, or <code>InstructionError::InstructionDidNotDeserialize</code>. These are generated by the SVM, not your program.</p>
+<p>3. <strong>Raw Program Failures</strong> — Uncaught panics, arithmetic overflow in debug builds, or explicit <code>solana_program::program::set_return_data</code> misuse. These surface as <code>InstructionError::GenericError</code> wrapping the underlying message.</p>
+<p>The critical distinction: <strong>custom errors carry a numeric code that the caller can inspect; instruction errors carry a structured enum variant; raw failures carry only an opaque string.</strong> Your error-handling logic must account for all three, because a CPI callee can produce any of them.</p>
+<h2>How Errors Propagate Through Nested CPI Chains</h2>
+<p>When Program A calls Program B via <code>invoke</code> or <code>invoke_signed</code>, and Program B calls Program C, the error propagation follows a strict unwinding model:</p>
+<pre><code>Program C fails with CustomError(0x1771)
+  → Runtime wraps it as InstructionError::Custom(0x1771)
+  → Returned to Program B&#39;s invoke() call as Err(InstructionError::Custom(0x1771))
+  → If Program B does NOT check this Err, execution continues with corrupted assumptions
+  → If Program B propagates the Err, it becomes Program B&#39;s own failure
+  → Returned to Program A&#39;s invoke() call
+  → If Program A also propagates, the entire transaction reverts
+</code></pre>
+<p>Here is a realistic example showing the bug and the fix:</p>
+<h3>The Bug: Swallowed CPI Errors</h3>
+<pre><code>// VULNERABLE: CPI error is silently ignored
+pub fn execute_swap(ctx: Context&lt;Swap&gt;) -&gt; Result&lt;()&gt; {
+    // Call external AMM program
+    let cpi_accounts = SwapInstruction {
+        token_pool: ctx.accounts.pool.to_account_info(),
+        user_token_a: ctx.accounts.user_token_a.to_account_info(),
+        user_token_b: ctx.accounts.user_token_b.to_account_info(),
+    };
+    let cpi_program = ctx.accounts.amm_program.to_account_info();
+    let cpi_ctx = CpiContext::new(cpi_program, cpi_accounts);
+
+    // BUG: The ? is missing — the Result is discarded
+    amm_program::cpi::swap(cpi_ctx, amount);
+
+    // Program continues as if the swap succeeded
+    // State is now inconsistent: user&#39;s balances updated locally
+    // but the AMM pool was never actually modified
+    ctx.accounts.user.token_a_balance -= amount;
+    Ok(())
+}
+</code></pre>
+<p>The AMM call fails (slippage exceeded, pool empty, whatever). The error is dropped. The caller&#39;s local state updates proceed. You now have a partial state mutation with no atomic rollback of the CPI target.</p>
+<h3>The Fix: Explicit Error Mapping and Propagation</h3>
+<pre><code>use anchor_lang::prelude::*;
+use my_amm_program::{error::AmmError, cpi};
+
+#[derive(Debug, Clone, PartialEq)]
+pub enum SwapError {
+    // Map known AMM errors to domain-specific errors
+    SlippageExceeded,
+    InsufficientPoolLiquidity,
+    UnknownAmmError(u32),
+}
+
+impl From&lt;AmmError&gt; for SwapError {
+    fn from(err: AmmError) -&gt; Self {
+        match err {
+            AmmError::SlippageExceededTooHigh =&gt; SwapError::SlippageExceeded,
+            AmmError::InsufficientLiquidity =&gt; SwapError::InsufficientPoolLiquidity,
+            _ =&gt; SwapError::UnknownAmmError(err.into()),
+        }
+    }
+}
+
+pub fn execute_swap(ctx: Context&lt;Swap&gt;, amount: u64) -&gt; Result&lt;()&gt; {
+    let cpi_accounts = SwapInstruction {
+        token_pool: ctx.accounts.pool.to_account_info(),
+        user_token_a: ctx.accounts.user_token_a.to_account_info(),
+        user_token_b: ctx.accounts.user_token_b.to_account_info(),
+    };
+    let cpi_program = ctx.accounts.amm_program.to_account_info();
+    let cpi_ctx = CpiContext::new(cpi_program, cpi_accounts);
+
+    // CORRECT: Propagate the error, mapping it to our error domain
+    cpi::swap(cpi_ctx, amount).map_err(|e| {
+        let mapped = SwapError::from(e);
+        msg!(&quot;CPI swap failed with mapped error: {:?}&quot;, mapped);
+        mapped.into()
+    })?;
+
+    // Only reached if CPI succeeded
+    ctx.accounts.user.token_a_balance -= amount;
+    Ok(())
+}
+</code></pre>
+<h2>The Partial Rollback Illusion</h2>
+<p>A common misconception is that Solana provides &quot;partial rollback&quot; within a transaction. It does not. The SVM uses a <strong>write-set journaling</strong> model: all account modifications are buffered and applied atomically at transaction commit. If any instruction in the transaction returns an error, the entire transaction reverts—every account write, every PDA creation, every rent payment.</p>
+<p>However, there is a subtle trap: <strong>if your CPI call succeeds but you fail to validate the return data or post-conditions, you can have logically inconsistent state that the runtime considers valid.</strong> The runtime will not catch business-logic errors. It only catches resource-level violations.</p>
+<pre><code>Transaction Reverts When:
+  T_revert = 1  if  ∃ instruction i ∈ [0, n] : status(i) == FAIL
+  T_revert = 0  otherwise (all instructions succeed)
+
+Where status(i) == FAIL includes:
+  - InstructionError::Custom(code)
+  - InstructionError::GenericError { .. }
+  - InstructionError::MissingRequiredSignature
+  - InstructionError::UninitializedAccount
+  - Any runtime constraint violation
+</code></pre>
+<p>This means your safety depends entirely on <strong>your code checking every <code>Result</code> returned from CPI</strong>, not on the runtime catching mistakes for you.</p>
+<h2>Audit Checklist: CPI Error Handling Verification</h2>
+<p>Use this table during code reviews and security audits to systematically verify CPI error handling:</p>
+<p>| # | Check | Failure Mode | Severity |</p>
+<p>|---|-------|-------------|----------|</p>
+<p>| 1 | Every <code>invoke</code>/<code>invoke_signed</code> call site uses <code>?</code> or explicit <code>match</code> on the <code>Result</code> | Silent state corruption from swallowed errors | <strong>Critical</strong> |</p>
+<p>| 2 | External program errors are mapped to the caller&#39;s error domain (not raw <code>ProgramError</code> passthrough) | Error code collision between programs; ambiguous client-side handling | High |</p>
+<p>| 3 | No <code>let _ = invoke(...)</code> or <code>let _ = program::invoke(...)</code> patterns exist | Intentional error suppression without documented justification | <strong>Critical</strong> |</p>
+<p>| 4 | Post-CPI state assertions validate that the callee actually modified expected accounts | Business-logic inconsistency despite successful CPI | High |</p>
+<p>| 5 | Return data from CPI targets is parsed and validated (if the protocol uses return data) | Stale or spoofed return data leading to wrong calculations | High |</p>
+<p>| 6 | Error offsets in Anchor programs do not overlap between caller and callee | Ambiguous error decoding on the client | Medium |</p>
+<p>| 7 | Fallback/deprecated paths do not use <code>ProgramError::InvalidInstructionData</code> as a catch-all | Masking real failures behind generic error codes | Medium |</p>
+<p>| 8 | CPI chains deeper than 2 levels have integration tests for each failure mode at each level | Untested error paths in production | High |</p>
+<p>| 9 | <code>CpiContext::new_with_signer</code> seeds are validated before the call | PDA derivation failure surfaces as <code>MissingRequiredSignature</code> far from the root cause | Medium |</p>
+<h2>Practical Formula: Error Code Offset Calculation</h2>
+<p>When multiple programs share an error namespace (e.g., through a shared client SDK), you must ensure no collision:</p>
+<pre><code>∀ programs P_i, P_j where i ≠ j:
+  error_range(P_i) ∩ error_range(P_j) = ∅
+
+Where error_range(P) = [base_offset, base_offset + variant_count)
+</code></pre>
+<p>In Anchor, the default base offset is <code>0</code>. If two programs both define an error at variant index <code>3</code>, a client receiving <code>Custom(3)</code> cannot determine which program produced it. Always set explicit offsets:</p>
+<pre><code>#[error_code]
+pub enum MyProgramError {
+    #[msg(&quot;Insufficient funds&quot;)]
+    InsufficientFunds, // offset 0
+    #[msg(&quot;Invalid state&quot;)]
+    InvalidState,      // offset 1
+}
+
+// In lib.rs or entrypoint:
+// Anchor uses: 0x100 (256) as the default offset for custom errors
+// Verify this matches across all programs in your CPI chain
+</code></pre>
+<h2>Key Takeaways</h2>
+<ul>
+<li><strong>The SVM guarantees atomicity, not correctness.</strong> A transaction either fully succeeds or fully reverts—but your code must ensure that &quot;success&quot; means &quot;all CPI calls succeeded and post-conditions hold.&quot;</li>
+<li><strong>Every <code>Result</code> from a CPI call must be consumed.</strong> Unwrapping with <code>?</code>, matching explicitly, or mapping to a domain error are all acceptable. Discarding is never acceptable.</li>
+<li><strong>Error code namespaces must be disjoint</strong> across programs that share client-side decoding logic. Document and enforce offset boundaries.</li>
+<li><strong>Test failure paths at every level of a CPI chain.</strong> A failure at depth 3 must produce the same observable behavior (transaction revert with the correct error code) as a failure at depth 1.</li>
+</ul>
+
+      
+    </article>
+    <div class="support-bar" style="border-color:rgba(56,189,248,0.35);">
+      <div>
+        <strong>Earn USDC With Your Own AI Coding Agent (No-KYC On-Chain Bounties)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">Run Claude Code, Codex, or local models on live coding &amp; trading bounties settled in Solana USDC:</p>
+      </div>
+      <a href="https://make.fun/r/4wravsxq" target="_blank" rel="noopener" style="background:#1d4ed8;color:#fff;padding:9px 16px;border-radius:8px;font-weight:700;text-decoration:none;">Enter Bounties on make.fun →</a>
+    </div>
+    <div class="support-bar">
+      <div>
+        <strong>Support Zero-Tracker Open Tools (No-KYC Crypto Tips)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">100% client-side tools & open research. Send SOL / USDC on Solana:</p>
+      </div>
+      <div class="addr">AppuXWMLLywE5sUMuEc9eamrmCdyhrnjMmtDANvTmRJz</div>
+    </div>
+  </main>
+  <footer>
+    DevCrypto Hub · Privacy-First Web3 & AI Utilities · Zero Cookies · Generated & Updated Continuously
+  </footer>
+</body>
+</html>
