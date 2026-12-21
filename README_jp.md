@@ -4,9 +4,9 @@
 
 ライブサイト: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah-limon.github.io/devcrypto-hub/feed.xml** | AIインデックス: **https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% ブラウザ完結・登録不要・Cookieゼロ。**422 個の開発者ツール**、**564 本のセキュリティ・AI収益化ガイド**、**20 セットのロイヤリティフリー音源**を無料公開中。
+> 100% ブラウザ完結・登録不要・Cookieゼロ。**423 個の開発者ツール**、**564 本のセキュリティ・AI収益化ガイド**、**20 セットのロイヤリティフリー音源**を無料公開中。
 
-## インタラクティブツール一覧 (422)
+## インタラクティブツール一覧 (423)
 - **[Solana Lamports, SOL & Priority Fee Calculator](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html)** (`Solana`) — Convert SOL to Lamports, estimate Solana compute unit priority fees in micro-lamports, and calculate USD cost instantly.
 - **[EVM Wei / Gwei / ETH & Gas Cost Calculator](https://shah-limon.github.io/devcrypto-hub/tools/evm-gas-calculator.html)** (`EVM / Solidity`) — Convert Wei, Gwei, and ETH accurately and estimate EIP-1559 Ethereum, Base, and Arbitrum transaction gas costs.
 - **[DeFi Impermanent Loss & APY/APR Compounding Calculator](https://shah-limon.github.io/devcrypto-hub/tools/defi-il-calculator.html)** (`DeFi Math`) — Simulate Uniswap v2/v3 / Raydium 50-50 liquidity pool impermanent loss vs HODL and compute exact daily compounding APY.
@@ -315,6 +315,7 @@
 - **[EVM Storage Slot Collision Detector for Upgradeable Proxy Contracts](https://shah-limon.github.io/devcrypto-hub/tools/evm-storage-slot-collision-proxy-upgradeable-myb.html)** (`Security`) — Detect storage layout collisions between upgradeable proxy implementations and their logic contracts by mapping and comparing storage slot assignments across inheritance hierarchies.
 - **[EVM Storage Slot Collision Detector for Proxy Upgrades](https://shah-limon.github.io/devcrypto-hub/tools/evm-storage-slot-collision-proxy-upgrade-aud.html)** (`EVM`) — Paste storage layouts from multiple Solidity contracts to detect slot collisions, shadowed variables, and upgrade-breaking gaps in proxy delegate contracts before deployment.
 - **[EVM Storage Slot Collision & Proxy Upgrade Layout Auditor](https://shah-limon.github.io/devcrypto-hub/tools/evm-storage-slot-collision-proxy-upgrade-aud-taj.html)** (`EVM`) — Paste two Solidity storage layouts or bring a proxy/implementation pair to detect slot collisions, unsafe gaps, and upgrade-compatibility breaks before deployment.
+- **[EVM Storage Slot Collision & Proxy Upgrade Safety Analyzer](https://shah-limon.github.io/devcrypto-hub/tools/evm-storage-slot-collision-proxy-pattern-aud.html)** (`Security`) — Paste two Solidity contract source files or storage layouts to detect storage slot collisions, layout gaps, and proxy upgrade incompatibilities before deployment.
 - **[EVM Storage Slot Calculator & Solidity Layout Mapper](https://shah-limon.github.io/devcrypto-hub/tools/evm-storage-slot-calculator-solidity-layout-.html)** (`EVM`) — Visualize and calculate Solidity contract storage layout slot-by-slot, see exact slot assignments for state variables, inheritance chains, and upgrade storage gaps — free client-side tool for auditors and Solidity devs.
 - **[EVM Storage Slot Calculator — Mapping, Array & Struct Layout Visualizer](https://shah-limon.github.io/devcrypto-hub/tools/evm-storage-slot-calculator-mapping-array-la.html)** (`EVM`) — Instantly compute EVM storage slot keys for Solidity state variables including nested mappings, dynamic arrays, and struct fields using keccak256 with full slot-offset math.
 - **[EVM Storage Layout & Slot Packing Analyzer](https://shah-limon.github.io/devcrypto-hub/tools/evm-storage-layout-slot-packing-optimizer-so.html)** (`DevTools`) — Paste any Solidity contract to visualize storage slot layout, detect wasted 31-byte gaps from poor variable ordering, and calculate gas savings from optimal slot packing.
