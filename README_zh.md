@@ -4,9 +4,9 @@
 
 在线站点：**https://shah-limon.github.io/devcrypto-hub/** ｜ RSS：**https://shah-limon.github.io/devcrypto-hub/feed.xml** ｜ AI 索引：**https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **444 款免费开发/链上/AI 计算器**、**592 篇实战安全与无 KYC 变现蓝图**，以及 **21 套免版权游戏音乐与音效包**。
+> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **446 款免费开发/链上/AI 计算器**、**592 篇实战安全与无 KYC 变现蓝图**，以及 **21 套免版权游戏音乐与音效包**。
 
-## 免费在线工具（已上线 444 款）
+## 免费在线工具（已上线 446 款）
 | 工具名称 | 分类 | 在线直达 |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -184,6 +184,7 @@
 | **Perps Funding Rate PnL & Breakeven Profit Calculator** | `DeFi` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/perps-funding-rate-pnl-breakeven-profit-calc.html) |
 | **Perpetual Futures Funding Rate APR & PnL Calculator** | `DeFi` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/perps-funding-rate-apr-profit-calculator.html) |
 | **Perpetual Funding Rate P&L Calculator (APR, Cost, Breakeven)** | `DeFi` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/perpetual-funding-rate-profit-loss-calculato.html) |
+| **Perpetual Funding Rate & Cumulative Payment Calculator** | `DeFi` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/perpetual-funding-rate-predictor-cumulative-.html) |
 | **Perpetual Funding Rate Prediction Calculator** | `DeFi` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/perpetual-funding-rate-prediction-calc.html) |
 | **Perpetual Funding Rate P&L Calculator** | `DeFi` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/perpetual-funding-rate-pnl-prediction-calcul.html) |
 | **Perpetual Funding Rate PnL Decay Calculator** | `DeFi` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/perpetual-funding-rate-pnl-decay-calculator.html) |
@@ -416,6 +417,7 @@
 | **Perpetual Funding Rate PnL Calculator** | `DeFi` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/defi-perp-funding-rate-pnl-calculator.html) |
 | **Perp Funding Rate & Basis Arbitrage PnL Calculator** | `DeFi` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/defi-perp-funding-rate-basis-arb-calculator.html) |
 | **DeFi Oracle Staleness & Round ID Manipulation Audit Calculator** | `DeFi` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/defi-oracle-staleness-chainlink-roundid-mani.html) |
+| **DeFi MEV Sandwich Profit & Slippage Calculator** | `DeFi` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/defi-mev-sandwich-profit-slippage-calculator.html) |
 | **MEV Sandwich Profit & Builder Bribe Breakeven Calculator** | `DeFi` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/defi-mev-sandwich-profit-builder-bribe-break.html) |
 | **MEV Sandwich Profit & Slippage Calculator** | `DeFi` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/defi-mev-jito-sandwich-profit-slippage-calcu.html) |
 | **DeFi MEV Sandwich Profit & Slippage Calculator** | `DeFi` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/defi-mev-builder-sandwich-profit-slippage-ca.html) |
