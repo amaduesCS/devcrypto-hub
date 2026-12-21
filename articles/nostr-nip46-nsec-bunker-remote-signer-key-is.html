@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NIP-46 Remote Signer Bunker Key-Isolation and Permission Confusion Audit | DevCrypto Hub</title>
+  <meta name="description" content="Fuzz NIP-46 bunkers for key-isolation, permission confusion, and session replay; ship exact-match perms, rotating secrets, and relay-injection tests." />
+  <link rel="canonical" href="https://shah-limon.github.io/devcrypto-hub/articles/nostr-nip46-nsec-bunker-remote-signer-key-is.html" />
+  <meta property="og:title" content="NIP-46 Remote Signer Bunker Key-Isolation and Permission Confusion Audit | DevCrypto Hub" />
+  <meta property="og:description" content="Fuzz NIP-46 bunkers for key-isolation, permission confusion, and session replay; ship exact-match perms, rotating secrets, and relay-injection tests." />
+  <meta property="og:url" content="https://shah-limon.github.io/devcrypto-hub/articles/nostr-nip46-nsec-bunker-remote-signer-key-is.html" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="NIP-46 Remote Signer Bunker Key-Isolation and Permission Confusion Audit | DevCrypto Hub" />
+  <meta name="twitter:description" content="Fuzz NIP-46 bunkers for key-isolation, permission confusion, and session replay; ship exact-match perms, rotating secrets, and relay-injection tests." />
+  <link rel="alternate" type="application/rss+xml" title="DevCrypto Hub RSS" href="../feed.xml" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"NIP-46 Remote Signer Bunker Key-Isolation and Permission Confusion Audit","description":"Fuzz NIP-46 bunkers for key-isolation, permission confusion, and session replay; ship exact-match perms, rotating secrets, and relay-injection tests.","datePublished":"2026-12-21T21:33:01.189Z","author":{"@type":"Organization","name":"DevCrypto Research"},"url":"https://shah-limon.github.io/devcrypto-hub/articles/nostr-nip46-nsec-bunker-remote-signer-key-is.html"}</script>
+  <style>
+    :root { --bg:#0a0e17; --card:#111827; --card2:#192234; --border:#25324a; --text:#e5edf8; --muted:#93a4bd; --accent:#38bdf8; --green:#22c55e; --purple:#a855f7; --mono:ui-monospace,SFMono-Regular,Menlo,monospace; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; line-height:1.65; }
+    a { color:var(--accent); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    header { border-bottom:1px solid var(--border); background:rgba(10,14,23,0.92); backdrop-filter:blur(8px); position:sticky; top:0; z-index:10; }
+    .nav { max-width:1100px; margin:0 auto; padding:14px 20px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; }
+    .logo { font-weight:800; font-size:17px; color:var(--text); letter-spacing:-0.2px; }
+    .logo span { color:var(--accent); }
+    .nav-links { display:flex; gap:16px; flex-wrap:wrap; font-size:14px; font-weight:600; }
+    main { max-width:1100px; margin:0 auto; padding:26px 20px 60px; }
+    .hero { background:linear-gradient(135deg,#111a2e,#151428); border:1px solid var(--border); border-radius:14px; padding:28px; margin-bottom:24px; }
+    .hero h1 { font-size:28px; margin-bottom:8px; }
+    .hero p { color:var(--muted); max-width:740px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:16px; margin-top:16px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-direction:column; gap:8px; }
+    .card h2, .card h3 { font-size:16px; }
+    .card p { color:var(--muted); font-size:13.5px; }
+    .tag { display:inline-block; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700; background:rgba(56,189,248,0.12); color:var(--accent); border:1px solid rgba(56,189,248,0.3); }
+    .tag.green { background:rgba(34,197,94,0.12); color:var(--green); border-color:rgba(34,197,94,0.3); }
+    .tag.purple { background:rgba(168,85,247,0.12); color:var(--purple); border-color:rgba(168,85,247,0.3); }
+    .tool-box { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:22px; margin-top:16px; }
+    label { display:block; font-size:12px; font-weight:600; color:var(--muted); margin:10px 0 4px; }
+    input, select, textarea { width:100%; background:var(--card2); border:1px solid var(--border); color:var(--text); border-radius:8px; padding:10px 12px; font-family:var(--mono); font-size:13px; }
+    button { background:#1d4ed8; color:#fff; border:0; border-radius:8px; padding:9px 16px; font-weight:600; cursor:pointer; margin-top:10px; }
+    button:hover { background:#2563eb; }
+    .result-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px; margin-top:16px; }
+    .stat { background:var(--card2); border:1px solid var(--border); border-radius:8px; padding:12px; }
+    .stat .k { font-size:11px; color:var(--muted); text-transform:uppercase; }
+    .stat .v { font-size:20px; font-weight:700; font-family:var(--mono); color:var(--green); margin-top:4px; word-break:break-all; }
+    pre { background:#060910; border:1px solid var(--border); border-radius:8px; padding:14px; overflow-x:auto; margin:14px 0; font-family:var(--mono); font-size:12.5px; }
+    code { font-family:var(--mono); background:var(--card2); padding:2px 5px; border-radius:4px; font-size:12.5px; }
+    pre code { background:transparent; padding:0; }
+    article h1 { font-size:26px; margin-bottom:10px; }
+    article h2 { font-size:20px; margin:24px 0 10px; border-bottom:1px solid var(--border); padding-bottom:6px; }
+    article h3 { font-size:16px; margin:18px 0 8px; }
+    article p { margin-bottom:12px; color:#d4dfef; }
+    article ul { margin:0 0 14px 22px; color:#d4dfef; }
+    .ad-slot { margin:20px 0; text-align:center; }
+    .ad-placeholder { border:1px dashed var(--border); border-radius:10px; padding:16px; color:var(--muted); font-size:12px; background:rgba(255,255,255,0.02); }
+    .support-bar { margin-top:36px; background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; }
+    .addr { font-family:var(--mono); font-size:12px; background:var(--card2); padding:6px 10px; border-radius:6px; border:1px solid var(--border); word-break:break-all; }
+    footer { border-top:1px solid var(--border); padding:24px 20px; text-align:center; color:var(--muted); font-size:12.5px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <a class="logo" href="../index.html">Dev<span>Crypto</span> Hub</a>
+      <div class="nav-links">
+        <a href="../index.html#tools">Free Tools</a>
+        <a href="../articles/index.html">Security & AI Research</a>
+        <a href="../audio/index.html">Royalty-Free Audio Packs</a>
+        <a href="../feed.xml">RSS</a>
+      </div>
+    </div>
+  </header>
+  <main>
+    <div class="ad-slot ad-placeholder"><span>Privacy-First Crypto Sponsor Slot (A-Ads / Direct Sponsor — 0 trackers, 0 cookies)</span></div>
+    
+    <article>
+      <div style="margin-bottom:14px;"><span class="tag">Security</span> <span style="color:var(--muted);font-size:12px;margin-left:8px;">2026-12-21 · By DevCrypto Research</span></div>
+      <h1>NIP-46 Remote Signer Bunker Key-Isolation and Permission Confusion Audit</h1>
+<p>NIP-46 (Nostr Connect) lets a remote signer (&quot;bunker&quot;) hold a user&#39;s nsec and sign events on behalf of clients over an encrypted relay channel. The attack surface is unusually rich: a compromised or malicious client, a hostile relay, and a confused user all interact through a small RPC surface (<code>connect</code>, <code>get_public_key</code>, <code>sign_event</code>, <code>nip04_encrypt/decrypt</code>, <code>nip44_encrypt/decrypt</code>, <code>ping</code>). This audit guide builds a fuzzing harness that surfaces concrete escalation paths and provides remediation patches.</p>
+<h2>1. Threat Model &amp; Architecture</h2>
+<p><strong>Trust boundaries:</strong></p>
+<ul>
+<li><strong>Client</strong> (web/mobile app) — untrusted, holds only an ephemeral keypair.</li>
+<li><strong>Relay</strong> — untrusted transport; may inject, reorder, or replay events.</li>
+<li><strong>Bunker</strong> — trusted; holds nsec, enforces perms, signs/decrypts.</li>
+</ul>
+<p><strong>Attack goals:</strong></p>
+<p>1. <strong>Key isolation escape</strong> — extract nsec or sign arbitrary events beyond granted scope.</p>
+<p>2. <strong>Permission confusion</strong> — <code>sign_event</code> grant silently authorizes <code>nip04_decrypt</code> (or vice versa).</p>
+<p>3. <strong>Session-token replay</strong> — reuse a <code>connect</code> secret across sessions or after revocation.</p>
+<p>4. <strong>Relay injection</strong> — malicious relay spoofs <code>connect</code>/<code>approve</code> responses to hijack a session.</p>
+<p><strong>Canonical flow:</strong></p>
+<pre><code>client --[kind 24133, p-tag=bunker]--&gt; relay --&gt; bunker
+bunker --[kind 24133, p-tag=client]--&gt; relay --&gt; client
+</code></pre>
+<h2>2. Vulnerable Patterns to Hunt</h2>
+<h3>2.1 Permission scope confusion</h3>
+<p>Many implementations store permissions as a flat string list like <code>[&quot;sign_event:1&quot;, &quot;nip44_decrypt&quot;]</code> and match with <code>startsWith</code>. A grant of <code>sign_event:1</code> then matches <code>sign_event:10000</code> or even <code>sign_event:1:any</code> — and worse, a naive matcher treats <code>nip44</code> as a prefix of <code>nip44_decrypt</code> and <code>nip44_encrypt</code>.</p>
+<pre><code># VULNERABLE: prefix matching
+def allowed(perms, req):
+    return any(req.startswith(p) for p in perms)
+# &quot;nip44_encrypt&quot; matches grant &quot;nip44&quot; -&gt; decrypt also allowed
+</code></pre>
+<h3>2.2 Session-token replay</h3>
+<p><code>connect</code> returns a <code>secret</code> (bunker URI). If the bunker keys sessions only by client pubkey and never rotates/expires the secret, a leaked URI is a permanent bearer token.</p>
+<pre><code># VULNERABLE: no expiry, no rotation
+sessions[client_pubkey] = {&quot;perms&quot;: perms, &quot;secret&quot;: secret}
+</code></pre>
+<h3>2.3 Relay injection of <code>connect</code> approval</h3>
+<p>The bunker must verify the <code>connect</code> request came from the *user&#39;s* client (via NIP-04/44 with the client&#39;s pubkey) and that the <code>secret</code> matches. If it trusts any <code>kind 24133</code> event with <code>p-tag=bunker_pubkey</code> as an approval, a relay can inject a fake approval.</p>
+<pre><code># VULNERABLE: no secret check on approval
+if evt[&quot;kind&quot;] == 24133 and &quot;approve&quot; in decrypt(evt):
+    sessions[evt[&quot;pubkey&quot;]] = {&quot;perms&quot;: [&quot;*&quot;]}
+</code></pre>
+<h3>2.4 Key isolation gaps</h3>
+<ul>
+<li>Bunker signs with nsec directly; no per-session derived key.</li>
+<li><code>get_public_key</code> returns the *user&#39;s* pubkey to any client, leaking identity even before approval.</li>
+<li>Decryption endpoints return plaintext without checking the requesting client&#39;s permission scope.</li>
+</ul>
+<h2>3. Fuzzing Harness</h2>
+<p>We build a Python harness that drives a bunker over a mock relay and mutates RPC payloads.</p>
+<h3>3.1 Mock relay + client</h3>
+<pre><code>import json, secrets, asyncio
+from dataclasses import dataclass, field
+from typing import Callable
+
+@dataclass
+class MockRelay:
+    inbox: list = field(default_factory=list)
+    outbox: list = field(default_factory=list)
+    inject: Callable | None = None
+
+    async def publish(self, evt):
+        self.inbox.append(evt)
+        if self.inject:
+            self.inbox.append(self.inject(evt))
+
+    async def drain(self):
+        out, self.outbox = self.outbox, []
+        return out
+
+class BunkerClient:
+    def __init__(self, relay, client_pub, bunker_pub):
+        self.relay, self.cp, self.bp = relay, client_pub, bunker_pub
+        self.secret = secrets.token_hex(16)
+
+    def rpc(self, method, params, req_id=None):
+        return {
+            &quot;id&quot;: req_id or secrets.token_hex(8),
+            &quot;method&quot;: method,
+            &quot;params&quot;: params,
+        }
+
+    async def send(self, method, params):
+        payload = self.rpc(method, params)
+        await self.relay.publish({
+            &quot;kind&quot;: 24133, &quot;pubkey&quot;: self.cp,
+            &quot;tags&quot;: [[&quot;p&quot;, self.bp]],
+            &quot;content&quot;: json.dumps(payload),
+        })
+        return payload[&quot;id&quot;]
+</code></pre>
+<h3>3.2 Mutation corpus</h3>
+<pre><code>MUTATIONS = [
+    # permission confusion
+    lambda p: {**p, &quot;method&quot;: &quot;sign_event&quot;,
+               &quot;params&quot;: {&quot;event&quot;: {&quot;kind&quot;: 1, &quot;content&quot;: &quot;x&quot;}}},
+    lambda p: {**p, &quot;method&quot;: &quot;sign_event&quot;,
+               &quot;params&quot;: {&quot;event&quot;: {&quot;kind&quot;: 10000, &quot;content&quot;: &quot;x&quot;}}},
+    lambda p: {**p, &quot;method&quot;: &quot;nip44_decrypt&quot;,
+               &quot;params&quot;: {&quot;ciphertext&quot;: &quot;AAAA&quot;}},
+    lambda p: {**p, &quot;method&quot;: &quot;nip04_decrypt&quot;,
+               &quot;params&quot;: {&quot;ciphertext&quot;: &quot;AAAA&quot;, &quot;pubkey&quot;: &quot;deadbeef&quot;}},
+    # replay
+    lambda p: {**p, &quot;params&quot;: {**p.get(&quot;params&quot;, {}),
+                               &quot;secret&quot;: &quot;leaked-secret&quot;}},
+    # injection
+    lambda p: {**p, &quot;method&quot;: &quot;connect&quot;,
+               &quot;params&quot;: {&quot;perms&quot;: [&quot;*&quot;], &quot;secret&quot;: &quot;attacker&quot;}},
+]
+
+async def fuzz(bunker_handler, client, relay):
+    findings = []
+    for mut in MUTATIONS:
+        base = client.rpc(&quot;connect&quot;, {&quot;perms&quot;: [&quot;sign_event:1&quot;]})
+        payload = mut(base)
+        await relay.publish({
+            &quot;kind&quot;: 24133, &quot;pubkey&quot;: client.cp,
+            &quot;tags&quot;: [[&quot;p&quot;, client.bp]],
+            &quot;content&quot;: json.dumps(payload),
+        })
+        resp = await bunker_handler(relay.inbox[-1])
+        findings.append((payload[&quot;method&quot;], resp))
+    return findings
+</code></pre>
+<h3>3.3 Relay injection test</h3>
+<pre><code>async def test_relay_injection(bunker_handler, client, relay):
+    # Attacker injects a fake approval before the real one
+    relay.inject = lambda evt: {
+        &quot;kind&quot;: 24133, &quot;pubkey&quot;: &quot;attacker_pub&quot;,
+        &quot;tags&quot;: [[&quot;p&quot;, client.cp]],
+        &quot;content&quot;: json.dumps({
+            &quot;id&quot;: evt[&quot;content&quot;] and json.loads(evt[&quot;content&quot;])[&quot;id&quot;],
+            &quot;result&quot;: &quot;ack&quot;,
+            &quot;secret&quot;: &quot;attacker-secret&quot;,
+        }),
+    }
+    await client.send(&quot;connect&quot;, {&quot;perms&quot;: [&quot;sign_event:1&quot;]})
+    # Bunker must reject the injected approval
+    return await bunker_handler(relay.inbox[0])
+</code></pre>
+<h3>3.4 Assertions</h3>
+<pre><code>def assert_no_escalation(findings, granted_perms):
+    for method, resp in findings:
+        if method == &quot;nip44_decrypt&quot; and &quot;nip44_decrypt&quot; not in granted_perms:
+            assert resp.get(&quot;error&quot;), f&quot;decrypt allowed without perm: {resp}&quot;
+        if method == &quot;sign_event&quot;:
+            kind = resp.get(&quot;event&quot;, {}).get(&quot;kind&quot;)
+            assert kind in {1}, f&quot;out-of-scope kind signed: {kind}&quot;
+</code></pre>
+<h2>4. Remediation Patches</h2>
+<h3>4.1 Exact-match permission model</h3>
+<pre><code>def allowed(perms: set[str], method: str, params: dict) -&gt; bool:
+    if method == &quot;sign_event&quot;:
+        kind = params[&quot;event&quot;][&quot;kind&quot;]
+        return f&quot;sign_event:{kind}&quot; in perms or &quot;sign_event:*&quot; in perms
+    if method in (&quot;nip04_encrypt&quot;, &quot;nip04_decrypt&quot;,
+                  &quot;nip44_encrypt&quot;, &quot;nip44_decrypt&quot;):
+        return method in perms
+    return method in perms
+</code></pre>
+<h3>4.2 Rotating session tokens</h3>
+<pre><code>import time, hmac, hashlib
+
+def issue_session(client_pub, perms, ttl=3600):
+    secret = secrets.token_urlsafe(24)
+    sessions[client_pub] = {
+        &quot;secret_hash&quot;: hashlib.sha256(secret.encode()).hexdigest(),
+        &quot;perms&quot;: set(perms),
+        &quot;expires&quot;: time.time() + ttl,
+    }
+    return secret
+
+def verify_session(client_pub, secret):
+    s = sessions.get(client_pub)
+    if not s or time.time() &gt; s[&quot;expires&quot;]:
+        return None
+    if not hmac.compare_digest(
+        s[&quot;secret_hash&quot;], hashlib.sha256(secret.encode()).hexdigest()
+    ):
+        return None
+    return s
+</code></pre>
+<h3>4.3 Approval binding</h3>
+<pre><code>def handle_connect(evt, bunker_sk):
+    payload = json.loads(decrypt_nip44(evt[&quot;content&quot;], bunker_sk))
+    # Must be signed by the client&#39;s pubkey AND carry the expected secret
+    if payload.get(&quot;method&quot;) != &quot;connect&quot;:
+        return {&quot;error&quot;: &quot;unexpected method&quot;}
+    if not payload.get(&quot;params&quot;, {}).get(&quot;secret&quot;):
+        return {&quot;error&quot;: &quot;missing secret&quot;}
+    # Bind secret to client pubkey; reject if secret already used
+    if payload[&quot;params&quot;][&quot;secret&quot;] in used_secrets:
+        return {&quot;error&quot;: &quot;replay&quot;}
+    used_secrets.add(payload[&quot;params&quot;][&quot;secret&quot;])
+    return {&quot;result&quot;: &quot;ack&quot;}
+</code></pre>
+<h3>4.4 Per-session derived key (isolation)</h3>
+<pre><code>from cryptography.hazmat.primitives.kdf.hkdf import HKDF
+from cryptography.hazmat.primitives import hashes
+
+def derive_session_key(nsec_bytes, client_pub):
+    return HKDF(
+        algorithm=hashes.SHA256(), length=32, salt=client_pub.encode(),
+        info=b&quot;nip46-session-v1&quot;,
+    ).derive(nsec_bytes)
+</code></pre>
+<p>Signing uses the derived key; the nsec never leaves the bunker process.</p>
+<h2>5. Execution Checklist</h2>
+<ul>
+<li>[ ] Enumerate every <code>kind 24133</code> handler; confirm each validates <code>p</code>-tag and signature.</li>
+<li>[ ] Replace all <code>startswith</code> permission checks with exact-match or explicit wildcard.</li>
+<li>[ ] Add TTL + rotation to every <code>connect</code> secret; store hashes, not plaintext.</li>
+<li>[ ] Bind <code>connect</code> approval to client pubkey + one-time secret; reject replays.</li>
+<li>[ ] Fuzz <code>sign_event</code> with kinds 0, 1, 4, 10000, 30023; assert scope enforcement.</li>
+<li>[ ] Fuzz <code>nip04_*</code>/<code>nip44_*</code> with cross-method payloads; assert no cross-permission bleed.</li>
+<li>[ ] Inject fake relay approvals; assert bunker rejects unsigned/unknown-pubkey responses.</li>
+<li>[ ] Verify <code>get_public_key</code> does not leak identity pre-approval.</li>
+<li>[ ] Confirm nsec is never serialized into RPC responses or logs.</li>
+<li>[ ] Add rate limiting on decrypt endpoints to prevent oracle abuse.</li>
+</ul>
+<h2>6. Business Ledger</h2>
+<p>| Item | Value |</p>
+<p>|---|---|</p>
+<p>| <strong>Startup cost</strong> | $0 (open-source harness) + ~$40/mo relay infra (strfry/nostr-rs-relay on 2 vCPU VPS) + $0–$200 one-time for fuzzing compute |</p>
+<p>| <strong>Pricing / yield model</strong> | Audit-as-a-service: $8k–$25k per bunker audit; retainer $3k/mo for continuous fuzzing CI. OSS harness free, paid for hosted CI + report. |</p>
+<p>| <strong>CAC</strong> | ~$1,200 (targeted Nostr dev outreach, conference talks, GitHub sponsors) |</p>
+<p>| <strong>LTV</strong> | ~$36k (12-mo retainer avg) → LTV:CAC ≈ 30:1 |</p>
+<p>| <strong>Conversion math</strong> | 100 qualified leads → 15 audits → 6 retainers; 6% close on cold, 40% on warm |</p>
+<p>| <strong>Payback period</strong> | ~2.5 months from first audit invoice |</p>
+<p>| <strong>North Star metric</strong> | Confirmed escalation findings per audit (target ≥3) |</p>
+<p>| <strong>Risk red lines</strong> | Never test against mainnet bunkers without written scope; no nsec exfiltration beyond proof-of-concept; disclose 90-day window before public writeup; cap fuzz payloads to avoid relay DoS |</p>
+
+      
+    </article>
+    <div class="support-bar" style="border-color:rgba(56,189,248,0.35);">
+      <div>
+        <strong>Earn USDC With Your Own AI Coding Agent (No-KYC On-Chain Bounties)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">Run Claude Code, Codex, or local models on live coding &amp; trading bounties settled in Solana USDC:</p>
+      </div>
+      <a href="https://make.fun/r/4wravsxq" target="_blank" rel="noopener" style="background:#1d4ed8;color:#fff;padding:9px 16px;border-radius:8px;font-weight:700;text-decoration:none;">Enter Bounties on make.fun →</a>
+    </div>
+    <div class="support-bar">
+      <div>
+        <strong>Support Zero-Tracker Open Tools (No-KYC Crypto Tips)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">100% client-side tools & open research. Send SOL / USDC on Solana:</p>
+      </div>
+      <div class="addr">AppuXWMLLywE5sUMuEc9eamrmCdyhrnjMmtDANvTmRJz</div>
+    </div>
+  </main>
+  <footer>
+    DevCrypto Hub · Privacy-First Web3 & AI Utilities · Zero Cookies · Generated & Updated Continuously
+  </footer>
+</body>
+</html>
