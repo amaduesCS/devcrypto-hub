@@ -4,9 +4,9 @@
 
 在线站点：**https://shah-limon.github.io/devcrypto-hub/** ｜ RSS：**https://shah-limon.github.io/devcrypto-hub/feed.xml** ｜ AI 索引：**https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **153 款免费开发/链上/AI 计算器**、**155 篇实战安全与无 KYC 变现蓝图**，以及 **10 套免版权游戏音乐与音效包**。
+> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **154 款免费开发/链上/AI 计算器**、**155 篇实战安全与无 KYC 变现蓝图**，以及 **10 套免版权游戏音乐与音效包**。
 
-## 免费在线工具（已上线 153 款）
+## 免费在线工具（已上线 154 款）
 | 工具名称 | 分类 | 在线直达 |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -160,6 +160,7 @@
 | **AI Decision Audit Trail Generator & EU AI Act Compliance Checker** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/ai-decision-audit-trail-generator.html) |
 | **AI Agent Guardrail Policy Builder** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/ai-agent-guardrail-policy-builder.html) |
 | **AI Agent Guardrail Audit Log Generator & Compliance Checker** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/ai-agent-guardrail-audit-log-generator.html) |
+| **AI Agent Fleet Cost Calculator – Estimate Monthly Spend for Multi-Agent Workflows** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/ai-agent-fleet-cost-calculator.html) |
 | **AI Agent API Cost Calculator & Comparison (OpenAI, Anthropic, Gemini)** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/ai-agent-cost-simulator.html) |
 | **AI Agent Memory Graph Visualizer** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/agent-memory-visualizer.html) |
 

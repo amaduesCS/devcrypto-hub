@@ -4,9 +4,9 @@
 
 라이브 사이트: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah-limon.github.io/devcrypto-hub/feed.xml** | AI 인덱스: **https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% 브라우저 로컬 실행 · 로그인/쿠키 없음. **153개 개발자 유틸리티**, **155개 보안·AI 수익화 가이드**, **10개 로열티 프리 오디오 팩** 무료 제공.
+> 100% 브라우저 로컬 실행 · 로그인/쿠키 없음. **154개 개발자 유틸리티**, **155개 보안·AI 수익화 가이드**, **10개 로열티 프리 오디오 팩** 무료 제공.
 
-## 무료 온라인 도구 (153개 라이브)
+## 무료 온라인 도구 (154개 라이브)
 - **[Solana Lamports, SOL & Priority Fee Calculator](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html)** (`Solana`) — Convert SOL to Lamports, estimate Solana compute unit priority fees in micro-lamports, and calculate USD cost instantly.
 - **[EVM Wei / Gwei / ETH & Gas Cost Calculator](https://shah-limon.github.io/devcrypto-hub/tools/evm-gas-calculator.html)** (`EVM / Solidity`) — Convert Wei, Gwei, and ETH accurately and estimate EIP-1559 Ethereum, Base, and Arbitrum transaction gas costs.
 - **[DeFi Impermanent Loss & APY/APR Compounding Calculator](https://shah-limon.github.io/devcrypto-hub/tools/defi-il-calculator.html)** (`DeFi Math`) — Simulate Uniswap v2/v3 / Raydium 50-50 liquidity pool impermanent loss vs HODL and compute exact daily compounding APY.
@@ -158,6 +158,7 @@
 - **[AI Decision Audit Trail Generator & EU AI Act Compliance Checker](https://shah-limon.github.io/devcrypto-hub/tools/ai-decision-audit-trail-generator.html)** (`AI Agents`) — Paste AI decision logs and instantly generate human-readable audit trails with confidence scores, policy mappings, and EU AI Act compliance summaries — free, client-side, no signup.
 - **[AI Agent Guardrail Policy Builder](https://shah-limon.github.io/devcrypto-hub/tools/ai-agent-guardrail-policy-builder.html)** (`AI Agents`) — Configure guardrail policies for AI agents and export as YAML/JSON for popular frameworks like LangChain, CrewAI, and AutoGen.
 - **[AI Agent Guardrail Audit Log Generator & Compliance Checker](https://shah-limon.github.io/devcrypto-hub/tools/ai-agent-guardrail-audit-log-generator.html)** (`AI Agents`) — Generate compliant audit logs and guardrail policies for AI agent decisions to prove why an action was taken or declined.
+- **[AI Agent Fleet Cost Calculator – Estimate Monthly Spend for Multi-Agent Workflows](https://shah-limon.github.io/devcrypto-hub/tools/ai-agent-fleet-cost-calculator.html)** (`AI Agents`) — Calculate the monthly cost of running N AI coding agents across different LLM providers, models, and task volumes. Compare OpenAI, Anthropic, and open-source options instantly.
 - **[AI Agent API Cost Calculator & Comparison (OpenAI, Anthropic, Gemini)](https://shah-limon.github.io/devcrypto-hub/tools/ai-agent-cost-simulator.html)** (`AI Agents`) — Calculate and compare LLM API costs across OpenAI GPT-4, Claude, Gemini for your AI agent use case with real-time pricing updates.
 - **[AI Agent Memory Graph Visualizer](https://shah-limon.github.io/devcrypto-hub/tools/agent-memory-visualizer.html)** (`AI Agents`) — Paste agent conversation logs and visualize the knowledge graph it builds over time
 
