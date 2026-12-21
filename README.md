@@ -6,7 +6,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 
 > 100% client-side developer calculators, smart contract security tools, x402 / MCP utilities, and royalty-free studio audio packs. Zero cookies, zero logins, zero trackers.
 
-## Interactive Tools (180 Live)
+## Interactive Tools (181 Live)
 | Tool | Category | Live Link |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -94,6 +94,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 | **Nostr NIP-44/NIP-59 Gift Wrap DM Encryption Inspector** | `Security` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/nostr-nip44-nip59-gift-wrap-dm-encryption-in.html) |
 | **Nostr NIP-44 DM Key Rotation & Conversation Migration Auditor** | `Security` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/nostr-nip44-encrypted-dm-key-rotation-migrat.html) |
 | **Nostr NIP-13 Proof-of-Work Mining Difficulty Calculator** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/nostr-nip13-proof-of-work-mining-difficulty-.html) |
+| **Nostr NIP-13 Proof-of-Work Mining Difficulty Calculator** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/nostr-nip13-proof-of-work-mining-difficulty--y6z.html) |
 | **Nostr NIP-13 Proof-of-Work Mining Difficulty Calculator & Target Estimator** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/nostr-nip13-proof-of-work-mining-difficulty--a9g.html) |
 | **Nostr NIP-05 DNS Verification Validator** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/nostr-nip05-dns-verification-validator.html) |
 | **Nostr NIP-04 vs NIP-44 DM Encryption Round-Trip Tester** | `Security` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/nostr-nip04-nip44-dm-encryption-roundtrip-te.html) |
