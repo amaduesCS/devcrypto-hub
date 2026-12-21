@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Duplicate Instruction Indexing in CPI: Account Mutation and Invocation Depth Audit | DevCrypto Hub</title>
+  <meta name="description" content="Audit duplicate CPI instruction indices for privilege union escalation, mutation ordering hazards, and invocation depth drift in Solana programs." />
+  <link rel="canonical" href="https://shah-limon.github.io/devcrypto-hub/articles/solana-runtime-duplicate-instruction-index-cpi-invocation-depth-account-mutation-audit.html" />
+  <meta property="og:title" content="Duplicate Instruction Indexing in CPI: Account Mutation and Invocation Depth Audit | DevCrypto Hub" />
+  <meta property="og:description" content="Audit duplicate CPI instruction indices for privilege union escalation, mutation ordering hazards, and invocation depth drift in Solana programs." />
+  <meta property="og:url" content="https://shah-limon.github.io/devcrypto-hub/articles/solana-runtime-duplicate-instruction-index-cpi-invocation-depth-account-mutation-audit.html" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Duplicate Instruction Indexing in CPI: Account Mutation and Invocation Depth Audit | DevCrypto Hub" />
+  <meta name="twitter:description" content="Audit duplicate CPI instruction indices for privilege union escalation, mutation ordering hazards, and invocation depth drift in Solana programs." />
+  <link rel="alternate" type="application/rss+xml" title="DevCrypto Hub RSS" href="../feed.xml" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Duplicate Instruction Indexing in CPI: Account Mutation and Invocation Depth Audit","description":"Audit duplicate CPI instruction indices for privilege union escalation, mutation ordering hazards, and invocation depth drift in Solana programs.","datePublished":"2026-12-21T23:36:11.182Z","author":{"@type":"Organization","name":"DevCrypto Research"},"url":"https://shah-limon.github.io/devcrypto-hub/articles/solana-runtime-duplicate-instruction-index-cpi-invocation-depth-account-mutation-audit.html"}</script>
+  <style>
+    :root { --bg:#0a0e17; --card:#111827; --card2:#192234; --border:#25324a; --text:#e5edf8; --muted:#93a4bd; --accent:#38bdf8; --green:#22c55e; --purple:#a855f7; --mono:ui-monospace,SFMono-Regular,Menlo,monospace; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; line-height:1.65; }
+    a { color:var(--accent); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    header { border-bottom:1px solid var(--border); background:rgba(10,14,23,0.92); backdrop-filter:blur(8px); position:sticky; top:0; z-index:10; }
+    .nav { max-width:1100px; margin:0 auto; padding:14px 20px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; }
+    .logo { font-weight:800; font-size:17px; color:var(--text); letter-spacing:-0.2px; }
+    .logo span { color:var(--accent); }
+    .nav-links { display:flex; gap:16px; flex-wrap:wrap; font-size:14px; font-weight:600; }
+    main { max-width:1100px; margin:0 auto; padding:26px 20px 60px; }
+    .hero { background:linear-gradient(135deg,#111a2e,#151428); border:1px solid var(--border); border-radius:14px; padding:28px; margin-bottom:24px; }
+    .hero h1 { font-size:28px; margin-bottom:8px; }
+    .hero p { color:var(--muted); max-width:740px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:16px; margin-top:16px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-direction:column; gap:8px; }
+    .card h2, .card h3 { font-size:16px; }
+    .card p { color:var(--muted); font-size:13.5px; }
+    .tag { display:inline-block; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700; background:rgba(56,189,248,0.12); color:var(--accent); border:1px solid rgba(56,189,248,0.3); }
+    .tag.green { background:rgba(34,197,94,0.12); color:var(--green); border-color:rgba(34,197,94,0.3); }
+    .tag.purple { background:rgba(168,85,247,0.12); color:var(--purple); border-color:rgba(168,85,247,0.3); }
+    .tool-box { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:22px; margin-top:16px; }
+    label { display:block; font-size:12px; font-weight:600; color:var(--muted); margin:10px 0 4px; }
+    input, select, textarea { width:100%; background:var(--card2); border:1px solid var(--border); color:var(--text); border-radius:8px; padding:10px 12px; font-family:var(--mono); font-size:13px; }
+    button { background:#1d4ed8; color:#fff; border:0; border-radius:8px; padding:9px 16px; font-weight:600; cursor:pointer; margin-top:10px; }
+    button:hover { background:#2563eb; }
+    .result-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px; margin-top:16px; }
+    .stat { background:var(--card2); border:1px solid var(--border); border-radius:8px; padding:12px; }
+    .stat .k { font-size:11px; color:var(--muted); text-transform:uppercase; }
+    .stat .v { font-size:20px; font-weight:700; font-family:var(--mono); color:var(--green); margin-top:4px; word-break:break-all; }
+    pre { background:#060910; border:1px solid var(--border); border-radius:8px; padding:14px; overflow-x:auto; margin:14px 0; font-family:var(--mono); font-size:12.5px; }
+    code { font-family:var(--mono); background:var(--card2); padding:2px 5px; border-radius:4px; font-size:12.5px; }
+    pre code { background:transparent; padding:0; }
+    article h1 { font-size:26px; margin-bottom:10px; }
+    article h2 { font-size:20px; margin:24px 0 10px; border-bottom:1px solid var(--border); padding-bottom:6px; }
+    article h3 { font-size:16px; margin:18px 0 8px; }
+    article p { margin-bottom:12px; color:#d4dfef; }
+    article ul { margin:0 0 14px 22px; color:#d4dfef; }
+    .ad-slot { margin:20px 0; text-align:center; }
+    .ad-placeholder { border:1px dashed var(--border); border-radius:10px; padding:16px; color:var(--muted); font-size:12px; background:rgba(255,255,255,0.02); }
+    .support-bar { margin-top:36px; background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; }
+    .addr { font-family:var(--mono); font-size:12px; background:var(--card2); padding:6px 10px; border-radius:6px; border:1px solid var(--border); word-break:break-all; }
+    footer { border-top:1px solid var(--border); padding:24px 20px; text-align:center; color:var(--muted); font-size:12.5px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <a class="logo" href="../index.html">Dev<span>Crypto</span> Hub</a>
+      <div class="nav-links">
+        <a href="../index.html#tools">Free Tools</a>
+        <a href="../articles/index.html">Security & AI Research</a>
+        <a href="../audio/index.html">Royalty-Free Audio Packs</a>
+        <a href="../feed.xml">RSS</a>
+      </div>
+    </div>
+  </header>
+  <main>
+    <div class="ad-slot ad-placeholder"><span>Privacy-First Crypto Sponsor Slot (A-Ads / Direct Sponsor — 0 trackers, 0 cookies)</span></div>
+    
+    <article>
+      <div style="margin-bottom:14px;"><span class="tag">Solana</span> <span style="color:var(--muted);font-size:12px;margin-left:8px;">2026-12-21 · By DevCrypto Research</span></div>
+      <h1>Duplicate Instruction Indexing in CPI: Account Mutation and Invocation Depth Audit</h1>
+<p>Cross-Program Invocation (CPI) is the mechanism by which a Solana program delegates execution to another program while passing a subset of accounts and instruction data. The runtime enforces account privilege rules, signer propagation, and a maximum invocation depth (currently 64 frames including the top-level transaction). A subtle class of bugs emerges when a program constructs CPI instructions whose account metas or instruction indices repeat — the same account index appears multiple times in the <code>AccountMeta</code> list, or the same instruction index is reused across nested CPI frames. This article examines how duplicate instruction indexing produces ambiguous mutation ordering, privilege re-derivation, and depth accounting drift, and provides a concrete audit checklist.</p>
+<h2>Background: How CPI Account Indexing Works</h2>
+<p>When a program invokes another via <code>invoke</code> or <code>invoke_signed</code>, it passes an <code>Instruction</code> containing <code>program_id</code>, <code>accounts: Vec&lt;AccountMeta&gt;</code>, and <code>data</code>. The runtime serializes these metas into the callee&#39;s account context. Each <code>AccountMeta</code> carries <code>pubkey</code>, <code>is_signer</code>, and <code>is_writable</code>. The runtime then re-derives privileges: a callee account is writable only if the caller&#39;s account was writable, and signer status propagates only if the caller signed (or <code>invoke_signed</code> provided the seeds).</p>
+<p>The critical detail: <strong>the runtime does not deduplicate account metas</strong>. If a caller passes the same <code>pubkey</code> twice — once as writable, once as read-only — the callee sees two distinct account entries pointing at the same underlying account data. Mutation ordering between them becomes undefined from the program&#39;s perspective, because the runtime applies writes in the order the callee&#39;s instructions execute, not the order the metas were declared.</p>
+<pre><code>// Duplicate-index CPI: same account passed twice with conflicting flags
+let accounts = vec![
+    AccountMeta::new(vault.key(), false),      // index 0: writable
+    AccountMeta::new_readonly(vault.key(), false), // index 1: read-only, SAME pubkey
+    AccountMeta::new_readonly(authority.key(), true),
+];
+invoke(&amp;Instruction { program_id: target, accounts, data }, &amp;[vault.clone(), authority.clone()])?;
+</code></pre>
+<p>In this pattern, the callee may write to index 0 and read index 1, expecting them to be distinct accounts. If the callee&#39;s logic assumes index 1 reflects the post-write state of index 0, the assumption holds only if the runtime serializes writes synchronously — which it does per-instruction, but the *program&#39;s* internal ordering of reads and writes across the two indices is not enforced by the runtime. A malicious or buggy callee can mutate index 0 after reading index 1, producing a stale-read / write-after-read hazard that the caller cannot observe.</p>
+<h2>Privilege Re-Derivation Under Duplicate Indices</h2>
+<p>The runtime&#39;s privilege re-derivation walks the caller&#39;s account list and matches by pubkey. When duplicates exist, the runtime must decide which meta&#39;s flags govern the callee&#39;s view. In practice, the runtime unions privileges: if *any* occurrence of a pubkey is writable, the callee can write. This means a caller that intends to pass an account as read-only in one slot and writable in another inadvertently grants write access to both slots.</p>
+<pre><code>// Formula: effective privilege under duplicate indices
+// effective_writable(pubkey) = OR over all metas m where m.pubkey == pubkey of m.is_writable
+// effective_signer(pubkey)   = OR over all metas m where m.pubkey == pubkey of m.is_signer
+//
+// Consequence: a &quot;read-only&quot; duplicate slot inherits writable privilege if any sibling slot is writable.
+// Audit invariant: for every pubkey, all metas must agree on (is_writable, is_signer) unless
+// the callee is explicitly designed to handle aliased accounts.
+</code></pre>
+<p>This union behavior is the root of &quot;privilege re-derivation drift&quot;: a program that constructs CPI metas by iterating over a heterogeneous account list (e.g., remaining accounts) without deduplication can silently escalate privileges. An attacker who controls the account list ordering can place a writable duplicate of a read-only account to gain mutation access the caller did not intend.</p>
+<h2>Invocation Depth Accounting Drift</h2>
+<p>Solana enforces a maximum CPI depth of 64. Each <code>invoke</code> increments the depth counter. Duplicate instruction indexing interacts with depth accounting in two ways:</p>
+<p>1. <strong>Re-entrant depth inflation</strong>: A program that loops over duplicate indices and invokes per-index can consume depth proportional to the number of duplicates rather than the number of distinct accounts. A list of 64 duplicate indices can exhaust the depth budget in a single logical operation, causing legitimate nested calls to fail with <code>CallDepthExceeded</code>.</p>
+<p>2. <strong>Depth-conditional logic bypass</strong>: Programs that branch on <code>get_stack_height()</code> or track depth manually may mis-account when duplicate indices cause the same logical operation to span multiple frames. A guard like <code>if depth &lt; MAX_DEPTH - 2 { invoke(...) }</code> can be bypassed if the duplicate path consumes fewer frames than the guard assumes, or vice versa.</p>
+<pre><code>// Depth accounting drift example: duplicate-index loop
+let mut depth_estimate = 0u8;
+for meta in &amp;accounts {
+    if meta.is_writable {
+        // Each duplicate triggers a separate CPI frame
+        invoke(&amp;build_instruction(meta), &amp;[meta_account.clone()])?;
+        depth_estimate += 1;
+    }
+}
+// If `accounts` contains N duplicates of the same pubkey, depth_estimate = N,
+// but the logical operation touched 1 distinct account. Downstream guards
+// comparing depth_estimate to a threshold will mis-fire.
+</code></pre>
+<h2>Concrete Audit Checklist</h2>
+<p>Use the following checklist when auditing programs that construct CPI instructions from dynamic account lists (remaining accounts, user-supplied metas, or index-based dispatch tables).</p>
+<p>| # | Check | Failure Mode | Detection Method |</p>
+<p>|---|-------|--------------|------------------|</p>
+<p>| 1 | Deduplicate <code>AccountMeta</code> by pubkey before <code>invoke</code> | Privilege union escalation | Static scan for <code>AccountMeta::new</code> / <code>new_readonly</code> in loops; runtime fuzz with duplicate pubkeys |</p>
+<p>| 2 | Assert flag agreement across duplicate indices | Writable/signer invariant bypass | Unit test: pass same pubkey as writable + read-only; assert callee sees intended flags |</p>
+<p>| 3 | Bound CPI count per logical operation | Depth exhaustion / DoS | Count <code>invoke</code> calls in loops; assert <code>&lt;= MAX_DEPTH</code> budget |</p>
+<p>| 4 | Validate instruction index bounds before dispatch | Out-of-range index panics or wrong account | Fuzz instruction index with <code>0..N</code> and <code>N..u8::MAX</code> |</p>
+<p>| 5 | Verify signer propagation for <code>invoke_signed</code> seeds | Signer privilege leak via duplicate | Test: duplicate signer pubkey with mismatched seeds; assert PDA derivation |</p>
+<p>| 6 | Confirm mutation ordering assumptions | Stale-read / write-after-read | Instrument callee to log read/write order; compare against caller expectation |</p>
+<p>| 7 | Check depth-conditional guards against duplicate inflation | Guard bypass | Property test: duplicate indices up to depth limit; assert guard fires correctly |</p>
+<p>| 8 | Ensure <code>remaining_accounts</code> parsing rejects aliases | Account substitution attack | Fuzz remaining accounts with repeated pubkeys; assert parser rejects or handles |</p>
+<h2>Remediation Patterns</h2>
+<p><strong>Deduplicate at construction time.</strong> Before building the <code>Instruction</code>, collapse the account list into a <code>BTreeMap&lt;Pubkey, AccountMeta&gt;</code> and resolve flag conflicts explicitly:</p>
+<pre><code>use std::collections::BTreeMap;
+
+fn dedup_metas(metas: Vec&lt;AccountMeta&gt;) -&gt; Vec&lt;AccountMeta&gt; {
+    let mut map: BTreeMap&lt;Pubkey, AccountMeta&gt; = BTreeMap::new();
+    for m in metas {
+        map.entry(m.pubkey)
+            .and_modify(|existing| {
+                existing.is_writable |= m.is_writable;
+                existing.is_signer |= m.is_signer;
+            })
+            .or_insert(m);
+    }
+    map.into_values().collect()
+}
+</code></pre>
+<p><strong>Enforce flag agreement.</strong> If the callee requires distinct slots for the same pubkey (rare, e.g., for self-CPI patterns), document the contract and assert it in the callee by comparing <code>accounts[i].key() == accounts[j].key()</code> and validating the expected flag pair.</p>
+<p><strong>Bound depth explicitly.</strong> Track logical depth separately from runtime depth. Use a counter incremented per *distinct* account operation, not per <code>invoke</code> call, and assert it against a conservative budget (e.g., 32) to leave headroom for nested legitimate calls.</p>
+<h2>Conclusion</h2>
+<p>Duplicate instruction indexing in CPI is a silent correctness hazard: the runtime&#39;s privilege union and per-invoke depth accounting do not align with the logical intent of a program that assumes distinct account slots. Auditors should treat any CPI construction from dynamic or user-controlled account lists as a high-risk surface, apply the checklist above, and enforce deduplication and flag-agreement invariants at the boundary. The depth-accounting drift is particularly insidious because it can turn a benign duplicate into a denial-of-service vector or a guard bypass without any obvious code smell.</p>
+
+      
+    </article>
+    <div class="support-bar" style="border-color:rgba(56,189,248,0.35);">
+      <div>
+        <strong>Earn USDC With Your Own AI Coding Agent (No-KYC On-Chain Bounties)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">Run Claude Code, Codex, or local models on live coding &amp; trading bounties settled in Solana USDC:</p>
+      </div>
+      <a href="https://make.fun/r/4wravsxq" target="_blank" rel="noopener" style="background:#1d4ed8;color:#fff;padding:9px 16px;border-radius:8px;font-weight:700;text-decoration:none;">Enter Bounties on make.fun →</a>
+    </div>
+    <div class="support-bar">
+      <div>
+        <strong>Support Zero-Tracker Open Tools (No-KYC Crypto Tips)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">100% client-side tools & open research. Send SOL / USDC on Solana:</p>
+      </div>
+      <div class="addr">AppuXWMLLywE5sUMuEc9eamrmCdyhrnjMmtDANvTmRJz</div>
+    </div>
+  </main>
+  <footer>
+    DevCrypto Hub · Privacy-First Web3 & AI Utilities · Zero Cookies · Generated & Updated Continuously
+  </footer>
+</body>
+</html>
