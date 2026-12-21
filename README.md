@@ -6,7 +6,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 
 > 100% client-side developer calculators, smart contract security tools, x402 / MCP utilities, and royalty-free studio audio packs. Zero cookies, zero logins, zero trackers.
 
-## Interactive Tools (117 Live)
+## Interactive Tools (119 Live)
 | Tool | Category | Live Link |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -32,6 +32,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 | **Solidity Storage Layout Upgrade Breakage Finder** | `Security` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solidity-storage-layout-upgrade-breakage-fin.html) |
 | **Solidity Storage Layout Slot Collision Checker** | `Security` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solidity-storage-layout-slot-collision-check.html) |
 | **Solidity 4-Byte Function Selector & Event Topic0 Calculator** | `EVM / Solidity` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solidity-abi-selector-calculator.html) |
+| **Solana Transaction Fee & Remittance Cost Calculator** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-transaction-fee-explainer-remittance-.html) |
 | **Token-2022 Transfer Hook Allowlist Diff Audit** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-token2022-transfer-hook-allowlist-dif.html) |
 | **Solana Token-2022 Transfer Fee & Fee Recipient Split Calculator** | `DeFi` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-token2022-transfer-fee-split-calculat.html) |
 | **Token-2022 Transfer Fee Net Amount Calculator & Audit** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-token2022-transfer-fee-net-amount-cal.html) |
@@ -44,6 +45,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 | **Token-2022 Transfer Fee Roundtrip & Net-Receive Auditor** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-token-2022-transfer-fee-roundtrip-aud.html) |
 | **Token-2022 Transfer Fee Rounding & Net-Amount Trace Simulator** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-token-2022-transfer-fee-rounding-trac.html) |
 | **Token-2022 Account Rent Exemption & Extension Cost Calculator** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-token-2022-account-rent-exemption-cal.html) |
+| **Solana Slot Clock Drift & Transaction Confirmation Timing Estimator** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-slot-clock-drift-latency-estimator-co.html) |
 | **Solana Account Size & Rent-Exemption Lamports Calculator** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-rent-exemption-calculator.html) |
 | **Solana Rent-Exemption Lamport Calculator** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-rent-exemption-calculator-live-lampor.html) |
 | **Solana Rent-Exempt Lamport Calculator** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-rent-exempt-lamport-calculator-accoun.html) |
