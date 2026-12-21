@@ -4,9 +4,9 @@
 
 ライブサイト: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah-limon.github.io/devcrypto-hub/feed.xml** | AIインデックス: **https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% ブラウザ完結・登録不要・Cookieゼロ。**126 個の開発者ツール**、**128 本のセキュリティ・AI収益化ガイド**、**9 セットのロイヤリティフリー音源**を無料公開中。
+> 100% ブラウザ完結・登録不要・Cookieゼロ。**127 個の開発者ツール**、**128 本のセキュリティ・AI収益化ガイド**、**9 セットのロイヤリティフリー音源**を無料公開中。
 
-## インタラクティブツール一覧 (126)
+## インタラクティブツール一覧 (127)
 - **[Solana Lamports, SOL & Priority Fee Calculator](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html)** (`Solana`) — Convert SOL to Lamports, estimate Solana compute unit priority fees in micro-lamports, and calculate USD cost instantly.
 - **[EVM Wei / Gwei / ETH & Gas Cost Calculator](https://shah-limon.github.io/devcrypto-hub/tools/evm-gas-calculator.html)** (`EVM / Solidity`) — Convert Wei, Gwei, and ETH accurately and estimate EIP-1559 Ethereum, Base, and Arbitrum transaction gas costs.
 - **[DeFi Impermanent Loss & APY/APR Compounding Calculator](https://shah-limon.github.io/devcrypto-hub/tools/defi-il-calculator.html)** (`DeFi Math`) — Simulate Uniswap v2/v3 / Raydium 50-50 liquidity pool impermanent loss vs HODL and compute exact daily compounding APY.
@@ -102,6 +102,7 @@
 - **[EVM Deployment Bytecode Verification Diff Checker](https://shah-limon.github.io/devcrypto-hub/tools/evm-deployment-bytecode-verification-diff-ch.html)** (`EVM`) — Paste two EVM deployment bytecode strings to instantly detect differing opcode ranges, auto-strip constructor arguments, decode PUSH opcodes, and highlight constructor argument boundaries to verify contract deployments match across chains.
 - **[EIP-7702 Delegation Designator Gas Calculator & Safety Checker](https://shah-limon.github.io/devcrypto-hub/tools/evm-delegation-designator-eip7702-calculator.html)** (`EVM`) — Calculate the exact gas overhead of an EIP-7702 authorization tuple, preview delegation effects on any EOA, and validate designator safety before signing — entirely client-side.
 - **[EVM Calldata & Function Selector Decoder (Offline, Client-Side)](https://shah-limon.github.io/devcrypto-hub/tools/evm-calldata-selector-calldata-decoder-offli.html)** (`EVM`) — Decode raw EVM transaction calldata into a 4-byte function selector and ABI-typed arguments entirely in your browser, with zero backend calls.
+- **[EVM Calldata & Blob Gas Cost Calculator (EIP-4844 + Compressed Tx)](https://shah-limon.github.io/devcrypto-hub/tools/evm-calldata-cost-gas-price-calculator-compr.html)** (`DevTools`) — Free browser calculator that estimates transaction cost for EVM chains by parsing calldata hex, separating zero vs non-zero bytes, and computing L1 data gas, EIP-4844 blob fees, and total ETH cost with live gas price inputs.
 - **[EVM Calldata & 4-Byte Selector Decoder](https://shah-limon.github.io/devcrypto-hub/tools/evm-calldata-4byte-selector-decoder.html)** (`EVM`) — Decode Ethereum calldata and 4-byte function selectors offline using a built-in signature lookup table and ABI type parser.
 - **[ERC-4626 Vault Inflation Attack Profit Calculator](https://shah-limon.github.io/devcrypto-hub/tools/erc4626-inflation-attack-profit-calculator-f.html)** (`DeFi`) — Calculate exact profit from ERC-4626 first-deposit inflation attacks by modeling share price manipulation, gas costs, and deposit/withdrawal amounts with interactive Foundry test generation.
 - **[ERC-4337 Paymaster Gas Sponsorship & Billing Engine](https://shah-limon.github.io/devcrypto-hub/tools/erc4337-paymaster-gas-sponsorship-billing-engine.html)** (`EVM`) — Simulate and calculate paymaster gas sponsorship costs, userop validation gas, and billing splits for ERC-4337 smart accounts.
