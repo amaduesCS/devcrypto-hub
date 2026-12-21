@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ERC-4337 Paymaster Gas Accounting and Bundler Griefing Audit Blueprint | DevCrypto Hub</title>
+  <meta name="description" content="Audit ERC-4337 paymaster gas accounting: fuzz postOp reverts, inflated bundler limits, and deposit-drain vectors across EntryPoint v0.6/v0.7." />
+  <link rel="canonical" href="https://shah-limon.github.io/devcrypto-hub/articles/erc-4337-userop-bundler-paymaster-griefing-g.html" />
+  <meta property="og:title" content="ERC-4337 Paymaster Gas Accounting and Bundler Griefing Audit Blueprint | DevCrypto Hub" />
+  <meta property="og:description" content="Audit ERC-4337 paymaster gas accounting: fuzz postOp reverts, inflated bundler limits, and deposit-drain vectors across EntryPoint v0.6/v0.7." />
+  <meta property="og:url" content="https://shah-limon.github.io/devcrypto-hub/articles/erc-4337-userop-bundler-paymaster-griefing-g.html" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="ERC-4337 Paymaster Gas Accounting and Bundler Griefing Audit Blueprint | DevCrypto Hub" />
+  <meta name="twitter:description" content="Audit ERC-4337 paymaster gas accounting: fuzz postOp reverts, inflated bundler limits, and deposit-drain vectors across EntryPoint v0.6/v0.7." />
+  <link rel="alternate" type="application/rss+xml" title="DevCrypto Hub RSS" href="../feed.xml" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"ERC-4337 Paymaster Gas Accounting and Bundler Griefing Audit Blueprint","description":"Audit ERC-4337 paymaster gas accounting: fuzz postOp reverts, inflated bundler limits, and deposit-drain vectors across EntryPoint v0.6/v0.7.","datePublished":"2026-12-21T22:05:53.487Z","author":{"@type":"Organization","name":"DevCrypto Research"},"url":"https://shah-limon.github.io/devcrypto-hub/articles/erc-4337-userop-bundler-paymaster-griefing-g.html"}</script>
+  <style>
+    :root { --bg:#0a0e17; --card:#111827; --card2:#192234; --border:#25324a; --text:#e5edf8; --muted:#93a4bd; --accent:#38bdf8; --green:#22c55e; --purple:#a855f7; --mono:ui-monospace,SFMono-Regular,Menlo,monospace; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; line-height:1.65; }
+    a { color:var(--accent); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    header { border-bottom:1px solid var(--border); background:rgba(10,14,23,0.92); backdrop-filter:blur(8px); position:sticky; top:0; z-index:10; }
+    .nav { max-width:1100px; margin:0 auto; padding:14px 20px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; }
+    .logo { font-weight:800; font-size:17px; color:var(--text); letter-spacing:-0.2px; }
+    .logo span { color:var(--accent); }
+    .nav-links { display:flex; gap:16px; flex-wrap:wrap; font-size:14px; font-weight:600; }
+    main { max-width:1100px; margin:0 auto; padding:26px 20px 60px; }
+    .hero { background:linear-gradient(135deg,#111a2e,#151428); border:1px solid var(--border); border-radius:14px; padding:28px; margin-bottom:24px; }
+    .hero h1 { font-size:28px; margin-bottom:8px; }
+    .hero p { color:var(--muted); max-width:740px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:16px; margin-top:16px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-direction:column; gap:8px; }
+    .card h2, .card h3 { font-size:16px; }
+    .card p { color:var(--muted); font-size:13.5px; }
+    .tag { display:inline-block; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700; background:rgba(56,189,248,0.12); color:var(--accent); border:1px solid rgba(56,189,248,0.3); }
+    .tag.green { background:rgba(34,197,94,0.12); color:var(--green); border-color:rgba(34,197,94,0.3); }
+    .tag.purple { background:rgba(168,85,247,0.12); color:var(--purple); border-color:rgba(168,85,247,0.3); }
+    .tool-box { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:22px; margin-top:16px; }
+    label { display:block; font-size:12px; font-weight:600; color:var(--muted); margin:10px 0 4px; }
+    input, select, textarea { width:100%; background:var(--card2); border:1px solid var(--border); color:var(--text); border-radius:8px; padding:10px 12px; font-family:var(--mono); font-size:13px; }
+    button { background:#1d4ed8; color:#fff; border:0; border-radius:8px; padding:9px 16px; font-weight:600; cursor:pointer; margin-top:10px; }
+    button:hover { background:#2563eb; }
+    .result-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px; margin-top:16px; }
+    .stat { background:var(--card2); border:1px solid var(--border); border-radius:8px; padding:12px; }
+    .stat .k { font-size:11px; color:var(--muted); text-transform:uppercase; }
+    .stat .v { font-size:20px; font-weight:700; font-family:var(--mono); color:var(--green); margin-top:4px; word-break:break-all; }
+    pre { background:#060910; border:1px solid var(--border); border-radius:8px; padding:14px; overflow-x:auto; margin:14px 0; font-family:var(--mono); font-size:12.5px; }
+    code { font-family:var(--mono); background:var(--card2); padding:2px 5px; border-radius:4px; font-size:12.5px; }
+    pre code { background:transparent; padding:0; }
+    article h1 { font-size:26px; margin-bottom:10px; }
+    article h2 { font-size:20px; margin:24px 0 10px; border-bottom:1px solid var(--border); padding-bottom:6px; }
+    article h3 { font-size:16px; margin:18px 0 8px; }
+    article p { margin-bottom:12px; color:#d4dfef; }
+    article ul { margin:0 0 14px 22px; color:#d4dfef; }
+    .ad-slot { margin:20px 0; text-align:center; }
+    .ad-placeholder { border:1px dashed var(--border); border-radius:10px; padding:16px; color:var(--muted); font-size:12px; background:rgba(255,255,255,0.02); }
+    .support-bar { margin-top:36px; background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; }
+    .addr { font-family:var(--mono); font-size:12px; background:var(--card2); padding:6px 10px; border-radius:6px; border:1px solid var(--border); word-break:break-all; }
+    footer { border-top:1px solid var(--border); padding:24px 20px; text-align:center; color:var(--muted); font-size:12.5px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <a class="logo" href="../index.html">Dev<span>Crypto</span> Hub</a>
+      <div class="nav-links">
+        <a href="../index.html#tools">Free Tools</a>
+        <a href="../articles/index.html">Security & AI Research</a>
+        <a href="../audio/index.html">Royalty-Free Audio Packs</a>
+        <a href="../feed.xml">RSS</a>
+      </div>
+    </div>
+  </header>
+  <main>
+    <div class="ad-slot ad-placeholder"><span>Privacy-First Crypto Sponsor Slot (A-Ads / Direct Sponsor — 0 trackers, 0 cookies)</span></div>
+    
+    <article>
+      <div style="margin-bottom:14px;"><span class="tag">Security</span> <span style="color:var(--muted);font-size:12px;margin-left:8px;">2026-12-21 · By DevCrypto Research</span></div>
+      <h1>ERC-4337 Paymaster Gas Accounting and Bundler Griefing Audit Blueprint</h1>
+<h2>Threat Model Overview</h2>
+<p>ERC-4337 splits gas accounting across three parties: the <strong>UserOperation sender</strong>, the <strong>bundler</strong> (which submits <code>handleOps</code>), and the <strong>paymaster</strong> (which sponsors gas). The EntryPoint contract enforces a strict accounting invariant: after <code>handleOps</code>, the paymaster&#39;s deposit must cover <code>actualGasCost</code> computed from <code>preGas - postGas</code> plus a <code>postOp</code> gas stipend. Griefing arises when an attacker crafts a UserOp that:</p>
+<p>1. <strong>Inflates validation gas</strong> beyond what the bundler simulated (<code>validationGasLimit</code> mismatch).</p>
+<p>2. <strong>Forces <code>postOp</code> to revert</strong> while still consuming the full <code>postOpGasLimit</code>, charging the paymaster for a no-op.</p>
+<p>3. <strong>Exploits bundler-controlled <code>gasLimits</code></strong> in <code>handleOps</code> — the bundler sets <code>verificationGasLimit</code>, <code>callGasLimit</code>, <code>preVerificationGas</code>, and <code>paymasterPostOpGasLimit</code> — and a malicious bundler can pass inflated limits that bypass <code>simulateValidation</code> bounds.</p>
+<p>The core invariant to audit: <strong>paymaster deposit delta per UserOp ≤ (simulated gas × tx.gasprice) + safety margin</strong>, for *all* bundler-supplied limits.</p>
+<p>---</p>
+<h2>Architecture: Where Gas Leaks</h2>
+<pre><code>UserOp ──► Bundler ──► EntryPoint.handleOps()
+                          │
+                          ├─ validateUserOp()      [sender validation]
+                          ├─ validatePaymasterUserOp()  [paymaster validation]
+                          ├─ innerHandleOp()       [execution]
+                          └─ postOp()              [paymaster post-op]
+</code></pre>
+<p><strong>Leak vector A — Validation gas overrun.</strong> <code>validatePaymasterUserOp</code> returns <code>(context, validationData)</code>. If the paymaster does external calls (e.g., oracle reads) whose gas cost depends on state the attacker controls (storage slot cold/warm, token balance branches), the actual validation gas can exceed the bundler&#39;s <code>verificationGasLimit</code> estimate. EntryPoint v0.6 does <strong>not</strong> revert on overrun; it simply charges the paymaster for the actual gas consumed up to the limit, but the *bundler* can set <code>verificationGasLimit</code> arbitrarily high (up to <code>block.gaslimit</code>) and the paymaster pays.</p>
+<p><strong>Leak vector B — <code>postOp</code> revert.</strong> In v0.6, if <code>postOp</code> reverts, EntryPoint catches it and still charges <code>postOpGasLimit</code> from the paymaster deposit. An attacker who can make <code>postOp</code> revert (e.g., by draining a token the paymaster swaps in <code>postOp</code>) forces the paymaster to pay for a failed post-op.</p>
+<p><strong>Leak vector C — Bundler-controlled limits.</strong> <code>handleOps</code> accepts <code>UserOperation[]</code> where each op carries its own <code>callGasLimit</code>, <code>verificationGasLimit</code>, <code>preVerificationGas</code>, <code>paymasterPostOpGasLimit</code>. A malicious bundler can inflate these to drain the paymaster deposit, then submit the tx and pocket the difference (since the bundler receives the <code>actualGasCost</code> refund from EntryPoint, minus the <code>tx.gasprice</code> it paid).</p>
+<p>---</p>
+<h2>Runnable Audit Harness</h2>
+<h3>1. Foundry test: deposit-drain via inflated <code>verificationGasLimit</code></h3>
+<pre><code>// test/PaymasterDrain.t.sol
+pragma solidity ^0.8.23;
+
+import &quot;forge-std/Test.sol&quot;;
+import {EntryPoint} from &quot;account-abstraction/core/EntryPoint.sol&quot;;
+import {IEntryPoint} from &quot;account-abstraction/interfaces/IEntryPoint.sol&quot;;
+import {UserOperation} from &quot;account-abstraction/interfaces/UserOperation.sol&quot;;
+import {PackedUserOperation} from &quot;account-abstraction/interfaces/PackedUserOperation.sol&quot;;
+
+contract DrainPaymaster is Test {
+    IEntryPoint ep;
+    address paymaster;
+    address sender;
+
+    function setUp() public {
+        ep = IEntryPoint(address(new EntryPoint()));
+        paymaster = address(new MockPaymaster(address(ep)));
+        sender = address(new MockSender(address(ep)));
+        vm.deal(paymaster, 100 ether);
+        ep.depositTo{value: 100 ether}(paymaster);
+    }
+
+    function test_inflatedVerificationGasDrainsDeposit() public {
+        uint256 before_ = ep.balanceOf(paymaster);
+        PackedUserOperation memory op = PackedUserOperation({
+            sender: sender,
+            nonce: 0,
+            initCode: &quot;&quot;,
+            callData: &quot;&quot;,
+            accountGasLimits: bytes32(uint256(1_000_000) &lt;&lt; 128 | 1_000_000),
+            preVerificationGas: 50_000,
+            gasFees: bytes32(uint256(1 gwei) &lt;&lt; 128 | 1 gwei),
+            paymasterAndData: abi.encodePacked(paymaster, uint128(1_000_000), uint128(1_000_000)),
+            signature: &quot;&quot;
+        });
+        // Bundler inflates verificationGasLimit to 30M
+        op.accountGasLimits = bytes32(uint256(30_000_000) &lt;&lt; 128 | 1_000_000);
+        PackedUserOperation[] memory ops = new PackedUserOperation[](1);
+        ops[0] = op;
+        ep.handleOps(ops, payable(address(this)));
+        uint256 after_ = ep.balanceOf(paymaster);
+        emit log_named_uint(&quot;Deposit delta&quot;, before_ - after_);
+        assertGt(before_ - after_, 0.01 ether, &quot;paymaster drained&quot;);
+    }
+}
+</code></pre>
+<h3>2. Fuzz harness for <code>postOp</code> revert griefing</h3>
+<pre><code>// test/PostOpRevertFuzz.t.sol
+function testFuzz_postOpRevertChargesPaymaster(uint96 postOpGasLimit, uint256 revertBias) public {
+    postOpGasLimit = uint96(bound(postOpGasLimit, 10_000, 500_000));
+    MockPaymaster pm = MockPaymaster(paymaster);
+    pm.setRevertPostOp(revertBias % 2 == 0);
+
+    uint256 before_ = ep.balanceOf(paymaster);
+    PackedUserOperation memory op = _baseOp();
+    op.paymasterAndData = abi.encodePacked(
+        paymaster, uint128(100_000), uint128(postOpGasLimit)
+    );
+    PackedUserOperation[] memory ops = new PackedUserOperation[](1);
+    ops[0] = op;
+
+    ep.handleOps(ops, payable(address(this)));
+    uint256 spent = before_ - ep.balanceOf(paymaster);
+    // Invariant: spent &lt;= postOpGasLimit * tx.gasprice + validationGas * tx.gasprice
+    assertLe(spent, uint256(postOpGasLimit) * tx.gasprice + 200_000 * tx.gasprice);
+}
+</code></pre>
+<h3>3. Bundler-limit bypass check (v0.7 <code>PackedUserOperation</code>)</h3>
+<pre><code>// scripts/check_bundler_limits.ts
+import { createPublicClient, http, parseAbi } from &quot;viem&quot;;
+
+const EP = &quot;0x0000000071727De22E5E9d8BAf0edAc6f37da032&quot;; // v0.7
+const abi = parseAbi([
+  &quot;function handleOps((address,uint256,bytes,bytes,bytes32,uint256,bytes32,bytes,bytes)[] ops, address payable beneficiary)&quot;
+]);
+
+export async function auditBundlerLimits(op: any, bundlerUrl: string) {
+  const client = createPublicClient({ transport: http(bundlerUrl) });
+  // Query bundler&#39;s eth_estimateUserOperationGas
+  const est = await client.request({
+    method: &quot;eth_estimateUserOperationGas&quot;,
+    params: [op, EP],
+  } as any);
+  const limits = {
+    verificationGasLimit: BigInt(op.accountGasLimits.slice(0, 66)),
+    callGasLimit: BigInt(&quot;0x&quot; + op.accountGasLimits.slice(66)),
+    preVerificationGas: BigInt(op.preVerificationGas),
+  };
+  // Flag if bundler estimate &lt; op limits by &gt;20%
+  const ratio = Number(limits.verificationGasLimit) / Number(est.verificationGasLimit);
+  if (ratio &gt; 1.2) {
+    console.warn(`⚠ Bundler limit inflation: ${ratio.toFixed(2)}x`);
+  }
+  return { limits, est, ratio };
+}
+</code></pre>
+<p>---</p>
+<h2>Execution Checklist</h2>
+<ul>
+<li>[ ] <strong>Enumerate paymaster external calls</strong> in <code>validatePaymasterUserOp</code> and <code>postOp</code>; mark any that read attacker-controlled storage or call untrusted contracts.</li>
+<li>[ ] <strong>Bound <code>postOp</code> gas</strong>: enforce <code>postOpGasLimit ≤ 100k</code> in paymaster config; reject ops exceeding it in <code>validatePaymasterUserOp</code>.</li>
+<li>[ ] <strong>Simulate with adversarial limits</strong>: run <code>eth_estimateUserOperationGas</code> against a bundler you control, then re-run <code>handleOps</code> with 3× inflated limits; assert deposit delta ≤ 1.5× simulated cost.</li>
+<li>[ ] <strong>Fuzz <code>postOp</code> revert paths</strong>: use Foundry invariant testing (<code>invariant_depositMonotonic</code>) with <code>postOp</code> revert bias.</li>
+<li>[ ] <strong>Check v0.6 vs v0.7 semantics</strong>: v0.7 adds <code>paymasterPostOpGasLimit</code> to <code>paymasterAndData</code>; verify your paymaster reads the correct offset (v0.6: bytes 20..52; v0.7: bytes 20..52 + 52..68).</li>
+<li>[ ] <strong>Rate-limit bundler submissions</strong>: cap <code>verificationGasLimit</code> per op at the paymaster level via a <code>maxVerificationGas</code> constant.</li>
+<li>[ ] <strong>Monitor deposit delta per block</strong>: alert if <code>depositDelta / opCount &gt; threshold</code>.</li>
+<li>[ ] <strong>Test <code>simulateValidation</code> vs <code>handleOps</code> divergence</strong>: any op that passes simulation but costs &gt;2× in <code>handleOps</code> is a griefing candidate.</li>
+</ul>
+<p>---</p>
+<h2>Business Ledger</h2>
+<p><strong>Startup cost (audit engagement):</strong></p>
+<ul>
+<li>Foundry + Anvil toolchain: $0</li>
+<li>Forked mainnet RPC (Alchemy/Infura): $49/mo</li>
+<li>Auditor time (2 senior, 3 weeks): ~$45,000</li>
+<li>Bug bounty reserve (Immunefi tier): $25,000</li>
+<li><strong>Total: ~$70,000</strong></li>
+</ul>
+<p><strong>Pricing / yield model:</strong></p>
+<ul>
+<li>Audit-as-a-service: $15k–$40k per paymaster contract</li>
+<li>Retainer monitoring: $2k/mo per client</li>
+<li>Yield: 3 clients/quarter → $90k–$120k revenue, 60% gross margin</li>
+</ul>
+<p><strong>CAC / LTV:</strong></p>
+<ul>
+<li>CAC (conference + content + outbound): ~$4,500 per closed client</li>
+<li>LTV (audit + 12mo retainer): ~$39,000</li>
+<li>LTV:CAC ≈ 8.7:1</li>
+<li>Payback period: ~2.5 months</li>
+</ul>
+<p><strong>North Star metric:</strong> *Deposit-drain vectors caught per audit* (target ≥ 3 per engagement; leading indicator of audit quality).</p>
+<p><strong>Risk red lines:</strong></p>
+<ul>
+<li>Never sign off on a paymaster without a fuzz harness covering <code>postOp</code> revert.</li>
+<li>Reject any engagement where bundler limits are not independently reproducible.</li>
+<li>Hard stop: if <code>postOpGasLimit &gt; 200k</code> in production config, flag as critical.</li>
+</ul>
+<p>---</p>
+<h2>Concrete Snippet: Paymaster Guard</h2>
+<pre><code>// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.23;
+
+abstract contract GasGuardPaymaster {
+    uint256 constant MAX_VERIFICATION_GAS = 300_000;
+    uint256 constant MAX_POSTOP_GAS = 100_000;
+
+    function _validateLimits(
+        uint256 verificationGasLimit,
+        uint256 postOpGasLimit
+    ) internal pure {
+        require(verificationGasLimit &lt;= MAX_VERIFICATION_GAS, &quot;VGAS_HIGH&quot;);
+        require(postOpGasLimit &lt;= MAX_POSTOP_GAS, &quot;POSTOP_HIGH&quot;);
+    }
+}
+</code></pre>
+<p>Call <code>_validateLimits</code> at the top of <code>validatePaymasterUserOp</code> using the limits decoded from <code>paymasterAndData</code>. This single guard closes Leak Vectors A and C for any bundler that inflates limits.</p>
+<p>---</p>
+<h2>v0.6 vs v0.7 Delta</h2>
+<p>| Concern | v0.6 | v0.7 |</p>
+<p>|---|---|---|</p>
+<p>| <code>paymasterAndData</code> layout | <code>paymaster(20) ‖ verificationGasLimit(16) ‖ postOpGasLimit(16)</code> | Same, but <code>postOpGasLimit</code> is now enforced separately |</p>
+<p>| <code>postOp</code> revert handling | Charges full <code>postOpGasLimit</code> | Charges actual gas up to limit |</p>
+<p>| <code>handleOps</code> beneficiary | <code>payable</code> | <code>payable</code> (unchanged) |</p>
+<p>| Simulation bypass | <code>simulateValidation</code> returns <code>validUntil/validAfter</code> | Adds <code>paymasterPostOpGasLimit</code> to simulation |</p>
+<p>Audit both paths; v0.7&#39;s <code>postOp</code> actual-gas charging reduces but does not eliminate revert griefing.</p>
+
+      
+    </article>
+    <div class="support-bar" style="border-color:rgba(56,189,248,0.35);">
+      <div>
+        <strong>Earn USDC With Your Own AI Coding Agent (No-KYC On-Chain Bounties)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">Run Claude Code, Codex, or local models on live coding &amp; trading bounties settled in Solana USDC:</p>
+      </div>
+      <a href="https://make.fun/r/4wravsxq" target="_blank" rel="noopener" style="background:#1d4ed8;color:#fff;padding:9px 16px;border-radius:8px;font-weight:700;text-decoration:none;">Enter Bounties on make.fun →</a>
+    </div>
+    <div class="support-bar">
+      <div>
+        <strong>Support Zero-Tracker Open Tools (No-KYC Crypto Tips)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">100% client-side tools & open research. Send SOL / USDC on Solana:</p>
+      </div>
+      <div class="addr">AppuXWMLLywE5sUMuEc9eamrmCdyhrnjMmtDANvTmRJz</div>
+    </div>
+  </main>
+  <footer>
+    DevCrypto Hub · Privacy-First Web3 & AI Utilities · Zero Cookies · Generated & Updated Continuously
+  </footer>
+</body>
+</html>
