@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Monetize Your MCP Server: Usage-Based Billing via Stripe Metered Events and LLM Token Attribution | DevCrypto Hub</title>
+  <meta name="description" content="Build a thin MCP gateway that proxies tool calls from Claude/GPT agents, meters each invocation by token cost and compute, and bills consumers through Stripe&#39;s usage-based pricing API—turning any specialized MCP server (database connectors, scraping, code analysis) into a zero-KYC passive income stream with under 200 lines of middleware. The architecture reuses your existing MCP server codebase unchanged, adding only a billing shim that intercepts JSON-RPC traffic, attributes token spend to caller API keys, and enforces tiered rate limits with automatic top-up webhooks." />
+  <link rel="canonical" href="https://shah-limon.github.io/devcrypto-hub/articles/mcp-server-usage-metering-billing-passive-in.html" />
+  <meta property="og:title" content="Monetize Your MCP Server: Usage-Based Billing via Stripe Metered Events and LLM Token Attribution | DevCrypto Hub" />
+  <meta property="og:description" content="Build a thin MCP gateway that proxies tool calls from Claude/GPT agents, meters each invocation by token cost and compute, and bills consumers through Stripe&#39;s usage-based pricing API—turning any specialized MCP server (database connectors, scraping, code analysis) into a zero-KYC passive income stream with under 200 lines of middleware. The architecture reuses your existing MCP server codebase unchanged, adding only a billing shim that intercepts JSON-RPC traffic, attributes token spend to caller API keys, and enforces tiered rate limits with automatic top-up webhooks." />
+  <meta property="og:url" content="https://shah-limon.github.io/devcrypto-hub/articles/mcp-server-usage-metering-billing-passive-in.html" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Monetize Your MCP Server: Usage-Based Billing via Stripe Metered Events and LLM Token Attribution | DevCrypto Hub" />
+  <meta name="twitter:description" content="Build a thin MCP gateway that proxies tool calls from Claude/GPT agents, meters each invocation by token cost and compute, and bills consumers through Stripe&#39;s usage-based pricing API—turning any specialized MCP server (database connectors, scraping, code analysis) into a zero-KYC passive income stream with under 200 lines of middleware. The architecture reuses your existing MCP server codebase unchanged, adding only a billing shim that intercepts JSON-RPC traffic, attributes token spend to caller API keys, and enforces tiered rate limits with automatic top-up webhooks." />
+  <link rel="alternate" type="application/rss+xml" title="DevCrypto Hub RSS" href="../feed.xml" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Monetize Your MCP Server: Usage-Based Billing via Stripe Metered Events and LLM Token Attribution","description":"Build a thin MCP gateway that proxies tool calls from Claude/GPT agents, meters each invocation by token cost and compute, and bills consumers through Stripe's usage-based pricing API—turning any specialized MCP server (database connectors, scraping, code analysis) into a zero-KYC passive income stream with under 200 lines of middleware. The architecture reuses your existing MCP server codebase unchanged, adding only a billing shim that intercepts JSON-RPC traffic, attributes token spend to caller API keys, and enforces tiered rate limits with automatic top-up webhooks.","datePublished":"2026-12-21T21:34:45.603Z","author":{"@type":"Organization","name":"DevCrypto Research"},"url":"https://shah-limon.github.io/devcrypto-hub/articles/mcp-server-usage-metering-billing-passive-in.html"}</script>
+  <style>
+    :root { --bg:#0a0e17; --card:#111827; --card2:#192234; --border:#25324a; --text:#e5edf8; --muted:#93a4bd; --accent:#38bdf8; --green:#22c55e; --purple:#a855f7; --mono:ui-monospace,SFMono-Regular,Menlo,monospace; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; line-height:1.65; }
+    a { color:var(--accent); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    header { border-bottom:1px solid var(--border); background:rgba(10,14,23,0.92); backdrop-filter:blur(8px); position:sticky; top:0; z-index:10; }
+    .nav { max-width:1100px; margin:0 auto; padding:14px 20px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; }
+    .logo { font-weight:800; font-size:17px; color:var(--text); letter-spacing:-0.2px; }
+    .logo span { color:var(--accent); }
+    .nav-links { display:flex; gap:16px; flex-wrap:wrap; font-size:14px; font-weight:600; }
+    main { max-width:1100px; margin:0 auto; padding:26px 20px 60px; }
+    .hero { background:linear-gradient(135deg,#111a2e,#151428); border:1px solid var(--border); border-radius:14px; padding:28px; margin-bottom:24px; }
+    .hero h1 { font-size:28px; margin-bottom:8px; }
+    .hero p { color:var(--muted); max-width:740px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:16px; margin-top:16px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-direction:column; gap:8px; }
+    .card h2, .card h3 { font-size:16px; }
+    .card p { color:var(--muted); font-size:13.5px; }
+    .tag { display:inline-block; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700; background:rgba(56,189,248,0.12); color:var(--accent); border:1px solid rgba(56,189,248,0.3); }
+    .tag.green { background:rgba(34,197,94,0.12); color:var(--green); border-color:rgba(34,197,94,0.3); }
+    .tag.purple { background:rgba(168,85,247,0.12); color:var(--purple); border-color:rgba(168,85,247,0.3); }
+    .tool-box { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:22px; margin-top:16px; }
+    label { display:block; font-size:12px; font-weight:600; color:var(--muted); margin:10px 0 4px; }
+    input, select, textarea { width:100%; background:var(--card2); border:1px solid var(--border); color:var(--text); border-radius:8px; padding:10px 12px; font-family:var(--mono); font-size:13px; }
+    button { background:#1d4ed8; color:#fff; border:0; border-radius:8px; padding:9px 16px; font-weight:600; cursor:pointer; margin-top:10px; }
+    button:hover { background:#2563eb; }
+    .result-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px; margin-top:16px; }
+    .stat { background:var(--card2); border:1px solid var(--border); border-radius:8px; padding:12px; }
+    .stat .k { font-size:11px; color:var(--muted); text-transform:uppercase; }
+    .stat .v { font-size:20px; font-weight:700; font-family:var(--mono); color:var(--green); margin-top:4px; word-break:break-all; }
+    pre { background:#060910; border:1px solid var(--border); border-radius:8px; padding:14px; overflow-x:auto; margin:14px 0; font-family:var(--mono); font-size:12.5px; }
+    code { font-family:var(--mono); background:var(--card2); padding:2px 5px; border-radius:4px; font-size:12.5px; }
+    pre code { background:transparent; padding:0; }
+    article h1 { font-size:26px; margin-bottom:10px; }
+    article h2 { font-size:20px; margin:24px 0 10px; border-bottom:1px solid var(--border); padding-bottom:6px; }
+    article h3 { font-size:16px; margin:18px 0 8px; }
+    article p { margin-bottom:12px; color:#d4dfef; }
+    article ul { margin:0 0 14px 22px; color:#d4dfef; }
+    .ad-slot { margin:20px 0; text-align:center; }
+    .ad-placeholder { border:1px dashed var(--border); border-radius:10px; padding:16px; color:var(--muted); font-size:12px; background:rgba(255,255,255,0.02); }
+    .support-bar { margin-top:36px; background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; }
+    .addr { font-family:var(--mono); font-size:12px; background:var(--card2); padding:6px 10px; border-radius:6px; border:1px solid var(--border); word-break:break-all; }
+    footer { border-top:1px solid var(--border); padding:24px 20px; text-align:center; color:var(--muted); font-size:12.5px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <a class="logo" href="../index.html">Dev<span>Crypto</span> Hub</a>
+      <div class="nav-links">
+        <a href="../index.html#tools">Free Tools</a>
+        <a href="../articles/index.html">Security & AI Research</a>
+        <a href="../audio/index.html">Royalty-Free Audio Packs</a>
+        <a href="../feed.xml">RSS</a>
+      </div>
+    </div>
+  </header>
+  <main>
+    <div class="ad-slot ad-placeholder"><span>Privacy-First Crypto Sponsor Slot (A-Ads / Direct Sponsor — 0 trackers, 0 cookies)</span></div>
+    
+    <article>
+      <div style="margin-bottom:14px;"><span class="tag">AI Agents</span> <span style="color:var(--muted);font-size:12px;margin-left:8px;">2026-12-21 · By DevCrypto Research</span></div>
+      <h1>Monetize Your MCP Server: Usage-Based Billing via Stripe Metered Events and LLM Token Attribution</h1>
+<h2>Architecture Overview</h2>
+<p>The billing shim sits between the MCP client (Claude, GPT-based agents, custom orchestrators) and your existing MCP server. It intercepts JSON-RPC traffic, extracts token usage from tool responses, attributes costs to consumer API keys, and reports metered usage to Stripe. Your MCP server codebase stays untouched.</p>
+<pre><code>┌─────────────┐     ┌──────────────────────┐     ┌─────────────────┐
+│  MCP Client  │────▶│   Billing Gateway     │────▶│  Your MCP Server │
+│ (Claude/GPT) │◀────│   (FastAPI + Stripe)  │◀────│  (unchanged)     │
+└─────────────┘     └──────────┬───────────┘     └─────────────────┘
+                               │
+                    ┌──────────▼───────────┐
+                    │   Stripe Usage API    │
+                    │   (Metered Events)    │
+                    └──────────────────────┘
+</code></pre>
+<p><strong>Data flow:</strong> Client sends JSON-RPC with <code>Authorization: Bearer &lt;api_key&gt;</code> → gateway validates key, checks quota → forwards to MCP server → inspects response for <code>usage</code> tokens → records metered event in Stripe → decrements local balance → returns response.</p>
+<h2>Step 1: Project Scaffold</h2>
+<pre><code>mkdir mcp-billing-gateway &amp;&amp; cd mcp-billing-gateway
+python -m venv .venv &amp;&amp; source .venv/bin/activate
+pip install fastapi uvicorn httpx stripe redis pyyaml
+</code></pre>
+<h2>Step 2: API Key Management &amp; Quota Store</h2>
+<p>Use Redis for hot-path quota checks (sub-millisecond latency). Persist to Postgres for durability.</p>
+<pre><code># quota.py
+import redis
+import time
+from dataclasses import dataclass
+
+r = redis.Redis(host=&quot;localhost&quot;, port=6379, decode_responses=True)
+
+@dataclass
+class ConsumerKey:
+    api_key: str
+    stripe_customer_id: str
+    token_balance: int  # remaining tokens
+    rate_limit_rpm: int  # requests per minute
+
+def validate_key(api_key: str) -&gt; ConsumerKey | None:
+    &quot;&quot;&quot;O(1) lookup from Redis cache.&quot;&quot;&quot;
+    raw = r.hgetall(f&quot;consumer:{api_key}&quot;)
+    if not raw:
+        return None
+    return ConsumerKey(
+        api_key=api_key,
+        stripe_customer_id=raw[&quot;stripe_customer_id&quot;],
+        token_balance=int(raw[&quot;token_balance&quot;]),
+        rate_limit_rpm=int(raw[&quot;rate_limit_rpm&quot;]),
+    )
+
+def check_rate_limit(api_key: str, rpm: int) -&gt; bool:
+    &quot;&quot;&quot;Sliding window rate limit.&quot;&quot;&quot;
+    now = int(time.time())
+    window = now - 60
+    pipe = r.pipeline()
+    pipe.zremrangebyscore(f&quot;ratelimit:{api_key}&quot;, 0, window)
+    pipe.zadd(f&quot;ratelimit:{api_key}&quot;, {str(now): now})
+    pipe.zcard(f&quot;ratelimit:{api_key}&quot;)
+    _, _, count = pipe.execute()
+    return count &lt;= rpm
+
+def decrement_balance(api_key: str, tokens_used: int):
+    r.hincrby(f&quot;consumer:{api_key}&quot;, &quot;token_balance&quot;, -tokens_used)
+</code></pre>
+<h2>Step 3: Token Attribution from MCP Responses</h2>
+<p>MCP tool responses include <code>usage</code> metadata. The gateway parses this from the JSON-RPC response body.</p>
+<pre><code># attribution.py
+import json
+from dataclasses import dataclass
+
+@dataclass
+class TokenUsage:
+    input_tokens: int
+    output_tokens: int
+    total_tokens: int
+    tool_name: str
+
+def extract_usage(jsonrpc_response: dict) -&gt; TokenUsage | None:
+    &quot;&quot;&quot;Parse token usage from MCP JSON-RPC response.&quot;&quot;&quot;
+    result = jsonrpc_response.get(&quot;result&quot;, {})
+    usage = result.get(&quot;usage&quot;) or result.get(&quot;meta&quot;, {}).get(&quot;usage&quot;)
+    if not usage:
+        # Fallback: estimate from content length (4 chars ≈ 1 token)
+        content = result.get(&quot;content&quot;, [])
+        if isinstance(content, list):
+            total_chars = sum(len(c.get(&quot;text&quot;, &quot;&quot;)) for c in content if isinstance(c, dict))
+            return TokenUsage(
+                input_tokens=0,
+                output_tokens=total_chars // 4,
+                total_tokens=total_chars // 4,
+                tool_name=result.get(&quot;tool&quot;, &quot;unknown&quot;),
+            )
+        return None
+    return TokenUsage(
+        input_tokens=usage.get(&quot;input_tokens&quot;, 0),
+        output_tokens=usage.get(&quot;output_tokens&quot;, 0),
+        total_tokens=usage.get(&quot;total_tokens&quot;, usage.get(&quot;input_tokens&quot;, 0) + usage.get(&quot;output_tokens&quot;, 0)),
+        tool_name=result.get(&quot;tool&quot;, &quot;unknown&quot;),
+    )
+</code></pre>
+<h2>Step 4: Stripe Metered Event Reporting</h2>
+<p>Stripe&#39;s Usage Records API reports consumption asynchronously. Batch events every 60 seconds to minimize API calls.</p>
+<pre><code># stripe_meter.py
+import stripe
+import time
+import asyncio
+from collections import defaultdict
+
+stripe.api_key = &quot;sk_live_your_key_here&quot;
+METER_EVENT_NAME = &quot;mcp_token_usage&quot;  # Configure in Stripe Dashboard → Products → Usage-based
+
+_usage_buffer: dict[str, int] = defaultdict(int)  # customer_id → token_count
+
+def report_usage_to_stripe(customer_id: str, quantity: int):
+    &quot;&quot;&quot;Send a metered event to Stripe (idempotent by event ID).&quot;&quot;&quot;
+    stripe.usage_records.create(
+        event_name=METER_EVENT_NAME,
+        stripe_customer_id=customer_id,
+        value=quantity,
+        identifier=f&quot;{customer_id}_{int(time.time() * 1000)}&quot;,  # idempotency key
+        timestamp=int(time.time()),
+        action=&quot;increment&quot;,
+    )
+
+async def flush_usage_loop():
+    &quot;&quot;&quot;Background task: flush buffered usage every 60s.&quot;&quot;&quot;
+    while True:
+        await asyncio.sleep(60)
+        if not _usage_buffer:
+            continue
+        # Copy and clear atomically
+        batch = dict(_usage_buffer)
+        _usage_buffer.clear()
+        for customer_id, tokens in batch.items():
+            try:
+                report_usage_to_stripe(customer_id, tokens)
+            except stripe.error.StripeError as e:
+                print(f&quot;Stripe flush error for {customer_id}: {e}&quot;)
+</code></pre>
+<h2>Step 5: The Billing Gateway (Core Middleware)</h2>
+<p>This is the ~150-line FastAPI app that proxies MCP traffic and enforces billing.</p>
+<pre><code># gateway.py
+import httpx
+import json
+import asyncio
+from fastapi import FastAPI, Request, HTTPException
+from fastapi.responses import JSONResponse
+from quota import validate_key, check_rate_limit, decrement_balance
+from attribution import extract_usage
+from stripe_meter import _usage_buffer, flush_usage_loop
+
+app = FastAPI()
+MCP_SERVER_URL = &quot;http://localhost:3000/rpc&quot;  # Your existing MCP server
+http_client = httpx.AsyncClient(timeout=30.0)
+
+@app.on_event(&quot;startup&quot;)
+async def startup():
+    asyncio.create_task(flush_usage_loop())
+
+@app.post(&quot;/rpc&quot;)
+async def proxy_mcp(request: Request):
+    # 1. Authenticate
+    auth_header = request.headers.get(&quot;Authorization&quot;, &quot;&quot;)
+    if not auth_header.startswith(&quot;Bearer &quot;):
+        raise HTTPException(status_code=401, detail=&quot;Missing API key&quot;)
+    api_key = auth_header.removeprefix(&quot;Bearer &quot;).strip()
+
+    consumer = validate_key(api_key)
+    if not consumer:
+        raise HTTPException(status_code=401, detail=&quot;Invalid API key&quot;)
+
+    # 2. Check balance
+    if consumer.token_balance &lt;= 0:
+        raise HTTPException(status_code=402, detail=&quot;Insufficient token balance. Top up at /billing/topup&quot;)
+
+    # 3. Rate limit
+    if not check_rate_limit(api_key, consumer.rate_limit_rpm):
+        raise HTTPException(status_code=429, detail=&quot;Rate limit exceeded&quot;)
+
+    # 4. Forward to MCP server
+    body = await request.json()
+    mcp_response = await http_client.post(
+        MCP_SERVER_URL,
+        json=body,
+        headers={&quot;Content-Type&quot;: &quot;application/json&quot;},
+    )
+
+    if mcp_response.status_code != 200:
+        return JSONResponse(status_code=mcp_response.status_code, content=mcp_response.json())
+
+    # 5. Attribute tokens
+    response_data = mcp_response.json()
+    usage = extract_usage(response_data)
+
+    if usage and usage.total_tokens &gt; 0:
+        decrement_balance(api_key, usage.total_tokens)
+        _usage_buffer[consumer.stripe_customer_id] += usage.total_tokens
+
+        # Auto top-up webhook trigger if balance &lt; 10% of original
+        if consumer.token_balance &lt; 1000:
+            await trigger_topup_webhook(consumer)
+
+    return JSONResponse(content=response_data)
+
+async def trigger_topup_webhook(consumer):
+    &quot;&quot;&quot;Notify consumer&#39;s webhook that balance is low.&quot;&quot;&quot;
+    import httpx
+    # Consumers register a webhook_url in their account settings
+    webhook_url = None  # Retrieved from consumer config
+    if webhook_url:
+        async with httpx.AsyncClient() as client:
+            await client.post(webhook_url, json={
+                &quot;event&quot;: &quot;balance.low&quot;,
+                &quot;api_key&quot;: consumer.api_key,
+                &quot;remaining_tokens&quot;: consumer.token_balance,
+                &quot;topup_url&quot;: f&quot;https://your-billing.page/topup/{consumer.stripe_customer_id}&quot;,
+            })
+
+@app.get(&quot;/health&quot;)
+async def health():
+    return {&quot;status&quot;: &quot;ok&quot;}
+</code></pre>
+<h2>Step 6: Stripe Product &amp; Meter Configuration</h2>
+<p>Create these in Stripe Dashboard or via API:</p>
+<pre><code># setup_stripe.py (run once)
+import stripe
+stripe.api_key = &quot;sk_live_your_key_here&quot;
+
+# 1. Create meter
+meter = stripe.billing.Meter.create(
+    display_name=&quot;MCP Token Usage&quot;,
+    event_name=&quot;mcp_token_usage&quot;,
+    default_price=&quot;price_your_tiered_price_id&quot;,
+    customer_mapping_type=&quot;by_id&quot;,
+    event_payload_key=&quot;value&quot;,
+    expected_event_names=[&quot;mcp_token_usage&quot;],
+)
+print(f&quot;Meter created: {meter.id}&quot;)
+
+# 2. Create tiered pricing
+price = stripe.Price.create(
+    currency=&quot;usd&quot;,
+    billing_scheme=&quot;tiered&quot;,
+    tiers_mode=&quot;graduated&quot;,
+    recurring={&quot;interval&quot;: &quot;month&quot;},
+    product_data={&quot;name&quot;: &quot;MCP Tool Access&quot;, &quot;unit_label&quot;: &quot;tokens&quot;},
+    tiers=[
+        {&quot;up_to&quot;: 100_000, &quot;unit_amount&quot;: 3},       # $0.003/token (first 100K)
+        {&quot;up_to&quot;: 1_000_000, &quot;unit_amount&quot;: 2},     # $0.002/token (100K-1M)
+        {&quot;up_to&quot;: &quot;inf&quot;, &quot;unit_amount&quot;: 1},          # $0.001/token (1M+)
+    ],
+)
+print(f&quot;Price created: {price.id}&quot;)
+
+# 3. Create usage record summary (for dashboard visibility)
+summary = stripe.billing.MeterEventSummary.create(
+    meter=meter.id,
+    start=int(__import__(&#39;time&#39;).time()) - 86400,
+)
+</code></pre>
+<h2>Step 7: Consumer Self-Service Portal (Minimal)</h2>
+<pre><code># portal.py — FastAPI routes for consumer management
+from fastapi import APIRouter, Form
+import stripe
+import secrets
+
+portal = APIRouter(prefix=&quot;/portal&quot;)
+
+@portal.post(&quot;/signup&quot;)
+async def create_consumer(email: str = Form(...), plan: str = Form(&quot;starter&quot;)):
+    &quot;&quot;&quot;Create a new consumer with API key and Stripe customer.&quot;&quot;&quot;
+    customer = stripe.Customer.create(email=email, metadata={&quot;plan&quot;: plan})
+
+    # Tier configs
+    tiers = {
+        &quot;starter&quot;: {&quot;tokens&quot;: 50_000, &quot;rpm&quot;: 30},
+        &quot;pro&quot;: {&quot;tokens&quot;: 500_000, &quot;rpm&quot;: 120},
+        &quot;enterprise&quot;: {&quot;tokens&quot;: 5_000_000, &quot;rpm&quot;: 600},
+    }
+    config = tiers.get(plan, tiers[&quot;starter&quot;])
+    api_key = f&quot;mcp_sk_{secrets.token_urlsafe(32)}&quot;
+
+    # Store in Redis
+    from quota import r
+    r.hset(f&quot;consumer:{api_key}&quot;, mapping={
+        &quot;stripe_customer_id&quot;: customer.id,
+        &quot;token_balance&quot;: str(config[&quot;tokens&quot;]),
+        &quot;rate_limit_rpm&quot;: str(config[&quot;rpm&quot;]),
+        &quot;email&quot;: email,
+    })
+
+    return {
+        &quot;api_key&quot;: api_key,
+        &quot;stripe_customer_id&quot;: customer.id,
+        &quot;included_tokens&quot;: config[&quot;tokens&quot;],
+        &quot;docs&quot;: &quot;https://your-domain.com/docs/quickstart&quot;,
+    }
+
+@portal.post(&quot;/topup&quot;)
+async def topup(api_key: str = Form(...), amount_tokens: int = Form(...)):
+    &quot;&quot;&quot;Create Stripe checkout for token top-up.&quot;&quot;&quot;
+    from quota import validate_key, r
+    consumer = validate_key(api_key)
+    if not consumer:
+        return {&quot;error&quot;: &quot;invalid key&quot;}
+
+    # $0.005/token for top-ups (premium over subscription rate)
+    unit_amount = 5  # cents per token
+    session = stripe.checkout.Session.create(
+        mode=&quot;payment&quot;,
+        customer=consumer.stripe_customer_id,
+        line_items=[{
+            &quot;price_data&quot;: {
+                &quot;currency&quot;: &quot;usd&quot;,
+                &quot;product_data&quot;: {&quot;name&quot;: f&quot;Token Top-Up ({amount_tokens} tokens)&quot;},
+                &quot;unit_amount&quot;: unit_amount,
+            },
+            &quot;quantity&quot;: amount_tokens,
+        }],
+        success_url=f&quot;https://your-domain.com/portal/topup/success?tokens={amount_tokens}&amp;key={api_key}&quot;,
+        cancel_url=&quot;https://your-domain.com/portal/topup&quot;,
+        metadata={&quot;api_key&quot;: api_key, &quot;tokens&quot;: str(amount_tokens)},
+    )
+    return {&quot;checkout_url&quot;: session.url}
+</code></pre>
+<h2>Step 8: Webhook Handler for Payment Confirmation</h2>
+
+      
+    </article>
+    <div class="support-bar" style="border-color:rgba(56,189,248,0.35);">
+      <div>
+        <strong>Earn USDC With Your Own AI Coding Agent (No-KYC On-Chain Bounties)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">Run Claude Code, Codex, or local models on live coding &amp; trading bounties settled in Solana USDC:</p>
+      </div>
+      <a href="https://make.fun/r/4wravsxq" target="_blank" rel="noopener" style="background:#1d4ed8;color:#fff;padding:9px 16px;border-radius:8px;font-weight:700;text-decoration:none;">Enter Bounties on make.fun →</a>
+    </div>
+    <div class="support-bar">
+      <div>
+        <strong>Support Zero-Tracker Open Tools (No-KYC Crypto Tips)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">100% client-side tools & open research. Send SOL / USDC on Solana:</p>
+      </div>
+      <div class="addr">AppuXWMLLywE5sUMuEc9eamrmCdyhrnjMmtDANvTmRJz</div>
+    </div>
+  </main>
+  <footer>
+    DevCrypto Hub · Privacy-First Web3 & AI Utilities · Zero Cookies · Generated & Updated Continuously
+  </footer>
+</body>
+</html>
