@@ -4,9 +4,9 @@
 
 라이브 사이트: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah-limon.github.io/devcrypto-hub/feed.xml** | AI 인덱스: **https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% 브라우저 로컬 실행 · 로그인/쿠키 없음. **174개 개발자 유틸리티**, **192개 보안·AI 수익화 가이드**, **11개 로열티 프리 오디오 팩** 무료 제공.
+> 100% 브라우저 로컬 실행 · 로그인/쿠키 없음. **175개 개발자 유틸리티**, **192개 보안·AI 수익화 가이드**, **11개 로열티 프리 오디오 팩** 무료 제공.
 
-## 무료 온라인 도구 (174개 라이브)
+## 무료 온라인 도구 (175개 라이브)
 - **[Solana Lamports, SOL & Priority Fee Calculator](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html)** (`Solana`) — Convert SOL to Lamports, estimate Solana compute unit priority fees in micro-lamports, and calculate USD cost instantly.
 - **[EVM Wei / Gwei / ETH & Gas Cost Calculator](https://shah-limon.github.io/devcrypto-hub/tools/evm-gas-calculator.html)** (`EVM / Solidity`) — Convert Wei, Gwei, and ETH accurately and estimate EIP-1559 Ethereum, Base, and Arbitrum transaction gas costs.
 - **[DeFi Impermanent Loss & APY/APR Compounding Calculator](https://shah-limon.github.io/devcrypto-hub/tools/defi-il-calculator.html)** (`DeFi Math`) — Simulate Uniswap v2/v3 / Raydium 50-50 liquidity pool impermanent loss vs HODL and compute exact daily compounding APY.
@@ -66,6 +66,7 @@
 - **[Solana Jito Bundle Tip Floor & Priority Fee Simulator](https://shah-limon.github.io/devcrypto-hub/tools/solana-jito-bundle-tip-floor-priority-fee-si.html)** (`Solana`) — Model landing probability and net MEV profit for a Solana Jito bundle by sweeping tip floors, priority fees, and compute-unit budgets against live-style percentile ladders.
 - **[Solana Compute Unit Price & Priority Fee Estimator](https://shah-limon.github.io/devcrypto-hub/tools/solana-compute-unit-price-priority-fee-estimator.html)** (`Solana`) — Estimate Solana transaction priority fees in lamports and USD from your compute unit limit, compute unit price, and real-time SOL price.
 - **[Solana Compute Unit Price Bid Simulator](https://shah-limon.github.io/devcrypto-hub/tools/solana-compute-unit-price-bid-simulator.html)** (`Solana`) — Enter your transaction's compute unit estimate and current cluster priority fee percentiles to calculate exact priority fees, SOL cost in USD, and a recommended CU limit buffer to avoid overpaying or underbidding on Solana.
+- **[Solana Compute Unit Budget Simulator & Transaction Cost Estimator](https://shah-limon.github.io/devcrypto-hub/tools/solana-compute-unit-budget-simulator-transac.html)** (`Solana`) — Free browser tool to estimate Solana transaction compute unit budgets, prioritize fees, and simulate cost under network congestion for any program instruction set.
 - **[Solana Compute Unit Budget Calculator & Pre-Flight Simulator](https://shah-limon.github.io/devcrypto-hub/tools/solana-compute-unit-budget-calculator-pre-fl.html)** (`Solana`) — Estimate, budget, and optimize Solana transaction compute units across CPI calls before submission to avoid budget exhaustion and failed transactions.
 - **[Solana Base58 / Hex / Byte-Array Converter & Validator](https://shah-limon.github.io/devcrypto-hub/tools/solana-base58-hex-key-converter.html)** (`Solana`) — Convert Solana public keys and signatures between Base58, Hex, and JSON uint8 arrays 100% locally in your browser.
 - **[Solana Address Base58, Ed25519 On-Curve & PDA Off-Curve Verification Tool](https://shah-limon.github.io/devcrypto-hub/tools/solana-address-base58-ed25519-pda-off-curve-.html)** (`Solana`) — Validate Solana base58 addresses, decode to 32-byte public keys, detect Ed25519 on-curve vs PDA off-curve points, and find program-derived addresses offline in-browser.
