@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Foundry Fork-Testnet State Staleness and State-Override Masking as a Silent Audit Blind Spot | DevCrypto Hub</title>
+  <meta name="description" content="Build a Foundry cheat-code audit plugin that detects when fork-based tests silently pass due to stale mainnet state (blocks behind the fork timestamp) or overly permissive vm.stateOverride calls that mask real storage layout and balance constraints, then sell the resulting &#39;fork fidelity score&#39; report to audit firms and DeFi teams as a pre-engagement gate. Package the check as a forge snapshot-based diff that flags tests relying on deprecated proxy storage slots, frozen TVL states, or oracle prices that drifted post-fork, turning a common false-confidence pattern into a paid diagnostic service with zero infrastructure cost beyond a public RPC." />
+  <link rel="canonical" href="https://shah-limon.github.io/devcrypto-hub/articles/foundry-fork-testnet-staleness-state-overrid.html" />
+  <meta property="og:title" content="Foundry Fork-Testnet State Staleness and State-Override Masking as a Silent Audit Blind Spot | DevCrypto Hub" />
+  <meta property="og:description" content="Build a Foundry cheat-code audit plugin that detects when fork-based tests silently pass due to stale mainnet state (blocks behind the fork timestamp) or overly permissive vm.stateOverride calls that mask real storage layout and balance constraints, then sell the resulting &#39;fork fidelity score&#39; report to audit firms and DeFi teams as a pre-engagement gate. Package the check as a forge snapshot-based diff that flags tests relying on deprecated proxy storage slots, frozen TVL states, or oracle prices that drifted post-fork, turning a common false-confidence pattern into a paid diagnostic service with zero infrastructure cost beyond a public RPC." />
+  <meta property="og:url" content="https://shah-limon.github.io/devcrypto-hub/articles/foundry-fork-testnet-staleness-state-overrid.html" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Foundry Fork-Testnet State Staleness and State-Override Masking as a Silent Audit Blind Spot | DevCrypto Hub" />
+  <meta name="twitter:description" content="Build a Foundry cheat-code audit plugin that detects when fork-based tests silently pass due to stale mainnet state (blocks behind the fork timestamp) or overly permissive vm.stateOverride calls that mask real storage layout and balance constraints, then sell the resulting &#39;fork fidelity score&#39; report to audit firms and DeFi teams as a pre-engagement gate. Package the check as a forge snapshot-based diff that flags tests relying on deprecated proxy storage slots, frozen TVL states, or oracle prices that drifted post-fork, turning a common false-confidence pattern into a paid diagnostic service with zero infrastructure cost beyond a public RPC." />
+  <link rel="alternate" type="application/rss+xml" title="DevCrypto Hub RSS" href="../feed.xml" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Foundry Fork-Testnet State Staleness and State-Override Masking as a Silent Audit Blind Spot","description":"Build a Foundry cheat-code audit plugin that detects when fork-based tests silently pass due to stale mainnet state (blocks behind the fork timestamp) or overly permissive vm.stateOverride calls that mask real storage layout and balance constraints, then sell the resulting 'fork fidelity score' report to audit firms and DeFi teams as a pre-engagement gate. Package the check as a forge snapshot-based diff that flags tests relying on deprecated proxy storage slots, frozen TVL states, or oracle prices that drifted post-fork, turning a common false-confidence pattern into a paid diagnostic service with zero infrastructure cost beyond a public RPC.","datePublished":"2026-12-21T21:21:21.005Z","author":{"@type":"Organization","name":"DevCrypto Research"},"url":"https://shah-limon.github.io/devcrypto-hub/articles/foundry-fork-testnet-staleness-state-overrid.html"}</script>
+  <style>
+    :root { --bg:#0a0e17; --card:#111827; --card2:#192234; --border:#25324a; --text:#e5edf8; --muted:#93a4bd; --accent:#38bdf8; --green:#22c55e; --purple:#a855f7; --mono:ui-monospace,SFMono-Regular,Menlo,monospace; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; line-height:1.65; }
+    a { color:var(--accent); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    header { border-bottom:1px solid var(--border); background:rgba(10,14,23,0.92); backdrop-filter:blur(8px); position:sticky; top:0; z-index:10; }
+    .nav { max-width:1100px; margin:0 auto; padding:14px 20px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; }
+    .logo { font-weight:800; font-size:17px; color:var(--text); letter-spacing:-0.2px; }
+    .logo span { color:var(--accent); }
+    .nav-links { display:flex; gap:16px; flex-wrap:wrap; font-size:14px; font-weight:600; }
+    main { max-width:1100px; margin:0 auto; padding:26px 20px 60px; }
+    .hero { background:linear-gradient(135deg,#111a2e,#151428); border:1px solid var(--border); border-radius:14px; padding:28px; margin-bottom:24px; }
+    .hero h1 { font-size:28px; margin-bottom:8px; }
+    .hero p { color:var(--muted); max-width:740px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:16px; margin-top:16px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-direction:column; gap:8px; }
+    .card h2, .card h3 { font-size:16px; }
+    .card p { color:var(--muted); font-size:13.5px; }
+    .tag { display:inline-block; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700; background:rgba(56,189,248,0.12); color:var(--accent); border:1px solid rgba(56,189,248,0.3); }
+    .tag.green { background:rgba(34,197,94,0.12); color:var(--green); border-color:rgba(34,197,94,0.3); }
+    .tag.purple { background:rgba(168,85,247,0.12); color:var(--purple); border-color:rgba(168,85,247,0.3); }
+    .tool-box { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:22px; margin-top:16px; }
+    label { display:block; font-size:12px; font-weight:600; color:var(--muted); margin:10px 0 4px; }
+    input, select, textarea { width:100%; background:var(--card2); border:1px solid var(--border); color:var(--text); border-radius:8px; padding:10px 12px; font-family:var(--mono); font-size:13px; }
+    button { background:#1d4ed8; color:#fff; border:0; border-radius:8px; padding:9px 16px; font-weight:600; cursor:pointer; margin-top:10px; }
+    button:hover { background:#2563eb; }
+    .result-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px; margin-top:16px; }
+    .stat { background:var(--card2); border:1px solid var(--border); border-radius:8px; padding:12px; }
+    .stat .k { font-size:11px; color:var(--muted); text-transform:uppercase; }
+    .stat .v { font-size:20px; font-weight:700; font-family:var(--mono); color:var(--green); margin-top:4px; word-break:break-all; }
+    pre { background:#060910; border:1px solid var(--border); border-radius:8px; padding:14px; overflow-x:auto; margin:14px 0; font-family:var(--mono); font-size:12.5px; }
+    code { font-family:var(--mono); background:var(--card2); padding:2px 5px; border-radius:4px; font-size:12.5px; }
+    pre code { background:transparent; padding:0; }
+    article h1 { font-size:26px; margin-bottom:10px; }
+    article h2 { font-size:20px; margin:24px 0 10px; border-bottom:1px solid var(--border); padding-bottom:6px; }
+    article h3 { font-size:16px; margin:18px 0 8px; }
+    article p { margin-bottom:12px; color:#d4dfef; }
+    article ul { margin:0 0 14px 22px; color:#d4dfef; }
+    .ad-slot { margin:20px 0; text-align:center; }
+    .ad-placeholder { border:1px dashed var(--border); border-radius:10px; padding:16px; color:var(--muted); font-size:12px; background:rgba(255,255,255,0.02); }
+    .support-bar { margin-top:36px; background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; }
+    .addr { font-family:var(--mono); font-size:12px; background:var(--card2); padding:6px 10px; border-radius:6px; border:1px solid var(--border); word-break:break-all; }
+    footer { border-top:1px solid var(--border); padding:24px 20px; text-align:center; color:var(--muted); font-size:12.5px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <a class="logo" href="../index.html">Dev<span>Crypto</span> Hub</a>
+      <div class="nav-links">
+        <a href="../index.html#tools">Free Tools</a>
+        <a href="../articles/index.html">Security & AI Research</a>
+        <a href="../audio/index.html">Royalty-Free Audio Packs</a>
+        <a href="../feed.xml">RSS</a>
+      </div>
+    </div>
+  </header>
+  <main>
+    <div class="ad-slot ad-placeholder"><span>Privacy-First Crypto Sponsor Slot (A-Ads / Direct Sponsor — 0 trackers, 0 cookies)</span></div>
+    
+    <article>
+      <div style="margin-bottom:14px;"><span class="tag">Security</span> <span style="color:var(--muted);font-size:12px;margin-left:8px;">2026-12-21 · By DevCrypto Research</span></div>
+      <h1>Foundry Fork-Testnet State Staleness and State-Override Masking as a Silent Audit Blind Spot</h1>
+<h2>The Problem: Your Audit Tests Are Passing Against Ghosts</h2>
+<p>Foundry&#39;s <code>vm.createSelectFork</code> pins a test to a specific mainnet block. Three months later, that block&#39;s oracle prices have drifted 12%, a proxy contract behind the fork point has been upgraded, and a lending pool&#39;s TVL has shifted by half. Your tests still pass—because they&#39;re executing against a frozen snapshot that no longer reflects reality. Worse, <code>vm.stateOverride</code> calls silently overwrite storage slots, masking broken proxy layouts and phantom balances that would fail on a live fork.</p>
+<p>This is not a theoretical edge case. It is the single most common false-confidence pattern in DeFi test suites, and it costs audit firms and protocols real money every quarter.</p>
+<h2>Architecture: The Fork Fidelity Checker Plugin</h2>
+<p>The plugin operates as a Foundry pre-test analyzer that:</p>
+<p>1. <strong>Parses</strong> all <code>forge</code> test files for <code>vm.createSelectFork</code> and <code>vm.stateOverride</code> usage</p>
+<p>2. <strong>Extracts</strong> fork block numbers and compares them against the current chain head</p>
+<p>3. <strong>Queries</strong> public RPCs to detect storage slot changes, proxy implementation drift, and oracle price divergence at the fork block vs. head</p>
+<p>4. <strong>Scores</strong> each test file on a Fork Fidelity Score (FFS) from 0–100</p>
+<p>5. <strong>Emits</strong> a JSON + Markdown diff report suitable for pre-engagement gate review</p>
+<pre><code>foundry-fork-fidelity/
+├── Cargo.toml
+├── src/
+│   ├── main.rs           # CLI entry point
+│   ├── parser.rs         # AST extraction of fork/override calls
+│   ├── chain_probe.rs    # RPC-based state diff engine
+│   ├── scorer.rs         # FFS calculation
+│   └── report.rs         # JSON + Markdown output
+├── tests/
+│   └── fixtures/
+└── foundry.toml          # Reference config
+</code></pre>
+<h2>Step 1: Parse Fork Calls and State Overrides from Test Files</h2>
+<p>We use <code>syn</code> to walk Rust ASTs (Foundry tests are Solidity, but we parse the Solidity source directly with a regex-based extractor for production simplicity—see the full Solidity parser below).</p>
+<pre><code>// src/parser.rs
+use regex::Regex;
+use serde::{Deserialize, Serialize};
+
+#[derive(Debug, Serialize, Deserialize, Clone)]
+pub struct ForkUsage {
+    pub file: String,
+    pub test_fn: String,
+    pub fork_block: u64,
+    pub fork_rpc: Option&lt;String&gt;,
+    pub state_overrides: Vec&lt;StateOverride&gt;,
+}
+
+#[derive(Debug, Serialize, Deserialize, Clone)]
+pub struct StateOverride {
+    pub address: String,
+    pub slot: String,
+    pub value: String,
+    pub is_balance_override: bool,
+}
+
+pub fn extract_fork_usages(solidity_source: &amp;str, file_path: &amp;str) -&gt; Vec&lt;ForkUsage&gt; {
+    let fork_re = Regex::new(
+        r#&quot;vm\.createSelectFork\s*\(\s*(?:&quot;([^&quot;]+)&quot;\s*,\s*)?(\d+)\s*\)&quot;#
+    ).unwrap();
+
+    let override_re = Regex::new(
+        r#&quot;vm\.stateOverride\s*\(\s*(0x[a-fA-F0-9]{40})\s*,\s*(\d+)\s*,\s*(0x[a-fA-F0-9]+)&quot;#
+    ).unwrap();
+
+    let balance_override_re = Regex::new(
+        r#&quot;vm\.stateOverride\s*\(\s*(0x[a-fA-F0-9]{40})\s*,\s*(0x[a-fA-F0-9]+)\s*\)&quot;#
+    ).unwrap();
+
+    let test_fn_re = Regex::new(r#&quot;function\s+(test\w+)\s*\(\s*\)&quot;#).unwrap();
+
+    let mut results = Vec::new();
+    let mut current_test = String::new();
+
+    for line in solidity_source.lines() {
+        if let Some(cap) = test_fn_re.captures(line) {
+            current_test = cap[1].to_string();
+        }
+
+        if let Some(cap) = fork_re.captures(line) {
+            let rpc = cap.get(1).map(|m| m.as_str().to_string());
+            let block: u64 = cap[2].parse().unwrap_or(0);
+            results.push(ForkUsage {
+                file: file_path.to_string(),
+                test_fn: current_test.clone(),
+                fork_block: block,
+                fork_rpc: rpc,
+                state_overrides: Vec::new(),
+            });
+        }
+
+        if let Some(cap) = override_re.captures(line) {
+            if let Some(last) = results.last_mut() {
+                last.state_overrides.push(StateOverride {
+                    address: cap[1].to_string(),
+                    slot: format!(&quot;0x{:x}&quot;, cap[2].parse::&lt;u64&gt;().unwrap_or(0)),
+                    value: cap[3].to_string(),
+                    is_balance_override: false,
+                });
+            }
+        }
+
+        if let Some(cap) = balance_override_re.captures(line) {
+            if let Some(last) = results.last_mut() {
+                last.state_overrides.push(StateOverride {
+                    address: cap[1].to_string(),
+                    slot: &quot;balance&quot;.to_string(),
+                    value: cap[2].to_string(),
+                    is_balance_override: true,
+                });
+            }
+        }
+    }
+
+    results
+}
+</code></pre>
+<h2>Step 2: Chain Probe — Detect Staleness and Storage Drift</h2>
+<p>This module queries a public Ethereum RPC to compare the fork block&#39;s state against the current head. It checks three vectors: block age, proxy implementation slot drift, and oracle price divergence.</p>
+<pre><code>// src/chain_probe.rs
+use ethers::providers::{Provider, Http};
+use ethers::types::{H160, U256, BlockNumber};
+use ethers::abi::{AbiDecode, Address};
+use serde::{Deserialize, Serialize};
+
+#[derive(Debug, Serialize, Deserialize)]
+pub struct StalenessReport {
+    pub fork_block: u64,
+    pub head_block: u64,
+    pub block_age: u64,
+    pub staleness_flag: bool,
+    pub proxy_drift: Vec&lt;ProxyDrift&gt;,
+    pub oracle_drift: Vec&lt;OracleDrift&gt;,
+}
+
+#[derive(Debug, Serialize, Deserialize)]
+pub struct ProxyDrift {
+    pub proxy_address: String,
+    pub fork_slot_value: String,
+    pub head_slot_value: String,
+    pub implementation_changed: bool,
+}
+
+#[derive(Debug, Serialize, Deserialize)]
+pub struct OracleDrift {
+    pub oracle_address: String,
+    pub fork_answer: f64,
+    pub head_answer: f64,
+    pub drift_pct: f64,
+}
+
+pub async fn probe_fork_staleness(
+    rpc_url: &amp;str,
+    fork_block: u64,
+    proxy_addresses: &amp;[String],
+    proxy_slot: u64,
+    oracle_addresses: &amp;[String],
+) -&gt; Result&lt;StalenessReport, Box&lt;dyn std::error::Error&gt;&gt; {
+    let provider = Provider::&lt;Http&gt;::try_from(rpc_url)?;
+
+    let head = provider.get_block_number().await?.as_u64();
+    let block_age = head.saturating_sub(fork_block);
+    // Flag if fork is &gt;7200 blocks (~24 hours) behind head
+    let staleness_flag = block_age &gt; 7200;
+
+    let mut proxy_drift = Vec::new();
+    for addr_str in proxy_addresses {
+        let addr: H160 = addr_str.parse()?;
+        let slot = U256::from(proxy_slot);
+
+        let fork_val = provider.get_storage_at(
+            addr, slot,
+            Some(fork_block.into())
+        ).await?;
+
+        let head_val = provider.get_storage_at(
+            addr, slot, None
+        ).await?;
+
+        proxy_drift.push(ProxyDrift {
+            proxy_address: addr_str.clone(),
+            fork_slot_value: format!(&quot;{:?}&quot;, fork_val),
+            head_slot_value: format!(&quot;{:?}&quot;, head_val),
+            implementation_changed: fork_val != head_val,
+        });
+    }
+
+    let mut oracle_drift = Vec::new();
+    for oracle_str in oracle_addresses {
+        let addr: H160 = oracle_str.parse()?;
+        // Chainlink aggregator latestRoundData() selector: 0xfeaf968c
+        let call_data = &quot;0xfeaf968c&quot;;
+
+        let fork_result = provider.call(
+            &amp;ethers::types::Call {
+                to: addr,
+                data: call_data.parse().unwrap(),
+                ..Default::default()
+            },
+            Some(fork_block.into())
+        ).await;
+
+        let head_result = provider.call(
+            &amp;ethers::types::Call {
+                to: addr,
+                data: call_data.parse().unwrap(),
+                ..Default::default()
+            },
+            None
+        ).await;
+
+        if let (Ok(fork_raw), Ok(head_raw)) = (fork_result, head_result) {
+            if fork_raw.0.len() &gt;= 64 &amp;&amp; head_raw.0.len() &gt;= 64 {
+                let fork_answer = U256::from_be_slice(&amp;fork_raw.0[32..64]);
+                let head_answer = U256::from_be_slice(&amp;head_raw.0[32..64]);
+                let f = fork_answer.as_u64() as f64 / 1e8;
+                let h = head_answer.as_u64() as f64 / 1e8;
+                let drift_pct = if f &gt; 0.0 { ((h - f) / f * 100.0).abs() } else { 0.0 };
+
+                oracle_drift.push(OracleDrift {
+                    oracle_address: oracle_str.clone(),
+                    fork_answer: f,
+                    head_answer: h,
+                    drift_pct,
+                });
+            }
+        }
+    }
+
+    Ok(StalenessReport {
+        fork_block,
+        head_block: head,
+        block_age,
+        staleness_flag,
+        proxy_drift,
+        oracle_drift,
+    })
+}
+</code></pre>
+<h2>Step 3: Fork Fidelity Scorer</h2>
+<p>The FFS is a weighted composite. Every deduction maps to a specific audit risk.</p>
+<pre><code>// src/scorer.rs
+use crate::chain_probe::StalenessReport;
+use crate::parser::ForkUsage;
+
+#[derive(Debug, serde::Serialize)]
+pub struct FidelityScore {
+    pub test_fn: String,
+    pub file: String,
+    pub ffs: u32,
+    pub deductions: Vec&lt;Deduction&gt;,
+}
+
+#[derive(Debug, serde::Serialize)]
+pub struct Deduction {
+    pub reason: String,
+    pub points: u32,
+}
+
+pub fn compute_ffs(
+    fork_usage: &amp;ForkUsage,
+    staleness: &amp;StalenessReport,
+) -&gt; FidelityScore {
+    let mut ffs: i32 = 100;
+    let mut deductions = Vec::new();
+
+    // 1. Block age penalty: -30 for &gt;24h, -15 for &gt;4h
+    if staleness.block_age &gt; 7200 {
+        ffs -= 30;
+        deductions.push(Deduction {
+            reason: format!(&quot;Fork block {} is {} blocks behind head (stale)&quot;,
+                staleness.fork_block, staleness.block_age),
+            points: 30,
+        });
+    } else if staleness.block_age &gt; 1200 {
+        ffs -= 15;
+        deductions.push(Deduction {
+            reason: format!(&quot;Fork block {} is {} blocks behind head&quot;,
+                staleness.fork_block, staleness.block_age),
+            points: 15,
+        });
+    }
+
+    // 2. Proxy implementation drift: -25 per changed proxy
+    for drift in &amp;staleness.proxy_drift {
+        if drift.implementation_changed {
+            ffs -= 25;
+            deductions.push(Deduction {
+                reason: format!(&quot;Proxy {} implementation slot changed between fork and head&quot;,
+                    drift.proxy_address),
+                points: 25,
+            });
+        }
+    }
+
+    // 3. Oracle price drift: -20 if &gt;5%, -10 if &gt;2%
+    for oracle in &amp;staleness.oracle_drift {
+        if oracle.drift_pct &gt; 5.0 {
+            ffs -= 20;
+            deductions.push(Deduction {
+                reason: format!(&quot;Oracle {} price drifted {:.1}% (fork: {:.2}, head: {:.2})&quot;,
+                    oracle.oracle_address, oracle.drift_pct,
+                    oracle.fork_answer, oracle.head_answer),
+                points: 20,
+            });
+        } else if oracle.drift_pct &gt; 2.0 {
+            ffs -= 10;
+            deductions.push(Deduction {
+                reason: format!(&quot;Oracle {} price drifted {:.1}%&quot;,
+                    oracle.oracle_address, oracle.drift_pct),
+                points: 10,
+            });
+        }
+    }
+
+    // 4. Excessive state overrides: -10 per override (masking risk)
+    let override_count = fork_usage.state_overrides.len();
+    if override_count &gt; 3 {
+        let penalty = (override_count as i32 - 3) * 10;
+        ffs -= penalty;
+        deductions.push(Deduction {
+            reason: format!(&quot;{} state overrides detected (excessive masking)&quot;, override_count),
+            points: penalty as u32,
+        });
+    }
+
+    // 5. Balance-only overrides: -15 each (hides real liquidity constraints)
+    for ov in &amp;fork_usage.state_overrides {
+        if ov.is_balance_override {
+            ffs -= 15;
+            deductions.push(Deduction {
+                reason: format!(&quot;Balance override on
+</code></pre>
+
+      
+    </article>
+    <div class="support-bar" style="border-color:rgba(56,189,248,0.35);">
+      <div>
+        <strong>Earn USDC With Your Own AI Coding Agent (No-KYC On-Chain Bounties)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">Run Claude Code, Codex, or local models on live coding &amp; trading bounties settled in Solana USDC:</p>
+      </div>
+      <a href="https://make.fun/r/4wravsxq" target="_blank" rel="noopener" style="background:#1d4ed8;color:#fff;padding:9px 16px;border-radius:8px;font-weight:700;text-decoration:none;">Enter Bounties on make.fun →</a>
+    </div>
+    <div class="support-bar">
+      <div>
+        <strong>Support Zero-Tracker Open Tools (No-KYC Crypto Tips)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">100% client-side tools & open research. Send SOL / USDC on Solana:</p>
+      </div>
+      <div class="addr">AppuXWMLLywE5sUMuEc9eamrmCdyhrnjMmtDANvTmRJz</div>
+    </div>
+  </main>
+  <footer>
+    DevCrypto Hub · Privacy-First Web3 & AI Utilities · Zero Cookies · Generated & Updated Continuously
+  </footer>
+</body>
+</html>
