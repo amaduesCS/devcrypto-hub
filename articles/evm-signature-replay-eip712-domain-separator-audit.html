@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cross-Chain Signature Replay &amp; EIP-712 Malleability Bugs in Modern DeFi Bridges | DevCrypto Hub</title>
+  <meta name="description" content="Deep-dive into EIP-712 signature replay, ecrecover zero-address bugs, EIP-1271 traps, and nonce reuse in DeFi bridges with hardened Solidity fixes." />
+  <link rel="canonical" href="https://shah-limon.github.io/devcrypto-hub/articles/evm-signature-replay-eip712-domain-separator-audit.html" />
+  <meta property="og:title" content="Cross-Chain Signature Replay &amp; EIP-712 Malleability Bugs in Modern DeFi Bridges | DevCrypto Hub" />
+  <meta property="og:description" content="Deep-dive into EIP-712 signature replay, ecrecover zero-address bugs, EIP-1271 traps, and nonce reuse in DeFi bridges with hardened Solidity fixes." />
+  <meta property="og:type" content="website" />
+  <link rel="alternate" type="application/rss+xml" title="DevCrypto Hub RSS" href="../feed.xml" />
+  <style>
+    :root { --bg:#0a0e17; --card:#111827; --card2:#192234; --border:#25324a; --text:#e5edf8; --muted:#93a4bd; --accent:#38bdf8; --green:#22c55e; --purple:#a855f7; --mono:ui-monospace,SFMono-Regular,Menlo,monospace; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; line-height:1.65; }
+    a { color:var(--accent); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    header { border-bottom:1px solid var(--border); background:rgba(10,14,23,0.92); backdrop-filter:blur(8px); position:sticky; top:0; z-index:10; }
+    .nav { max-width:1100px; margin:0 auto; padding:14px 20px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; }
+    .logo { font-weight:800; font-size:17px; color:var(--text); letter-spacing:-0.2px; }
+    .logo span { color:var(--accent); }
+    .nav-links { display:flex; gap:16px; flex-wrap:wrap; font-size:14px; font-weight:600; }
+    main { max-width:1100px; margin:0 auto; padding:26px 20px 60px; }
+    .hero { background:linear-gradient(135deg,#111a2e,#151428); border:1px solid var(--border); border-radius:14px; padding:28px; margin-bottom:24px; }
+    .hero h1 { font-size:28px; margin-bottom:8px; }
+    .hero p { color:var(--muted); max-width:740px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:16px; margin-top:16px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-direction:column; gap:8px; }
+    .card h2, .card h3 { font-size:16px; }
+    .card p { color:var(--muted); font-size:13.5px; }
+    .tag { display:inline-block; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700; background:rgba(56,189,248,0.12); color:var(--accent); border:1px solid rgba(56,189,248,0.3); }
+    .tag.green { background:rgba(34,197,94,0.12); color:var(--green); border-color:rgba(34,197,94,0.3); }
+    .tag.purple { background:rgba(168,85,247,0.12); color:var(--purple); border-color:rgba(168,85,247,0.3); }
+    .tool-box { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:22px; margin-top:16px; }
+    label { display:block; font-size:12px; font-weight:600; color:var(--muted); margin:10px 0 4px; }
+    input, select, textarea { width:100%; background:var(--card2); border:1px solid var(--border); color:var(--text); border-radius:8px; padding:10px 12px; font-family:var(--mono); font-size:13px; }
+    button { background:#1d4ed8; color:#fff; border:0; border-radius:8px; padding:9px 16px; font-weight:600; cursor:pointer; margin-top:10px; }
+    button:hover { background:#2563eb; }
+    .result-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px; margin-top:16px; }
+    .stat { background:var(--card2); border:1px solid var(--border); border-radius:8px; padding:12px; }
+    .stat .k { font-size:11px; color:var(--muted); text-transform:uppercase; }
+    .stat .v { font-size:20px; font-weight:700; font-family:var(--mono); color:var(--green); margin-top:4px; word-break:break-all; }
+    pre { background:#060910; border:1px solid var(--border); border-radius:8px; padding:14px; overflow-x:auto; margin:14px 0; font-family:var(--mono); font-size:12.5px; }
+    code { font-family:var(--mono); background:var(--card2); padding:2px 5px; border-radius:4px; font-size:12.5px; }
+    pre code { background:transparent; padding:0; }
+    article h1 { font-size:26px; margin-bottom:10px; }
+    article h2 { font-size:20px; margin:24px 0 10px; border-bottom:1px solid var(--border); padding-bottom:6px; }
+    article h3 { font-size:16px; margin:18px 0 8px; }
+    article p { margin-bottom:12px; color:#d4dfef; }
+    article ul { margin:0 0 14px 22px; color:#d4dfef; }
+    .ad-slot { margin:20px 0; text-align:center; }
+    .ad-placeholder { border:1px dashed var(--border); border-radius:10px; padding:16px; color:var(--muted); font-size:12px; background:rgba(255,255,255,0.02); }
+    .support-bar { margin-top:36px; background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; }
+    .addr { font-family:var(--mono); font-size:12px; background:var(--card2); padding:6px 10px; border-radius:6px; border:1px solid var(--border); word-break:break-all; }
+    footer { border-top:1px solid var(--border); padding:24px 20px; text-align:center; color:var(--muted); font-size:12.5px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <a class="logo" href="../index.html">Dev<span>Crypto</span> Hub</a>
+      <div class="nav-links">
+        <a href="../index.html#tools">Free Tools</a>
+        <a href="../articles/index.html">Security & AI Research</a>
+        <a href="../audio/index.html">Royalty-Free Audio Packs</a>
+        <a href="../feed.xml">RSS</a>
+      </div>
+    </div>
+  </header>
+  <main>
+    <div class="ad-slot ad-placeholder"><span>Privacy-First Crypto Sponsor Slot (A-Ads / Direct Sponsor — 0 trackers, 0 cookies)</span></div>
+    
+    <article>
+      <div style="margin-bottom:14px;"><span class="tag">Security</span> <span style="color:var(--muted);font-size:12px;margin-left:8px;">2026-12-21 · By DevCrypto Research</span></div>
+      <h1>Cross-Chain Signature Replay &amp; EIP-712 Malleability Bugs in Modern DeFi Bridges</h1>
+<p>Cross-chain bridges have facilitated over $2 trillion in cumulative volume, yet they remain the most exploited attack surface in DeFi. A significant fraction of bridge-related losses trace back to a single root cause: <strong>improper signature verification</strong>. When a bridge relayer accepts a signed message without binding it to a specific chain, contract address, or one-time nonce, the same signature becomes valid on every chain the bridge deploys to—and every time it&#39;s replayed.</p>
+<p>This article dissects the four most dangerous signature verification failure modes in modern bridge architectures and provides hardened Solidity patterns to eliminate them.</p>
+<h2>The Core Problem: Signatures Without Context</h2>
+<p>A raw ECDSA signature over a message hash is a 65-byte blob: <code>(v, r, s)</code>. Without domain separation, that blob is valid anywhere the same recovery logic runs. EIP-712 was designed to fix this by introducing a <strong>structured hashing scheme</strong> with a <code>DOMAIN_SEPARATOR</code> that includes <code>chainId</code>, <code>verifyingContract</code>, and <code>name</code>/<code>version</code>. But adoption is inconsistent, and even correct EIP-712 implementations can harbor subtle bugs.</p>
+<h3>EIP-712 Domain Separator Formula</h3>
+<pre><code>DOMAIN_TYPE_HASH = keccak256(
+    &quot;EIP712Domain(string name,string version,uint256 chainId,address verifyingContract)&quot;
+)
+
+DOMAIN_SEPARATOR = keccak256(
+    abi.encode(
+        DOMAIN_TYPE_HASH,
+        keccak256(bytes(name)),
+        keccak256(bytes(version)),
+        block.chainid,
+        address(this)
+    )
+)
+</code></pre>
+<p>If any of these five fields is omitted or hardcoded incorrectly, the domain separator fails to bind the signature to its intended context.</p>
+<h2>Bug Class 1: Missing <code>chainId</code> in Domain Separator</h2>
+<p>The most common bridge vulnerability. A bridge contract deployed on Ethereum, Polygon, and Arbitrum uses the same domain separator across all chains. An attacker captures a valid withdrawal signature on Ethereum and replays it on Polygon.</p>
+<p><strong>Vulnerable pattern:</strong></p>
+<pre><code>// VULNERABLE: chainId hardcoded or omitted
+bytes32 DOMAIN_SEPARATOR = keccak256(
+    abi.encode(
+        DOMAIN_TYPE_HASH,
+        keccak256(&quot;Bridge&quot;),
+        keccak256(&quot;1&quot;),
+        1,                    // &lt;-- hardcoded Ethereum chainId
+        address(this)
+    )
+);
+</code></pre>
+<p><strong>Fix:</strong> Always use <code>block.chainid</code> at construction time. If the bridge uses upgradeable proxies, recompute the domain separator in <code>_updateChainId</code> hooks or use EIP-2612-style lazy caching with chain-change detection.</p>
+<pre><code>// SECURE: dynamic chainId with cache invalidation
+uint256 private _cachedChainId;
+bytes32 private _cachedDomainSeparator;
+
+function _domainSeparatorV4() internal view returns (bytes32) {
+    if (block.chainid != _cachedChainId) {
+        _cachedChainId = block.chainid;
+        _cachedDomainSeparator = keccak256(
+            abi.encode(
+                DOMAIN_TYPE_HASH,
+                keccak256(&quot;Bridge&quot;),
+                keccak256(&quot;1&quot;),
+                block.chainid,
+                address(this)
+            )
+        );
+    }
+    return _cachedDomainSeparator;
+}
+</code></pre>
+<h2>Bug Class 2: <code>ecrecover</code> Returning the Zero Address</h2>
+<p>Solidity&#39;s <code>ecrecover</code> precompile returns <code>address(0)</code> on malformed input rather than reverting. If your verification logic checks <code>recovered != expectedSigner</code> but the expected signer is also <code>address(0)</code> (an uninitialized storage slot), the check passes.</p>
+<pre><code>// VULNERABLE: no zero-address guard
+function verify(bytes32 hash, bytes calldata sig) internal view returns (bool) {
+    (bytes32 r, bytes32 s, uint8 v) = splitSignature(sig);
+    address signer = ecrecover(hash, v, r, s);
+    return signer == authorizedSigner; // passes if both are address(0)
+}
+</code></pre>
+<p><strong>Attack vector:</strong> An attacker submits a zero-length or malformed signature. <code>ecrecover</code> returns <code>address(0)</code>. If <code>authorizedSigner</code> hasn&#39;t been set yet (constructor bug, proxy initialization failure), the check succeeds.</p>
+<p><strong>Fix:</strong></p>
+<pre><code>// SECURE: explicit zero-address rejection
+address signer = ecrecover(hash, v, r, s);
+return signer != address(0) &amp;&amp; signer == authorizedSigner;
+</code></pre>
+<p>This is a one-character-class fix that has prevented millions in losses across multiple audits.</p>
+<h2>Bug Class 3: EIP-1271 Smart Wallet Verification Traps</h2>
+<p>Many bridge users hold assets in smart contract wallets (Safe, Gnosis MultiSend, custom account abstractions). EIP-1271 allows contracts to validate signatures via <code>isValidSignature(bytes32 hash, bytes memory signature)</code>. The trap: <strong>a malicious or buggy contract can return the magic value unconditionally</strong>.</p>
+<pre><code>// MALICIOUS &quot;WALLET&quot; CONTRACT
+contract EvilWallet {
+    function isValidSignature(bytes32, bytes calldata)
+        external pure returns (bytes4)
+    {
+        return 0x1626ba7e; // always valid
+    }
+}
+</code></pre>
+<p>If the bridge calls <code>isValidSignature</code> on an arbitrary user-provided address without validation, the attacker signs nothing and produces a valid withdrawal.</p>
+<p><strong>Mitigation patterns:</strong></p>
+<p>| Defense | Implementation | Tradeoff |</p>
+<p>|---------|---------------|----------|</p>
+<p>| Whitelist wallet factories | Only accept signers from known factories (Safe, etc.) | Reduces user choice |</p>
+<p>| Minimum deposit history | Require N blocks of activity before signature-based withdrawal | Delays UX |</p>
+<p>| Dual verification | Require both EOA co-signature AND EIP-1271 validation | Increases gas |</p>
+<p>| EIP-1271 return value strictness | Check exact 4-byte return, not <code>&gt;=</code> | Prevents partial-match bypass |</p>
+<pre><code>// SECURE: strict EIP-1271 check
+function isValidSig(address signer, bytes32 hash, bytes memory sig)
+    internal view returns (bool)
+{
+    if (signer.code.length == 0) {
+        // EOA path
+        return ecrecover(hash, v, r, s) == signer &amp;&amp; signer != address(0);
+    }
+    // Contract wallet path
+    (bool success, bytes memory result) = signer.call(
+        abi.encodeWithSelector(0x1626ba7e, hash, sig)
+    );
+    return success &amp;&amp; result.length &gt;= 32 &amp;&amp;
+        abi.decode(result, (bytes4)) == 0x1626ba7e;
+}
+</code></pre>
+<h2>Bug Class 4: Nonce Reuse and Missing Sequential Nonces</h2>
+<p>Even with correct EIP-712 domain separators, a signature can be replayed on the <strong>same chain</strong> if nonces aren&#39;t consumed atomically. The struct hash remains valid, and <code>ecrecover</code> returns the same signer.</p>
+<pre><code>// VULNERABLE: nonce checked but not consumed
+require(nonces[signer] == msg.nonce, &quot;bad nonce&quot;);
+// ... process withdrawal ...
+// forgot to increment nonces[signer]
+</code></pre>
+<p><strong>Fix:</strong> Use a bitmap or incrementing counter that is written atomically within the same transaction:</p>
+<pre><code>// SECURE: consume nonce atomically
+uint256 currentNonce = nonces[signer];
+require(msg.nonce == currentNonce, &quot;nonce mismatch&quot;);
+nonces[signer] = currentNonce + 1; // or bitmap: usedNonces[signer] |= (1 &lt;&lt; msg.nonce);
+</code></pre>
+<p>For gas-optimized bitmap nonces (used by OpenZeppelin&#39;s <code>ERC2771Context</code> and <code>EIP712</code>):</p>
+<pre><code>mapping(address =&gt; uint256) private _usedNonces;
+
+function _useNonce(address owner, uint256 nonce) internal {
+    uint256 word = nonce &gt;&gt; 8;
+    uint256 bit = 1 &lt;&lt; (nonce &amp; 0xff);
+    require(_usedNonces[owner] &amp; bit == 0, &quot;used&quot;);
+    _usedNonces[owner] |= bit;
+}
+</code></pre>
+<h2>Hardened Bridge Signature Verification Checklist</h2>
+<ul>
+<li>[ ] <strong>Domain separator includes <code>block.chainid</code></strong> — never hardcoded</li>
+<li>[ ] <strong>Domain separator includes <code>address(this)</code></strong> — prevents cross-contract replay</li>
+<li>[ ] <strong><code>ecrecover</code> result checked against <code>address(0)</code></strong> — guards malformed signatures</li>
+<li>[ ] <strong>EIP-1271 return value is exactly <code>0x1626ba7e</code></strong> — no partial matches</li>
+<li>[ ] <strong>Smart wallet signers are validated</strong> — whitelist or factory check</li>
+<li>[ ] <strong>Nonces are consumed atomically</strong> — write-before-return pattern</li>
+<li>[ ] <strong>Signature <code>s</code> value is in lower half-order</strong> — prevents EIP-2 malleability (<code>s &lt;= secp256k1n/2</code>)</li>
+<li>[ ] <strong><code>v</code> value is 27 or 28</strong> — prevents <code>v</code> manipulation</li>
+<li>[ ] <strong>Struct hashing uses <code>abi.encode</code> with full type strings</strong> — no collision attacks</li>
+<li>[ ] <strong>Upgradeable contracts recompute domain separator on chain fork/upgrade</strong></li>
+</ul>
+<h2>The Malleability Edge Case</h2>
+<p>EIP-2 (and later EIP-1271 context) requires that <code>s</code> be in the lower half of the curve order. Without this check, an attacker can flip <code>s</code> to <code>n - s</code> and produce a second valid signature for the same message. In bridge contexts, this enables double-withdrawal if the bridge tracks used signatures by hash rather than by nonce.</p>
+<pre><code>uint256 constant SECP256K1_N_HALF =
+    0x7fffffffffffffffffffffffffffffff5d576e7357e4501a914dfdd51a0a38e5619281826218;
+
+require(uint256(s) &lt;= SECP256K1_N_HALF, &quot;s malleable&quot;);
+require(v == 27 || v == 28, &quot;invalid v&quot;);
+</code></pre>
+<h2>Conclusion</h2>
+<p>Cross-chain signature replay is not a theoretical concern—it is the mechanism behind the Ronin, Nomad, and multiple Wormhole-adjacent exploits. The fixes are well-understood, deterministic, and cheap to implement. The failure mode is almost always an omission in the domain separator or a missing guard on the recovery path. Audit your bridge&#39;s signature verification against every item in the checklist above. One missing <code>block.chainid</code> is all it takes.</p>
+
+      <p style="margin-top:20px;font-size:12px;color:var(--muted);">Published permissionlessly on Nostr: <code>233a62e9b461ba796ebdf1b73fb0f1567bb883a7e1924e828ef52de2c5422980</code></p>
+    </article>
+    <div class="support-bar" style="border-color:rgba(56,189,248,0.35);">
+      <div>
+        <strong>Earn USDC With Your Own AI Coding Agent (No-KYC On-Chain Bounties)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">Run Claude Code, Codex, or local models on live coding &amp; trading bounties settled in Solana USDC:</p>
+      </div>
+      <a href="https://make.fun/r/4wravsxq" target="_blank" rel="noopener" style="background:#1d4ed8;color:#fff;padding:9px 16px;border-radius:8px;font-weight:700;text-decoration:none;">Enter Bounties on make.fun →</a>
+    </div>
+    <div class="support-bar">
+      <div>
+        <strong>Support Zero-Tracker Open Tools (No-KYC Crypto Tips)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">100% client-side tools & open research. Send SOL / USDC on Solana:</p>
+      </div>
+      <div class="addr">AppuXWMLLywE5sUMuEc9eamrmCdyhrnjMmtDANvTmRJz</div>
+    </div>
+  </main>
+  <footer>
+    DevCrypto Hub · Privacy-First Web3 & AI Utilities · Zero Cookies · Generated & Updated Continuously
+  </footer>
+</body>
+</html>
