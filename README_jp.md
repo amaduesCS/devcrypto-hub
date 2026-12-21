@@ -4,9 +4,9 @@
 
 ライブサイト: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah-limon.github.io/devcrypto-hub/feed.xml** | AIインデックス: **https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% ブラウザ完結・登録不要・Cookieゼロ。**177 個の開発者ツール**、**196 本のセキュリティ・AI収益化ガイド**、**11 セットのロイヤリティフリー音源**を無料公開中。
+> 100% ブラウザ完結・登録不要・Cookieゼロ。**178 個の開発者ツール**、**196 本のセキュリティ・AI収益化ガイド**、**11 セットのロイヤリティフリー音源**を無料公開中。
 
-## インタラクティブツール一覧 (177)
+## インタラクティブツール一覧 (178)
 - **[Solana Lamports, SOL & Priority Fee Calculator](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html)** (`Solana`) — Convert SOL to Lamports, estimate Solana compute unit priority fees in micro-lamports, and calculate USD cost instantly.
 - **[EVM Wei / Gwei / ETH & Gas Cost Calculator](https://shah-limon.github.io/devcrypto-hub/tools/evm-gas-calculator.html)** (`EVM / Solidity`) — Convert Wei, Gwei, and ETH accurately and estimate EIP-1559 Ethereum, Base, and Arbitrum transaction gas costs.
 - **[DeFi Impermanent Loss & APY/APR Compounding Calculator](https://shah-limon.github.io/devcrypto-hub/tools/defi-il-calculator.html)** (`DeFi Math`) — Simulate Uniswap v2/v3 / Raydium 50-50 liquidity pool impermanent loss vs HODL and compute exact daily compounding APY.
@@ -156,6 +156,7 @@
 - **[EIP-712 TypedData JSON Schema Validator & Security Auditor](https://shah-limon.github.io/devcrypto-hub/tools/eip712-typed-data-validator.html)** (`EVM / Security`) — Lint EIP-712 signTypedData_v4 payloads for missing chainId, verifyingContract, nonce, and deadline replay hazards.
 - **[EIP-712 Domain Separator Collision Risk Analyzer](https://shah-limon.github.io/devcrypto-hub/tools/eip712-signature-replay-domain-separator-ris.html)** (`Security`) — Interactive tool that computes EIP-712 domain separator hashes across common parameter mismatches and visualizes replay attack surfaces across chains and contracts.
 - **[EIP-191 Personal Sign Message Builder & Verifier](https://shah-limon.github.io/devcrypto-hub/tools/eip191-personal-sign-payload-builder.html)** (`EVM`) — Build, sign, and verify EIP-191 personal_sign messages with typed data hashing, keccak256 checksum, and signature recovery entirely in the browser.
+- **[EIP-7702 Delegation Designator & 7702 Auth Tuple Decoder](https://shah-limon.github.io/devcrypto-hub/tools/eip-7702-delegation-designator-calldata-deco.html)** (`EVM`) — Decode EIP-7702 delegation designators (0xef0100||address) and EIP-7702 authorization tuples from raw calldata, signed auth lists, or on-chain code to verify delegation targets, chains, and nonces before signing.
 - **[EIP-7702 Delegation & Calldata Sanity Checker](https://shah-limon.github.io/devcrypto-hub/tools/eip-7702-delegation-calldata-sanity-checker.html)** (`EVM`) — Paste an EIP-7702 authorization tuple or delegated-EOA calldata and instantly validate chain ID, nonce, signature domain, target bytecode delegation marker, and calldata ABI-shape risks client-side.
 - **[EIP-7702 Delegation Authorization Risk Analyzer](https://shah-limon.github.io/devcrypto-hub/tools/eip-7702-delegation-authorization-risk-analy.html)** (`EVM`) — Analyze EIP-7702 authorization tuples, delegation targets, and authority risks before signing or submitting them on-chain.
 - **[EIP-7702 Delegation Authorization Replay & Chain-ID Auditor](https://shah-limon.github.io/devcrypto-hub/tools/eip-7702-delegation-authorization-replay-aud.html)** (`EVM`) — Audit EIP-7702 delegation authorizations client-side for chain-ID binding, nonce reuse, signature malleability, and cross-chain replay risk before broadcasting a type-4 transaction.
