@@ -4,9 +4,9 @@
 
 ライブサイト: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah-limon.github.io/devcrypto-hub/feed.xml** | AIインデックス: **https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% ブラウザ完結・登録不要・Cookieゼロ。**460 個の開発者ツール**、**612 本のセキュリティ・AI収益化ガイド**、**22 セットのロイヤリティフリー音源**を無料公開中。
+> 100% ブラウザ完結・登録不要・Cookieゼロ。**461 個の開発者ツール**、**613 本のセキュリティ・AI収益化ガイド**、**22 セットのロイヤリティフリー音源**を無料公開中。
 
-## インタラクティブツール一覧 (460)
+## インタラクティブツール一覧 (461)
 - **[Solana Lamports, SOL & Priority Fee Calculator](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html)** (`Solana`) — Convert SOL to Lamports, estimate Solana compute unit priority fees in micro-lamports, and calculate USD cost instantly.
 - **[EVM Wei / Gwei / ETH & Gas Cost Calculator](https://shah-limon.github.io/devcrypto-hub/tools/evm-gas-calculator.html)** (`EVM / Solidity`) — Convert Wei, Gwei, and ETH accurately and estimate EIP-1559 Ethereum, Base, and Arbitrum transaction gas costs.
 - **[DeFi Impermanent Loss & APY/APR Compounding Calculator](https://shah-limon.github.io/devcrypto-hub/tools/defi-il-calculator.html)** (`DeFi Math`) — Simulate Uniswap v2/v3 / Raydium 50-50 liquidity pool impermanent loss vs HODL and compute exact daily compounding APY.
@@ -57,6 +57,7 @@
 - **[x402 HTTP 402 Payment Header & WWW-Authenticate Negotiation Auditor](https://shah-limon.github.io/devcrypto-hub/tools/x402-402-payment-required-header-www-authent.html)** (`AI Agents`) — Audit x402 HTTP 402 payment-required responses for WWW-Authenticate challenge correctness, payment header parsing, network/asset mismatch, and agent retry-safety before an AI agent pays.
 - **[VPS供应商风控评分器 - 输入VPS商名称输出端口/邮件/IP风险评级](https://shah-limon.github.io/devcrypto-hub/tools/vps-risk-scorer.html)** (`DevTools`) — 预置主流VPS商数据库，输入名称即返回25端口可用性/IP干净度/退款政策综合评分
 - **[VPS Price/Performance Calculator - Compare VPS Deals by $/GB RAM](https://shah-limon.github.io/devcrypto-hub/tools/vps-price-compare.html)** (`DevTools`) — Input VPS specs (CPU/RAM/Storage/Bandwidth/Price) to calculate cost-efficiency scores and rank deals
+- **[VPS Cost per GB Calculator](https://shah-limon.github.io/devcrypto-hub/tools/vps-cost-per-gb-calculator.html)** (`DevTools`) — Compare VPS deals by bandwidth cost per GB.
 - **[VPS Cost-per-Token Calculator for AI Workloads](https://shah-limon.github.io/devcrypto-hub/tools/vps-cost-comparator.html)** (`DevTools`) — Compare VPS providers by calculating effective cost per 1M tokens processed for your AI fleet
 - **[VPS Cost Calculator for AI Fleets](https://shah-limon.github.io/devcrypto-hub/tools/vps-cost-calculator.html)** (`DevTools`) — Compare VPS offers and estimate monthly cost for deploying AI agent fleets.
 - **[UbiquityOS GitHub Bounty Eligibility Checker — Scan Issues, Estimate Payout & PR Readiness](https://shah-limon.github.io/devcrypto-hub/tools/ubiquityos-bounty-eligibility-checker.html)** (`AI Agents`) — Paste any GitHub issue URL from UbiquityOS on-chain repos to auto-detect USD bounty labels, check if issue is unassigned, estimate time-to-complete, and generate a PR template — the fastest path to claiming no-KYC crypto bounties.
