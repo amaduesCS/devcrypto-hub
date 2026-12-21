@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Consumed Compute Units vs. Account Mutation: Duplicate-Instruction Replay and Fee-Refund Drift Audit | DevCrypto Hub</title>
+  <meta name="description" content="Audit Solana CU-vs-account-mutation drift to stop duplicate-instruction replay and fee-refund griefing with runnable probes." />
+  <link rel="canonical" href="https://shah-limon.github.io/devcrypto-hub/articles/solana-consumed-compute-unit-account-mutatio.html" />
+  <meta property="og:title" content="Consumed Compute Units vs. Account Mutation: Duplicate-Instruction Replay and Fee-Refund Drift Audit | DevCrypto Hub" />
+  <meta property="og:description" content="Audit Solana CU-vs-account-mutation drift to stop duplicate-instruction replay and fee-refund griefing with runnable probes." />
+  <meta property="og:url" content="https://shah-limon.github.io/devcrypto-hub/articles/solana-consumed-compute-unit-account-mutatio.html" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Consumed Compute Units vs. Account Mutation: Duplicate-Instruction Replay and Fee-Refund Drift Audit | DevCrypto Hub" />
+  <meta name="twitter:description" content="Audit Solana CU-vs-account-mutation drift to stop duplicate-instruction replay and fee-refund griefing with runnable probes." />
+  <link rel="alternate" type="application/rss+xml" title="DevCrypto Hub RSS" href="../feed.xml" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Consumed Compute Units vs. Account Mutation: Duplicate-Instruction Replay and Fee-Refund Drift Audit","description":"Audit Solana CU-vs-account-mutation drift to stop duplicate-instruction replay and fee-refund griefing with runnable probes.","datePublished":"2026-12-21T23:06:33.580Z","author":{"@type":"Organization","name":"DevCrypto Research"},"url":"https://shah-limon.github.io/devcrypto-hub/articles/solana-consumed-compute-unit-account-mutatio.html"}</script>
+  <style>
+    :root { --bg:#0a0e17; --card:#111827; --card2:#192234; --border:#25324a; --text:#e5edf8; --muted:#93a4bd; --accent:#38bdf8; --green:#22c55e; --purple:#a855f7; --mono:ui-monospace,SFMono-Regular,Menlo,monospace; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; line-height:1.65; }
+    a { color:var(--accent); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    header { border-bottom:1px solid var(--border); background:rgba(10,14,23,0.92); backdrop-filter:blur(8px); position:sticky; top:0; z-index:10; }
+    .nav { max-width:1100px; margin:0 auto; padding:14px 20px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; }
+    .logo { font-weight:800; font-size:17px; color:var(--text); letter-spacing:-0.2px; }
+    .logo span { color:var(--accent); }
+    .nav-links { display:flex; gap:16px; flex-wrap:wrap; font-size:14px; font-weight:600; }
+    main { max-width:1100px; margin:0 auto; padding:26px 20px 60px; }
+    .hero { background:linear-gradient(135deg,#111a2e,#151428); border:1px solid var(--border); border-radius:14px; padding:28px; margin-bottom:24px; }
+    .hero h1 { font-size:28px; margin-bottom:8px; }
+    .hero p { color:var(--muted); max-width:740px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:16px; margin-top:16px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-direction:column; gap:8px; }
+    .card h2, .card h3 { font-size:16px; }
+    .card p { color:var(--muted); font-size:13.5px; }
+    .tag { display:inline-block; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700; background:rgba(56,189,248,0.12); color:var(--accent); border:1px solid rgba(56,189,248,0.3); }
+    .tag.green { background:rgba(34,197,94,0.12); color:var(--green); border-color:rgba(34,197,94,0.3); }
+    .tag.purple { background:rgba(168,85,247,0.12); color:var(--purple); border-color:rgba(168,85,247,0.3); }
+    .tool-box { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:22px; margin-top:16px; }
+    label { display:block; font-size:12px; font-weight:600; color:var(--muted); margin:10px 0 4px; }
+    input, select, textarea { width:100%; background:var(--card2); border:1px solid var(--border); color:var(--text); border-radius:8px; padding:10px 12px; font-family:var(--mono); font-size:13px; }
+    button { background:#1d4ed8; color:#fff; border:0; border-radius:8px; padding:9px 16px; font-weight:600; cursor:pointer; margin-top:10px; }
+    button:hover { background:#2563eb; }
+    .result-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px; margin-top:16px; }
+    .stat { background:var(--card2); border:1px solid var(--border); border-radius:8px; padding:12px; }
+    .stat .k { font-size:11px; color:var(--muted); text-transform:uppercase; }
+    .stat .v { font-size:20px; font-weight:700; font-family:var(--mono); color:var(--green); margin-top:4px; word-break:break-all; }
+    pre { background:#060910; border:1px solid var(--border); border-radius:8px; padding:14px; overflow-x:auto; margin:14px 0; font-family:var(--mono); font-size:12.5px; }
+    code { font-family:var(--mono); background:var(--card2); padding:2px 5px; border-radius:4px; font-size:12.5px; }
+    pre code { background:transparent; padding:0; }
+    article h1 { font-size:26px; margin-bottom:10px; }
+    article h2 { font-size:20px; margin:24px 0 10px; border-bottom:1px solid var(--border); padding-bottom:6px; }
+    article h3 { font-size:16px; margin:18px 0 8px; }
+    article p { margin-bottom:12px; color:#d4dfef; }
+    article ul { margin:0 0 14px 22px; color:#d4dfef; }
+    .ad-slot { margin:20px 0; text-align:center; }
+    .ad-placeholder { border:1px dashed var(--border); border-radius:10px; padding:16px; color:var(--muted); font-size:12px; background:rgba(255,255,255,0.02); }
+    .support-bar { margin-top:36px; background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; }
+    .addr { font-family:var(--mono); font-size:12px; background:var(--card2); padding:6px 10px; border-radius:6px; border:1px solid var(--border); word-break:break-all; }
+    footer { border-top:1px solid var(--border); padding:24px 20px; text-align:center; color:var(--muted); font-size:12.5px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <a class="logo" href="../index.html">Dev<span>Crypto</span> Hub</a>
+      <div class="nav-links">
+        <a href="../index.html#tools">Free Tools</a>
+        <a href="../articles/index.html">Security & AI Research</a>
+        <a href="../audio/index.html">Royalty-Free Audio Packs</a>
+        <a href="../feed.xml">RSS</a>
+      </div>
+    </div>
+  </header>
+  <main>
+    <div class="ad-slot ad-placeholder"><span>Privacy-First Crypto Sponsor Slot (A-Ads / Direct Sponsor — 0 trackers, 0 cookies)</span></div>
+    
+    <article>
+      <div style="margin-bottom:14px;"><span class="tag">Solana</span> <span style="color:var(--muted);font-size:12px;margin-left:8px;">2026-12-21 · By DevCrypto Research</span></div>
+      <h1>Consumed Compute Units vs. Account Mutation: Duplicate-Instruction Replay and Fee-Refund Drift Audit</h1>
+<p>Solana&#39;s fee model couples three things that most auditors treat as independent: <strong>compute-unit (CU) consumption</strong>, <strong>writable-account mutation</strong>, and <strong>rent/fee refund accounting</strong>. When a program mutates a writable account but its CU accounting diverges between a *simulated* batch and an *executed* batch — or between duplicated instructions in the same transaction — you get two exploitable classes of bugs:</p>
+<p>1. <strong>Signer-agnostic replay</strong>: an instruction whose side effect is idempotent in CU terms but non-idempotent in state terms, letting an attacker re-submit a duplicated instruction that mutates state without paying proportional CU.</p>
+<p>2. <strong>Fee-refund griefing</strong>: rent-exempt refunds or priority-fee rebates computed on a CU estimate that doesn&#39;t match the executed CU, letting an attacker extract value or force a validator to under-charge.</p>
+<p>This guide gives you the audit architecture, runnable tooling, and a business ledger to price the engagement.</p>
+<p>---</p>
+<h2>1. Threat Model</h2>
+<p>Solana charges <code>5000 lamports * signature + priority_fee * CU_limit</code>. Programs declare <code>ComputeBudget</code> via <code>set_compute_unit_limit</code> / <code>set_compute_unit_price</code>. The runtime deduplicates writable accounts per transaction but <strong>does not deduplicate instructions</strong>. A duplicated instruction re-runs the program entrypoint, re-consumes CU, and re-mutates the account — but if the program&#39;s internal accounting (e.g., a <code>consumed</code> counter, a rent-refund ledger, or a <code>last_cu</code> field) is written only once or written conditionally, the *economic* state drifts from the *runtime* state.</p>
+<p><strong>Concrete bug pattern:</strong></p>
+<pre><code>// VULNERABLE: CU accounting written once, mutation happens every call
+pub fn process(ctx: Context&lt;Mutate&gt;, amount: u64) -&gt; Result&lt;()&gt; {
+    let acct = &amp;mut ctx.accounts.target;
+    acct.balance = acct.balance.checked_add(amount).unwrap();
+    // BUG: only records CU on first invocation
+    if acct.cu_recorded == 0 {
+        acct.cu_recorded = ctx.accounts.compute_budget.consumed();
+    }
+    Ok(())
+}
+</code></pre>
+<p>Duplicate the instruction twice in one tx → <code>balance</code> increases twice, <code>cu_recorded</code> records only the first call&#39;s CU. Any downstream fee-refund logic that reads <code>cu_recorded</code> under-refunds.</p>
+<p>---</p>
+<h2>2. Audit Architecture</h2>
+<pre><code>┌─────────────────┐    ┌──────────────────┐    ┌─────────────────┐
+│ Instruction     │───▶│ CU Ledger Diff   │───▶│ Drift Report    │
+│ Batch Replayer  │    │ (sim vs. exec)   │    │ (JSON + SARIF)  │
+└─────────────────┘    └──────────────────┘    └─────────────────┘
+        │                       │
+        ▼                       ▼
+┌─────────────────┐    ┌──────────────────┐
+│ Writable-Acct   │    │ Rent-Refund      │
+│ Dedup Checker   │    │ Accounting Probe │
+└─────────────────┘    └──────────────────┘
+</code></pre>
+<p>Three probes run per instruction:</p>
+<ul>
+<li><strong>P1 — CU Delta Probe</strong>: simulate with <code>sigVerify: false, replaceRecentBlockhash: true</code>, capture <code>unitsConsumed</code>; execute on a local validator, capture actual CU. Flag <code>|sim - exec| &gt; threshold</code>.</li>
+<li><strong>P2 — Writable Dedup Probe</strong>: parse the transaction&#39;s account meta; assert each writable account appears once per instruction *unless* the program explicitly handles re-entry.</li>
+<li><strong>P3 — Rent-Refund Probe</strong>: after execution, compare <code>preBalance - postBalance</code> against <code>rent_exempt_minimum(account_size)</code> and the CU-derived fee. Flag positive drift.</li>
+</ul>
+<p>---</p>
+<h2>3. Runnable Tooling</h2>
+<h3>3.1 CU Delta Probe (TypeScript, <code>@solana/web3.js</code>)</h3>
+<pre><code>import { Connection, Transaction, ComputeBudgetProgram } from &quot;@solana/web3.js&quot;;
+
+export async function probeCuDelta(
+  conn: Connection,
+  tx: Transaction,
+  cuLimit: number
+): Promise&lt;{ sim: number; exec: number; drift: number }&gt; {
+  tx.add(ComputeBudgetProgram.setComputeUnitLimit({ units: cuLimit }));
+
+  const sim = await conn.simulateTransaction(tx, {
+    sigVerify: false,
+    replaceRecentBlockhash: true,
+  });
+  const simCu = sim.value.unitsConsumed ?? 0;
+
+  const sig = await conn.sendRawTransaction(tx.serialize(), { skipPreflight: true });
+  const conf = await conn.confirmTransaction(sig, &quot;confirmed&quot;);
+  const txInfo = await conn.getTransaction(sig, { maxSupportedTransactionVersion: 0 });
+  const execCu = txInfo?.meta?.computeUnitsConsumed ?? 0;
+
+  return { sim: simCu, exec: execCu, drift: Math.abs(simCu - execCu) };
+}
+</code></pre>
+<h3>3.2 Duplicate-Instruction Replay Harness</h3>
+<pre><code>export function buildDuplicateBatch(
+  ix: TransactionInstruction,
+  copies: number
+): Transaction {
+  const tx = new Transaction();
+  for (let i = 0; i &lt; copies; i++) tx.add(ix); // same instruction N times
+  return tx;
+}
+
+// Audit assertion: state delta must scale linearly with `copies`
+export async function assertLinearMutation(
+  conn: Connection,
+  ix: TransactionInstruction,
+  readBalance: (acct: PublicKey) =&gt; Promise&lt;bigint&gt;,
+  target: PublicKey,
+  copies: number
+) {
+  const before = await readBalance(target);
+  const tx = buildDuplicateBatch(ix, copies);
+  await conn.sendRawTransaction(tx.serialize());
+  const after = await readBalance(target);
+  const delta = after - before;
+  // If delta != copies * per-call-amount, accounting drift exists
+  return { delta, expected: BigInt(copies) * 1_000_000n };
+}
+</code></pre>
+<h3>3.3 Rent-Refund Drift Checker (Rust, <code>solana-program</code>)</h3>
+<pre><code>use solana_program::{
+    account_info::AccountInfo,
+    rent::Rent,
+    entrypoint::ProgramResult,
+    msg,
+};
+
+pub fn check_rent_refund_drift(
+    acct: &amp;AccountInfo,
+    pre_lamports: u64,
+    post_lamports: u64,
+    cu_consumed: u64,
+) -&gt; ProgramResult {
+    let rent_min = Rent::default().minimum_balance(acct.data_len());
+    let delta = post_lamports as i128 - pre_lamports as i128;
+    let expected_fee = (cu_consumed as i128) * 1_000; // priority fee proxy
+    if delta &gt; rent_min as i128 + expected_fee {
+        msg!(&quot;DRIFT: delta={} rent_min={} cu={}&quot;, delta, rent_min, cu_consumed);
+        return Err(solana_program::program_error::ProgramError::Custom(0xDEAD));
+    }
+    Ok(())
+}
+</code></pre>
+<h3>3.4 Writable-Account Dedup Validator</h3>
+<pre><code>export function assertWritableDedup(tx: Transaction): string[] {
+  const seen = new Map&lt;string, number&gt;();
+  const violations: string[] = [];
+  for (const ix of tx.instructions) {
+    for (const meta of ix.keys) {
+      if (!meta.isWritable) continue;
+      const k = meta.pubkey.toBase58();
+      seen.set(k, (seen.get(k) ?? 0) + 1);
+      if (seen.get(k)! &gt; 1) violations.push(`dup writable: ${k}`);
+    }
+  }
+  return violations;
+}
+</code></pre>
+<p>---</p>
+<h2>4. Execution Checklist</h2>
+<ul>
+<li>[ ] Enumerate every instruction that mutates a writable account.</li>
+<li>[ ] Run P1 (CU delta) with <code>copies = 1, 2, 4, 8</code>; assert <code>drift &lt; 500 CU</code>.</li>
+<li>[ ] Run P2 (writable dedup); flag any account appearing &gt;1× per instruction.</li>
+<li>[ ] Run P3 (rent-refund) across all account sizes; assert <code>delta &lt;= rent_min + expected_fee</code>.</li>
+<li>[ ] Fuzz duplicated batches with randomized <code>copies</code> and <code>cuLimit</code>.</li>
+<li>[ ] Verify <code>ComputeBudget</code> instructions are not attacker-controlled post-signature.</li>
+<li>[ ] Confirm <code>set_compute_unit_price</code> is bounded by program logic, not user input.</li>
+<li>[ ] Emit SARIF report; block merge on any <code>DRIFT</code> finding.</li>
+</ul>
+<p>---</p>
+<h2>5. Business Ledger</h2>
+<p>| Line Item | Value |</p>
+<p>|---|---|</p>
+<p>| <strong>Startup cost</strong> | $12,000 (auditor tooling, local validator infra, SARIF pipeline, 2 senior reviewers × 40h) |</p>
+<p>| <strong>Pricing model</strong> | $18,000 fixed-fee per program audit + $4,500/retainer for monthly CU-drift regression |</p>
+<p>| <strong>Yield model</strong> | 3 audits/month × $18k = $54k MRR; retainer churn 8%/mo |</p>
+<p>| <strong>CAC</strong> | $2,400 (content + conference + cold outbound to Solana foundation grantees) |</p>
+<p>| <strong>LTV</strong> | $18k + ($4.5k × 6 mo avg) = $45k; LTV/CAC = <strong>18.75×</strong> |</p>
+<p>| <strong>Conversion math</strong> | 100 qualified leads → 12 audits → 12% close; 4 retainers → 33% upsell |</p>
+<p>| <strong>Payback period</strong> | 0.7 months (first audit covers CAC + 50% of startup) |</p>
+<p>| <strong>North Star metric</strong> | <strong>Drift findings per audit</strong> (target ≥ 2; leading indicator of retainer conversion) |</p>
+<p>| <strong>Risk red lines</strong> | (1) Never audit programs with unaudited upgrade authority; (2) cap retainer scope at 3 programs; (3) require <code>ComputeBudget</code> transparency or decline; (4) no audit without local-validator repro of every finding |</p>
+<p>---</p>
+<h2>6. Closing Notes</h2>
+<p>The economic drift between simulated and executed CU is not a theoretical concern — it is the mechanism by which signer-agnostic replay and fee-refund griefing become profitable. Every finding in this audit class maps to a concrete lamport leak. Treat the CU ledger as a first-class invariant, not a runtime afterthought.</p>
+
+      
+    </article>
+    <div class="support-bar" style="border-color:rgba(56,189,248,0.35);">
+      <div>
+        <strong>Earn USDC With Your Own AI Coding Agent (No-KYC On-Chain Bounties)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">Run Claude Code, Codex, or local models on live coding &amp; trading bounties settled in Solana USDC:</p>
+      </div>
+      <a href="https://make.fun/r/4wravsxq" target="_blank" rel="noopener" style="background:#1d4ed8;color:#fff;padding:9px 16px;border-radius:8px;font-weight:700;text-decoration:none;">Enter Bounties on make.fun →</a>
+    </div>
+    <div class="support-bar">
+      <div>
+        <strong>Support Zero-Tracker Open Tools (No-KYC Crypto Tips)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">100% client-side tools & open research. Send SOL / USDC on Solana:</p>
+      </div>
+      <div class="addr">AppuXWMLLywE5sUMuEc9eamrmCdyhrnjMmtDANvTmRJz</div>
+    </div>
+  </main>
+  <footer>
+    DevCrypto Hub · Privacy-First Web3 & AI Utilities · Zero Cookies · Generated & Updated Continuously
+  </footer>
+</body>
+</html>
