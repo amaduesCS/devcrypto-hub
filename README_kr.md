@@ -4,9 +4,9 @@
 
 라이브 사이트: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah-limon.github.io/devcrypto-hub/feed.xml** | AI 인덱스: **https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% 브라우저 로컬 실행 · 로그인/쿠키 없음. **205개 개발자 유틸리티**, **230개 보안·AI 수익화 가이드**, **12개 로열티 프리 오디오 팩** 무료 제공.
+> 100% 브라우저 로컬 실행 · 로그인/쿠키 없음. **206개 개발자 유틸리티**, **230개 보안·AI 수익화 가이드**, **12개 로열티 프리 오디오 팩** 무료 제공.
 
-## 무료 온라인 도구 (205개 라이브)
+## 무료 온라인 도구 (206개 라이브)
 - **[Solana Lamports, SOL & Priority Fee Calculator](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html)** (`Solana`) — Convert SOL to Lamports, estimate Solana compute unit priority fees in micro-lamports, and calculate USD cost instantly.
 - **[EVM Wei / Gwei / ETH & Gas Cost Calculator](https://shah-limon.github.io/devcrypto-hub/tools/evm-gas-calculator.html)** (`EVM / Solidity`) — Convert Wei, Gwei, and ETH accurately and estimate EIP-1559 Ethereum, Base, and Arbitrum transaction gas costs.
 - **[DeFi Impermanent Loss & APY/APR Compounding Calculator](https://shah-limon.github.io/devcrypto-hub/tools/defi-il-calculator.html)** (`DeFi Math`) — Simulate Uniswap v2/v3 / Raydium 50-50 liquidity pool impermanent loss vs HODL and compute exact daily compounding APY.
@@ -84,6 +84,7 @@
 - **[Solana Address Base58, Ed25519 On-Curve & PDA Off-Curve Verification Tool](https://shah-limon.github.io/devcrypto-hub/tools/solana-address-base58-ed25519-pda-off-curve-.html)** (`Solana`) — Validate Solana base58 addresses, decode to 32-byte public keys, detect Ed25519 on-curve vs PDA off-curve points, and find program-derived addresses offline in-browser.
 - **[Solana Account Rent Exemption Status Checker](https://shah-limon.github.io/devcrypto-hub/tools/solana-account-rent-exemption-status-checker.html)** (`DevTools`) — Instantly check if any Solana account holds the minimum lamport balance required to avoid closure, compute the exact rent-exempt amount for a given data size, and estimate refund lamports from closing accounts.
 - **[Regex ReDoS Catastrophic Backtracking Fuzzer (Client-Side)](https://shah-limon.github.io/devcrypto-hub/tools/regex-redos-catastrophic-backtracking-fuzzer.html)** (`DevTools`) — Detect catastrophic backtracking and ReDoS-prone regular expressions in your browser by fuzzing suspect patterns against adversarial inputs with step-count and timeout measurement.
+- **[Regex ReDoS Backtracking Complexity Analyzer](https://shah-limon.github.io/devcrypto-hub/tools/regex-redos-backtracking-complexity-analyzer.html)** (`DevTools`) — Paste any JavaScript or PCRE regular expression to detect catastrophic backtracking, nested quantifiers, and overlapping alternations that cause ReDoS denial-of-service.
 - **[Regex ReDoS Backtracking Complexity Analyzer](https://shah-limon.github.io/devcrypto-hub/tools/regex-redos-backtracking-catastrophic-comple.html)** (`DevTools`) — Detect catastrophic backtracking, nested quantifiers, and polynomial ReDoS risk in JavaScript and PCRE regex patterns entirely client-side.
 - **[Regex ReDoS Backtracking Analyzer](https://shah-limon.github.io/devcrypto-hub/tools/regex-redos-backtracking-analyzer-client.html)** (`DevTools`) — Detect catastrophic backtracking and ReDoS risk in JavaScript regular expressions with a client-side pattern analyzer and safe test harness.
 - **[Regex ReDoS Backtracking Analyzer (Client-Side)](https://shah-limon.github.io/devcrypto-hub/tools/regex-redos-backtracking-analyzer-client-sid.html)** (`DevTools`) — Detect catastrophic backtracking and exponential regex denial-of-service risk in JavaScript, PCRE, and RE2 patterns entirely in your browser.
