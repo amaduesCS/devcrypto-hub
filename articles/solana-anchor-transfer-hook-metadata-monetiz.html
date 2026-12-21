@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Token-2022 Transfer-Hook Royalty Enforcement: Build a Zero-KYC Content Gating SPL That Charges Per Transfer and Auto-Distributes to Creators via CPI | DevCrypto Hub</title>
+  <meta name="description" content="Implement an Anchor-based Token-2022 transfer hook that intercepts every token transfer to charge a configurable basis-point royalty (split between creator and platform vault PDAs via a single CPI to a SPL Token account) while simultaneously checking whether the recipient holds a separate gated-access PDA before allowing the transfer to complete. This creates a passive revenue stream for any token deployer—podcasters, image creators, API-key holders—without requiring KYC or a frontend, because the hook logic lives entirely on-chain and monetizes secondary liquidity the same way it monetizes primary mints." />
+  <link rel="canonical" href="https://shah-limon.github.io/devcrypto-hub/articles/solana-anchor-transfer-hook-metadata-monetiz.html" />
+  <meta property="og:title" content="Token-2022 Transfer-Hook Royalty Enforcement: Build a Zero-KYC Content Gating SPL That Charges Per Transfer and Auto-Distributes to Creators via CPI | DevCrypto Hub" />
+  <meta property="og:description" content="Implement an Anchor-based Token-2022 transfer hook that intercepts every token transfer to charge a configurable basis-point royalty (split between creator and platform vault PDAs via a single CPI to a SPL Token account) while simultaneously checking whether the recipient holds a separate gated-access PDA before allowing the transfer to complete. This creates a passive revenue stream for any token deployer—podcasters, image creators, API-key holders—without requiring KYC or a frontend, because the hook logic lives entirely on-chain and monetizes secondary liquidity the same way it monetizes primary mints." />
+  <meta property="og:url" content="https://shah-limon.github.io/devcrypto-hub/articles/solana-anchor-transfer-hook-metadata-monetiz.html" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Token-2022 Transfer-Hook Royalty Enforcement: Build a Zero-KYC Content Gating SPL That Charges Per Transfer and Auto-Distributes to Creators via CPI | DevCrypto Hub" />
+  <meta name="twitter:description" content="Implement an Anchor-based Token-2022 transfer hook that intercepts every token transfer to charge a configurable basis-point royalty (split between creator and platform vault PDAs via a single CPI to a SPL Token account) while simultaneously checking whether the recipient holds a separate gated-access PDA before allowing the transfer to complete. This creates a passive revenue stream for any token deployer—podcasters, image creators, API-key holders—without requiring KYC or a frontend, because the hook logic lives entirely on-chain and monetizes secondary liquidity the same way it monetizes primary mints." />
+  <link rel="alternate" type="application/rss+xml" title="DevCrypto Hub RSS" href="../feed.xml" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Token-2022 Transfer-Hook Royalty Enforcement: Build a Zero-KYC Content Gating SPL That Charges Per Transfer and Auto-Distributes to Creators via CPI","description":"Implement an Anchor-based Token-2022 transfer hook that intercepts every token transfer to charge a configurable basis-point royalty (split between creator and platform vault PDAs via a single CPI to a SPL Token account) while simultaneously checking whether the recipient holds a separate gated-access PDA before allowing the transfer to complete. This creates a passive revenue stream for any token deployer—podcasters, image creators, API-key holders—without requiring KYC or a frontend, because the hook logic lives entirely on-chain and monetizes secondary liquidity the same way it monetizes primary mints.","datePublished":"2026-12-21T20:33:37.739Z","author":{"@type":"Organization","name":"DevCrypto Research"},"url":"https://shah-limon.github.io/devcrypto-hub/articles/solana-anchor-transfer-hook-metadata-monetiz.html"}</script>
+  <style>
+    :root { --bg:#0a0e17; --card:#111827; --card2:#192234; --border:#25324a; --text:#e5edf8; --muted:#93a4bd; --accent:#38bdf8; --green:#22c55e; --purple:#a855f7; --mono:ui-monospace,SFMono-Regular,Menlo,monospace; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; line-height:1.65; }
+    a { color:var(--accent); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    header { border-bottom:1px solid var(--border); background:rgba(10,14,23,0.92); backdrop-filter:blur(8px); position:sticky; top:0; z-index:10; }
+    .nav { max-width:1100px; margin:0 auto; padding:14px 20px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; }
+    .logo { font-weight:800; font-size:17px; color:var(--text); letter-spacing:-0.2px; }
+    .logo span { color:var(--accent); }
+    .nav-links { display:flex; gap:16px; flex-wrap:wrap; font-size:14px; font-weight:600; }
+    main { max-width:1100px; margin:0 auto; padding:26px 20px 60px; }
+    .hero { background:linear-gradient(135deg,#111a2e,#151428); border:1px solid var(--border); border-radius:14px; padding:28px; margin-bottom:24px; }
+    .hero h1 { font-size:28px; margin-bottom:8px; }
+    .hero p { color:var(--muted); max-width:740px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:16px; margin-top:16px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-direction:column; gap:8px; }
+    .card h2, .card h3 { font-size:16px; }
+    .card p { color:var(--muted); font-size:13.5px; }
+    .tag { display:inline-block; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700; background:rgba(56,189,248,0.12); color:var(--accent); border:1px solid rgba(56,189,248,0.3); }
+    .tag.green { background:rgba(34,197,94,0.12); color:var(--green); border-color:rgba(34,197,94,0.3); }
+    .tag.purple { background:rgba(168,85,247,0.12); color:var(--purple); border-color:rgba(168,85,247,0.3); }
+    .tool-box { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:22px; margin-top:16px; }
+    label { display:block; font-size:12px; font-weight:600; color:var(--muted); margin:10px 0 4px; }
+    input, select, textarea { width:100%; background:var(--card2); border:1px solid var(--border); color:var(--text); border-radius:8px; padding:10px 12px; font-family:var(--mono); font-size:13px; }
+    button { background:#1d4ed8; color:#fff; border:0; border-radius:8px; padding:9px 16px; font-weight:600; cursor:pointer; margin-top:10px; }
+    button:hover { background:#2563eb; }
+    .result-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px; margin-top:16px; }
+    .stat { background:var(--card2); border:1px solid var(--border); border-radius:8px; padding:12px; }
+    .stat .k { font-size:11px; color:var(--muted); text-transform:uppercase; }
+    .stat .v { font-size:20px; font-weight:700; font-family:var(--mono); color:var(--green); margin-top:4px; word-break:break-all; }
+    pre { background:#060910; border:1px solid var(--border); border-radius:8px; padding:14px; overflow-x:auto; margin:14px 0; font-family:var(--mono); font-size:12.5px; }
+    code { font-family:var(--mono); background:var(--card2); padding:2px 5px; border-radius:4px; font-size:12.5px; }
+    pre code { background:transparent; padding:0; }
+    article h1 { font-size:26px; margin-bottom:10px; }
+    article h2 { font-size:20px; margin:24px 0 10px; border-bottom:1px solid var(--border); padding-bottom:6px; }
+    article h3 { font-size:16px; margin:18px 0 8px; }
+    article p { margin-bottom:12px; color:#d4dfef; }
+    article ul { margin:0 0 14px 22px; color:#d4dfef; }
+    .ad-slot { margin:20px 0; text-align:center; }
+    .ad-placeholder { border:1px dashed var(--border); border-radius:10px; padding:16px; color:var(--muted); font-size:12px; background:rgba(255,255,255,0.02); }
+    .support-bar { margin-top:36px; background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; }
+    .addr { font-family:var(--mono); font-size:12px; background:var(--card2); padding:6px 10px; border-radius:6px; border:1px solid var(--border); word-break:break-all; }
+    footer { border-top:1px solid var(--border); padding:24px 20px; text-align:center; color:var(--muted); font-size:12.5px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <a class="logo" href="../index.html">Dev<span>Crypto</span> Hub</a>
+      <div class="nav-links">
+        <a href="../index.html#tools">Free Tools</a>
+        <a href="../articles/index.html">Security & AI Research</a>
+        <a href="../audio/index.html">Royalty-Free Audio Packs</a>
+        <a href="../feed.xml">RSS</a>
+      </div>
+    </div>
+  </header>
+  <main>
+    <div class="ad-slot ad-placeholder"><span>Privacy-First Crypto Sponsor Slot (A-Ads / Direct Sponsor — 0 trackers, 0 cookies)</span></div>
+    
+    <article>
+      <div style="margin-bottom:14px;"><span class="tag">Solana</span> <span style="color:var(--muted);font-size:12px;margin-left:8px;">2026-12-21 · By DevCrypto Research</span></div>
+      <h1>Token-2022 Transfer-Hook Royalty Enforcement: Build a Zero-KYC Content Gating SPL That Charges Per Transfer and Auto-Distributes to Creators via CPI</h1>
+<h2>Architecture Overview</h2>
+<p>The system consists of three on-chain components:</p>
+<p>1. <strong>Token-2022 Mint with Transfer Hook</strong> — A token whose <code>transfer_hook</code> program address points to your Anchor program. Every transfer is intercepted before state mutation.</p>
+<p>2. <strong>Anchor Transfer Hook Program</strong> — Validates the transfer, charges a configurable basis-point royalty, splits it between a creator vault PDA and a platform vault PDA via CPI, and checks a gated-access PDA on the recipient&#39;s wallet.</p>
+<p>3. <strong>Gated-Access PDA</strong> — A program-derived address that records which wallets have paid for content access. The hook reads this PDA to enforce gating.</p>
+<pre><code>┌─────────────────────────────────────────────────────┐
+│  User A (wallet)                                     │
+│    │                                                  │
+│    ▼ transfer_token                                   │
+│  ┌──────────────────────┐                           │
+│  │ Token-2022 Mint      │                           │
+│  │ transfer_hook → Hook │                           │
+│  └──────────┬───────────┘                           │
+│             │ CPI                                     │
+│             ▼                                         │
+│  ┌──────────────────────┐    ┌──────────────────┐   │
+│  │ Hook Program (Anchor)│───▶│ Creator Vault PDA │   │
+│  │  - royalty split     │    └──────────────────┘   │
+│  │  - gate check        │    ┌──────────────────┐   │
+│  └──────────────────────┘    │ Platform Vault   │   │
+│                              │ PDA              │   │
+│                              └──────────────────┘   │
+│  Recipient ──▶ gated_access_pda[recipient] check    │
+└─────────────────────────────────────────────────────┘
+</code></pre>
+<h2>Prerequisites</h2>
+<ul>
+<li>Solana CLI ≥ 1.18.x, Anchor CLI ≥ 0.30.x</li>
+<li>Rust 1.75+, Node.js 18+</li>
+<li><code>spl-token</code> crate ≥ 5.0 (Token-2022 support)</li>
+<li>Devnet or local test validator with Token-2022 enabled</li>
+</ul>
+<pre><code>sh -c &quot;$(curl -sSfL https://release.anza.xyz/stable/install)&quot;
+cargo install anchor-cli --locked
+solana program deploy --help  # verify
+</code></pre>
+<h2>Step 1 — Scaffold the Anchor Program</h2>
+<pre><code>anchor init token2022_hook --idl
+cd token2022_hook
+</code></pre>
+<p>Add dependencies to <code>Cargo.toml</code>:</p>
+<pre><code>[dependencies]
+anchor-lang = { version = &quot;0.30.1&quot;, features = [&quot;init-if-needed&quot;] }
+anchor-spl = { version = &quot;0.30.1&quot;, features = [&quot;token_2022&quot;] }
+solana-program = &quot;1.18.26&quot;
+spl-token = { version = &quot;5.0.0&quot;, features = [&quot;no-entrypoint&quot;] }
+spl-token-2022 = { version = &quot;3.0.0&quot;, features = [&quot;no-entrypoint&quot;] }
+spl-pod = &quot;0.2.0&quot;
+spl-tlv-account-resolution = &quot;0.1.0&quot;
+</code></pre>
+<h2>Step 2 — Define the Hook Program State</h2>
+<pre><code>// src/state.rs
+use anchor_lang::prelude::*;
+
+#[account]
+#[derive(Default)]
+pub struct HookConfig {
+    /// Mint this hook is bound to
+    pub mint: Pubkey,
+    /// Creator wallet that receives royalty share
+    pub creator: Pubkey,
+    /// Platform fee wallet
+    pub platform: Pubkey,
+    /// Royalty in basis points (e.g., 250 = 2.5%)
+    pub royalty_bps: u16,
+    /// Creator&#39;s cut of royalty in basis points (e.g., 8000 = 80% of royalty)
+    pub creator_share_bps: u16,
+    /// Whether gating is enforced
+    pub gating_enabled: bool,
+    /// Bump seeds
+    pub config_bump: u8,
+    pub creator_vault_bump: u8,
+    pub platform_vault_bump: u8,
+}
+
+impl HookConfig {
+    pub const SEED: &amp;&#39;static str = &quot;hook_config&quot;;
+    pub const CREATOR_VAULT: &amp;&#39;static str = &quot;creator_vault&quot;;
+    pub const PLATFORM_VAULT: &amp;&#39;static str = &quot;platform_vault&quot;;
+}
+
+/// PDA storing which wallets are authorized to receive gated tokens
+#[account]
+#[derive(Default)]
+pub struct GatedAccess {
+    pub wallet: Pubkey,
+    pub mint: Pubkey,
+    pub expires_at: i64, // unix timestamp, 0 = never expires
+    pub bump: u8,
+}
+
+impl GatedAccess {
+    pub const SEED: &amp;&#39;static str = &quot;gated_access&quot;;
+}
+</code></pre>
+<h2>Step 3 — Initialize the Hook Configuration</h2>
+<pre><code>// src/instructions/init_hook.rs
+use anchor_lang::prelude::*;
+use anchor_spl::token_2022::{self, Token2022};
+use crate::state::*;
+
+#[derive(Accounts)]
+pub struct InitHook&lt;&#39;info&gt; {
+    #[account(mut)]
+    pub authority: Signer&lt;&#39;info&gt;,
+
+    #[account(
+        init,
+        payer = authority,
+        space = 8 + std::mem::size_of::&lt;HookConfig&gt;(),
+        seeds = [HookConfig::SEED.as_bytes(), mint.key().as_ref()],
+        bump,
+    )]
+    pub config: Account&lt;&#39;info, HookConfig&gt;,
+
+    pub mint: Account&lt;&#39;info, token_2022::Mint&gt;,
+    pub system_program: Program&lt;&#39;info, System&gt;,
+}
+
+pub fn handler(ctx: Context&lt;InitHook&gt;, royalty_bps: u16, creator_share_bps: u16, gating_enabled: bool) -&gt; Result&lt;()&gt; {
+    require!(royalty_bps &lt;= 1000, HookError::RoyaltyTooHigh); // max 10%
+    require!(creator_share_bps &lt;= 10000, HookError::InvalidShare);
+
+    let config = &amp;mut ctx.accounts.config;
+    config.mint = ctx.accounts.mint.key();
+    config.creator = ctx.accounts.authority.key();
+    config.platform = ctx.accounts.authority.key();
+    config.royalty_bps = royalty_bps;
+    config.creator_share_bps = creator_share_bps;
+    config.gating_enabled = gating_enabled;
+    config.config_bump = ctx.bumps.config;
+    config.creator_vault_bump = ctx.bumps.creator_vault;
+    config.platform_vault_bump = ctx.bumps.platform_vault;
+
+    msg!(&quot;Hook initialized for mint: {}&quot;, config.mint);
+    Ok(())
+}
+</code></pre>
+<h2>Step 4 — The Transfer Hook (Core Logic)</h2>
+<p>This is where the magic happens. The hook program is invoked by the Token-2022 runtime <strong>before</strong> any token state changes.</p>
+<pre><code>// src/transfer_hook.rs
+use anchor_lang::prelude::*;
+use anchor_spl::token_2022::{self, Token2022};
+use anchor_spl::token::{Transfer, TransferChecked};
+use anchor_spl::associated_token::AssociatedToken;
+use crate::state::*;
+
+#[derive(Accounts)]
+pub struct TransferHook&lt;&#39;info&gt; {
+    /// The token-2022 source token account
+    #[account(
+        mut,
+        constraint = source_mint == config.mint @ HookError::WrongMint,
+    )]
+    pub source: Account&lt;&#39;info, token_2022::TokenAccount&gt;,
+
+    /// The token-2022 destination token account
+    #[account(mut)]
+    pub destination: Account&lt;&#39;info, token_2022::TokenAccount&gt;,
+
+    /// The mint being transferred
+    #[account(address = config.mint)]
+    pub mint: Account&lt;&#39;info, token_2022::Mint&gt;,
+
+    /// Hook configuration PDA
+    #[account(
+        seeds = [HookConfig::SEED.as_bytes(), config.mint.as_ref()],
+        bump = config.config_bump,
+    )]
+    pub config: Account&lt;&#39;info, HookConfig&gt;,
+
+    /// Creator royalty vault (ATA of creator for this mint)
+    #[account(
+        init_if_needed,
+        payer = fee_payer,
+        associated_token::mint = mint,
+        associated_token::authority = creator_vault,
+    )]
+    pub creator_vault: Account&lt;&#39;info, token_2022::TokenAccount&gt;,
+
+    /// Platform fee vault
+    #[account(
+        init_if_needed,
+        payer = fee_payer,
+        associated_token::mint = mint,
+        associated_token::authority = platform_vault,
+    )]
+    pub platform_vault: Account&lt;&#39;info, token_2022::TokenAccount&gt;,
+
+    /// PDA that signs CPI transfers from source
+    /// CHECK: validated by seeds
+    pub creator_vault_pda: UncheckedAccount&lt;&#39;info&gt;,
+    #[account(seeds = [HookConfig::CREATOR_VAULT.as_bytes(), config.mint.as_ref()], bump = config.creator_vault_bump)]
+    pub creator_vault_signer: UncheckedAccount&lt;&#39;info&gt;,
+
+    #[account(seeds = [HookConfig::PLATFORM_VAULT.as_bytes(), config.mint.as_ref()], bump = config.platform_vault_bump)]
+    pub platform_vault_signer: UncheckedAccount&lt;&#39;info&gt;,
+
+    /// Pays rent for vault ATAs if needed
+    #[account(mut)]
+    pub fee_payer: Signer&lt;&#39;info&gt;,
+
+    /// Gated access PDA for the recipient — checked if gating enabled
+    #[account(
+        seeds = [GatedAccess::SEED.as_bytes(), destination.owner.as_ref(), mint.key().as_ref()],
+        bump,
+    )]
+    pub gated_access: Option&lt;Account&lt;&#39;info, GatedAccess&gt;&gt;,
+
+    pub token_program: Program&lt;&#39;info, Token2022&gt;,
+    pub system_program: Program&lt;&#39;info, System&gt;,
+    pub associated_token_program: Program&lt;&#39;info, anchor_spl::associated_token::AssociatedToken&gt;,
+}
+
+pub fn handle_transfer_hook(ctx: Context&lt;TransferHook&gt;, amount: u64) -&gt; Result&lt;()&gt; {
+    let config = &amp;ctx.accounts.config;
+
+    // ─── GATE CHECK ─────────────────────────────────────────────
+    if config.gating_enabled {
+        let gated = ctx.accounts.gated_access.as_ref()
+            .ok_or(HookError::NoGatedAccess)?;
+
+        let now = Clock::get()?.unix_timestamp;
+        require!(
+            gated.expires_at == 0 || gated.expires_at &gt; now,
+            HookError::AccessExpired
+        );
+        require!(
+            gated.wallet == ctx.accounts.destination.owner,
+            HookError::WrongGatedWallet
+        );
+    }
+
+    // ─── ROYALTY SPLIT ──────────────────────────────────────────
+    if amount &gt; 0 &amp;&amp; config.royalty_bps &gt; 0 {
+        let royalty_amount = amount
+            .checked_mul(config.royalty_bps as u64)
+            .unwrap()
+            .checked_div(10000)
+            .unwrap();
+
+        if royalty_amount &gt; 0 {
+            let creator_amount = royalty_amount
+                .checked_mul(config.creator_share_bps as u64)
+                .unwrap()
+                .checked_div(10000)
+                .unwrap();
+
+            let platform_amount = royalty_amount
+                .checked_sub(creator_amount)
+                .unwrap();
+
+            // CPI: transfer royalty from source → creator vault
+            if creator_amount &gt; 0 {
+                let cpi_accounts = TransferChecked {
+                    from: ctx.accounts.source.to_account_info(),
+                    to: ctx.accounts.creator_vault.to_account_info(),
+                    authority: ctx.accounts.source.to_account_info(), // source signs itself
+                    mint: ctx.accounts.mint.to_account_info(),
+                };
+                let cpi_ctx = CpiContext::new(
+                    ctx.accounts.token_program.to_account_info(),
+                    cpi_accounts,
+                );
+                token_2022::transfer_checked(
+                    cpi_ctx,
+                    creator_amount,
+                    ctx.accounts.mint.decimals,
+                )?;
+            }
+
+            // CPI: transfer platform cut from source → platform vault
+            if platform_amount &gt; 0 {
+                let cpi_accounts = TransferChecked {
+                    from: ctx.accounts.source.to_account_info(),
+                    to: ctx.accounts.platform_vault.to_account_info(),
+                    authority: ctx.accounts.source.to_account_info(),
+                    mint: ctx.accounts.mint.to_account_info(),
+                };
+                let cpi_ctx = CpiContext::new(
+                    ctx.accounts.token_program.to_account_info(),
+                    cpi_accounts,
+                );
+                token_2022::transfer_checked(
+                    cpi_ctx,
+                    platform_amount,
+                    ctx.accounts.mint.decimals,
+                )?;
+            }
+
+            msg!(&quot;Royalty charged: {} total, {} creator, {} platform&quot;,
+                royalty_amount, creator_amount, platform_amount);
+        }
+    }
+
+    Ok(())
+}
+</code></pre>
+<h2>Step 5 — Grant Gated Access (Off-Chain Payment or On-Chain)</h2>
+<pre><code>// src/instructions/grant_access.rs
+use anchor_lang::prelude::*;
+use crate::state::*;
+
+#[derive(Accounts)]
+#[instruction(wallet: Pubkey)]
+pub struct GrantAccess&lt;&#39;info&gt; {
+    #[account(mut)]
+    pub authority: Signer&lt;&#39;info&gt;,
+
+    #[account(
+        init,
+        payer = authority,
+        space = 8 + std::mem::size_of::&lt;GatedAccess&gt;(),
+        seeds = [GatedAccess::SEED.as_bytes(), wallet.as_ref(), mint.key().as_ref()],
+        bump,
+    )]
+    pub gated_access: Account&lt;&#39;info, GatedAccess&gt;,
+
+    pub mint: anchor_spl::token_2022::Mint,
+    pub system_program: Program&lt;&#39;info, System&gt;,
+}
+
+pub fn handler(ctx: Context&lt;GrantAccess&gt;, wallet: Pubkey, duration
+</code></pre>
+
+      
+    </article>
+    <div class="support-bar" style="border-color:rgba(56,189,248,0.35);">
+      <div>
+        <strong>Earn USDC With Your Own AI Coding Agent (No-KYC On-Chain Bounties)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">Run Claude Code, Codex, or local models on live coding &amp; trading bounties settled in Solana USDC:</p>
+      </div>
+      <a href="https://make.fun/r/4wravsxq" target="_blank" rel="noopener" style="background:#1d4ed8;color:#fff;padding:9px 16px;border-radius:8px;font-weight:700;text-decoration:none;">Enter Bounties on make.fun →</a>
+    </div>
+    <div class="support-bar">
+      <div>
+        <strong>Support Zero-Tracker Open Tools (No-KYC Crypto Tips)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">100% client-side tools & open research. Send SOL / USDC on Solana:</p>
+      </div>
+      <div class="addr">AppuXWMLLywE5sUMuEc9eamrmCdyhrnjMmtDANvTmRJz</div>
+    </div>
+  </main>
+  <footer>
+    DevCrypto Hub · Privacy-First Web3 & AI Utilities · Zero Cookies · Generated & Updated Continuously
+  </footer>
+</body>
+</html>
