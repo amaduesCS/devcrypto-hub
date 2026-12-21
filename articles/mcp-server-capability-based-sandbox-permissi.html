@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MCP Server Capability-Based Sandbox with Per-Tool Permission Scoping and Static Audit Scanner | DevCrypto Hub</title>
+  <meta name="description" content="Build a reusable Foundry-style linter that parses MCP server manifests and tool schemas, maps each tool&#39;s declared capabilities (file I/O, network calls, shell exec, wallet signing) against a user-defined permission manifest, and statically flags overprivileged tools or undeclared side-effects. Package it as both a CI-action for MCP server developers to self-certify and a runtime proxy middleware end-users can deploy to enforce least-privilege at the tool-invocation layer, monetizing via a pro audit report generator for enterprise MCP deployments." />
+  <link rel="canonical" href="https://shah-limon.github.io/devcrypto-hub/articles/mcp-server-capability-based-sandbox-permissi.html" />
+  <meta property="og:title" content="MCP Server Capability-Based Sandbox with Per-Tool Permission Scoping and Static Audit Scanner | DevCrypto Hub" />
+  <meta property="og:description" content="Build a reusable Foundry-style linter that parses MCP server manifests and tool schemas, maps each tool&#39;s declared capabilities (file I/O, network calls, shell exec, wallet signing) against a user-defined permission manifest, and statically flags overprivileged tools or undeclared side-effects. Package it as both a CI-action for MCP server developers to self-certify and a runtime proxy middleware end-users can deploy to enforce least-privilege at the tool-invocation layer, monetizing via a pro audit report generator for enterprise MCP deployments." />
+  <meta property="og:url" content="https://shah-limon.github.io/devcrypto-hub/articles/mcp-server-capability-based-sandbox-permissi.html" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="MCP Server Capability-Based Sandbox with Per-Tool Permission Scoping and Static Audit Scanner | DevCrypto Hub" />
+  <meta name="twitter:description" content="Build a reusable Foundry-style linter that parses MCP server manifests and tool schemas, maps each tool&#39;s declared capabilities (file I/O, network calls, shell exec, wallet signing) against a user-defined permission manifest, and statically flags overprivileged tools or undeclared side-effects. Package it as both a CI-action for MCP server developers to self-certify and a runtime proxy middleware end-users can deploy to enforce least-privilege at the tool-invocation layer, monetizing via a pro audit report generator for enterprise MCP deployments." />
+  <link rel="alternate" type="application/rss+xml" title="DevCrypto Hub RSS" href="../feed.xml" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"MCP Server Capability-Based Sandbox with Per-Tool Permission Scoping and Static Audit Scanner","description":"Build a reusable Foundry-style linter that parses MCP server manifests and tool schemas, maps each tool's declared capabilities (file I/O, network calls, shell exec, wallet signing) against a user-defined permission manifest, and statically flags overprivileged tools or undeclared side-effects. Package it as both a CI-action for MCP server developers to self-certify and a runtime proxy middleware end-users can deploy to enforce least-privilege at the tool-invocation layer, monetizing via a pro audit report generator for enterprise MCP deployments.","datePublished":"2026-12-21T20:15:30.485Z","author":{"@type":"Organization","name":"DevCrypto Research"},"url":"https://shah-limon.github.io/devcrypto-hub/articles/mcp-server-capability-based-sandbox-permissi.html"}</script>
+  <style>
+    :root { --bg:#0a0e17; --card:#111827; --card2:#192234; --border:#25324a; --text:#e5edf8; --muted:#93a4bd; --accent:#38bdf8; --green:#22c55e; --purple:#a855f7; --mono:ui-monospace,SFMono-Regular,Menlo,monospace; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; line-height:1.65; }
+    a { color:var(--accent); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    header { border-bottom:1px solid var(--border); background:rgba(10,14,23,0.92); backdrop-filter:blur(8px); position:sticky; top:0; z-index:10; }
+    .nav { max-width:1100px; margin:0 auto; padding:14px 20px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; }
+    .logo { font-weight:800; font-size:17px; color:var(--text); letter-spacing:-0.2px; }
+    .logo span { color:var(--accent); }
+    .nav-links { display:flex; gap:16px; flex-wrap:wrap; font-size:14px; font-weight:600; }
+    main { max-width:1100px; margin:0 auto; padding:26px 20px 60px; }
+    .hero { background:linear-gradient(135deg,#111a2e,#151428); border:1px solid var(--border); border-radius:14px; padding:28px; margin-bottom:24px; }
+    .hero h1 { font-size:28px; margin-bottom:8px; }
+    .hero p { color:var(--muted); max-width:740px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:16px; margin-top:16px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-direction:column; gap:8px; }
+    .card h2, .card h3 { font-size:16px; }
+    .card p { color:var(--muted); font-size:13.5px; }
+    .tag { display:inline-block; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700; background:rgba(56,189,248,0.12); color:var(--accent); border:1px solid rgba(56,189,248,0.3); }
+    .tag.green { background:rgba(34,197,94,0.12); color:var(--green); border-color:rgba(34,197,94,0.3); }
+    .tag.purple { background:rgba(168,85,247,0.12); color:var(--purple); border-color:rgba(168,85,247,0.3); }
+    .tool-box { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:22px; margin-top:16px; }
+    label { display:block; font-size:12px; font-weight:600; color:var(--muted); margin:10px 0 4px; }
+    input, select, textarea { width:100%; background:var(--card2); border:1px solid var(--border); color:var(--text); border-radius:8px; padding:10px 12px; font-family:var(--mono); font-size:13px; }
+    button { background:#1d4ed8; color:#fff; border:0; border-radius:8px; padding:9px 16px; font-weight:600; cursor:pointer; margin-top:10px; }
+    button:hover { background:#2563eb; }
+    .result-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px; margin-top:16px; }
+    .stat { background:var(--card2); border:1px solid var(--border); border-radius:8px; padding:12px; }
+    .stat .k { font-size:11px; color:var(--muted); text-transform:uppercase; }
+    .stat .v { font-size:20px; font-weight:700; font-family:var(--mono); color:var(--green); margin-top:4px; word-break:break-all; }
+    pre { background:#060910; border:1px solid var(--border); border-radius:8px; padding:14px; overflow-x:auto; margin:14px 0; font-family:var(--mono); font-size:12.5px; }
+    code { font-family:var(--mono); background:var(--card2); padding:2px 5px; border-radius:4px; font-size:12.5px; }
+    pre code { background:transparent; padding:0; }
+    article h1 { font-size:26px; margin-bottom:10px; }
+    article h2 { font-size:20px; margin:24px 0 10px; border-bottom:1px solid var(--border); padding-bottom:6px; }
+    article h3 { font-size:16px; margin:18px 0 8px; }
+    article p { margin-bottom:12px; color:#d4dfef; }
+    article ul { margin:0 0 14px 22px; color:#d4dfef; }
+    .ad-slot { margin:20px 0; text-align:center; }
+    .ad-placeholder { border:1px dashed var(--border); border-radius:10px; padding:16px; color:var(--muted); font-size:12px; background:rgba(255,255,255,0.02); }
+    .support-bar { margin-top:36px; background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; }
+    .addr { font-family:var(--mono); font-size:12px; background:var(--card2); padding:6px 10px; border-radius:6px; border:1px solid var(--border); word-break:break-all; }
+    footer { border-top:1px solid var(--border); padding:24px 20px; text-align:center; color:var(--muted); font-size:12.5px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <a class="logo" href="../index.html">Dev<span>Crypto</span> Hub</a>
+      <div class="nav-links">
+        <a href="../index.html#tools">Free Tools</a>
+        <a href="../articles/index.html">Security & AI Research</a>
+        <a href="../audio/index.html">Royalty-Free Audio Packs</a>
+        <a href="../feed.xml">RSS</a>
+      </div>
+    </div>
+  </header>
+  <main>
+    <div class="ad-slot ad-placeholder"><span>Privacy-First Crypto Sponsor Slot (A-Ads / Direct Sponsor — 0 trackers, 0 cookies)</span></div>
+    
+    <article>
+      <div style="margin-bottom:14px;"><span class="tag">AI Agents</span> <span style="color:var(--muted);font-size:12px;margin-left:8px;">2026-12-21 · By DevCrypto Research</span></div>
+      <h1>MCP Server Capability-Based Sandbox with Per-Tool Permission Scoping and Static Audit Scanner</h1>
+<h2>Architecture Overview</h2>
+<p>The system comprises three layers: a <strong>Manifest Parser</strong> that ingests MCP server JSON manifests and tool schemas, a <strong>Capability Mapper</strong> that classifies each tool&#39;s declared side-effects into a taxonomy (file I/O, network, shell, wallet signing, database, IPC), and a <strong>Policy Engine</strong> that cross-references capabilities against a user-defined permission manifest to produce static audit findings. A runtime proxy middleware intercepts tool invocations and enforces the same policy at call time.</p>
+<pre><code>┌─────────────────────────────────────────────────────────┐
+│  CI / Developer Layer                                    │
+│  ┌───────────┐   ┌──────────────┐   ┌────────────────┐ │
+│  │ MCP       │──▶│ Capability   │──▶│ Static Audit   │ │
+│  │ Manifest  │   │ Mapper       │   │ Report (JSON)  │ │
+│  └───────────┘   └──────────────┘   └────────────────┘ │
+└─────────────────────────────────────────────────────────┘
+                          │
+                          ▼
+┌─────────────────────────────────────────────────────────┐
+│  Runtime Proxy Layer                                     │
+│  ┌───────────────┐   ┌──────────────┐   ┌───────────┐ │
+│  │ Tool Call     │──▶│ Policy       │──▶│ MCP       │ │
+│  │ Interceptor   │   │ Enforcer     │   │ Server    │ │
+│  └───────────────┘   └──────────────┘   └───────────┘ │
+└─────────────────────────────────────────────────────────┘
+</code></pre>
+<h2>Step 1: Capability Taxonomy and Type Definitions</h2>
+<p>Define the canonical capability set and permission manifest schema in TypeScript:</p>
+<pre><code>// types/capability.ts
+export enum Capability {
+  FILE_READ = &quot;file:read&quot;,
+  FILE_WRITE = &quot;file:write&quot;,
+  NETWORK_OUTBOUND = &quot;network:outbound&quot;,
+  NETWORK_INBOUND = &quot;network:inbound&quot;,
+  SHELL_EXEC = &quot;shell:exec&quot;,
+  WALLET_SIGN = &quot;wallet:sign&quot;,
+  WALLET_SEND = &quot;wallet:send&quot;,
+  DATABASE_READ = &quot;database:read&quot;,
+  DATABASE_WRITE = &quot;database:write&quot;,
+  IPC_BRIDGE = &quot;ipc:bridge&quot;,
+  ENV_ACCESS = &quot;env:access&quot;,
+  CRYPTO_RANDOM = &quot;crypto:random&quot;,
+}
+
+export interface ToolManifest {
+  name: string;
+  description: string;
+  inputSchema: Record&lt;string, unknown&gt;;
+  capabilities: Capability[];       // declared by developer
+  inferredCapabilities: Capability[]; // detected by scanner
+}
+
+export interface PermissionManifest {
+  version: string;
+  server: string;
+  allowedCapabilities: Capability[];
+  deniedCapabilities: Capability[];
+  toolOverrides: Record&lt;string, {
+    allow?: Capability[];
+    deny?: Capability[];
+  }&gt;;
+}
+
+export interface AuditFinding {
+  tool: string;
+  severity: &quot;critical&quot; | &quot;high&quot; | &quot;medium&quot; | &quot;low&quot;;
+  rule: string;
+  message: string;
+  declared: Capability[];
+  inferred: Capability[];
+}
+</code></pre>
+<h2>Step 2: Static Capability Inference Engine</h2>
+<p>The inference engine parses tool descriptions, input schemas, and optional annotations to detect undeclared side-effects:</p>
+<pre><code>// scanner/infer.ts
+import { Capability, ToolManifest } from &quot;../types/capability&quot;;
+
+const HEURISTIC_PATTERNS: Record&lt;Capability, RegExp[]&gt; = {
+  [Capability.FILE_READ]: [
+    /read.*file/i, /load.*path/i, /open.*document/i, /cat\s/i,
+  ],
+  [Capability.FILE_WRITE]: [
+    /write.*file/i, /save.*to/i, /create.*directory/i, /mkdir/i,
+  ],
+  [Capability.NETWORK_OUTBOUND]: [
+    /fetch.*url/i, /http.*request/i, /api.*call/i, /curl/i,
+  ],
+  [Capability.NETWORK_INBOUND]: [
+    /listen.*port/i, /webhook/i, /serve.*endpoint/i,
+  ],
+  [Capability.SHELL_EXEC]: [
+    /execute.*command/i, /run.*shell/i, /subprocess/i, /bash/i,
+  ],
+  [Capability.WALLET_SIGN]: [
+    /sign.*transaction/i, /sign.*message/i, /eth_sign/i,
+  ],
+  [Capability.WALLET_SEND]: [
+    /send.*transaction/i, /transfer.*tokens/i, /broadcast/i,
+  ],
+  [Capability.DATABASE_READ]: [
+    /query.*database/i, /select.*from/i, /read.*table/i,
+  ],
+  [Capability.DATABASE_WRITE]: [
+    /insert.*into/i, /update.*set/i, /delete.*from/i,
+  ],
+  [Capability.IPC_BRIDGE]: [
+    /pipe.*stdout/i, /unix.*socket/i, /grpc/i,
+  ],
+  [Capability.ENV_ACCESS]: [
+    /env.*variable/i, /process\.env/i, /environment.*key/i,
+  ],
+  [Capability.CRYPTO_RANDOM]: [
+    /random.*bytes/i, /generate.*nonce/i, /crypto.*random/i,
+  ],
+};
+
+export function inferCapabilities(tool: ToolManifest): Capability[] {
+  const text = `${tool.name} ${tool.description} ${JSON.stringify(tool.inputSchema)}`;
+  const inferred: Set&lt;Capability&gt; = new Set();
+
+  for (const [cap, patterns] of Object.entries(HEURISTIC_PATTERNS)) {
+    for (const pattern of patterns) {
+      if (pattern.test(text)) {
+        inferred.add(cap as Capability);
+        break;
+      }
+    }
+  }
+  return [...inferred];
+}
+</code></pre>
+<h2>Step 3: Policy Engine — Static Audit Pass</h2>
+<p>Cross-reference inferred vs. declared capabilities against the permission manifest:</p>
+<pre><code>// scanner/audit.ts
+import { Capability, ToolManifest, PermissionManifest, AuditFinding } from &quot;../types/capability&quot;;
+import { inferCapabilities } from &quot;./infer&quot;;
+
+export function auditServer(
+  tools: ToolManifest[],
+  permissions: PermissionManifest
+): AuditFinding[] {
+  const findings: AuditFinding[] = [];
+
+  for (const tool of tools) {
+    const inferred = inferCapabilities(tool);
+    const undeclared = inferred.filter(c =&gt; !tool.capabilities.includes(c));
+    const override = permissions.toolOverrides[tool.name];
+
+    // Rule 1: Undeclared side-effects
+    if (undeclared.length &gt; 0) {
+      findings.push({
+        tool: tool.name,
+        severity: undeclared.some(c =&gt;
+          [Capability.SHELL_EXEC, Capability.WALLET_SEND].includes(c)
+        ) ? &quot;critical&quot; : &quot;high&quot;,
+        rule: &quot;undeclared-capability&quot;,
+        message: `Tool &quot;${tool.name}&quot; has inferred capabilities not declared: ${undeclared.join(&quot;, &quot;)}`,
+        declared: tool.capabilities,
+        inferred,
+      });
+    }
+
+    // Rule 2: Denied capabilities present
+    const denied = permissions.deniedCapabilities.filter(c =&gt;
+      tool.capabilities.includes(c) || inferred.includes(c)
+    );
+    if (denied.length &gt; 0) {
+      findings.push({
+        tool: tool.name,
+        severity: &quot;critical&quot;,
+        rule: &quot;denied-capability-violation&quot;,
+        message: `Tool &quot;${tool.name}&quot; uses denied capabilities: ${denied.join(&quot;, &quot;)}`,
+        declared: tool.capabilities,
+        inferred,
+      });
+    }
+
+    // Rule 3: Capabilities not in allowed set
+    const notAllowed = [...tool.capabilities, ...inferred].filter(c =&gt;
+      !permissions.allowedCapabilities.includes(c) &amp;&amp;
+      !permissions.deniedCapabilities.includes(c)
+    );
+    if (notAllowed.length &gt; 0) {
+      findings.push({
+        tool: tool.name,
+        severity: &quot;medium&quot;,
+        rule: &quot;unscoped-capability&quot;,
+        message: `Tool &quot;${tool.name}&quot; has capabilities outside permission scope: ${notAllowed.join(&quot;, &quot;)}`,
+        declared: tool.capabilities,
+        inferred,
+      });
+    }
+  }
+  return findings;
+}
+</code></pre>
+<h2>Step 4: Runtime Proxy Middleware</h2>
+<p>Deploy as a transparent MCP proxy that enforces permissions at invocation time:</p>
+<pre><code>// proxy/middleware.ts
+import { Capability, PermissionManifest, AuditFinding } from &quot;../types/capability&quot;;
+import { inferCapabilities } from &quot;../scanner/infer&quot;;
+
+export class PermissionProxy {
+  private permissions: PermissionManifest;
+  private toolRegistry: Map&lt;string, { capabilities: Capability[]; handler: Function }&gt;;
+  private auditLog: AuditFinding[] = [];
+
+  constructor(permissions: PermissionManifest) {
+    this.permissions = permissions;
+    this.toolRegistry = new Map();
+  }
+
+  registerTool(name: string, capabilities: Capability[], handler: Function) {
+    this.toolRegistry.set(name, { capabilities, handler });
+  }
+
+  async invoke(toolName: string, params: Record&lt;string, unknown&gt;): Promise&lt;unknown&gt; {
+    const entry = this.toolRegistry.get(toolName);
+    if (!entry) throw new Error(`Unknown tool: ${toolName}`);
+
+    const violation = this.checkPermission(toolName, entry.capabilities);
+    if (violation) {
+      this.auditLog.push(violation);
+      throw new PermissionDeniedError(violation.message);
+    }
+
+    return entry.handler(params);
+  }
+
+  private checkPermission(toolName: string, caps: Capability[]): AuditFinding | null {
+    const override = this.permissions.toolOverrides[toolName];
+    const effectiveAllow = override?.allow ?? this.permissions.allowedCapabilities;
+    const effectiveDeny = override?.deny ?? this.permissions.deniedCapabilities;
+
+    for (const cap of caps) {
+      if (effectiveDeny.includes(cap)) {
+        return {
+          tool: toolName, severity: &quot;critical&quot;,
+          rule: &quot;runtime-denied&quot;, message: `Blocked: ${cap} denied for ${toolName}`,
+          declared: caps, inferred: [],
+        };
+      }
+      if (!effectiveAllow.includes(cap)) {
+        return {
+          tool: toolName, severity: &quot;high&quot;,
+          rule: &quot;runtime-unscoped&quot;, message: `Blocked: ${cap} not in allow-list for ${toolName}`,
+          declared: caps, inferred: [],
+        };
+      }
+    }
+    return null;
+  }
+
+  getAuditLog(): AuditFinding[] { return this.auditLog; }
+}
+
+export class PermissionDeniedError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = &quot;PermissionDeniedError&quot;;
+  }
+}
+</code></pre>
+<h2>Step 5: CLI Entry Point and CI Action</h2>
+<pre><code>// cli/scan.ts
+import { readFileSync } from &quot;fs&quot;;
+import { auditServer } from &quot;../scanner/audit&quot;;
+import { ToolManifest, PermissionManifest } from &quot;../types/capability&quot;;
+
+const [,, manifestPath, permPath, outputFormat] = process.argv;
+
+const serverManifest = JSON.parse(readFileSync(manifestPath, &quot;utf-8&quot;));
+const permissions: PermissionManifest = JSON.parse(readFileSync(permPath, &quot;utf-8&quot;));
+
+const tools: ToolManifest[] = serverManifest.tools.map((t: any) =&gt; ({
+  name: t.name,
+  description: t.description || &quot;&quot;,
+  inputSchema: t.inputSchema || {},
+  capabilities: t.capabilities || [],
+  inferredCapabilities: [],
+}));
+
+const findings = auditServer(tools, permissions);
+const critical = findings.filter(f =&gt; f.severity === &quot;critical&quot;).length;
+
+if (outputFormat === &quot;json&quot;) {
+  console.log(JSON.stringify(findings, null, 2));
+} else {
+  console.table(findings.map(f =&gt; ({
+    tool: f.tool, severity: f.severity, rule: f.rule, message: f.message
+  })));
+}
+
+process.exit(critical &gt; 0 ? 1 : 0);
+</code></pre>
+<p>GitHub Action usage in <code>.github/workflows/mcp-audit.yml</code>:</p>
+<pre><code>- uses: mcp-sandbox/audit-action@v1
+  with:
+    manifest: ./server-manifest.json
+    permissions: ./permissions.json
+    fail-on: critical
+</code></pre>
+<h2>Business Ledger</h2>
+<p>| Metric | Value |</p>
+<p>|--------|-------|</p>
+<p>| <strong>Startup Cost</strong> | $12K (domain, CI infra, 3-month solo dev runway at $3K/mo) |</p>
+<p>| <strong>Pricing Model</strong> | Free tier: 5 tools scanned/month. Pro: $49/mo (unlimited scans, CI badge). Enterprise: $499/mo (custom policy packs, signed audit reports, SOC2 evidence export) |</p>
+<p>| <strong>Target CAC</strong> | $35 via MCP Discord/community content + GitHub marketplace listing |</p>
+<p>| <strong>LTV (Pro)</strong> | $49 × 14-month avg retention = $686 |</p>
+<p>| <strong>LTV (Enterprise)</strong> | $499 × 18-month avg retention = $8,982 |</p>
+<p>| <strong>CAC:LTV Ratio</strong> | 19.6x (Pro), 256x (Enterprise) — healthy |</p>
+<p>| <strong>Payback Period</strong> | &lt; 1 month per Pro customer |</p>
+<p>| <strong>Conversion Target</strong> | 4% free→Pro, 0.5% free→Enterprise |</p>
+<p>| <strong>North Star Metric</strong> | Weekly active audited tool invocations through proxy (measures both developer adoption and end-user runtime enforcement) |</p>
+<p>| <strong>Risk Red Lines</strong> | (1) Churn &gt; 8% monthly on Pro tier triggers pricing/packaging review. (2) False-positive rate &gt; 15% on inference engine erodes trust — maintain golden-test suite with 200+ fixtures. (3) If MCP protocol changes break parser, ship adapter within 72h or lose CI-action stickiness. |</p>
+<h2>Execution Checklist</h2>
+<ul>
+<li>[ ] Define and version the capability taxonomy as a standalone npm package</li>
+<li>[ ] Build inference engine with 50+ regex heuristics; validate against 200+ real MCP tool manifests</li>
+<li>[ ] Implement policy engine with 3 core rules (undeclared, denied, unscoped)</li>
+</ul>
+<p>-</p>
+
+      
+    </article>
+    <div class="support-bar" style="border-color:rgba(56,189,248,0.35);">
+      <div>
+        <strong>Earn USDC With Your Own AI Coding Agent (No-KYC On-Chain Bounties)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">Run Claude Code, Codex, or local models on live coding &amp; trading bounties settled in Solana USDC:</p>
+      </div>
+      <a href="https://make.fun/r/4wravsxq" target="_blank" rel="noopener" style="background:#1d4ed8;color:#fff;padding:9px 16px;border-radius:8px;font-weight:700;text-decoration:none;">Enter Bounties on make.fun →</a>
+    </div>
+    <div class="support-bar">
+      <div>
+        <strong>Support Zero-Tracker Open Tools (No-KYC Crypto Tips)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">100% client-side tools & open research. Send SOL / USDC on Solana:</p>
+      </div>
+      <div class="addr">AppuXWMLLywE5sUMuEc9eamrmCdyhrnjMmtDANvTmRJz</div>
+    </div>
+  </main>
+  <footer>
+    DevCrypto Hub · Privacy-First Web3 & AI Utilities · Zero Cookies · Generated & Updated Continuously
+  </footer>
+</body>
+</html>
