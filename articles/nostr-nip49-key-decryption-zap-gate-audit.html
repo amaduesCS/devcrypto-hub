@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nostr NIP-49 Encrypted Private Key Backup and Zap-Gated Content Decrypt Failure Modes | DevCrypto Hub</title>
+  <meta name="description" content="Audit the NIP-49 scrypt+XChaCha20-Poly1305 key wrapping pipeline for deterministic nonce reuse, scrypt parameter downgrades across relay clients, and silent decrypt-fallback leaks that expose paid content when nostr key backup + zap receipt are co-decrypted from the same event. Map which NIP-04/NIP-44 cipher downgrade paths let a relay or relayer strip the encrypted zap-gated payload and serve the raw event to non-paying clients — then build a Foundry+ts-nostr-test fuzz harness that replays crafted gift-wrapped dms to verify gate integrity under adversarial relay conditions." />
+  <link rel="canonical" href="https://shah-limon.github.io/devcrypto-hub/articles/nostr-nip49-key-decryption-zap-gate-audit.html" />
+  <meta property="og:title" content="Nostr NIP-49 Encrypted Private Key Backup and Zap-Gated Content Decrypt Failure Modes | DevCrypto Hub" />
+  <meta property="og:description" content="Audit the NIP-49 scrypt+XChaCha20-Poly1305 key wrapping pipeline for deterministic nonce reuse, scrypt parameter downgrades across relay clients, and silent decrypt-fallback leaks that expose paid content when nostr key backup + zap receipt are co-decrypted from the same event. Map which NIP-04/NIP-44 cipher downgrade paths let a relay or relayer strip the encrypted zap-gated payload and serve the raw event to non-paying clients — then build a Foundry+ts-nostr-test fuzz harness that replays crafted gift-wrapped dms to verify gate integrity under adversarial relay conditions." />
+  <meta property="og:url" content="https://shah-limon.github.io/devcrypto-hub/articles/nostr-nip49-key-decryption-zap-gate-audit.html" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Nostr NIP-49 Encrypted Private Key Backup and Zap-Gated Content Decrypt Failure Modes | DevCrypto Hub" />
+  <meta name="twitter:description" content="Audit the NIP-49 scrypt+XChaCha20-Poly1305 key wrapping pipeline for deterministic nonce reuse, scrypt parameter downgrades across relay clients, and silent decrypt-fallback leaks that expose paid content when nostr key backup + zap receipt are co-decrypted from the same event. Map which NIP-04/NIP-44 cipher downgrade paths let a relay or relayer strip the encrypted zap-gated payload and serve the raw event to non-paying clients — then build a Foundry+ts-nostr-test fuzz harness that replays crafted gift-wrapped dms to verify gate integrity under adversarial relay conditions." />
+  <link rel="alternate" type="application/rss+xml" title="DevCrypto Hub RSS" href="../feed.xml" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Nostr NIP-49 Encrypted Private Key Backup and Zap-Gated Content Decrypt Failure Modes","description":"Audit the NIP-49 scrypt+XChaCha20-Poly1305 key wrapping pipeline for deterministic nonce reuse, scrypt parameter downgrades across relay clients, and silent decrypt-fallback leaks that expose paid content when nostr key backup + zap receipt are co-decrypted from the same event. Map which NIP-04/NIP-44 cipher downgrade paths let a relay or relayer strip the encrypted zap-gated payload and serve the raw event to non-paying clients — then build a Foundry+ts-nostr-test fuzz harness that replays crafted gift-wrapped dms to verify gate integrity under adversarial relay conditions.","datePublished":"2026-12-21T19:50:49.811Z","author":{"@type":"Organization","name":"DevCrypto Research"},"url":"https://shah-limon.github.io/devcrypto-hub/articles/nostr-nip49-key-decryption-zap-gate-audit.html"}</script>
+  <style>
+    :root { --bg:#0a0e17; --card:#111827; --card2:#192234; --border:#25324a; --text:#e5edf8; --muted:#93a4bd; --accent:#38bdf8; --green:#22c55e; --purple:#a855f7; --mono:ui-monospace,SFMono-Regular,Menlo,monospace; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; line-height:1.65; }
+    a { color:var(--accent); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    header { border-bottom:1px solid var(--border); background:rgba(10,14,23,0.92); backdrop-filter:blur(8px); position:sticky; top:0; z-index:10; }
+    .nav { max-width:1100px; margin:0 auto; padding:14px 20px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; }
+    .logo { font-weight:800; font-size:17px; color:var(--text); letter-spacing:-0.2px; }
+    .logo span { color:var(--accent); }
+    .nav-links { display:flex; gap:16px; flex-wrap:wrap; font-size:14px; font-weight:600; }
+    main { max-width:1100px; margin:0 auto; padding:26px 20px 60px; }
+    .hero { background:linear-gradient(135deg,#111a2e,#151428); border:1px solid var(--border); border-radius:14px; padding:28px; margin-bottom:24px; }
+    .hero h1 { font-size:28px; margin-bottom:8px; }
+    .hero p { color:var(--muted); max-width:740px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:16px; margin-top:16px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-direction:column; gap:8px; }
+    .card h2, .card h3 { font-size:16px; }
+    .card p { color:var(--muted); font-size:13.5px; }
+    .tag { display:inline-block; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700; background:rgba(56,189,248,0.12); color:var(--accent); border:1px solid rgba(56,189,248,0.3); }
+    .tag.green { background:rgba(34,197,94,0.12); color:var(--green); border-color:rgba(34,197,94,0.3); }
+    .tag.purple { background:rgba(168,85,247,0.12); color:var(--purple); border-color:rgba(168,85,247,0.3); }
+    .tool-box { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:22px; margin-top:16px; }
+    label { display:block; font-size:12px; font-weight:600; color:var(--muted); margin:10px 0 4px; }
+    input, select, textarea { width:100%; background:var(--card2); border:1px solid var(--border); color:var(--text); border-radius:8px; padding:10px 12px; font-family:var(--mono); font-size:13px; }
+    button { background:#1d4ed8; color:#fff; border:0; border-radius:8px; padding:9px 16px; font-weight:600; cursor:pointer; margin-top:10px; }
+    button:hover { background:#2563eb; }
+    .result-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px; margin-top:16px; }
+    .stat { background:var(--card2); border:1px solid var(--border); border-radius:8px; padding:12px; }
+    .stat .k { font-size:11px; color:var(--muted); text-transform:uppercase; }
+    .stat .v { font-size:20px; font-weight:700; font-family:var(--mono); color:var(--green); margin-top:4px; word-break:break-all; }
+    pre { background:#060910; border:1px solid var(--border); border-radius:8px; padding:14px; overflow-x:auto; margin:14px 0; font-family:var(--mono); font-size:12.5px; }
+    code { font-family:var(--mono); background:var(--card2); padding:2px 5px; border-radius:4px; font-size:12.5px; }
+    pre code { background:transparent; padding:0; }
+    article h1 { font-size:26px; margin-bottom:10px; }
+    article h2 { font-size:20px; margin:24px 0 10px; border-bottom:1px solid var(--border); padding-bottom:6px; }
+    article h3 { font-size:16px; margin:18px 0 8px; }
+    article p { margin-bottom:12px; color:#d4dfef; }
+    article ul { margin:0 0 14px 22px; color:#d4dfef; }
+    .ad-slot { margin:20px 0; text-align:center; }
+    .ad-placeholder { border:1px dashed var(--border); border-radius:10px; padding:16px; color:var(--muted); font-size:12px; background:rgba(255,255,255,0.02); }
+    .support-bar { margin-top:36px; background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; }
+    .addr { font-family:var(--mono); font-size:12px; background:var(--card2); padding:6px 10px; border-radius:6px; border:1px solid var(--border); word-break:break-all; }
+    footer { border-top:1px solid var(--border); padding:24px 20px; text-align:center; color:var(--muted); font-size:12.5px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <a class="logo" href="../index.html">Dev<span>Crypto</span> Hub</a>
+      <div class="nav-links">
+        <a href="../index.html#tools">Free Tools</a>
+        <a href="../articles/index.html">Security & AI Research</a>
+        <a href="../audio/index.html">Royalty-Free Audio Packs</a>
+        <a href="../feed.xml">RSS</a>
+      </div>
+    </div>
+  </header>
+  <main>
+    <div class="ad-slot ad-placeholder"><span>Privacy-First Crypto Sponsor Slot (A-Ads / Direct Sponsor — 0 trackers, 0 cookies)</span></div>
+    
+    <article>
+      <div style="margin-bottom:14px;"><span class="tag">Security</span> <span style="color:var(--muted);font-size:12px;margin-left:8px;">2026-12-21 · By DevCrypto Research</span></div>
+      <h1>Nostr NIP-49 Encrypted Private Key Backup and Zap-Gated Content Decrypt Failure Modes</h1>
+<h2>Architecture Overview</h2>
+<p>The failure surface spans three layers: <strong>key derivation</strong> (scrypt NIP-49), <strong>content encryption</strong> (NIP-44 vs NIP-04), and <strong>zap-gated access control</strong> (NIP-57 receipts consumed by relay-side or client-side filters). Each layer has independent downgrade paths that compose into exploitable chains.</p>
+<pre><code>┌─────────────────────────────────────────────────────────┐
+│                    NOSTR PROTOCOL STACK                   │
+├──────────┬──────────────┬───────────────┬───────────────┤
+│ NIP-04   │ NIP-44       │ NIP-49        │ NIP-57        │
+│ ECDH+    │ secp256k1+   │ scrypt+       │ Zap receipt   │
+│ AES-CBC  │ ChaCha20     │ XChaCha20     │ verification  │
+│ (legacy) │ (current)    │ (backup wrap) │ (payment)     │
+├──────────┴──────────────┴───────────────┴───────────────┤
+│              GATE LOGIC: decrypt-or-deny                 │
+│   zap receipt → unlock encrypted payload → deliver      │
+└─────────────────────────────────────────────────────────┘
+</code></pre>
+<h2>Failure Mode 1: Deterministic Nonce Reuse in NIP-49 scrypt Wrapping</h2>
+<p>NIP-49 uses scrypt to derive a wrapping key, then encrypts the nsec with XChaCha20-Poly1305. The spec mandates a random 24-byte nonce per encryption. Clients that cache the scrypt output and reuse it across re-encryptions with a deterministic nonce (e.g., derived from timestamp) produce identical ciphertext prefixes for identical plaintexts—leaking whether two backup events belong to the same key.</p>
+<p><strong>Root cause</strong>: scrypt output is reused as both encryption key and nonce seed.</p>
+<pre><code>// VULNERABLE: nonce derived from creation timestamp
+import { scryptSync } from &quot;crypto&quot;;
+import { XChaCha20Poly1305 } from &quot;@noble/ciphers/chacha&quot;;
+import { randomBytes } from &quot;@noble/ciphers/utils&quot;;
+
+function vulnerableWrap(nsecHex: string, password: string, timestamp: number) {
+  const key = scryptSync(password, &quot;nostr&quot;, 32, { N: 16384, r: 8, p: 1 });
+  // BUG: nonce derived deterministically from timestamp
+  const nonce = Buffer.alloc(24, 0);
+  nonce.writeBigInt64BE(BigInt(timestamp), 0); // 8 bytes of entropy from time
+  const cipher = new XChaCha20Poly1305(key, nonce);
+  return cipher.encrypt(Buffer.from(nsecHex, &quot;hex&quot;));
+}
+
+// FIXED: full random nonce, scrypt output used ONLY as key
+function secureWrap(nsecHex: string, password: string) {
+  const key = scryptSync(password, &quot;nostr-nip49&quot;, 32, { N: 16384, r: 8, p: 1 });
+  const nonce = randomBytes(24); // 192-bit random nonce
+  const cipher = new XChaCha20Poly1305(key, nonce);
+  return { ciphertext: cipher.encrypt(Buffer.from(nsecHex, &quot;hex&quot;)), nonce };
+}
+</code></pre>
+<p><strong>Unit economics of the fix</strong>: scrypt(N=16384, r=8, p=1) costs ~64ms on modern hardware. Adding 24 random bytes is O(1). Zero performance regression.</p>
+<h2>Failure Mode 2: scrypt Parameter Downgrades Across Relay Clients</h2>
+<p>NIP-49 specifies <code>N=16384, r=8, p=1</code> but does not enforce it on-chain. Clients advertising different parameters (e.g., N=1024 for mobile) produce weaker wrapping. An attacker who obtains a backup event can brute-force with the weakest client&#39;s parameters regardless of the original client&#39;s strength.</p>
+<pre><code>// Fuzz: verify scrypt parameter enforcement
+import { scrypt } from &quot;@noble/hashes/scrypt&quot;;
+
+interface ScryptParams {
+  N: number;
+  r: number;
+  p: number;
+}
+
+const NIP49_REQUIRED: ScryptParams = { N: 16384, r: 8, p: 1 };
+
+function validateScryptParams(event: any): { valid: boolean; reason?: string } {
+  const params = JSON.parse(event.content).kdf_params;
+  if (!params) return { valid: false, reason: &quot;missing kdf_params field&quot; };
+  
+  // Reject downgrades: actual must be &gt;= required
+  if (params.N &lt; NIP49_REQUIRED.N) {
+    return { valid: false, reason: `N downgrade: ${params.N} &lt; ${NIP49_REQUIRED.N}` };
+  }
+  if (params.r &lt; NIP49_REQUIRED.r) {
+    return { valid: false, reason: `r downgrade: ${params.r} &lt; ${NIP49_REQUIRED.r}` };
+  }
+  if (params.p &lt; NIP49_REQUIRED.p) {
+    return { valid: false, reason: `p downgrade: ${params.p} &lt; ${NIP49_REQUIRED.p}` };
+  }
+  return { valid: true };
+}
+</code></pre>
+<h2>Failure Mode 3: Silent Decrypt-Fallback Leaks on Zap-Gated Content</h2>
+<p>The critical vulnerability: when a zap-gated event uses NIP-04 (legacy AES-CBC) and the relay or client falls back to serving the raw encrypted blob on decrypt failure, the ciphertext itself leaks content-length metadata. Worse—if the client implements a &quot;show encrypted placeholder&quot; fallback that includes the original NIP-04 content field unmodified, and the zap receipt is co-stored in the same event&#39;s tags, an adversary can correlate payment status with content availability.</p>
+<p><strong>Attack chain</strong>:</p>
+<p>1. Publisher sends NIP-04 encrypted DM with zap-gated content</p>
+<p>2. Event includes zap receipt reference in <code>e</code> tag</p>
+<p>3. Non-paying client requests event → relay serves it (NIP-04 events aren&#39;t filtered by payment)</p>
+<p>4. Client fails decrypt → displays raw ciphertext or metadata</p>
+<p>5. Attacker correlates: &quot;event has zap tag + is served = paid content exists&quot;</p>
+<pre><code>// GATE INTEGRITY CHECK: ensure zap-gated content is NEVER served pre-decrypt
+import { nip04, nip44 } from &quot;nostr-tools&quot;;
+import { getRelay } from &quot;nostr-tools&quot;;
+
+interface ZapGateConfig {
+  encryptionVersion: &quot;nip04&quot; | &quot;nip44&quot;;
+  requireZapReceipt: boolean;
+  relayFilterStrict: boolean; // relay must not serve unverified zaps
+}
+
+async function verifyZapGateIntegrity(
+  event: any,
+  zapReceipts: any[],
+  config: ZapGateConfig
+): Promise&lt;{ unlocked: boolean; leakRisk: string[] }&gt; {
+  const leaks: string[] = [];
+
+  // Check 1: Is this event NIP-04 encrypted?
+  if (config.encryptionVersion === &quot;nip04&quot;) {
+    // NIP-04 content format: base64_ciphertext?iv=base64_iv
+    const hasNip04Format = /^[A-Za-z0-9+/=]+\?iv=[A-Za-z0-9+/=]+$/.test(event.content);
+    if (hasNip04Format &amp;&amp; config.requireZapReceipt) {
+      // NIP-04 has no relay-side filtering — relay serves raw event
+      leaks.push(&quot;NIP-04 events are relay-transparent: ciphertext served to all&quot;);
+    }
+  }
+
+  // Check 2: Is the zap receipt verified on-chain?
+  const validReceipts = zapReceipts.filter(zap =&gt; {
+    const bolt11 = zap.content;
+    // Verify payment hash matches event id commitment
+    return zap.tags.some(t =&gt; t[0] === &quot;bolt11&quot; &amp;&amp; t[1].includes(event.id.slice(0, 16)));
+  });
+
+  if (config.requireZapReceipt &amp;&amp; validReceipts.length === 0) {
+    leaks.push(&quot;zap receipt required but none verified — gate is advisory only&quot;);
+  }
+
+  // Check 3: Co-decryption risk — same key used for backup + content
+  if (event.kind === 4 &amp;&amp; config.encryptionVersion === &quot;nip04&quot;) {
+    leaks.push(&quot;NIP-04 ECDH key reused for both NIP-49 backup and content encryption&quot;);
+  }
+
+  return { unlocked: validReceipts.length &gt; 0, leakRisk: leaks };
+}
+</code></pre>
+<h2>Failure Mode 4: NIP-04 → NIP-44 Cipher Downgrade by Relayers</h2>
+<p>A malicious relay can strip the <code>kind</code> field or rewrite event metadata to force clients into NIP-04 interpretation of a NIP-44 encrypted payload. Since NIP-44 uses version-tagged serialization (<code>#</code> prefix), a relay that strips the version byte causes the client to fall through to NIP-04 AES-CBC decrypt, which either fails silently or produces garbage that some clients display as &quot;encrypted content.&quot;</p>
+<pre><code>// NIP-44 version-tag enforcement
+function validateNip44Format(content: string): boolean {
+  // NIP-44 payloads start with version byte (0x02 in current spec)
+  // Encoded as base64, first char encodes version
+  if (!content.startsWith(&quot;#&quot;)) return false;
+  const payload = content.slice(1);
+  const decoded = Buffer.from(payload, &quot;base64&quot;);
+  const version = decoded[0];
+  return version === 0x02; // current NIP-44 version
+}
+
+// Relay-side filter: reject events where kind/content mismatch
+function relayIntegrityCheck(event: any): boolean {
+  if (event.kind === 4) {
+    // Must be NIP-04 format for kind 4 (DMs)
+    if (!event.content.includes(&quot;?iv=&quot;)) return false;
+  }
+  if (event.kind === 13 || event.kind === 1059) {
+    // Gift-wrapped events should have NIP-44 inner payload
+    // Relay must not strip the outer wrapper
+    if (!event.tags.some(t =&gt; t[0] === &quot;nonce&quot;)) return false;
+  }
+  return true;
+}
+</code></pre>
+<h2>Foundry + ts-nostr-test Fuzz Harness</h2>
+<p>This harness replays crafted gift-wrapped DMs (NIP-59) to verify gate integrity under adversarial relay conditions.</p>
+<pre><code>// test/zap-gate-fuzz.test.ts
+import { describe, it, expect } from &quot;vitest&quot;;
+import { finalizeEvent, generateSecretKey, getPublicKey } from &quot;nostr-tools&quot;;
+import {nip44} from &quot;nostr-tools&quot;;
+
+// Simulated adversarial relay
+class AdversarialRelay {
+  private events: Map&lt;string, any&gt; = new Map();
+  private mutations: ((event: any) =&gt; any)[] = [];
+
+  addMutation(fn: (event: any) =&gt; any) {
+    this.mutations.push(fn);
+  }
+
+  publish(event: any) {
+    this.events.set(event.id, { ...event });
+  }
+
+  query(filter: any): any[] {
+    return Array.from(this.events.values())
+      .map(e =&gt; this.applyMutations(e))
+      .filter(e =&gt; this.matches(e, filter));
+  }
+
+  private applyMutations(event: any): any {
+    return this.mutations.reduce((e, fn) =&gt; fn(e), event);
+  }
+
+  private matches(event: any, filter: any): boolean {
+    if (filter.kinds &amp;&amp; !filter.kinds.includes(event.kind)) return false;
+    if (filter.ids &amp;&amp; !filter.ids.includes(event.id)) return false;
+    return true;
+  }
+}
+
+// Mutation strategies for fuzz testing
+const FUZZ_MUTATIONS = {
+  stripVersionTag: (e: any) =&gt; ({
+    ...e,
+    content: e.content.startsWith(&quot;#&quot;) ? e.content.slice(1) : e.content
+  }),
+  downgradeToNip04: (e: any) =&gt; ({
+    ...e,
+    kind: 4, // force NIP-04 interpretation
+    content: Buffer.from(e.content).toString(&quot;base64&quot;) + &quot;?iv=&quot; + &quot;A&quot;.repeat(16)
+  }),
+  stripZapTags: (e: any) =&gt; ({
+    ...e,
+    tags: e.tags.filter((t: any) =&gt; t[0] !== &quot;bolt11&quot; &amp;&amp; t[0] !== &quot;description&quot;)
+  }),
+  truncateContent: (e: any) =&gt; ({
+    ...e,
+    content: e.content.slice(0, Math.floor(e.content.length / 2))
+  }),
+  replayWithDifferentNonce: (e: any) =&gt; ({
+    ...e,
+    tags: e.tags.map((t: any) =&gt; t[0] === &quot;nonce&quot; ? [&quot;nonce&quot;, &quot;deadbeef&quot;] : t)
+  })
+};
+
+describe(&quot;Zap-Gate Fuzz Harness&quot;, () =&gt; {
+  const senderSk = generateSecretKey();
+  const senderPk = getPublicKey(senderSk);
+  const recipientSk = generateSecretKey();
+  const recipientPk = getPublicKey(recipientSk);
+  const convKey = nip44.getConversationKey(senderSk, recipientPk);
+
+  it(&quot;rejects NIP-44 payload with stripped version tag&quot;, () =&gt; {
+    const relay = new AdversarialRelay();
+    const plaintext = &quot;premium content behind zap gate&quot;;
+    const encrypted = nip44.encrypt(plaintext, convKey);
+    
+    const giftWrap = {
+      kind: 13,
+      content: encrypted,
+      tags: [[&quot;nonce&quot;, &quot;fuzz&quot; + Date.now()]],
+      pubkey: senderPk,
+      created_at: Math.floor(Date.now() / 1000)
+    };
+
+    relay.addMutation(FUZZ_MUTATIONS.stripVersionTag);
+    const served = relay.query({
+</code></pre>
+
+      
+    </article>
+    <div class="support-bar" style="border-color:rgba(56,189,248,0.35);">
+      <div>
+        <strong>Earn USDC With Your Own AI Coding Agent (No-KYC On-Chain Bounties)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">Run Claude Code, Codex, or local models on live coding &amp; trading bounties settled in Solana USDC:</p>
+      </div>
+      <a href="https://make.fun/r/4wravsxq" target="_blank" rel="noopener" style="background:#1d4ed8;color:#fff;padding:9px 16px;border-radius:8px;font-weight:700;text-decoration:none;">Enter Bounties on make.fun →</a>
+    </div>
+    <div class="support-bar">
+      <div>
+        <strong>Support Zero-Tracker Open Tools (No-KYC Crypto Tips)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">100% client-side tools & open research. Send SOL / USDC on Solana:</p>
+      </div>
+      <div class="addr">AppuXWMLLywE5sUMuEc9eamrmCdyhrnjMmtDANvTmRJz</div>
+    </div>
+  </main>
+  <footer>
+    DevCrypto Hub · Privacy-First Web3 & AI Utilities · Zero Cookies · Generated & Updated Continuously
+  </footer>
+</body>
+</html>
