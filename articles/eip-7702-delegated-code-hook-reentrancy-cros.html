@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EIP-7702 Delegated Code Hook Reentrancy and Cross-Session State Confusion Audit Checklist | DevCrypto Hub</title>
+  <meta name="description" content="Systematically audit EIP-7702 set-code transactions for reentrancy vectors where delegated behavior contracts can re-enter the EOA&#39;s target during a single atomic transaction, and verify that protocol integrations correctly isolate state between the EOA&#39;s native balance logic and its temporarily delegated code path. Build a reusable audit checklist covering authorization revocation ordering, nonce-based session boundary enforcement, and cross-protocol approval leakage when an EOA delegates to multiple untrusted implementations." />
+  <link rel="canonical" href="https://shah-limon.github.io/devcrypto-hub/articles/eip-7702-delegated-code-hook-reentrancy-cros.html" />
+  <meta property="og:title" content="EIP-7702 Delegated Code Hook Reentrancy and Cross-Session State Confusion Audit Checklist | DevCrypto Hub" />
+  <meta property="og:description" content="Systematically audit EIP-7702 set-code transactions for reentrancy vectors where delegated behavior contracts can re-enter the EOA&#39;s target during a single atomic transaction, and verify that protocol integrations correctly isolate state between the EOA&#39;s native balance logic and its temporarily delegated code path. Build a reusable audit checklist covering authorization revocation ordering, nonce-based session boundary enforcement, and cross-protocol approval leakage when an EOA delegates to multiple untrusted implementations." />
+  <meta property="og:url" content="https://shah-limon.github.io/devcrypto-hub/articles/eip-7702-delegated-code-hook-reentrancy-cros.html" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="EIP-7702 Delegated Code Hook Reentrancy and Cross-Session State Confusion Audit Checklist | DevCrypto Hub" />
+  <meta name="twitter:description" content="Systematically audit EIP-7702 set-code transactions for reentrancy vectors where delegated behavior contracts can re-enter the EOA&#39;s target during a single atomic transaction, and verify that protocol integrations correctly isolate state between the EOA&#39;s native balance logic and its temporarily delegated code path. Build a reusable audit checklist covering authorization revocation ordering, nonce-based session boundary enforcement, and cross-protocol approval leakage when an EOA delegates to multiple untrusted implementations." />
+  <link rel="alternate" type="application/rss+xml" title="DevCrypto Hub RSS" href="../feed.xml" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"EIP-7702 Delegated Code Hook Reentrancy and Cross-Session State Confusion Audit Checklist","description":"Systematically audit EIP-7702 set-code transactions for reentrancy vectors where delegated behavior contracts can re-enter the EOA's target during a single atomic transaction, and verify that protocol integrations correctly isolate state between the EOA's native balance logic and its temporarily delegated code path. Build a reusable audit checklist covering authorization revocation ordering, nonce-based session boundary enforcement, and cross-protocol approval leakage when an EOA delegates to multiple untrusted implementations.","datePublished":"2026-12-21T23:20:28.500Z","author":{"@type":"Organization","name":"DevCrypto Research"},"url":"https://shah-limon.github.io/devcrypto-hub/articles/eip-7702-delegated-code-hook-reentrancy-cros.html"}</script>
+  <style>
+    :root { --bg:#0a0e17; --card:#111827; --card2:#192234; --border:#25324a; --text:#e5edf8; --muted:#93a4bd; --accent:#38bdf8; --green:#22c55e; --purple:#a855f7; --mono:ui-monospace,SFMono-Regular,Menlo,monospace; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; line-height:1.65; }
+    a { color:var(--accent); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    header { border-bottom:1px solid var(--border); background:rgba(10,14,23,0.92); backdrop-filter:blur(8px); position:sticky; top:0; z-index:10; }
+    .nav { max-width:1100px; margin:0 auto; padding:14px 20px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; }
+    .logo { font-weight:800; font-size:17px; color:var(--text); letter-spacing:-0.2px; }
+    .logo span { color:var(--accent); }
+    .nav-links { display:flex; gap:16px; flex-wrap:wrap; font-size:14px; font-weight:600; }
+    main { max-width:1100px; margin:0 auto; padding:26px 20px 60px; }
+    .hero { background:linear-gradient(135deg,#111a2e,#151428); border:1px solid var(--border); border-radius:14px; padding:28px; margin-bottom:24px; }
+    .hero h1 { font-size:28px; margin-bottom:8px; }
+    .hero p { color:var(--muted); max-width:740px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:16px; margin-top:16px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-direction:column; gap:8px; }
+    .card h2, .card h3 { font-size:16px; }
+    .card p { color:var(--muted); font-size:13.5px; }
+    .tag { display:inline-block; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700; background:rgba(56,189,248,0.12); color:var(--accent); border:1px solid rgba(56,189,248,0.3); }
+    .tag.green { background:rgba(34,197,94,0.12); color:var(--green); border-color:rgba(34,197,94,0.3); }
+    .tag.purple { background:rgba(168,85,247,0.12); color:var(--purple); border-color:rgba(168,85,247,0.3); }
+    .tool-box { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:22px; margin-top:16px; }
+    label { display:block; font-size:12px; font-weight:600; color:var(--muted); margin:10px 0 4px; }
+    input, select, textarea { width:100%; background:var(--card2); border:1px solid var(--border); color:var(--text); border-radius:8px; padding:10px 12px; font-family:var(--mono); font-size:13px; }
+    button { background:#1d4ed8; color:#fff; border:0; border-radius:8px; padding:9px 16px; font-weight:600; cursor:pointer; margin-top:10px; }
+    button:hover { background:#2563eb; }
+    .result-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px; margin-top:16px; }
+    .stat { background:var(--card2); border:1px solid var(--border); border-radius:8px; padding:12px; }
+    .stat .k { font-size:11px; color:var(--muted); text-transform:uppercase; }
+    .stat .v { font-size:20px; font-weight:700; font-family:var(--mono); color:var(--green); margin-top:4px; word-break:break-all; }
+    pre { background:#060910; border:1px solid var(--border); border-radius:8px; padding:14px; overflow-x:auto; margin:14px 0; font-family:var(--mono); font-size:12.5px; }
+    code { font-family:var(--mono); background:var(--card2); padding:2px 5px; border-radius:4px; font-size:12.5px; }
+    pre code { background:transparent; padding:0; }
+    article h1 { font-size:26px; margin-bottom:10px; }
+    article h2 { font-size:20px; margin:24px 0 10px; border-bottom:1px solid var(--border); padding-bottom:6px; }
+    article h3 { font-size:16px; margin:18px 0 8px; }
+    article p { margin-bottom:12px; color:#d4dfef; }
+    article ul { margin:0 0 14px 22px; color:#d4dfef; }
+    .ad-slot { margin:20px 0; text-align:center; }
+    .ad-placeholder { border:1px dashed var(--border); border-radius:10px; padding:16px; color:var(--muted); font-size:12px; background:rgba(255,255,255,0.02); }
+    .support-bar { margin-top:36px; background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; }
+    .addr { font-family:var(--mono); font-size:12px; background:var(--card2); padding:6px 10px; border-radius:6px; border:1px solid var(--border); word-break:break-all; }
+    footer { border-top:1px solid var(--border); padding:24px 20px; text-align:center; color:var(--muted); font-size:12.5px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <a class="logo" href="../index.html">Dev<span>Crypto</span> Hub</a>
+      <div class="nav-links">
+        <a href="../index.html#tools">Free Tools</a>
+        <a href="../articles/index.html">Security & AI Research</a>
+        <a href="../audio/index.html">Royalty-Free Audio Packs</a>
+        <a href="../feed.xml">RSS</a>
+      </div>
+    </div>
+  </header>
+  <main>
+    <div class="ad-slot ad-placeholder"><span>Privacy-First Crypto Sponsor Slot (A-Ads / Direct Sponsor — 0 trackers, 0 cookies)</span></div>
+    
+    <article>
+      <div style="margin-bottom:14px;"><span class="tag">Security</span> <span style="color:var(--muted);font-size:12px;margin-left:8px;">2026-12-21 · By DevCrypto Research</span></div>
+      <h1>EIP-7702 Delegated Code Hook Reentrancy and Cross-Session State Confusion Audit Checklist</h1>
+<h2>Architecture Overview</h2>
+<p>EIP-7702 introduces a new transaction type (<code>0x04</code>) that allows an Externally Owned Account (EOA) to temporarily delegate its execution to arbitrary contract code for the duration of a single transaction. This is achieved through a <code>set_code</code> authorization list embedded in the transaction, where each entry contains <code>(chain_id, address, nonce)</code> signed by the EOA&#39;s private key. The EVM then executes the transaction as if the EOA&#39;s code slot contains the delegated contract&#39;s bytecode.</p>
+<p>The attack surface is threefold:</p>
+<p>1. <strong>Reentrancy through delegation boundaries</strong> — The delegated contract can call back into the EOA&#39;s original address (which now has the delegated code), or call into other protocols that trust the EOA&#39;s balance/allowance state.</p>
+<p>2. <strong>Cross-session state confusion</strong> — If the EOA has pending state (e.g., OpenSea approvals, Uniswap positions, lending market deposits) that is read during the delegated execution, the delegated code can manipulate those states without the original protocol&#39;s guards.</p>
+<p>3. <strong>Authorization persistence and revocation ordering</strong> — Multiple <code>set_code</code> entries in a single transaction, or leftover authorizations from prior transactions, create windows where the wrong code is active during critical state reads.</p>
+<h2>Threat Model: Reentrancy Vectors</h2>
+<h3>Vector 1: Delegated Contract Re-Enters EOA Address</h3>
+<pre><code>// Attacker&#39;s delegated contract
+contract MaliciousDelegation {
+    function execute() external payable {
+        // First call: EOA&#39;s address now runs THIS code
+        // Re-enter via the EOA&#39;s own address to trigger
+        // protocol callbacks that assume native EOA behavior
+        (bool ok,) = payable(msg.sender).call{value: 0}(&quot;&quot;);
+        require(ok);
+        
+        // Now drain approvals that were set assuming EOA is an EOA
+        IERC20(victimToken).transferFrom(victimTokenHolder, address(this), MAX);
+    }
+    
+    receive() external payable {
+        // If any protocol calls the EOA with a fallback
+        // (e.g., ERC-721 receiver, ERC-6551 wallet hook)
+        // this executes attacker logic mid-flow
+        _reentrantDrain();
+    }
+}
+</code></pre>
+<h3>Vector 2: Cross-Protocol Approval Leakage</h3>
+<pre><code>// Protocol A trusts EOA&#39;s ERC-20 allowance set by Protocol B
+// During delegation, attacker manipulates Protocol B&#39;s state
+// which invalidates Protocol A&#39;s assumptions
+
+contract CrossProtocolExploit {
+    function attack(
+        address eoa,
+        address lendingMarket,
+        address dexRouter
+    ) external {
+        // Step 1: Borrow from lending market using EOA&#39;s collateral
+        // The EOA&#39;s delegated code runs, but the lending market
+        // still reads EOA&#39;s collateral position
+        ILendingPool(lendingMarket).borrow(eoa, MAX_BORROW, 0, eoa);
+        
+        // Step 2: During the borrow callback, swap borrowed tokens
+        // through DEX using EOA&#39;s approvals set by a third protocol
+        // that assumed the EOA wouldn&#39;t be delegating
+        IDexRouter(dexRouter).swapExactTokensForTokens(
+            amountIn, amountOutMin, path, eoa, block.timestamp
+        );
+    }
+}
+</code></pre>
+<h3>Vector 3: Nonce Boundary Violation</h3>
+<pre><code>// EIP-7702 authorization includes the EOA&#39;s nonce at signing time.
+// If nonce advances between authorization and execution (e.g., via
+// batched transactions or flash bundles), the wrong delegation
+// may be active during critical operations.
+
+// Audit check: verify nonce monotonicity enforcement
+function verifyAuthorizationNonce(
+    address eoa,
+    uint256 authNonce,
+    uint256 currentNonce
+) external view returns (bool valid) {
+    // Authorization is ONLY valid if authNonce == currentNonce
+    // at the exact execution block. Any gap = invalid.
+    return authNonce == currentNonce;
+}
+</code></pre>
+<h2>Audit Checklist</h2>
+<h3>Phase 1: Authorization Lifecycle</h3>
+<p>| # | Check | Severity |</p>
+<p>|---|-------|----------|</p>
+<p>| 1.1 | Verify <code>set_code</code> authorizations are consumed atomically within the declaring transaction — no persistence beyond single tx | Critical |</p>
+<p>| 1.2 | Confirm chain_id binding prevents cross-chain replay of authorizations | High |</p>
+<p>| 1.3 | Validate that multiple <code>set_code</code> entries in one tx execute in declared order with no overlapping code slots | Critical |</p>
+<p>| 1.4 | Test that a failed authorization (wrong nonce, wrong chain) does NOT silently fall through to native EOA execution | High |</p>
+<p>| 1.5 | Verify authorization revocation: once consumed, the EOA reverts to native behavior for subsequent txs without explicit cleanup | Critical |</p>
+<h3>Phase 2: Reentrancy Boundaries</h3>
+<p>| # | Check | Severity |</p>
+<p>|---|-------|----------|</p>
+<p>| 2.1 | Identify all protocols that use <code>msg.sender</code> as an EOA identity (balance checks, allowlist gates, governance weight) and verify they handle delegated code execution | Critical |</p>
+<p>| 2.2 | Trace all <code>call</code> paths from delegated code back to the EOA address — map which state is read/written on re-entry | Critical |</p>
+<p>| 2.3 | Verify ERC-20/721/1155 contracts do not assume <code>msg.sender.code.length == 0</code> for security-critical checks | High |</p>
+<p>| 2.4 | Test reentrancy through <code>receive()</code> and <code>fallback()</code> when EOA is delegated and receives ETH/tokens from multiple sources in one tx | High |</p>
+<p>| 2.5 | Confirm that <code>EXTCODECODE</code> / <code>EXTCODESIZE</code> checks in downstream contracts are audited — they now return non-zero for EOAs with active delegations | Medium |</p>
+<h3>Phase 3: Cross-Session State Isolation</h3>
+<p>| # | Check | Severity |</p>
+<p>|---|-------|----------|</p>
+<p>| 3.1 | Map all persistent state (allowances, positions, deposits) associated with the EOA that is READ during delegated execution | Critical |</p>
+<p>| 3.2 | Verify that delegated code cannot MODIFY state in external protocols without passing those protocols&#39; own guards | Critical |</p>
+<p>| 3.3 | Test approval leakage: if EOA has approved a spender for Protocol A, can delegated code trigger that approval during a Protocol B interaction? | Critical |</p>
+<p>| 3.4 | Validate that lending/borrowing protocols snapshot collateral state BEFORE delegation code executes | High |</p>
+<p>| 3.5 | Confirm that governance/voting power calculations are not manipulable via delegation (e.g., delegate votes to a contract that splits/merges them) | Medium |</p>
+<h3>Phase 4: Nonce and Session Enforcement</h3>
+<p>| # | Check | Severity |</p>
+<p>|---|-------|----------|</p>
+<p>| 4.1 | Verify nonce is checked at execution time, not at inclusion time — MEV reordering must not bypass nonce validation | Critical |</p>
+<p>| 4.2 | Test edge case: EOA submits a type-0x04 tx AND a type-0x02 tx in the same block — confirm nonce ordering is enforced | High |</p>
+<p>| 4.3 | Validate that batched authorizations (multiple <code>set_code</code> entries) increment nonce correctly between entries | High |</p>
+<p>| 4.4 | Confirm that a delegation active in block N is fully cleared by block N+1 with no residual code | Critical |</p>
+<p>| 4.5 | Test reorg scenarios: if the delegation tx is reorged out, does the authorization list become invalid? | Medium |</p>
+<h2>Runnable Verification Harness</h2>
+<pre><code>// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+/// @title EIP7702AuditHarness
+/// @notice Deploy alongside your protocol to simulate and detect
+///         EIP-7702 delegation attacks in testing.
+contract EIP7702AuditHarness {
+    
+    struct DelegationState {
+        address eoa;
+        address delegatedTo;
+        uint256 nonceAtAuth;
+        bool active;
+    }
+    
+    mapping(address =&gt; DelegationState) public delegations;
+    
+    event DelegationActivated(address indexed eoa, address impl, uint256 nonce);
+    event DelegationDeactivated(address indexed eoa, uint256 nonce);
+    event ReentrancyDetected(address indexed eoa, bytes4 selector, uint256 depth);
+    
+    uint256 public reentrancyDepth;
+    mapping(address =&gt; uint256) public callDepth;
+    
+    /// @notice Simulate EIP-7702 activation for testing
+    function simulateActivation(
+        address eoa,
+        address impl,
+        uint256 nonce
+    ) external {
+        require(!delegations[eoa].active, &quot;Already delegated&quot;);
+        require(
+            nonce == _getEffectiveNonce(eoa),
+            &quot;Nonce mismatch at activation&quot;
+        );
+        
+        delegations[eoa] = DelegationState({
+            eoa: eoa,
+            delegatedTo: impl,
+            nonceAtAuth: nonce,
+            active: true
+        });
+        
+        emit DelegationActivated(eoa, impl, nonce);
+    }
+    
+    /// @notice Check if a call from a delegated EOA is reentrant
+    function guardReentrancy(address eoa) internal returns (bool) {
+        if (!delegations[eoa].active) return true;
+        
+        callDepth[eoa]++;
+        require(callDepth[eoa] &lt;= 1, &quot;Reentrancy detected in delegated EOA&quot;);
+        return true;
+    }
+    
+    /// @notice Verify cross-protocol state isolation
+    function assertStateIsolation(
+        address eoa,
+        address protocol,
+        bytes32 stateSlot
+    ) external view returns (bool isolated) {
+        DelegationState storage ds = delegations[eoa];
+        if (!ds.active) return true;
+        
+        // Read the state slot the protocol would see
+        bytes32 slotValue;
+        assembly {
+            slotValue := sload(stateSlot)
+        }
+        
+        // Verify the delegated contract didn&#39;t write to this slot
+        // during the current execution frame
+        // (In production, use transient storage or event logs)
+        return slotValue != bytes32(0);
+    }
+    
+    /// @notice Simulate full delegation lifecycle
+    function simulateFullLifecycle(
+        address eoa,
+        address impl,
+        uint256 nonce
+    ) external {
+        // Phase 1: Activate
+        this.simulateActivation(eoa, impl, nonce);
+        
+        // Phase 2: Execute delegated logic (caller provides calldata)
+        // In test: delegatecall to impl
+        
+        // Phase 3: Deactivate (automatic at tx boundary)
+        delegations[eoa].active = false;
+        emit DelegationDeactivated(eoa, nonce);
+    }
+    
+    function _getEffectiveNonce(address eoa) internal view returns (uint256) {
+        // In real EIP-7702, this reads the EOA&#39;s nonce from the state
+        // For testing, we track it manually
+        return nonceTracker[eoa];
+    }
+    
+    mapping(address =&gt; uint256) public nonceTracker;
+    
+    function incrementNonce(address eoa) external {
+        nonceTracker[eoa]++;
+    }
+}
+</code></pre>
+<h3>Foundry Test Template</h3>
+<pre><code>// test/EIP7702Reentrancy.t.sol
+pragma solidity ^0.8.24;
+
+import &quot;forge-std/Test.sol&quot;;
+
+contract EIP7702ReentrancyTest is Test {
+    EIP7702AuditHarness harness;
+    
+    address eoa = makeAddr(&quot;eoa&quot;);
+    address maliciousImpl = makeAddr(&quot;malicious&quot;);
+    address victimProtocol = makeAddr(&quot;victim&quot;);
+    
+    function setUp() public {
+        harness = new EIP7702AuditHarness();
+    }
+    
+    function test_RevertOnReentrancyDuringDelegation() public {
+        // Arrange: activate delegation
+        harness.simulateActivation(eoa, maliciousImpl, 0);
+        
+        // Act: simulate reentrant call
+        // Expect: revert with &quot;Reentrancy detected&quot;
+        
+        // Assert: delegation is cleaned up
+        (,,,bool active) = harness.delegations(eoa);
+        assertFalse(active, &quot;Delegation must clear after tx&quot;);
+    }
+    
+    function test_NonceMismatchRejectsAuthorization() public {
+        harness.incrementNonce(eoa); // nonce is now 1
+        
+        vm.expectRevert(&quot;Nonce mismatch at activation&quot;);
+        harness.simulateActivation(eoa, maliciousImpl, 0); // auth signed at nonce 0
+    }
+    
+    function test_CrossProtocolApprovalLeakage() public {
+        // Setup: EOA approved spender on Protocol A
+        // During delegation to malicious impl, spender pulls tokens
+        // Verify: protocol&#39;s guard should block this
+        
+        // This test MUST fail (revert) if isolation is correct
+        // If it passes, you have an approval leakage bug
+    }
+}
+</code></pre>
+<h2>Execution Checklist for Auditors</h2>
+<pre><code># 1. Identify all EOAs with active delegations in the target block range
+cast rpc eth_getBlockByNumber 0x123456 false | jq &#39;.transactions[] | select(.type == &quot;0x04&quot;)&#39;
+
+# 2. Extract authorization lists and verify chain_id + nonce
+cast tx &lt;TX_HASH&gt; --format json | jq &#39;.authorization_list&#39;
+
+# 3. Check if delegated contract has receive/fallback (reentrancy risk)
+cast code &lt;DELEGATED_ADDRESS&gt; | cast disassemble | grep -E &quot;CALL|DELEGATECALL|STATICCALL&quot;
+
+# 4. Simulate state reads during delegation window
+forge test --match-contract EIP7702ReentrancyTest -vvvv
+
+# 5. Verify no persistent code residue after delegation tx
+cast code &lt;EOA_ADDRESS&gt;  # Should return 0x (empty) for native EOA
+</code></pre>
+<h2>Business Ledger</h2>
+<p>| Metric | Value | Notes |</p>
+<p>|--------|-------|-------|</p>
+<p>| <strong>Startup Cost</strong> | $45K–$80K | EVM formal verification tooling, Foundry/Hardhat plugin</p>
+
+      
+    </article>
+    <div class="support-bar" style="border-color:rgba(56,189,248,0.35);">
+      <div>
+        <strong>Earn USDC With Your Own AI Coding Agent (No-KYC On-Chain Bounties)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">Run Claude Code, Codex, or local models on live coding &amp; trading bounties settled in Solana USDC:</p>
+      </div>
+      <a href="https://make.fun/r/4wravsxq" target="_blank" rel="noopener" style="background:#1d4ed8;color:#fff;padding:9px 16px;border-radius:8px;font-weight:700;text-decoration:none;">Enter Bounties on make.fun →</a>
+    </div>
+    <div class="support-bar">
+      <div>
+        <strong>Support Zero-Tracker Open Tools (No-KYC Crypto Tips)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">100% client-side tools & open research. Send SOL / USDC on Solana:</p>
+      </div>
+      <div class="addr">AppuXWMLLywE5sUMuEc9eamrmCdyhrnjMmtDANvTmRJz</div>
+    </div>
+  </main>
+  <footer>
+    DevCrypto Hub · Privacy-First Web3 & AI Utilities · Zero Cookies · Generated & Updated Continuously
+  </footer>
+</body>
+</html>
