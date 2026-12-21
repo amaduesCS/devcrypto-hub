@@ -4,9 +4,9 @@
 
 在线站点：**https://shah-limon.github.io/devcrypto-hub/** ｜ RSS：**https://shah-limon.github.io/devcrypto-hub/feed.xml** ｜ AI 索引：**https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **471 款免费开发/链上/AI 计算器**、**634 篇实战安全与无 KYC 变现蓝图**，以及 **22 套免版权游戏音乐与音效包**。
+> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **472 款免费开发/链上/AI 计算器**、**634 篇实战安全与无 KYC 变现蓝图**，以及 **22 套免版权游戏音乐与音效包**。
 
-## 免费在线工具（已上线 471 款）
+## 免费在线工具（已上线 472 款）
 | 工具名称 | 分类 | 在线直达 |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -308,6 +308,7 @@
 | **Foundry Storage Layout Upgrade Slot Collision Checker** | `Security` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/foundry-storage-layout-upgrade-slot-collisio.html) |
 | **Foundry Storage Layout Upgrade Slot Collision Audit Tool** | `EVM` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/foundry-storage-layout-upgrade-slot-collisio-nt3.html) |
 | **Foundry Storage Layout Upgrade Collision Diff Auditor** | `Security` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/foundry-storage-layout-upgrade-collision-dif.html) |
+| **Foundry Storage Layout Upgrade Collision Diff Auditor** | `Security` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/foundry-storage-layout-upgrade-collision-dif-fmg.html) |
 | **Foundry Storage Layout Upgrade Collision Checker** | `Security` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/foundry-storage-layout-upgrade-collision-che.html) |
 | **Foundry Storage Layout Upgrade Collision & Gap Audit Tool** | `EVM` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/foundry-storage-layout-upgrade-collision-aud.html) |
 | **Foundry Invariant Sequence Bloat Minimizer** | `Security` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/foundry-invariant-fuzzer-sequence-bloat-mini.html) |
