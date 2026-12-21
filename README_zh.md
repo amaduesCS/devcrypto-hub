@@ -4,9 +4,9 @@
 
 在线站点：**https://shah-limon.github.io/devcrypto-hub/** ｜ RSS：**https://shah-limon.github.io/devcrypto-hub/feed.xml** ｜ AI 索引：**https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **424 款免费开发/链上/AI 计算器**、**564 篇实战安全与无 KYC 变现蓝图**，以及 **20 套免版权游戏音乐与音效包**。
+> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **425 款免费开发/链上/AI 计算器**、**564 篇实战安全与无 KYC 变现蓝图**，以及 **20 套免版权游戏音乐与音效包**。
 
-## 免费在线工具（已上线 424 款）
+## 免费在线工具（已上线 425 款）
 | 工具名称 | 分类 | 在线直达 |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -135,6 +135,7 @@
 | **Solana Regex Greedy Alternation Catastrophic Backtracking Audit** | `Security` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-regex-greedy-alternation-catastrophic.html) |
 | **Solana Post-Quantum Anchor Migration Validator — Check TxV2 & Off-Curve ATA Compatibility** | `Solana` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-post-quantum-anchor-migration-validator.html) |
 | **Solana Jito Bundle Tip Floor & Priority Fee Simulator** | `Solana` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-jito-bundle-tip-floor-priority-fee-si.html) |
+| **Solana Instruction Data Discriminator Converter (Base58 / Base64 / Hex)** | `Solana` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-instruction-data-discriminator-base58.html) |
 | **Solana CPI Account Meta Writable Signer Escalation Audit** | `Solana` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-cpi-account-meta-writable-signer-esca.html) |
 | **Solana CPI Account Meta Privilege Escalation Audit Simulator** | `Solana` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-cpi-account-meta-privilege-escalation.html) |
 | **Solana Compute Unit Price & Priority Fee Estimator** | `Solana` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-compute-unit-price-priority-fee-estimator.html) |
