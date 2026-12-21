@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MCP Server Billing Shield: Rate-Limit, Token-Budget, and Abuse-Resistant Usage Metering for Paid AI Tool Endpoints | DevCrypto Hub</title>
+  <meta name="description" content="Build a middleware billing gateway that sits between MCP tool calls and a Stripe metered-billing backend, enforcing per-request token caps, sliding-window rate limits, and anomaly-triggered circuit breakers so server operators never eat runaway inference costs from abusive or looping agent clients. Ship it as a drop-in TypeScript SDK with a hosted dashboard showing per-client spend, disputed charges, and automatic throttling rules that developers configure in under ten minutes." />
+  <link rel="canonical" href="https://shah-limon.github.io/devcrypto-hub/articles/mcp-server-billing-shield-abuse-prevention-m.html" />
+  <meta property="og:title" content="MCP Server Billing Shield: Rate-Limit, Token-Budget, and Abuse-Resistant Usage Metering for Paid AI Tool Endpoints | DevCrypto Hub" />
+  <meta property="og:description" content="Build a middleware billing gateway that sits between MCP tool calls and a Stripe metered-billing backend, enforcing per-request token caps, sliding-window rate limits, and anomaly-triggered circuit breakers so server operators never eat runaway inference costs from abusive or looping agent clients. Ship it as a drop-in TypeScript SDK with a hosted dashboard showing per-client spend, disputed charges, and automatic throttling rules that developers configure in under ten minutes." />
+  <meta property="og:url" content="https://shah-limon.github.io/devcrypto-hub/articles/mcp-server-billing-shield-abuse-prevention-m.html" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="MCP Server Billing Shield: Rate-Limit, Token-Budget, and Abuse-Resistant Usage Metering for Paid AI Tool Endpoints | DevCrypto Hub" />
+  <meta name="twitter:description" content="Build a middleware billing gateway that sits between MCP tool calls and a Stripe metered-billing backend, enforcing per-request token caps, sliding-window rate limits, and anomaly-triggered circuit breakers so server operators never eat runaway inference costs from abusive or looping agent clients. Ship it as a drop-in TypeScript SDK with a hosted dashboard showing per-client spend, disputed charges, and automatic throttling rules that developers configure in under ten minutes." />
+  <link rel="alternate" type="application/rss+xml" title="DevCrypto Hub RSS" href="../feed.xml" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"MCP Server Billing Shield: Rate-Limit, Token-Budget, and Abuse-Resistant Usage Metering for Paid AI Tool Endpoints","description":"Build a middleware billing gateway that sits between MCP tool calls and a Stripe metered-billing backend, enforcing per-request token caps, sliding-window rate limits, and anomaly-triggered circuit breakers so server operators never eat runaway inference costs from abusive or looping agent clients. Ship it as a drop-in TypeScript SDK with a hosted dashboard showing per-client spend, disputed charges, and automatic throttling rules that developers configure in under ten minutes.","datePublished":"2026-12-21T19:50:46.429Z","author":{"@type":"Organization","name":"DevCrypto Research"},"url":"https://shah-limon.github.io/devcrypto-hub/articles/mcp-server-billing-shield-abuse-prevention-m.html"}</script>
+  <style>
+    :root { --bg:#0a0e17; --card:#111827; --card2:#192234; --border:#25324a; --text:#e5edf8; --muted:#93a4bd; --accent:#38bdf8; --green:#22c55e; --purple:#a855f7; --mono:ui-monospace,SFMono-Regular,Menlo,monospace; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; line-height:1.65; }
+    a { color:var(--accent); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    header { border-bottom:1px solid var(--border); background:rgba(10,14,23,0.92); backdrop-filter:blur(8px); position:sticky; top:0; z-index:10; }
+    .nav { max-width:1100px; margin:0 auto; padding:14px 20px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; }
+    .logo { font-weight:800; font-size:17px; color:var(--text); letter-spacing:-0.2px; }
+    .logo span { color:var(--accent); }
+    .nav-links { display:flex; gap:16px; flex-wrap:wrap; font-size:14px; font-weight:600; }
+    main { max-width:1100px; margin:0 auto; padding:26px 20px 60px; }
+    .hero { background:linear-gradient(135deg,#111a2e,#151428); border:1px solid var(--border); border-radius:14px; padding:28px; margin-bottom:24px; }
+    .hero h1 { font-size:28px; margin-bottom:8px; }
+    .hero p { color:var(--muted); max-width:740px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:16px; margin-top:16px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-direction:column; gap:8px; }
+    .card h2, .card h3 { font-size:16px; }
+    .card p { color:var(--muted); font-size:13.5px; }
+    .tag { display:inline-block; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700; background:rgba(56,189,248,0.12); color:var(--accent); border:1px solid rgba(56,189,248,0.3); }
+    .tag.green { background:rgba(34,197,94,0.12); color:var(--green); border-color:rgba(34,197,94,0.3); }
+    .tag.purple { background:rgba(168,85,247,0.12); color:var(--purple); border-color:rgba(168,85,247,0.3); }
+    .tool-box { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:22px; margin-top:16px; }
+    label { display:block; font-size:12px; font-weight:600; color:var(--muted); margin:10px 0 4px; }
+    input, select, textarea { width:100%; background:var(--card2); border:1px solid var(--border); color:var(--text); border-radius:8px; padding:10px 12px; font-family:var(--mono); font-size:13px; }
+    button { background:#1d4ed8; color:#fff; border:0; border-radius:8px; padding:9px 16px; font-weight:600; cursor:pointer; margin-top:10px; }
+    button:hover { background:#2563eb; }
+    .result-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px; margin-top:16px; }
+    .stat { background:var(--card2); border:1px solid var(--border); border-radius:8px; padding:12px; }
+    .stat .k { font-size:11px; color:var(--muted); text-transform:uppercase; }
+    .stat .v { font-size:20px; font-weight:700; font-family:var(--mono); color:var(--green); margin-top:4px; word-break:break-all; }
+    pre { background:#060910; border:1px solid var(--border); border-radius:8px; padding:14px; overflow-x:auto; margin:14px 0; font-family:var(--mono); font-size:12.5px; }
+    code { font-family:var(--mono); background:var(--card2); padding:2px 5px; border-radius:4px; font-size:12.5px; }
+    pre code { background:transparent; padding:0; }
+    article h1 { font-size:26px; margin-bottom:10px; }
+    article h2 { font-size:20px; margin:24px 0 10px; border-bottom:1px solid var(--border); padding-bottom:6px; }
+    article h3 { font-size:16px; margin:18px 0 8px; }
+    article p { margin-bottom:12px; color:#d4dfef; }
+    article ul { margin:0 0 14px 22px; color:#d4dfef; }
+    .ad-slot { margin:20px 0; text-align:center; }
+    .ad-placeholder { border:1px dashed var(--border); border-radius:10px; padding:16px; color:var(--muted); font-size:12px; background:rgba(255,255,255,0.02); }
+    .support-bar { margin-top:36px; background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; }
+    .addr { font-family:var(--mono); font-size:12px; background:var(--card2); padding:6px 10px; border-radius:6px; border:1px solid var(--border); word-break:break-all; }
+    footer { border-top:1px solid var(--border); padding:24px 20px; text-align:center; color:var(--muted); font-size:12.5px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <a class="logo" href="../index.html">Dev<span>Crypto</span> Hub</a>
+      <div class="nav-links">
+        <a href="../index.html#tools">Free Tools</a>
+        <a href="../articles/index.html">Security & AI Research</a>
+        <a href="../audio/index.html">Royalty-Free Audio Packs</a>
+        <a href="../feed.xml">RSS</a>
+      </div>
+    </div>
+  </header>
+  <main>
+    <div class="ad-slot ad-placeholder"><span>Privacy-First Crypto Sponsor Slot (A-Ads / Direct Sponsor — 0 trackers, 0 cookies)</span></div>
+    
+    <article>
+      <div style="margin-bottom:14px;"><span class="tag">Monetization</span> <span style="color:var(--muted);font-size:12px;margin-left:8px;">2026-12-21 · By DevCrypto Research</span></div>
+      <h1>MCP Server Billing Shield: Rate-Limit, Token-Budget, and Abuse-Resistant Usage Metering for Paid AI Tool Endpoints</h1>
+<h2>The Problem in Numbers</h2>
+<p>A single runaway agent loop calling a paid MCP tool at 60 requests/minute with 4K-token completions burns <strong>$14.40/hour</strong> in GPT-4o inference costs. Multiply by 50 concurrent clients and you face a <strong>$720/hour</strong> bill with no revenue guardrail. MCP servers expose tool endpoints but ship zero billing primitives — no token counting, no per-client budgets, no circuit breakers. This guide builds the missing layer.</p>
+<h2>Architecture Overview</h2>
+<pre><code>┌─────────────┐     ┌──────────────────────┐     ┌─────────────────┐
+│  MCP Client  │────▶│  Billing Shield SDK   │────▶│  MCP Tool Handler│
+│  (Agent)     │     │  ┌────────────────┐   │     │  (Your Server)   │
+└─────────────┘     │  │ Token Counter  │   │     └─────────────────┘
+                    │  │ Rate Limiter   │   │            │
+                    │  │ Budget Guard   │   │            ▼
+                    │  │ Circuit Breaker│   │     ┌─────────────────┐
+                    │  └────────────────┘   │     │  Stripe Metered  │
+                    │         │              │     │  Billing API     │
+                    └─────────┼──────────────┘     └─────────────────┘
+                              ▼
+                    ┌──────────────────────┐
+                    │  Dashboard / Alerts   │
+                    │  (Real-time spend)    │
+                    └──────────────────────┘
+</code></pre>
+<p>Three enforcement gates fire <strong>before</strong> the tool handler executes: (1) sliding-window rate limiter, (2) per-client token budget guard, (3) anomaly circuit breaker. Only requests passing all three reach your inference backend. Usage that passes gets reported to Stripe&#39;s metered-billing API asynchronously.</p>
+<h2>Step 1: Project Scaffold</h2>
+<pre><code>mkdir billing-shield &amp;&amp; cd billing-shield
+npm init -y
+npm i @modelcontextprotocol/sdk @stripe/stripe-js tiktoken express redis ioredis
+npm i -D typescript @types/express @types/node ts-node
+npx tsc --init --strict --target ES2022 --module Node16 --outDir dist
+</code></pre>
+<h2>Step 2: Token Counter — The Foundation</h2>
+<p>Every billing decision depends on accurate token counts. We use <code>tiktoken</code> for OpenAI models and a fallback estimator for others.</p>
+<pre><code>// src/tokenCounter.ts
+import { encoding_for_model, Tiktoken } from &quot;tiktoken&quot;;
+
+const encoders = new Map&lt;string, Tiktoken&gt;();
+
+export function countTokens(text: string, model: string = &quot;gpt-4o&quot;): number {
+  try {
+    let enc = encoders.get(model);
+    if (!enc) {
+      enc = encoding_for_model(model as any);
+      encoders.set(model, enc);
+    }
+    return enc.encode(text).length;
+  } catch {
+    // Fallback: ~1.3 tokens per word, ~4 chars per token
+    return Math.ceil(text.length / 3.5);
+  }
+}
+
+export function estimateCost(
+  inputTokens: number,
+  outputTokens: number,
+  model: string = &quot;gpt-4o&quot;
+): number {
+  // Prices per 1M tokens as of 2025-07
+  const pricing: Record&lt;string, { in: number; out: number }&gt; = {
+    &quot;gpt-4o&quot;: { in: 2.5, out: 10.0 },
+    &quot;gpt-4o-mini&quot;: { in: 0.15, out: 0.6 },
+    &quot;claude-sonnet&quot;: { in: 3.0, out: 15.0 },
+  };
+  const p = pricing[model] || pricing[&quot;gpt-4o&quot;];
+  return (inputTokens * p.in + outputTokens * p.out) / 1_000_000;
+}
+</code></pre>
+<h2>Step 3: Sliding-Window Rate Limiter (Redis-Backed)</h2>
+<p>Fixed-window counters allow 2× burst at window boundaries. Sliding-window log scoring eliminates this.</p>
+<pre><code>// src/rateLimiter.ts
+import Redis from &quot;ioredis&quot;;
+
+export interface RateLimitConfig {
+  maxRequests: number;     // e.g., 30
+  windowSeconds: number;   // e.g., 60
+}
+
+export class SlidingWindowRateLimiter {
+  private redis: Redis;
+  private config: RateLimitConfig;
+
+  constructor(redis: Redis, config: RateLimitConfig) {
+    this.redis = redis;
+    this.config = config;
+  }
+
+  async check(clientId: string): Promise&lt;{
+    allowed: boolean;
+    remaining: number;
+    resetAt: number;
+  }&gt; {
+    const key = `rl:${clientId}`;
+    const now = Date.now();
+    const windowStart = now - this.config.windowSeconds * 1000;
+
+    const pipeline = this.redis.pipeline();
+    // Remove expired entries
+    pipeline.zremrangebyscore(key, 0, windowStart);
+    // Count current window
+    pipeline.zcard(key);
+    // Add current request
+    pipeline.zadd(key, now, `${now}:${Math.random()}`);
+    // Set TTL
+    pipeline.expire(key, this.config.windowSeconds + 1);
+
+    const results = await pipeline.exec();
+    const currentCount = results?.[1]?.[1] as number || 0;
+    const allowed = currentCount &lt; this.config.maxRequests;
+    const resetAt = now + this.config.windowSeconds * 1000;
+
+    if (!allowed) {
+      // Remove the request we just added since it&#39;s denied
+      await this.redis.zremrangebyscore(key, now - 1, now + 1);
+    }
+
+    return {
+      allowed,
+      remaining: Math.max(0, this.config.maxRequests - currentCount - 1),
+      resetAt,
+    };
+  }
+}
+</code></pre>
+<h2>Step 4: Token Budget Guard</h2>
+<p>Each client gets a monthly token budget. The guard tracks cumulative usage and rejects requests that would exceed it.</p>
+<pre><code>// src/budgetGuard.ts
+import Redis from &quot;ioredis&quot;;
+
+export interface BudgetConfig {
+  monthlyTokenLimit: number;  // e.g., 500_000
+  warnThreshold: number;     // e.g., 0.80 (80%)
+}
+
+export class TokenBudgetGuard {
+  private redis: Redis;
+  private config: BudgetConfig;
+
+  constructor(redis: Redis, config: BudgetConfig) {
+    this.redis = redis;
+    this.config = config;
+  }
+
+  async checkAndConsume(
+    clientId: string,
+    tokensUsed: number
+  ): Promise&lt;{
+    allowed: boolean;
+    usedTokens: number;
+    remainingTokens: number;
+    warning: boolean;
+  }&gt; {
+    const monthKey = new Date().toISOString().slice(0, 7); // &quot;2025-07&quot;
+    const key = `budget:${clientId}:${monthKey}`;
+
+    const pipeline = this.redis.pipeline();
+    pipeline.incrby(key, tokensUsed);
+    pipeline.expire(key, 62 * 24 * 3600); // 62 days TTL
+    pipeline.get(key);
+
+    const results = await pipeline.exec();
+    const usedTokens = results?.[0]?.[1] as number || 0;
+    const remaining = Math.max(0, this.config.monthlyTokenLimit - usedTokens);
+    const allowed = usedTokens &lt;= this.config.monthlyTokenLimit;
+    const warning = usedTokens &gt;= this.config.monthlyTokenLimit * this.config.warnThreshold;
+
+    if (!allowed) {
+      // Roll back the over-budget increment
+      await this.redis.decrby(key, tokensUsed);
+    }
+
+    return { allowed, usedTokens, remainingTokens: remaining, warning };
+  }
+}
+</code></pre>
+<h2>Step 5: Anomaly Circuit Breaker</h2>
+<p>Detects abnormal spending velocity — a client that normally spends $2/day suddenly hitting $15/hour triggers a breaker.</p>
+<pre><code>// src/circuitBreaker.ts
+import Redis from &quot;ioredis&quot;;
+
+export interface CircuitBreakerConfig {
+  hourlySpendLimit: number;       // e.g., 5.00 USD
+  spikeMultiplier: number;        // e.g., 3.0 — trip if 1hr spend &gt; 3× daily avg
+  cooldownSeconds: number;        // e.g., 300 — how long breaker stays open
+}
+
+type BreakerState = &quot;closed&quot; | &quot;open&quot; | &quot;half-open&quot;;
+
+export class AnomalyCircuitBreaker {
+  private redis: Redis;
+  private config: CircuitBreakerConfig;
+
+  constructor(redis: Redis, config: CircuitBreakerConfig) {
+    this.redis = redis;
+    this.config = config;
+  }
+
+  async check(clientId: string, requestCost: number): Promise&lt;{
+    state: BreakerState;
+    hourlySpend: number;
+    tripReason?: string;
+  }&gt; {
+    const stateKey = `cb:state:${clientId}`;
+    const state = ((await this.redis.get(stateKey)) || &quot;closed&quot;) as BreakerState;
+
+    if (state === &quot;open&quot;) {
+      const ttl = await this.redis.ttl(stateKey);
+      if (ttl &gt; 0) {
+        return { state: &quot;open&quot;, hourlySpend: 0, tripReason: `Breaker open, retry in ${ttl}s` };
+      }
+      await this.redis.set(stateKey, &quot;half-open&quot;, &quot;EX&quot;, this.config.cooldownSeconds);
+    }
+
+    // Track hourly spend
+    const hourKey = `spend:hourly:${clientId}:${new Date().toISOString().slice(0, 13)}`;
+    await this.redis.incrbyfloat(hourKey, requestCost);
+    await this.redis.expire(hourKey, 7200);
+
+    const hourlySpend = parseFloat((await this.redis.get(hourKey)) || &quot;0&quot;);
+
+    // Check daily average for spike detection
+    const dayKey = `spend:daily:${clientId}:${new Date().toISOString().slice(0, 10)}`;
+    await this.redis.incrbyfloat(dayKey, requestCost);
+    await this.redis.expire(dayKey, 172800);
+    const dailySpend = parseFloat((await this.redis.get(dayKey)) || &quot;0&quot;);
+    const hoursElapsed = new Date().getHours() + 1;
+    const dailyAvgHourly = dailySpend / hoursElapsed;
+
+    let tripReason: string | undefined;
+
+    if (hourlySpend &gt; this.config.hourlySpendLimit) {
+      tripReason = `Hourly spend $${hourlySpend.toFixed(2)} exceeds limit $${this.config.hourlySpendLimit}`;
+    } else if (dailyAvgHourly &gt; 0 &amp;&amp; hourlySpend &gt; dailyAvgHourly * this.config.spikeMultiplier) {
+      tripReason = `Spike detected: $${hourlySpend.toFixed(2)}/hr vs avg $${dailyAvgHourly.toFixed(2)}/hr`;
+    }
+
+    if (tripReason) {
+      await this.redis.set(stateKey, &quot;open&quot;, &quot;EX&quot;, this.config.cooldownSeconds);
+      return { state: &quot;open&quot;, hourlySpend, tripReason };
+    }
+
+    // If half-open and request succeeds, close the breaker
+    if (state === &quot;half-open&quot;) {
+      await this.redis.set(stateKey, &quot;closed&quot;);
+    }
+
+    return { state, hourlySpend };
+  }
+}
+</code></pre>
+<h2>Step 6: Stripe Metered Billing Integration</h2>
+<p>Stripe&#39;s metered billing API lets you report usage events and bill at month-end.</p>
+<pre><code>// src/stripeMeter.ts
+import Stripe from &quot;stripe&quot;;
+
+const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!, {
+  apiVersion: &quot;2025-06-30.basil&quot;,
+});
+
+export class StripeMeterReporter {
+  constructor(
+    private meterEventName: string,  // e.g., &quot;ai_tool_tokens&quot;
+  ) {}
+
+  async reportUsage(
+    stripeCustomerId: string,
+    tokensUsed: number,
+    costUSD: number
+  ): Promise&lt;void&gt; {
+    await stripe.billing.meterEvents.create({
+      event_name: this.meterEventName,
+      payload: {
+        stripe_customer_id: stripeCustomerId,
+        value: String(tokensUsed),
+      },
+    });
+  }
+
+  async createCustomer(
+    email: string,
+    stripePriceId: string
+  ): Promise&lt;string&gt; {
+    const customer = await stripe.customers.create({ email });
+    await stripe.subscriptionItems.create({
+      customer: customer.id,
+      price: stripePriceId,
+    });
+    return customer.id;
+  }
+}
+</code></pre>
+<h2>Step 7: The Drop-In Middleware — Billing Shield SDK</h2>
+<p>This is the single entry point developers import into their MCP server.</p>
+<pre><code>// src/billingShield.ts
+import { Server } from &quot;@modelcontextprotocol/sdk/server/index.js&quot;;
+import Redis from &quot;ioredis&quot;;
+import { countTokens, estimateCost } from &quot;./tokenCounter&quot;;
+import { SlidingWindowRateLimiter, RateLimitConfig } from &quot;./rateLimiter&quot;;
+import { TokenBudgetGuard, BudgetConfig } from &quot;./budgetGuard&quot;;
+import { AnomalyCircuitBreaker, CircuitBreakerConfig } from &quot;./circuitBreaker&quot;;
+import { StripeMeterReporter } from &quot;./stripeMeter&quot;;
+
+export interface BillingShieldConfig {
+  redis: Redis;
+  rateLimit: RateLimitConfig;
+  budget: BudgetConfig;
+  circuitBreaker: CircuitBreakerConfig;
+  stripeMeterEventName: string;
+  model: string;
+  maxTokensPerRequest: number; // hard cap per single call
+}
+
+export interface ShieldResult {
+  allowed: boolean;
+  reason?: string;
+  tokensUsed: number;
+  costUSD:
+</code></pre>
+
+      
+    </article>
+    <div class="support-bar" style="border-color:rgba(56,189,248,0.35);">
+      <div>
+        <strong>Earn USDC With Your Own AI Coding Agent (No-KYC On-Chain Bounties)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">Run Claude Code, Codex, or local models on live coding &amp; trading bounties settled in Solana USDC:</p>
+      </div>
+      <a href="https://make.fun/r/4wravsxq" target="_blank" rel="noopener" style="background:#1d4ed8;color:#fff;padding:9px 16px;border-radius:8px;font-weight:700;text-decoration:none;">Enter Bounties on make.fun →</a>
+    </div>
+    <div class="support-bar">
+      <div>
+        <strong>Support Zero-Tracker Open Tools (No-KYC Crypto Tips)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">100% client-side tools & open research. Send SOL / USDC on Solana:</p>
+      </div>
+      <div class="addr">AppuXWMLLywE5sUMuEc9eamrmCdyhrnjMmtDANvTmRJz</div>
+    </div>
+  </main>
+  <footer>
+    DevCrypto Hub · Privacy-First Web3 & AI Utilities · Zero Cookies · Generated & Updated Continuously
+  </footer>
+</body>
+</html>
