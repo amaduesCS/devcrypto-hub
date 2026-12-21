@@ -4,9 +4,9 @@
 
 라이브 사이트: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah-limon.github.io/devcrypto-hub/feed.xml** | AI 인덱스: **https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% 브라우저 로컬 실행 · 로그인/쿠키 없음. **161개 개발자 유틸리티**, **171개 보안·AI 수익화 가이드**, **10개 로열티 프리 오디오 팩** 무료 제공.
+> 100% 브라우저 로컬 실행 · 로그인/쿠키 없음. **162개 개발자 유틸리티**, **171개 보안·AI 수익화 가이드**, **10개 로열티 프리 오디오 팩** 무료 제공.
 
-## 무료 온라인 도구 (161개 라이브)
+## 무료 온라인 도구 (162개 라이브)
 - **[Solana Lamports, SOL & Priority Fee Calculator](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html)** (`Solana`) — Convert SOL to Lamports, estimate Solana compute unit priority fees in micro-lamports, and calculate USD cost instantly.
 - **[EVM Wei / Gwei / ETH & Gas Cost Calculator](https://shah-limon.github.io/devcrypto-hub/tools/evm-gas-calculator.html)** (`EVM / Solidity`) — Convert Wei, Gwei, and ETH accurately and estimate EIP-1559 Ethereum, Base, and Arbitrum transaction gas costs.
 - **[DeFi Impermanent Loss & APY/APR Compounding Calculator](https://shah-limon.github.io/devcrypto-hub/tools/defi-il-calculator.html)** (`DeFi Math`) — Simulate Uniswap v2/v3 / Raydium 50-50 liquidity pool impermanent loss vs HODL and compute exact daily compounding APY.
@@ -117,6 +117,7 @@
 - **[EVM Storage Slot Layout Calculator](https://shah-limon.github.io/devcrypto-hub/tools/evm-storage-slot-struct-array-mapping-layout.html)** (`EVM`) — Interactively visualize and verify Solidity storage slot positions for mappings, arrays, and nested structs to prevent proxy upgrade storage collisions and audit contract layouts.
 - **[EVM Storage Slot Packing Optimizer](https://shah-limon.github.io/devcrypto-hub/tools/evm-storage-slot-packing-optimizer-visualize.html)** (`DevTools`) — Paste your Solidity struct definitions and instantly see how variables pack into 32-byte storage slots, with gas savings estimated per layout optimization.
 - **[EVM Storage Slot & Mapping Layout Calculator](https://shah-limon.github.io/devcrypto-hub/tools/evm-storage-slot-mapping-layout-visualizer.html)** (`EVM`) — Calculate exact EVM storage slot positions for Solidity state variables, mappings, and arrays with inheritance-aware layout visualization and audit-ready output.
+- **[EVM Storage Slot & Mapping Array Struct Byte Offset Calculator](https://shah-limon.github.io/devcrypto-hub/tools/evm-storage-slot-mapping-array-struct-byte-o.html)** (`EVM`) — Calculate exact storage slot positions for Solidity mappings, arrays, and nested structs to debug storage collisions, verify upgrade patterns, and audit contract layouts.
 - **[EVM Storage Slot Layout & Upgrade Safety Visualizer](https://shah-limon.github.io/devcrypto-hub/tools/evm-storage-slot-layout-visualizer-upgrade-s.html)** (`Security`) — Visualize Solidity contract storage slot layouts, detect upgrade incompatibilities between implementations, and prevent storage collision bugs in proxy patterns.
 - **[Solidity Storage Slot Layout Visualizer with Inheritance Graph](https://shah-limon.github.io/devcrypto-hub/tools/evm-storage-slot-layout-visualizer-solidity-.html)** (`EVM`) — Visualize Solidity contract storage layout across inheritance hierarchies to detect slot collisions, packing gaps, and upgrade breakages before deploying proxy contracts.
 - **[EVM Storage Slot Layout Calculator (Solidity Inheritance)](https://shah-limon.github.io/devcrypto-hub/tools/evm-storage-slot-layout-calculator-solidity-.html)** (`DevTools`) — Paste Solidity contract source or state variable declarations to compute exact EVM storage slot indices, offsets, and packing — including inherited contracts — and catch unsafe layout assumptions before upgrades.
