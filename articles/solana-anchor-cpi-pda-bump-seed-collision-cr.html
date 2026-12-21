@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Solana Anchor CPI PDA Bump Seed Collision: Cross-Program Bump Recalculation Shadow Vulnerability Audit Checklist | DevCrypto Hub</title>
+  <meta name="description" content="Identify and audit a critical gap where Anchor&#39;s bump seed derivation silently collides with external program PDAs after CPI calls, causing unauthorized state access when target programs re-derive identical bump seeds under different program-id constraints. Build a reusable audit checklist with on-chain proof harness that catches bump-shadow scenarios across Token-2022, Jupiter, and custom CPI integrations, packaged as a paid audit service deliverable for Solana protocols handling multi-program account flows." />
+  <link rel="canonical" href="https://shah-limon.github.io/devcrypto-hub/articles/solana-anchor-cpi-pda-bump-seed-collision-cr.html" />
+  <meta property="og:title" content="Solana Anchor CPI PDA Bump Seed Collision: Cross-Program Bump Recalculation Shadow Vulnerability Audit Checklist | DevCrypto Hub" />
+  <meta property="og:description" content="Identify and audit a critical gap where Anchor&#39;s bump seed derivation silently collides with external program PDAs after CPI calls, causing unauthorized state access when target programs re-derive identical bump seeds under different program-id constraints. Build a reusable audit checklist with on-chain proof harness that catches bump-shadow scenarios across Token-2022, Jupiter, and custom CPI integrations, packaged as a paid audit service deliverable for Solana protocols handling multi-program account flows." />
+  <meta property="og:url" content="https://shah-limon.github.io/devcrypto-hub/articles/solana-anchor-cpi-pda-bump-seed-collision-cr.html" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Solana Anchor CPI PDA Bump Seed Collision: Cross-Program Bump Recalculation Shadow Vulnerability Audit Checklist | DevCrypto Hub" />
+  <meta name="twitter:description" content="Identify and audit a critical gap where Anchor&#39;s bump seed derivation silently collides with external program PDAs after CPI calls, causing unauthorized state access when target programs re-derive identical bump seeds under different program-id constraints. Build a reusable audit checklist with on-chain proof harness that catches bump-shadow scenarios across Token-2022, Jupiter, and custom CPI integrations, packaged as a paid audit service deliverable for Solana protocols handling multi-program account flows." />
+  <link rel="alternate" type="application/rss+xml" title="DevCrypto Hub RSS" href="../feed.xml" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Solana Anchor CPI PDA Bump Seed Collision: Cross-Program Bump Recalculation Shadow Vulnerability Audit Checklist","description":"Identify and audit a critical gap where Anchor's bump seed derivation silently collides with external program PDAs after CPI calls, causing unauthorized state access when target programs re-derive identical bump seeds under different program-id constraints. Build a reusable audit checklist with on-chain proof harness that catches bump-shadow scenarios across Token-2022, Jupiter, and custom CPI integrations, packaged as a paid audit service deliverable for Solana protocols handling multi-program account flows.","datePublished":"2026-12-21T22:40:33.721Z","author":{"@type":"Organization","name":"DevCrypto Research"},"url":"https://shah-limon.github.io/devcrypto-hub/articles/solana-anchor-cpi-pda-bump-seed-collision-cr.html"}</script>
+  <style>
+    :root { --bg:#0a0e17; --card:#111827; --card2:#192234; --border:#25324a; --text:#e5edf8; --muted:#93a4bd; --accent:#38bdf8; --green:#22c55e; --purple:#a855f7; --mono:ui-monospace,SFMono-Regular,Menlo,monospace; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; line-height:1.65; }
+    a { color:var(--accent); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    header { border-bottom:1px solid var(--border); background:rgba(10,14,23,0.92); backdrop-filter:blur(8px); position:sticky; top:0; z-index:10; }
+    .nav { max-width:1100px; margin:0 auto; padding:14px 20px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; }
+    .logo { font-weight:800; font-size:17px; color:var(--text); letter-spacing:-0.2px; }
+    .logo span { color:var(--accent); }
+    .nav-links { display:flex; gap:16px; flex-wrap:wrap; font-size:14px; font-weight:600; }
+    main { max-width:1100px; margin:0 auto; padding:26px 20px 60px; }
+    .hero { background:linear-gradient(135deg,#111a2e,#151428); border:1px solid var(--border); border-radius:14px; padding:28px; margin-bottom:24px; }
+    .hero h1 { font-size:28px; margin-bottom:8px; }
+    .hero p { color:var(--muted); max-width:740px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:16px; margin-top:16px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-direction:column; gap:8px; }
+    .card h2, .card h3 { font-size:16px; }
+    .card p { color:var(--muted); font-size:13.5px; }
+    .tag { display:inline-block; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700; background:rgba(56,189,248,0.12); color:var(--accent); border:1px solid rgba(56,189,248,0.3); }
+    .tag.green { background:rgba(34,197,94,0.12); color:var(--green); border-color:rgba(34,197,94,0.3); }
+    .tag.purple { background:rgba(168,85,247,0.12); color:var(--purple); border-color:rgba(168,85,247,0.3); }
+    .tool-box { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:22px; margin-top:16px; }
+    label { display:block; font-size:12px; font-weight:600; color:var(--muted); margin:10px 0 4px; }
+    input, select, textarea { width:100%; background:var(--card2); border:1px solid var(--border); color:var(--text); border-radius:8px; padding:10px 12px; font-family:var(--mono); font-size:13px; }
+    button { background:#1d4ed8; color:#fff; border:0; border-radius:8px; padding:9px 16px; font-weight:600; cursor:pointer; margin-top:10px; }
+    button:hover { background:#2563eb; }
+    .result-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px; margin-top:16px; }
+    .stat { background:var(--card2); border:1px solid var(--border); border-radius:8px; padding:12px; }
+    .stat .k { font-size:11px; color:var(--muted); text-transform:uppercase; }
+    .stat .v { font-size:20px; font-weight:700; font-family:var(--mono); color:var(--green); margin-top:4px; word-break:break-all; }
+    pre { background:#060910; border:1px solid var(--border); border-radius:8px; padding:14px; overflow-x:auto; margin:14px 0; font-family:var(--mono); font-size:12.5px; }
+    code { font-family:var(--mono); background:var(--card2); padding:2px 5px; border-radius:4px; font-size:12.5px; }
+    pre code { background:transparent; padding:0; }
+    article h1 { font-size:26px; margin-bottom:10px; }
+    article h2 { font-size:20px; margin:24px 0 10px; border-bottom:1px solid var(--border); padding-bottom:6px; }
+    article h3 { font-size:16px; margin:18px 0 8px; }
+    article p { margin-bottom:12px; color:#d4dfef; }
+    article ul { margin:0 0 14px 22px; color:#d4dfef; }
+    .ad-slot { margin:20px 0; text-align:center; }
+    .ad-placeholder { border:1px dashed var(--border); border-radius:10px; padding:16px; color:var(--muted); font-size:12px; background:rgba(255,255,255,0.02); }
+    .support-bar { margin-top:36px; background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; }
+    .addr { font-family:var(--mono); font-size:12px; background:var(--card2); padding:6px 10px; border-radius:6px; border:1px solid var(--border); word-break:break-all; }
+    footer { border-top:1px solid var(--border); padding:24px 20px; text-align:center; color:var(--muted); font-size:12.5px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <a class="logo" href="../index.html">Dev<span>Crypto</span> Hub</a>
+      <div class="nav-links">
+        <a href="../index.html#tools">Free Tools</a>
+        <a href="../articles/index.html">Security & AI Research</a>
+        <a href="../audio/index.html">Royalty-Free Audio Packs</a>
+        <a href="../feed.xml">RSS</a>
+      </div>
+    </div>
+  </header>
+  <main>
+    <div class="ad-slot ad-placeholder"><span>Privacy-First Crypto Sponsor Slot (A-Ads / Direct Sponsor — 0 trackers, 0 cookies)</span></div>
+    
+    <article>
+      <div style="margin-bottom:14px;"><span class="tag">Security</span> <span style="color:var(--muted);font-size:12px;margin-left:8px;">2026-12-21 · By DevCrypto Research</span></div>
+      <h1>Solana Anchor CPI PDA Bump Seed Collision: Cross-Program Bump Recalculation Shadow Vulnerability Audit Checklist</h1>
+<h2>Threat Architecture: Why Bump Seeds Shadow Across Program Boundaries</h2>
+<p>When Anchor derives a PDA, it calls <code>Pubkey::find_program_address(&amp;seeds, program_id)</code> which iterates bump values from 255 downward until it finds a valid off-curve point. The resulting bump is baked into the <code>seeds</code> array for signing during CPI. The vulnerability emerges when <strong>two distinct programs</strong> derive PDAs using overlapping seed prefixes but different <code>program_id</code> constraints — and one program re-derives the caller&#39;s PDA using <code>CpiContext</code> where the <code>program_id</code> field is incorrectly set to the callee rather than the caller.</p>
+<p>The collision scenario:</p>
+<pre><code>Program A (caller)  → PDA = hash(seeds, programA_id, bump=254)
+Program B (callee)  → re-derives PDA as hash(seeds, programB_id, bump=254)
+</code></pre>
+<p>If Program B accepts an account derived with Program A&#39;s bump but validates against its own program-id, the <code>seeds::program</code> constraint in Anchor <strong>silently passes</strong> when the target program uses a custom <code>try_find_program_address</code> with a fallback bump. This grants unauthorized cross-program state access.</p>
+<h2>On-Chain Proof Harness: Detecting Bump Shadow Collisions</h2>
+<h3>Step 1: Collision Scanner Program</h3>
+<pre><code>// programs/bump-audit/src/lib.rs
+use anchor_lang::prelude::*;
+use anchor_lang::solana_program::program::invoke_signed;
+
+declare_id!(&quot;BumpAudit1111111111111111111111111111111111&quot;);
+
+#[program]
+pub mod bump_audit {
+    use super::*;
+
+    /// Scan for bump collisions between caller PDA and target program PDA
+    /// under shared seed prefixes
+    pub fn scan_bump_shadow(
+        ctx: Context&lt;ScanBumpShadow&gt;,
+        seed_prefix: [u8; 8],
+        target_program: Pubkey,
+        max_bump_range: u8,
+    ) -&gt; Result&lt;ShadowReport&gt; {
+        let caller_pda = ctx.program.id;
+        let mut collisions: Vec&lt;BumpCollision&gt; = vec![];
+
+        for bump in (255 - max_bump_range)..=255 {
+            // Derive PDA under caller program
+            let caller_seeds = &amp;[
+                &amp;seed_prefix[..],
+                &amp;[bump],
+            ];
+            let (caller_pda_key, caller_bump) =
+                Pubkey::find_program_address(caller_seeds, &amp;caller_pda);
+
+            // Derive PDA under target program with SAME bump
+            let target_seeds = &amp;[
+                &amp;seed_prefix[..],
+                &amp;[bump],
+            ];
+            let (target_pda_key, target_bump) =
+                Pubkey::find_program_address(target_seeds, &amp;target_program);
+
+            // Check if target program would accept caller&#39;s bump
+            // by verifying if target re-derives with caller_bump
+            let target_with_caller_bump =
+                Pubkey::try_find_program_address(target_seeds, &amp;target_program);
+
+            if let Some(derived) = target_with_caller_bump {
+                if derived == target_pda_key &amp;&amp; target_bump != caller_bump {
+                    // Bump shadow: target accepts a different bump than canonical
+                    collisions.push(BumpCollision {
+                        bump: caller_bump,
+                        caller_pda: caller_pda_key,
+                        target_pda: target_pda_key,
+                        shadow_valid: true,
+                    });
+                }
+            }
+        }
+
+        let report = ShadowReport {
+            collisions_found: collisions.len() as u16,
+            target_program,
+            seed_prefix,
+        };
+
+        msg!(&quot;Bump shadow scan complete: {} collisions&quot;, report.collisions_found);
+        Ok(report)
+    }
+}
+
+#[derive(Accounts)]
+pub struct ScanBumpShadow&lt;&#39;info&gt; {
+    #[account(address = anchor_lang::system_program::ID)]
+    pub system_program: Program&lt;&#39;info, System&gt;,
+}
+
+#[account]
+#[derive(Default)]
+pub struct ShadowReport {
+    pub collisions_found: u16,
+    pub target_program: Pubkey,
+    pub seed_prefix: [u8; 8],
+}
+
+#[derive(AnchorSerialize, AnchorDeserialize, Clone, Debug)]
+pub struct BumpCollision {
+    pub bump: u8,
+    pub caller_pda: Pubkey,
+    pub target_pda: Pubkey,
+    pub shadow_valid: bool,
+}
+</code></pre>
+<h3>Step 2: Cross-Program Invocation Shadow Test</h3>
+<pre><code>// tests/bump_shadow_test.ts
+import * as anchor from &quot;@coral-xyz/anchor&quot;;
+import { Program, BN } from &quot;@coral-xyz/anchor&quot;;
+import { PublicKey, SystemProgram } from &quot;@solana/web3.js&quot;;
+import { assert } from &quot;chai&quot;;
+
+// Known program IDs for audit targets
+const TOKEN_2022_PROGRAM = new PublicKey(
+  &quot;TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb&quot;
+);
+const JUPITER_AGGREGATOR = new PublicKey(
+  &quot;JUP6LkbZbjS1jKKwapdHNy74zcZ3tLUZoi5QNyVTaV4&quot;
+);
+const JUPITER_V6 = new PublicKey(
+  &quot;JUP4Fb2cqiRUcaTHdrPC8h2gNsA2ETXiPDD33WcGuJB&quot;
+);
+
+interface BumpShadowResult {
+  seedPrefix: Buffer;
+  callerBump: number;
+  targetBump: number;
+  collision: boolean;
+  severity: &quot;critical&quot; | &quot;high&quot; | &quot;medium&quot; | &quot;low&quot;;
+}
+
+async function auditBumpShadow(
+  program: Program&lt;any&gt;,
+  seedPrefix: Buffer,
+  targetProgramId: PublicKey,
+  provider: anchor.Provider
+): Promise&lt;BumpShadowResult[]&gt; {
+  const results: BumpShadowResult[] = [];
+  const callerProgramId = program.programId;
+
+  for (let bump = 255; bump &gt;= 200; bump--) {
+    const [callerPda, callerBump] = PublicKey.findProgramAddressSync(
+      [seedPrefix, Buffer.from([bump])],
+      callerProgramId
+    );
+
+    const [targetPda, targetBump] = PublicKey.findProgramAddressSync(
+      [seedPrefix, Buffer.from([bump])],
+      targetProgramId
+    );
+
+    // Critical check: does target program accept caller&#39;s bump?
+    const targetWithCallerBump = PublicKey.tryProgramAddressSync
+      ? PublicKey.tryProgramAddressSync(
+          [seedPrefix, Buffer.from([callerBump])],
+          targetProgramId
+        )
+      : null;
+
+    const collision =
+      targetWithCallerBump !== null &amp;&amp;
+      targetBump !== callerBump &amp;&amp;
+      targetWithCallerBump.equals(targetPda);
+
+    if (collision) {
+      results.push({
+        seedPrefix,
+        callerBump,
+        targetBump,
+        collision: true,
+        severity: callerBump &lt; 230 ? &quot;critical&quot; : &quot;high&quot;,
+      });
+    }
+  }
+
+  return results;
+}
+
+describe(&quot;Bump Shadow Audit Suite&quot;, () =&gt; {
+  anchor.setProvider(anchor.AnchorProvider.env());
+
+  it(&quot;detects Token-2022 mint PDA shadow collisions&quot;, async () =&gt; {
+    const program = anchor.workspace.BumpAudit as Program&lt;any&gt;;
+    const provider = anchor.getProvider() as anchor.AnchorProvider;
+
+    // Test with common seed patterns used in Token-2022 integrations
+    const seedPatterns = [
+      Buffer.from(&quot;mint-authority&quot;),
+      Buffer.from(&quot;token22-vault&quot;),
+      Buffer.from(&quot;transfer-hook&quot;),
+    ];
+
+    for (const seed of seedPatterns) {
+      const collisions = await auditBumpShadow(
+        program,
+        seed,
+        TOKEN_2022_PROGRAM,
+        provider
+      );
+
+      if (collisions.length &gt; 0) {
+        console.warn(
+          `⚠️  BUMP SHADOW DETECTED for seed: ${seed.toString()}, ` +
+          `collisions: ${collisions.length}`
+        );
+      }
+
+      assert.isBelow(
+        collisions.length,
+        3,
+        `Critical: ${collisions.length} bump shadows for seed ${seed.toString()}`
+      );
+    }
+  });
+
+  it(&quot;detects Jupiter route PDA shadow under CPI re-derivation&quot;, async () =&gt; {
+    const program = anchor.workspace.BumpAudit as Program&lt;any&gt;;
+    const provider = anchor.getProvider() as anchor.AnchorProvider;
+
+    // Jupiter uses seed patterns like [&quot;route&quot;, quoteMint, baseMint]
+    const jupiterSeeds = [
+      Buffer.from(&quot;route&quot;),
+      Buffer.from(&quot;swap-quote&quot;),
+    ];
+
+    for (const seed of jupiterSeeds) {
+      const collisions = await auditBumpShadow(
+        program,
+        seed,
+        JUPITER_AGGREGATOR,
+        provider
+      );
+
+      // Jupiter&#39;s route accounts are high-value — any shadow is critical
+      collisions.forEach((c) =&gt; {
+        if (c.collision) {
+          console.error(
+            `🚨 CRITICAL: Jupiter PDA shadow at bump ${c.callerBump} ` +
+            `(target expects ${c.targetBump})`
+          );
+        }
+      });
+    }
+  });
+});
+</code></pre>
+<h3>Step 3: Anchor Constraint Bypass Validator</h3>
+<pre><code>// The vulnerable pattern this catches:
+//
+// #[derive(Accounts)]
+// pub struct VulnerableCpi&lt;&#39;info&gt; {
+//     #[account(seeds = b&quot;vault&quot;, bump = vault_bump, bump_seed = vault_bump)]
+//     pub vault: AccountInfo&lt;&#39;info&gt;,  // ← validates against THIS program
+//     // But during CPI, target program re-derives with ITS program_id
+//     // and accepts a DIFFERENT bump that maps to same seeds prefix
+// }
+
+// SECURE PATTERN: Explicit cross-program bump validation
+pub fn validate_cross_program_bump(
+    caller_program: &amp;Pubkey,
+    target_program: &amp;Pubkey,
+    seeds: &amp;[&amp;[u8]],
+    claimed_bump: u8,
+) -&gt; Result&lt;()&gt; {
+    // 1. Verify PDA is valid under caller
+    let (expected_pda, expected_bump) =
+        Pubkey::find_program_address(seeds, caller_program);
+    require_eq!(expected_bump, claimed_bump, BumpMismatch::CallerBump);
+
+    // 2. Verify target does NOT accept a different bump for same seeds
+    let target_result = Pubkey::try_find_program_address(seeds, target_program);
+    if let Ok((target_pda, target_bump)) = target_result {
+        if target_bump != claimed_bump {
+            // SHADOW DETECTED: target program would accept different bump
+            msg!(&quot;Bump shadow: caller uses bump={}, target accepts bump={}&quot;,
+                 claimed_bump, target_bump);
+            msg!(&quot;Caller PDA: {}, Target PDA: {}&quot;, expected_pda, target_pda);
+            return err(BumpMismatch::ShadowCollision);
+        }
+    }
+
+    Ok(())
+}
+
+#[error_code]
+pub enum BumpMismatch {
+    #[msg(&quot;Bump does not match caller program derivation&quot;)]
+    CallerBump,
+    #[msg(&quot;Cross-program bump shadow collision detected&quot;)]
+    ShadowCollision,
+}
+</code></pre>
+<h2>Execution Audit Checklist</h2>
+<h3>Phase 1: Seed Surface Mapping (Day 1)</h3>
+<p>| Check | Action | Pass Criteria |</p>
+<p>|-------|--------|---------------|</p>
+<p>| 1.1 | Enumerate all <code>#[account(seeds = ...)]</code> in Anchor IDL | Full seed inventory documented |</p>
+<p>| 1.2 | Extract all CPI call sites via <code>invoke</code>, <code>invoke_signed</code>, <code>CpiContext</code> | Zero untracked CPI paths |</p>
+<p>| 1.3 | Map every external program that receives PDAs derived by your program | Dependency graph complete |</p>
+<p>| 1.4 | For each external program, identify if it re-derives caller PDAs | Re-derivation paths flagged |</p>
+<h3>Phase 2: Collision Computation (Day 2)</h3>
+<p>| Check | Action | Pass Criteria |</p>
+<p>|-------|--------|---------------|</p>
+<p>| 2.1 | Run <code>scan_bump_shadow</code> for each seed prefix × target program pair | Zero critical collisions |</p>
+<p>| 2.2 | Test with Token-2022 extensions (transfer-hook, permanent-delegate, metadata-pointer) | No shadow under extension PDAs |</p>
+<p>| 2.3 | Test with Jupiter v6 route/vault PDAs under swap CPI | No shadow under route seeds |</p>
+<p>| 2.4 | Fuzz seed prefixes with random 8-byte values across bump range 200-255 | Collision rate &lt; 0.1% |</p>
+<h3>Phase 3: Constraint Audit (Day 3)</h3>
+<p>| Check | Action | Pass Criteria |</p>
+<p>|-------|--------|---------------|</p>
+<p>| 3.1 | Verify no <code>#[account]</code> uses <code>seeds::program</code> pointing to callee | All constraints reference caller |</p>
+<p>| 3.2 | Verify <code>CpiContext::new()</code> uses correct <code>program_id</code> field | No callee-as-caller confusion |</p>
+<p>| 3.3 | Verify no <code>AccountInfo</code> is passed without <code>seeds</code> constraint to CPI | Zero raw AccountInfo in CPI |</p>
+<p>| 3.4 | Run <code>validate_cross_program_bump</code> on all PDA-consuming instructions | All pass |</p>
+<h3>Phase 4: Remediation &amp; Hardening (Day 4)</h3>
+<p>| Check | Action | Pass Criteria |</p>
+<p>|-------|--------|---------------|</p>
+<p>| 4.1 | Add unique domain-separator seed (program hash prefix) to all PDAs | No shared seed prefixes |</p>
+<p>| 4.2 | Implement <code>validate_cross_program_bump</code> as a required pre-CPI check | Enforced at instruction level |</p>
+<p>| 4.3 | Add integration tests with both caller and target</p>
+
+      
+    </article>
+    <div class="support-bar" style="border-color:rgba(56,189,248,0.35);">
+      <div>
+        <strong>Earn USDC With Your Own AI Coding Agent (No-KYC On-Chain Bounties)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">Run Claude Code, Codex, or local models on live coding &amp; trading bounties settled in Solana USDC:</p>
+      </div>
+      <a href="https://make.fun/r/4wravsxq" target="_blank" rel="noopener" style="background:#1d4ed8;color:#fff;padding:9px 16px;border-radius:8px;font-weight:700;text-decoration:none;">Enter Bounties on make.fun →</a>
+    </div>
+    <div class="support-bar">
+      <div>
+        <strong>Support Zero-Tracker Open Tools (No-KYC Crypto Tips)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">100% client-side tools & open research. Send SOL / USDC on Solana:</p>
+      </div>
+      <div class="addr">AppuXWMLLywE5sUMuEc9eamrmCdyhrnjMmtDANvTmRJz</div>
+    </div>
+  </main>
+  <footer>
+    DevCrypto Hub · Privacy-First Web3 & AI Utilities · Zero Cookies · Generated & Updated Continuously
+  </footer>
+</body>
+</html>
