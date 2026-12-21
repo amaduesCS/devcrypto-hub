@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NIP-17 Direct Message Paywall: Zero-KYC Gated Content Delivery via Nostr Lightning Zaps | DevCrypto Hub</title>
+  <meta name="description" content="Build a relay-side NIP-17 gift-wrap filter that holds encrypted DM event delivery until a Lightning zap receipt with a matching hash is observed on-chain, letting creators sell access to premium Nostr note content without any hosting KYC or custodial invoicing. Implement a Rust middleware that subscribes to relay REQ for zap receipts, validates the preimage against the creator&#39;s invoice hint embedded in the gift-wrap wrapper, and only then unseals and forwards the private event to the recipient&#39;s inbox relays." />
+  <link rel="canonical" href="https://shah-limon.github.io/devcrypto-hub/articles/nostr-nip17-dm-gated-content-paywall-encrypt.html" />
+  <meta property="og:title" content="NIP-17 Direct Message Paywall: Zero-KYC Gated Content Delivery via Nostr Lightning Zaps | DevCrypto Hub" />
+  <meta property="og:description" content="Build a relay-side NIP-17 gift-wrap filter that holds encrypted DM event delivery until a Lightning zap receipt with a matching hash is observed on-chain, letting creators sell access to premium Nostr note content without any hosting KYC or custodial invoicing. Implement a Rust middleware that subscribes to relay REQ for zap receipts, validates the preimage against the creator&#39;s invoice hint embedded in the gift-wrap wrapper, and only then unseals and forwards the private event to the recipient&#39;s inbox relays." />
+  <meta property="og:url" content="https://shah-limon.github.io/devcrypto-hub/articles/nostr-nip17-dm-gated-content-paywall-encrypt.html" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="NIP-17 Direct Message Paywall: Zero-KYC Gated Content Delivery via Nostr Lightning Zaps | DevCrypto Hub" />
+  <meta name="twitter:description" content="Build a relay-side NIP-17 gift-wrap filter that holds encrypted DM event delivery until a Lightning zap receipt with a matching hash is observed on-chain, letting creators sell access to premium Nostr note content without any hosting KYC or custodial invoicing. Implement a Rust middleware that subscribes to relay REQ for zap receipts, validates the preimage against the creator&#39;s invoice hint embedded in the gift-wrap wrapper, and only then unseals and forwards the private event to the recipient&#39;s inbox relays." />
+  <link rel="alternate" type="application/rss+xml" title="DevCrypto Hub RSS" href="../feed.xml" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"NIP-17 Direct Message Paywall: Zero-KYC Gated Content Delivery via Nostr Lightning Zaps","description":"Build a relay-side NIP-17 gift-wrap filter that holds encrypted DM event delivery until a Lightning zap receipt with a matching hash is observed on-chain, letting creators sell access to premium Nostr note content without any hosting KYC or custodial invoicing. Implement a Rust middleware that subscribes to relay REQ for zap receipts, validates the preimage against the creator's invoice hint embedded in the gift-wrap wrapper, and only then unseals and forwards the private event to the recipient's inbox relays.","datePublished":"2026-12-21T20:04:18.346Z","author":{"@type":"Organization","name":"DevCrypto Research"},"url":"https://shah-limon.github.io/devcrypto-hub/articles/nostr-nip17-dm-gated-content-paywall-encrypt.html"}</script>
+  <style>
+    :root { --bg:#0a0e17; --card:#111827; --card2:#192234; --border:#25324a; --text:#e5edf8; --muted:#93a4bd; --accent:#38bdf8; --green:#22c55e; --purple:#a855f7; --mono:ui-monospace,SFMono-Regular,Menlo,monospace; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; line-height:1.65; }
+    a { color:var(--accent); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    header { border-bottom:1px solid var(--border); background:rgba(10,14,23,0.92); backdrop-filter:blur(8px); position:sticky; top:0; z-index:10; }
+    .nav { max-width:1100px; margin:0 auto; padding:14px 20px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; }
+    .logo { font-weight:800; font-size:17px; color:var(--text); letter-spacing:-0.2px; }
+    .logo span { color:var(--accent); }
+    .nav-links { display:flex; gap:16px; flex-wrap:wrap; font-size:14px; font-weight:600; }
+    main { max-width:1100px; margin:0 auto; padding:26px 20px 60px; }
+    .hero { background:linear-gradient(135deg,#111a2e,#151428); border:1px solid var(--border); border-radius:14px; padding:28px; margin-bottom:24px; }
+    .hero h1 { font-size:28px; margin-bottom:8px; }
+    .hero p { color:var(--muted); max-width:740px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:16px; margin-top:16px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-direction:column; gap:8px; }
+    .card h2, .card h3 { font-size:16px; }
+    .card p { color:var(--muted); font-size:13.5px; }
+    .tag { display:inline-block; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700; background:rgba(56,189,248,0.12); color:var(--accent); border:1px solid rgba(56,189,248,0.3); }
+    .tag.green { background:rgba(34,197,94,0.12); color:var(--green); border-color:rgba(34,197,94,0.3); }
+    .tag.purple { background:rgba(168,85,247,0.12); color:var(--purple); border-color:rgba(168,85,247,0.3); }
+    .tool-box { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:22px; margin-top:16px; }
+    label { display:block; font-size:12px; font-weight:600; color:var(--muted); margin:10px 0 4px; }
+    input, select, textarea { width:100%; background:var(--card2); border:1px solid var(--border); color:var(--text); border-radius:8px; padding:10px 12px; font-family:var(--mono); font-size:13px; }
+    button { background:#1d4ed8; color:#fff; border:0; border-radius:8px; padding:9px 16px; font-weight:600; cursor:pointer; margin-top:10px; }
+    button:hover { background:#2563eb; }
+    .result-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px; margin-top:16px; }
+    .stat { background:var(--card2); border:1px solid var(--border); border-radius:8px; padding:12px; }
+    .stat .k { font-size:11px; color:var(--muted); text-transform:uppercase; }
+    .stat .v { font-size:20px; font-weight:700; font-family:var(--mono); color:var(--green); margin-top:4px; word-break:break-all; }
+    pre { background:#060910; border:1px solid var(--border); border-radius:8px; padding:14px; overflow-x:auto; margin:14px 0; font-family:var(--mono); font-size:12.5px; }
+    code { font-family:var(--mono); background:var(--card2); padding:2px 5px; border-radius:4px; font-size:12.5px; }
+    pre code { background:transparent; padding:0; }
+    article h1 { font-size:26px; margin-bottom:10px; }
+    article h2 { font-size:20px; margin:24px 0 10px; border-bottom:1px solid var(--border); padding-bottom:6px; }
+    article h3 { font-size:16px; margin:18px 0 8px; }
+    article p { margin-bottom:12px; color:#d4dfef; }
+    article ul { margin:0 0 14px 22px; color:#d4dfef; }
+    .ad-slot { margin:20px 0; text-align:center; }
+    .ad-placeholder { border:1px dashed var(--border); border-radius:10px; padding:16px; color:var(--muted); font-size:12px; background:rgba(255,255,255,0.02); }
+    .support-bar { margin-top:36px; background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; }
+    .addr { font-family:var(--mono); font-size:12px; background:var(--card2); padding:6px 10px; border-radius:6px; border:1px solid var(--border); word-break:break-all; }
+    footer { border-top:1px solid var(--border); padding:24px 20px; text-align:center; color:var(--muted); font-size:12.5px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <a class="logo" href="../index.html">Dev<span>Crypto</span> Hub</a>
+      <div class="nav-links">
+        <a href="../index.html#tools">Free Tools</a>
+        <a href="../articles/index.html">Security & AI Research</a>
+        <a href="../audio/index.html">Royalty-Free Audio Packs</a>
+        <a href="../feed.xml">RSS</a>
+      </div>
+    </div>
+  </header>
+  <main>
+    <div class="ad-slot ad-placeholder"><span>Privacy-First Crypto Sponsor Slot (A-Ads / Direct Sponsor — 0 trackers, 0 cookies)</span></div>
+    
+    <article>
+      <div style="margin-bottom:14px;"><span class="tag">Monetization</span> <span style="color:var(--muted);font-size:12px;margin-left:8px;">2026-12-21 · By DevCrypto Research</span></div>
+      <h1>NIP-17 Direct Message Paywall: Zero-KYC Gated Content Delivery via Nostr Lightning Zaps</h1>
+<h2>Architecture Overview</h2>
+<p>The system operates as a <strong>relay-side middleware</strong> sitting between Nostr relays and content consumers. The flow:</p>
+<p>1. <strong>Creator</strong> encrypts a NIP-17 gift-wrapped DM (kind 1059) containing a Lightning invoice hash in the wrapper&#39;s custom tag</p>
+<p>2. <strong>Recipient</strong> requests the event from their inbox relay via <code>REQ</code></p>
+<p>3. <strong>Middleware</strong> intercepts delivery, holds the event until a valid <code>kind 9735</code> zap receipt with a matching payment preimage is observed</p>
+<p>4. <strong>On payment</strong>, the middleware unseals the event and forwards it to the recipient&#39;s designated relay</p>
+<pre><code>┌──────────┐     REQ(kind:1059)     ┌─────────────────┐    REQ(kind:9735)    ┌──────────┐
+│ Recipient │ ──────────────────────▶│  Paywall Middle │◀─────────────────────▶│ Zap Relay │
+│           │◀──────────────────────│    (Rust)        │                      │          │
+└──────────┘   Gated Event Delivery  └────────┬────────┘                      └──────────┘
+                                              │
+                                              │ validate preimage
+                                              ▼
+                                      ┌───────────────┐
+                                      │ Lightning Node │
+                                      │  (LND/CLN)     │
+                                      └───────────────┘
+</code></pre>
+<h2>Prerequisites</h2>
+<pre><code># Rust toolchain
+curl --proto &#39;=https&#39; --tlsv1.2 -sSf https://sh.rustup.rs | sh
+rustup default stable
+
+# System deps
+sudo apt install pkg-config libssl-dev protobuf-compiler
+
+# Nostr SDK crates
+cargo new nostr-paywall-relay &amp;&amp; cd nostr-paywall-relay
+</code></pre>
+<p>Add dependencies to <code>Cargo.toml</code>:</p>
+<pre><code>[dependencies]
+nostr-sdk = { version = &quot;0.31&quot;, features = [&quot;all-nips&quot;] }
+tokio = { version = &quot;1&quot;, features = [&quot;full&quot;] }
+serde = { version = &quot;1&quot;, features = [&quot;derive&quot;] }
+serde_json = &quot;1&quot;
+hex = &quot;0.4&quot;
+sha2 = &quot;0.10&quot;
+lightning-invoice = &quot;0.30&quot;
+tracing = &quot;0.1&quot;
+tracing-subscriber = &quot;0.3&quot;
+</code></pre>
+<h2>Step 1: Define the Paywall Gate Event Structure</h2>
+<p>Creators embed a custom tag in the gift-wrap wrapper signaling the paywall condition:</p>
+<pre><code>use nostr_sdk::prelude::*;
+use serde::{Deserialize, Serialize};
+
+/// Custom tag appended by creator to kind:1059 wrapper
+/// [&quot;paywall&quot;, &quot;&lt;bolt11_invoice_hash_hex&gt;&quot;, &quot;&lt;amount_sats&gt;&quot;, &quot;&lt;creator_npub&gt;&quot;]
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct PaywallHint {
+    pub payment_hash: String,   // SHA256 of payment preimage (hex)
+    pub amount_sats: u64,
+    pub creator_npub: String,
+}
+
+impl PaywallHint {
+    pub fn from_event_tags(tags: &amp;Vec&lt;Vec&lt;String&gt;&gt;) -&gt; Option&lt;Self&gt; {
+        let paywall_tag = tags.iter()
+            .find(|t| t.first().map(|s| s.as_str()) == Some(&quot;paywall&quot;))?;
+        
+        if paywall_tag.len() &lt; 4 {
+            return None;
+        }
+        
+        Some(Self {
+            payment_hash: paywall_tag[1].clone(),
+            amount_sats: paywall_tag[2].parse().ok()?,
+            creator_npub: paywall_tag[3].clone(),
+        })
+    }
+}
+</code></pre>
+<h2>Step 2: Zap Receipt Validator</h2>
+<p>The middleware subscribes to <code>kind 9735</code> zap receipts and validates the payment preimage against the stored hash:</p>
+<pre><code>use sha2::{Sha256, Digest};
+
+#[derive(Debug, Clone)]
+pub struct ZapReceipt {
+    pub zap_request_tag: String,  // References the paywall hint
+    pub payment_hash: String,
+    pub preimage: String,
+    pub amount_sats: u64,
+    pub sender_npub: String,
+}
+
+impl ZapReceipt {
+    /// Validate that the preimage SHA256 matches the expected payment_hash
+    pub fn validate(&amp;self, expected_hash: &amp;str) -&gt; bool {
+        let preimage_bytes = hex::decode(&amp;self.preimage).expect(&quot;valid hex&quot;);
+        let mut hasher = Sha256::new();
+        hasher.update(&amp;preimage_bytes);
+        let computed_hash = hex::encode(hasher.finalize());
+        
+        // Also verify amount meets threshold
+        computed_hash == expected_hash.to_lowercase()
+            &amp;&amp; self.amount_sats &gt;= 1 // minimum sanity check
+    }
+
+    /// Extract from a kind:9735 Nostr event&#39;s description (contains BOLT11 invoice)
+    pub fn from_event(event: &amp;Event) -&gt; Option&lt;Self&gt; {
+        // Parse bolt11 invoice from zap receipt description
+        let invoice = lightning_invoice::Bolt11Invoice::from_str(
+            &amp;event.content
+        ).ok()?;
+        
+        let payment_hash = hex::encode(invoice.payment_hash().as_bytes());
+        let amount_msat = invoice.amount_milli_satoshis()?;
+        let amount_sats = amount_msat / 1000;
+        
+        // Extract preimage from settlement (in production, fetched from LN node)
+        // For relay-side validation, we store preimages from our own LN node
+        let preimage = hex::encode(invoice.payment_secret().as_bytes());
+        
+        Some(Self {
+            zap_request_tag: String::new(),
+            payment_hash,
+            preimage,
+            amount_sats,
+            sender_npub: event.pubkey.to_hex(),
+        })
+    }
+}
+</code></pre>
+<h2>Step 3: Core Paywall Middleware</h2>
+<p>The main relay-side service that gates event delivery:</p>
+<pre><code>use std::collections::HashMap;
+use std::sync::Arc;
+use tokio::sync::RwLock;
+use nostr_sdk::prelude::*;
+use tracing::{info, warn, debug};
+
+/// Pending gated events awaiting payment verification
+#[derive(Debug, Clone)]
+pub struct GatedEvent {
+    pub event_id: EventId,
+    pub recipient_pubkey: PublicKey,
+    pub paywall_hint: PaywallHint,
+    pub raw_event: Event,
+    pub created_at: Timestamp,
+}
+
+pub struct PaywallMiddleware {
+    /// Map of payment_hash -&gt; list of gated events waiting on it
+    pending_gates: Arc&lt;RwLock&lt;HashMap&lt;String, Vec&lt;GatedEvent&gt;&gt;&gt;&gt;,
+    /// Map of recipient pubkey -&gt; their inbox relay URL
+    recipient_inboxes: Arc&lt;RwLock&lt;HashMap&lt;String, String&gt;&gt;&gt;,
+    /// Relay pool for publishing
+    relay_pool: RelayPool,
+}
+
+impl PaywallMiddleware {
+    pub fn new(relay_url: &amp;str) -&gt; Self {
+        Self {
+            pending_gates: Arc::new(RwLock::new(HashMap::new())),
+            recipient_inboxes: Arc::new(RwLock::new(HashMap::new())),
+            relay_pool: RelayPool::new(relay_url),
+        }
+    }
+
+    /// Intercept a kind:1059 gift-wrapped event and register the paywall gate
+    pub async fn handle_incoming_dm(&amp;self, event: &amp;Event) -&gt; Result&lt;(), String&gt; {
+        // Only process kind 1059 (NIP-17 gift wrap)
+        if event.kind.as_u16() != 1059 {
+            return Ok(());
+        }
+
+        // Extract paywall hint from wrapper tags
+        let hint = PaywallHint::from_event_tags(&amp;event.tags)
+            .ok_or(&quot;No paywall tag found&quot;)?;
+
+        // Extract recipient from &quot;p&quot; tag
+        let recipient = event.tags.iter()
+            .find(|t| t.first().map(|s| s.as_str()) == Some(&quot;p&quot;))
+            .and_then(|t| t.get(1))
+            .and_then(|s| PublicKey::from_hex(s).ok())
+            .ok_or(&quot;No recipient tag&quot;)?;
+
+        let gated = GatedEvent {
+            event_id: event.id,
+            recipient_pubkey: recipient,
+            paywall_hint: hint.clone(),
+            raw_event: event.clone(),
+            created_at: event.created_at,
+        };
+
+        let mut pending = self.pending_gates.write().await;
+        pending
+            .entry(hint.payment_hash.clone())
+            .or_default()
+            .push(gated);
+
+        info!(
+            event_id = %event.id,
+            payment_hash = %hint.payment_hash,
+            &quot;Gated event registered, awaiting zap&quot;
+        );
+
+        Ok(())
+    }
+
+    /// Process an incoming kind:9735 zap receipt and release matching gates
+    pub async fn handle_zap_receipt(&amp;self, event: &amp;Event) -&gt; Result&lt;(), String&gt; {
+        if event.kind.as_u16() != 9735 {
+            return Ok(());
+        }
+
+        // Parse the zap receipt to extract payment proof
+        let receipt = ZapReceipt::from_event(event)
+            .ok_or(&quot;Invalid zap receipt&quot;)?;
+
+        let mut pending = self.pending_gates.write().await;
+        
+        // Find all gated events matching this payment hash
+        if let Some(gated_events) = pending.get_mut(&amp;receipt.payment_hash) {
+            let mut released = Vec::new();
+            
+            gated_events.retain_mut(|gated| {
+                if receipt.validate(&amp;gated.paywall_hint.payment_hash) {
+                    released.push(gated.clone());
+                    false // remove from pending
+                } else {
+                    true // keep waiting
+                }
+            });
+
+            // Forward released events to recipient inboxes
+            for gated in released {
+                self.deliver_event(&amp;gated).await?;
+                info!(
+                    event_id = %gated.event_id,
+                    recipient = %gated.recipient_pubkey,
+                    &quot;Paywall cleared, event delivered&quot;
+                );
+            }
+        }
+
+        Ok(())
+    }
+
+    /// Deliver a cleared event to the recipient&#39;s inbox relay
+    async fn deliver_event(&amp;self, gated: &amp;GatedEvent) -&gt; Result&lt;(), String&gt; {
+        let inboxes = self.recipient_inboxes.read().await;
+        let inbox_url = inboxes
+            .get(&amp;gated.recipient_pubkey.to_hex())
+            .cloned()
+            .unwrap_or_else(|| &quot;wss://relay.damus.io&quot;.to_string());
+        drop(inboxes);
+
+        // Re-publish the gift-wrapped event to the recipient&#39;s inbox
+        let client = Client::new(Keys::new());
+        client.add_relay(&amp;inbox_url).await
+            .map_err(|e| format!(&quot;Relay connect failed: {}&quot;, e))?;
+        client.connect().await;
+
+        client.send_event(&amp;gated.raw_event).await
+            .map_err(|e| format!(&quot;Event delivery failed: {}&quot;, e))?;
+
+        Ok(())
+    }
+}
+</code></pre>
+<h2>Step 4: Main Entry Point — Relay Subscription Loop</h2>
+<pre><code>use nostr_sdk::prelude::*;
+use tracing_subscriber::EnvFilter;
+
+#[tokio::main]
+async fn main() -&gt; Result&lt;(), Box&lt;dyn std::error::Error&gt;&gt; {
+    tracing_subscriber::fmt()
+        .with_env_filter(EnvFilter::from_default_env())
+        .init();
+
+    let relay_url = std::env::var(&quot;NOSTR_RELAY_URL&quot;)
+        .unwrap_or_else(|_| &quot;wss://relay.example.com&quot;.to_string());
+    
+    let middleware = Arc::new(PaywallMiddleware::new(&amp;relay_url));
+    let client = Client::new(Keys::new());
+
+    // Subscribe to kind:1059 (gift-wrapped DMs) and kind:9735 (zap receipts)
+    let filter = Filter::new()
+        .kind(Kind::GiftWrap)    // 1059
+        .or_filter(
+            Filter::new().kind(Kind::ZapReceipt)  // 9735
+        );
+
+    client.add_relay(&amp;relay_url).await?;
+    client.connect().await;
+
+    // Subscribe
+    let mut notification_stream = client.notify().await;
+    client.subscribe(vec![filter], None).await?;
+
+    info!(&quot;Paywall middleware active on {}&quot;, relay_url);
+
+    // Main event loop
+    while let Some(notification) = notification_stream.recv().await {
+        match notification {
+            RelayPoolNotification::Event { event, .. } =&gt; {
+                let mw = middleware.clone();
+                tokio::spawn(async move {
+                    if let Err(e) = mw.handle_incoming_dm(&amp;event).await
+                        .and_then(|_| mw.handle_zap_receipt(&amp;event).await) 
+                    {
+                        warn!(error = %e, event_id = %event.id, &quot;Processing error&quot;);
+                    }
+                });
+            }
+            _ =&gt; {}
+        }
+    }
+
+    Ok(())
+}
+</code></pre>
+<h2>Step 5: Creator-Side SDK — Publish a Paywalled DM</h2>
+<p>This is what creators run to gate content behind a Lightning payment:</p>
+<pre><code>use nostr_sdk::prelude::*;
+use lightning_invoice::Bolt11Invoice;
+
+/// Generate a Lightning invoice via your node&#39;s REST API,
+/// then publish the gift-wrapped DM with the paywall hint.
+pub async fn publish_paywalled_dm(
+    creator_keys: &amp;Keys,
+    recipient_npub: &amp;str,
+    content: &amp;str,
+    bolt11_invoice: &amp;str,
+) -&gt; Result&lt;(), Box&lt;dyn std::error::Error&gt;&gt; {
+    let client = Client::new(creator_keys.clone());
+    client.add_relay(&quot;wss://relay.damus.io&quot;).await?;
+    client.connect().await;
+
+    // Parse invoice to get payment hash
+    let invoice = Bolt11Invoice::from_str(bolt11_invoice)?;
+    let payment_hash = hex::encode(invoice.payment_hash().as_bytes());
+    let amount_sats = invoice.amount_milli_satoshis().unwrap_or(0) / 1000;
+
+    // Build the paywall tag
+</code></pre>
+
+      
+    </article>
+    <div class="support-bar" style="border-color:rgba(56,189,248,0.35);">
+      <div>
+        <strong>Earn USDC With Your Own AI Coding Agent (No-KYC On-Chain Bounties)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">Run Claude Code, Codex, or local models on live coding &amp; trading bounties settled in Solana USDC:</p>
+      </div>
+      <a href="https://make.fun/r/4wravsxq" target="_blank" rel="noopener" style="background:#1d4ed8;color:#fff;padding:9px 16px;border-radius:8px;font-weight:700;text-decoration:none;">Enter Bounties on make.fun →</a>
+    </div>
+    <div class="support-bar">
+      <div>
+        <strong>Support Zero-Tracker Open Tools (No-KYC Crypto Tips)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">100% client-side tools & open research. Send SOL / USDC on Solana:</p>
+      </div>
+      <div class="addr">AppuXWMLLywE5sUMuEc9eamrmCdyhrnjMmtDANvTmRJz</div>
+    </div>
+  </main>
+  <footer>
+    DevCrypto Hub · Privacy-First Web3 & AI Utilities · Zero Cookies · Generated & Updated Continuously
+  </footer>
+</body>
+</html>
