@@ -4,9 +4,9 @@
 
 在线站点：**https://shah-limon.github.io/devcrypto-hub/** ｜ RSS：**https://shah-limon.github.io/devcrypto-hub/feed.xml** ｜ AI 索引：**https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **479 款免费开发/链上/AI 计算器**、**643 篇实战安全与无 KYC 变现蓝图**，以及 **22 套免版权游戏音乐与音效包**。
+> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **480 款免费开发/链上/AI 计算器**、**643 篇实战安全与无 KYC 变现蓝图**，以及 **23 套免版权游戏音乐与音效包**。
 
-## 免费在线工具（已上线 479 款）
+## 免费在线工具（已上线 480 款）
 | 工具名称 | 分类 | 在线直达 |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -239,6 +239,7 @@
 | **Nostr NIP-05 DNS Verification Validator** | `DevTools` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/nostr-nip05-dns-verification-validator.html) |
 | **Nostr NIP-04/NIP-44 Ciphertext Replay & Decryption Safety Auditor** | `Security` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/nostr-nip04-nip44-encryption-decrypt-replay-.html) |
 | **Nostr NIP-04 vs NIP-44 DM Encryption Round-Trip Tester** | `Security` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/nostr-nip04-nip44-dm-encryption-roundtrip-te.html) |
+| **Nostr NIP-04 / NIP-44 DM Encrypt & Decrypt Roundtrip Tester** | `Security` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/nostr-nip04-nip44-dm-encryption-roundtrip-de.html) |
 | **Nostr DM Encryption & NWC Key Derivation Client-Side Audit Tool** | `DevTools` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/nostr-nip04-nip44-dm-encryption-nwc-key-deri.html) |
 | **Nostr DM Encryption Interop Audit (NIP-04 vs NIP-44)** | `Security` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/nostr-nip04-nip44-dm-encryption-interoperabi.html) |
 | **Nostr NIP-04 & NIP-44 DM Encryption/Decryption Client-Side Tool** | `Security` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/nostr-nip04-nip44-dm-encryption-decryption-k.html) |
@@ -516,7 +517,7 @@
 - **[x402 HTTP 402 Pay-Per-Request Billing for AI Agents: Settlement, Replay, and Metering Audit Blueprint](https://shah-limon.github.io/devcrypto-hub/articles/x402-http-402-paywall-ai-agent-billing-meter.html)** (`AI Agents`) — x402 HTTP 402 billing blueprint for AI agents: idempotent nonces, request-hash receipt binding, streaming meter audit, replay defenses, and zero-KYC middleware.
 - **[x402 HTTP 402 Payment-Gated Tool Endpoints: Per-Call Micropayment Billing for Autonomous AI Agents](https://shah-limon.github.io/devcrypto-hub/articles/x402-http-402-payment-required-agent-billing.html)** (`AI Agents`) — Build zero-KYC x402 HTTP 402 micropayment endpoints for AI agents with replay-proof USDC verification, server-side metering, and a $180/mo revenue stack.
 
-## 免版权 AI 工作室音频与游戏音效包（22 套）
+## 免版权 AI 工作室音频与游戏音效包（23 套）
 在线试听 CC0 音频或通过 Solana USDC 解锁商业授权：[音频商店 →](https://shah-limon.github.io/devcrypto-hub/audio/)
 
 ## 用 AI 编程 Agent 赚取 Solana USDC（0 KYC 链上悬赏）

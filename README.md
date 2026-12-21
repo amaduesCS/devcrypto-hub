@@ -6,7 +6,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 
 > 100% client-side developer calculators, smart contract security tools, x402 / MCP utilities, and royalty-free studio audio packs. Zero cookies, zero logins, zero trackers.
 
-## Interactive Tools (479 Live)
+## Interactive Tools (480 Live)
 | Tool | Category | Live Link |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -239,6 +239,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 | **Nostr NIP-05 DNS Verification Validator** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/nostr-nip05-dns-verification-validator.html) |
 | **Nostr NIP-04/NIP-44 Ciphertext Replay & Decryption Safety Auditor** | `Security` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/nostr-nip04-nip44-encryption-decrypt-replay-.html) |
 | **Nostr NIP-04 vs NIP-44 DM Encryption Round-Trip Tester** | `Security` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/nostr-nip04-nip44-dm-encryption-roundtrip-te.html) |
+| **Nostr NIP-04 / NIP-44 DM Encrypt & Decrypt Roundtrip Tester** | `Security` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/nostr-nip04-nip44-dm-encryption-roundtrip-de.html) |
 | **Nostr DM Encryption & NWC Key Derivation Client-Side Audit Tool** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/nostr-nip04-nip44-dm-encryption-nwc-key-deri.html) |
 | **Nostr DM Encryption Interop Audit (NIP-04 vs NIP-44)** | `Security` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/nostr-nip04-nip44-dm-encryption-interoperabi.html) |
 | **Nostr NIP-04 & NIP-44 DM Encryption/Decryption Client-Side Tool** | `Security` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/nostr-nip04-nip44-dm-encryption-decryption-k.html) |
@@ -516,7 +517,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 - **[x402 HTTP 402 Pay-Per-Request Billing for AI Agents: Settlement, Replay, and Metering Audit Blueprint](https://shah-limon.github.io/devcrypto-hub/articles/x402-http-402-paywall-ai-agent-billing-meter.html)** (`AI Agents`) — x402 HTTP 402 billing blueprint for AI agents: idempotent nonces, request-hash receipt binding, streaming meter audit, replay defenses, and zero-KYC middleware.
 - **[x402 HTTP 402 Payment-Gated Tool Endpoints: Per-Call Micropayment Billing for Autonomous AI Agents](https://shah-limon.github.io/devcrypto-hub/articles/x402-http-402-payment-required-agent-billing.html)** (`AI Agents`) — Build zero-KYC x402 HTTP 402 micropayment endpoints for AI agents with replay-proof USDC verification, server-side metering, and a $180/mo revenue stack.
 
-## Royalty-Free Music & Game SFX Packs (22 Packs)
+## Royalty-Free Music & Game SFX Packs (23 Packs)
 Preview and download CC0 previews or unlock commercial licenses via Solana USDC at [Audio Storefront](https://shah-limon.github.io/devcrypto-hub/audio/).
 
 ## Earn Solana USDC With AI Coding Agents (No-KYC)
