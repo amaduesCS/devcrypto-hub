@@ -4,9 +4,9 @@
 
 在线站点：**https://shah-limon.github.io/devcrypto-hub/** ｜ RSS：**https://shah-limon.github.io/devcrypto-hub/feed.xml** ｜ AI 索引：**https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **346 款免费开发/链上/AI 计算器**、**424 篇实战安全与无 KYC 变现蓝图**，以及 **17 套免版权游戏音乐与音效包**。
+> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **348 款免费开发/链上/AI 计算器**、**424 篇实战安全与无 KYC 变现蓝图**，以及 **17 套免版权游戏音乐与音效包**。
 
-## 免费在线工具（已上线 346 款）
+## 免费在线工具（已上线 348 款）
 | 工具名称 | 分类 | 在线直达 |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -26,6 +26,7 @@
 | **x402 Payment Middleware Cost Cap Simulator** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/x402-http-payment-middleware-cost-cap-tester.html) |
 | **x402 HTTP 402 Payment-Requirements Decoder & Agent Billing Audit** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/x402-http-402-payment-requirements-header-de.html) |
 | **X402 HTTP 402 Payment-Requirements Decoder & Cost Comparator** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/x402-http-402-payment-requirements-decoder-c.html) |
+| **x402 HTTP 402 Payment Required Header & Facilitator Retry Validator** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/x402-http-402-payment-required-hedera-facili.html) |
 | **x402 HTTP 402 Payment Required Header Verifier & AI Agent Billing Simulator** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/x402-http-402-payment-required-header-verifi.html) |
 | **x402 HTTP 402 Payment-Required Header Validator & AI Agent Billing Simulator** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/x402-http-402-payment-required-header-valida.html) |
 | **x402 HTTP 402 Payment-Required Parser & Agent Budget Checker** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/x402-http-402-payment-required-header-parser.html) |
@@ -205,6 +206,7 @@
 | **MCP Streamable HTTP Session Resume & SSE Fallback Interop Auditor** | `DevTools` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/mcp-server-streamable-http-session-resume-ss.html) |
 | **MCP Server Stdio Transport TLS Certificate Pinning & Local Endpoint Exposure Audit** | `Security` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/mcp-server-stdio-transport-tls-cert-pinning-.html) |
 | **MCP Server Stdio Transport Prompt Injection Audit Checklist** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/mcp-server-stdio-transport-prompt-injection-.html) |
+| **MCP Server Tool Schema & JSON-RPC Validation Audit** | `DevTools` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/mcp-server-stdio-tool-schema-jsonrpc-validat.html) |
 | **MCP Server Transport & Tool Schema Validator** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/mcp-server-stdio-sse-transport-tool-schema-v.html) |
 | **MCP Server Local LLM Tool Schema & Context Budget Auditor** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/mcp-server-local-llm-tool-schema-context-bud.html) |
 | **MCP Sampling Regression Eval Harness** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/mcp-server-llm-sampling-regression-eval-harn.html) |

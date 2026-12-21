@@ -6,7 +6,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 
 > 100% client-side developer calculators, smart contract security tools, x402 / MCP utilities, and royalty-free studio audio packs. Zero cookies, zero logins, zero trackers.
 
-## Interactive Tools (346 Live)
+## Interactive Tools (348 Live)
 | Tool | Category | Live Link |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -26,6 +26,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 | **x402 Payment Middleware Cost Cap Simulator** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/x402-http-payment-middleware-cost-cap-tester.html) |
 | **x402 HTTP 402 Payment-Requirements Decoder & Agent Billing Audit** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/x402-http-402-payment-requirements-header-de.html) |
 | **X402 HTTP 402 Payment-Requirements Decoder & Cost Comparator** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/x402-http-402-payment-requirements-decoder-c.html) |
+| **x402 HTTP 402 Payment Required Header & Facilitator Retry Validator** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/x402-http-402-payment-required-hedera-facili.html) |
 | **x402 HTTP 402 Payment Required Header Verifier & AI Agent Billing Simulator** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/x402-http-402-payment-required-header-verifi.html) |
 | **x402 HTTP 402 Payment-Required Header Validator & AI Agent Billing Simulator** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/x402-http-402-payment-required-header-valida.html) |
 | **x402 HTTP 402 Payment-Required Parser & Agent Budget Checker** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/x402-http-402-payment-required-header-parser.html) |
@@ -205,6 +206,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 | **MCP Streamable HTTP Session Resume & SSE Fallback Interop Auditor** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/mcp-server-streamable-http-session-resume-ss.html) |
 | **MCP Server Stdio Transport TLS Certificate Pinning & Local Endpoint Exposure Audit** | `Security` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/mcp-server-stdio-transport-tls-cert-pinning-.html) |
 | **MCP Server Stdio Transport Prompt Injection Audit Checklist** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/mcp-server-stdio-transport-prompt-injection-.html) |
+| **MCP Server Tool Schema & JSON-RPC Validation Audit** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/mcp-server-stdio-tool-schema-jsonrpc-validat.html) |
 | **MCP Server Transport & Tool Schema Validator** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/mcp-server-stdio-sse-transport-tool-schema-v.html) |
 | **MCP Server Local LLM Tool Schema & Context Budget Auditor** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/mcp-server-local-llm-tool-schema-context-bud.html) |
 | **MCP Sampling Regression Eval Harness** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/mcp-server-llm-sampling-regression-eval-harn.html) |
