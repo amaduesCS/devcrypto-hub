@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Solana Address Lookup Table Warmup and Deactivation Race: Stale Address Resolution Audit | DevCrypto Hub</title>
+  <meta name="description" content="Audit Solana ALT warmup and deactivation races: slot/epoch boundaries, index-drift detection, and cache-validation checks for stale address resolution." />
+  <link rel="canonical" href="https://shah-limon.github.io/devcrypto-hub/articles/solana-lookup-table-warmup-deactivation-race-address-resolution-audit.html" />
+  <meta property="og:title" content="Solana Address Lookup Table Warmup and Deactivation Race: Stale Address Resolution Audit | DevCrypto Hub" />
+  <meta property="og:description" content="Audit Solana ALT warmup and deactivation races: slot/epoch boundaries, index-drift detection, and cache-validation checks for stale address resolution." />
+  <meta property="og:url" content="https://shah-limon.github.io/devcrypto-hub/articles/solana-lookup-table-warmup-deactivation-race-address-resolution-audit.html" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Solana Address Lookup Table Warmup and Deactivation Race: Stale Address Resolution Audit | DevCrypto Hub" />
+  <meta name="twitter:description" content="Audit Solana ALT warmup and deactivation races: slot/epoch boundaries, index-drift detection, and cache-validation checks for stale address resolution." />
+  <link rel="alternate" type="application/rss+xml" title="DevCrypto Hub RSS" href="../feed.xml" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Solana Address Lookup Table Warmup and Deactivation Race: Stale Address Resolution Audit","description":"Audit Solana ALT warmup and deactivation races: slot/epoch boundaries, index-drift detection, and cache-validation checks for stale address resolution.","datePublished":"2026-12-21T21:18:30.882Z","author":{"@type":"Organization","name":"DevCrypto Research"},"url":"https://shah-limon.github.io/devcrypto-hub/articles/solana-lookup-table-warmup-deactivation-race-address-resolution-audit.html"}</script>
+  <style>
+    :root { --bg:#0a0e17; --card:#111827; --card2:#192234; --border:#25324a; --text:#e5edf8; --muted:#93a4bd; --accent:#38bdf8; --green:#22c55e; --purple:#a855f7; --mono:ui-monospace,SFMono-Regular,Menlo,monospace; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; line-height:1.65; }
+    a { color:var(--accent); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    header { border-bottom:1px solid var(--border); background:rgba(10,14,23,0.92); backdrop-filter:blur(8px); position:sticky; top:0; z-index:10; }
+    .nav { max-width:1100px; margin:0 auto; padding:14px 20px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; }
+    .logo { font-weight:800; font-size:17px; color:var(--text); letter-spacing:-0.2px; }
+    .logo span { color:var(--accent); }
+    .nav-links { display:flex; gap:16px; flex-wrap:wrap; font-size:14px; font-weight:600; }
+    main { max-width:1100px; margin:0 auto; padding:26px 20px 60px; }
+    .hero { background:linear-gradient(135deg,#111a2e,#151428); border:1px solid var(--border); border-radius:14px; padding:28px; margin-bottom:24px; }
+    .hero h1 { font-size:28px; margin-bottom:8px; }
+    .hero p { color:var(--muted); max-width:740px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:16px; margin-top:16px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-direction:column; gap:8px; }
+    .card h2, .card h3 { font-size:16px; }
+    .card p { color:var(--muted); font-size:13.5px; }
+    .tag { display:inline-block; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700; background:rgba(56,189,248,0.12); color:var(--accent); border:1px solid rgba(56,189,248,0.3); }
+    .tag.green { background:rgba(34,197,94,0.12); color:var(--green); border-color:rgba(34,197,94,0.3); }
+    .tag.purple { background:rgba(168,85,247,0.12); color:var(--purple); border-color:rgba(168,85,247,0.3); }
+    .tool-box { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:22px; margin-top:16px; }
+    label { display:block; font-size:12px; font-weight:600; color:var(--muted); margin:10px 0 4px; }
+    input, select, textarea { width:100%; background:var(--card2); border:1px solid var(--border); color:var(--text); border-radius:8px; padding:10px 12px; font-family:var(--mono); font-size:13px; }
+    button { background:#1d4ed8; color:#fff; border:0; border-radius:8px; padding:9px 16px; font-weight:600; cursor:pointer; margin-top:10px; }
+    button:hover { background:#2563eb; }
+    .result-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px; margin-top:16px; }
+    .stat { background:var(--card2); border:1px solid var(--border); border-radius:8px; padding:12px; }
+    .stat .k { font-size:11px; color:var(--muted); text-transform:uppercase; }
+    .stat .v { font-size:20px; font-weight:700; font-family:var(--mono); color:var(--green); margin-top:4px; word-break:break-all; }
+    pre { background:#060910; border:1px solid var(--border); border-radius:8px; padding:14px; overflow-x:auto; margin:14px 0; font-family:var(--mono); font-size:12.5px; }
+    code { font-family:var(--mono); background:var(--card2); padding:2px 5px; border-radius:4px; font-size:12.5px; }
+    pre code { background:transparent; padding:0; }
+    article h1 { font-size:26px; margin-bottom:10px; }
+    article h2 { font-size:20px; margin:24px 0 10px; border-bottom:1px solid var(--border); padding-bottom:6px; }
+    article h3 { font-size:16px; margin:18px 0 8px; }
+    article p { margin-bottom:12px; color:#d4dfef; }
+    article ul { margin:0 0 14px 22px; color:#d4dfef; }
+    .ad-slot { margin:20px 0; text-align:center; }
+    .ad-placeholder { border:1px dashed var(--border); border-radius:10px; padding:16px; color:var(--muted); font-size:12px; background:rgba(255,255,255,0.02); }
+    .support-bar { margin-top:36px; background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; }
+    .addr { font-family:var(--mono); font-size:12px; background:var(--card2); padding:6px 10px; border-radius:6px; border:1px solid var(--border); word-break:break-all; }
+    footer { border-top:1px solid var(--border); padding:24px 20px; text-align:center; color:var(--muted); font-size:12.5px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <a class="logo" href="../index.html">Dev<span>Crypto</span> Hub</a>
+      <div class="nav-links">
+        <a href="../index.html#tools">Free Tools</a>
+        <a href="../articles/index.html">Security & AI Research</a>
+        <a href="../audio/index.html">Royalty-Free Audio Packs</a>
+        <a href="../feed.xml">RSS</a>
+      </div>
+    </div>
+  </header>
+  <main>
+    <div class="ad-slot ad-placeholder"><span>Privacy-First Crypto Sponsor Slot (A-Ads / Direct Sponsor — 0 trackers, 0 cookies)</span></div>
+    
+    <article>
+      <div style="margin-bottom:14px;"><span class="tag">Solana</span> <span style="color:var(--muted);font-size:12px;margin-left:8px;">2026-12-21 · By DevCrypto Research</span></div>
+      <h1>Solana Address Lookup Table Warmup and Deactivation Race: Stale Address Resolution Audit</h1>
+<p>Address Lookup Tables (ALTs) compress v0 transactions by replacing 32-byte pubkeys with 1-byte indices into an on-chain table. The compression is only sound if the table&#39;s contents are immutable for the lifetime of the transaction&#39;s validity window. They are not. An ALT moves through <code>Active</code> → <code>Deactivating</code> → <code>Deactivated</code> states across epoch boundaries, and a transaction that resolves indices against a table mid-transition can bind to an address the sender never intended — or fail to bind at all. This audit maps the exact slot and epoch boundaries where ALT state changes race transaction confirmation, and provides detection heuristics for programs that cache resolved account lists.</p>
+<h2>1. ALT lifecycle and the exact state boundaries</h2>
+<p>An ALT account is owned by the Address Lookup Table program (<code>AddressLookupTab1e1111111111111111111111111</code>) and stores a header plus a <code>Vec&lt;Pubkey&gt;</code>:</p>
+<pre><code>pub struct LookupTableMeta {
+    pub deactivation_slot: u64,   // u64::MAX while active
+    pub last_extended_slot: u64,
+    pub last_extended_slot_start_index: u8,
+    pub authority: Option&lt;Pubkey&gt;, // None after freeze
+    pub _padding: u16,
+}
+</code></pre>
+<p>The critical constants live in the runtime, not the program:</p>
+<p>| Constant | Value | Effect |</p>
+<p>|---|---|---|</p>
+<p>| <code>LOOKUP_TABLE_MAX_ADDRESSES</code> | 256 | Hard cap on table length |</p>
+<p>| <code>SLOT_HASHES_SLOT_UPDATE</code> | 512 | Slot-hashes ring buffer depth |</p>
+<p>| <code>MAX_RECENT_BLOCKHASHES</code> | 150 | Blockhash validity window (~60–90s) |</p>
+<p>| Deactivation cooldown | 512 slots | <code>deactivation_slot + 512</code> before addresses are reclaimable |</p>
+<p>State transitions:</p>
+<p>1. <strong>Warmup.</strong> A freshly created or extended table cannot be used in the same slot it was written. <code>last_extended_slot</code> gates usability: the runtime rejects any lookup where <code>slot &lt;= last_extended_slot</code>. Extension during an epoch also invalidates the table for the remainder of that epoch&#39;s slot-hash window in some client implementations, so the practical warmup is &quot;next slot after <code>last_extended_slot</code>&quot; at minimum, and one full epoch for index-stability guarantees.</p>
+<p>2. <strong>Active.</strong> <code>deactivation_slot == u64::MAX</code>. Indices are stable; the table may still be extended by its authority, which is the primary source of index drift.</p>
+<p>3. <strong>Deactivating.</strong> <code>deactivate_lookup_table</code> sets <code>deactivation_slot = current_slot</code>. The table remains <strong>usable</strong> for lookups until <code>deactivation_slot + 512</code> slots have elapsed, but the authority can no longer extend it. This is the dangerous window: the table is frozen in content but still resolvable, and any cached index mapping remains valid only until the cooldown expires.</p>
+<p>4. <strong>Deactivated.</strong> After 512 slots, <code>close_lookup_table</code> may reclaim lamports. Addresses are gone; any transaction referencing the table fails with <code>InvalidAddressLookupTableIndex</code> or <code>AddressLookupTableNotFound</code>.</p>
+<p>The race is structural: a transaction&#39;s blockhash is valid for up to 150 slots, while the deactivation cooldown is 512 slots. A transaction signed at slot <code>S</code> against a table deactivated at slot <code>D</code> will still resolve correctly if <code>S + 150 &lt; D + 512</code>, but will hard-fail if confirmation is delayed past <code>D + 512</code>. Worse, if the table was <strong>extended</strong> between signing and confirmation, indices shift.</p>
+<h2>2. The index-drift race</h2>
+<p>Extension appends addresses at the end, so existing indices do not shift — *unless* the sender computed indices against a stale off-chain snapshot that predates an extension, or the table was closed and a new table was created at the same address (impossible for PDAs, possible for keypair-derived tables that were closed and re-created).</p>
+<p>The subtler failure: a program caches a <code>Vec&lt;Pubkey&gt;</code> resolved from an ALT at time <code>T0</code>, then reuses those pubkeys in a transaction at <code>T1</code> where the ALT has been deactivated and a *different* table now occupies the same lookup-table account address (re-created via <code>create_lookup_table</code> with the same authority and recent slot, producing a different PDA — so address collision is rare but the *index* collision is not).</p>
+<p>Formally, let <code>L(t)</code> be the table contents at slot <code>t</code>, and <code>idx</code> the index vector embedded in the transaction. Resolution is:</p>
+<pre><code>resolve(tx, t) = [ L(t)[i] for i in tx.address_table_lookups.indices ]
+</code></pre>
+<p>The transaction is only safe if <code>resolve(tx, t_sign) == resolve(tx, t_confirm)</code> for all <code>t_confirm</code> in the blockhash validity window. The invariant to enforce:</p>
+<pre><code>∀ t ∈ [t_sign, t_sign + 150]:  L(t)[i] == L(t_sign)[i]   ∀ i ∈ indices
+</code></pre>
+<p>This holds only when the table is <code>Active</code> and not extended within the window, or <code>Deactivating</code> with <code>t_sign + 150 &lt; deactivation_slot + 512</code>.</p>
+<h2>3. Detection heuristic: static analysis of cached resolutions</h2>
+<p>Programs that cache resolved account lists (common in indexers, relayers, and off-chain order books) must re-validate the table state before every submission. The following Rust check enforces the invariant above:</p>
+<pre><code>use solana_sdk::{
+    address_lookup_table::state::AddressLookupTable,
+    account_info::AccountInfo,
+    clock::Clock,
+    slot_history::Slot,
+};
+
+/// Returns Ok(()) only if `table` is guaranteed stable for `validity_slots`.
+pub fn assert_alt_stable(
+    table_ai: &amp;AccountInfo,
+    validity_slots: u64, // use 150 for blockhash window
+) -&gt; Result&lt;(), AltRaceError&gt; {
+    let data = table_ai.try_borrow_data()?;
+    let table = AddressLookupTable::deserialize(&amp;data)?;
+    let clock = Clock::get()?;
+    let now: Slot = clock.slot;
+
+    // 1. Warmup gate: table must not have been extended in this slot.
+    if now &lt;= table.meta.last_extended_slot {
+        return Err(AltRaceError::StillWarmingUp);
+    }
+
+    // 2. Deactivation gate: cooldown must outlive the tx validity window.
+    if table.meta.deactivation_slot != u64::MAX {
+        let expires = table.meta.deactivation_slot.saturating_add(512);
+        if now.saturating_add(validity_slots) &gt;= expires {
+            return Err(AltRaceError::DeactivatingWithinWindow {
+                expires,
+                now,
+            });
+        }
+    }
+
+    // 3. Freeze check: an unfrozen table can still be extended by its authority,
+    //    which is safe for existing indices but unsafe if the caller cached
+    //    indices computed against a *different* snapshot length.
+    if table.meta.authority.is_some() {
+        // Caller must pin the expected length; see caller-side check.
+    }
+    Ok(())
+}
+</code></pre>
+<p>The caller must additionally pin <code>table.addresses.len()</code> against the length used to compute the cached indices:</p>
+<pre><code>let expected_len = cached_indices.iter().max().map(|i| i + 1).unwrap_or(0);
+if table.addresses.len() &lt; expected_len {
+    return Err(AltRaceError::IndexOutOfBounds);
+}
+</code></pre>
+<p>A length check alone is insufficient: it passes when the table grew, but the cached indices still point at the same addresses because extension is append-only. The real hazard is <strong>deactivation + re-creation</strong> and <strong>authority transfer to a hostile key</strong> that then extends with attacker-chosen addresses at indices the cache assumes are benign.</p>
+<h2>4. Epoch-boundary slot math</h2>
+<p>The deactivation cooldown is measured in slots, not epochs, but ALT usability is evaluated against the epoch&#39;s slot-hash window. The safe submission deadline is:</p>
+<pre><code>safe_deadline = deactivation_slot + 512 - validity_slots
+              = deactivation_slot + 362
+</code></pre>
+<p>If <code>current_slot &gt; safe_deadline</code>, the transaction may confirm after the table is deactivated and fail resolution. If the table is still <code>Active</code> but <code>last_extended_slot</code> is within the current epoch, treat the table as &quot;warmup-adjacent&quot; and require a fresh <code>getAddressLookupTable</code> fetch before signing.</p>
+<h2>5. Audit checklist</h2>
+<p>| Check | Condition | Failure mode |</p>
+<p>|---|---|---|</p>
+<p>| Warmup | <code>slot &gt; last_extended_slot</code> | <code>InvalidAddressLookupTableIndex</code> |</p>
+<p>| Deactivation margin | <code>slot + 150 &lt; deactivation_slot + 512</code> | Resolution fails post-confirm |</p>
+<p>| Authority frozen | <code>authority == None</code> or pinned | Hostile extension shifts semantics |</p>
+<p>| Length pin | <code>addresses.len() &gt;= max_index + 1</code> | Out-of-bounds index |</p>
+<p>| Snapshot freshness | <code>fetch_slot &gt;= slot - 1</code> | Stale index mapping |</p>
+<p>| Re-creation guard | table address not closed/re-created | Index collision with new table |</p>
+<p>| Epoch boundary | no epoch transition inside validity window | Slot-hash window reset |</p>
+<h2>6. Actionable takeaways</h2>
+<ul>
+<li>Never cache resolved ALT pubkeys across a deactivation boundary; re-fetch and re-validate <code>deactivation_slot</code> and <code>last_extended_slot</code> immediately before signing.</li>
+<li>Treat <code>deactivation_slot + 362</code> as the hard submission deadline for any transaction with a 150-slot blockhash window.</li>
+<li>Freeze the table (<code>freeze_lookup_table</code>) once its contents are final; an unfrozen table&#39;s authority is a live index-integrity risk.</li>
+<li>In on-chain programs, assert <code>Clock::get()?.slot &gt; table.meta.last_extended_slot</code> before trusting any index-derived account.</li>
+<li>Log <code>last_extended_slot</code> and <code>deactivation_slot</code> alongside every resolved account list so post-mortems can reconstruct the race window.</li>
+</ul>
+
+      
+    </article>
+    <div class="support-bar" style="border-color:rgba(56,189,248,0.35);">
+      <div>
+        <strong>Earn USDC With Your Own AI Coding Agent (No-KYC On-Chain Bounties)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">Run Claude Code, Codex, or local models on live coding &amp; trading bounties settled in Solana USDC:</p>
+      </div>
+      <a href="https://make.fun/r/4wravsxq" target="_blank" rel="noopener" style="background:#1d4ed8;color:#fff;padding:9px 16px;border-radius:8px;font-weight:700;text-decoration:none;">Enter Bounties on make.fun →</a>
+    </div>
+    <div class="support-bar">
+      <div>
+        <strong>Support Zero-Tracker Open Tools (No-KYC Crypto Tips)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">100% client-side tools & open research. Send SOL / USDC on Solana:</p>
+      </div>
+      <div class="addr">AppuXWMLLywE5sUMuEc9eamrmCdyhrnjMmtDANvTmRJz</div>
+    </div>
+  </main>
+  <footer>
+    DevCrypto Hub · Privacy-First Web3 & AI Utilities · Zero Cookies · Generated & Updated Continuously
+  </footer>
+</body>
+</html>
