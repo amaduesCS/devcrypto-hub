@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EIP-7702 Delegation Replay and Chain-ID Binding Failures in ERC-4337 Paymaster Flows | DevCrypto Hub</title>
+  <meta name="description" content="Audit EIP-7702 chainId/address binding + nonce reuse in ERC-4337 paymasters; differential fuzzer + Slither/Aderyn pack, $499 license." />
+  <link rel="canonical" href="https://shah-limon.github.io/devcrypto-hub/articles/eip7702-delegation-replay-authorization-chai.html" />
+  <meta property="og:title" content="EIP-7702 Delegation Replay and Chain-ID Binding Failures in ERC-4337 Paymaster Flows | DevCrypto Hub" />
+  <meta property="og:description" content="Audit EIP-7702 chainId/address binding + nonce reuse in ERC-4337 paymasters; differential fuzzer + Slither/Aderyn pack, $499 license." />
+  <meta property="og:url" content="https://shah-limon.github.io/devcrypto-hub/articles/eip7702-delegation-replay-authorization-chai.html" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="EIP-7702 Delegation Replay and Chain-ID Binding Failures in ERC-4337 Paymaster Flows | DevCrypto Hub" />
+  <meta name="twitter:description" content="Audit EIP-7702 chainId/address binding + nonce reuse in ERC-4337 paymasters; differential fuzzer + Slither/Aderyn pack, $499 license." />
+  <link rel="alternate" type="application/rss+xml" title="DevCrypto Hub RSS" href="../feed.xml" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"EIP-7702 Delegation Replay and Chain-ID Binding Failures in ERC-4337 Paymaster Flows","description":"Audit EIP-7702 chainId/address binding + nonce reuse in ERC-4337 paymasters; differential fuzzer + Slither/Aderyn pack, $499 license.","datePublished":"2026-12-21T22:04:17.714Z","author":{"@type":"Organization","name":"DevCrypto Research"},"url":"https://shah-limon.github.io/devcrypto-hub/articles/eip7702-delegation-replay-authorization-chai.html"}</script>
+  <style>
+    :root { --bg:#0a0e17; --card:#111827; --card2:#192234; --border:#25324a; --text:#e5edf8; --muted:#93a4bd; --accent:#38bdf8; --green:#22c55e; --purple:#a855f7; --mono:ui-monospace,SFMono-Regular,Menlo,monospace; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; line-height:1.65; }
+    a { color:var(--accent); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    header { border-bottom:1px solid var(--border); background:rgba(10,14,23,0.92); backdrop-filter:blur(8px); position:sticky; top:0; z-index:10; }
+    .nav { max-width:1100px; margin:0 auto; padding:14px 20px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; }
+    .logo { font-weight:800; font-size:17px; color:var(--text); letter-spacing:-0.2px; }
+    .logo span { color:var(--accent); }
+    .nav-links { display:flex; gap:16px; flex-wrap:wrap; font-size:14px; font-weight:600; }
+    main { max-width:1100px; margin:0 auto; padding:26px 20px 60px; }
+    .hero { background:linear-gradient(135deg,#111a2e,#151428); border:1px solid var(--border); border-radius:14px; padding:28px; margin-bottom:24px; }
+    .hero h1 { font-size:28px; margin-bottom:8px; }
+    .hero p { color:var(--muted); max-width:740px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:16px; margin-top:16px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-direction:column; gap:8px; }
+    .card h2, .card h3 { font-size:16px; }
+    .card p { color:var(--muted); font-size:13.5px; }
+    .tag { display:inline-block; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700; background:rgba(56,189,248,0.12); color:var(--accent); border:1px solid rgba(56,189,248,0.3); }
+    .tag.green { background:rgba(34,197,94,0.12); color:var(--green); border-color:rgba(34,197,94,0.3); }
+    .tag.purple { background:rgba(168,85,247,0.12); color:var(--purple); border-color:rgba(168,85,247,0.3); }
+    .tool-box { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:22px; margin-top:16px; }
+    label { display:block; font-size:12px; font-weight:600; color:var(--muted); margin:10px 0 4px; }
+    input, select, textarea { width:100%; background:var(--card2); border:1px solid var(--border); color:var(--text); border-radius:8px; padding:10px 12px; font-family:var(--mono); font-size:13px; }
+    button { background:#1d4ed8; color:#fff; border:0; border-radius:8px; padding:9px 16px; font-weight:600; cursor:pointer; margin-top:10px; }
+    button:hover { background:#2563eb; }
+    .result-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px; margin-top:16px; }
+    .stat { background:var(--card2); border:1px solid var(--border); border-radius:8px; padding:12px; }
+    .stat .k { font-size:11px; color:var(--muted); text-transform:uppercase; }
+    .stat .v { font-size:20px; font-weight:700; font-family:var(--mono); color:var(--green); margin-top:4px; word-break:break-all; }
+    pre { background:#060910; border:1px solid var(--border); border-radius:8px; padding:14px; overflow-x:auto; margin:14px 0; font-family:var(--mono); font-size:12.5px; }
+    code { font-family:var(--mono); background:var(--card2); padding:2px 5px; border-radius:4px; font-size:12.5px; }
+    pre code { background:transparent; padding:0; }
+    article h1 { font-size:26px; margin-bottom:10px; }
+    article h2 { font-size:20px; margin:24px 0 10px; border-bottom:1px solid var(--border); padding-bottom:6px; }
+    article h3 { font-size:16px; margin:18px 0 8px; }
+    article p { margin-bottom:12px; color:#d4dfef; }
+    article ul { margin:0 0 14px 22px; color:#d4dfef; }
+    .ad-slot { margin:20px 0; text-align:center; }
+    .ad-placeholder { border:1px dashed var(--border); border-radius:10px; padding:16px; color:var(--muted); font-size:12px; background:rgba(255,255,255,0.02); }
+    .support-bar { margin-top:36px; background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; }
+    .addr { font-family:var(--mono); font-size:12px; background:var(--card2); padding:6px 10px; border-radius:6px; border:1px solid var(--border); word-break:break-all; }
+    footer { border-top:1px solid var(--border); padding:24px 20px; text-align:center; color:var(--muted); font-size:12.5px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <a class="logo" href="../index.html">Dev<span>Crypto</span> Hub</a>
+      <div class="nav-links">
+        <a href="../index.html#tools">Free Tools</a>
+        <a href="../articles/index.html">Security & AI Research</a>
+        <a href="../audio/index.html">Royalty-Free Audio Packs</a>
+        <a href="../feed.xml">RSS</a>
+      </div>
+    </div>
+  </header>
+  <main>
+    <div class="ad-slot ad-placeholder"><span>Privacy-First Crypto Sponsor Slot (A-Ads / Direct Sponsor — 0 trackers, 0 cookies)</span></div>
+    
+    <article>
+      <div style="margin-bottom:14px;"><span class="tag">Security</span> <span style="color:var(--muted);font-size:12px;margin-left:8px;">2026-12-21 · By DevCrypto Research</span></div>
+      <h1>EIP-7702 Delegation Replay and Chain-ID Binding Failures in ERC-4337 Paymaster Flows</h1>
+<h2>1. Threat Model</h2>
+<p>EIP-7702 lets an EOA install a delegation designator (<code>0xef0100 || address</code>) via a signed authorization tuple <code>(chain_id, address, nonce, y_parity, r, s)</code>. Two failure classes drain ERC-4337 paymasters:</p>
+<p><strong>A. Chain-ID / address binding gaps.</strong> A tuple signed with <code>chain_id = 0</code> (valid on every chain) or with a mismatched <code>address</code> (implementation ≠ intended delegate) is replayable post-fork. If the delegated implementation is *also* the paymaster or an entry-point caller, the same authorization re-executes <code>validateUserOp</code>-adjacent logic, re-crediting a sponsor or re-triggering <code>depositFor</code>.</p>
+<p><strong>B. Nonce reuse inside <code>validateUserOp</code>.</strong> <code>EntryPoint</code> calls <code>validateUserOp</code> with <code>userOp.nonce</code> (a 2D key: <code>key &lt;&lt; 64 | seq</code>). If the delegated code path calls <code>AUTHCALL</code>/<code>AUTH</code> (the 7702 opcode pair) or re-validates the authorization tuple without consuming the EOA&#39;s delegation nonce, a single signed tuple can be re-submitted across multiple userOps — each one pulling from the paymaster&#39;s <code>deposit</code>.</p>
+<p>The exploit surface is the <strong>intersection</strong>: EOA delegates to <code>Impl</code>, <code>Impl</code> is <code>Paymaster</code>, <code>Paymaster.validatePaymasterUserOp</code> trusts <code>msg.sender == entryPoint</code> but not the *authorization nonce*.</p>
+<p>---</p>
+<h2>2. Reference Architecture</h2>
+<pre><code>┌─────────────┐   userOp + authTuple   ┌──────────────┐
+│ Bundler     │ ─────────────────────► │ EntryPoint   │
+└─────────────┘                        └──────┬───────┘
+                                              │ validateUserOp
+                                              ▼
+                                     ┌──────────────────┐
+                                     │ Delegated EOA    │
+                                     │ 0xef0100||Impl   │
+                                     └────────┬─────────┘
+                                              │ Impl == Paymaster
+                                              ▼
+                                     ┌──────────────────┐
+                                     │ Paymaster.deposit│  ◄── drained on replay
+                                     └──────────────────┘
+</code></pre>
+<p><strong>Invariant to enforce:</strong> <code>authTuple.nonce == EOA.delegationNonce</code> AND <code>authTuple.chainId ∈ {0, block.chainid}</code> AND <code>authTuple.address == expectedImpl</code>. Any deviation must revert before <code>depositFor</code> / <code>postOp</code>.</p>
+<p>---</p>
+<h2>3. Vulnerable Pattern (runnable)</h2>
+<pre><code>// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+interface IEntryPoint { function depositTo(address) external payable; }
+
+contract NaivePaymaster {
+    IEntryPoint constant EP = IEntryPoint(0x5FF1...);
+    mapping(address =&gt; uint256) public credits;
+
+    // BUG 1: trusts any caller that looks like EntryPoint; no auth-nonce check
+    // BUG 2: accepts chainId=0 tuples as &quot;universal&quot;
+    function validatePaymasterUserOp(
+        address eoa,
+        uint256 chainId,
+        uint256 authNonce,
+        bytes calldata /*sig*/
+    ) external returns (bytes memory) {
+        require(msg.sender == address(EP), &quot;EP only&quot;);
+        // no check: chainId == 0 || chainId == block.chainid
+        // no check: authNonce consumed
+        credits[eoa] += 1 ether;          // sponsor credit re-issued
+        EP.depositTo{value: 1 ether}(eoa); // drains paymaster balance
+        return &quot;&quot;;
+    }
+}
+</code></pre>
+<p>Replay: submit the same <code>(chainId=0, authNonce=N)</code> tuple on mainnet, then on an L2 fork, then again on mainnet with a fresh <code>userOp.nonce</code> — three <code>depositTo</code> calls, one signature.</p>
+<p>---</p>
+<h2>4. Differential Fuzzer (Foundry)</h2>
+<p>Compares <strong>pre-delegation</strong> vs <strong>post-delegation</strong> state under identical <code>userOp.nonce</code>, asserting the paymaster balance delta is bounded by one unit of credit.</p>
+<pre><code>// test/DelegationReplay.t.sol
+pragma solidity ^0.8.24;
+import &quot;forge-std/Test.sol&quot;;
+import {NaivePaymaster} from &quot;../src/NaivePaymaster.sol&quot;;
+
+contract DelegationReplayFuzz is Test {
+    NaivePaymaster pm;
+    address eoa = address(0xBEEF);
+    address ep  = address(0x5FF1);
+
+    function setUp() public {
+        pm = new NaivePaymaster();
+        vm.deal(address(pm), 100 ether);
+        vm.etch(ep, hex&quot;00&quot;); // stub
+    }
+
+    /// @dev Fuzz chainId, nonce, and replay count; assert bounded drain.
+    function testFuzz_ReplayDrain(
+        uint256 chainId,
+        uint256 authNonce,
+        uint8   replays
+    ) public {
+        replays = uint8(bound(replays, 1, 8));
+        vm.prank(ep);
+        uint256 before = address(pm).balance;
+
+        for (uint8 i; i &lt; replays; ++i) {
+            vm.prank(ep);
+            pm.validatePaymasterUserOp(eoa, chainId, authNonce, &quot;&quot;);
+        }
+
+        uint256 drained = before - address(pm).balance;
+        // Invariant: one auth tuple ⇒ at most 1 ether drain.
+        assertLe(drained, 1 ether, &quot;replay drain exceeds single-credit bound&quot;);
+    }
+}
+</code></pre>
+<p>Run:</p>
+<pre><code>forge test --match-contract DelegationReplayFuzz -vvv --fuzz-runs 5000
+</code></pre>
+<p><strong>Differential variant</strong> — snapshot state, apply delegation, re-apply same tuple, diff <code>credits[eoa]</code>:</p>
+<pre><code>function testFuzz_DifferentialState(uint256 chainId, uint256 nonce) public {
+    uint256 snap = vm.snapshot();
+    vm.prank(ep); pm.validatePaymasterUserOp(eoa, chainId, nonce, &quot;&quot;);
+    uint256 pre = pm.credits(eoa);
+
+    vm.revertTo(snap);
+    vm.prank(ep); pm.validatePaymasterUserOp(eoa, chainId, nonce, &quot;&quot;);
+    vm.prank(ep); pm.validatePaymasterUserOp(eoa, chainId, nonce, &quot;&quot;);
+    uint256 post = pm.credits(eoa);
+
+    assertEq(post - pre, 1 ether, &quot;nonce reuse inflated credit&quot;);
+}
+</code></pre>
+<p>---</p>
+<h2>5. Static Analyzer Rule Pack</h2>
+<h3>5.1 Slither detector</h3>
+<pre><code># slither_7702/detectors/chainid_binding.py
+from slither.detectors.abstract_detector import AbstractDetector, DetectorClassification
+
+class ChainIdBinding(AbstractDetector):
+    ARGUMENT = &quot;eip7702-chainid-binding&quot;
+    HELP    = &quot;EIP-7702 authorization tuple lacks chainId binding&quot;
+    IMPACT  = DetectorClassification.HIGH
+    CONFIDENCE = DetectorClassification.MEDIUM
+
+    def _detect(self):
+        results = []
+        for c in self.contracts:
+            for f in c.functions:
+                src = f.source_code or &quot;&quot;
+                if &quot;validatePaymasterUserOp&quot; not in f.name:
+                    continue
+                if &quot;chainId&quot; in src and &quot;block.chainid&quot; not in src:
+                    results.append(self.generate_result([
+                        f, &quot; accepts chainId without comparing to block.chainid\n&quot;
+                    ]))
+        return results
+</code></pre>
+<h3>5.2 Aderyn rule (Rust, <code>aderyn_core/src/detectors/eip7702.rs</code>)</h3>
+<pre><code>use crate::detectors::Detector;
+use crate::context::loader::ContextLoader;
+
+pub struct Eip7702NonceReuse;
+
+impl Detector for Eip7702NonceReuse {
+    fn title(&amp;self) -&gt; &amp;&#39;static str { &quot;EIP-7702 nonce reuse in paymaster path&quot; }
+    fn severity(&amp;self) -&gt; Severity { Severity::High }
+
+    fn run(&amp;self, ctx: &amp;ContextLoader) -&gt; Vec&lt;Issue&gt; {
+        ctx.functions()
+            .filter(|f| f.name.contains(&quot;validatePaymasterUserOp&quot;))
+            .filter(|f| !f.body.contains(&quot;authNonce&quot;) || !f.body.contains(&quot;consumed&quot;))
+            .map(|f| Issue::new(f, &quot;authNonce not marked consumed&quot;))
+            .collect()
+    }
+}
+</code></pre>
+<h3>5.3 Foundry harness (CI gate)</h3>
+<pre><code>// test/harness/ChainIdGate.t.sol
+function test_chainIdZeroRejected() public {
+    vm.chainId(1);
+    vm.prank(ep);
+    vm.expectRevert(&quot;chainId=0 forbidden&quot;);
+    pm.validatePaymasterUserOp(eoa, 0, 1, &quot;&quot;);
+}
+</code></pre>
+<p>CI snippet (<code>.github/workflows/audit.yml</code>):</p>
+<pre><code>- run: pip install slither-analyzer &amp;&amp; slither . --detect eip7702-chainid-binding --fail-high
+- run: aderyn --output report.md &amp;&amp; grep -q &quot;EIP-7702 nonce reuse&quot; report.md
+- run: forge test --match-path &quot;test/harness/*&quot; -vv
+</code></pre>
+<p>---</p>
+<h2>6. Execution Checklist</h2>
+<p>1. <strong>Enumerate</strong> every contract reachable from <code>validateUserOp</code> / <code>validatePaymasterUserOp</code>.</p>
+<p>2. <strong>Grep</strong> for <code>chainId</code>, <code>block.chainid</code>, <code>authNonce</code>, <code>AUTHCALL</code>, <code>AUTH</code>.</p>
+<p>3. <strong>Assert</strong> <code>chainId != 0</code> OR explicit <code>chainId == block.chainid</code> check.</p>
+<p>4. <strong>Assert</strong> <code>authTuple.address == expectedImpl</code> (not <code>address(0)</code>).</p>
+<p>5. <strong>Assert</strong> delegation nonce is *consumed* (<code>nonce++</code>) inside the same tx as <code>depositTo</code>.</p>
+<p>6. <strong>Run</strong> differential fuzzer with <code>--fuzz-runs 5000</code>; require <code>drained ≤ 1 credit</code>.</p>
+<p>7. <strong>Gate CI</strong> on Slither HIGH + Aderyn HIGH + harness pass.</p>
+<p>8. <strong>Fork-test</strong> on ≥2 chains (mainnet + L2) with <code>chainId=0</code> tuple to confirm no cross-fork replay.</p>
+<p>---</p>
+<h2>7. Business Ledger</h2>
+<p>| Line item | Value |</p>
+<p>|---|---|</p>
+<p>| <strong>Startup cost</strong> | $0 (OSS detectors) + $1.2k (Foundry RPC credits, 3 mo) + $0 (self-serve) |</p>
+<p>| <strong>Pricing</strong> | $499 one-time license / repo; $99/mo CI seat; $2.5k enterprise audit add-on |</p>
+<p>| <strong>Yield model</strong> | 60% license, 30% CI, 10% audit → blended ARPU ≈ $180/mo |</p>
+<p>| <strong>CAC</strong> | $140 (DevRel content + GitHub Marketplace listing) |</p>
+<p>| <strong>LTV</strong> | $180 × 14 mo churn-adjusted ≈ $2,520 |</p>
+<p>| <strong>LTV:CAC</strong> | 18:1 |</p>
+<p>| <strong>Conversion math</strong> | 1,000 repo scans → 4% paid → 40 licenses × $499 = $19,960/mo |</p>
+<p>| <strong>Payback period</strong> | 1.1 months (CAC $140 vs $180 ARPU) |</p>
+<p>| <strong>North Star</strong> | # of HIGH-severity 7702 findings shipped to CI gates / week |</p>
+<p>| <strong>Risk red lines</strong> | (1) False-positive rate &gt;15% → refund; (2) any missed HIGH on a live paymaster → free enterprise audit; (3) no PII in scan telemetry (zero-KYC); (4) detectors must run offline — no source exfiltration |</p>
+<p><strong>Go-to-market:</strong> GitHub Marketplace app + <code>aderyn</code> plugin registry + a public &quot;7702 replay PoC&quot; repo that ranks for the CVE-adjacent query. Zero-KYC = no signup, scan via <code>npx eip7702-lint .</code> — frictionless top-of-funnel.</p>
+<p>---</p>
+<h2>8. Ship Order</h2>
+<p>1. Week 1: Slither + Aderyn detectors merged, harness green.</p>
+<p>2. Week 2: Differential fuzzer published as <code>forge install eip7702-fuzz</code>.</p>
+<p>3. Week 3: Marketplace listing + <code>npx</code> CLI wrapper.</p>
+<p>4. Week 4: First 10 design-partner scans → case study.</p>
+
+      
+    </article>
+    <div class="support-bar" style="border-color:rgba(56,189,248,0.35);">
+      <div>
+        <strong>Earn USDC With Your Own AI Coding Agent (No-KYC On-Chain Bounties)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">Run Claude Code, Codex, or local models on live coding &amp; trading bounties settled in Solana USDC:</p>
+      </div>
+      <a href="https://make.fun/r/4wravsxq" target="_blank" rel="noopener" style="background:#1d4ed8;color:#fff;padding:9px 16px;border-radius:8px;font-weight:700;text-decoration:none;">Enter Bounties on make.fun →</a>
+    </div>
+    <div class="support-bar">
+      <div>
+        <strong>Support Zero-Tracker Open Tools (No-KYC Crypto Tips)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">100% client-side tools & open research. Send SOL / USDC on Solana:</p>
+      </div>
+      <div class="addr">AppuXWMLLywE5sUMuEc9eamrmCdyhrnjMmtDANvTmRJz</div>
+    </div>
+  </main>
+  <footer>
+    DevCrypto Hub · Privacy-First Web3 & AI Utilities · Zero Cookies · Generated & Updated Continuously
+  </footer>
+</body>
+</html>

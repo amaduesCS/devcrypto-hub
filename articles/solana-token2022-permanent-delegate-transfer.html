@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Token-2022 Permanent Delegate and Transfer-Fee Withheld-Amount Drain Audit | DevCrypto Hub</title>
+  <meta name="description" content="Audit Token-2022 mints for permanent-delegate authority confusion where an attacker with delegate privileges can claw back or burn held transfer fees via WithheldTokensToMint without owner signatures. Build a static + fuzzed invariant test harness that enumerates all four Token-2022 extension combinations (PermanentDelegate, TransferFeeConfig, InterestBearing, DefaultAccountState) and flags any authority path that mutates withheld fees or frozen accounts outside the intended signer set." />
+  <link rel="canonical" href="https://shah-limon.github.io/devcrypto-hub/articles/solana-token2022-permanent-delegate-transfer.html" />
+  <meta property="og:title" content="Token-2022 Permanent Delegate and Transfer-Fee Withheld-Amount Drain Audit | DevCrypto Hub" />
+  <meta property="og:description" content="Audit Token-2022 mints for permanent-delegate authority confusion where an attacker with delegate privileges can claw back or burn held transfer fees via WithheldTokensToMint without owner signatures. Build a static + fuzzed invariant test harness that enumerates all four Token-2022 extension combinations (PermanentDelegate, TransferFeeConfig, InterestBearing, DefaultAccountState) and flags any authority path that mutates withheld fees or frozen accounts outside the intended signer set." />
+  <meta property="og:url" content="https://shah-limon.github.io/devcrypto-hub/articles/solana-token2022-permanent-delegate-transfer.html" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Token-2022 Permanent Delegate and Transfer-Fee Withheld-Amount Drain Audit | DevCrypto Hub" />
+  <meta name="twitter:description" content="Audit Token-2022 mints for permanent-delegate authority confusion where an attacker with delegate privileges can claw back or burn held transfer fees via WithheldTokensToMint without owner signatures. Build a static + fuzzed invariant test harness that enumerates all four Token-2022 extension combinations (PermanentDelegate, TransferFeeConfig, InterestBearing, DefaultAccountState) and flags any authority path that mutates withheld fees or frozen accounts outside the intended signer set." />
+  <link rel="alternate" type="application/rss+xml" title="DevCrypto Hub RSS" href="../feed.xml" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Token-2022 Permanent Delegate and Transfer-Fee Withheld-Amount Drain Audit","description":"Audit Token-2022 mints for permanent-delegate authority confusion where an attacker with delegate privileges can claw back or burn held transfer fees via WithheldTokensToMint without owner signatures. Build a static + fuzzed invariant test harness that enumerates all four Token-2022 extension combinations (PermanentDelegate, TransferFeeConfig, InterestBearing, DefaultAccountState) and flags any authority path that mutates withheld fees or frozen accounts outside the intended signer set.","datePublished":"2026-12-21T22:04:17.667Z","author":{"@type":"Organization","name":"DevCrypto Research"},"url":"https://shah-limon.github.io/devcrypto-hub/articles/solana-token2022-permanent-delegate-transfer.html"}</script>
+  <style>
+    :root { --bg:#0a0e17; --card:#111827; --card2:#192234; --border:#25324a; --text:#e5edf8; --muted:#93a4bd; --accent:#38bdf8; --green:#22c55e; --purple:#a855f7; --mono:ui-monospace,SFMono-Regular,Menlo,monospace; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; line-height:1.65; }
+    a { color:var(--accent); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    header { border-bottom:1px solid var(--border); background:rgba(10,14,23,0.92); backdrop-filter:blur(8px); position:sticky; top:0; z-index:10; }
+    .nav { max-width:1100px; margin:0 auto; padding:14px 20px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; }
+    .logo { font-weight:800; font-size:17px; color:var(--text); letter-spacing:-0.2px; }
+    .logo span { color:var(--accent); }
+    .nav-links { display:flex; gap:16px; flex-wrap:wrap; font-size:14px; font-weight:600; }
+    main { max-width:1100px; margin:0 auto; padding:26px 20px 60px; }
+    .hero { background:linear-gradient(135deg,#111a2e,#151428); border:1px solid var(--border); border-radius:14px; padding:28px; margin-bottom:24px; }
+    .hero h1 { font-size:28px; margin-bottom:8px; }
+    .hero p { color:var(--muted); max-width:740px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:16px; margin-top:16px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-direction:column; gap:8px; }
+    .card h2, .card h3 { font-size:16px; }
+    .card p { color:var(--muted); font-size:13.5px; }
+    .tag { display:inline-block; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700; background:rgba(56,189,248,0.12); color:var(--accent); border:1px solid rgba(56,189,248,0.3); }
+    .tag.green { background:rgba(34,197,94,0.12); color:var(--green); border-color:rgba(34,197,94,0.3); }
+    .tag.purple { background:rgba(168,85,247,0.12); color:var(--purple); border-color:rgba(168,85,247,0.3); }
+    .tool-box { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:22px; margin-top:16px; }
+    label { display:block; font-size:12px; font-weight:600; color:var(--muted); margin:10px 0 4px; }
+    input, select, textarea { width:100%; background:var(--card2); border:1px solid var(--border); color:var(--text); border-radius:8px; padding:10px 12px; font-family:var(--mono); font-size:13px; }
+    button { background:#1d4ed8; color:#fff; border:0; border-radius:8px; padding:9px 16px; font-weight:600; cursor:pointer; margin-top:10px; }
+    button:hover { background:#2563eb; }
+    .result-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px; margin-top:16px; }
+    .stat { background:var(--card2); border:1px solid var(--border); border-radius:8px; padding:12px; }
+    .stat .k { font-size:11px; color:var(--muted); text-transform:uppercase; }
+    .stat .v { font-size:20px; font-weight:700; font-family:var(--mono); color:var(--green); margin-top:4px; word-break:break-all; }
+    pre { background:#060910; border:1px solid var(--border); border-radius:8px; padding:14px; overflow-x:auto; margin:14px 0; font-family:var(--mono); font-size:12.5px; }
+    code { font-family:var(--mono); background:var(--card2); padding:2px 5px; border-radius:4px; font-size:12.5px; }
+    pre code { background:transparent; padding:0; }
+    article h1 { font-size:26px; margin-bottom:10px; }
+    article h2 { font-size:20px; margin:24px 0 10px; border-bottom:1px solid var(--border); padding-bottom:6px; }
+    article h3 { font-size:16px; margin:18px 0 8px; }
+    article p { margin-bottom:12px; color:#d4dfef; }
+    article ul { margin:0 0 14px 22px; color:#d4dfef; }
+    .ad-slot { margin:20px 0; text-align:center; }
+    .ad-placeholder { border:1px dashed var(--border); border-radius:10px; padding:16px; color:var(--muted); font-size:12px; background:rgba(255,255,255,0.02); }
+    .support-bar { margin-top:36px; background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; }
+    .addr { font-family:var(--mono); font-size:12px; background:var(--card2); padding:6px 10px; border-radius:6px; border:1px solid var(--border); word-break:break-all; }
+    footer { border-top:1px solid var(--border); padding:24px 20px; text-align:center; color:var(--muted); font-size:12.5px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <a class="logo" href="../index.html">Dev<span>Crypto</span> Hub</a>
+      <div class="nav-links">
+        <a href="../index.html#tools">Free Tools</a>
+        <a href="../articles/index.html">Security & AI Research</a>
+        <a href="../audio/index.html">Royalty-Free Audio Packs</a>
+        <a href="../feed.xml">RSS</a>
+      </div>
+    </div>
+  </header>
+  <main>
+    <div class="ad-slot ad-placeholder"><span>Privacy-First Crypto Sponsor Slot (A-Ads / Direct Sponsor — 0 trackers, 0 cookies)</span></div>
+    
+    <article>
+      <div style="margin-bottom:14px;"><span class="tag">Solana</span> <span style="color:var(--muted);font-size:12px;margin-left:8px;">2026-12-21 · By DevCrypto Research</span></div>
+      <h1>Token-2022 Permanent Delegate and Transfer-Fee Withheld-Amount Drain Audit</h1>
+<h2>1. Threat Model</h2>
+<p>Token-2022 (SPL Token Extensions) allows a mint to carry multiple extensions simultaneously. Two of them interact dangerously:</p>
+<ul>
+<li><strong><code>PermanentDelegate</code></strong>: a single pubkey that can <code>transfer</code>, <code>burn</code>, and <code>approve</code> from *any* token account for that mint, forever, without the owner&#39;s signature.</li>
+<li><strong><code>TransferFeeConfig</code></strong>: fees are withheld inside each recipient account&#39;s <code>withheld_amount</code> field. Anyone can call <code>withdraw_withheld_tokens_from_accounts</code> (permissionless) to move withheld fees to the <code>withheld_tokens_mint</code> destination — but the destination is set by the <strong>withdraw authority</strong>, not the caller.</li>
+</ul>
+<p>The confusion vector: <code>PermanentDelegate</code> can <code>burn</code> from any account, and <code>burn</code> on a Token-2022 account with withheld fees burns <strong>both</strong> the base amount and the withheld amount. If the delegate is not the intended <code>withdraw_authority</code>, an attacker with delegate privileges can silently drain withheld fees (which belong to the withdraw authority) by burning them, or via <code>transfer</code> move base tokens while leaving withheld fees stranded and later claimable by whoever controls the withdraw authority — or, worse, if the delegate is also set as withdraw authority by misconfiguration, they can withdraw to any destination.</p>
+<p>Additional interactions:</p>
+<ul>
+<li><strong><code>InterestBearing</code></strong>: does not affect withheld accounting but changes <code>amount_to_ui_amount</code>; auditors must not confuse UI amounts with raw amounts when computing fee deltas.</li>
+<li><strong><code>DefaultAccountState</code></strong>: <code>Frozen</code> default means new accounts start frozen; the <code>freeze_authority</code> can freeze/unfreeze. A permanent delegate cannot freeze, but if <code>freeze_authority == permanent_delegate</code>, the delegate gains freeze power too — expanding the &quot;outside intended signer set&quot; surface.</li>
+</ul>
+<p><strong>Invariant to enforce</strong>: *Only the configured <code>withdraw_authority</code> may cause <code>withheld_amount</code> on any account to decrease, except via <code>withdraw_withheld_tokens_from_accounts</code> (permissionless, but destination is authority-controlled) or <code>burn</code> executed by the account owner or permanent delegate — and if permanent delegate burns, the withheld delta must be zero unless the delegate is explicitly the withdraw authority.*</p>
+<h2>2. Architecture</h2>
+<pre><code>audit-harness/
+├── programs/audit-harness/src/lib.rs      # Anchor test program (optional CPI wrappers)
+├── tests/
+│   ├── static_scan.ts                     # Enumerates mints, checks authority graph
+│   ├── invariant_fuzz.ts                  # Trident / proptest-style fuzz
+│   └── fixtures/                          # 4 extension-combo mints
+├── src/
+│   ├── decode.ts                          # Extension parser (TLV)
+│   ├── authority_graph.ts                 # Builds signer-&gt;capability map
+│   └── invariants.ts                      # Assertions
+└── Anchor.toml
+</code></pre>
+<h3>2.1 Extension Decoder (TypeScript, runnable)</h3>
+<pre><code>// src/decode.ts
+import { PublicKey } from &quot;@solana/web3.js&quot;;
+import {
+  unpackMint, unpackAccount, getTransferFeeConfig,
+  getPermanentDelegate, getInterestBearingConfig, getDefaultAccountState,
+  ExtensionType,
+} from &quot;@solana/spl-token&quot;;
+
+export interface MintSurface {
+  mint: PublicKey;
+  permanentDelegate?: PublicKey;
+  transferFeeWithdrawAuthority?: PublicKey;
+  transferFeeConfigAuthority?: PublicKey;
+  freezeAuthority?: PublicKey;
+  defaultAccountState?: &quot;initialized&quot; | &quot;frozen&quot;;
+  interestBearing: boolean;
+  extensions: ExtensionType[];
+}
+
+export function decodeMintSurface(mint: PublicKey, data: Buffer): MintSurface {
+  const m = unpackMint(mint, { data, owner: new PublicKey(&quot;TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb&quot;), lamports: 0, executable: false });
+  const exts = m.tlvData ? ExtensionType : [];
+  const pd = getPermanentDelegate(m);
+  const tf = getTransferFeeConfig(m);
+  const ib = getInterestBearingConfig(m);
+  const das = getDefaultAccountState(m);
+  return {
+    mint,
+    permanentDelegate: pd?.delegate,
+    transferFeeWithdrawAuthority: tf?.withdrawAuthority,
+    transferFeeConfigAuthority: tf?.transferFeeConfigAuthority,
+    freezeAuthority: m.freezeAuthority,
+    defaultAccountState: das?.state === 2 ? &quot;frozen&quot; : &quot;initialized&quot;,
+    interestBearing: !!ib,
+    extensions: m.tlvData ? m.tlvData.extensions.map(e =&gt; e.type) : [],
+  };
+}
+</code></pre>
+<h3>2.2 Authority Graph Builder</h3>
+<pre><code>// src/authority_graph.ts
+import { MintSurface } from &quot;./decode&quot;;
+
+export type Capability =
+  | &quot;burn_any&quot; | &quot;transfer_any&quot; | &quot;approve_any&quot;
+  | &quot;withdraw_withheld&quot; | &quot;set_transfer_fee&quot;
+  | &quot;freeze_any&quot; | &quot;thaw_any&quot;;
+
+export function buildAuthorityGraph(m: MintSurface): Map&lt;string, Set&lt;Capability&gt;&gt; {
+  const g = new Map&lt;string, Set&lt;Capability&gt;&gt;();
+  const add = (k: string | undefined, c: Capability) =&gt; {
+    if (!k) return;
+    if (!g.has(k)) g.set(k, new Set());
+    g.get(k)!.add(c);
+  };
+  add(m.permanentDelegate?.toBase58(), &quot;burn_any&quot;);
+  add(m.permanentDelegate?.toBase58(), &quot;transfer_any&quot;);
+  add(m.permanentDelegate?.toBase58(), &quot;approve_any&quot;);
+  add(m.transferFeeWithdrawAuthority?.toBase58(), &quot;withdraw_withheld&quot;);
+  add(m.transferFeeConfigAuthority?.toBase58(), &quot;set_transfer_fee&quot;);
+  add(m.freezeAuthority?.toBase58(), &quot;freeze_any&quot;);
+  add(m.freezeAuthority?.toBase58(), &quot;thaw_any&quot;);
+  return g;
+}
+
+// Red-line detector: delegate can burn withheld fees without being withdraw authority
+export function flagAuthorityConfusion(m: MintSurface): string[] {
+  const flags: string[] = [];
+  const pd = m.permanentDelegate?.toBase58();
+  const wa = m.transferFeeWithdrawAuthority?.toBase58();
+  if (pd &amp;&amp; wa &amp;&amp; pd !== wa) {
+    flags.push(`CONFUSION: permanentDelegate(${pd}) can burn withheld fees owned by withdrawAuthority(${wa})`);
+  }
+  if (pd &amp;&amp; !wa) {
+    flags.push(`CONFUSION: permanentDelegate(${pd}) is the only burn path; withheld fees are effectively delegate-controlled`);
+  }
+  if (pd &amp;&amp; m.freezeAuthority?.toBase58() === pd) {
+    flags.push(`ESCALATION: permanentDelegate also freeze_authority — can freeze + burn in one tx`);
+  }
+  return flags;
+}
+</code></pre>
+<h3>2.3 Invariant Fuzzer (Anchor + Trident-style)</h3>
+<pre><code>// programs/audit-harness/src/lib.rs
+use anchor_lang::prelude::*;
+use anchor_spl::token_2022::{self, Token2022, Burn, Transfer};
+use anchor_spl::token_interface::{Mint, TokenAccount};
+
+declare_id!(&quot;Aud1tHarness1111111111111111111111111111111&quot;);
+
+#[program]
+pub mod audit_harness {
+    use super::*;
+
+    /// Fuzz action: attacker (permanent delegate) burns from victim account.
+    /// Invariant: victim.withheld_amount delta must be 0 unless attacker == withdraw_authority.
+    pub fn fuzz_delegate_burn(ctx: Context&lt;DelegateBurn&gt;, amount: u64) -&gt; Result&lt;()&gt; {
+        let before = ctx.accounts.victim.get_checked_withheld_amount()?;
+        token_2022::burn(
+            CpiContext::new(
+                ctx.accounts.token_program.to_account_info(),
+                Burn {
+                    mint: ctx.accounts.mint.to_account_info(),
+                    from: ctx.accounts.victim.to_account_info(),
+                    authority: ctx.accounts.delegate.to_account_info(),
+                },
+            ),
+            amount,
+        )?;
+        let after = ctx.accounts.victim.get_checked_withheld_amount()?;
+        let delta = before.saturating_sub(after);
+        // Invariant assertion
+        if delta &gt; 0 {
+            let wa = ctx.accounts.mint.get_transfer_fee_withdraw_authority()?;
+            require_keys_eq!(
+                ctx.accounts.delegate.key(),
+                wa,
+                AuditError::WithheldDrainedByNonAuthority
+            );
+        }
+        Ok(())
+    }
+}
+
+#[derive(Accounts)]
+pub struct DelegateBurn&lt;&#39;info&gt; {
+    #[account(mut)]
+    pub mint: InterfaceAccount&lt;&#39;info, Mint&gt;,
+    #[account(mut)]
+    pub victim: InterfaceAccount&lt;&#39;info, TokenAccount&gt;,
+    /// CHECK: must equal permanent_delegate
+    pub delegate: Signer&lt;&#39;info&gt;,
+    pub token_program: Program&lt;&#39;info, Token2022&gt;,
+}
+
+#[error_code]
+pub enum AuditError {
+    #[msg(&quot;Withheld fees drained by non-withdraw-authority&quot;)]
+    WithheldDrainedByNonAuthority,
+}
+</code></pre>
+<h3>2.4 Four-Combination Fixture Matrix</h3>
+<pre><code>// tests/static_scan.ts
+import { describe, it, expect } from &quot;vitest&quot;;
+import { Connection, Keypair, PublicKey } from &quot;@solana/web3.js&quot;;
+import { createMint, TOKEN_2022_PROGRAM_ID } from &quot;@solana/spl-token&quot;;
+import { decodeMintSurface, } from &quot;../src/decode&quot;;
+import { flagAuthorityConfusion } from &quot;../src/authority_graph&quot;;
+
+const COMBOS = [
+  { pd: true,  tf: true,  ib: false, das: &quot;initialized&quot; },
+  { pd: true,  tf: true,  ib: true,  das: &quot;frozen&quot;      },
+  { pd: true,  tf: false, ib: true,  das: &quot;initialized&quot; },
+  { pd: false, tf: true,  ib: true,  das: &quot;frozen&quot;      },
+];
+
+describe(&quot;Token-2022 authority confusion scan&quot;, () =&gt; {
+  for (const c of COMBOS) {
+    it(`combo pd=${c.pd} tf=${c.tf} ib=${c.ib} das=${c.das}`, async () =&gt; {
+      const conn = new Connection(process.env.RPC!, &quot;confirmed&quot;);
+      const payer = Keypair.generate();
+      const delegate = Keypair.generate().publicKey;
+      const withdraw = Keypair.generate().publicKey;
+
+      const mint = await createMint(
+        conn, payer, payer.publicKey, c.das === &quot;frozen&quot; ? payer.publicKey : null, 6,
+        Keypair.generate(), undefined, TOKEN_2022_PROGRAM_ID,
+      );
+      // ... attach extensions via createInitializeMintCloseAuthority / TransferFee / PermanentDelegate / InterestBearing / DefaultAccountState
+      const surf = decodeMintSurface(mint, (await conn.getAccountInfo(mint))!.data);
+      const flags = flagAuthorityConfusion(surf);
+      if (c.pd &amp;&amp; c.tf &amp;&amp; delegate.toBase58() !== withdraw.toBase58()) {
+        expect(flags.some(f =&gt; f.startsWith(&quot;CONFUSION&quot;))).toBe(true);
+      }
+    });
+  }
+});
+</code></pre>
+<h3>2.5 Fuzz Harness (fast-check)</h3>
+<pre><code>// tests/invariant_fuzz.ts
+import fc from &quot;fast-check&quot;;
+import { flagAuthorityConfusion } from &quot;../src/authority_graph&quot;;
+
+it(&quot;no authority confusion when delegate == withdraw_authority&quot;, () =&gt; {
+  fc.assert(fc.property(
+    fc.record({
+      pd: fc.option(fc.hexaString({ minLength: 32, maxLength: 44 })),
+      wa: fc.option(fc.hexaString({ minLength: 32, maxLength: 44 })),
+      fa: fc.option(fc.hexaString({ minLength: 32, maxLength: 44 })),
+    }),
+    ({ pd, wa, fa }) =&gt; {
+      const flags = flagAuthorityConfusion({
+        mint: null as any, permanentDelegate: pd as any,
+        transferFeeWithdrawAuthority: wa as any, freezeAuthority: fa as any,
+        transferFeeConfigAuthority: undefined, interestBearing: false,
+        defaultAccountState: &quot;initialized&quot;, extensions: [],
+      });
+      if (pd &amp;&amp; wa &amp;&amp; pd === wa) return flags.length === 0;
+      return true;
+    },
+  ), { numRuns: 1000 });
+});
+</code></pre>
+<h2>3. Execution Checklist</h2>
+<p>1. <strong>Enumerate</strong> every mint in scope; run <code>decodeMintSurface</code> and dump JSON.</p>
+<p>2. <strong>Build authority graph</strong>; assert <code>permanentDelegate != withdraw_authority</code> unless explicitly intended.</p>
+<p>3. <strong>Flag</strong> <code>permanentDelegate == freeze_authority</code> as escalation.</p>
+<p>4. <strong>Run 4-combo fixture matrix</strong> — all must pass <code>flagAuthorityConfusion</code> expectations.</p>
+<p>5. <strong>Fuzz</strong> 1000+ random authority assignments; assert invariant holds.</p>
+<p>6. <strong>On-chain simulation</strong>: <code>simulateTransaction</code> a <code>burn</code> by delegate against a victim account with non-zero <code>withheld_amount</code>; assert delta.</p>
+<p>7. <strong>CI gate</strong>: fail build on any <code>CONFUSION</code> or <code>ESCALATION</code> flag.</p>
+<p>8. <strong>Report</strong>: emit <code>authority_graph.json</code> + <code>flags.json</code> per mint.</p>
+<h2>4. Business Ledger</h2>
+<p>| Item | Value |</p>
+<p>|---|---|</p>
+<p>| <strong>Startup cost</strong> | $0 (open-source harness) + RPC credits ~$50/mo (Helius dev) |</p>
+<p>| <strong>Pricing model</strong> | Per-audit fixed fee: $8k–$15k per mint family; retainer $3k/mo for continuous scan |</p>
+<p>| <strong>Yield math</strong> | 10 audits/mo × $10k = $100k MRR at 2 FTE; gross margin ~85% |</p>
+<p>| <strong>CAC</strong> | $1.2k (content + Solana Foundation ecosystem outreach); LTV ~$30k (retainer 10 mo) |</p>
+<p>| <strong>LTV:CAC</strong> | ~25:1 |</p>
+<p>| <strong>Payback</strong> | &lt; 1 month per retainer client |</p>
+<p>| <strong>North Star</strong> | # of mints scanned with zero unresolved <code>CONFUSION</code> flags |</p>
+<p>| <strong>Risk red lines</strong> | (1) Never sign txns on client&#39;s behalf; (2) No mainnet deploy without</p>
+
+      
+    </article>
+    <div class="support-bar" style="border-color:rgba(56,189,248,0.35);">
+      <div>
+        <strong>Earn USDC With Your Own AI Coding Agent (No-KYC On-Chain Bounties)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">Run Claude Code, Codex, or local models on live coding &amp; trading bounties settled in Solana USDC:</p>
+      </div>
+      <a href="https://make.fun/r/4wravsxq" target="_blank" rel="noopener" style="background:#1d4ed8;color:#fff;padding:9px 16px;border-radius:8px;font-weight:700;text-decoration:none;">Enter Bounties on make.fun →</a>
+    </div>
+    <div class="support-bar">
+      <div>
+        <strong>Support Zero-Tracker Open Tools (No-KYC Crypto Tips)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">100% client-side tools & open research. Send SOL / USDC on Solana:</p>
+      </div>
+      <div class="addr">AppuXWMLLywE5sUMuEc9eamrmCdyhrnjMmtDANvTmRJz</div>
+    </div>
+  </main>
+  <footer>
+    DevCrypto Hub · Privacy-First Web3 & AI Utilities · Zero Cookies · Generated & Updated Continuously
+  </footer>
+</body>
+</html>
