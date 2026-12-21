@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>x402 402-Response Payment Verification: Replay, Idempotency, and Settlement-Race Audit Kit | DevCrypto Hub</title>
+  <meta name="description" content="Build a zero-KYC passive product that audits x402 paid-HTTP implementations for the failure modes most teams miss: unsigned 402 challenges, nonce reuse across retries, TOCTOU between on-chain settlement confirmation and resource release, and facilitator callback spoofing that lets an agent claim payment without a matching on-chain transfer. Ship it as a static analyzer plus a Foundry/Anchor conformance harness and per-chain reference verifier, sold as a reproducible repo with paid-upgrade incident signatures rather than a subscription." />
+  <link rel="canonical" href="https://shah-limon.github.io/devcrypto-hub/articles/x402-402-payment-verification-replay-and-ide.html" />
+  <meta property="og:title" content="x402 402-Response Payment Verification: Replay, Idempotency, and Settlement-Race Audit Kit | DevCrypto Hub" />
+  <meta property="og:description" content="Build a zero-KYC passive product that audits x402 paid-HTTP implementations for the failure modes most teams miss: unsigned 402 challenges, nonce reuse across retries, TOCTOU between on-chain settlement confirmation and resource release, and facilitator callback spoofing that lets an agent claim payment without a matching on-chain transfer. Ship it as a static analyzer plus a Foundry/Anchor conformance harness and per-chain reference verifier, sold as a reproducible repo with paid-upgrade incident signatures rather than a subscription." />
+  <meta property="og:url" content="https://shah-limon.github.io/devcrypto-hub/articles/x402-402-payment-verification-replay-and-ide.html" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="x402 402-Response Payment Verification: Replay, Idempotency, and Settlement-Race Audit Kit | DevCrypto Hub" />
+  <meta name="twitter:description" content="Build a zero-KYC passive product that audits x402 paid-HTTP implementations for the failure modes most teams miss: unsigned 402 challenges, nonce reuse across retries, TOCTOU between on-chain settlement confirmation and resource release, and facilitator callback spoofing that lets an agent claim payment without a matching on-chain transfer. Ship it as a static analyzer plus a Foundry/Anchor conformance harness and per-chain reference verifier, sold as a reproducible repo with paid-upgrade incident signatures rather than a subscription." />
+  <link rel="alternate" type="application/rss+xml" title="DevCrypto Hub RSS" href="../feed.xml" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"x402 402-Response Payment Verification: Replay, Idempotency, and Settlement-Race Audit Kit","description":"Build a zero-KYC passive product that audits x402 paid-HTTP implementations for the failure modes most teams miss: unsigned 402 challenges, nonce reuse across retries, TOCTOU between on-chain settlement confirmation and resource release, and facilitator callback spoofing that lets an agent claim payment without a matching on-chain transfer. Ship it as a static analyzer plus a Foundry/Anchor conformance harness and per-chain reference verifier, sold as a reproducible repo with paid-upgrade incident signatures rather than a subscription.","datePublished":"2026-12-21T19:44:53.519Z","author":{"@type":"Organization","name":"DevCrypto Research"},"url":"https://shah-limon.github.io/devcrypto-hub/articles/x402-402-payment-verification-replay-and-ide.html"}</script>
+  <style>
+    :root { --bg:#0a0e17; --card:#111827; --card2:#192234; --border:#25324a; --text:#e5edf8; --muted:#93a4bd; --accent:#38bdf8; --green:#22c55e; --purple:#a855f7; --mono:ui-monospace,SFMono-Regular,Menlo,monospace; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; line-height:1.65; }
+    a { color:var(--accent); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    header { border-bottom:1px solid var(--border); background:rgba(10,14,23,0.92); backdrop-filter:blur(8px); position:sticky; top:0; z-index:10; }
+    .nav { max-width:1100px; margin:0 auto; padding:14px 20px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; }
+    .logo { font-weight:800; font-size:17px; color:var(--text); letter-spacing:-0.2px; }
+    .logo span { color:var(--accent); }
+    .nav-links { display:flex; gap:16px; flex-wrap:wrap; font-size:14px; font-weight:600; }
+    main { max-width:1100px; margin:0 auto; padding:26px 20px 60px; }
+    .hero { background:linear-gradient(135deg,#111a2e,#151428); border:1px solid var(--border); border-radius:14px; padding:28px; margin-bottom:24px; }
+    .hero h1 { font-size:28px; margin-bottom:8px; }
+    .hero p { color:var(--muted); max-width:740px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:16px; margin-top:16px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-direction:column; gap:8px; }
+    .card h2, .card h3 { font-size:16px; }
+    .card p { color:var(--muted); font-size:13.5px; }
+    .tag { display:inline-block; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700; background:rgba(56,189,248,0.12); color:var(--accent); border:1px solid rgba(56,189,248,0.3); }
+    .tag.green { background:rgba(34,197,94,0.12); color:var(--green); border-color:rgba(34,197,94,0.3); }
+    .tag.purple { background:rgba(168,85,247,0.12); color:var(--purple); border-color:rgba(168,85,247,0.3); }
+    .tool-box { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:22px; margin-top:16px; }
+    label { display:block; font-size:12px; font-weight:600; color:var(--muted); margin:10px 0 4px; }
+    input, select, textarea { width:100%; background:var(--card2); border:1px solid var(--border); color:var(--text); border-radius:8px; padding:10px 12px; font-family:var(--mono); font-size:13px; }
+    button { background:#1d4ed8; color:#fff; border:0; border-radius:8px; padding:9px 16px; font-weight:600; cursor:pointer; margin-top:10px; }
+    button:hover { background:#2563eb; }
+    .result-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px; margin-top:16px; }
+    .stat { background:var(--card2); border:1px solid var(--border); border-radius:8px; padding:12px; }
+    .stat .k { font-size:11px; color:var(--muted); text-transform:uppercase; }
+    .stat .v { font-size:20px; font-weight:700; font-family:var(--mono); color:var(--green); margin-top:4px; word-break:break-all; }
+    pre { background:#060910; border:1px solid var(--border); border-radius:8px; padding:14px; overflow-x:auto; margin:14px 0; font-family:var(--mono); font-size:12.5px; }
+    code { font-family:var(--mono); background:var(--card2); padding:2px 5px; border-radius:4px; font-size:12.5px; }
+    pre code { background:transparent; padding:0; }
+    article h1 { font-size:26px; margin-bottom:10px; }
+    article h2 { font-size:20px; margin:24px 0 10px; border-bottom:1px solid var(--border); padding-bottom:6px; }
+    article h3 { font-size:16px; margin:18px 0 8px; }
+    article p { margin-bottom:12px; color:#d4dfef; }
+    article ul { margin:0 0 14px 22px; color:#d4dfef; }
+    .ad-slot { margin:20px 0; text-align:center; }
+    .ad-placeholder { border:1px dashed var(--border); border-radius:10px; padding:16px; color:var(--muted); font-size:12px; background:rgba(255,255,255,0.02); }
+    .support-bar { margin-top:36px; background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; }
+    .addr { font-family:var(--mono); font-size:12px; background:var(--card2); padding:6px 10px; border-radius:6px; border:1px solid var(--border); word-break:break-all; }
+    footer { border-top:1px solid var(--border); padding:24px 20px; text-align:center; color:var(--muted); font-size:12.5px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <a class="logo" href="../index.html">Dev<span>Crypto</span> Hub</a>
+      <div class="nav-links">
+        <a href="../index.html#tools">Free Tools</a>
+        <a href="../articles/index.html">Security & AI Research</a>
+        <a href="../audio/index.html">Royalty-Free Audio Packs</a>
+        <a href="../feed.xml">RSS</a>
+      </div>
+    </div>
+  </header>
+  <main>
+    <div class="ad-slot ad-placeholder"><span>Privacy-First Crypto Sponsor Slot (A-Ads / Direct Sponsor — 0 trackers, 0 cookies)</span></div>
+    
+    <article>
+      <div style="margin-bottom:14px;"><span class="tag">Monetization</span> <span style="color:var(--muted);font-size:12px;margin-left:8px;">2026-12-21 · By DevCrypto Research</span></div>
+      <h1>x402 402-Response Payment Verification: Replay, Idempotency, and Settlement-Race Audit Kit</h1>
+<h2>Why This Exists</h2>
+<p>The x402 protocol piggybacks on HTTP 402 Payment Required to gate resource access behind on-chain settlement. Teams implement the happy path in hours. The failure modes that burn capital live in the seams: unsigned challenges, nonce reuse under retry storms, time-of-check-time-of-use gaps between <code>settlement.confirm()</code> and <code>resource.release()</code>, and facilitator callbacks that fire without a matching on-chain transfer. This guide ships the audit kit as a static analyzer, a Foundry conformance harness, and a per-chain reference verifier — all runnable, all reproducible.</p>
+<h2>Architecture Overview</h2>
+<pre><code>┌─────────────────────────────────────────────────────┐
+│                  audit-kit (this repo)               │
+├───────────────┬──────────────────┬──────────────────┤
+│  Static       │  Foundry         │  Reference       │
+│  Analyzer     │  Conformance     │  Verifier        │
+│  (TypeScript) │  Harness (Solidity)│ (per-chain TS)  │
+├───────────────┴──────────────────┴──────────────────┤
+│              Shared: incident-signature DB           │
+│              (JSON, versioned, paid upgrades)         │
+└─────────────────────────────────────────────────────┘
+</code></pre>
+<p>Three artifacts, one shared incident-signature database. The static analyzer runs in CI against any TypeScript/JavaScript x402 server. The Foundry harness replays adversarial transaction sequences against your settlement contract. The reference verifier is a standalone per-chain module that confirms on-chain settlement state matches what the server released.</p>
+<h2>Failure Mode 1: Unsigned 402 Challenges</h2>
+<p>An attacker crafts a request that receives a 402 response, then replays the challenge header without a signed payment payload. The server, if it only checks for header presence rather than cryptographic validity, releases the resource.</p>
+<h3>Static Analyzer Rule</h3>
+<pre><code>// analyzer/rules/unsigned-challenge.ts
+import * as ts from &quot;typescript&quot;;
+import { IncidentSignature } from &quot;../types&quot;;
+
+export function detectUnsignedChallenge(
+  sourceFile: ts.SourceFile
+): IncidentSignature[] {
+  const incidents: IncidentSignature[] = [];
+
+  function visit(node: ts.Node) {
+    // Flag any handler that reads x402 headers without calling verify()
+    if (
+      ts.isCallExpression(node) &amp;&amp;
+      ts.isPropertyAccessExpression(node.expression) &amp;&amp;
+      node.expression.name.text === &quot;get&quot; &amp;&amp;
+      node.arguments.length &gt; 0 &amp;&amp;
+      ts.isStringLiteral(node.arguments[0]) &amp;&amp;
+      /x-?402|payment-?proof/i.test(node.arguments[0].text)
+    ) {
+      const enclosingBlock = node.parent;
+      const blockText = enclosingBlock?.getText() ?? &quot;&quot;;
+      if (!/verify|validate|checkSignature|ecrecover/i.test(blockText)) {
+        incidents.push({
+          id: &quot;UNSIGNED-402-CHALLENGE&quot;,
+          severity: &quot;critical&quot;,
+          file: sourceFile.fileName,
+          line: sourceFile.getLineAndCharacterOfPosition(node.getStart()).line + 1,
+          message: &quot;x402 header read without signature verification&quot;,
+          cwe: &quot;CWE-347&quot;,
+        });
+      }
+    }
+    ts.forEachChild(node, visit);
+  }
+
+  ts.forEachChild(sourceFile, visit);
+  return incidents;
+}
+</code></pre>
+<h3>Reference Verifier (Server-Side)</h3>
+<pre><code>// reference-verifier/verify-challenge.ts
+import { verify, httpServerPaymentPayloadSchema } from &quot;x402-fetch&quot;;
+import { bytesToHex } from &quot;@noble/curves/utils&quot;;
+
+export async function verifyPaymentChallenge(
+  request: Request,
+  expectedAmount: bigint,
+  expectedToken: string,
+  chainId: number
+): Promise&lt;{ valid: boolean; reason?: string }&gt; {
+  const paymentHeader = request.headers.get(&quot;x-payment&quot;);
+  if (!paymentHeader) {
+    return { valid: false, reason: &quot;missing_payment_header&quot; };
+  }
+
+  let payload;
+  try {
+    payload = JSON.parse(
+      Buffer.from(paymentHeader, &quot;base64&quot;).toString(&quot;utf-8&quot;)
+    );
+    httpServerPaymentPayloadSchema.parse(payload);
+  } catch {
+    return { valid: false, reason: &quot;malformed_payload&quot; };
+  }
+
+  // CRITICAL: verify signature, amount, token, chain — all four
+  const sigValid = await verify(payload, {
+    expectedAmount,
+    expectedAsset: expectedToken,
+    expectedChainId: chainId,
+    maxDeadline: Math.floor(Date.now() / 1000) + 300, // 5min window
+  });
+
+  if (!sigValid) {
+    return { valid: false, reason: &quot;signature_verification_failed&quot; };
+  }
+
+  return { valid: true };
+}
+</code></pre>
+<h2>Failure Mode 2: Nonce Reuse Across Retries</h2>
+<p>Agents retry on timeout. If your server keys idempotency on <code>(payer, resource)</code> but not on <code>(payer, resource, nonce)</code>, a retried request with the same nonce settles twice — or worse, a different request with a recycled nonce bypasses the dedup gate entirely.</p>
+<h3>Foundry Conformance Test</h3>
+<pre><code>// test/NonceReuse.t.sol
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+import &quot;forge-std/Test.sol&quot;;
+import &quot;../src/X402Settlement.sol&quot;;
+
+contract NonceReuseTest is Test {
+    X402Settlement settlement;
+    address payer = address(0xA11CE);
+    bytes32 resourceHash = keccak256(&quot;api/v1/premium-data&quot;);
+
+    function setUp() public {
+        settlement = new X402Settlement();
+        vm.deal(payer, 100 ether);
+    }
+
+    function test_nonce_reuse_reverts() public {
+        bytes32 nonce = keccak256(&quot;unique-nonce-1&quot;);
+        uint256 amount = 0.01 ether;
+
+        // First settlement — should succeed
+        settlement.settle{value: amount}(payer, resourceHash, nonce);
+
+        // Replay with SAME nonce — must revert
+        vm.expectRevert(X402Settlement.NonceAlreadyUsed.selector);
+        settlement.settle{value: amount}(payer, resourceHash, nonce);
+    }
+
+    function test_nonce_reuse_different_resource() public {
+        bytes32 nonce = keccak256(&quot;shared-nonce&quot;);
+        bytes32 resourceA = keccak256(&quot;resource-a&quot;);
+        bytes32 resourceB = keccak256(&quot;resource-b&quot;);
+
+        settlement.settle{value: 0.01 ether}(payer, resourceA, nonce);
+
+        // Same nonce, different resource — should still revert
+        // to prevent cross-resource replay
+        vm.expectRevert(X402Settlement.NonceAlreadyUsed.selector);
+        settlement.settle{value: 0.01 ether}(payer, resourceB, nonce);
+    }
+
+    function test_fuzz_nonce_uniqueness(
+        bytes32 nonce1,
+        bytes32 nonce2
+    ) public {
+        vm.assume(nonce1 != nonce2);
+
+        settlement.settle{value: 0.01 ether}(payer, resourceHash, nonce1);
+        settlement.settle{value: 0.01 ether}(payer, resourceHash, nonce2);
+
+        // Both unique nonces should succeed
+        assertEq(settlement.settlementCount(payer), 2);
+    }
+}
+</code></pre>
+<h3>Settlement Contract Guard</h3>
+<pre><code>// src/X402Settlement.sol (excerpt)
+contract X402Settlement {
+    error NonceAlreadyUsed();
+    error InsufficientPayment();
+
+    mapping(address =&gt; mapping(bytes32 =&gt; bool)) public usedNonces;
+    mapping(address =&gt; uint256) public settlementCount;
+
+    function settle(
+        address payer,
+        bytes32 resourceHash,
+        bytes32 nonce
+    ) external payable {
+        if (usedNonces[payer][nonce]) revert NonceAlreadyUsed();
+        usedNonces[payer][nonce] = true;
+
+        if (msg.value &lt; requiredPayment(resourceHash)) revert InsufficientPayment();
+
+        settlementCount[payer]++;
+        emit Settled(payer, resourceHash, nonce, msg.value);
+    }
+}
+</code></pre>
+<h2>Failure Mode 3: TOCTOU Between Settlement and Resource Release</h2>
+<p>The server confirms on-chain settlement, then releases the resource. Between confirmation and release, a concurrent request can arrive, see the resource as &quot;pending settlement,&quot; and trigger a second settlement. This is a classic time-of-check-time-of-use race.</p>
+<h3>Static Analyzer Rule</h3>
+<pre><code>// analyzer/rules/toctou-settlement.ts
+import * as ts from &quot;typescript&quot;;
+import { IncidentSignature } from &quot;../types&quot;;
+
+export function detectSettlementRace(
+  sourceFile: ts.SourceFile
+): IncidentSignature[] {
+  const incidents: IncidentSignature[] = [];
+
+  function visit(node: ts.Node) {
+    // Pattern: await settle(...) ... await release(...)
+    // with no mutex/lock/atomic guard between them
+    if (
+      ts.isAwaitExpression(node) &amp;&amp;
+      ts.isCallExpression(node.expression) &amp;&amp;
+      /settle|confirm|verify.*payment/i.test(node.expression.getText())
+    ) {
+      const nextSibling = findNextAwait(node);
+      if (nextSibling &amp;&amp; /release|grant|fulfill|deliver/i.test(nextSibling.getText())) {
+        const blockText = getEnclosingBlock(node)?.getText() ?? &quot;&quot;;
+        const hasGuard = /mutex|lock|acquire|withLock|atomic|semaphore/i.test(blockText);
+        if (!hasGuard) {
+          incidents.push({
+            id: &quot;TOCTOU-SETTLEMENT-RACE&quot;,
+            severity: &quot;high&quot;,
+            file: sourceFile.fileName,
+            line: sourceFile.getLineAndCharacterOfPosition(node.getStart()).line + 1,
+            message: &quot;No atomic guard between settlement confirmation and resource release&quot;,
+            cwe: &quot;CWE-362&quot;,
+          });
+        }
+      }
+    }
+    ts.forEachChild(node, visit);
+  }
+
+  ts.forEachChild(sourceFile, visit);
+  return incidents;
+}
+
+function findNextAwait(node: ts.AwaitExpression): ts.Node | null {
+  let current = node.parent;
+  while (current) {
+    if (ts.isBlock(current) || ts.isStatement(current)) {
+      const stmts = (current as ts.Block).statements;
+      const idx = stmts.indexOf(node as ts.Statement);
+      if (idx &gt;= 0 &amp;&amp; idx + 1 &lt; stmts.length) {
+        const next = stmts[idx + 1];
+        if (ts.isExpressionStatement(next) &amp;&amp; ts.isAwaitExpression(next.expression)) {
+          return next.expression;
+        }
+      }
+    }
+    current = current.parent;
+  }
+  return null;
+}
+
+function getEnclosingBlock(node: ts.Node): ts.Block | null {
+  let current = node.parent;
+  while (current) {
+    if (ts.isBlock(current)) return current;
+    current = current.parent;
+  }
+  return null;
+}
+</code></pre>
+<h3>Correct Pattern: Atomic Settlement Gate</h3>
+<pre><code>// reference-verifier/atomic-gate.ts
+import { Mutex } from &quot;async-mutex&quot;;
+
+const settlementMutex = new Mutex();
+
+export async function handlePaidRequest(
+  request: Request,
+  resourcePool: ResourcePool
+): Promise&lt;Response&gt; {
+  return settlementMutex.runExclusive(async () =&gt; {
+    // Step 1: Verify payment
+    const payment = await verifyPaymentChallenge(request, amount, token, chainId);
+    if (!payment.valid) return new Response(&quot;Payment Required&quot;, { status: 402 });
+
+    // Step 2: Check AND release atomically — no gap
+    const resource = resourcePool.acquireAndLock(request.url);
+    if (!resource) return new Response(&quot;Exhausted&quot;, { status: 503 });
+
+    // Step 3: Settle on-chain (still inside lock)
+    const txHash = await settleOnChain(payment.payload);
+
+    // Step 4: Release resource (still inside lock)
+    resource.release();
+
+    return new Response(JSON.stringify({ txHash }), {
+      headers: { &quot;x-payment-tx&quot;: txHash },
+    });
+  });
+}
+</code></pre>
+<h2>Failure Mode 4: Facilitator Callback Spoofing</h2>
+<p>Facilitators (middleware that relay payment proofs on-chain) can send a callback to your server saying &quot;payment settled&quot; without a corresponding on-chain transaction. If your server trusts the callback payload, an attacker spoofs the facilitator webhook.</p>
+<h3>Reference Verifier</h3>
+<pre><code>// reference-verifier/facilitator-verifier.ts
+import { ethers } from &quot;ethers&quot;;
+
+const FACILITATOR_ADDRESSES: Record&lt;number, string[]&gt; = {
+  8453: [&quot;0xFacilitator1...&quot;, &quot;0xFacilitator2...&quot;],   // Base
+  42161: [&quot;0xFacilitator3...&quot;],                         // Arbitrum
+  1:    [&quot;0xFacilitator4...&quot;],                          // Ethereum
+};
+
+export async function verifyFacilitatorCallback(
+  callback: FacilitatorCallback,
+  chainId: number,
+  provider: ethers.Provider
+): Promise&lt;{ valid: boolean; reason?: string }&gt; {
+  // 1. Verify callback signature against known facilitator
+  const knownAddresses = FACILITATOR_ADDRESSES[chainId] ?? [];
+  const recovered = ethers.verifyMessage(
+    callback.signingPayload,
+    callback.signature
+  );
+  if (!knownAddresses.includes(recovered)) {
+    return { valid: false, reason: &quot;unknown_facilitator&quot; };
+  }
+
+  // 2. Verify on-chain transaction EXISTS and MATCHES
+  const receipt = await provider.getTransactionReceipt(callback.txHash);
+  if (!receipt) {
+    return { valid: false, reason: &quot;tx_not_found_on_chain&quot; };
+  }
+  if (receipt.status !== 1) {
+    return { valid: false, reason: &quot;tx_reverted_on_chain
+</code></pre>
+
+      
+    </article>
+    <div class="support-bar" style="border-color:rgba(56,189,248,0.35);">
+      <div>
+        <strong>Earn USDC With Your Own AI Coding Agent (No-KYC On-Chain Bounties)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">Run Claude Code, Codex, or local models on live coding &amp; trading bounties settled in Solana USDC:</p>
+      </div>
+      <a href="https://make.fun/r/4wravsxq" target="_blank" rel="noopener" style="background:#1d4ed8;color:#fff;padding:9px 16px;border-radius:8px;font-weight:700;text-decoration:none;">Enter Bounties on make.fun →</a>
+    </div>
+    <div class="support-bar">
+      <div>
+        <strong>Support Zero-Tracker Open Tools (No-KYC Crypto Tips)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">100% client-side tools & open research. Send SOL / USDC on Solana:</p>
+      </div>
+      <div class="addr">AppuXWMLLywE5sUMuEc9eamrmCdyhrnjMmtDANvTmRJz</div>
+    </div>
+  </main>
+  <footer>
+    DevCrypto Hub · Privacy-First Web3 & AI Utilities · Zero Cookies · Generated & Updated Continuously
+  </footer>
+</body>
+</html>
