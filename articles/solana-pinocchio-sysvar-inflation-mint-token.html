@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Token-2022 Account Reallocation and Mint-Rent-Inflation Confusion in Pinocchio Programs | DevCrypto Hub</title>
+  <meta name="description" content="Audit Token-2022 realloc + stale rent/supply snapshots in Pinocchio: checklist, hardened code, exploit skeleton, and business ledger." />
+  <link rel="canonical" href="https://shah-limon.github.io/devcrypto-hub/articles/solana-pinocchio-sysvar-inflation-mint-token.html" />
+  <meta property="og:title" content="Token-2022 Account Reallocation and Mint-Rent-Inflation Confusion in Pinocchio Programs | DevCrypto Hub" />
+  <meta property="og:description" content="Audit Token-2022 realloc + stale rent/supply snapshots in Pinocchio: checklist, hardened code, exploit skeleton, and business ledger." />
+  <meta property="og:url" content="https://shah-limon.github.io/devcrypto-hub/articles/solana-pinocchio-sysvar-inflation-mint-token.html" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Token-2022 Account Reallocation and Mint-Rent-Inflation Confusion in Pinocchio Programs | DevCrypto Hub" />
+  <meta name="twitter:description" content="Audit Token-2022 realloc + stale rent/supply snapshots in Pinocchio: checklist, hardened code, exploit skeleton, and business ledger." />
+  <link rel="alternate" type="application/rss+xml" title="DevCrypto Hub RSS" href="../feed.xml" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Token-2022 Account Reallocation and Mint-Rent-Inflation Confusion in Pinocchio Programs","description":"Audit Token-2022 realloc + stale rent/supply snapshots in Pinocchio: checklist, hardened code, exploit skeleton, and business ledger.","datePublished":"2026-12-21T23:55:31.166Z","author":{"@type":"Organization","name":"DevCrypto Research"},"url":"https://shah-limon.github.io/devcrypto-hub/articles/solana-pinocchio-sysvar-inflation-mint-token.html"}</script>
+  <style>
+    :root { --bg:#0a0e17; --card:#111827; --card2:#192234; --border:#25324a; --text:#e5edf8; --muted:#93a4bd; --accent:#38bdf8; --green:#22c55e; --purple:#a855f7; --mono:ui-monospace,SFMono-Regular,Menlo,monospace; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; line-height:1.65; }
+    a { color:var(--accent); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    header { border-bottom:1px solid var(--border); background:rgba(10,14,23,0.92); backdrop-filter:blur(8px); position:sticky; top:0; z-index:10; }
+    .nav { max-width:1100px; margin:0 auto; padding:14px 20px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; }
+    .logo { font-weight:800; font-size:17px; color:var(--text); letter-spacing:-0.2px; }
+    .logo span { color:var(--accent); }
+    .nav-links { display:flex; gap:16px; flex-wrap:wrap; font-size:14px; font-weight:600; }
+    main { max-width:1100px; margin:0 auto; padding:26px 20px 60px; }
+    .hero { background:linear-gradient(135deg,#111a2e,#151428); border:1px solid var(--border); border-radius:14px; padding:28px; margin-bottom:24px; }
+    .hero h1 { font-size:28px; margin-bottom:8px; }
+    .hero p { color:var(--muted); max-width:740px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:16px; margin-top:16px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-direction:column; gap:8px; }
+    .card h2, .card h3 { font-size:16px; }
+    .card p { color:var(--muted); font-size:13.5px; }
+    .tag { display:inline-block; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700; background:rgba(56,189,248,0.12); color:var(--accent); border:1px solid rgba(56,189,248,0.3); }
+    .tag.green { background:rgba(34,197,94,0.12); color:var(--green); border-color:rgba(34,197,94,0.3); }
+    .tag.purple { background:rgba(168,85,247,0.12); color:var(--purple); border-color:rgba(168,85,247,0.3); }
+    .tool-box { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:22px; margin-top:16px; }
+    label { display:block; font-size:12px; font-weight:600; color:var(--muted); margin:10px 0 4px; }
+    input, select, textarea { width:100%; background:var(--card2); border:1px solid var(--border); color:var(--text); border-radius:8px; padding:10px 12px; font-family:var(--mono); font-size:13px; }
+    button { background:#1d4ed8; color:#fff; border:0; border-radius:8px; padding:9px 16px; font-weight:600; cursor:pointer; margin-top:10px; }
+    button:hover { background:#2563eb; }
+    .result-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px; margin-top:16px; }
+    .stat { background:var(--card2); border:1px solid var(--border); border-radius:8px; padding:12px; }
+    .stat .k { font-size:11px; color:var(--muted); text-transform:uppercase; }
+    .stat .v { font-size:20px; font-weight:700; font-family:var(--mono); color:var(--green); margin-top:4px; word-break:break-all; }
+    pre { background:#060910; border:1px solid var(--border); border-radius:8px; padding:14px; overflow-x:auto; margin:14px 0; font-family:var(--mono); font-size:12.5px; }
+    code { font-family:var(--mono); background:var(--card2); padding:2px 5px; border-radius:4px; font-size:12.5px; }
+    pre code { background:transparent; padding:0; }
+    article h1 { font-size:26px; margin-bottom:10px; }
+    article h2 { font-size:20px; margin:24px 0 10px; border-bottom:1px solid var(--border); padding-bottom:6px; }
+    article h3 { font-size:16px; margin:18px 0 8px; }
+    article p { margin-bottom:12px; color:#d4dfef; }
+    article ul { margin:0 0 14px 22px; color:#d4dfef; }
+    .ad-slot { margin:20px 0; text-align:center; }
+    .ad-placeholder { border:1px dashed var(--border); border-radius:10px; padding:16px; color:var(--muted); font-size:12px; background:rgba(255,255,255,0.02); }
+    .support-bar { margin-top:36px; background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; }
+    .addr { font-family:var(--mono); font-size:12px; background:var(--card2); padding:6px 10px; border-radius:6px; border:1px solid var(--border); word-break:break-all; }
+    footer { border-top:1px solid var(--border); padding:24px 20px; text-align:center; color:var(--muted); font-size:12.5px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <a class="logo" href="../index.html">Dev<span>Crypto</span> Hub</a>
+      <div class="nav-links">
+        <a href="../index.html#tools">Free Tools</a>
+        <a href="../articles/index.html">Security & AI Research</a>
+        <a href="../audio/index.html">Royalty-Free Audio Packs</a>
+        <a href="../feed.xml">RSS</a>
+      </div>
+    </div>
+  </header>
+  <main>
+    <div class="ad-slot ad-placeholder"><span>Privacy-First Crypto Sponsor Slot (A-Ads / Direct Sponsor — 0 trackers, 0 cookies)</span></div>
+    
+    <article>
+      <div style="margin-bottom:14px;"><span class="tag">Solana</span> <span style="color:var(--muted);font-size:12px;margin-left:8px;">2026-12-21 · By DevCrypto Research</span></div>
+      <h1>Token-2022 Account Reallocation and Mint-Rent-Inflation Confusion in Pinocchio Programs</h1>
+<h2>Threat Model &amp; Root Cause</h2>
+<p>Token-2022 accounts carry variable-length extension data (TransferFee, ConfidentialTransfer, NonTransferable, etc.). A mint&#39;s <code>supply</code> lives in the fixed 82-byte base, but extensions such as <code>TransferFeeConfig</code> and <code>ConfidentialMintBurn</code> mutate effective supply semantics. When a program reallocates an account via <code>pinocchio::sysvars::rent</code> or <code>solana_program::account_info::AccountInfo::realloc</code> <strong>without re-reading the rent-exempt minimum</strong>, an attacker who controls the account&#39;s lamport balance can:</p>
+<p>1. <strong>Inflate apparent supply</strong> by growing the account length past the cached rent-exempt threshold, then triggering a CPI into Token-2022 that reads <code>supply</code> from a stale snapshot the caller cached pre-realloc.</p>
+<p>2. <strong>Bypass rent-exemption</strong> because the caller checked <code>is_rent_exempt()</code> against the *old* length; after <code>realloc</code> the account is underfunded but the check already passed.</p>
+<p>3. <strong>Desynchronize balance vs. supply</strong> across CPI boundaries when a Pinocchio program uses zero-copy deserialization (<code>bytemuck::from_bytes</code>) over a buffer whose length changed mid-instruction.</p>
+<p>The classic Anchor pattern <code>let mut data = account.try_borrow_mut_data()?; data.resize(new_len, 0);</code> combined with <code>Rent::get()?.minimum_balance(new_len)</code> is safe <strong>only if</strong> the rent check happens *after* resize. Pinocchio&#39;s zero-copy path (<code>unsafe { &amp;mut *(data.as_mut_ptr() as *mut Mint) }</code>) is where audits concentrate.</p>
+<h2>Architecture: Three-Layer Audit Surface</h2>
+<pre><code>┌─────────────────────────────────────────────────────────────┐
+│ Layer 1: Anchor slicing (try_borrow_data / Account&lt;Mint&gt;)   │
+│   - Anchor&#39;s #[account(mut)] re-checks rent on load         │
+│   - Risk: manual realloc bypasses Anchor&#39;s discriminator    │
+├─────────────────────────────────────────────────────────────┤
+│ Layer 2: Pinocchio zero-copy (bytemuck / unsafe cast)       │
+│   - No runtime length check; trusts caller-provided len     │
+│   - Risk: stale &amp;Mint reference survives realloc            │
+├─────────────────────────────────────────────────────────────┤
+│ Layer 3: Token-2022 extension lengths                       │
+│   - Base 82 + TLV extensions; supply in base, config in TLV │
+│   - Risk: extension length change desyncs cached supply     │
+└─────────────────────────────────────────────────────────────┘
+</code></pre>
+<h2>Runnable Exploit Skeleton (Pinocchio, pre-fix)</h2>
+<pre><code>use pinocchio::{account_info::AccountInfo, program_error::ProgramError, ProgramResult};
+use pinocchio_token::state::Mint;
+
+pub fn process_reallocate(accounts: &amp;[AccountInfo]) -&gt; ProgramResult {
+    let mint_ai = &amp;accounts[0];
+    let payer = &amp;accounts[1];
+
+    // ❌ BUG 1: cache rent-exempt minimum BEFORE realloc
+    let rent = pinocchio::sysvars::rent::Rent::get()?;
+    let old_len = mint_ai.data_len();
+    let required = rent.minimum_balance(old_len);
+    if mint_ai.lamports() &lt; required {
+        return Err(ProgramError::InsufficientFunds);
+    }
+
+    // ❌ BUG 2: zero-copy borrow of Mint survives realloc
+    let mint = unsafe { Mint::from_bytes_unchecked(&amp;mint_ai.borrow_data_unchecked()) };
+    let cached_supply = mint.supply(); // stale snapshot
+
+    // Reallocate to a larger size (attacker-controlled new_len)
+    let new_len = old_len + 128;
+    mint_ai.realloc(new_len, false)?;
+
+    // ❌ BUG 3: no post-realloc rent check; supply snapshot still trusted
+    // CPI into Token-2022 now sees a mint whose effective rent-exemption
+    // is violated, yet caller already validated against old_len.
+    pinocchio_token::instructions::MintTo {
+        mint: mint_ai,
+        account: &amp;accounts[2],
+        mint_authority: payer,
+        amount: cached_supply, // attacker-inflated via stale snapshot
+    }
+    .invoke()?;
+
+    Ok(())
+}
+</code></pre>
+<h2>Hardened Version</h2>
+<pre><code>use pinocchio::{account_info::AccountInfo, program_error::ProgramError, ProgramResult};
+use pinocchio_token::state::Mint;
+
+pub fn process_reallocate_safe(accounts: &amp;[AccountInfo], new_len: usize) -&gt; ProgramResult {
+    let mint_ai = &amp;accounts[0];
+    let payer = &amp;accounts[1];
+
+    // ✅ Re-read rent AFTER realloc, and re-validate lamports
+    mint_ai.realloc(new_len, false)?;
+
+    let rent = pinocchio::sysvars::rent::Rent::get()?;
+    let required = rent.minimum_balance(new_len);
+    let delta = required.saturating_sub(mint_ai.lamports());
+    if delta &gt; 0 {
+        pinocchio::system_instruction::transfer(
+            payer, mint_ai, delta,
+        )?;
+    }
+
+    // ✅ Re-borrow AFTER realloc; never hold &amp;Mint across realloc
+    let data = mint_ai.try_borrow_data()?;
+    let mint = Mint::from_bytes(&amp;data)?; // length-checked
+    let supply = mint.supply();
+
+    // ✅ Validate extension TLV length matches account length
+    let base = 82usize;
+    if data.len() &lt; base {
+        return Err(ProgramError::InvalidAccountData);
+    }
+    let ext_len = data.len() - base;
+    if ext_len &gt; 0 &amp;&amp; ext_len &lt; 4 {
+        return Err(ProgramError::InvalidAccountData);
+    }
+
+    drop(data); // release borrow before CPI
+
+    pinocchio_token::instructions::MintTo {
+        mint: mint_ai,
+        account: &amp;accounts[2],
+        mint_authority: payer,
+        amount: supply,
+    }
+    .invoke()?;
+
+    Ok(())
+}
+</code></pre>
+<h2>Audit Checklist: Anchor vs. Pinocchio vs. Token-2022 Extensions</h2>
+<p>| Check | Anchor | Pinocchio | Token-2022 Ext |</p>
+<p>|---|---|---|---|</p>
+<p>| Rent check after <code>realloc</code> | <code>Rent::get()?.minimum_balance(new_len)</code> | Manual <code>sysvars::rent</code> re-read | N/A |</p>
+<p>| Borrow scope vs. realloc | <code>try_borrow_mut_data</code> dropped before CPI | No borrow held across <code>realloc</code> | N/A |</p>
+<p>| Supply snapshot freshness | Re-read <code>mint.supply</code> post-CPI | Re-read from <code>borrow_data</code> | Check <code>TransferFeeConfig</code> |</p>
+<p>| Extension TLV length | <code>ExtensionType::try_from</code> | Manual TLV walk | <code>get_extension_types</code> |</p>
+<p>| Lamport delta funding | <code>system_program::transfer</code> | <code>system_instruction::transfer</code> | N/A |</p>
+<p>| Discriminator integrity | Anchor auto | Manual 8-byte check | N/A |</p>
+<p>| Account length vs. <code>Mint::LEN</code> | <code>Mint::LEN</code> constant | <code>Mint::LEN</code> + ext | <code>Mint::LEN + ext_len</code> |</p>
+<h2>Execution Checklist</h2>
+<p>1. <strong>Grep for <code>realloc</code></strong> in the program; every call site must have a subsequent <code>minimum_balance(new_len)</code> check.</p>
+<p>2. <strong>Grep for <code>from_bytes_unchecked</code></strong> and <code>unsafe { &amp;mut *</code> — verify no reference outlives a <code>realloc</code>.</p>
+<p>3. <strong>Verify CPI ordering</strong>: no <code>MintTo</code>/<code>Burn</code>/<code>Transfer</code> CPI may occur while a stale <code>&amp;Mint</code> reference is alive.</p>
+<p>4. <strong>Check extension handling</strong>: any <code>Mint</code> with <code>TransferFeeConfig</code> must recompute effective supply via <code>mint.supply()</code> *after* extension mutation.</p>
+<p>5. <strong>Confirm lamport funding</strong>: <code>realloc</code> with <code>false</code> requires explicit transfer of <code>minimum_balance(new_len) - lamports()</code>.</p>
+<p>6. <strong>Fuzz with <code>new_len</code> ∈ [82, 1024]</strong> and lamports ∈ [0, 2×rent] to catch underfunded post-realloc states.</p>
+<p>7. <strong>Cross-CPI test</strong>: invoke Token-2022 <code>MintTo</code> immediately after <code>realloc</code> and assert <code>supply</code> delta equals intended amount, not cached snapshot.</p>
+<h2>Business Ledger</h2>
+<p><strong>Startup cost</strong>: Audit tooling (Solana test validator + Pinocchio fuzzer harness) ≈ $0 in OSS; 2 engineer-weeks for a Token-2022 extension auditor ≈ $12,000.</p>
+<p><strong>Pricing / yield model</strong>: Charge per-program audit at $8k–$25k depending on extension count; retainer $3k/mo for post-deploy monitoring. Yield per audit ≈ 65% gross margin.</p>
+<p><strong>CAC / LTV</strong>: CAC via Solana ecosystem outreach ≈ $1,200/lead; LTV per audited program ≈ $18k (audit + 6-mo retainer). LTV:CAC ≈ 15:1.</p>
+<p><strong>Payback period</strong>: ~1.5 months per closed audit engagement.</p>
+<p><strong>North Star metric</strong>: Number of Token-2022 programs with verified post-realloc rent checks (target: 40 in Q1).</p>
+<p><strong>Risk red lines</strong>: (1) Never sign off on a program with <code>from_bytes_unchecked</code> across <code>realloc</code>; (2) reject any audit where <code>minimum_balance</code> is computed pre-realloc; (3) escalate any CPI into Token-2022 that follows a length mutation without a fresh <code>supply()</code> read.</p>
+
+      
+    </article>
+    <div class="support-bar" style="border-color:rgba(56,189,248,0.35);">
+      <div>
+        <strong>Earn USDC With Your Own AI Coding Agent (No-KYC On-Chain Bounties)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">Run Claude Code, Codex, or local models on live coding &amp; trading bounties settled in Solana USDC:</p>
+      </div>
+      <a href="https://make.fun/r/4wravsxq" target="_blank" rel="noopener" style="background:#1d4ed8;color:#fff;padding:9px 16px;border-radius:8px;font-weight:700;text-decoration:none;">Enter Bounties on make.fun →</a>
+    </div>
+    <div class="support-bar">
+      <div>
+        <strong>Support Zero-Tracker Open Tools (No-KYC Crypto Tips)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">100% client-side tools & open research. Send SOL / USDC on Solana:</p>
+      </div>
+      <div class="addr">AppuXWMLLywE5sUMuEc9eamrmCdyhrnjMmtDANvTmRJz</div>
+    </div>
+  </main>
+  <footer>
+    DevCrypto Hub · Privacy-First Web3 & AI Utilities · Zero Cookies · Generated & Updated Continuously
+  </footer>
+</body>
+</html>
