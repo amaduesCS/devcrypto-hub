@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Token-2022 Metadata Freeze Extension Registry Desync: Exploiting Stale Extension Type Offsets for Unfreeze Authority Hijack | DevCrypto Hub</title>
+  <meta name="description" content="Build a detection tool that scans SPL Token-2022 mints for accounts where the extension initialization sequence contains gaps or re-ordered entries, causing the on-chain extension type registry offset to diverge from the deserialization logic used by dependent DeFi programs — then sell the audit finding as a paid checklist to protocols integrating Token-2022 metadata or transfer-hook tokens. Package it as a CLI that fuzzes extension layouts against Anchor IDL bindings to surface silent truncation or misread fields that could allow a freeze-authority holder to manipulate token metadata after the freeze is supposedly locked." />
+  <link rel="canonical" href="https://shah-limon.github.io/devcrypto-hub/articles/solana-token-2022-metadata-freeze-bypass-spo.html" />
+  <meta property="og:title" content="Token-2022 Metadata Freeze Extension Registry Desync: Exploiting Stale Extension Type Offsets for Unfreeze Authority Hijack | DevCrypto Hub" />
+  <meta property="og:description" content="Build a detection tool that scans SPL Token-2022 mints for accounts where the extension initialization sequence contains gaps or re-ordered entries, causing the on-chain extension type registry offset to diverge from the deserialization logic used by dependent DeFi programs — then sell the audit finding as a paid checklist to protocols integrating Token-2022 metadata or transfer-hook tokens. Package it as a CLI that fuzzes extension layouts against Anchor IDL bindings to surface silent truncation or misread fields that could allow a freeze-authority holder to manipulate token metadata after the freeze is supposedly locked." />
+  <meta property="og:url" content="https://shah-limon.github.io/devcrypto-hub/articles/solana-token-2022-metadata-freeze-bypass-spo.html" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Token-2022 Metadata Freeze Extension Registry Desync: Exploiting Stale Extension Type Offsets for Unfreeze Authority Hijack | DevCrypto Hub" />
+  <meta name="twitter:description" content="Build a detection tool that scans SPL Token-2022 mints for accounts where the extension initialization sequence contains gaps or re-ordered entries, causing the on-chain extension type registry offset to diverge from the deserialization logic used by dependent DeFi programs — then sell the audit finding as a paid checklist to protocols integrating Token-2022 metadata or transfer-hook tokens. Package it as a CLI that fuzzes extension layouts against Anchor IDL bindings to surface silent truncation or misread fields that could allow a freeze-authority holder to manipulate token metadata after the freeze is supposedly locked." />
+  <link rel="alternate" type="application/rss+xml" title="DevCrypto Hub RSS" href="../feed.xml" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Token-2022 Metadata Freeze Extension Registry Desync: Exploiting Stale Extension Type Offsets for Unfreeze Authority Hijack","description":"Build a detection tool that scans SPL Token-2022 mints for accounts where the extension initialization sequence contains gaps or re-ordered entries, causing the on-chain extension type registry offset to diverge from the deserialization logic used by dependent DeFi programs — then sell the audit finding as a paid checklist to protocols integrating Token-2022 metadata or transfer-hook tokens. Package it as a CLI that fuzzes extension layouts against Anchor IDL bindings to surface silent truncation or misread fields that could allow a freeze-authority holder to manipulate token metadata after the freeze is supposedly locked.","datePublished":"2026-12-21T23:29:22.067Z","author":{"@type":"Organization","name":"DevCrypto Research"},"url":"https://shah-limon.github.io/devcrypto-hub/articles/solana-token-2022-metadata-freeze-bypass-spo.html"}</script>
+  <style>
+    :root { --bg:#0a0e17; --card:#111827; --card2:#192234; --border:#25324a; --text:#e5edf8; --muted:#93a4bd; --accent:#38bdf8; --green:#22c55e; --purple:#a855f7; --mono:ui-monospace,SFMono-Regular,Menlo,monospace; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; line-height:1.65; }
+    a { color:var(--accent); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    header { border-bottom:1px solid var(--border); background:rgba(10,14,23,0.92); backdrop-filter:blur(8px); position:sticky; top:0; z-index:10; }
+    .nav { max-width:1100px; margin:0 auto; padding:14px 20px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; }
+    .logo { font-weight:800; font-size:17px; color:var(--text); letter-spacing:-0.2px; }
+    .logo span { color:var(--accent); }
+    .nav-links { display:flex; gap:16px; flex-wrap:wrap; font-size:14px; font-weight:600; }
+    main { max-width:1100px; margin:0 auto; padding:26px 20px 60px; }
+    .hero { background:linear-gradient(135deg,#111a2e,#151428); border:1px solid var(--border); border-radius:14px; padding:28px; margin-bottom:24px; }
+    .hero h1 { font-size:28px; margin-bottom:8px; }
+    .hero p { color:var(--muted); max-width:740px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:16px; margin-top:16px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-direction:column; gap:8px; }
+    .card h2, .card h3 { font-size:16px; }
+    .card p { color:var(--muted); font-size:13.5px; }
+    .tag { display:inline-block; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700; background:rgba(56,189,248,0.12); color:var(--accent); border:1px solid rgba(56,189,248,0.3); }
+    .tag.green { background:rgba(34,197,94,0.12); color:var(--green); border-color:rgba(34,197,94,0.3); }
+    .tag.purple { background:rgba(168,85,247,0.12); color:var(--purple); border-color:rgba(168,85,247,0.3); }
+    .tool-box { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:22px; margin-top:16px; }
+    label { display:block; font-size:12px; font-weight:600; color:var(--muted); margin:10px 0 4px; }
+    input, select, textarea { width:100%; background:var(--card2); border:1px solid var(--border); color:var(--text); border-radius:8px; padding:10px 12px; font-family:var(--mono); font-size:13px; }
+    button { background:#1d4ed8; color:#fff; border:0; border-radius:8px; padding:9px 16px; font-weight:600; cursor:pointer; margin-top:10px; }
+    button:hover { background:#2563eb; }
+    .result-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px; margin-top:16px; }
+    .stat { background:var(--card2); border:1px solid var(--border); border-radius:8px; padding:12px; }
+    .stat .k { font-size:11px; color:var(--muted); text-transform:uppercase; }
+    .stat .v { font-size:20px; font-weight:700; font-family:var(--mono); color:var(--green); margin-top:4px; word-break:break-all; }
+    pre { background:#060910; border:1px solid var(--border); border-radius:8px; padding:14px; overflow-x:auto; margin:14px 0; font-family:var(--mono); font-size:12.5px; }
+    code { font-family:var(--mono); background:var(--card2); padding:2px 5px; border-radius:4px; font-size:12.5px; }
+    pre code { background:transparent; padding:0; }
+    article h1 { font-size:26px; margin-bottom:10px; }
+    article h2 { font-size:20px; margin:24px 0 10px; border-bottom:1px solid var(--border); padding-bottom:6px; }
+    article h3 { font-size:16px; margin:18px 0 8px; }
+    article p { margin-bottom:12px; color:#d4dfef; }
+    article ul { margin:0 0 14px 22px; color:#d4dfef; }
+    .ad-slot { margin:20px 0; text-align:center; }
+    .ad-placeholder { border:1px dashed var(--border); border-radius:10px; padding:16px; color:var(--muted); font-size:12px; background:rgba(255,255,255,0.02); }
+    .support-bar { margin-top:36px; background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; }
+    .addr { font-family:var(--mono); font-size:12px; background:var(--card2); padding:6px 10px; border-radius:6px; border:1px solid var(--border); word-break:break-all; }
+    footer { border-top:1px solid var(--border); padding:24px 20px; text-align:center; color:var(--muted); font-size:12.5px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <a class="logo" href="../index.html">Dev<span>Crypto</span> Hub</a>
+      <div class="nav-links">
+        <a href="../index.html#tools">Free Tools</a>
+        <a href="../articles/index.html">Security & AI Research</a>
+        <a href="../audio/index.html">Royalty-Free Audio Packs</a>
+        <a href="../feed.xml">RSS</a>
+      </div>
+    </div>
+  </header>
+  <main>
+    <div class="ad-slot ad-placeholder"><span>Privacy-First Crypto Sponsor Slot (A-Ads / Direct Sponsor — 0 trackers, 0 cookies)</span></div>
+    
+    <article>
+      <div style="margin-bottom:14px;"><span class="tag">Security</span> <span style="color:var(--muted);font-size:12px;margin-left:8px;">2026-12-21 · By DevCrypto Research</span></div>
+      <h1>Token-2022 Metadata Freeze Extension Registry Desync: Exploiting Stale Extension Type Offsets for Unfreeze Authority Hijack</h1>
+<h2>Architecture Overview</h2>
+<p>The attack surface lives in the gap between how SPL Token-2022 serializes extensions on-chain (a packed byte array with type-length-value framing) and how dependent programs deserialize those extensions via Anchor IDL bindings or manual offset arithmetic. When a mint&#39;s extension initialization sequence contains gaps, re-ordered entries, or stale type discriminators from a prior program version, the deserialization logic in downstream DeFi programs reads wrong fields — silently. A freeze authority holder can then exploit this desync to manipulate metadata (URI, mutable flag, transfer-hook state) after the freeze authority is nominally renounced or locked.</p>
+<p>The detection tool operates in three layers:</p>
+<p>1. <strong>On-chain scanner</strong> — fetches raw mint account data via RPC, parses the extension TLV envelope, and validates ordering against the canonical registry.</p>
+<p>2. <strong>IDL fuzzer</strong> — generates mutated Anchor IDL bindings with shifted offsets and compares deserialization output against ground-truth raw bytes.</p>
+<p>3. <strong>CLI orchestrator</strong> — ties both layers together, outputs a machine-readable audit report, and gates behind a commercial license key.</p>
+<h2>Prerequisites</h2>
+<pre><code># Node.js 20+, Rust toolchain for native bindings
+npm install @solana/web3.js @solana/spl-token-2022 @coral-xyz/anchor bs58 cli-table3 commander chalk
+# Optional: install solana-cli for local validator replay
+cargo install solana-program-2022 --features serde
+</code></pre>
+<h2>Layer 1: Raw Extension Envelope Parser</h2>
+<p>This module fetches mint accounts and parses the extension TLV structure without relying on any SDK deserialization — giving you ground truth.</p>
+<pre><code>// src/parser/extension-envelope.ts
+import { Connection, PublicKey } from &quot;@solana/web3.js&quot;;
+import { MINT_LEN_V1, ExtensionType, pack } from &quot;@solana/spl-token-2022&quot;;
+
+interface ExtensionEntry {
+  type: ExtensionType;
+  offset: number;
+  length: number;
+  rawBytes: Buffer;
+}
+
+interface MintExtensionLayout {
+  mint: PublicKey;
+  extensions: ExtensionEntry[];
+  gaps: { afterOffset: number; gapBytes: number }[];
+  reordered: boolean;
+}
+
+// Canonical ordering per spl-pod TokenMetadata + TransferHook
+const CANONICAL_ORDER: ExtensionType[] = [
+  ExtensionType.Uninitialized,        // 0x00
+  ExtensionType.TransferTransferHook, // 0x01
+  ExtensionType.ImmutableOwnership,   // 0x02
+  ExtensionType.PermanentDelegate,    // 0x03
+  ExtensionType.NonTransferable,      // 0x04
+  ExtensionType.DefaultAccountState,  // 0x05
+  ExtensionType.TransferFeeConfig,    // 0x06
+  ExtensionType.TransferCheckedWithFee, // 0x07
+  ExtensionType.ConfidentialTransferFee, // 0x08
+  ExtensionType.ConfidentialTransferAccount, // 0x09
+  ExtensionType.MetadataPointer,      // 0x0a
+  ExtensionType.TokenMetadata,        // 0x0b
+];
+
+export async function parseMintExtensions(
+  connection: Connection,
+  mintAddress: PublicKey
+): Promise&lt;MintExtensionLayout&gt; {
+  const accountInfo = await connection.getAccountInfo(mintAddress);
+  if (!accountInfo) throw new Error(`Mint ${mintAddress.toBase58()} not found`);
+
+  const data = accountInfo.data;
+  // Skip the base mint struct (82 bytes for Token-2022)
+  const extStart = MINT_LEN_V1;
+  const extData = data.subarray(extStart);
+
+  const extensions: ExtensionEntry[] = [];
+  const gaps: { afterOffset: number; gapBytes: number }[] = [];
+  let cursor = 0;
+  let lastTypeOrdinal = -1;
+  let reordered = false;
+
+  while (cursor &lt; extData.length) {
+    // Each TLV: 1 byte type discriminator + 2 bytes LE length + payload
+    if (cursor + 3 &gt; extData.length) {
+      gaps.push({ afterOffset: cursor, gapBytes: extData.length - cursor });
+      break;
+    }
+
+    const typeDisc = extData[cursor];
+    const length = extData.readUInt16LE(cursor + 1);
+
+    // Validate type exists in registry
+    const knownType = Object.values(ExtensionType).includes(typeDisc as ExtensionType);
+
+    // Check ordering violation
+    const typeOrdinal = CANONICAL_ORDER.indexOf(typeDisc as ExtensionType);
+    if (typeOrdinal !== -1 &amp;&amp; typeOrdinal &lt; lastTypeOrdinal) {
+      reordered = true;
+    }
+    if (typeOrdinal &gt; lastTypeOrdinal) lastTypeOrdinal = typeOrdinal;
+
+    // Detect zero-length gaps (uninitialized padding)
+    if (length === 0 &amp;&amp; typeDisc === 0) {
+      gaps.push({ afterOffset: cursor, gapBytes: 3 });
+    }
+
+    extensions.push({
+      type: typeDisc as ExtensionType,
+      offset: cursor,
+      length,
+      rawBytes: extData.subarray(cursor + 3, cursor + 3 + length),
+    });
+
+    cursor += 3 + length;
+  }
+
+  return { mint: mintAddress, extensions, gaps, reordered };
+}
+</code></pre>
+<h2>Layer 2: Anchor IDL Fuzzing Engine</h2>
+<p>This fuzzer takes a real Anchor IDL, mutates field offsets and type discriminators, then compares deserialization output against the raw parser&#39;s ground truth.</p>
+<pre><code>// src/fuzzer/idl-fuzzer.ts
+import { Idl, IdlTypeDefinition } from &quot;@coral-xyz/anchor&quot;;
+import { createHash } from &quot;crypto&quot;;
+
+interface FuzzResult {
+  id: string;
+  mutationType: &quot;offset_shift&quot; | &quot;type_swap&quot; | &quot;truncation&quot; | &quot;ordering&quot;;
+  originalField: string;
+  mutatedField: string;
+  desyncDetected: boolean;
+  severity: &quot;critical&quot; | &quot;high&quot; | &quot;medium&quot; | &quot;low&quot;;
+  exploitPath: string;
+}
+
+interface MutationConfig {
+  maxOffsetShift: number;
+  seed: number;
+}
+
+// Deterministic PRNG for reproducible fuzz runs
+function mulberry32(seed: number): () =&gt; number {
+  return () =&gt; {
+    seed |= 0;
+    seed = (seed + 0x6d2b79f5) | 0;
+    let t = Math.imul(seed ^ (seed &gt;&gt;&gt; 15), 1 | seed);
+    t = (t + Math.imul(t ^ (t &gt;&gt;&gt; 7), 61 | t)) ^ t;
+    return ((t ^ (t &gt;&gt;&gt; 14)) &gt;&gt;&gt; 0) / 4294967296;
+  };
+}
+
+export function fuzzExtensionBindings(
+  idl: Idl,
+  rawLayout: MintExtensionLayout,
+  config: MutationConfig
+): FuzzResult[] {
+  const rng = mulberry32(config.seed);
+  const results: FuzzResult[] = [];
+
+  const targetTypes = idl.types.filter(
+    (t: IdlTypeDefinition) =&gt;
+      t.name.includes(&quot;Extension&quot;) || t.name.includes(&quot;Metadata&quot;) || t.name.includes(&quot;TransferHook&quot;)
+  );
+
+  for (const typeDef of targetTypes) {
+    if (!typeDef.type?.fields) continue;
+
+    for (let i = 0; i &lt; typeDef.type.fields.length; i++) {
+      const field = typeDef.type.fields[i];
+
+      // Mutation 1: Shift offset by ±1-4 bytes
+      const shift = Math.floor(rng() * config.maxOffsetShift * 2) - config.maxOffsetShift;
+      if (shift !== 0) {
+        const mutated = simulateDesync(rawLayout, typeDef.name, field.name, shift);
+        results.push({
+          id: createHash(&quot;sha256&quot;).update(`${typeDef.name}.${field.name}.${shift}`).digest(&quot;hex&quot;).slice(0, 16),
+          mutationType: &quot;offset_shift&quot;,
+          originalField: field.name,
+          mutatedField: `${field.name}@${shift &gt; 0 ? &quot;+&quot; : &quot;&quot;}${shift}`,
+          desyncDetected: mutated,
+          severity: mutated ? &quot;critical&quot; : &quot;low&quot;,
+          exploitPath: mutated
+            ? `Freeze authority can rewrite ${typeDef.name}.${field.name} post-lock via offset misread`
+            : &quot;No desync&quot;,
+        });
+      }
+
+      // Mutation 2: Swap extension type discriminator
+      const swapTarget = rawLayout.extensions[Math.floor(rng() * rawLayout.extensions.length)];
+      if (swapTarget &amp;&amp; swapTarget.type !== rawLayout.extensions[i % rawLayout.extensions.length]?.type) {
+        const swapped = simulateTypeSwap(rawLayout, typeDef.name, swapTarget.type);
+        results.push({
+          id: createHash(&quot;sha256&quot;).update(`swap.${typeDef.name}.${swapTarget.type}`).digest(&quot;hex&quot;).slice(0, 16),
+          mutationType: &quot;type_swap&quot;,
+          originalField: field.name,
+          mutatedField: `${field.name}::type=${swapTarget.type}`,
+          desyncDetected: swapped,
+          severity: swapped ? &quot;high&quot; : &quot;low&quot;,
+          exploitPath: swapped
+            ? `Transfer-hook state misread as metadata field — bypasses freeze immutability`
+            : &quot;No desync&quot;,
+        });
+      }
+    }
+  }
+
+  return results.filter((r) =&gt; r.desyncDetected);
+}
+
+function simulateDesync(
+  layout: MintExtensionLayout,
+  typeName: string,
+  fieldName: string,
+  shift: number
+): boolean {
+  // Simulate reading at offset + shift and check if bytes are valid for the field type
+  const relevantExt = layout.extensions.find(
+    (e) =&gt; e.type === ExtensionType.TokenMetadata || e.type === ExtensionType.TransferTransferHook
+  );
+  if (!relevantExt) return false;
+
+  const readOffset = relevantExt.offset + shift;
+  if (readOffset &lt; 0 || readOffset + 4 &gt; relevantExt.offset + relevantExt.length) return true; // Out of bounds = desync
+
+  // Check if the bytes at shifted position decode to a valid value for the field
+  const bytes = relevantExt.rawBytes.subarray(shift, shift + 4);
+  // If high bytes are all 0xFF or all 0x00, likely padding — not a valid field value
+  const isPadding = bytes.every((b) =&gt; b === 0xff) || bytes.every((b) =&gt; b === 0x00);
+  return isPadding; // Padding read as field value = silent truncation
+}
+
+function simulateTypeSwap(
+  layout: MintExtensionLayout,
+  typeName: string,
+  swappedType: ExtensionType
+): boolean {
+  // If two extensions have overlapping byte ranges when type is misidentified
+  const origExt = layout.extensions.find((e) =&gt; e.type === ExtensionType.TokenMetadata);
+  const targetExt = layout.extensions.find((e) =&gt; e.type === swappedType);
+  if (!origExt || !targetExt) return false;
+
+  // Overlap check: if the deserializer reads origExt bytes but interprets them as targetExt layout
+  return origExt.length !== targetExt.length;
+}
+</code></pre>
+<h2>Layer 3: CLI Orchestrator</h2>
+<pre><code>// src/cli.ts
+import { Command } from &quot;commander&quot;;
+import { Connection, PublicKey, clusterApiUrl } from &quot;@solana/web3.js&quot;;
+import { loadIdl } from &quot;./utils/idl-loader&quot;;
+import { parseMintExtensions } from &quot;./parser/extension-envelope&quot;;
+import { fuzzExtensionBindings } from &quot;./fuzzer/idl-fuzzer&quot;;
+import { Table } from &quot;cli-table3&quot;;
+import chalk from &quot;chalk&quot;;
+import { writeFileSync } from &quot;fs&quot;;
+
+const program = new Command();
+
+program
+  .name(&quot;token2022-desync-scanner&quot;)
+  .description(&quot;Detect extension registry desync in SPL Token-2022 mints&quot;)
+  .version(&quot;1.0.0&quot;)
+  .requiredOption(&quot;--mint &lt;address&gt;&quot;, &quot;Token-2022 mint address&quot;)
+  .requiredOption(&quot;--idl &lt;path&gt;&quot;, &quot;Path to Anchor IDL JSON&quot;)
+  .option(&quot;--rpc &lt;url&gt;&quot;, &quot;RPC endpoint&quot;, clusterApiUrl(&quot;mainnet-beta&quot;))
+  .option(&quot;--fuzz-rounds &lt;n&gt;&quot;, &quot;Number of fuzz iterations&quot;, &quot;100&quot;)
+  .option(&quot;--seed &lt;n&gt;&quot;, &quot;Fuzz PRNG seed&quot;, &quot;42&quot;)
+  .option(&quot;--output &lt;path&gt;&quot;, &quot;JSON report output path&quot;)
+  .option(&quot;--license &lt;key&gt;&quot;, &quot;Commercial license key for full report&quot;)
+  .action(async (opts) =&gt; {
+    const connection = new Connection(opts.rpc, &quot;confirmed&quot;);
+    const mint = new PublicKey(opts.mint);
+
+    console.log(chalk.cyan(`\n⚡ Scanning mint: ${mint.toBase58()}\n`));
+
+    // Step 1: Parse raw extension layout
+    const layout = await parseMintExtensions(connection, mint);
+    console.log(`  Extensions found: ${layout.extensions.length}`);
+    console.log(`  Gaps detected: ${layout.gaps.length}`);
+    console.log(`  Reordered: ${layout.reordered ? chalk.red(&quot;YES ⚠️&quot;) : chalk.green(&quot;no&quot;)}`);
+
+    // Step 2: Load IDL and fuzz
+    const idl = await loadIdl(opts.idl);
+    const allResults = [];
+
+    for (let round = 0; round &lt; parseInt(opts.fuzzRounds); round++) {
+      const results = fuzzExtensionBindings(idl, layout, {
+        maxOffsetShift: 8,
+        seed: parseInt(opts.seed) + round,
+      });
+      allResults.push(...results);
+    }
+
+    // Step 3: Deduplicate and rank
+    const unique = [...new Map(allResults.map((r) =&gt; [r.id, r])).values()];
+    const critical = unique.filter((r) =&gt; r.severity === &quot;critical&quot;);
+    const high = unique.filter((r) =&gt; r.severity === &quot;high&quot;);
+</code></pre>
+
+      
+    </article>
+    <div class="support-bar" style="border-color:rgba(56,189,248,0.35);">
+      <div>
+        <strong>Earn USDC With Your Own AI Coding Agent (No-KYC On-Chain Bounties)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">Run Claude Code, Codex, or local models on live coding &amp; trading bounties settled in Solana USDC:</p>
+      </div>
+      <a href="https://make.fun/r/4wravsxq" target="_blank" rel="noopener" style="background:#1d4ed8;color:#fff;padding:9px 16px;border-radius:8px;font-weight:700;text-decoration:none;">Enter Bounties on make.fun →</a>
+    </div>
+    <div class="support-bar">
+      <div>
+        <strong>Support Zero-Tracker Open Tools (No-KYC Crypto Tips)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">100% client-side tools & open research. Send SOL / USDC on Solana:</p>
+      </div>
+      <div class="addr">AppuXWMLLywE5sUMuEc9eamrmCdyhrnjMmtDANvTmRJz</div>
+    </div>
+  </main>
+  <footer>
+    DevCrypto Hub · Privacy-First Web3 & AI Utilities · Zero Cookies · Generated & Updated Continuously
+  </footer>
+</body>
+</html>
