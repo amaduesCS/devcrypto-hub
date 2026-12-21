@@ -4,9 +4,9 @@
 
 라이브 사이트: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah-limon.github.io/devcrypto-hub/feed.xml** | AI 인덱스: **https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% 브라우저 로컬 실행 · 로그인/쿠키 없음. **470개 개발자 유틸리티**, **634개 보안·AI 수익화 가이드**, **22개 로열티 프리 오디오 팩** 무료 제공.
+> 100% 브라우저 로컬 실행 · 로그인/쿠키 없음. **471개 개발자 유틸리티**, **634개 보안·AI 수익화 가이드**, **22개 로열티 프리 오디오 팩** 무료 제공.
 
-## 무료 온라인 도구 (470개 라이브)
+## 무료 온라인 도구 (471개 라이브)
 - **[Solana Lamports, SOL & Priority Fee Calculator](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html)** (`Solana`) — Convert SOL to Lamports, estimate Solana compute unit priority fees in micro-lamports, and calculate USD cost instantly.
 - **[EVM Wei / Gwei / ETH & Gas Cost Calculator](https://shah-limon.github.io/devcrypto-hub/tools/evm-gas-calculator.html)** (`EVM / Solidity`) — Convert Wei, Gwei, and ETH accurately and estimate EIP-1559 Ethereum, Base, and Arbitrum transaction gas costs.
 - **[DeFi Impermanent Loss & APY/APR Compounding Calculator](https://shah-limon.github.io/devcrypto-hub/tools/defi-il-calculator.html)** (`DeFi Math`) — Simulate Uniswap v2/v3 / Raydium 50-50 liquidity pool impermanent loss vs HODL and compute exact daily compounding APY.
@@ -315,6 +315,7 @@
 - **[Foundry Fuzz & Invariant Coverage Gap Detector](https://shah-limon.github.io/devcrypto-hub/tools/foundry-fuzz-invariant-coverage-gap-detector.html)** (`Security`) — Paste your Foundry test file to instantly detect missing invariant properties, uncovered fuzz boundaries, and untested state-changing external functions across your smart contract.
 - **[Foundry Fuzz Invariant Correlation Matrix Generator](https://shah-limon.github.io/devcrypto-hub/tools/foundry-fuzz-invariant-correlation-matrix-ge.html)** (`Security`) — Generate a correlation matrix of Solidity storage variable pairs from Foundry invariant fuzzing runs to identify which state variables most frequently co-trigger reverts and guide targeted fuzz sequence construction.
 - **[Foundry Fuzz Invariant Collision Density Calculator](https://shah-limon.github.io/devcrypto-hub/tools/foundry-fuzz-invariant-collision-density-cal.html)** (`Security`) — Calculate how many fuzz runs are needed to find state-collision bugs in Foundry invariant tests using birthday paradox and coverage probability math, with Monte Carlo simulation output.
+- **[Foundry Fuzz Counterexample Replay and Trace Diff Auditor](https://shah-limon.github.io/devcrypto-hub/tools/foundry-fuzz-counterexample-replay-trace-dif.html)** (`Security`) — Replay Foundry fuzz counterexample arguments against a second target or RPC revision and diff call traces to isolate nondeterministic, stateful, or branch-divergent failure causes.
 - **[Foundry Fork Test State Diff Anomaly Detector](https://shah-limon.github.io/devcrypto-hub/tools/foundry-fork-test-state-diff-anomaly-detecto.html)** (`Security`) — Parse Forge test traces and state diffs client-side to flag suspicious storage writes, unexpected balance changes, and privileged-call anomalies in fork tests.
 - **[Foundry Fork Storage Layout Diff & UUPS Upgradeability Audit Tool](https://shah-limon.github.io/devcrypto-hub/tools/foundry-fork-storage-layout-diff-upgradeabil.html)** (`Security`) — Compare on-chain proxy and implementation storage layouts across forks to detect slot collisions, type mismatches, and unsafe upgrades before deploying.
 - **[Foundry Forge Test Generator: Invariant & Fuzz Assertion Builder](https://shah-limon.github.io/devcrypto-hub/tools/foundry-forge-test-assertion-generator-invar.html)** (`Security`) — Generate Foundry Solidity test templates with invariant and fuzz assertions from an ABI signature, state variable names, and risk checklist — client-side, zero-backend.
