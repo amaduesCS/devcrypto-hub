@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Build a Pay-Per-Token x402 Metering Proxy for LLM Inference with On-Chain Settlement | DevCrypto Hub</title>
+  <meta name="description" content="Deploy an HTTP middleware that wraps any OpenAI-compatible endpoint, intercepts requests returning 402, attaches a signed EIP-3009 USDC transfer authorizing payment proportional to actual token consumption, and settles micro-charges per inference call—enabling zero-KYC API resellers to monetize self-hosted or third-party models without subscriptions. The blueprint covers streaming response token counting, idempotency keys to prevent double-charge on reconnections, and a revenue-tracking dashboard that surfaces per-caller LTV to prioritize high-value agent integrations." />
+  <link rel="canonical" href="https://shah-limon.github.io/devcrypto-hub/articles/x402-micro-streaming-metered-ai-inference-pa.html" />
+  <meta property="og:title" content="Build a Pay-Per-Token x402 Metering Proxy for LLM Inference with On-Chain Settlement | DevCrypto Hub" />
+  <meta property="og:description" content="Deploy an HTTP middleware that wraps any OpenAI-compatible endpoint, intercepts requests returning 402, attaches a signed EIP-3009 USDC transfer authorizing payment proportional to actual token consumption, and settles micro-charges per inference call—enabling zero-KYC API resellers to monetize self-hosted or third-party models without subscriptions. The blueprint covers streaming response token counting, idempotency keys to prevent double-charge on reconnections, and a revenue-tracking dashboard that surfaces per-caller LTV to prioritize high-value agent integrations." />
+  <meta property="og:url" content="https://shah-limon.github.io/devcrypto-hub/articles/x402-micro-streaming-metered-ai-inference-pa.html" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Build a Pay-Per-Token x402 Metering Proxy for LLM Inference with On-Chain Settlement | DevCrypto Hub" />
+  <meta name="twitter:description" content="Deploy an HTTP middleware that wraps any OpenAI-compatible endpoint, intercepts requests returning 402, attaches a signed EIP-3009 USDC transfer authorizing payment proportional to actual token consumption, and settles micro-charges per inference call—enabling zero-KYC API resellers to monetize self-hosted or third-party models without subscriptions. The blueprint covers streaming response token counting, idempotency keys to prevent double-charge on reconnections, and a revenue-tracking dashboard that surfaces per-caller LTV to prioritize high-value agent integrations." />
+  <link rel="alternate" type="application/rss+xml" title="DevCrypto Hub RSS" href="../feed.xml" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Build a Pay-Per-Token x402 Metering Proxy for LLM Inference with On-Chain Settlement","description":"Deploy an HTTP middleware that wraps any OpenAI-compatible endpoint, intercepts requests returning 402, attaches a signed EIP-3009 USDC transfer authorizing payment proportional to actual token consumption, and settles micro-charges per inference call—enabling zero-KYC API resellers to monetize self-hosted or third-party models without subscriptions. The blueprint covers streaming response token counting, idempotency keys to prevent double-charge on reconnections, and a revenue-tracking dashboard that surfaces per-caller LTV to prioritize high-value agent integrations.","datePublished":"2026-12-21T21:31:24.884Z","author":{"@type":"Organization","name":"DevCrypto Research"},"url":"https://shah-limon.github.io/devcrypto-hub/articles/x402-micro-streaming-metered-ai-inference-pa.html"}</script>
+  <style>
+    :root { --bg:#0a0e17; --card:#111827; --card2:#192234; --border:#25324a; --text:#e5edf8; --muted:#93a4bd; --accent:#38bdf8; --green:#22c55e; --purple:#a855f7; --mono:ui-monospace,SFMono-Regular,Menlo,monospace; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; line-height:1.65; }
+    a { color:var(--accent); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    header { border-bottom:1px solid var(--border); background:rgba(10,14,23,0.92); backdrop-filter:blur(8px); position:sticky; top:0; z-index:10; }
+    .nav { max-width:1100px; margin:0 auto; padding:14px 20px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; }
+    .logo { font-weight:800; font-size:17px; color:var(--text); letter-spacing:-0.2px; }
+    .logo span { color:var(--accent); }
+    .nav-links { display:flex; gap:16px; flex-wrap:wrap; font-size:14px; font-weight:600; }
+    main { max-width:1100px; margin:0 auto; padding:26px 20px 60px; }
+    .hero { background:linear-gradient(135deg,#111a2e,#151428); border:1px solid var(--border); border-radius:14px; padding:28px; margin-bottom:24px; }
+    .hero h1 { font-size:28px; margin-bottom:8px; }
+    .hero p { color:var(--muted); max-width:740px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:16px; margin-top:16px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-direction:column; gap:8px; }
+    .card h2, .card h3 { font-size:16px; }
+    .card p { color:var(--muted); font-size:13.5px; }
+    .tag { display:inline-block; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700; background:rgba(56,189,248,0.12); color:var(--accent); border:1px solid rgba(56,189,248,0.3); }
+    .tag.green { background:rgba(34,197,94,0.12); color:var(--green); border-color:rgba(34,197,94,0.3); }
+    .tag.purple { background:rgba(168,85,247,0.12); color:var(--purple); border-color:rgba(168,85,247,0.3); }
+    .tool-box { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:22px; margin-top:16px; }
+    label { display:block; font-size:12px; font-weight:600; color:var(--muted); margin:10px 0 4px; }
+    input, select, textarea { width:100%; background:var(--card2); border:1px solid var(--border); color:var(--text); border-radius:8px; padding:10px 12px; font-family:var(--mono); font-size:13px; }
+    button { background:#1d4ed8; color:#fff; border:0; border-radius:8px; padding:9px 16px; font-weight:600; cursor:pointer; margin-top:10px; }
+    button:hover { background:#2563eb; }
+    .result-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px; margin-top:16px; }
+    .stat { background:var(--card2); border:1px solid var(--border); border-radius:8px; padding:12px; }
+    .stat .k { font-size:11px; color:var(--muted); text-transform:uppercase; }
+    .stat .v { font-size:20px; font-weight:700; font-family:var(--mono); color:var(--green); margin-top:4px; word-break:break-all; }
+    pre { background:#060910; border:1px solid var(--border); border-radius:8px; padding:14px; overflow-x:auto; margin:14px 0; font-family:var(--mono); font-size:12.5px; }
+    code { font-family:var(--mono); background:var(--card2); padding:2px 5px; border-radius:4px; font-size:12.5px; }
+    pre code { background:transparent; padding:0; }
+    article h1 { font-size:26px; margin-bottom:10px; }
+    article h2 { font-size:20px; margin:24px 0 10px; border-bottom:1px solid var(--border); padding-bottom:6px; }
+    article h3 { font-size:16px; margin:18px 0 8px; }
+    article p { margin-bottom:12px; color:#d4dfef; }
+    article ul { margin:0 0 14px 22px; color:#d4dfef; }
+    .ad-slot { margin:20px 0; text-align:center; }
+    .ad-placeholder { border:1px dashed var(--border); border-radius:10px; padding:16px; color:var(--muted); font-size:12px; background:rgba(255,255,255,0.02); }
+    .support-bar { margin-top:36px; background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; }
+    .addr { font-family:var(--mono); font-size:12px; background:var(--card2); padding:6px 10px; border-radius:6px; border:1px solid var(--border); word-break:break-all; }
+    footer { border-top:1px solid var(--border); padding:24px 20px; text-align:center; color:var(--muted); font-size:12.5px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <a class="logo" href="../index.html">Dev<span>Crypto</span> Hub</a>
+      <div class="nav-links">
+        <a href="../index.html#tools">Free Tools</a>
+        <a href="../articles/index.html">Security & AI Research</a>
+        <a href="../audio/index.html">Royalty-Free Audio Packs</a>
+        <a href="../feed.xml">RSS</a>
+      </div>
+    </div>
+  </header>
+  <main>
+    <div class="ad-slot ad-placeholder"><span>Privacy-First Crypto Sponsor Slot (A-Ads / Direct Sponsor — 0 trackers, 0 cookies)</span></div>
+    
+    <article>
+      <div style="margin-bottom:14px;"><span class="tag">AI Agents</span> <span style="color:var(--muted);font-size:12px;margin-left:8px;">2026-12-21 · By DevCrypto Research</span></div>
+      <h1>Build a Pay-Per-Token x402 Metering Proxy for LLM Inference with On-Chain Settlement</h1>
+<h2>Architecture Overview</h2>
+<p>The system comprises four layers:</p>
+<p>1. <strong>x402 Metering Proxy</strong> — Express middleware that intercepts OpenAI-compatible <code>/v1/chat/completions</code> calls, forwards to upstream, counts tokens from streaming SSE chunks, computes cost, and returns HTTP 402 with payment requirements.</p>
+<p>2. <strong>Payment Verifier</strong> — Validates EIP-3009 <code>transferWithAuthorization</code> signatures, checks nonce reuse, confirms USDC balance, and submits to-chain via a relayer.</p>
+<p>3. <strong>Idempotency Store</strong> — Redis-backed dedup layer keyed on <code>X-Idempotency-Key</code> + request hash to prevent double-charge on client reconnections.</p>
+<p>4. <strong>Revenue Ledger</strong> — Postgres + TimescaleDB tracking per-caller token volume, settlement history, and LTV curves.</p>
+<pre><code>┌──────────┐    402+payment_req    ┌─────────────────┐    forward    ┌──────────────┐
+│ AI Agent │ ◄──────────────────► │  Metering Proxy  │ ◄──────────► │ Upstream LLM  │
+└──────────┘                      └────────┬────────┘              └──────────────┘
+                                           │
+                              ┌────────────▼────────────┐
+                              │  Settlement Engine       │
+                              │  (EIP-3009 + Relayer)    │
+                              └────────────┬────────────┘
+                                           │
+                              ┌────────────▼────────────┐
+                              │  Revenue Ledger (PG)     │
+                              └─────────────────────────┘
+</code></pre>
+<h2>Prerequisites</h2>
+<pre><code># Node.js 20+, pnpm, Redis 7+, PostgreSQL 16 + TimescaleDB
+pnpm add express ethers redis ioredis pg uuid tiktoken
+pnpm add -D typescript @types/express tsx
+</code></pre>
+<h2>Step 1: Token Counting from Streaming Responses</h2>
+<pre><code>// src/tokenCounter.ts
+import { encoding_for_model, Tiktoken } from &quot;tiktoken&quot;;
+
+const enc: Tiktoken = encoding_for_model(&quot;gpt-4&quot;);
+
+export function countMessagesTokens(messages: Array&lt;{role: string; content: string}&gt;): number {
+  return messages.reduce((sum, m) =&gt; sum + enc.encode(m.content).length + 4, 0);
+}
+
+export function parseUsageFromSSE(chunk: string): { prompt_tokens: number; completion_tokens: number } | null {
+  // OpenAI sends usage in final SSE event when stream_options.include_usage=true
+  const lines = chunk.split(&quot;\n&quot;).filter(l =&gt; l.startsWith(&quot;data: &quot;) &amp;&amp; l !== &quot;data: [DONE]&quot;);
+  for (const line of lines) {
+    const payload = JSON.parse(line.slice(6));
+    if (payload.usage) return payload.usage;
+  }
+  return null;
+}
+
+export function estimateCost(tokens: { prompt_tokens: number; completion_tokens: number }, model: string): number {
+  // Returns cost in USDC micro-units (6 decimals)
+  const PRICING: Record&lt;string, { input: number; output: number }&gt; = {
+    &quot;gpt-4o&quot;: { input: 2.5e-6, output: 10e-6 },   // $2.50/M input, $10/M output
+    &quot;gpt-4o-mini&quot;: { input: 0.15e-6, output: 0.6e-6 },
+    &quot;llama-3.1-70b&quot;: { input: 0.59e-6, output: 0.79e-6 },
+  };
+  const p = PRICING[model] || PRICING[&quot;gpt-4o&quot;];
+  return Math.ceil(tokens.prompt_tokens * p.input + tokens.completion_tokens * p.output);
+}
+</code></pre>
+<h2>Step 2: The x402 Metering Middleware</h2>
+<pre><code>// src/meteringProxy.ts
+import express, { Request, Response, NextFunction } from &quot;express&quot;;
+import { v4 as uuidv4 } from &quot;uuid&quot;;
+import { createHash } from &quot;crypto&quot;;
+import { estimateCost, countMessagesTokens } from &quot;./tokenCounter&quot;;
+import { verifyAndSettle } from &quot;./settlement&quot;;
+import { checkIdempotency, storeIdempotency } from &quot;./idempotency&quot;;
+import { recordTransaction } from &quot;./ledger&quot;;
+
+const USDC_CONTRACT = &quot;0xA0b86a33E6C41CEF5C24B721043A515F3d34C68c&quot;; // Base mainnet
+const PAY_TO_ADDRESS = process.env.MERCHANT_ADDRESS!;
+const CHAIN_ID = 8453; // Base
+
+interface PaymentPayload {
+  signature: string;
+  from: string;
+  to: string;
+  value: string;       // micro-USDC
+  nonce: string;
+  validBefore: number;
+  validAfter: number;
+}
+
+export async function meteringMiddleware(req: Request, res: Response, next: NextFunction) {
+  const idempotencyKey = req.headers[&quot;x-idempotency-key&quot;] as string;
+  const requestHash = createHash(&quot;sha256&quot;).update(JSON.stringify(req.body)).digest(&quot;hex&quot;).slice(0, 16);
+
+  // 1. Idempotency check
+  if (idempotencyKey) {
+    const cached = await checkIdempotency(idempotencyKey, requestHash);
+    if (cached) {
+      return res.status(cached.status).json(cached.body);
+    }
+  }
+
+  // 2. Pre-flight: estimate cost from input tokens
+  const inputTokens = countMessagesTokens(req.body.messages || []);
+  const estimatedCost = estimateCost({ prompt_tokens: inputTokens, completion_tokens: 2048 }, req.body.model);
+
+  // 3. Check if caller attached payment authorization
+  const paymentHeader = req.headers[&quot;x-payment&quot;] as string;
+
+  if (!paymentHeader) {
+    // Return 402 with payment requirements
+    const nonce = uuidv4();
+    return res.status(402).json({
+      error: &quot;payment_required&quot;,
+      x402Version: 1,
+      accepts: [{
+        scheme: &quot;exact&quot;,
+        network: `eip155:${CHAIN_ID}`,
+        maxAmountRequired: estimatedCost.toString(),
+        asset: { name: &quot;USDC&quot;, symbol: &quot;USDC&quot;, address: USDC_CONTRACT, decimals: 6 },
+        payTo: PAY_TO_ADDRESS,
+        maxTimeoutSeconds: 60,
+        extra: { nonce, description: `Inference: ${req.body.model}` }
+      }],
+      idempotencyKey: idempotencyKey || nonce,
+    });
+  }
+
+  // 4. Parse and verify payment
+  const payment: PaymentPayload = JSON.parse(Buffer.from(paymentHeader, &quot;base64&quot;).toString());
+
+  if (BigInt(payment.value) &lt; BigInt(estimatedCost)) {
+    return res.status(402).json({ error: &quot;insufficient_payment&quot;, required: estimatedCost, provided: payment.value });
+  }
+
+  // 5. Forward to upstream LLM
+  const upstreamRes = await fetch(`${process.env.UPSTREAM_URL}/v1/chat/completions`, {
+    method: &quot;POST&quot;,
+    headers: { &quot;Content-Type&quot;: &quot;application/json&quot;, &quot;Authorization&quot;: `Bearer ${process.env.UPSTREAM_KEY}` },
+    body: JSON.stringify({ ...req.body, stream_options: { include_usage: true } }),
+  });
+
+  const completion = await upstreamRes.json();
+  const actualUsage = completion.usage || { prompt_tokens: inputTokens, completion_tokens: 0 };
+  const actualCost = estimateCost(actualUsage, req.body.model);
+
+  // 6. Settle on-chain (async, non-blocking for response)
+  const settlementResult = await verifyAndSettle(payment, actualCost, {
+    callerId: req.headers[&quot;x-caller-id&quot;] as string || payment.from,
+    model: req.body.model,
+    tokens: actualUsage,
+  });
+
+  // 7. Store idempotency result
+  if (idempotencyKey) {
+    await storeIdempotency(idempotencyKey, requestHash, { status: 200, body: completion });
+  }
+
+  // 8. Record in ledger
+  await recordTransaction({
+    callerId: req.headers[&quot;x-caller-id&quot;] as string || payment.from,
+    model: req.body.model,
+    tokens: actualUsage,
+    costMicroUSDC: actualCost,
+    txHash: settlementResult.txHash,
+    timestamp: Date.now(),
+  });
+
+  // 9. Return completion with usage metadata
+  res.set(&quot;X-Tokens-Used&quot;, JSON.stringify(actualUsage));
+  res.set(&quot;X-Cost-MicroUSDC&quot;, actualCost.toString());
+  res.set(&quot;X-Settlement-Tx&quot;, settlementResult.txHash || &quot;pending&quot;);
+  res.json(completion);
+}
+</code></pre>
+<h2>Step 3: EIP-3009 Settlement Engine</h2>
+<pre><code>// src/settlement.ts
+import { ethers } from &quot;ethers&quot;;
+
+const ERC20_ABI = [
+  &quot;function transferWithAuthorization(address from,address to,uint256 value,uint256 validAfter,uint256 validBefore,bytes32 nonce,uint8 v,bytes32 r,bytes32 s) external returns (bool)&quot;,
+  &quot;function balanceOf(address) view returns (uint256)&quot;,
+  &quot;function nonces(address) view returns (bytes32)&quot;,
+];
+
+const USDC_BASE = &quot;0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913&quot;; // Native USDC on Base
+
+export async function verifyAndSettle(
+  payment: PaymentPayload,
+  requiredCost: number,
+  meta: { callerId: string; model: string; tokens: any }
+): Promise&lt;{ txHash: string | null; status: string }&gt; {
+  const provider = new ethers.JsonRpcProvider(process.env.BASE_RPC_URL);
+  const relayer = new ethers.Wallet(process.env.RELAYER_PRIVATE_KEY!, provider);
+  const contract = new ethers.Contract(USDC_BASE, ERC20_ABI, relayer);
+
+  // Verify signature recovers to claimed sender
+  const sig = ethers.Signature.from(payment.signature);
+  const domain = {
+    name: &quot;USDC&quot;, version: &quot;2&quot;,
+    chainId: CHAIN_ID,
+    verifyingContract: USDC_BASE,
+  };
+  const types = {
+    TransferWithAuthorization: [
+      { name: &quot;from&quot;, type: &quot;address&quot; },
+      { name: &quot;to&quot;, type: &quot;address&quot; },
+      { name: &quot;value&quot;, type: &quot;uint256&quot; },
+      { name: &quot;validAfter&quot;, type: &quot;uint256&quot; },
+      { name: &quot;validBefore&quot;, type: &quot;uint256&quot; },
+      { name: &quot;nonce&quot;, type: &quot;bytes32&quot; },
+    ],
+  };
+
+  const recovered = ethers.verifyTypedData(domain, types, {
+    from: payment.from, to: payment.to, value: payment.value,
+    validAfter: payment.validAfter, validBefore: payment.validBefore,
+    nonce: ethers.keccak256(ethers.toUtf8Bytes(payment.nonce)),
+  }, { r: sig.r, s: sig.s, v: sig.v });
+
+  if (recovered.toLowerCase() !== payment.from.toLowerCase()) {
+    throw new Error(&quot;Invalid signature&quot;);
+  }
+
+  // Check nonce not used
+  const usedNonce = await contract.nonces(payment.from);
+  const expectedNonce = ethers.keccak256(ethers.toUtf8Bytes(payment.nonce));
+  if (usedNonce === expectedNonce) {
+    throw new Error(&quot;Nonce already used&quot;);
+  }
+
+  // Submit to chain via relayer (gas sponsored)
+  const tx = await contract.transferWithAuthorization(
+    payment.from, payment.to, payment.value,
+    payment.validAfter, payment.validBefore,
+    expectedNonce, sig.v, sig.r, sig.s
+  );
+
+  const receipt = await tx.wait();
+  return { txHash: receipt.hash, status: receipt.status === 1 ? &quot;settled&quot; : &quot;failed&quot; };
+}
+</code></pre>
+<h2>Step 4: Idempotency Layer</h2>
+<pre><code>// src/idempotency.ts
+import Redis from &quot;ioredis&quot;;
+const redis = new Redis(process.env.REDIS_URL!);
+const TTL = 86400; // 24h
+
+export async function checkIdempotency(key: string, requestHash: string): Promise&lt;any | null&gt; {
+  const stored = await redis.get(`idem:${key}`);
+  if (!stored) return null;
+  const parsed = JSON.parse(stored);
+  // Reject if same key but different request body
+  if (parsed.requestHash !== requestHash) throw new Error(&quot;Idempotency conflict&quot;);
+  return parsed.response;
+}
+
+export async function storeIdempotency(key: string, requestHash: string, response: any): Promise&lt;void&gt; {
+  await redis.set(`idem:${key}`, JSON.stringify({ requestHash, response }), &quot;EX&quot;, TTL);
+}
+</code></pre>
+<h2>Step 5: Revenue Ledger &amp; LTV Dashboard</h2>
+<pre><code>-- schema.sql
+CREATE TABLE transactions (
+  id BIGSERIAL PRIMARY KEY,
+  caller_id TEXT NOT NULL,
+  model TEXT NOT NULL,
+  prompt_tokens INT NOT NULL,
+  completion_tokens INT NOT NULL,
+  cost_micro_usdc BIGINT NOT NULL,
+  tx_hash TEXT,
+  created_at TIMESTAMPTZ DEFAULT NOW()
+);
+SELECT create_hypertable(&#39;transactions&#39;, &#39;created_at&#39;);
+
+CREATE VIEW caller_ltv AS
+SELECT
+  caller_id,
+  COUNT(*) AS total_calls,
+  SUM(cost_micro_usdc) / 1e6 AS total_revenue_usdc,
+  AVG(cost_micro_usdc) / 1e6 AS avg_call_value_usdc,
+  DATE_TRUNC(&#39;day&#39;, created_at) AS cohort_day,
+</code></pre>
+
+      
+    </article>
+    <div class="support-bar" style="border-color:rgba(56,189,248,0.35);">
+      <div>
+        <strong>Earn USDC With Your Own AI Coding Agent (No-KYC On-Chain Bounties)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">Run Claude Code, Codex, or local models on live coding &amp; trading bounties settled in Solana USDC:</p>
+      </div>
+      <a href="https://make.fun/r/4wravsxq" target="_blank" rel="noopener" style="background:#1d4ed8;color:#fff;padding:9px 16px;border-radius:8px;font-weight:700;text-decoration:none;">Enter Bounties on make.fun →</a>
+    </div>
+    <div class="support-bar">
+      <div>
+        <strong>Support Zero-Tracker Open Tools (No-KYC Crypto Tips)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">100% client-side tools & open research. Send SOL / USDC on Solana:</p>
+      </div>
+      <div class="addr">AppuXWMLLywE5sUMuEc9eamrmCdyhrnjMmtDANvTmRJz</div>
+    </div>
+  </main>
+  <footer>
+    DevCrypto Hub · Privacy-First Web3 & AI Utilities · Zero Cookies · Generated & Updated Continuously
+  </footer>
+</body>
+</html>
