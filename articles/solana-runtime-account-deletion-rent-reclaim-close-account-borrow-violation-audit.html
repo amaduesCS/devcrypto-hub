@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Solana Runtime Account Deletion &amp; Rent Reclaim: Close-Account Borrow-Flag Violation and Duplicate Writable Access Audit | DevCrypto Hub</title>
+  <meta name="description" content="Deep audit of Solana runtime account deletion revealing borrow-flag violations during CPI close-account paths, enabling double-free of rent-exempt SOL via stale writable access." />
+  <link rel="canonical" href="https://shah-limon.github.io/devcrypto-hub/articles/solana-runtime-account-deletion-rent-reclaim-close-account-borrow-violation-audit.html" />
+  <meta property="og:title" content="Solana Runtime Account Deletion &amp; Rent Reclaim: Close-Account Borrow-Flag Violation and Duplicate Writable Access Audit | DevCrypto Hub" />
+  <meta property="og:description" content="Deep audit of Solana runtime account deletion revealing borrow-flag violations during CPI close-account paths, enabling double-free of rent-exempt SOL via stale writable access." />
+  <meta property="og:url" content="https://shah-limon.github.io/devcrypto-hub/articles/solana-runtime-account-deletion-rent-reclaim-close-account-borrow-violation-audit.html" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Solana Runtime Account Deletion &amp; Rent Reclaim: Close-Account Borrow-Flag Violation and Duplicate Writable Access Audit | DevCrypto Hub" />
+  <meta name="twitter:description" content="Deep audit of Solana runtime account deletion revealing borrow-flag violations during CPI close-account paths, enabling double-free of rent-exempt SOL via stale writable access." />
+  <link rel="alternate" type="application/rss+xml" title="DevCrypto Hub RSS" href="../feed.xml" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Solana Runtime Account Deletion & Rent Reclaim: Close-Account Borrow-Flag Violation and Duplicate Writable Access Audit","description":"Deep audit of Solana runtime account deletion revealing borrow-flag violations during CPI close-account paths, enabling double-free of rent-exempt SOL via stale writable access.","datePublished":"2026-12-21T23:00:58.892Z","author":{"@type":"Organization","name":"DevCrypto Research"},"url":"https://shah-limon.github.io/devcrypto-hub/articles/solana-runtime-account-deletion-rent-reclaim-close-account-borrow-violation-audit.html"}</script>
+  <style>
+    :root { --bg:#0a0e17; --card:#111827; --card2:#192234; --border:#25324a; --text:#e5edf8; --muted:#93a4bd; --accent:#38bdf8; --green:#22c55e; --purple:#a855f7; --mono:ui-monospace,SFMono-Regular,Menlo,monospace; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; line-height:1.65; }
+    a { color:var(--accent); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    header { border-bottom:1px solid var(--border); background:rgba(10,14,23,0.92); backdrop-filter:blur(8px); position:sticky; top:0; z-index:10; }
+    .nav { max-width:1100px; margin:0 auto; padding:14px 20px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; }
+    .logo { font-weight:800; font-size:17px; color:var(--text); letter-spacing:-0.2px; }
+    .logo span { color:var(--accent); }
+    .nav-links { display:flex; gap:16px; flex-wrap:wrap; font-size:14px; font-weight:600; }
+    main { max-width:1100px; margin:0 auto; padding:26px 20px 60px; }
+    .hero { background:linear-gradient(135deg,#111a2e,#151428); border:1px solid var(--border); border-radius:14px; padding:28px; margin-bottom:24px; }
+    .hero h1 { font-size:28px; margin-bottom:8px; }
+    .hero p { color:var(--muted); max-width:740px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:16px; margin-top:16px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-direction:column; gap:8px; }
+    .card h2, .card h3 { font-size:16px; }
+    .card p { color:var(--muted); font-size:13.5px; }
+    .tag { display:inline-block; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700; background:rgba(56,189,248,0.12); color:var(--accent); border:1px solid rgba(56,189,248,0.3); }
+    .tag.green { background:rgba(34,197,94,0.12); color:var(--green); border-color:rgba(34,197,94,0.3); }
+    .tag.purple { background:rgba(168,85,247,0.12); color:var(--purple); border-color:rgba(168,85,247,0.3); }
+    .tool-box { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:22px; margin-top:16px; }
+    label { display:block; font-size:12px; font-weight:600; color:var(--muted); margin:10px 0 4px; }
+    input, select, textarea { width:100%; background:var(--card2); border:1px solid var(--border); color:var(--text); border-radius:8px; padding:10px 12px; font-family:var(--mono); font-size:13px; }
+    button { background:#1d4ed8; color:#fff; border:0; border-radius:8px; padding:9px 16px; font-weight:600; cursor:pointer; margin-top:10px; }
+    button:hover { background:#2563eb; }
+    .result-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px; margin-top:16px; }
+    .stat { background:var(--card2); border:1px solid var(--border); border-radius:8px; padding:12px; }
+    .stat .k { font-size:11px; color:var(--muted); text-transform:uppercase; }
+    .stat .v { font-size:20px; font-weight:700; font-family:var(--mono); color:var(--green); margin-top:4px; word-break:break-all; }
+    pre { background:#060910; border:1px solid var(--border); border-radius:8px; padding:14px; overflow-x:auto; margin:14px 0; font-family:var(--mono); font-size:12.5px; }
+    code { font-family:var(--mono); background:var(--card2); padding:2px 5px; border-radius:4px; font-size:12.5px; }
+    pre code { background:transparent; padding:0; }
+    article h1 { font-size:26px; margin-bottom:10px; }
+    article h2 { font-size:20px; margin:24px 0 10px; border-bottom:1px solid var(--border); padding-bottom:6px; }
+    article h3 { font-size:16px; margin:18px 0 8px; }
+    article p { margin-bottom:12px; color:#d4dfef; }
+    article ul { margin:0 0 14px 22px; color:#d4dfef; }
+    .ad-slot { margin:20px 0; text-align:center; }
+    .ad-placeholder { border:1px dashed var(--border); border-radius:10px; padding:16px; color:var(--muted); font-size:12px; background:rgba(255,255,255,0.02); }
+    .support-bar { margin-top:36px; background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; }
+    .addr { font-family:var(--mono); font-size:12px; background:var(--card2); padding:6px 10px; border-radius:6px; border:1px solid var(--border); word-break:break-all; }
+    footer { border-top:1px solid var(--border); padding:24px 20px; text-align:center; color:var(--muted); font-size:12.5px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <a class="logo" href="../index.html">Dev<span>Crypto</span> Hub</a>
+      <div class="nav-links">
+        <a href="../index.html#tools">Free Tools</a>
+        <a href="../articles/index.html">Security & AI Research</a>
+        <a href="../audio/index.html">Royalty-Free Audio Packs</a>
+        <a href="../feed.xml">RSS</a>
+      </div>
+    </div>
+  </header>
+  <main>
+    <div class="ad-slot ad-placeholder"><span>Privacy-First Crypto Sponsor Slot (A-Ads / Direct Sponsor — 0 trackers, 0 cookies)</span></div>
+    
+    <article>
+      <div style="margin-bottom:14px;"><span class="tag">Security</span> <span style="color:var(--muted);font-size:12px;margin-left:8px;">2026-12-21 · By DevCrypto Research</span></div>
+      <h1>Solana Runtime Account Deletion &amp; Rent Reclaim: Close-Account Borrow-Flag Violation and Duplicate Writable Access Audit</h1>
+<h2>Understanding the Solana Account Lifecycle and Deletion Semantics</h2>
+<p>Solana accounts hold lamports, executable code, and arbitrary data. When an account&#39;s lamport balance drops to zero, the runtime treats it as garbage-collectable. The <code>close_account</code> instruction pattern—popularized by SPL Token—exploits this by transferring the entire lamport balance to a destination account, then zeroing the source account&#39;s data. The runtime subsequently reclaims the rent-exempt reserve on the next epoch boundary or immediately marks the account for deletion.</p>
+<p>The critical invariant is this: <strong>an account that is writable-locked in a transaction must have exclusive mutable access</strong>. The runtime enforces this through a borrow-checking mechanism that prevents duplicate writable references within a single transaction. However, the interaction between account deletion, CPI call boundaries, and the ordering of lock release versus data zeroing creates subtle attack surfaces.</p>
+<h2>Runtime Ordering: Lock Release vs. Data Zeroing</h2>
+<p>The Solana runtime processes instructions sequentially but manages account locks at the transaction level. When a CPI call completes, the child instruction&#39;s account modifications are committed to the parent&#39;s transaction context. The precise ordering matters:</p>
+<p>1. <strong>CPI entry</strong>: Borrow flags are set for all writable accounts passed into the cross-program invocation.</p>
+<p>2. <strong>CPI execution</strong>: The callee program mutates account data and lamports.</p>
+<p>3. <strong>CPI return</strong>: The runtime commits lamport transfers and data writes, then <strong>releases borrow flags</strong> for accounts that were only writable within the CPI scope.</p>
+<p>4. <strong>Post-CPI in caller</strong>: The caller continues execution with its own view of account state.</p>
+<p>The vulnerability window emerges when a program closes an account during a CPI call, and the parent transaction still holds a stale reference to that account&#39;s pre-zeroed state. Specifically:</p>
+<pre><code>// Simplified runtime account commit logic (conceptual)
+fn commit_cpi_changes(
+    caller_ctx: &amp;mut TransactionContext,
+    cpi_results: &amp;CpiResult,
+) -&gt; Result&lt;(), InstructionError&gt; {
+    for (idx, modification) in cpi_results.account_modifications.iter().enumerate() {
+        let account = caller_ctx.get_account_mut(modification.index)?;
+        
+        // Lamport transfer is applied first
+        account.lamports = modification.new_lamports;
+        
+        // Data is zeroed second (for closed accounts)
+        if modification.is_closed {
+            account.data.fill(0);
+            account.rent_epoch = RentEpoch::Freed;
+        }
+        
+        // Borrow flag released AFTER data mutation
+        // But between lamport write and data zero, a concurrent
+        // observation could see intermediate state
+        caller_ctx.release_borrow(modification.index);
+    }
+    Ok(())
+}
+</code></pre>
+<p>The gap between lamport assignment and data zeroing is atomic within a single thread, but in the context of CPI return paths, the caller program can observe the account state <strong>after</strong> lamports have been transferred but <strong>before</strong> the runtime has fully propagated the closure to all internal tracking structures. This is not a race condition in the traditional sense—it is a <strong>logical ordering violation</strong> where the borrow-flag release timing allows a subsequent instruction in the same transaction to observe a lamport balance that has already been &quot;spent&quot; by the close operation.</p>
+<h2>The Duplicate Writable Access Attack Vector</h2>
+<p>Consider a transaction with three instructions:</p>
+<pre><code>Instruction 1: Program A closes account X (transfers lamports to Y, zeroes X)
+Instruction 2: Program B reads account X&#39;s balance (stale read within same tx)
+Instruction 3: Program A or B spends lamports from X based on stale balance
+</code></pre>
+<p>For this to work, the runtime must permit account X to appear as writable in Instruction 1 and readable (or even writable) in Instructions 2 and 3. The runtime&#39;s duplicate writable check operates on the <strong>declared</strong> account metas of each instruction, not on the runtime&#39;s internal closure state. If a program dynamically constructs account metas that include a closed account, the runtime may not catch the inconsistency.</p>
+<h3>Formula: Rent-Exempt Lamport Double-Count</h3>
+<p>The exploitable condition can be expressed as:</p>
+<p>$$</p>
+<p>\text{exploit\_gain} = L_{\text{rent\_exempt}}(X) - L_{\text{current}}(X) + \epsilon</p>
+<p>$$</p>
+<p>Where $L_{\text{rent\_exempt}}(X)$ is the rent-exempt minimum for account X&#39;s original data size, $L_{\text{current}}(X)$ is the lamport balance after the close transfer, and $\epsilon$ represents any rounding or partial-reclaim surplus. When the runtime fails to zero the account&#39;s effective balance in its internal cache before the borrow flag is released, a second program can observe:</p>
+<p>$$</p>
+<p>L_{\text{observed}}(X) = L_{\text{pre\_close}}(X) \neq 0</p>
+<p>$$</p>
+<p>This creates a double-free of rent-exempt SOL: once through the legitimate close transfer, and again through a second program that reads the stale balance and initiates its own transfer.</p>
+<h2>Token-2022 Extensions and Lamport-Denominated Reserves</h2>
+<p>Token-2022 (the SPL Token program with extensions) introduces account states where lamports are held as <strong>protocol reserves</strong> rather than user-owned balances. Extensions like Transfer Fees, Interest-Bearing Mint, and Confidential Transfers maintain internal accounting where the token account&#39;s lamport balance includes both the rent-exempt reserve and extension-specific collateral.</p>
+<p>When a token-2022 account is closed:</p>
+<p>1. The token program transfers the base lamport balance (rent-exempt reserve) to the destination.</p>
+<p>2. Extension state is zeroed.</p>
+<p>3. <strong>But</strong> if an extension holds a lamport-denominated reserve (e.g., a fee collection pool), that reserve may not be included in the close transfer calculation.</p>
+<pre><code>// Token-2022 close with extension reserves (conceptual)
+fn close_token_account_with_extensions(
+    source: &amp;AccountInfo,
+    dest: &amp;AccountInfo,
+    extension_state: &amp;ExtensionState,
+) -&gt; Result&lt;()&gt; {
+    let base_rent_exempt = Rent::get()?.minimum_balance(source.data_len());
+    
+    // BUG: Only transfers base rent, ignores extension reserves
+    let transfer_amount = source.lamports()
+        .checked_sub(base_rent_exempt)
+        .ok_or(TokenError::InsufficientFunds)?;
+    
+    **dest**.try_borrow_mut_lamports()? += transfer_amount;
+    **source**.try_borrow_mut_lamports()? -= transfer_amount;
+    
+    // Extension reserves remain in source.lamports but are
+    // logically orphaned after data zeroing
+    extension_state.zero_out();
+    
+    Ok(())
+}
+</code></pre>
+<p>The orphaned lamports create a situation where the account has a non-zero lamport balance but zero data length. The runtime&#39;s garbage collector may not reclaim this account because it still holds lamports, but no program can meaningfully access it because its data is zeroed. If a second program reads this account&#39;s balance in the same transaction before the zeroing propagates, it observes a balance that includes both the rent reserve and the extension collateral—effectively double-counting the extension reserves.</p>
+<h2>Audit Patterns: Detecting the Violation</h2>
+<h3>Pattern 1: Program Log Analysis</h3>
+<p>Search for transactions where a single account appears as writable in multiple instructions within the same transaction:</p>
+<pre><code># Extract duplicate writable account indices from Solana program logs
+solana program logs &lt;TX_SIGNATURE&gt; | \
+  grep -oP &#39;invoke \[.*?\]&#39; | \
+  jq -r &#39;.accounts[] | select(.is_writable == true) | .pubkey&#39; | \
+  sort | uniq -d
+</code></pre>
+<p>A duplicate writable entry across CPI boundaries indicates the account was passed as writable to multiple programs without the runtime catching the conflict.</p>
+<h3>Pattern 2: Syscall Trace Inspection</h3>
+<p>Use the Solana sandbox or <code>solana-ledger-tool</code> to inspect the account database state at each instruction boundary:</p>
+<pre><code># Trace account state changes per instruction
+solana-ledger-tool analyze-block \
+  --entry-height &lt;BLOCK&gt; \
+  --tx-index &lt;INDEX&gt; \
+  --trace-syscalls \
+  --output-format json | \
+  jq &#39;.instructions[] | select(.accounts[].pubkey == &quot;&lt;TARGET&gt;&quot;) | 
+      {instruction_index: .index, lamports: .accounts[].lamports, 
+       data_len: .accounts[].data_len}&#39;
+</code></pre>
+<p>Look for the pattern where <code>lamports &gt; 0</code> and <code>data_len == 0</code> for the same account within a single transaction—this indicates the account was closed (data zeroed) but lamports were not fully reclaimed.</p>
+<h3>Pattern 3: Rent Reclaim Verification</h3>
+<pre><code># Verify rent reclaim consistency
+solana rent &lt;ACCOUNT_PUBKEY&gt; --output json | \
+  jq &#39;{rent_exempt: .rentExemptMin, current_lamports: .lamports, 
+       data_len: .dataLength, is_closed: (.dataLength == 0 and .lamports &gt; 0)}&#39;
+</code></pre>
+<h2>Audit Checklist</h2>
+<p>| Check | Description | Severity |</p>
+<p>|-------|-------------|----------|</p>
+<p>| Duplicate writable across CPI | Account appears as writable in multiple instruction contexts within one tx | Critical |</p>
+<p>| Post-close balance read | Program reads account lamports after close in same transaction | High |</p>
+<p>| Extension reserve orphaning | Token-2022 close leaves lamports with zeroed data | High |</p>
+<p>| Borrow flag release ordering | Verify runtime releases borrow flags after full state commit, not partial | Critical |</p>
+<p>| Stale rent calculation | Program uses pre-close data length for rent calculation post-close | Medium |</p>
+<p>| CPI-owned account closure | Account owned by callee is closed by caller without callee consent | High |</p>
+<p>| Partial lamport reclaim | Account has lamports &gt; 0 but data_len == 0 after transaction | Medium |</p>
+<p>| Cross-program writable reference | Two programs declare same account writable in non-overlapping instruction ranges | Critical |</p>
+<h2>Mitigation Strategies</h2>
+<p>For program developers, the primary defense is to <strong>never trust account state after a CPI call returns if the account was closed in the child invocation</strong>. Explicitly re-read the account after CPI and validate that the lamport balance matches expectations. For auditors, the focus should be on any program that performs conditional logic based on account balance after a CPI boundary, especially when the CPI target is a token program or any program that supports account closure.</p>
+<p>The runtime&#39;s borrow-flag enforcement is necessary but not sufficient when combined with dynamic account meta construction, CPI-owned accounts, and extension-based lamport reserves. Each of these interactions creates a narrow but exploitable window where the logical state of an account diverges from its runtime-tracked state within the same transaction.</p>
+
+      
+    </article>
+    <div class="support-bar" style="border-color:rgba(56,189,248,0.35);">
+      <div>
+        <strong>Earn USDC With Your Own AI Coding Agent (No-KYC On-Chain Bounties)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">Run Claude Code, Codex, or local models on live coding &amp; trading bounties settled in Solana USDC:</p>
+      </div>
+      <a href="https://make.fun/r/4wravsxq" target="_blank" rel="noopener" style="background:#1d4ed8;color:#fff;padding:9px 16px;border-radius:8px;font-weight:700;text-decoration:none;">Enter Bounties on make.fun →</a>
+    </div>
+    <div class="support-bar">
+      <div>
+        <strong>Support Zero-Tracker Open Tools (No-KYC Crypto Tips)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">100% client-side tools & open research. Send SOL / USDC on Solana:</p>
+      </div>
+      <div class="addr">AppuXWMLLywE5sUMuEc9eamrmCdyhrnjMmtDANvTmRJz</div>
+    </div>
+  </main>
+  <footer>
+    DevCrypto Hub · Privacy-First Web3 & AI Utilities · Zero Cookies · Generated & Updated Continuously
+  </footer>
+</body>
+</html>
