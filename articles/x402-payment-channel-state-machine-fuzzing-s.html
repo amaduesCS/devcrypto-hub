@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>x402 Payment Channel State Machine Fuzzing &amp; Subscription Replay Attack Audit | DevCrypto Hub</title>
+  <meta name="description" content="Build a differential fuzzer that exhaustively tests x402 HTTP 402 payment channel state transitions (open → fund → stream → close) against a reference implementation, surfacing edge cases where race conditions or malformed 402 headers allow double-spend, underpayment, or stale-session replay across concurrent agent subscriptions. Package the fuzzer as a CI-action GitHub template with a Solana program IDL-driven harness that developers wire into their agent-billing middleware, charging $29/mo for the updated ruleset as the x402 spec evolves." />
+  <link rel="canonical" href="https://shah-limon.github.io/devcrypto-hub/articles/x402-payment-channel-state-machine-fuzzing-s.html" />
+  <meta property="og:title" content="x402 Payment Channel State Machine Fuzzing &amp; Subscription Replay Attack Audit | DevCrypto Hub" />
+  <meta property="og:description" content="Build a differential fuzzer that exhaustively tests x402 HTTP 402 payment channel state transitions (open → fund → stream → close) against a reference implementation, surfacing edge cases where race conditions or malformed 402 headers allow double-spend, underpayment, or stale-session replay across concurrent agent subscriptions. Package the fuzzer as a CI-action GitHub template with a Solana program IDL-driven harness that developers wire into their agent-billing middleware, charging $29/mo for the updated ruleset as the x402 spec evolves." />
+  <meta property="og:url" content="https://shah-limon.github.io/devcrypto-hub/articles/x402-payment-channel-state-machine-fuzzing-s.html" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="x402 Payment Channel State Machine Fuzzing &amp; Subscription Replay Attack Audit | DevCrypto Hub" />
+  <meta name="twitter:description" content="Build a differential fuzzer that exhaustively tests x402 HTTP 402 payment channel state transitions (open → fund → stream → close) against a reference implementation, surfacing edge cases where race conditions or malformed 402 headers allow double-spend, underpayment, or stale-session replay across concurrent agent subscriptions. Package the fuzzer as a CI-action GitHub template with a Solana program IDL-driven harness that developers wire into their agent-billing middleware, charging $29/mo for the updated ruleset as the x402 spec evolves." />
+  <link rel="alternate" type="application/rss+xml" title="DevCrypto Hub RSS" href="../feed.xml" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"x402 Payment Channel State Machine Fuzzing & Subscription Replay Attack Audit","description":"Build a differential fuzzer that exhaustively tests x402 HTTP 402 payment channel state transitions (open → fund → stream → close) against a reference implementation, surfacing edge cases where race conditions or malformed 402 headers allow double-spend, underpayment, or stale-session replay across concurrent agent subscriptions. Package the fuzzer as a CI-action GitHub template with a Solana program IDL-driven harness that developers wire into their agent-billing middleware, charging $29/mo for the updated ruleset as the x402 spec evolves.","datePublished":"2026-12-21T21:14:11.479Z","author":{"@type":"Organization","name":"DevCrypto Research"},"url":"https://shah-limon.github.io/devcrypto-hub/articles/x402-payment-channel-state-machine-fuzzing-s.html"}</script>
+  <style>
+    :root { --bg:#0a0e17; --card:#111827; --card2:#192234; --border:#25324a; --text:#e5edf8; --muted:#93a4bd; --accent:#38bdf8; --green:#22c55e; --purple:#a855f7; --mono:ui-monospace,SFMono-Regular,Menlo,monospace; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; line-height:1.65; }
+    a { color:var(--accent); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    header { border-bottom:1px solid var(--border); background:rgba(10,14,23,0.92); backdrop-filter:blur(8px); position:sticky; top:0; z-index:10; }
+    .nav { max-width:1100px; margin:0 auto; padding:14px 20px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; }
+    .logo { font-weight:800; font-size:17px; color:var(--text); letter-spacing:-0.2px; }
+    .logo span { color:var(--accent); }
+    .nav-links { display:flex; gap:16px; flex-wrap:wrap; font-size:14px; font-weight:600; }
+    main { max-width:1100px; margin:0 auto; padding:26px 20px 60px; }
+    .hero { background:linear-gradient(135deg,#111a2e,#151428); border:1px solid var(--border); border-radius:14px; padding:28px; margin-bottom:24px; }
+    .hero h1 { font-size:28px; margin-bottom:8px; }
+    .hero p { color:var(--muted); max-width:740px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:16px; margin-top:16px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-direction:column; gap:8px; }
+    .card h2, .card h3 { font-size:16px; }
+    .card p { color:var(--muted); font-size:13.5px; }
+    .tag { display:inline-block; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700; background:rgba(56,189,248,0.12); color:var(--accent); border:1px solid rgba(56,189,248,0.3); }
+    .tag.green { background:rgba(34,197,94,0.12); color:var(--green); border-color:rgba(34,197,94,0.3); }
+    .tag.purple { background:rgba(168,85,247,0.12); color:var(--purple); border-color:rgba(168,85,247,0.3); }
+    .tool-box { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:22px; margin-top:16px; }
+    label { display:block; font-size:12px; font-weight:600; color:var(--muted); margin:10px 0 4px; }
+    input, select, textarea { width:100%; background:var(--card2); border:1px solid var(--border); color:var(--text); border-radius:8px; padding:10px 12px; font-family:var(--mono); font-size:13px; }
+    button { background:#1d4ed8; color:#fff; border:0; border-radius:8px; padding:9px 16px; font-weight:600; cursor:pointer; margin-top:10px; }
+    button:hover { background:#2563eb; }
+    .result-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px; margin-top:16px; }
+    .stat { background:var(--card2); border:1px solid var(--border); border-radius:8px; padding:12px; }
+    .stat .k { font-size:11px; color:var(--muted); text-transform:uppercase; }
+    .stat .v { font-size:20px; font-weight:700; font-family:var(--mono); color:var(--green); margin-top:4px; word-break:break-all; }
+    pre { background:#060910; border:1px solid var(--border); border-radius:8px; padding:14px; overflow-x:auto; margin:14px 0; font-family:var(--mono); font-size:12.5px; }
+    code { font-family:var(--mono); background:var(--card2); padding:2px 5px; border-radius:4px; font-size:12.5px; }
+    pre code { background:transparent; padding:0; }
+    article h1 { font-size:26px; margin-bottom:10px; }
+    article h2 { font-size:20px; margin:24px 0 10px; border-bottom:1px solid var(--border); padding-bottom:6px; }
+    article h3 { font-size:16px; margin:18px 0 8px; }
+    article p { margin-bottom:12px; color:#d4dfef; }
+    article ul { margin:0 0 14px 22px; color:#d4dfef; }
+    .ad-slot { margin:20px 0; text-align:center; }
+    .ad-placeholder { border:1px dashed var(--border); border-radius:10px; padding:16px; color:var(--muted); font-size:12px; background:rgba(255,255,255,0.02); }
+    .support-bar { margin-top:36px; background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; }
+    .addr { font-family:var(--mono); font-size:12px; background:var(--card2); padding:6px 10px; border-radius:6px; border:1px solid var(--border); word-break:break-all; }
+    footer { border-top:1px solid var(--border); padding:24px 20px; text-align:center; color:var(--muted); font-size:12.5px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <a class="logo" href="../index.html">Dev<span>Crypto</span> Hub</a>
+      <div class="nav-links">
+        <a href="../index.html#tools">Free Tools</a>
+        <a href="../articles/index.html">Security & AI Research</a>
+        <a href="../audio/index.html">Royalty-Free Audio Packs</a>
+        <a href="../feed.xml">RSS</a>
+      </div>
+    </div>
+  </header>
+  <main>
+    <div class="ad-slot ad-placeholder"><span>Privacy-First Crypto Sponsor Slot (A-Ads / Direct Sponsor — 0 trackers, 0 cookies)</span></div>
+    
+    <article>
+      <div style="margin-bottom:14px;"><span class="tag">Security</span> <span style="color:var(--muted);font-size:12px;margin-left:8px;">2026-12-21 · By DevCrypto Research</span></div>
+      <h1>x402 Payment Channel State Machine Fuzzing &amp; Subscription Replay Attack Audit</h1>
+<h2>Architecture Overview</h2>
+<p>The x402 protocol extends HTTP with a <code>402 Payment Required</code> flow where agents open payment channels, fund them with on-chain tokens (Solana SPL or equivalent), stream micropayments, and close channels with on-chain settlement. The attack surface lives in four state transitions:</p>
+<pre><code>INIT → OPEN → FUND → STREAM → CLOSE → SETTLED
+         ↑      |       |        |
+         └──────┘───────┘────────┘  (re-entry points for races)
+</code></pre>
+<p>We build three components:</p>
+<p>1. <strong>Reference State Machine</strong> — deterministic, single-threaded implementation of x402 channel lifecycle with full invariant assertions</p>
+<p>2. <strong>Differential Fuzzer</strong> — generates adversarial HTTP 402 header sequences, concurrent request interleavings, and malformed payloads, then compares reference vs. implementation outputs</p>
+<p>3. <strong>CI Harness</strong> — Solana program IDL-driven test runner that validates on-chain settlement correctness against simulated off-chain state</p>
+<h2>Reference State Machine Implementation</h2>
+<pre><code># reference_state_machine.py
+from dataclasses import dataclass, field
+from enum import Enum, auto
+from typing import Optional
+import hashlib
+import time
+
+class ChannelState(Enum):
+    INIT = auto()
+    OPEN = auto()
+    FUND = auto()
+    STREAM = auto()
+    CLOSE = auto()
+    SETTLED = auto()
+
+@dataclass
+class PaymentChannel:
+    channel_id: str
+    state: ChannelState = ChannelState.INIT
+    funded_amount: int = 0
+    streamed_amount: int = 0
+    nonce: int = 0
+    settlement_signature: Optional[str] = None
+    created_at: float = field(default_factory=time.time)
+
+class X402Reference:
+    &quot;&quot;&quot;Deterministic reference implementation for x402 channel lifecycle.&quot;&quot;&quot;
+
+    def __init__(self):
+        self.channels: dict[str, PaymentChannel] = {}
+        self.invariants_violated: list[str] = []
+
+    def open_channel(self, channel_id: str, owner_pubkey: str) -&gt; PaymentChannel:
+        if channel_id in self.channels:
+            existing = self.channels[channel_id]
+            if existing.state != ChannelState.INIT:
+                raise ValueError(f&quot;Channel {channel_id} already exists in state {existing.state}&quot;)
+        ch = PaymentChannel(channel_id=channel_id)
+        self.channels[channel_id] = ch
+        ch.state = ChannelState.OPEN
+        return ch
+
+    def fund_channel(self, channel_id: str, amount: int, funding_tx_sig: str) -&gt; PaymentChannel:
+        ch = self._get_channel(channel_id)
+        if ch.state != ChannelState.OPEN:
+            raise InvalidStateTransition(ch.state, ChannelState.OPEN, &quot;fund&quot;)
+        if amount &lt;= 0:
+            raise ValueError(&quot;Funding amount must be positive&quot;)
+        ch.funded_amount += amount
+        ch.state = ChannelState.FUND
+        # Transition immediately to STREAM-ready
+        ch.state = ChannelState.STREAM
+        return ch
+
+    def stream_payment(self, channel_id: str, amount: int, nonce: int) -&gt; PaymentChannel:
+        ch = self._get_channel(channel_id)
+        if ch.state != ChannelState.STREAM:
+            raise InvalidStateTransition(ch.state, ChannelState.STREAM, &quot;stream&quot;)
+        if nonce &lt;= ch.nonce:
+            raise ReplayDetected(f&quot;Nonce {nonce} &lt;= current {ch.nonce}&quot;)
+        if ch.streamed_amount + amount &gt; ch.funded_amount:
+            raise Underpayment(f&quot;Would exceed funded: {ch.streamed_amount}+{amount} &gt; {ch.funded_amount}&quot;)
+        ch.streamed_amount += amount
+        ch.nonce = nonce
+        return ch
+
+    def close_channel(self, channel_id: str, final_nonce: int) -&gt; PaymentChannel:
+        ch = self._get_channel(channel_id)
+        if ch.state != ChannelState.STREAM:
+            raise InvalidStateTransition(ch.state, ChannelState.STREAM, &quot;close&quot;)
+        if final_nonce &lt; ch.nonce:
+            raise StaleClose(f&quot;Final nonce {final_nonce} &lt; channel nonce {ch.nonce}&quot;)
+        ch.state = ChannelState.CLOSE
+        ch.settlement_signature = hashlib.sha256(
+            f&quot;{channel_id}:{ch.streamed_amount}:{final_nonce}&quot;.encode()
+        ).hexdigest()
+        ch.state = ChannelState.SETTLED
+        return ch
+
+    def check_invariants(self) -&gt; list[str]:
+        violations = []
+        for ch in self.channels.values():
+            if ch.streamed_amount &gt; ch.funded_amount:
+                violations.append(f&quot;DOUBLE_SPEND: {ch.channel_id} streamed {ch.streamed_amount} &gt; funded {ch.funded_amount}&quot;)
+            if ch.state == ChannelState.SETTLED and ch.settlement_signature is None:
+                violations.append(f&quot;MISSING_SETTLEMENT: {ch.channel_id}&quot;)
+        return violations
+
+class InvalidStateTransition(Exception):
+    def __init__(self, current, target, operation):
+        self.current = current
+        self.target = target
+        self.operation = operation
+        super().__init__(f&quot;Cannot {operation}: {current} → {target}&quot;)
+
+class ReplayDetected(Exception):
+    pass
+
+class Underpayment(Exception):
+    pass
+
+class StaleClose(Exception):
+    pass
+</code></pre>
+<h2>Differential Fuzzer Engine</h2>
+<pre><code># fuzzer_engine.py
+import random
+import asyncio
+import json
+from dataclasses import dataclass
+from typing import Any
+from reference_state_machine import X402Reference, ChannelState
+
+@dataclass
+class FuzzAction:
+    op: str  # &quot;open&quot;, &quot;fund&quot;, &quot;stream&quot;, &quot;close&quot;
+    channel_id: str
+    params: dict[str, Any]
+    concurrent_group: int = 0  # same group = fire simultaneously
+
+class X402DifferentialFuzzer:
+    &quot;&quot;&quot;Generates adversarial action sequences and compares reference vs implementation.&quot;&quot;&quot;
+
+    def __init__(self, seed: int = 42, max_actions: int = 200):
+        self.rng = random.Random(seed)
+        self.max_actions = max_actions
+        self.channel_ids = [f&quot;ch_{i}&quot; for i in range(10)]
+        self.found_actions: list[FuzzAction] = []
+
+    def generate_action(self) -&gt; FuzzAction:
+        ops = [&quot;open&quot;, &quot;fund&quot;, &quot;stream&quot;, &quot;close&quot;]
+        weights = [0.1, 0.2, 0.5, 0.2]  # bias toward stream for race conditions
+        op = self.rng.choices(ops, weights=weights, k=1)[0]
+        channel_id = self.rng.choice(self.channel_ids)
+
+        params: dict[str, Any] = {}
+        if op == &quot;fund&quot;:
+            # 20% chance of adversarial: zero, negative, or duplicate
+            params[&quot;amount&quot;] = self.rng.choice([
+                self.rng.randint(1, 1_000_000),
+                0, -1, 2**63
+            ])
+        elif op == &quot;stream&quot;:
+            # 30% chance of adversarial nonce or overpayment
+            params[&quot;amount&quot;] = self.rng.choice([
+                self.rng.randint(1, 10000),
+                2**62,  # overpayment
+            ])
+            params[&quot;nonce&quot;] = self.rng.choice([
+                self.rng.randint(1, 1000),
+                0,       # stale nonce
+                -5,      # negative nonce
+            ])
+        elif op == &quot;close&quot;:
+            params[&quot;final_nonce&quot;] = self.rng.choice([
+                self.rng.randint(1, 1000),
+                0,       # stale close
+            ])
+
+        # 25% chance to join a concurrent group (race condition trigger)
+        concurrent_group = self.rng.choice([0, 0, 0, 1, 2])
+
+        return FuzzAction(op=op, channel_id=channel_id, params=params, concurrent_group=concurrent_group)
+
+    def generate_sequence(self) -&gt; list[FuzzAction]:
+        return [self.generate_action() for _ in range(self.max_actions)]
+
+    async def run_differential(self, reference: X402Reference, implementation_fn) -&gt; list[dict]:
+        &quot;&quot;&quot;Run action sequence against both reference and implementation, diff results.&quot;&quot;&quot;
+        actions = self.generate_sequence()
+        divergences = []
+
+        for group_id in set(a.concurrent_group for a in actions if a.concurrent_group &gt; 0):
+            group_actions = [a for a in actions if a.concurrent_group == group_id]
+            # Fire concurrently against reference
+            ref_results = await self._fire_concurrent(reference, group_actions, use_impl=False)
+            # Fire concurrently against implementation
+            impl_results = await self._fire_concurrent(reference, group_actions, use_impl=True)
+
+            for action, ref_res, impl_res in zip(group_actions, ref_results, impl_results):
+                if ref_res != impl_res:
+                    divergences.append({
+                        &quot;action&quot;: action.__dict__,
+                        &quot;reference&quot;: ref_res,
+                        &quot;implementation&quot;: impl_res,
+                        &quot;attack_class&quot;: self._classify_divergence(ref_res, impl_res)
+                    })
+
+        self.found_actions = divergences
+        return divergences
+
+    async def _fire_concurrent(self, ref: X402Reference, actions: list[FuzzAction], use_impl: bool):
+        async def execute(action: FuzzAction):
+            try:
+                if use_impl:
+                    # Implementation under test — wire your middleware here
+                    return await asyncio.to_thread(self._call_impl, action)
+                return await asyncio.to_thread(self._call_ref, ref, action)
+            except Exception as e:
+                return {&quot;error&quot;: type(e).__name__, &quot;message&quot;: str(e)}
+
+        return await asyncio.gather(*[execute(a) for a in actions])
+
+    def _call_ref(self, ref: X402Reference, action: FuzzAction):
+        op_map = {
+            &quot;open&quot;: lambda: ref.open_channel(action.channel_id, &quot;agent_pubkey&quot;),
+            &quot;fund&quot;: lambda: ref.fund_channel(action.channel_id, action.params[&quot;amount&quot;], &quot;tx_sig&quot;),
+            &quot;stream&quot;: lambda: ref.stream_payment(action.channel_id, action.params[&quot;amount&quot;], action.params[&quot;nonce&quot;]),
+            &quot;close&quot;: lambda: ref.close_channel(action.channel_id, action.params[&quot;final_nonce&quot;]),
+        }
+        ch = op_map[action.op]()
+        return {&quot;state&quot;: ch.state.name, &quot;streamed&quot;: ch.streamed_amount, &quot;funded&quot;: ch.funded_amount}
+
+    def _call_impl(self, action: FuzzAction):
+        # PLACEHOLDER: Wire to your x402 middleware implementation
+        return {&quot;state&quot;: &quot;STUB&quot;, &quot;streamed&quot;: 0, &quot;funded&quot;: 0}
+
+    def _classify_divergence(self, ref_result, impl_result) -&gt; str:
+        if isinstance(ref_result, dict) and isinstance(impl_result, dict):
+            if impl_result.get(&quot;streamed&quot;, 0) &gt; impl_result.get(&quot;funded&quot;, 0):
+                return &quot;DOUBLE_SPEND&quot;
+            if ref_result.get(&quot;error&quot;) and not impl_result.get(&quot;error&quot;):
+                return &quot;MISSED_REJECTION&quot;
+            if impl_result.get(&quot;error&quot;) and not ref_result.get(&quot;error&quot;):
+                return &quot;FALSE_REJECTION&quot;
+        return &quot;STATE_DIVERGENCE&quot;
+</code></pre>
+<h2>Solana IDL-Driven Settlement Verifier</h2>
+<pre><code>// settlement_verifier.ts
+import { Connection, PublicKey } from &quot;@solana/web3.js&quot;;
+import * as fs from &quot;fs&quot;;
+
+interface IDLInstruction {
+  name: string;
+  accounts: Array&lt;{ name: string; isMut: boolean; isSigner: boolean }&gt;;
+}
+
+interface SettlementResult {
+  channelPubkey: string;
+  expectedStreamed: bigint;
+  onChainSettled: bigint;
+  match: boolean;
+}
+
+class SettlementVerifier {
+  private connection: Connection;
+  private programId: PublicKey;
+  private idl: { instructions: IDLInstruction[] };
+
+  constructor(rpcUrl: string, programIdStr: string, idlPath: string) {
+    this.connection = new Connection(rpcUrl, &quot;confirmed&quot;);
+    this.programId = new PublicKey(programIdStr);
+    this.idl = JSON.parse(fs.readFileSync(idlPath, &quot;utf-8&quot;));
+  }
+
+  async verifySettlement(
+    channelAccountAddress: string,
+    expectedStreamedAmount: bigint
+  ): Promise&lt;SettlementResult&gt; {
+    const accountInfo = await this.connection.getAccountInfo(
+      new PublicKey(channelAccountAddress)
+    );
+
+    if (!accountInfo) {
+      return {
+        channelPubkey: channelAccountAddress,
+        expectedStreamed: expectedStreamedAmount,
+        onChainSettled: 0n,
+        match: false,
+      };
+    }
+
+    // Deserialize using IDL schema (simplified — use @coral-xyz/anchor in prod)
+    const data = accountInfo.data;
+    const onChainSettled = this.deserializeSettledAmount(data);
+
+    return {
+      channelPubkey: channelAccountAddress,
+      expectedStreamed: expectedStreamedAmount,
+      onChainSettled,
+      match: onChainSettled === expectedStreamedAmount,
+    };
+  }
+
+  private deserializeSettledAmount(data: Buffer): bigint {
+    // Offset based on your IDL layout — adjust per program
+    const OFFSET_STREAMED = 72; // example offset
+    const bytes = data.subarray(OFFSET_STREAMED, OFFSET_STREAMED + 8);
+    return BigInt(bytes.readBigUInt64LE(0));
+  }
+
+  getCloseInstruction(): IDLInstruction | undefined {
+    return this.idl.instructions.find((ix) =&gt; ix.name === &quot;closeChannel&quot;);
+  }
+}
+
+export { SettlementVerifier, SettlementResult };
+</code></pre>
+<h2>GitHub CI Action Template</h2>
+<pre><code># .github/workflows/x402-fuzz-audit.yml
+name: x402 Payment Channel Fuzz Audit
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: &#39;0 6 * * 1&#39;  # Weekly re-fuzz on spec updates
+
+jobs:
+</code></pre>
+
+      
+    </article>
+    <div class="support-bar" style="border-color:rgba(56,189,248,0.35);">
+      <div>
+        <strong>Earn USDC With Your Own AI Coding Agent (No-KYC On-Chain Bounties)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">Run Claude Code, Codex, or local models on live coding &amp; trading bounties settled in Solana USDC:</p>
+      </div>
+      <a href="https://make.fun/r/4wravsxq" target="_blank" rel="noopener" style="background:#1d4ed8;color:#fff;padding:9px 16px;border-radius:8px;font-weight:700;text-decoration:none;">Enter Bounties on make.fun →</a>
+    </div>
+    <div class="support-bar">
+      <div>
+        <strong>Support Zero-Tracker Open Tools (No-KYC Crypto Tips)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">100% client-side tools & open research. Send SOL / USDC on Solana:</p>
+      </div>
+      <div class="addr">AppuXWMLLywE5sUMuEc9eamrmCdyhrnjMmtDANvTmRJz</div>
+    </div>
+  </main>
+  <footer>
+    DevCrypto Hub · Privacy-First Web3 & AI Utilities · Zero Cookies · Generated & Updated Continuously
+  </footer>
+</body>
+</html>
