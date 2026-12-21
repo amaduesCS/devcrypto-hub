@@ -4,9 +4,9 @@
 
 在线站点：**https://shah-limon.github.io/devcrypto-hub/** ｜ RSS：**https://shah-limon.github.io/devcrypto-hub/feed.xml** ｜ AI 索引：**https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **250 款免费开发/链上/AI 计算器**、**291 篇实战安全与无 KYC 变现蓝图**，以及 **14 套免版权游戏音乐与音效包**。
+> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **252 款免费开发/链上/AI 计算器**、**291 篇实战安全与无 KYC 变现蓝图**，以及 **14 套免版权游戏音乐与音效包**。
 
-## 免费在线工具（已上线 250 款）
+## 免费在线工具（已上线 252 款）
 | 工具名称 | 分类 | 在线直达 |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -83,6 +83,7 @@
 | **Token-2022 Account Rent Exemption & Extension Cost Calculator** | `Solana` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-token-2022-account-rent-exemption-cal.html) |
 | **Solana Stake Account Rent & Delegation Optimizer** | `Solana` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-stake-account-rent-delegation-optimiz.html) |
 | **Solana Slot Clock Drift & Transaction Confirmation Timing Estimator** | `Solana` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-slot-clock-drift-latency-estimator-co.html) |
+| **Solana Rent-Exemption & Account Lifecycle Cost Calculator** | `DevTools` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-rent-exemption-lamport-calculator-anc.html) |
 | **Solana Account Size & Rent-Exemption Lamports Calculator** | `Solana` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-rent-exemption-calculator.html) |
 | **Solana Rent-Exemption Lamport Calculator** | `DevTools` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-rent-exemption-calculator-live-lampor.html) |
 | **Solana Rent-Exempt Balance Calculator** | `Solana` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-rent-exemption-calculator-account-cre.html) |
@@ -165,6 +166,7 @@
 | **2026 LLM API vs Local GPU Cost & Break-Even Calculator** | `Local AI` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/llm-api-cost-comparator.html) |
 | **JWT Security Auditor: alg=none, Expiry & Claim Inspector** | `Security` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/jwt-security-auditor-workbench.html) |
 | **JSON to TypeScript Interface & Zod Schema Generator** | `DevTools` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/json-schema-typescript-converter.html) |
+| **GCP Region Price Lookup by Account Region** | `DevTools` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/gcp-region-price-lookup.html) |
 | **Foundry Storage Layout Upgrade Slot Collision Checker** | `Security` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/foundry-storage-layout-upgrade-slot-collisio.html) |
 | **Foundry Storage Layout Upgrade Collision Diff Auditor** | `Security` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/foundry-storage-layout-upgrade-collision-dif.html) |
 | **Foundry Storage Layout Upgrade Collision Checker** | `Security` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/foundry-storage-layout-upgrade-collision-che.html) |
