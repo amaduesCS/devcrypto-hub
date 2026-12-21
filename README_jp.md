@@ -4,9 +4,9 @@
 
 ライブサイト: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah-limon.github.io/devcrypto-hub/feed.xml** | AIインデックス: **https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% ブラウザ完結・登録不要・Cookieゼロ。**259 個の開発者ツール**、**304 本のセキュリティ・AI収益化ガイド**、**14 セットのロイヤリティフリー音源**を無料公開中。
+> 100% ブラウザ完結・登録不要・Cookieゼロ。**260 個の開発者ツール**、**304 本のセキュリティ・AI収益化ガイド**、**14 セットのロイヤリティフリー音源**を無料公開中。
 
-## インタラクティブツール一覧 (259)
+## インタラクティブツール一覧 (260)
 - **[Solana Lamports, SOL & Priority Fee Calculator](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html)** (`Solana`) — Convert SOL to Lamports, estimate Solana compute unit priority fees in micro-lamports, and calculate USD cost instantly.
 - **[EVM Wei / Gwei / ETH & Gas Cost Calculator](https://shah-limon.github.io/devcrypto-hub/tools/evm-gas-calculator.html)** (`EVM / Solidity`) — Convert Wei, Gwei, and ETH accurately and estimate EIP-1559 Ethereum, Base, and Arbitrum transaction gas costs.
 - **[DeFi Impermanent Loss & APY/APR Compounding Calculator](https://shah-limon.github.io/devcrypto-hub/tools/defi-il-calculator.html)** (`DeFi Math`) — Simulate Uniswap v2/v3 / Raydium 50-50 liquidity pool impermanent loss vs HODL and compute exact daily compounding APY.
@@ -179,6 +179,7 @@
 - **[Foundry Gas Cost Estimator & Optimization Advisor](https://shah-limon.github.io/devcrypto-hub/tools/foundry-gas-cost-estimator-solidity-optimiza.html)** (`EVM`) — Free browser tool that analyzes Solidity function patterns, estimates Foundry gas costs for common operations, and recommends optimization strategies with projected savings.
 - **[Foundry Fuzz Invariant Correlation Matrix Generator](https://shah-limon.github.io/devcrypto-hub/tools/foundry-fuzz-invariant-correlation-matrix-ge.html)** (`Security`) — Generate a correlation matrix of Solidity storage variable pairs from Foundry invariant fuzzing runs to identify which state variables most frequently co-trigger reverts and guide targeted fuzz sequence construction.
 - **[Foundry Fork Test State Diff Anomaly Detector](https://shah-limon.github.io/devcrypto-hub/tools/foundry-fork-test-state-diff-anomaly-detecto.html)** (`Security`) — Parse Forge test traces and state diffs client-side to flag suspicious storage writes, unexpected balance changes, and privileged-call anomalies in fork tests.
+- **[Foundry Fork Storage Layout Diff & UUPS Upgradeability Audit Tool](https://shah-limon.github.io/devcrypto-hub/tools/foundry-fork-storage-layout-diff-upgradeabil.html)** (`Security`) — Compare on-chain proxy and implementation storage layouts across forks to detect slot collisions, type mismatches, and unsafe upgrades before deploying.
 - **[Foundry Forge Test Generator: Invariant & Fuzz Assertion Builder](https://shah-limon.github.io/devcrypto-hub/tools/foundry-forge-test-assertion-generator-invar.html)** (`Security`) — Generate Foundry Solidity test templates with invariant and fuzz assertions from an ABI signature, state variable names, and risk checklist — client-side, zero-backend.
 - **[Foundry ABI Encode/Decode Calldata Visual Inspector](https://shah-limon.github.io/devcrypto-hub/tools/foundry-abi-encode-decode-calldata-visual-in.html)** (`Security`) — Decode raw EVM calldata into readable ABI parameters and re-encode edited arguments to verify function selectors and encode/decode correctness offline.
 - **[EVM Trace Opcode Gas Cost Analyzer](https://shah-limon.github.io/devcrypto-hub/tools/evm-trace-opcode-gas-cost-analyzer-browser.html)** (`DevTools`) — Paste any EVM geth trace to instantly break down gas spent per opcode category, find hotspots, and optimize contract execution costs — entirely in-browser.
