@@ -6,7 +6,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 
 > 100% client-side developer calculators, smart contract security tools, x402 / MCP utilities, and royalty-free studio audio packs. Zero cookies, zero logins, zero trackers.
 
-## Interactive Tools (261 Live)
+## Interactive Tools (263 Live)
 | Tool | Category | Live Link |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -84,6 +84,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 | **Token-2022 Permanent Delegate Transfer Rule Auditor** | `Security` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-token-2022-permanent-delegate-transfe.html) |
 | **Solana Token-2022 Extension Cost & Fee Estimator** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-token-2022-extension-cost-fee-estimat.html) |
 | **Token-2022 Extension Compatibility Matrix Checker** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-token-2022-extension-compatibility-ma.html) |
+| **Solana Token-2022 Extension Inspector — Decode Transfer Hooks, Permanent Delegate & Confidential Transfer Byte Layout** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-token-2022-extension-byte-layout-inspecto.html) |
 | **Token-2022 Confidential Transfer Proof Verifier & Ciphertext Commitment Checker** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-token-2022-confidential-transfer-proo.html) |
 | **Token-2022 Account Rent Exemption & Extension Cost Calculator** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-token-2022-account-rent-exemption-cal.html) |
 | **Solana Stake Account Rent & Delegation Optimizer** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-stake-account-rent-delegation-optimiz.html) |
@@ -116,6 +117,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 | **Quantum Readiness Risk Checker for Chains** | `Security` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/quantum-chain-risk-checker.html) |
 | **Prompt Injection Attack Surface Tester & Scorer (Free)** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/prompt-injection-surface-tester.html) |
 | **Perpetual Funding Rate PnL & Profit Balancer Calculator** | `DeFi` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/perps-funding-rate-pnl-calculator-profit-bal.html) |
+| **Perpetual Funding Rate Prediction Calculator** | `DeFi` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/perpetual-funding-rate-prediction-calc.html) |
 | **Perpetual Funding Rate APR & PnL Estimator** | `DeFi` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/perpetual-funding-rate-apr-converter-pnl-est.html) |
 | **Perpetual Funding Rate PnL Cost Estimator** | `DeFi` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/perp-funding-rate-pnl-cost-estimator.html) |
 | **Perpetual Funding Rate Carry Trade APY/APR Calculator** | `DeFi` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/perp-funding-rate-carry-trade-calculator-apy.html) |
