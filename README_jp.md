@@ -4,9 +4,9 @@
 
 ライブサイト: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah-limon.github.io/devcrypto-hub/feed.xml** | AIインデックス: **https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% ブラウザ完結・登録不要・Cookieゼロ。**32 個の開発者ツール**、**32 本のセキュリティ・AI収益化ガイド**、**7 セットのロイヤリティフリー音源**を無料公開中。
+> 100% ブラウザ完結・登録不要・Cookieゼロ。**33 個の開発者ツール**、**32 本のセキュリティ・AI収益化ガイド**、**7 セットのロイヤリティフリー音源**を無料公開中。
 
-## インタラクティブツール一覧 (32)
+## インタラクティブツール一覧 (33)
 - **[Solana Lamports, SOL & Priority Fee Calculator](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html)** (`Solana`) — Convert SOL to Lamports, estimate Solana compute unit priority fees in micro-lamports, and calculate USD cost instantly.
 - **[EVM Wei / Gwei / ETH & Gas Cost Calculator](https://shah-limon.github.io/devcrypto-hub/tools/evm-gas-calculator.html)** (`EVM / Solidity`) — Convert Wei, Gwei, and ETH accurately and estimate EIP-1559 Ethereum, Base, and Arbitrum transaction gas costs.
 - **[DeFi Impermanent Loss & APY/APR Compounding Calculator](https://shah-limon.github.io/devcrypto-hub/tools/defi-il-calculator.html)** (`DeFi Math`) — Simulate Uniswap v2/v3 / Raydium 50-50 liquidity pool impermanent loss vs HODL and compute exact daily compounding APY.
@@ -18,6 +18,7 @@
 - **[Solidity 4-Byte Function Selector & Event Topic0 Calculator](https://shah-limon.github.io/devcrypto-hub/tools/solidity-abi-selector-calculator.html)** (`EVM / Solidity`) — Compute Keccak-256 / SHA-256 function selectors, ABI encoding previews, and signature collisions client-side.
 - **[Solana Token-2022 Transfer Fee & Interest-Bearing Supply Calculator](https://shah-limon.github.io/devcrypto-hub/tools/solana-token-2022-transfer-fee-staking-calc.html)** (`Solana`) — Calculate Token-2022 transfer fees, net received amounts, and interest-bearing token balances with configurable fee rates and epoch compounding.
 - **[Solana Account Size & Rent-Exemption Lamports Calculator](https://shah-limon.github.io/devcrypto-hub/tools/solana-rent-exemption-calculator.html)** (`Solana`) — Estimate exact Solana rent-exempt minimum SOL balance for Anchor PDAs, SPL token accounts, and Token-2022 extensions.
+- **[Solana Rent-Exemption Lamport Calculator](https://shah-limon.github.io/devcrypto-hub/tools/solana-rent-exemption-calculator-live-lampor.html)** (`DevTools`) — Calculate the exact rent-exemption minimum lamports for any Solana account size, including Token-2022 extension overhead, with real-time lamport/SOL conversion and close-account SOL recovery estimates.
 - **[Solana Compute Unit Price & Priority Fee Estimator](https://shah-limon.github.io/devcrypto-hub/tools/solana-compute-unit-price-priority-fee-estimator.html)** (`Solana`) — Estimate Solana transaction priority fees in lamports and USD from your compute unit limit, compute unit price, and real-time SOL price.
 - **[Solana Base58 / Hex / Byte-Array Converter & Validator](https://shah-limon.github.io/devcrypto-hub/tools/solana-base58-hex-key-converter.html)** (`Solana`) — Convert Solana public keys and signatures between Base58, Hex, and JSON uint8 arrays 100% locally in your browser.
 - **[Zero-Upload Regex Live Debugger & Capture Group Inspector](https://shah-limon.github.io/devcrypto-hub/tools/regex-live-debugger-cheat-sheet.html)** (`DevTools`) — Test JavaScript regular expressions with flags, highlight matches, inspect capture groups, and generate code snippets.
