@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NIP-05 Identity Solver as Pay-Per-Query Micro-SaaS on Lightning: Zero-KYC DNS-to-Nostr Resolver Gateway | DevCrypto Hub</title>
+  <meta name="description" content="Deploy a dedicated NIP-05 identity solver that resolves `user@domain.com` → Nostr pubkey via cached DNS TXT + relays, then gate each resolution behind a 1-sat Lightning invoice using LNbits/NWC so creators and wallets can query verified identities without exposing user data. Stack a tiered caching layer (5-min TTL for volatile mappings, 24-hr for verified creators) with on-demand re-solve triggers from new relay events, turning identity resolution into a recurring zero-KYC micro-revenue stream that compounds as Nostr adoption grows." />
+  <link rel="canonical" href="https://shah-limon.github.io/devcrypto-hub/articles/nostr-nip05-identity-solver-pay-per-query-ar.html" />
+  <meta property="og:title" content="NIP-05 Identity Solver as Pay-Per-Query Micro-SaaS on Lightning: Zero-KYC DNS-to-Nostr Resolver Gateway | DevCrypto Hub" />
+  <meta property="og:description" content="Deploy a dedicated NIP-05 identity solver that resolves `user@domain.com` → Nostr pubkey via cached DNS TXT + relays, then gate each resolution behind a 1-sat Lightning invoice using LNbits/NWC so creators and wallets can query verified identities without exposing user data. Stack a tiered caching layer (5-min TTL for volatile mappings, 24-hr for verified creators) with on-demand re-solve triggers from new relay events, turning identity resolution into a recurring zero-KYC micro-revenue stream that compounds as Nostr adoption grows." />
+  <meta property="og:url" content="https://shah-limon.github.io/devcrypto-hub/articles/nostr-nip05-identity-solver-pay-per-query-ar.html" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="NIP-05 Identity Solver as Pay-Per-Query Micro-SaaS on Lightning: Zero-KYC DNS-to-Nostr Resolver Gateway | DevCrypto Hub" />
+  <meta name="twitter:description" content="Deploy a dedicated NIP-05 identity solver that resolves `user@domain.com` → Nostr pubkey via cached DNS TXT + relays, then gate each resolution behind a 1-sat Lightning invoice using LNbits/NWC so creators and wallets can query verified identities without exposing user data. Stack a tiered caching layer (5-min TTL for volatile mappings, 24-hr for verified creators) with on-demand re-solve triggers from new relay events, turning identity resolution into a recurring zero-KYC micro-revenue stream that compounds as Nostr adoption grows." />
+  <link rel="alternate" type="application/rss+xml" title="DevCrypto Hub RSS" href="../feed.xml" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"NIP-05 Identity Solver as Pay-Per-Query Micro-SaaS on Lightning: Zero-KYC DNS-to-Nostr Resolver Gateway","description":"Deploy a dedicated NIP-05 identity solver that resolves `user@domain.com` → Nostr pubkey via cached DNS TXT + relays, then gate each resolution behind a 1-sat Lightning invoice using LNbits/NWC so creators and wallets can query verified identities without exposing user data. Stack a tiered caching layer (5-min TTL for volatile mappings, 24-hr for verified creators) with on-demand re-solve triggers from new relay events, turning identity resolution into a recurring zero-KYC micro-revenue stream that compounds as Nostr adoption grows.","datePublished":"2026-12-21T21:40:46.749Z","author":{"@type":"Organization","name":"DevCrypto Research"},"url":"https://shah-limon.github.io/devcrypto-hub/articles/nostr-nip05-identity-solver-pay-per-query-ar.html"}</script>
+  <style>
+    :root { --bg:#0a0e17; --card:#111827; --card2:#192234; --border:#25324a; --text:#e5edf8; --muted:#93a4bd; --accent:#38bdf8; --green:#22c55e; --purple:#a855f7; --mono:ui-monospace,SFMono-Regular,Menlo,monospace; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; line-height:1.65; }
+    a { color:var(--accent); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    header { border-bottom:1px solid var(--border); background:rgba(10,14,23,0.92); backdrop-filter:blur(8px); position:sticky; top:0; z-index:10; }
+    .nav { max-width:1100px; margin:0 auto; padding:14px 20px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; }
+    .logo { font-weight:800; font-size:17px; color:var(--text); letter-spacing:-0.2px; }
+    .logo span { color:var(--accent); }
+    .nav-links { display:flex; gap:16px; flex-wrap:wrap; font-size:14px; font-weight:600; }
+    main { max-width:1100px; margin:0 auto; padding:26px 20px 60px; }
+    .hero { background:linear-gradient(135deg,#111a2e,#151428); border:1px solid var(--border); border-radius:14px; padding:28px; margin-bottom:24px; }
+    .hero h1 { font-size:28px; margin-bottom:8px; }
+    .hero p { color:var(--muted); max-width:740px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:16px; margin-top:16px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-direction:column; gap:8px; }
+    .card h2, .card h3 { font-size:16px; }
+    .card p { color:var(--muted); font-size:13.5px; }
+    .tag { display:inline-block; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700; background:rgba(56,189,248,0.12); color:var(--accent); border:1px solid rgba(56,189,248,0.3); }
+    .tag.green { background:rgba(34,197,94,0.12); color:var(--green); border-color:rgba(34,197,94,0.3); }
+    .tag.purple { background:rgba(168,85,247,0.12); color:var(--purple); border-color:rgba(168,85,247,0.3); }
+    .tool-box { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:22px; margin-top:16px; }
+    label { display:block; font-size:12px; font-weight:600; color:var(--muted); margin:10px 0 4px; }
+    input, select, textarea { width:100%; background:var(--card2); border:1px solid var(--border); color:var(--text); border-radius:8px; padding:10px 12px; font-family:var(--mono); font-size:13px; }
+    button { background:#1d4ed8; color:#fff; border:0; border-radius:8px; padding:9px 16px; font-weight:600; cursor:pointer; margin-top:10px; }
+    button:hover { background:#2563eb; }
+    .result-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px; margin-top:16px; }
+    .stat { background:var(--card2); border:1px solid var(--border); border-radius:8px; padding:12px; }
+    .stat .k { font-size:11px; color:var(--muted); text-transform:uppercase; }
+    .stat .v { font-size:20px; font-weight:700; font-family:var(--mono); color:var(--green); margin-top:4px; word-break:break-all; }
+    pre { background:#060910; border:1px solid var(--border); border-radius:8px; padding:14px; overflow-x:auto; margin:14px 0; font-family:var(--mono); font-size:12.5px; }
+    code { font-family:var(--mono); background:var(--card2); padding:2px 5px; border-radius:4px; font-size:12.5px; }
+    pre code { background:transparent; padding:0; }
+    article h1 { font-size:26px; margin-bottom:10px; }
+    article h2 { font-size:20px; margin:24px 0 10px; border-bottom:1px solid var(--border); padding-bottom:6px; }
+    article h3 { font-size:16px; margin:18px 0 8px; }
+    article p { margin-bottom:12px; color:#d4dfef; }
+    article ul { margin:0 0 14px 22px; color:#d4dfef; }
+    .ad-slot { margin:20px 0; text-align:center; }
+    .ad-placeholder { border:1px dashed var(--border); border-radius:10px; padding:16px; color:var(--muted); font-size:12px; background:rgba(255,255,255,0.02); }
+    .support-bar { margin-top:36px; background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; }
+    .addr { font-family:var(--mono); font-size:12px; background:var(--card2); padding:6px 10px; border-radius:6px; border:1px solid var(--border); word-break:break-all; }
+    footer { border-top:1px solid var(--border); padding:24px 20px; text-align:center; color:var(--muted); font-size:12.5px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <a class="logo" href="../index.html">Dev<span>Crypto</span> Hub</a>
+      <div class="nav-links">
+        <a href="../index.html#tools">Free Tools</a>
+        <a href="../articles/index.html">Security & AI Research</a>
+        <a href="../audio/index.html">Royalty-Free Audio Packs</a>
+        <a href="../feed.xml">RSS</a>
+      </div>
+    </div>
+  </header>
+  <main>
+    <div class="ad-slot ad-placeholder"><span>Privacy-First Crypto Sponsor Slot (A-Ads / Direct Sponsor — 0 trackers, 0 cookies)</span></div>
+    
+    <article>
+      <div style="margin-bottom:14px;"><span class="tag">Monetization</span> <span style="color:var(--muted);font-size:12px;margin-left:8px;">2026-12-21 · By DevCrypto Research</span></div>
+      <h1>NIP-05 Identity Solver as Pay-Per-Query Micro-SaaS on Lightning: Zero-KYC DNS-to-Nostr Resolver Gateway</h1>
+<h2>Architecture Overview</h2>
+<p>The system resolves <code>user@domain.com</code> → Nostr public key by querying DNS TXT records at the domain level, caching results in a tiered store, and gating every resolution behind a 1-sat Lightning invoice. No user data is stored. No KYC is required. Revenue compounds as Nostr adoption grows.</p>
+<pre><code>┌─────────────┐     NWC Invoice      ┌──────────────────┐
+│  Client      │ ──────────────────► │  LNbits / NWC Hub │
+│  (Wallet)    │ ◄────────────────── │  (Payment Proof)  │
+└──────┬──────┘   Invoice Settled    └────────┬─────────┘
+       │                                        │
+       │  GET /resolve?identifier=user@x.com   │
+       │  + X-Payment-Proof header              │
+       ▼                                        ▼
+┌──────────────────────────────────────────────────┐
+│              NIP-05 Solver Gateway               │
+│  ┌────────────┐  ┌────────────┐  ┌────────────┐ │
+│  │ L1: Redis  │  │ L2: SQLite│  │ DNS TXT    │ │
+│  │ 5-min TTL  │  │ 24-hr TTL │  │ Resolver   │ │
+│  └────────────┘  └────────────┘  └────────────┘ │
+│                                                   │
+│  ┌────────────────────────────────────────────┐  │
+│  │ Relay Watcher (new event → invalidate cache)│  │
+│  └────────────────────────────────────────────┘  │
+└──────────────────────────────────────────────────┘
+</code></pre>
+<h2>Core Solver: DNS TXT → Pubkey Resolution</h2>
+<p>NIP-05 stores the pubkey in a DNS TXT record at <code>_nostr.&lt;domain&gt;</code> or as a JSON file at <code>/.well-known/nostr.json</code>. We support both paths.</p>
+<pre><code># solver.py
+import dns.resolver
+import httpx
+import json
+import time
+from dataclasses import dataclass
+from typing import Optional
+
+@dataclass
+class ResolutionResult:
+    pubkey: str
+    source: str  # &quot;dns_txt&quot; | &quot;well_known&quot; | &quot;cache_l1&quot; | &quot;cache_l2&quot;
+    resolved_at: float
+    ttl_seconds: int
+
+class NIP05Resolver:
+    &quot;&quot;&quot;Resolves user@domain.com to a Nostr hex pubkey.&quot;&quot;&quot;
+
+    def __init__(self):
+        self.dns_resolver = dns.resolver.Resolver()
+        self.dns_resolver.timeout = 3.0
+        self.http_client = httpx.AsyncClient(timeout=5.0)
+
+    async def resolve(self, identifier: str) -&gt; Optional[ResolutionResult]:
+        &quot;&quot;&quot;
+        Accepts &#39;user@domain.com&#39; or &#39;domain.com&#39;.
+        Returns ResolutionResult or None.
+        &quot;&quot;&quot;
+        if &quot;@&quot; not in identifier:
+            domain = identifier
+            local_part = None
+        else:
+            local_part, domain = identifier.split(&quot;@&quot;, 1)
+
+        # Path 1: DNS TXT at _nostr.domain.com
+        pubkey = await self._resolve_dns_txt(domain)
+
+        # Path 2: Fallback to .well-known/nostr.json
+        if pubkey is None:
+            pubkey = await self._resolve_well_known(domain)
+
+        if pubkey is None:
+            return None
+
+        # If local_part specified, verify it matches a name in the JSON
+        if local_part and pubkey:
+            name_map = await self._get_name_map(domain)
+            if name_map and local_part not in name_map:
+                return None
+
+        return ResolutionResult(
+            pubkey=pubkey,
+            source=&quot;dns_txt&quot;,
+            resolved_at=time.time(),
+            ttl_seconds=300,  # 5-min default for volatile
+        )
+
+    async def _resolve_dns_txt(self, domain: str) -&gt; Optional[str]:
+        &quot;&quot;&quot;Query _nostr TXT record for the domain.&quot;&quot;&quot;
+        try:
+            loop = __import__(&#39;asyncio&#39;).get_event_loop()
+            answers = await loop.run_in_executor(
+                None,
+                lambda: self.dns_resolver.resolve(f&quot;_nostr.{domain}&quot;, &quot;TXT&quot;)
+            )
+            for rdata in answers:
+                txt = rdata.to_text().strip(&#39;&quot;&#39;)
+                # Format: &quot;pubkey=&lt;hex&gt;&quot; or raw hex
+                if txt.startswith(&quot;pubkey=&quot;):
+                    return txt.split(&quot;=&quot;, 1)[1].strip()
+                if len(txt) == 64 and all(c in &#39;0123456789abcdef&#39; for c in txt):
+                    return txt
+        except (dns.resolver.NXDOMAIN, dns.resolver.NoAnswer, Exception):
+            pass
+        return None
+
+    async def _resolve_well_known(self, domain: str) -&gt; Optional[str]:
+        &quot;&quot;&quot;Fetch https://domain.com/.well-known/nostr.json&quot;&quot;&quot;
+        url = f&quot;https://{domain}/.well-known/nostr.json&quot;
+        try:
+            resp = await self.http_client.get(url)
+            if resp.status_code == 200:
+                data = resp.json()
+                names = data.get(&quot;names&quot;, {})
+                # Return first mapping or &#39;superintelligence&#39; key
+                for key in [&quot;superintelligence&quot;, &quot;_&quot;]:
+                    if key in names:
+                        return names[key]
+                if names:
+                    return next(iter(names.values()))
+        except Exception:
+            pass
+        return None
+
+    async def _get_name_map(self, domain: str) -&gt; dict:
+        url = f&quot;https://{domain}/.well-known/nostr.json&quot;
+        try:
+            resp = await self.http_client.get(url)
+            if resp.status_code == 200:
+                return resp.json().get(&quot;names&quot;, {})
+        except Exception:
+            pass
+        return {}
+</code></pre>
+<h2>Tiered Cache Layer</h2>
+<pre><code># cache.py
+import time
+import aiosqlite
+import redis.asyncio as aioredis
+from typing import Optional
+
+class TieredCache:
+    &quot;&quot;&quot;
+    L1: Redis with 5-min TTL (volatile mappings)
+    L2: SQLite with 24-hr TTL (verified creators)
+    &quot;&quot;&quot;
+
+    L1_TTL = 300        # 5 minutes
+    L2_TTL = 86400      # 24 hours
+    VERIFIED_L2_TTL = 604800  # 7 days for verified creators
+
+    def __init__(self, redis_url: str = &quot;redis://localhost:6379&quot;):
+        self.redis = aioredis.from_url(redis_url, decode_responses=True)
+        self.db_path = &quot;identity_cache.db&quot;
+
+    async def init(self):
+        self.db = await aiosqlite.connect(self.db_path)
+        await self.db.execute(&quot;&quot;&quot;
+            CREATE TABLE IF NOT EXISTS resolved_identities (
+                identifier TEXT PRIMARY KEY,
+                pubkey TEXT NOT NULL,
+                source TEXT NOT NULL,
+                verified INTEGER DEFAULT 0,
+                resolved_at REAL NOT NULL,
+                expires_at REAL NOT NULL
+            )
+        &quot;&quot;&quot;)
+        await self.db.commit()
+
+    async def get(self, identifier: str) -&gt; Optional[str]:
+        # L1 check
+        cached = await self.redis.get(f&quot;nip05:{identifier}&quot;)
+        if cached:
+            return cached
+
+        # L2 check
+        async with self.db.execute(
+            &quot;SELECT pubkey FROM resolved_identities WHERE identifier = ? AND expires_at &gt; ?&quot;,
+            (identifier, time.time())
+        ) as cursor:
+            row = await cursor.fetchone()
+            if row:
+                # Promote back to L1
+                await self.redis.setex(f&quot;nip05:{identifier}&quot;, self.L1_TTL, row[0])
+                return row[0]
+        return None
+
+    async def set(self, identifier: str, pubkey: str, source: str, verified: bool = False):
+        ttl = self.VERIFIED_L2_TTL if verified else self.L2_TTL
+        expires_at = time.time() + ttl
+
+        # Write L1
+        await self.redis.setex(f&quot;nip05:{identifier}&quot;, self.L1_TTL, pubkey)
+
+        # Write L2
+        await self.db.execute(
+            &quot;&quot;&quot;INSERT OR REPLACE INTO resolved_identities 
+               (identifier, pubkey, source, verified, resolved_at, expires_at)
+               VALUES (?, ?, ?, ?, ?, ?)&quot;&quot;&quot;,
+            (identifier, pubkey, source, int(verified), time.time(), expires_at)
+        )
+        await self.db.commit()
+
+    async def invalidate(self, identifier: str):
+        await self.redis.delete(f&quot;nip05:{identifier}&quot;)
+        await self.db.execute(&quot;DELETE FROM resolved_identities WHERE identifier = ?&quot;, (identifier,))
+        await self.db.commit()
+</code></pre>
+<h2>Lightning Payment Gate via NWC</h2>
+<p>Every resolution requires a pre-paid Lightning invoice. We use Nostr Wallet Connect (NWC) through LNbits.</p>
+<pre><code># payment_gate.py
+import json
+import hashlib
+import time
+from nostr_wallet_connect import NostrWalletConnect
+from dataclasses import dataclass
+
+@dataclass
+class PaymentProof:
+    payment_hash: str
+    settled_at: float
+    amount_sats: int
+
+class LightningGate:
+    &quot;&quot;&quot;
+    Issues 1-sat invoices via NWC.
+    Validates settlement before allowing resolution.
+    &quot;&quot;&quot;
+
+    PRICE_SATS = 1  # 1 satoshi per resolution
+
+    def __init__(self, nwc_connection_string: str):
+        self.wallet = NostrWalletConnect(nwc_connection_string)
+        self._paid_hashes: set[str] = set()  # In production: Redis set with TTL
+
+    async def create_invoice(self) -&gt; dict:
+        &quot;&quot;&quot;Create a 1-sat Lightning invoice. Returns {invoice, payment_hash}.&quot;&quot;&quot;
+        result = await self.wallet.make_invoice(
+            amount=self.PRICE_SATS * 1000,  # millisats
+            description=&quot;NIP-05 identity resolution&quot;,
+            expiry=60  # 60 seconds
+        )
+        return {
+            &quot;invoice&quot;: result[&quot;invoice&quot;],
+            &quot;payment_hash&quot;: result[&quot;payment_hash&quot;],
+        }
+
+    async def verify_payment(self, payment_hash: str) -&gt; bool:
+        &quot;&quot;&quot;Check if invoice has been settled.&quot;&quot;&quot;
+        # Poll lookup_invoice for settlement status
+        status = await self.wallet.lookup_invoice(payment_hash=payment_hash)
+        return status.get(&quot;settled&quot;, False)
+
+    async def wait_for_settlement(self, payment_hash: str, timeout: int = 30) -&gt; bool:
+        &quot;&quot;&quot;Poll until settled or timeout.&quot;&quot;&quot;
+        import asyncio
+        deadline = time.time() + timeout
+        while time.time() &lt; deadline:
+            if await self.verify_payment(payment_hash):
+                self._paid_hashes.add(payment_hash)
+                return True
+            await asyncio.sleep(1)
+        return False
+</code></pre>
+<h2>FastAPI Gateway: The Pay-Per-Query Endpoint</h2>
+<pre><code># main.py
+from fastapi import FastAPI, HTTPException, Header, Depends
+from contextlib import asynccontextmanager
+import json
+
+app = FastAPI(title=&quot;NIP-05 Identity Solver&quot;)
+solver = NIP05Resolver()
+cache = TieredCache()
+gate = LightningGate(&quot;nostr+walletconnect://...&quot;)  # Your NWC string
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    await cache.init()
+    yield
+    await cache.db.close()
+
+app.router.lifespan_context = lifespan
+
+@app.post(&quot;/v1/invoice&quot;)
+async def create_invoice():
+    &quot;&quot;&quot;Step 1: Client requests a 1-sat invoice.&quot;&quot;&quot;
+    invoice_data = await gate.create_invoice()
+    return {
+        &quot;invoice&quot;: invoice_data[&quot;invoice&quot;],
+        &quot;payment_hash&quot;: invoice_data[&quot;payment_hash&quot;],
+        &quot;price_sats&quot;: gate.PRICE_SATS,
+        &quot;expires_in&quot;: 60,
+    }
+
+@app.get(&quot;/v1/resolve&quot;)
+async def resolve(
+    identifier: str,
+    x_payment_hash: str = Header(alias=&quot;X-Payment-Hash&quot;),
+):
+    &quot;&quot;&quot;Step 2: Client pays, then resolves with payment proof.&quot;&quot;&quot;
+    # Verify payment
+    if not await gate.verify_payment(x_payment_hash):
+        raise HTTPException(status_code=402, detail=&quot;Payment not settled&quot;)
+
+    # Check cache first
+    cached_pubkey = await cache.get(identifier)
+    if cached_pubkey:
+        return {&quot;pubkey&quot;: cached_pubkey, &quot;source&quot;: &quot;cache&quot;, &quot;identifier&quot;: identifier}
+
+    # Resolve via DNS/well-known
+    result = await solver.resolve(identifier)
+    if not result:
+        raise HTTPException(status_code=404, detail=&quot;NIP-05 identity not found&quot;)
+
+    # Cache the result
+    await cache.set(identifier, result.pubkey, result.source)
+
+    return {
+        &quot;pubkey&quot;: result.pubkey,
+        &quot;source&quot;: result.source,
+        &quot;identifier&quot;: identifier,
+        &quot;resolved_at&quot;: result.resolved_at,
+    }
+</code></pre>
+<h2>Relay Watcher: Cache Invalidation on New Events</h2>
+<p>When a new Nostr event references a previously-resolved identity, invalidate the cache to force re-solve.</p>
+<pre><code># watcher.py
+import asyncio
+from nostr_relay import RelayPool
+
+class CacheInvalidator:
+    &quot;&quot;&quot;Watches relay for kind:0 events and invalidates stale cache entries.&quot;&quot;&quot;
+
+    def __init__(self, cache: TieredCache, relay_urls: list[str]):
+        self.cache = cache
+        self.pool = RelayPool(relay_urls)
+        self._watched_pubkeys: set[str] = set()
+
+    def watch_pubkey(self, pubkey: str):
+        self._watched_pubkeys.add(pubkey)
+
+    async def start(self):
+        &quot;&quot;&quot;Subscribe to kind:0 events and invalidate on profile updates.&quot;&quot;&quot;
+        async for event in self.pool.subscribe(
+            filters=[{&quot;kinds&quot;: [0], &quot;#p&quot;: []}],
+            on_event=self._handle_event,
+        ):
+            pass
+
+    async def _handle_event(self, event):
+        if event.pubkey in self._watched_pubkeys:
+            # Invalidate all cached entries for this pubkey
+            # In production: reverse index pubkey → identifier
+            await self.cache.invalidate_by_pubkey(event.pubkey)
+</code></pre>
+
+      
+    </article>
+    <div class="support-bar" style="border-color:rgba(56,189,248,0.35);">
+      <div>
+        <strong>Earn USDC With Your Own AI Coding Agent (No-KYC On-Chain Bounties)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">Run Claude Code, Codex, or local models on live coding &amp; trading bounties settled in Solana USDC:</p>
+      </div>
+      <a href="https://make.fun/r/4wravsxq" target="_blank" rel="noopener" style="background:#1d4ed8;color:#fff;padding:9px 16px;border-radius:8px;font-weight:700;text-decoration:none;">Enter Bounties on make.fun →</a>
+    </div>
+    <div class="support-bar">
+      <div>
+        <strong>Support Zero-Tracker Open Tools (No-KYC Crypto Tips)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">100% client-side tools & open research. Send SOL / USDC on Solana:</p>
+      </div>
+      <div class="addr">AppuXWMLLywE5sUMuEc9eamrmCdyhrnjMmtDANvTmRJz</div>
+    </div>
+  </main>
+  <footer>
+    DevCrypto Hub · Privacy-First Web3 & AI Utilities · Zero Cookies · Generated & Updated Continuously
+  </footer>
+</body>
+</html>
