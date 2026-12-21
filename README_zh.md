@@ -4,7 +4,7 @@
 
 在线站点：**https://shah-limon.github.io/devcrypto-hub/** ｜ RSS：**https://shah-limon.github.io/devcrypto-hub/feed.xml** ｜ AI 索引：**https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **35 款免费开发/链上/AI 计算器**、**35 篇实战安全与无 KYC 变现蓝图**，以及 **7 套免版权游戏音乐与音效包**。
+> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **35 款免费开发/链上/AI 计算器**、**36 篇实战安全与无 KYC 变现蓝图**，以及 **7 套免版权游戏音乐与音效包**。
 
 ## 免费在线工具（已上线 35 款）
 | 工具名称 | 分类 | 在线直达 |
@@ -45,7 +45,7 @@
 | **Tokenomics Vesting, Cliff & Unlock Schedule Simulator** | `DeFi Math` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/crypto-token-vesting-cliff-simulator.html) |
 | **Cron Expression & CRON_TZ Next-Runs Visualizer** | `DevTools` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/cron-expression-timezone-visualizer.html) |
 
-## 深度安全研究与 AI 自动化变现蓝图（已发布 35 篇）
+## 深度安全研究与 AI 自动化变现蓝图（已发布 36 篇）
 - **[x402 Pay-Per-Request AI APIs: Complete No-KYC Monetization Blueprint on Base & Solana](https://shah-limon.github.io/devcrypto-hub/articles/x402-micropayment-api-monetization-blueprint.html)** (`Monetization`) — Build no-KYC x402 AI APIs on Base/Solana: middleware code, 95% margin math, replay protection, and a 10-step launch checklist.
 - **[Dual-Rail x402 Facilitator: Monetizing Solana SPL + EVM ERC-20 Micropayment Settlement](https://shah-limon.github.io/devcrypto-hub/articles/x402-facilitator-solana-evm-dual-rail-blueprint.html)** (`Monetization`) — Self-hosted x402 facilitator settling Solana SPL + EVM ERC-3009 micropayments with 0.5–2% take-rate, nonce replay protection, and signed webhook receipts.
 - **[Earning On-Chain Crypto on GitHub: Automated Workflows for UbiquityOS, Opire & Open Bounties](https://shah-limon.github.io/devcrypto-hub/articles/ubiquityos-onchain-github-bounties-guide.html)** (`Crypto Bounties`) — Technical walkthrough of Permit2 claim flows, maintainer-funded bounty triage, avoiding unfunded proposals, and passing automated PR reviews.
@@ -70,7 +70,7 @@
 - **[Prompt Injection Defense Patterns for LLM Agents with Tool Use and Function Calling](https://shah-limon.github.io/devcrypto-hub/articles/llm-prompt-injection-tool-use-agent-defense-patterns.html)** (`Local AI`) — Learn defense-in-depth patterns for LLM agent prompt injection: structured output constraints, tool-call allowlisting, and sandboxed execution for local models.
 - **[Permissionless Smart Contract Auditing on Hats Finance: 2-Agent Adversarial Verification](https://shah-limon.github.io/devcrypto-hub/articles/hats-finance-no-kyc-smart-contract-auditing-playbook.html)** (`Security`) — How to combine LLM vulnerability hunters with adversarial critic verification and Foundry PoC harnesses to eliminate false positives.
 - **[Writing Foundry Invariant Tests That Catch Real DeFi Vault Bugs Before Auditors Do](https://shah-limon.github.io/devcrypto-hub/articles/foundry-invariant-fuzzing-erc4626-vaults-guide.html)** (`Security`) — Handler-based stateful fuzzing templates for ERC-4626 share/asset conservation, rounding invariants, and flash-donation resilience.
-- **[Cross-Chain Signature Replay & EIP-712 Malleability Bugs in Modern DeFi Bridges](https://shah-limon.github.io/devcrypto-hub/articles/evm-signature-replay-eip712-domain-separator-audit.html)** (`Security`) — Deep-dive into EIP-712 signature replay, ecrecover zero-address bugs, EIP-1271 traps, and nonce reuse in DeFi bridges with hardened Solidity fixes.
+- **[Foundry Fork-Diff Testing for Cross-Chain Bridge Message Forgery and State Desync Detection](https://shah-limon.github.io/devcrypto-hub/articles/foundry-fork-diff-testing-cross-chain-bridge.html)** (`Security`) — Build a reusable Foundry fork-testing harness that simulates cross-chain bridge message passing between two EVM chains by snapshotting and replaying state, then asserting that relayed messages cannot be forged, replayed, or dropped during chain reorgs. Package the harness as a GitHub Action security gate that bridge protocols and L2 teams subscribe to as a $499/mo passive audit-as-a-service tier, with auto-generated PR comments flagging state desync vectors.
 
 ## 免版权 AI 工作室音频与游戏音效包（7 套）
 在线试听 CC0 音频或通过 Solana USDC 解锁商业授权：[音频商店 →](https://shah-limon.github.io/devcrypto-hub/audio/)

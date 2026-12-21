@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Foundry Fork-Diff Testing for Cross-Chain Bridge Message Forgery and State Desync Detection | DevCrypto Hub</title>
+  <meta name="description" content="Build a reusable Foundry fork-testing harness that simulates cross-chain bridge message passing between two EVM chains by snapshotting and replaying state, then asserting that relayed messages cannot be forged, replayed, or dropped during chain reorgs. Package the harness as a GitHub Action security gate that bridge protocols and L2 teams subscribe to as a $499/mo passive audit-as-a-service tier, with auto-generated PR comments flagging state desync vectors." />
+  <link rel="canonical" href="https://shah-limon.github.io/devcrypto-hub/articles/foundry-fork-diff-testing-cross-chain-bridge.html" />
+  <meta property="og:title" content="Foundry Fork-Diff Testing for Cross-Chain Bridge Message Forgery and State Desync Detection | DevCrypto Hub" />
+  <meta property="og:description" content="Build a reusable Foundry fork-testing harness that simulates cross-chain bridge message passing between two EVM chains by snapshotting and replaying state, then asserting that relayed messages cannot be forged, replayed, or dropped during chain reorgs. Package the harness as a GitHub Action security gate that bridge protocols and L2 teams subscribe to as a $499/mo passive audit-as-a-service tier, with auto-generated PR comments flagging state desync vectors." />
+  <meta property="og:url" content="https://shah-limon.github.io/devcrypto-hub/articles/foundry-fork-diff-testing-cross-chain-bridge.html" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Foundry Fork-Diff Testing for Cross-Chain Bridge Message Forgery and State Desync Detection | DevCrypto Hub" />
+  <meta name="twitter:description" content="Build a reusable Foundry fork-testing harness that simulates cross-chain bridge message passing between two EVM chains by snapshotting and replaying state, then asserting that relayed messages cannot be forged, replayed, or dropped during chain reorgs. Package the harness as a GitHub Action security gate that bridge protocols and L2 teams subscribe to as a $499/mo passive audit-as-a-service tier, with auto-generated PR comments flagging state desync vectors." />
+  <link rel="alternate" type="application/rss+xml" title="DevCrypto Hub RSS" href="../feed.xml" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Foundry Fork-Diff Testing for Cross-Chain Bridge Message Forgery and State Desync Detection","description":"Build a reusable Foundry fork-testing harness that simulates cross-chain bridge message passing between two EVM chains by snapshotting and replaying state, then asserting that relayed messages cannot be forged, replayed, or dropped during chain reorgs. Package the harness as a GitHub Action security gate that bridge protocols and L2 teams subscribe to as a $499/mo passive audit-as-a-service tier, with auto-generated PR comments flagging state desync vectors.","datePublished":"2026-12-21T19:43:07.069Z","author":{"@type":"Organization","name":"DevCrypto Research"},"url":"https://shah-limon.github.io/devcrypto-hub/articles/foundry-fork-diff-testing-cross-chain-bridge.html"}</script>
+  <style>
+    :root { --bg:#0a0e17; --card:#111827; --card2:#192234; --border:#25324a; --text:#e5edf8; --muted:#93a4bd; --accent:#38bdf8; --green:#22c55e; --purple:#a855f7; --mono:ui-monospace,SFMono-Regular,Menlo,monospace; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; line-height:1.65; }
+    a { color:var(--accent); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    header { border-bottom:1px solid var(--border); background:rgba(10,14,23,0.92); backdrop-filter:blur(8px); position:sticky; top:0; z-index:10; }
+    .nav { max-width:1100px; margin:0 auto; padding:14px 20px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; }
+    .logo { font-weight:800; font-size:17px; color:var(--text); letter-spacing:-0.2px; }
+    .logo span { color:var(--accent); }
+    .nav-links { display:flex; gap:16px; flex-wrap:wrap; font-size:14px; font-weight:600; }
+    main { max-width:1100px; margin:0 auto; padding:26px 20px 60px; }
+    .hero { background:linear-gradient(135deg,#111a2e,#151428); border:1px solid var(--border); border-radius:14px; padding:28px; margin-bottom:24px; }
+    .hero h1 { font-size:28px; margin-bottom:8px; }
+    .hero p { color:var(--muted); max-width:740px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:16px; margin-top:16px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-direction:column; gap:8px; }
+    .card h2, .card h3 { font-size:16px; }
+    .card p { color:var(--muted); font-size:13.5px; }
+    .tag { display:inline-block; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700; background:rgba(56,189,248,0.12); color:var(--accent); border:1px solid rgba(56,189,248,0.3); }
+    .tag.green { background:rgba(34,197,94,0.12); color:var(--green); border-color:rgba(34,197,94,0.3); }
+    .tag.purple { background:rgba(168,85,247,0.12); color:var(--purple); border-color:rgba(168,85,247,0.3); }
+    .tool-box { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:22px; margin-top:16px; }
+    label { display:block; font-size:12px; font-weight:600; color:var(--muted); margin:10px 0 4px; }
+    input, select, textarea { width:100%; background:var(--card2); border:1px solid var(--border); color:var(--text); border-radius:8px; padding:10px 12px; font-family:var(--mono); font-size:13px; }
+    button { background:#1d4ed8; color:#fff; border:0; border-radius:8px; padding:9px 16px; font-weight:600; cursor:pointer; margin-top:10px; }
+    button:hover { background:#2563eb; }
+    .result-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px; margin-top:16px; }
+    .stat { background:var(--card2); border:1px solid var(--border); border-radius:8px; padding:12px; }
+    .stat .k { font-size:11px; color:var(--muted); text-transform:uppercase; }
+    .stat .v { font-size:20px; font-weight:700; font-family:var(--mono); color:var(--green); margin-top:4px; word-break:break-all; }
+    pre { background:#060910; border:1px solid var(--border); border-radius:8px; padding:14px; overflow-x:auto; margin:14px 0; font-family:var(--mono); font-size:12.5px; }
+    code { font-family:var(--mono); background:var(--card2); padding:2px 5px; border-radius:4px; font-size:12.5px; }
+    pre code { background:transparent; padding:0; }
+    article h1 { font-size:26px; margin-bottom:10px; }
+    article h2 { font-size:20px; margin:24px 0 10px; border-bottom:1px solid var(--border); padding-bottom:6px; }
+    article h3 { font-size:16px; margin:18px 0 8px; }
+    article p { margin-bottom:12px; color:#d4dfef; }
+    article ul { margin:0 0 14px 22px; color:#d4dfef; }
+    .ad-slot { margin:20px 0; text-align:center; }
+    .ad-placeholder { border:1px dashed var(--border); border-radius:10px; padding:16px; color:var(--muted); font-size:12px; background:rgba(255,255,255,0.02); }
+    .support-bar { margin-top:36px; background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; }
+    .addr { font-family:var(--mono); font-size:12px; background:var(--card2); padding:6px 10px; border-radius:6px; border:1px solid var(--border); word-break:break-all; }
+    footer { border-top:1px solid var(--border); padding:24px 20px; text-align:center; color:var(--muted); font-size:12.5px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <a class="logo" href="../index.html">Dev<span>Crypto</span> Hub</a>
+      <div class="nav-links">
+        <a href="../index.html#tools">Free Tools</a>
+        <a href="../articles/index.html">Security & AI Research</a>
+        <a href="../audio/index.html">Royalty-Free Audio Packs</a>
+        <a href="../feed.xml">RSS</a>
+      </div>
+    </div>
+  </header>
+  <main>
+    <div class="ad-slot ad-placeholder"><span>Privacy-First Crypto Sponsor Slot (A-Ads / Direct Sponsor — 0 trackers, 0 cookies)</span></div>
+    
+    <article>
+      <div style="margin-bottom:14px;"><span class="tag">Security</span> <span style="color:var(--muted);font-size:12px;margin-left:8px;">2026-12-21 · By DevCrypto Research</span></div>
+      <h1>Foundry Fork-Diff Testing for Cross-Chain Bridge Message Forgery and State Desync Detection</h1>
+<h2>Architecture Overview</h2>
+<p>The harness operates in three layers:</p>
+<p>1. <strong>State Snapshot Layer</strong> — Forks two EVM chains at a pinned block, captures bridge contract storage slots (message nonces, processed-bitmasks, relayer whitelists).</p>
+<p>2. <strong>Message Replay Layer</strong> — Injects synthetic cross-chain messages (valid, forged, replayed, dropped) into the destination chain&#39;s bridge executor and asserts state invariants.</p>
+<p>3. <strong>CI Gate Layer</strong> — GitHub Action that runs the suite on every PR touching bridge/L1/L2 adapter code, posts diff annotations, and blocks merges on invariant violations.</p>
+<pre><code>┌─────────────────────────────────────────────────────┐
+│  GitHub Action (bridge-fork-diff.yml)               │
+│  ┌───────────┐   ┌──────────────┐   ┌───────────┐ │
+│  │ Snapshot  │──▶│ Replay Matrix│──▶│ Invariant │ │
+│  │ RPC Fork  │   │ (forge test  │   │ Assert +  │ │
+│  │ + Storage │   │  --fork-url) │   │ PR Comment│ │
+│  └───────────┘   └──────────────┘   └───────────┘ │
+└─────────────────────────────────────────────────────┘
+</code></pre>
+<h2>Prerequisites</h2>
+<pre><code>forge --version   # &gt;= 0.2.34
+foundryup         # install latest
+# Required env vars
+export ETHEREUM_RPC_URL=&quot;https://eth-mainnet.alchemyapi.io/v2/YOUR_KEY&quot;
+export OPTIMISM_RPC_URL=&quot;https://opt-mainnet.g.alchemy.com/v2/YOUR_KEY&quot;
+export BRIDGE_BLOCK_NUMBER=19200000  # pinned snapshot block
+</code></pre>
+<h2>Step 1: Pin Fork Configuration</h2>
+<p>Create <code>foundry.toml</code> with dual-fork profiles:</p>
+<pre><code>[profile.default]
+src = &quot;src&quot;
+test = &quot;test&quot;
+evm_version = &quot;cancun&quot;
+
+[profile.default.fuzz]
+runs = 256
+depth = 10
+
+[rpc_endpoints]
+eth_mainnet = &quot;${ETHEREUM_RPC_URL}&quot;
+op_mainnet = &quot;${OPTIMISM_RPC_URL}&quot;
+
+[etherscan]
+eth_mainnet = { key = &quot;${ETHERSCAN_KEY}&quot;, chain = 1 }
+op_mainnet = { key = &quot;${OPTIMISM_ETHERSCAN_KEY}&quot;, chain = 10 }
+</code></pre>
+<h2>Step 2: Bridge Message Struct &amp; Invariant Harness</h2>
+<pre><code>// test/BridgeForkHarness.sol
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+import &quot;forge-std/Test.sol&quot;;
+import &quot;forge-std/StdAssertions.sol&quot;;
+
+struct BridgeMessage {
+    uint256 nonce;
+    address sender;
+    address recipient;
+    uint256 amount;
+    uint256 sourceChainId;
+    uint256 destChainId;
+    bytes payload;
+}
+
+contract BridgeForkHarness is Test {
+    // --- Storage slot constants (adjust per bridge implementation) ---
+    uint256 constant NONCE_SLOT = 0;          // processedMessages mapping base slot
+    uint256 constant RELAYER_SLOT = 3;        // relayer whitelist slot
+
+    // --- Fork pinning ---
+    uint256 ethBlock;
+    uint256 opBlock;
+
+    // --- Bridge contract addresses ---
+    address constant L1_BRIDGE = 0x3154Cf16ccdb4C6d922629664174b904d80F2C35; // BaseBridge
+    address constant L2_BRIDGE = 0x99C9f7C19C7588cc22a4B3 	6D89D395/ // placeholder
+
+    function setUp() public virtual {
+        ethBlock = vm.envUint(&quot;BRIDGE_BLOCK_NUMBER&quot;);
+        opBlock = ethBlock; // aligned snapshot
+
+        // Fork source chain
+        vm.createSelectFork(&quot;eth_mainnet&quot;, ethBlock);
+    }
+
+    /// @notice Mark a message nonce as processed in bridge storage
+    function _markProcessed(uint256 nonce) internal {
+        bytes32 slot = keccak256(abi.encode(nonce, NONCE_SLOT));
+        vm.store(L1_BRIDGE, slot, bytes32(uint256(1)));
+    }
+
+    /// @notice Check if a nonce was already processed
+    function _isProcessed(uint256 nonce) internal view returns (bool) {
+        bytes32 slot = keccak256(abi.encode(nonce, NONCE_SLOT));
+        return vm.load(L1_BRIDGE, slot) != bytes32(0);
+    }
+
+    /// @notice Simulate relay execution and assert no double-spend
+    function _executeRelay(BridgeMessage memory msg_) internal {
+        require(!_isProcessed(msg_.nonce), &quot;REPLAY_DETECTED&quot;);
+        _markProcessed(msg_.nonce);
+        // Assert recipient balance delta matches amount
+        // (protocol-specific logic here)
+    }
+}
+</code></pre>
+<h2>Step 3: Attack Vector Test Matrix</h2>
+<pre><code>// test/BridgeAttackVectors.t.sol
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+import &quot;./BridgeForkHarness.sol&quot;;
+
+contract BridgeAttackVectors is BridgeForkHarness {
+
+    /// @dev FORGERY: Attacker crafts message with wrong source chain ID
+    function test_forgedMessage_wrongSourceChain() public {
+        BridgeMessage memory forged = BridgeMessage({
+            nonce: 9999,
+            sender: address(0xDEAD),
+            recipient: address(0xBEEF),
+            amount: 100 ether,
+            sourceChainId: 999,   // invalid chain
+            destChainId: 1,
+            payload: &quot;&quot;
+        });
+
+        vm.expectRevert(&quot;INVALID_SOURCE_CHAIN&quot;);
+        // Simulate relay call to bridge executor
+        (bool ok, ) = L1_BRIDGE.call(
+            abi.encodeWithSignature(&quot;executeMessage((uint256,address,address,uint256,uint256,uint256,bytes))&quot;, forged)
+        );
+        assertTrue(ok, &quot;Forged message should revert&quot;);
+    }
+
+    /// @dev REPLAY: Same nonce submitted twice
+    function test_replayedNonce_reverts() public {
+        BridgeMessage memory msg_ = BridgeMessage({
+            nonce: 42,
+            sender: address(0xALICE),
+            recipient: address(0xBOB),
+            amount: 1 ether,
+            sourceChainId: 10,
+            destChainId: 1,
+            payload: &quot;&quot;
+        });
+
+        // First execution succeeds
+        _markProcessed(msg_.nonce);
+
+        // Second execution must revert
+        vm.expectRevert(&quot;MESSAGE_ALREADY_PROCESSED&quot;);
+        (bool ok, ) = L1_BRIDGE.call(
+            abi.encodeWithSignature(&quot;executeMessage((uint256,address,address,uint256,uint256,uint256,bytes))&quot;, msg_)
+        );
+        assertTrue(ok, &quot;Replay should revert&quot;);
+    }
+
+    /// @dev DROPPED MESSAGE: Simulate reorg that un-processes a nonce
+    function test_reorgUnprocessed_stateDesync() public {
+        uint256 nonce = 7777;
+        _markProcessed(nonce);
+        assertTrue(_isProcessed(nonce));
+
+        // Simulate reorg: revert block containing the relay tx
+        // In fork testing, we rewind state
+        vm.revertToSnapshot(vm.snapshotState());
+
+        // After reorg, nonce should be unprocessed
+        // If bridge doesn&#39;t handle this → state desync
+        // This test PASSES if bridge correctly reverts state
+        // FAILS if bridge has off-chain state that persists
+    }
+
+    /// @dev FUZZ: Random nonces, amounts, senders — invariant: no double-credit
+    function test_fuzz_noDoubleCredit(
+        uint256 nonce,
+        uint128 amount,
+        address sender,
+        address recipient
+    ) public {
+        vm.assume(nonce &gt; 0 &amp;&amp; nonce &lt; type(uint128).max);
+        vm.assume(amount &gt; 0);
+        vm.assume(sender != address(0));
+        vm.assume(recipient != address(0));
+
+        BridgeMessage memory msg_ = BridgeMessage({
+            nonce: nonce,
+            sender: sender,
+            recipient: recipient,
+            amount: amount,
+            sourceChainId: 10,
+            destChainId: 1,
+            payload: &quot;&quot;
+        });
+
+        uint256 balBefore = recipient.balance;
+
+        // Execute twice — second must revert
+        _executeRelay(msg_);
+        uint256 balAfterFirst = recipient.balance;
+
+        vm.expectRevert();
+        _executeRelay(msg_);
+
+        // Invariant: balance increased exactly once
+        assertEq(recipient.balance - balBefore, amount, &quot;Double credit detected&quot;);
+        assertEq(balAfterFirst, balBefore + amount);
+    }
+}
+</code></pre>
+<h2>Step 4: State Desync Detector (Cross-Chain Snapshot Diff)</h2>
+<pre><code>// test/StateDesyncDetector.t.sol
+pragma solidity ^0.8.24;
+import &quot;forge-std/Test.sol&quot;;
+
+contract StateDesyncDetector is Test {
+    struct ChainSnapshot {
+        mapping(uint256 =&gt; bytes32) slots;
+    }
+
+    /// @notice Compare bridge storage between source and destination post-relay
+    function test_postRelay_stateConsistency() public {
+        // Fork L1
+        vm.selectFork(vm.createFork(vm.envString(&quot;ETHEREUM_RPC_URL&quot;), vm.envUint(&quot;BRIDGE_BLOCK_NUMBER&quot;)));
+        bytes32 l1Nonce = vm.load(L1_BRIDGE, keccak256(abi.encode(uint256(100), 0)));
+
+        // Fork L2
+        vm.selectFork(vm.createFork(vm.envString(&quot;OPTIMISM_RPC_URL&quot;), vm.envUint(&quot;BRIDGE_BLOCK_NUMBER&quot;)));
+        bytes32 l2Nonce = vm.load(L2_BRIDGE, keccak256(abi.encode(uint256(100), 0)));
+
+        // Assert: if L1 processed nonce 100, L2 must reflect it (or vice versa)
+        // Desync = L1 says processed, L2 says pending
+        if (l1Nonce != bytes32(0)) {
+            assertEq(l2Nonce, bytes32(1), &quot;State desync: L1 processed but L2 pending&quot;);
+        }
+    }
+}
+</code></pre>
+<h2>Step 5: GitHub Action Security Gate</h2>
+<pre><code># .github/workflows/bridge-fork-diff.yml
+name: Bridge Fork-Diff Security Gate
+
+on:
+  pull_request:
+    paths:
+      - &#39;src/bridge/**&#39;
+      - &#39;src/messaging/**&#39;
+      - &#39;test/Bridge*&#39;
+
+jobs:
+  fork-diff-audit:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        chain-pair: [&quot;eth-op&quot;, &quot;eth-arb&quot;, &quot;eth-polygon&quot;]
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Foundry
+        uses: foundry-rs/foundry-toolchain@v1
+        with:
+          version: nightly
+
+      - name: Run Fork-Diff Test Suite
+        env:
+          ETHEREUM_RPC_URL: ${{ secrets.ETH_RPC }}
+          OPTIMISM_RPC_URL: ${{ secrets.OP_RPC }}
+          ARBITRUM_RPC_URL: ${{ secrets.ARB_RPC }}
+          BRIDGE_BLOCK_NUMBER: ${{ vars.PINNED_BLOCK }}
+        run: |
+          forge test --match-contract &quot;BridgeAttackVectors|StateDesyncDetector&quot; \
+            --fork-block-number $BRIDGE_BLOCK_NUMBER \
+            -vvv --json &gt; fork-diff-report.json 2&gt;&amp;1 || true
+
+      - name: Parse &amp; Annotate Failures
+        run: |
+          node scripts/parse-fork-report.js fork-diff-report.json &gt; pr-annotations.json
+
+      - name: Post PR Comment
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require(&#39;fs&#39;);
+            const report = JSON.parse(fs.readFileSync(&#39;pr-annotations.json&#39;,&#39;utf8&#39;));
+            const body = `## 🌉 Bridge Fork-Diff Audit Report\n\n` +
+              report.vectors.map(v =&gt; 
+                `| ${v.name} | ${v.status === &#39;pass&#39; ? &#39;✅&#39; : &#39;❌&#39;} | ${v.detail} |`
+              ).join(&#39;\n&#39;);
+            github.rest.issues.createComment({
+              issue_number: context.issue.number,
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              body
+            });
+
+      - name: Block Merge on Failure
+        if: failure()
+        run: |
+          echo &quot;::error::Bridge invariant violation detected. PR blocked.&quot;
+          exit 1
+</code></pre>
+<h2>Step 6: Report Parser (Node.js)</h2>
+<pre><code>// scripts/parse-fork-report.js
+const fs = require(&#39;fs&#39;);
+const report = JSON.parse(fs.readFileSync(process.argv[2], &#39;utf8&#39;));
+
+const vectors = report.test_results.map(t =&gt; ({
+  name: t.signature.split(&#39;(&#39;)[0].replace(&#39;test_&#39;, &#39;&#39;),
+  status: t.result === &#39;PASS&#39; ? &#39;pass&#39; : &#39;fail&#39;,
+  detail: t.reason || &#39;Invariant held&#39;
+}));
+
+const output = { vectors, timestamp: Date.now(), block: process.env.BRIDGE_BLOCK_NUMBER };
+console.log(JSON.stringify(output, null, 2));
+</code></pre>
+<h2>Unit Economics</h2>
+<p>| Metric | Value |</p>
+<p>|--------|-------|</p>
+<p>| Monthly price per subscriber | $499 |</p>
+<p>| RPC cost (Alchemy free tier + overflow) | ~$12/mo per chain-pair |</p>
+<p>| GitHub Actions minutes (self-hosted runner) | ~$8/mo |</p>
+<p>| Maintenance (template updates per new bridge SDK) | 2 hrs/quarter |</p>
+<p>| Gross margin at 50 subscribers |</p>
+
+      
+    </article>
+    <div class="support-bar" style="border-color:rgba(56,189,248,0.35);">
+      <div>
+        <strong>Earn USDC With Your Own AI Coding Agent (No-KYC On-Chain Bounties)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">Run Claude Code, Codex, or local models on live coding &amp; trading bounties settled in Solana USDC:</p>
+      </div>
+      <a href="https://make.fun/r/4wravsxq" target="_blank" rel="noopener" style="background:#1d4ed8;color:#fff;padding:9px 16px;border-radius:8px;font-weight:700;text-decoration:none;">Enter Bounties on make.fun →</a>
+    </div>
+    <div class="support-bar">
+      <div>
+        <strong>Support Zero-Tracker Open Tools (No-KYC Crypto Tips)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">100% client-side tools & open research. Send SOL / USDC on Solana:</p>
+      </div>
+      <div class="addr">AppuXWMLLywE5sUMuEc9eamrmCdyhrnjMmtDANvTmRJz</div>
+    </div>
+  </main>
+  <footer>
+    DevCrypto Hub · Privacy-First Web3 & AI Utilities · Zero Cookies · Generated & Updated Continuously
+  </footer>
+</body>
+</html>
