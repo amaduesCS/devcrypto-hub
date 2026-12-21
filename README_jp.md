@@ -4,9 +4,9 @@
 
 ライブサイト: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah-limon.github.io/devcrypto-hub/feed.xml** | AIインデックス: **https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% ブラウザ完結・登録不要・Cookieゼロ。**353 個の開発者ツール**、**439 本のセキュリティ・AI収益化ガイド**、**17 セットのロイヤリティフリー音源**を無料公開中。
+> 100% ブラウザ完結・登録不要・Cookieゼロ。**354 個の開発者ツール**、**439 本のセキュリティ・AI収益化ガイド**、**17 セットのロイヤリティフリー音源**を無料公開中。
 
-## インタラクティブツール一覧 (353)
+## インタラクティブツール一覧 (354)
 - **[Solana Lamports, SOL & Priority Fee Calculator](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html)** (`Solana`) — Convert SOL to Lamports, estimate Solana compute unit priority fees in micro-lamports, and calculate USD cost instantly.
 - **[EVM Wei / Gwei / ETH & Gas Cost Calculator](https://shah-limon.github.io/devcrypto-hub/tools/evm-gas-calculator.html)** (`EVM / Solidity`) — Convert Wei, Gwei, and ETH accurately and estimate EIP-1559 Ethereum, Base, and Arbitrum transaction gas costs.
 - **[DeFi Impermanent Loss & APY/APR Compounding Calculator](https://shah-limon.github.io/devcrypto-hub/tools/defi-il-calculator.html)** (`DeFi Math`) — Simulate Uniswap v2/v3 / Raydium 50-50 liquidity pool impermanent loss vs HODL and compute exact daily compounding APY.
@@ -63,6 +63,7 @@
 - **[Solidity Inline Assembly Memory Safety Analyzer](https://shah-limon.github.io/devcrypto-hub/tools/solidity-inline-assembly-memory-safety-audit.html)** (`Security`) — Paste Solidity inline assembly blocks to detect memory corruption, free memory pointer clobbering, and unchecked mload/mstore offsets client-side.
 - **[Solidity Delegatecall Storage Slot Collision Static Analyzer](https://shah-limon.github.io/devcrypto-hub/tools/solidity-delegatecall-storage-slot-collision.html)** (`Security`) — Paste an implementation and proxy contract to detect delegatecall storage layout collisions, slot overlaps, and upgrade-safety hazards entirely in your browser.
 - **[Solidity 4-Byte Function Selector & Event Topic0 Calculator](https://shah-limon.github.io/devcrypto-hub/tools/solidity-abi-selector-calculator.html)** (`EVM / Solidity`) — Compute Keccak-256 / SHA-256 function selectors, ABI encoding previews, and signature collisions client-side.
+- **[Solana Transaction Wire Format Parser & Signature Offset Audit Tool](https://shah-limon.github.io/devcrypto-hub/tools/solana-transaction-wire-format-parsing-signa.html)** (`Solana`) — Parse Solana legacy and versioned transaction wire bytes client-side to inspect signatures, account keys, blockhash, compiled instructions, and compact-u16 offsets.
 - **[Solana Transaction Wire Size and Serialization Calculator](https://shah-limon.github.io/devcrypto-hub/tools/solana-transaction-size-wire-format-serializ.html)** (`Solana`) — Calculate the exact serialized byte size of a Solana legacy or v0 transaction from signatures, account keys, instructions, and address table lookups before sending.
 - **[Solana Transaction Size Calculator (1280-Byte Wire Limit)](https://shah-limon.github.io/devcrypto-hub/tools/solana-transaction-size-wire-format-calculat.html)** (`Solana`) — Calculate Solana transaction wire size in bytes across legacy and v0 versioned transactions, including signatures, signatures count, address lookup tables, and compute the exact headroom under the 1280-byte limit.
 - **[Solana Transaction Size & Compute Budget Calculator](https://shah-limon.github.io/devcrypto-hub/tools/solana-transaction-size-cu-budget-encoder-ca.html)** (`Solana`) — Calculate Solana transaction wire size, signature overhead, and compute unit budgets for instructions before sending to mainnet.
