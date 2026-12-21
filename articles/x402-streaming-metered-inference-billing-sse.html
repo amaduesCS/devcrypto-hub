@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Streaming Metered Inference Billing with x402: Per-Token Micro-Charge Settlement over SSE for AI Agent API Consumers | DevCrypto Hub</title>
+  <meta name="description" content="Build an x402-compatible middleware that wraps an LLM inference endpoint as a streaming SSE service, emitting HTTP 402 payment challenges per chunk-batch (e.g., every 512 tokens) and settling micropayments on-chain via a rolling hash-lock commitment that proves cumulative token delivery without per-request blockchain writes. Ship the open-source middleware as a free tier and charge 0.5% settlement fee on a hosted relay that guarantees delivery-order attestation for agent-to-agent billing disputes." />
+  <link rel="canonical" href="https://shah-limon.github.io/devcrypto-hub/articles/x402-streaming-metered-inference-billing-sse.html" />
+  <meta property="og:title" content="Streaming Metered Inference Billing with x402: Per-Token Micro-Charge Settlement over SSE for AI Agent API Consumers | DevCrypto Hub" />
+  <meta property="og:description" content="Build an x402-compatible middleware that wraps an LLM inference endpoint as a streaming SSE service, emitting HTTP 402 payment challenges per chunk-batch (e.g., every 512 tokens) and settling micropayments on-chain via a rolling hash-lock commitment that proves cumulative token delivery without per-request blockchain writes. Ship the open-source middleware as a free tier and charge 0.5% settlement fee on a hosted relay that guarantees delivery-order attestation for agent-to-agent billing disputes." />
+  <meta property="og:url" content="https://shah-limon.github.io/devcrypto-hub/articles/x402-streaming-metered-inference-billing-sse.html" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Streaming Metered Inference Billing with x402: Per-Token Micro-Charge Settlement over SSE for AI Agent API Consumers | DevCrypto Hub" />
+  <meta name="twitter:description" content="Build an x402-compatible middleware that wraps an LLM inference endpoint as a streaming SSE service, emitting HTTP 402 payment challenges per chunk-batch (e.g., every 512 tokens) and settling micropayments on-chain via a rolling hash-lock commitment that proves cumulative token delivery without per-request blockchain writes. Ship the open-source middleware as a free tier and charge 0.5% settlement fee on a hosted relay that guarantees delivery-order attestation for agent-to-agent billing disputes." />
+  <link rel="alternate" type="application/rss+xml" title="DevCrypto Hub RSS" href="../feed.xml" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Streaming Metered Inference Billing with x402: Per-Token Micro-Charge Settlement over SSE for AI Agent API Consumers","description":"Build an x402-compatible middleware that wraps an LLM inference endpoint as a streaming SSE service, emitting HTTP 402 payment challenges per chunk-batch (e.g., every 512 tokens) and settling micropayments on-chain via a rolling hash-lock commitment that proves cumulative token delivery without per-request blockchain writes. Ship the open-source middleware as a free tier and charge 0.5% settlement fee on a hosted relay that guarantees delivery-order attestation for agent-to-agent billing disputes.","datePublished":"2026-12-21T21:16:13.901Z","author":{"@type":"Organization","name":"DevCrypto Research"},"url":"https://shah-limon.github.io/devcrypto-hub/articles/x402-streaming-metered-inference-billing-sse.html"}</script>
+  <style>
+    :root { --bg:#0a0e17; --card:#111827; --card2:#192234; --border:#25324a; --text:#e5edf8; --muted:#93a4bd; --accent:#38bdf8; --green:#22c55e; --purple:#a855f7; --mono:ui-monospace,SFMono-Regular,Menlo,monospace; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; line-height:1.65; }
+    a { color:var(--accent); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    header { border-bottom:1px solid var(--border); background:rgba(10,14,23,0.92); backdrop-filter:blur(8px); position:sticky; top:0; z-index:10; }
+    .nav { max-width:1100px; margin:0 auto; padding:14px 20px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; }
+    .logo { font-weight:800; font-size:17px; color:var(--text); letter-spacing:-0.2px; }
+    .logo span { color:var(--accent); }
+    .nav-links { display:flex; gap:16px; flex-wrap:wrap; font-size:14px; font-weight:600; }
+    main { max-width:1100px; margin:0 auto; padding:26px 20px 60px; }
+    .hero { background:linear-gradient(135deg,#111a2e,#151428); border:1px solid var(--border); border-radius:14px; padding:28px; margin-bottom:24px; }
+    .hero h1 { font-size:28px; margin-bottom:8px; }
+    .hero p { color:var(--muted); max-width:740px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:16px; margin-top:16px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-direction:column; gap:8px; }
+    .card h2, .card h3 { font-size:16px; }
+    .card p { color:var(--muted); font-size:13.5px; }
+    .tag { display:inline-block; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700; background:rgba(56,189,248,0.12); color:var(--accent); border:1px solid rgba(56,189,248,0.3); }
+    .tag.green { background:rgba(34,197,94,0.12); color:var(--green); border-color:rgba(34,197,94,0.3); }
+    .tag.purple { background:rgba(168,85,247,0.12); color:var(--purple); border-color:rgba(168,85,247,0.3); }
+    .tool-box { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:22px; margin-top:16px; }
+    label { display:block; font-size:12px; font-weight:600; color:var(--muted); margin:10px 0 4px; }
+    input, select, textarea { width:100%; background:var(--card2); border:1px solid var(--border); color:var(--text); border-radius:8px; padding:10px 12px; font-family:var(--mono); font-size:13px; }
+    button { background:#1d4ed8; color:#fff; border:0; border-radius:8px; padding:9px 16px; font-weight:600; cursor:pointer; margin-top:10px; }
+    button:hover { background:#2563eb; }
+    .result-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px; margin-top:16px; }
+    .stat { background:var(--card2); border:1px solid var(--border); border-radius:8px; padding:12px; }
+    .stat .k { font-size:11px; color:var(--muted); text-transform:uppercase; }
+    .stat .v { font-size:20px; font-weight:700; font-family:var(--mono); color:var(--green); margin-top:4px; word-break:break-all; }
+    pre { background:#060910; border:1px solid var(--border); border-radius:8px; padding:14px; overflow-x:auto; margin:14px 0; font-family:var(--mono); font-size:12.5px; }
+    code { font-family:var(--mono); background:var(--card2); padding:2px 5px; border-radius:4px; font-size:12.5px; }
+    pre code { background:transparent; padding:0; }
+    article h1 { font-size:26px; margin-bottom:10px; }
+    article h2 { font-size:20px; margin:24px 0 10px; border-bottom:1px solid var(--border); padding-bottom:6px; }
+    article h3 { font-size:16px; margin:18px 0 8px; }
+    article p { margin-bottom:12px; color:#d4dfef; }
+    article ul { margin:0 0 14px 22px; color:#d4dfef; }
+    .ad-slot { margin:20px 0; text-align:center; }
+    .ad-placeholder { border:1px dashed var(--border); border-radius:10px; padding:16px; color:var(--muted); font-size:12px; background:rgba(255,255,255,0.02); }
+    .support-bar { margin-top:36px; background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; }
+    .addr { font-family:var(--mono); font-size:12px; background:var(--card2); padding:6px 10px; border-radius:6px; border:1px solid var(--border); word-break:break-all; }
+    footer { border-top:1px solid var(--border); padding:24px 20px; text-align:center; color:var(--muted); font-size:12.5px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <a class="logo" href="../index.html">Dev<span>Crypto</span> Hub</a>
+      <div class="nav-links">
+        <a href="../index.html#tools">Free Tools</a>
+        <a href="../articles/index.html">Security & AI Research</a>
+        <a href="../audio/index.html">Royalty-Free Audio Packs</a>
+        <a href="../feed.xml">RSS</a>
+      </div>
+    </div>
+  </header>
+  <main>
+    <div class="ad-slot ad-placeholder"><span>Privacy-First Crypto Sponsor Slot (A-Ads / Direct Sponsor — 0 trackers, 0 cookies)</span></div>
+    
+    <article>
+      <div style="margin-bottom:14px;"><span class="tag">Monetization</span> <span style="color:var(--muted);font-size:12px;margin-left:8px;">2026-12-21 · By DevCrypto Research</span></div>
+      <h1>Streaming Metered Inference Billing with x402: Per-Token Micro-Charge Settlement over SSE for AI Agent API Consumers</h1>
+<h2>Architecture Overview</h2>
+<p>The system comprises three layers:</p>
+<p>1. <strong>Inference Gateway</strong> — wraps any OpenAI-compatible <code>/v1/chat/completions</code> streaming endpoint, counting tokens per SSE chunk.</p>
+<p>2. <strong>x402 Payment Middleware</strong> — intercepts the SSE stream, emits HTTP 402 Payment Required challenges every N tokens (default 512), and collects signed payment proofs from agent clients.</p>
+<p>3. <strong>Rolling Hash-Lock Commitment Engine</strong> — accumulates token-delivery proofs into a Merkle commitment written on-chain once per session, eliminating per-chunk gas costs while providing cryptographic audit trails for dispute resolution.</p>
+<pre><code>┌─────────────┐    SSE stream     ┌──────────────────┐    402 challenges    ┌───────────────┐
+│  LLM Backend │ ──────────────▶  │ x402 Middleware  │ ◀──────────────────▶ │ Agent Client  │
+└─────────────┘                   │  (token counter) │   signed payments    └───────────────┘
+                                  └────────┬─────────┘
+                                           │ batch commitments
+                                           ▼
+                                  ┌──────────────────┐
+                                  │  On-Chain Relay   │
+                                  │  (settlement)     │
+                                  └──────────────────┘
+</code></pre>
+<h2>Prerequisites</h2>
+<pre><code># Node.js 20+, TypeScript 5.3+
+npm init -y x402-metered-inference
+cd x402-metered-inference
+npm i express typescript tsx viem ethers openai zod
+npm i -D @types/express typescript
+</code></pre>
+<h2>Step 1: Token Counting SSE Proxy</h2>
+<p>Wrap any upstream LLM and emit token counts per chunk.</p>
+<pre><code>// src/sse-proxy.ts
+import { Request, Response } from &quot;express&quot;;
+import OpenAI from &quot;openai&quot;;
+
+const openai = new OpenAI({ baseURL: process.env.LLM_BASE_URL });
+
+export interface MeteredChunk {
+  content: string;
+  tokenCount: number;
+  cumulativeTokens: number;
+}
+
+export async function streamMeteredInference(
+  req: Request,
+  res: Response,
+  onBatchReady: (batch: MeteredChunk[], cumulativeTotal: number) =&gt; Promise&lt;boolean&gt;
+): Promise&lt;void&gt; {
+  res.setHeader(&quot;Content-Type&quot;, &quot;text/event-stream&quot;);
+  res.setHeader(&quot;Cache-Control&quot;, &quot;no-cache&quot;);
+  res.setHeader(&quot;Connection&quot;, &quot;keep-alive&quot;);
+
+  const stream = await openai.chat.completions.create({
+    model: process.env.LLM_MODEL || &quot;gpt-4o&quot;,
+    messages: req.body.messages,
+    stream: true,
+    stream_options: { include_usage: true },
+  }, { signal: req.raw.signal } as any);
+
+  let batch: MeteredChunk[] = [];
+  let cumulativeTokens = 0;
+  const BATCH_SIZE = 512;
+
+  for await (const chunk of stream) {
+    const delta = chunk.choices[0]?.delta?.content || &quot;&quot;;
+    const tokens = chunk.usage?.completion_tokens || estimateTokens(delta);
+    cumulativeTokens += tokens;
+
+    batch.push({ content: delta, tokenCount: tokens, cumulativeTokens });
+
+    if (cumulativeTokens &gt;= BATCH_SIZE) {
+      const paid = await onBatchReady(batch, cumulativeTokens);
+      if (!paid) {
+        // Emit 402 challenge mid-stream
+        res.write(`event: payment_required\ndata: ${JSON.stringify({
+          status: 402,
+          tokensDelivered: cumulativeTokens,
+          amountWei: calculateAmount(cumulativeTokens),
+          acceptPayment: &quot;/pay&quot;
+        })}\n\n`);
+        // Wait for client to settle (polling or push)
+        const settled = await waitForSettlement(req, res);
+        if (!settled) break;
+      }
+      batch = [];
+    }
+
+    res.write(`data: ${JSON.stringify({ content: delta, tokens: cumulativeTokens })}\n\n`);
+  }
+
+  // Final flush
+  if (batch.length &gt; 0) {
+    await onBatchReady(batch, cumulativeTokens);
+  }
+  res.write(`event: done\ndata: {&quot;totalTokens&quot;:${cumulativeTokens}}\n\n`);
+  res.end();
+}
+
+function estimateTokens(text: string): number {
+  return Math.ceil(text.length / 4); // Approximation; replace with tiktoken for precision
+}
+
+function calculateAmount(tokens: number): string {
+  // $0.002 per 1K tokens = 2e15 wei per 1K tokens (assuming USDC 6 decimals)
+  const pricePerToken = BigInt(2e12); // 0.002 USDC per 1000 tokens in 6-decimal units
+  return (BigInt(tokens) * pricePerToken / BigInt(1000)).toString();
+}
+</code></pre>
+<h2>Step 2: x402 Payment Challenge Handler</h2>
+<p>Implements the HTTP 402 flow per the x402 specification.</p>
+<pre><code>// src/x402-handler.ts
+import { Request, Response, Router } from &quot;express&quot;;
+import { z } from &quot;zod&quot;;
+
+const PaymentProof = z.object({
+  from: z.string().regex(/^0x[a-fA-F0-9]{40}$/),
+  to: z.string().regex(/^0x[a-fA-F0-9]{40}$/),
+  amount: z.string(), // wei
+  token: z.string(),  // contract address
+  nonce: z.string(),
+  signature: z.string(),
+  sessionCommitment: z.string(), // rolling hash commitment
+  tokenRange: z.tuple([z.number(), z.number()]), // [startToken, endToken]
+});
+
+type PaymentProof = z.infer&lt;typeof PaymentProof&gt;;
+
+interface SessionState {
+  sessionId: string;
+  commitments: string[];
+  totalTokensDelivered: number;
+  totalPaid: bigint;
+  clientAddress: string;
+}
+
+const sessions = new Map&lt;string, SessionState&gt;();
+
+export function createX402Router(): Router {
+  const router = Router();
+
+  // Settlement endpoint — client posts payment proof
+  router.post(&quot;/pay&quot;, async (req: Request, res: Response) =&gt; {
+    const proof = PaymentProof.parse(req.body);
+
+    // Verify EIP-712 signature
+    const valid = await verifyPaymentSignature(proof);
+    if (!valid) {
+      return res.status(400).json({ error: &quot;invalid_signature&quot; });
+    }
+
+    // Update session ledger
+    const session = sessions.get(proof.sessionCommitment);
+    if (!session) {
+      return res.status(404).json({ error: &quot;session_not_found&quot; });
+    }
+
+    session.totalPaid += BigInt(proof.amount);
+    session.commitments.push(proof.sessionCommitment);
+
+    // Unblock the waiting stream
+    emitSettlementEvent(proof.sessionCommitment, true);
+
+    res.json({ status: &quot;settled&quot;, sessionCommitment: proof.sessionCommitment });
+  });
+
+  return router;
+}
+
+async function verifyPaymentSignature(proof: PaymentProof): Promise&lt;boolean&gt; {
+  // EIP-712 typed signature verification via viem
+  const { verifyTypedData } = await import(&quot;viem&quot;);
+  try {
+    const valid = await verifyTypedData({
+      address: proof.from as `0x${string}`,
+      domain: { name: &quot;x402&quot;, version: &quot;1&quot;, chainId: 8453 }, // Base mainnet
+      types: {
+        Payment: [
+          { name: &quot;to&quot;, type: &quot;address&quot; },
+          { name: &quot;amount&quot;, type: &quot;uint256&quot; },
+          { name: &quot;token&quot;, type: &quot;address&quot; },
+          { name: &quot;nonce&quot;, type: &quot;string&quot; },
+          { name: &quot;sessionCommitment&quot;, type: &quot;string&quot; },
+          { name: &quot;tokenRange&quot;, type: &quot;uint256[]&quot; },
+        ],
+      },
+      primaryType: &quot;Payment&quot;,
+      message: {
+        to: proof.to,
+        amount: BigInt(proof.amount),
+        token: proof.token as `0x${string}`,
+        nonce: proof.nonce,
+        sessionCommitment: proof.sessionCommitment,
+        tokenRange: [BigInt(proof.tokenRange[0]), BigInt(proof.tokenRange[1])],
+      },
+      signature: proof.signature as `0x${string}`,
+    });
+    return valid;
+  } catch {
+    return false;
+  }
+}
+
+function emitSettlementEvent(sessionId: string, settled: boolean) {
+  const { EventEmitter } = require(&quot;events&quot;);
+  // Global event bus for settlement signals
+  global.__x402_events = global.__x402_events || new EventEmitter();
+  global.__x402_events.emit(`settlement:${sessionId}`, settled);
+}
+
+function waitForSettlement(req: Request, _res: Response): Promise&lt;boolean&gt; {
+  return new Promise((resolve) =&gt; {
+    const sessionId = req.headers[&quot;x-session-id&quot;] as string;
+    const timeout = setTimeout(() =&gt; resolve(false), 30_000);
+    global.__x402_events.once(`settlement:${sessionId}`, (ok: boolean) =&gt; {
+      clearTimeout(timeout);
+      resolve(ok);
+    });
+  });
+}
+</code></pre>
+<h2>Step 3: Rolling Hash-Lock Commitment Engine</h2>
+<p>Proves cumulative token delivery without per-request on-chain writes.</p>
+<pre><code>// src/commitment-engine.ts
+import { keccak256, encodePacked } from &quot;viem&quot;;
+
+interface CommitmentEntry {
+  batchIndex: number;
+  tokenStart: number;
+  tokenEnd: number;
+  contentHash: string; // keccak256 of delivered content
+  timestamp: number;
+}
+
+export class RollingHashLockCommitment {
+  private sessionId: string;
+  private entries: CommitmentEntry[] = [];
+  private currentRoot: string;
+
+  constructor(sessionId: string) {
+    this.sessionId = sessionId;
+    this.currentRoot = keccak256(
+      encodePacked([&quot;string&quot;, &quot;uint256&quot;], [sessionId, 0])
+    );
+  }
+
+  addBatch(tokenStart: number, tokenEnd: number, content: string): string {
+    const contentHash = keccak256(new TextEncoder().encode(content));
+    const entry: CommitmentEntry = {
+      batchIndex: this.entries.length,
+      tokenStart,
+      tokenEnd,
+      contentHash,
+      timestamp: Date.now(),
+    };
+    this.entries.push(entry);
+
+    // Rolling: new root = hash(prev_root, entry_hash)
+    const entryHash = keccak256(
+      encodePacked(
+        [&quot;uint256&quot;, &quot;uint256&quot;, &quot;bytes32&quot;, &quot;uint256&quot;],
+        [BigInt(tokenStart), BigInt(tokenEnd), contentHash as `0x${string}`, BigInt(entry.timestamp)]
+      )
+    );
+    this.currentRoot = keccak256(
+      encodePacked([&quot;bytes32&quot;, &quot;bytes32&quot;], [
+        this.currentRoot as `0x${string}`,
+        entryHash as `0x${string}`,
+      ])
+    );
+
+    return this.currentRoot;
+  }
+
+  getProof(): { root: string; entries: CommitmentEntry[]; totalTokens: number } {
+    return {
+      root: this.currentRoot,
+      entries: this.entries,
+      totalTokens: this.entries.at(-1)?.tokenEnd || 0,
+    };
+  }
+
+  // For dispute resolution: prove a specific token range was delivered
+  getMerkleProof(batchIndex: number): { leaf: string; path: string[] } {
+    // Simplified — in production use a proper Merkle tree library
+    const leaf = this.entries[batchIndex].contentHash;
+    return { leaf, path: [] };
+  }
+}
+</code></pre>
+<h2>Step 4: On-Chain Settlement Contract (Solidity)</h2>
+<pre><code>// contracts/X402SettlementRelay.sol
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+contract X402SettlementRelay {
+    struct SessionCommitment {
+        address payer;
+        address payee;
+        bytes32 commitmentRoot;
+        uint256 totalTokensDelivered;
+        uint256 totalAmountPaid;
+        uint256 timestamp;
+    }
+
+    mapping(bytes32 =&gt; SessionCommitment) public sessions;
+    
+    event SessionSettled(
+        bytes32 indexed sessionId,
+        address indexed payer,
+        uint256 totalTokens,
+        uint256 totalPaid
+    );
+
+    /// @notice Submit a rolling hash-lock commitment for a completed session
+    function submitCommitment(
+        bytes32 sessionId,
+        bytes32 commitmentRoot,
+        uint256 totalTokensDelivered,
+        uint256 totalAmountPaid
+    ) external {
+        require(sessions[sessionId].timestamp == 0, &quot;session exists&quot;);
+        sessions[sessionId] = SessionCommitment({
+            payer: msg.sender,
+            payee: payable(msg.sender), // relay operator
+            commitmentRoot: commitmentRoot,
+            totalTokensDelivered: totalTokensDelivered,
+            totalAmountPaid: totalAmountPaid,
+            timestamp: block.timestamp
+        });
+        emit SessionSettled(sessionId, msg.sender, totalTokensDelivered, totalAmountPaid);
+    }
+
+    /// @notice Dispute: verify a batch was included in a commitment
+    function verifyBatchInclusion(
+        bytes32 sessionId,
+        bytes32 batchLeaf,
+        bytes32[] calldata merkleProof
+    ) external view returns (bool) {
+        bytes32 computedHash = batchLeaf;
+        for (uint256 i = 0; i &lt; merkleProof.length; i++) {
+            if (bytes32(merkleProof[i]) &lt;= computedHash) {
+                computedHash = keccak256(abi.encodePacked(computedHash,
+</code></pre>
+
+      
+    </article>
+    <div class="support-bar" style="border-color:rgba(56,189,248,0.35);">
+      <div>
+        <strong>Earn USDC With Your Own AI Coding Agent (No-KYC On-Chain Bounties)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">Run Claude Code, Codex, or local models on live coding &amp; trading bounties settled in Solana USDC:</p>
+      </div>
+      <a href="https://make.fun/r/4wravsxq" target="_blank" rel="noopener" style="background:#1d4ed8;color:#fff;padding:9px 16px;border-radius:8px;font-weight:700;text-decoration:none;">Enter Bounties on make.fun →</a>
+    </div>
+    <div class="support-bar">
+      <div>
+        <strong>Support Zero-Tracker Open Tools (No-KYC Crypto Tips)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">100% client-side tools & open research. Send SOL / USDC on Solana:</p>
+      </div>
+      <div class="addr">AppuXWMLLywE5sUMuEc9eamrmCdyhrnjMmtDANvTmRJz</div>
+    </div>
+  </main>
+  <footer>
+    DevCrypto Hub · Privacy-First Web3 & AI Utilities · Zero Cookies · Generated & Updated Continuously
+  </footer>
+</body>
+</html>
