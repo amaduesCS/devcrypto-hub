@@ -4,9 +4,9 @@
 
 在线站点：**https://shah-limon.github.io/devcrypto-hub/** ｜ RSS：**https://shah-limon.github.io/devcrypto-hub/feed.xml** ｜ AI 索引：**https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **388 款免费开发/链上/AI 计算器**、**499 篇实战安全与无 KYC 变现蓝图**，以及 **19 套免版权游戏音乐与音效包**。
+> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **389 款免费开发/链上/AI 计算器**、**499 篇实战安全与无 KYC 变现蓝图**，以及 **19 套免版权游戏音乐与音效包**。
 
-## 免费在线工具（已上线 388 款）
+## 免费在线工具（已上线 389 款）
 | 工具名称 | 分类 | 在线直达 |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -278,6 +278,7 @@
 | **EVM Storage Slot Mapping & Packing Calculator** | `EVM` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/evm-storage-slot-mapping-packing-calculator.html) |
 | **EVM Storage Slot & Mapping Layout Calculator** | `EVM` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/evm-storage-slot-mapping-layout-visualizer.html) |
 | **EVM Storage Slot & Mapping Key Calculator** | `EVM` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/evm-storage-slot-mapping-keccak256-computed-.html) |
+| **EVM Storage Slot Mapping Collision & Layout Visualizer** | `Security` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/evm-storage-slot-mapping-collision-solidity-.html) |
 | **EVM Storage Slot & Mapping Calculator** | `EVM` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/evm-storage-slot-mapping-array-struct-calcul.html) |
 | **EVM Storage Slot & Mapping Array Struct Byte Offset Calculator** | `EVM` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/evm-storage-slot-mapping-array-struct-byte-o.html) |
 | **EVM Storage Slot Layout & Upgrade Safety Visualizer** | `Security` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/evm-storage-slot-layout-visualizer-upgrade-s.html) |
