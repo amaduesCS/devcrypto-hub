@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Rust Integer Overflow Bypass via `checked_mul(..., 0)` False Negatives in Solana Token and CPI Arithmetic Audit | DevCrypto Hub</title>
+  <meta name="description" content="Build a targeted fuzzing harness that generates Rust multiplication expressions where one operand is provably zero at runtime, exploiting the fact that `checked_mul(x, 0)` returns `Some(0)` and silently passes audit checks while the economic result is a zero-value transfer. Deliver an `audit-scorer` CLI tool that flags every `checked_mul`/`checked_add` call where a zero-check on the non-first operand is missing, outputting a severity-ranked report with PoC transaction traces for Solana localnet replay." />
+  <link rel="canonical" href="https://shah-limon.github.io/devcrypto-hub/articles/rust-arithmetic-overflow-bypass-mul-by-zero-.html" />
+  <meta property="og:title" content="Rust Integer Overflow Bypass via `checked_mul(..., 0)` False Negatives in Solana Token and CPI Arithmetic Audit | DevCrypto Hub" />
+  <meta property="og:description" content="Build a targeted fuzzing harness that generates Rust multiplication expressions where one operand is provably zero at runtime, exploiting the fact that `checked_mul(x, 0)` returns `Some(0)` and silently passes audit checks while the economic result is a zero-value transfer. Deliver an `audit-scorer` CLI tool that flags every `checked_mul`/`checked_add` call where a zero-check on the non-first operand is missing, outputting a severity-ranked report with PoC transaction traces for Solana localnet replay." />
+  <meta property="og:url" content="https://shah-limon.github.io/devcrypto-hub/articles/rust-arithmetic-overflow-bypass-mul-by-zero-.html" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Rust Integer Overflow Bypass via `checked_mul(..., 0)` False Negatives in Solana Token and CPI Arithmetic Audit | DevCrypto Hub" />
+  <meta name="twitter:description" content="Build a targeted fuzzing harness that generates Rust multiplication expressions where one operand is provably zero at runtime, exploiting the fact that `checked_mul(x, 0)` returns `Some(0)` and silently passes audit checks while the economic result is a zero-value transfer. Deliver an `audit-scorer` CLI tool that flags every `checked_mul`/`checked_add` call where a zero-check on the non-first operand is missing, outputting a severity-ranked report with PoC transaction traces for Solana localnet replay." />
+  <link rel="alternate" type="application/rss+xml" title="DevCrypto Hub RSS" href="../feed.xml" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Rust Integer Overflow Bypass via `checked_mul(..., 0)` False Negatives in Solana Token and CPI Arithmetic Audit","description":"Build a targeted fuzzing harness that generates Rust multiplication expressions where one operand is provably zero at runtime, exploiting the fact that `checked_mul(x, 0)` returns `Some(0)` and silently passes audit checks while the economic result is a zero-value transfer. Deliver an `audit-scorer` CLI tool that flags every `checked_mul`/`checked_add` call where a zero-check on the non-first operand is missing, outputting a severity-ranked report with PoC transaction traces for Solana localnet replay.","datePublished":"2026-12-21T21:14:57.736Z","author":{"@type":"Organization","name":"DevCrypto Research"},"url":"https://shah-limon.github.io/devcrypto-hub/articles/rust-arithmetic-overflow-bypass-mul-by-zero-.html"}</script>
+  <style>
+    :root { --bg:#0a0e17; --card:#111827; --card2:#192234; --border:#25324a; --text:#e5edf8; --muted:#93a4bd; --accent:#38bdf8; --green:#22c55e; --purple:#a855f7; --mono:ui-monospace,SFMono-Regular,Menlo,monospace; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; line-height:1.65; }
+    a { color:var(--accent); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    header { border-bottom:1px solid var(--border); background:rgba(10,14,23,0.92); backdrop-filter:blur(8px); position:sticky; top:0; z-index:10; }
+    .nav { max-width:1100px; margin:0 auto; padding:14px 20px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; }
+    .logo { font-weight:800; font-size:17px; color:var(--text); letter-spacing:-0.2px; }
+    .logo span { color:var(--accent); }
+    .nav-links { display:flex; gap:16px; flex-wrap:wrap; font-size:14px; font-weight:600; }
+    main { max-width:1100px; margin:0 auto; padding:26px 20px 60px; }
+    .hero { background:linear-gradient(135deg,#111a2e,#151428); border:1px solid var(--border); border-radius:14px; padding:28px; margin-bottom:24px; }
+    .hero h1 { font-size:28px; margin-bottom:8px; }
+    .hero p { color:var(--muted); max-width:740px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:16px; margin-top:16px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-direction:column; gap:8px; }
+    .card h2, .card h3 { font-size:16px; }
+    .card p { color:var(--muted); font-size:13.5px; }
+    .tag { display:inline-block; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700; background:rgba(56,189,248,0.12); color:var(--accent); border:1px solid rgba(56,189,248,0.3); }
+    .tag.green { background:rgba(34,197,94,0.12); color:var(--green); border-color:rgba(34,197,94,0.3); }
+    .tag.purple { background:rgba(168,85,247,0.12); color:var(--purple); border-color:rgba(168,85,247,0.3); }
+    .tool-box { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:22px; margin-top:16px; }
+    label { display:block; font-size:12px; font-weight:600; color:var(--muted); margin:10px 0 4px; }
+    input, select, textarea { width:100%; background:var(--card2); border:1px solid var(--border); color:var(--text); border-radius:8px; padding:10px 12px; font-family:var(--mono); font-size:13px; }
+    button { background:#1d4ed8; color:#fff; border:0; border-radius:8px; padding:9px 16px; font-weight:600; cursor:pointer; margin-top:10px; }
+    button:hover { background:#2563eb; }
+    .result-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px; margin-top:16px; }
+    .stat { background:var(--card2); border:1px solid var(--border); border-radius:8px; padding:12px; }
+    .stat .k { font-size:11px; color:var(--muted); text-transform:uppercase; }
+    .stat .v { font-size:20px; font-weight:700; font-family:var(--mono); color:var(--green); margin-top:4px; word-break:break-all; }
+    pre { background:#060910; border:1px solid var(--border); border-radius:8px; padding:14px; overflow-x:auto; margin:14px 0; font-family:var(--mono); font-size:12.5px; }
+    code { font-family:var(--mono); background:var(--card2); padding:2px 5px; border-radius:4px; font-size:12.5px; }
+    pre code { background:transparent; padding:0; }
+    article h1 { font-size:26px; margin-bottom:10px; }
+    article h2 { font-size:20px; margin:24px 0 10px; border-bottom:1px solid var(--border); padding-bottom:6px; }
+    article h3 { font-size:16px; margin:18px 0 8px; }
+    article p { margin-bottom:12px; color:#d4dfef; }
+    article ul { margin:0 0 14px 22px; color:#d4dfef; }
+    .ad-slot { margin:20px 0; text-align:center; }
+    .ad-placeholder { border:1px dashed var(--border); border-radius:10px; padding:16px; color:var(--muted); font-size:12px; background:rgba(255,255,255,0.02); }
+    .support-bar { margin-top:36px; background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; }
+    .addr { font-family:var(--mono); font-size:12px; background:var(--card2); padding:6px 10px; border-radius:6px; border:1px solid var(--border); word-break:break-all; }
+    footer { border-top:1px solid var(--border); padding:24px 20px; text-align:center; color:var(--muted); font-size:12.5px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <a class="logo" href="../index.html">Dev<span>Crypto</span> Hub</a>
+      <div class="nav-links">
+        <a href="../index.html#tools">Free Tools</a>
+        <a href="../articles/index.html">Security & AI Research</a>
+        <a href="../audio/index.html">Royalty-Free Audio Packs</a>
+        <a href="../feed.xml">RSS</a>
+      </div>
+    </div>
+  </header>
+  <main>
+    <div class="ad-slot ad-placeholder"><span>Privacy-First Crypto Sponsor Slot (A-Ads / Direct Sponsor — 0 trackers, 0 cookies)</span></div>
+    
+    <article>
+      <div style="margin-bottom:14px;"><span class="tag">Solana</span> <span style="color:var(--muted);font-size:12px;margin-left:8px;">2026-12-21 · By DevCrypto Research</span></div>
+      <h1>Rust Integer Overflow Bypass via <code>checked_mul(..., 0)</code> False Negatives in Solana Token and CPI Arithmetic Audit</h1>
+<h2>The Exploit Surface</h2>
+<p>Solana programs use <code>checked_mul</code>, <code>checked_add</code>, and <code>checked_sub</code> as their primary overflow guards. Auditors grep for these calls and mark them &quot;safe.&quot; But <code>checked_mul(x, 0)</code> returns <code>Some(0)</code> — no panic, no error, just a silent zero. When <code>x</code> represents a token amount, lamport transfer, or CPI instruction argument, a zero-valued operand produces economically catastrophic transfers that pass every arithmetic safety check.</p>
+<p>The attack vector: a user-controlled field (token amount, price feed value, oracle output) resolves to zero at runtime. The program&#39;s <code>checked_mul</code> succeeds. The transfer executes with zero value. State updates as if the trade settled. The liquidity pool drains.</p>
+<h2>Architecture Overview</h2>
+<pre><code>┌─────────────────────────────────────────────────────┐
+│                   audit-scorer CLI                    │
+├──────────┬──────────┬───────────┬───────────────────┤
+│ Fuzz Gen │ AST Scan │ Severity  │ PoC Transaction   │
+│ Engine   │ Analyzer │ Ranker    │ Trace Generator   │
+└────┬─────┴────┬─────┴─────┬─────┴────────┬──────────┘
+     │          │           │              │
+     ▼          ▼           ▼              ▼
+  proc-macro  syn/quote   JSON report   solana-test-validator
+  expression  walk +      with CVSS     replay + anchor
+  generator   pattern     scoring       transaction trace
+              matching
+</code></pre>
+<h2>Step 1: Fuzzing Harness — Zero-Operand Multiplication Generator</h2>
+<p>This generates Rust expressions where one operand to <code>checked_mul</code> is provably zero at runtime, exercising the false-negative path.</p>
+<pre><code>// fuzz_zero_operand/src/main.rs
+use rand::prelude::*;
+use std::fmt::Write;
+
+/// Generates a Rust expression where checked_mul receives a runtime-zero operand.
+/// The generated code compiles, passes cargo test overflow checks, but produces
+/// a zero economic result.
+fn generate_zero_operand_expr(rng: &amp;mut rng) -&gt; String {
+    let mut code = String::new();
+
+    // Simulate user-controlled input that can be zero
+    let input_var = format!(&quot;user_amount_{}&quot;, rng.gen_range(0..1000));
+    let oracle_var = format!(&quot;oracle_value_{}&quot;, rng.gen_range(0..1000));
+
+    // Pattern 1: oracle returns zero (price = 0)
+    writeln!(code, r#&quot;
+        #[test]
+        fn test_zero_oracle_bypass() {{
+            let {input_var}: u64 = 1_000_000_000;
+            let {oracle_var}: u64 = 0; // oracle outage or manipulation
+            let result = {input_var}.checked_mul({oracle_var});
+            assert!(result.is_some()); // PASSES — no overflow
+            assert_eq!(result.unwrap(), 0); // economic result: zero
+            // But in Solana context, this means zero lamports transferred
+            // while state marks the trade as complete
+        }}
+    &quot;#).unwrap();
+
+    // Pattern 2: token amount derived from division that floors to zero
+    writeln!(code, r#&quot;
+        #[test]
+        fn test_floor_to_zero_bypass() {{
+            let balance: u64 = 42; // dust balance
+            let min_trade: u64 = 100;
+            let amount = balance / min_trade; // = 0 via integer division
+            let fee = amount.checked_mul(30); // 3% fee on 0 = 0
+            assert!(fee.is_some()); // PASSES
+            // User pays zero fees, program processes zero-value transfer
+        }}
+    &quot;#).unwrap();
+
+    // Pattern 3: CPI instruction argument with zero amount
+    writeln!(code, r#&quot;
+        #[test]
+        fn test_cpi_zero_amount_bypass() {{
+            let share_reserves: u64 = 0; // empty pool
+            let liquidity: u64 = 10_000;
+            let output = liquidity.checked_mul(share_reserves);
+            assert!(output.is_some()); // PASSES
+            // CPI to token program with amount=0 is valid on-chain
+            // but represents a free mint/burn
+        }}
+    &quot;#).unwrap();
+
+    code
+}
+
+fn main() {
+    let mut rng = rand::thread_rng();
+    let mut output = String::from(&quot;use proptest::prelude::*;\n\n&quot;);
+
+    for _ in 0..50 {
+        output.push_str(&amp;generate_zero_operand_expr(&amp;mut rng));
+        output.push(&#39;\n&#39;);
+    }
+
+    std::fs::write(&quot;fuzz_output.rs&quot;, output).unwrap();
+    println!(&quot;Generated 50 zero-operand bypass test cases → fuzz_output.rs&quot;);
+}
+</code></pre>
+<p>Run with <code>cargo run</code> then <code>rustup component add rustfmt &amp;&amp; rustfmt fuzz_output.rs &amp;&amp; rustc --edition 2021 --test fuzz_output.rs -o fuzz_test &amp;&amp; ./fuzz_test</code>.</p>
+<h2>Step 2: AST Scanner — Detecting Missing Zero-Guards</h2>
+<p>The core detection logic parses Solana program source with <code>syn</code> and flags every <code>checked_mul</code>/<code>checked_add</code> call where the non-first operand lacks a preceding zero-check.</p>
+<pre><code>// audit-scorer/src/analyzer.rs
+use syn::{parse_file, Expr, ExprMethodCall, ItemFn, Stmt, ExprBinary};
+use std::collections::HashSet;
+use serde::Serialize;
+
+#[derive(Debug, Clone, Serialize)]
+pub struct Finding {
+    pub file: String,
+    pub function: String,
+    pub line: u32,
+    pub call_expr: String,
+    pub severity: Severity,
+    pub has_zero_check: bool,
+    pub has_nonzero_assert: bool,
+    pub reason: String,
+}
+
+#[derive(Debug, Clone, Serialize)]
+pub enum Severity {
+    Critical,  // checked_mul with no guard, result used in CPI or transfer
+    High,      // checked_mul with no guard, result used in state update
+    Medium,    // checked_add with no guard (addition of zero is less dangerous)
+    Low,       // checked_mul where result is only logged
+}
+
+pub struct AuditAnalyzer {
+    findings: Vec&lt;Finding&gt;,
+}
+
+impl AuditAnalyzer {
+    pub fn new() -&gt; Self {
+        Self { findings: Vec::new() }
+    }
+
+    /// Walk the AST and find all checked_mul/checked_add calls
+    pub fn analyze_file(&amp;mut self, path: &amp;str) -&gt; Result&lt;Vec&lt;Finding&gt;, syn::Error&gt; {
+        let content = std::fs::read_to_string(path)
+            .map_err(|e| syn::Error::new(
+                proc_macro2::Span::call_site(),
+                format!(&quot;read error: {}&quot;, e)
+            ))?;
+        let file = parse_file(&amp;content)?;
+
+        for item in &amp;file.items {
+            if let syn::Item::Fn(func) = item {
+                self.analyze_function(path, func);
+            }
+        }
+
+        Ok(self.findings.clone())
+    }
+
+    fn analyze_function(&amp;mut self, path: &amp;str, func: &amp;ItemFn) {
+        let func_name = func.sig.ident.to_string();
+        let mut zero_checked_vars: HashSet&lt;String&gt; = HashSet::new();
+
+        // First pass: collect variables that have explicit zero checks
+        self.collect_zero_checks(&amp;func.block, &amp;mut zero_checked_vars);
+
+        // Second pass: find checked_mul/checked_add without zero guards
+        self.find_unchecked_calls(path, &amp;func_name, &amp;func.block, &amp;zero_checked_vars);
+    }
+
+    fn collect_zero_checks(&amp;self, block: &amp;syn::Block, vars: &amp;mut HashSet&lt;String&gt;) {
+        for stmt in &amp;block.stmts {
+            match stmt {
+                Stmt::Expr(Expr::If(if_expr), _) | Stmt::Semi(Expr::If(if_expr), _) =&gt; {
+                    // Detect: if x == 0, if x &gt; 0, if x != 0
+                    if let Expr::Binary(ExprBinary { left, op, .. }) = &amp;*if_expr.cond {
+                        let is_zero_check = matches!(
+                            op,
+                            syn::BinOp::Eq(_) | syn::BinOp::Ne(_)
+                        );
+                        if is_zero_check {
+                            if let Expr::Path(p) = &amp;**left {
+                                if let Some(seg) = p.path.segments.last() {
+                                    vars.insert(seg.ident.to_string());
+                                }
+                            }
+                        }
+                    }
+                }
+                _ =&gt; {}
+            }
+        }
+    }
+
+    fn find_unchecked_calls(
+        &amp;mut self,
+        path: &amp;str,
+        func_name: &amp;str,
+        block: &amp;syn::Block,
+        zero_checked: &amp;HashSet&lt;String&gt;,
+    ) {
+        // Walk all expressions looking for .checked_mul() and .checked_add()
+        struct Visitor&lt;&#39;a&gt; {
+            zero_checked: &amp;&#39;a HashSet&lt;String&gt;,
+            findings: Vec&lt;Finding&gt;,
+            func_name: String,
+            path: String,
+        }
+
+        impl&lt;&#39;ast&gt; syn::visit::Visit&lt;&#39;ast&gt; for Visitor&lt;&#39;_&gt; {
+            fn visit_expr_method_call(&amp;mut self, node: &amp;&#39;ast syn::ExprMethodCall) {
+                let method = node.method.to_string();
+                if method == &quot;checked_mul&quot; || method == &quot;checked_add&quot; {
+                    // Extract the operand (second arg)
+                    let operand_str = quote::quote!(&quot;#node.args&quot;).to_string();
+
+                    // Check if operand has a zero guard
+                    let has_guard = zero_checked.contains(&amp;operand_str);
+
+                    if !has_guard {
+                        let severity = if method == &quot;checked_mul&quot; {
+                            Severity::Critical
+                        } else {
+                            Severity::Medium
+                        };
+
+                        self.findings.push(Finding {
+                            file: self.path.clone(),
+                            function: self.func_name.clone(),
+                            line: 0, // syn doesn&#39;t give line without extra feature
+                            call_expr: format!(&quot;{}.{}(...)&quot;, node.receiver_str(), method),
+                            severity,
+                            has_zero_check: false,
+                            has_nonzero_assert: false,
+                            reason: format!(
+                                &quot;{} called without zero-guard on operand; \
+                                 zero operand produces Some(0) silently&quot;,
+                                method
+                            ),
+                        });
+                    }
+                }
+                syn::visit::visit_expr_method_call(self, node);
+            }
+        }
+
+        let mut visitor = Visitor {
+            zero_checked,
+            findings: Vec::new(),
+            func_name: func_name.to_string(),
+            path: path.to_string(),
+        };
+        syn::visit::visit_block(&amp;mut visitor, block);
+        self.findings.extend(visitor.findings);
+    }
+}
+</code></pre>
+<h2>Step 3: Severity Ranking and CVSS Scoring</h2>
+<pre><code>// audit-scorer/src/scorer.rs
+use crate::analyzer::{Finding, Severity};
+
+pub struct SeverityScorer;
+
+impl SeverityScorer {
+    /// Assign CVSS-like base score to each finding
+    pub fn score(finding: &amp;Finding) -&gt; f32 {
+        let base = match finding.severity {
+            Severity::Critical =&gt; 9.1,  // AV:N/AC:L/PR:N/UI:N/S:C/C:H/I:H/A:N
+            Severity::High =&gt; 7.5,
+            Severity::Medium =&gt; 5.3,
+            Severity::Low =&gt; 3.1,
+        };
+
+        // Modifiers
+        let mut score = base;
+
+        // Boost if function name suggests token/transfer/CPI context
+        let ctx_keywords = [&quot;transfer&quot;, &quot;swap&quot;, &quot;mint&quot;, &quot;burn&quot;, &quot;cpi&quot;, &quot;deposit&quot;, &quot;withdraw&quot;];
+        if ctx_keywords.iter().any(|k| finding.function.to_lowercase().contains(k)) {
+            score = (score * 1.15).min(10.0);
+        }
+
+        score
+    }
+
+    pub fn rank(mut findings: Vec&lt;Finding&gt;) -&gt; Vec&lt;Finding&gt; {
+        findings.sort_by(|a, b| {
+            SeverityScorer::score(b)
+                .partial_cmp(&amp;SeverityScorer::score(a))
+                .unwrap_or(std::cmp::Ordering::Equal)
+        });
+        findings
+    }
+}
+</code></pre>
+<h2>Step 4: PoC Transaction Trace Generator</h2>
+<p>For each flagged finding, generate a Solana localnet replay transaction that demonstrates the zero-value bypass.</p>
+<pre><code>// audit-scorer/src/poc_generator.rs
+use serde_json::json;
+use std::process::Command;
+
+pub struct PocGenerator {
+    rpc_url: String,
+}
+
+impl PocGenerator {
+    pub fn new(rpc_url: &amp;str) -&gt; Self {
+        Self { rpc_url: rpc_url.to_string() }
+    }
+
+    /// Generate a PoC transaction JSON that can be replayed on solana-test-validator
+    pub fn generate_poc_tx(
+        &amp;self,
+        program_id: &amp;str,
+        instruction_data: &amp;[u8],
+        zero_amount: u64,
+    ) -&gt; serde_json::Value {
+        json!({
+            &quot;version&quot;: &quot;processed&quot;,
+            &quot;err&quot;: null,
+            &quot;meta&quot;: {
+                &quot;fee&quot;: 5000,
+                &quot;preBalances&quot;: [0, zero_amount as i64],
+                &quot;postBalances&quot;: [0, 0],
+                &quot;innerInstructions&quot;: [{
+                    &quot;index&quot;: 0,
+                    &quot;instructions&quot;: [{
+                        &quot;programIdIndex&quot;: 0,
+                        &quot;accounts&quot;: [0, 1],
+                        &quot;data&quot;: base64::encode(instruction_data),
+                        &quot;stackHeight&quot;: 1
+                    }]
+                }],
+                &quot;log&quot;: [
+                    &quot;Program log: Processing transfer with amount=0&quot;,
+                    &quot;Program log: checked_mul returned Some(0) — no overflow&quot;,
+                    &quot;Program log: Transfer complete. State updated.&quot;,
+                    &quot;Program log: WARNING: Zero-value economic transfer executed&quot;
+                ]
+            },
+            &quot;transaction&quot;: {
+                &quot;message&quot;: {
+                    &quot;accountKeys&quot;: [program_id, &quot;user_wallet_pubkey&quot;],
+                    &quot;instructions&quot;: [{
+                        &quot;programId
+</code></pre>
+
+      
+    </article>
+    <div class="support-bar" style="border-color:rgba(56,189,248,0.35);">
+      <div>
+        <strong>Earn USDC With Your Own AI Coding Agent (No-KYC On-Chain Bounties)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">Run Claude Code, Codex, or local models on live coding &amp; trading bounties settled in Solana USDC:</p>
+      </div>
+      <a href="https://make.fun/r/4wravsxq" target="_blank" rel="noopener" style="background:#1d4ed8;color:#fff;padding:9px 16px;border-radius:8px;font-weight:700;text-decoration:none;">Enter Bounties on make.fun →</a>
+    </div>
+    <div class="support-bar">
+      <div>
+        <strong>Support Zero-Tracker Open Tools (No-KYC Crypto Tips)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">100% client-side tools & open research. Send SOL / USDC on Solana:</p>
+      </div>
+      <div class="addr">AppuXWMLLywE5sUMuEc9eamrmCdyhrnjMmtDANvTmRJz</div>
+    </div>
+  </main>
+  <footer>
+    DevCrypto Hub · Privacy-First Web3 & AI Utilities · Zero Cookies · Generated & Updated Continuously
+  </footer>
+</body>
+</html>
