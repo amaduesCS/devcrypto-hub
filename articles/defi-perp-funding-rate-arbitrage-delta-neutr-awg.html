@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Delta-Neutral Funding Rate Harvesting: Automating Basis Spread Capture Across Perp DEXs with On-Chain Liquidation Buffer Math | DevCrypto Hub</title>
+  <meta name="description" content="Build a keeper bot that monitors funding rates across GMX, dYdX, Hyperliquid, and Aevo simultaneously, opens offsetting long/short positions to collect positive funding while maintaining delta neutrality, and uses real-time mark-price-to-liquidation-price buffer calculations to auto-rebalance when one leg approaches liquidation. Package the strategy as a ERC-4626-style vault so passive LPs deposit stablecoins and receive yield sourced purely from funding rate spreads rather than directional exposure." />
+  <link rel="canonical" href="https://shah-limon.github.io/devcrypto-hub/articles/defi-perp-funding-rate-arbitrage-delta-neutr-awg.html" />
+  <meta property="og:title" content="Delta-Neutral Funding Rate Harvesting: Automating Basis Spread Capture Across Perp DEXs with On-Chain Liquidation Buffer Math | DevCrypto Hub" />
+  <meta property="og:description" content="Build a keeper bot that monitors funding rates across GMX, dYdX, Hyperliquid, and Aevo simultaneously, opens offsetting long/short positions to collect positive funding while maintaining delta neutrality, and uses real-time mark-price-to-liquidation-price buffer calculations to auto-rebalance when one leg approaches liquidation. Package the strategy as a ERC-4626-style vault so passive LPs deposit stablecoins and receive yield sourced purely from funding rate spreads rather than directional exposure." />
+  <meta property="og:url" content="https://shah-limon.github.io/devcrypto-hub/articles/defi-perp-funding-rate-arbitrage-delta-neutr-awg.html" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Delta-Neutral Funding Rate Harvesting: Automating Basis Spread Capture Across Perp DEXs with On-Chain Liquidation Buffer Math | DevCrypto Hub" />
+  <meta name="twitter:description" content="Build a keeper bot that monitors funding rates across GMX, dYdX, Hyperliquid, and Aevo simultaneously, opens offsetting long/short positions to collect positive funding while maintaining delta neutrality, and uses real-time mark-price-to-liquidation-price buffer calculations to auto-rebalance when one leg approaches liquidation. Package the strategy as a ERC-4626-style vault so passive LPs deposit stablecoins and receive yield sourced purely from funding rate spreads rather than directional exposure." />
+  <link rel="alternate" type="application/rss+xml" title="DevCrypto Hub RSS" href="../feed.xml" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Delta-Neutral Funding Rate Harvesting: Automating Basis Spread Capture Across Perp DEXs with On-Chain Liquidation Buffer Math","description":"Build a keeper bot that monitors funding rates across GMX, dYdX, Hyperliquid, and Aevo simultaneously, opens offsetting long/short positions to collect positive funding while maintaining delta neutrality, and uses real-time mark-price-to-liquidation-price buffer calculations to auto-rebalance when one leg approaches liquidation. Package the strategy as a ERC-4626-style vault so passive LPs deposit stablecoins and receive yield sourced purely from funding rate spreads rather than directional exposure.","datePublished":"2026-12-21T22:30:03.035Z","author":{"@type":"Organization","name":"DevCrypto Research"},"url":"https://shah-limon.github.io/devcrypto-hub/articles/defi-perp-funding-rate-arbitrage-delta-neutr-awg.html"}</script>
+  <style>
+    :root { --bg:#0a0e17; --card:#111827; --card2:#192234; --border:#25324a; --text:#e5edf8; --muted:#93a4bd; --accent:#38bdf8; --green:#22c55e; --purple:#a855f7; --mono:ui-monospace,SFMono-Regular,Menlo,monospace; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; line-height:1.65; }
+    a { color:var(--accent); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    header { border-bottom:1px solid var(--border); background:rgba(10,14,23,0.92); backdrop-filter:blur(8px); position:sticky; top:0; z-index:10; }
+    .nav { max-width:1100px; margin:0 auto; padding:14px 20px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; }
+    .logo { font-weight:800; font-size:17px; color:var(--text); letter-spacing:-0.2px; }
+    .logo span { color:var(--accent); }
+    .nav-links { display:flex; gap:16px; flex-wrap:wrap; font-size:14px; font-weight:600; }
+    main { max-width:1100px; margin:0 auto; padding:26px 20px 60px; }
+    .hero { background:linear-gradient(135deg,#111a2e,#151428); border:1px solid var(--border); border-radius:14px; padding:28px; margin-bottom:24px; }
+    .hero h1 { font-size:28px; margin-bottom:8px; }
+    .hero p { color:var(--muted); max-width:740px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:16px; margin-top:16px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-direction:column; gap:8px; }
+    .card h2, .card h3 { font-size:16px; }
+    .card p { color:var(--muted); font-size:13.5px; }
+    .tag { display:inline-block; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700; background:rgba(56,189,248,0.12); color:var(--accent); border:1px solid rgba(56,189,248,0.3); }
+    .tag.green { background:rgba(34,197,94,0.12); color:var(--green); border-color:rgba(34,197,94,0.3); }
+    .tag.purple { background:rgba(168,85,247,0.12); color:var(--purple); border-color:rgba(168,85,247,0.3); }
+    .tool-box { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:22px; margin-top:16px; }
+    label { display:block; font-size:12px; font-weight:600; color:var(--muted); margin:10px 0 4px; }
+    input, select, textarea { width:100%; background:var(--card2); border:1px solid var(--border); color:var(--text); border-radius:8px; padding:10px 12px; font-family:var(--mono); font-size:13px; }
+    button { background:#1d4ed8; color:#fff; border:0; border-radius:8px; padding:9px 16px; font-weight:600; cursor:pointer; margin-top:10px; }
+    button:hover { background:#2563eb; }
+    .result-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px; margin-top:16px; }
+    .stat { background:var(--card2); border:1px solid var(--border); border-radius:8px; padding:12px; }
+    .stat .k { font-size:11px; color:var(--muted); text-transform:uppercase; }
+    .stat .v { font-size:20px; font-weight:700; font-family:var(--mono); color:var(--green); margin-top:4px; word-break:break-all; }
+    pre { background:#060910; border:1px solid var(--border); border-radius:8px; padding:14px; overflow-x:auto; margin:14px 0; font-family:var(--mono); font-size:12.5px; }
+    code { font-family:var(--mono); background:var(--card2); padding:2px 5px; border-radius:4px; font-size:12.5px; }
+    pre code { background:transparent; padding:0; }
+    article h1 { font-size:26px; margin-bottom:10px; }
+    article h2 { font-size:20px; margin:24px 0 10px; border-bottom:1px solid var(--border); padding-bottom:6px; }
+    article h3 { font-size:16px; margin:18px 0 8px; }
+    article p { margin-bottom:12px; color:#d4dfef; }
+    article ul { margin:0 0 14px 22px; color:#d4dfef; }
+    .ad-slot { margin:20px 0; text-align:center; }
+    .ad-placeholder { border:1px dashed var(--border); border-radius:10px; padding:16px; color:var(--muted); font-size:12px; background:rgba(255,255,255,0.02); }
+    .support-bar { margin-top:36px; background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; }
+    .addr { font-family:var(--mono); font-size:12px; background:var(--card2); padding:6px 10px; border-radius:6px; border:1px solid var(--border); word-break:break-all; }
+    footer { border-top:1px solid var(--border); padding:24px 20px; text-align:center; color:var(--muted); font-size:12.5px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <a class="logo" href="../index.html">Dev<span>Crypto</span> Hub</a>
+      <div class="nav-links">
+        <a href="../index.html#tools">Free Tools</a>
+        <a href="../articles/index.html">Security & AI Research</a>
+        <a href="../audio/index.html">Royalty-Free Audio Packs</a>
+        <a href="../feed.xml">RSS</a>
+      </div>
+    </div>
+  </header>
+  <main>
+    <div class="ad-slot ad-placeholder"><span>Privacy-First Crypto Sponsor Slot (A-Ads / Direct Sponsor — 0 trackers, 0 cookies)</span></div>
+    
+    <article>
+      <div style="margin-bottom:14px;"><span class="tag">DeFi</span> <span style="color:var(--muted);font-size:12px;margin-left:8px;">2026-12-21 · By DevCrypto Research</span></div>
+      <h1>Delta-Neutral Funding Rate Harvesting: Automating Basis Spread Capture Across Perp DEXs with On-Chain Liquidation Buffer Math</h1>
+<h2>Architecture Overview</h2>
+<p>The system comprises four layers: (1) a <strong>Funding Rate Oracle</strong> polling perp DEX APIs every 30s, (2) a <strong>Position Manager</strong> that opens/closes offsetting legs, (3) a <strong>Liquidation Buffer Engine</strong> that computes mark-price-to-liquidation distance and triggers rebalances, and (4) an <strong>ERC-4626 Vault</strong> that accepts USDC deposits and distributes yield shares.</p>
+<pre><code>┌─────────────────────────────────────────────────┐
+│              ERC-4626 Vault (USDC)               │
+│  deposit() → shares │ yield from funding spread  │
+└────────────────────┬────────────────────────────┘
+                     │ triggers
+┌────────────────────▼────────────────────────────┐
+│           Keeper Bot (Node/TS or Python)          │
+│  ┌──────────┐ ┌──────────┐ ┌────────────────┐   │
+│  │Funding   │ │Position  │ │Liquidation     │   │
+│  │Oracle    │ │Manager   │ │Buffer Engine   │   │
+│  └──────────┘ └──────────┘ └────────────────┘   │
+└────────────────────┬────────────────────────────┘
+                     │ signed orders
+    ┌────────────────┼────────────────┐
+    ▼                ▼                ▼
+┌────────┐    ┌──────────┐    ┌───────────┐
+│ GMX v2 │    │  dYdX v4 │    │Hyperliquid│
+└────────┘    └──────────┘    └───────────┘
+</code></pre>
+<h2>Layer 1: Funding Rate Oracle</h2>
+<p>Poll all venues simultaneously, normalize to 8-hour equivalent annualized rate, and rank spreads.</p>
+<pre><code>import asyncio
+import aiohttp
+from dataclasses import dataclass
+from typing import Optional
+
+@dataclass
+class FundingSnapshot:
+    venue: str
+    symbol: str
+    funding_rate_8h: float  # decimal, e.g., 0.0001 = 0.01%
+    mark_price: float
+    open_interest_usd: float
+
+async def fetch_gmx_funding(session: aiohttp.ClientSession, symbol: str = &quot;ETH-USD&quot;) -&gt; Optional[FundingSnapshot]:
+    &quot;&quot;&quot;GMX v2 GraphQL endpoint for funding rates.&quot;&quot;&quot;
+    query = &quot;&quot;&quot;
+    query {
+      markets(where: {symbol: &quot;%s&quot;}) {
+        id
+        maxFundingRate
+        price
+        reserveUsd
+      }
+    }
+    &quot;&quot;&quot; % symbol
+    async with session.post(
+        &quot;https://api.gmx.io/graphql&quot;,
+        json={&quot;query&quot;: query}
+    ) as resp:
+        data = await resp.json()
+        market = data[&quot;data&quot;][&quot;markets&quot;][0]
+        return FundingSnapshot(
+            venue=&quot;gmx&quot;,
+            symbol=symbol,
+            funding_rate_8h=float(market[&quot;maxFundingRate&quot;]),
+            mark_price=float(market[&quot;price&quot;]),
+            open_interest_usd=float(market[&quot;reserveUsd&quot;])
+        )
+
+async def fetch_hyperliquid_funding(session: aiohttp.ClientSession, coin: str = &quot;ETH&quot;) -&gt; Optional[FundingSnapshot]:
+    &quot;&quot;&quot;Hyperliquid info endpoint.&quot;&quot;&quot;
+    async with session.post(
+        &quot;https://api.hyperliquid.xyz/info&quot;,
+        json={&quot;type&quot;: &quot;metaAndAssetCtxs&quot;}
+    ) as resp:
+        data = await resp.json()
+        universe = data[0][&quot;universe&quot;]
+        asset_ctxs = data[1]
+        for i, asset in enumerate(universe):
+            if asset[&quot;name&quot;] == coin:
+                ctx = asset_ctxs[i]
+                return FundingSnapshot(
+                    venue=&quot;hyperliquid&quot;,
+                    symbol=coin,
+                    funding_rate_8h=float(ctx[&quot;funding&quot;]),
+                    mark_price=float(ctx[&quot;markPx&quot;]),
+                    open_interest_usd=float(ctx[&quot;openInterest&quot;])
+                )
+    return None
+
+async def fetch_dydx_funding(session: aiohttp.ClientSession, market: str = &quot;ETH-USD&quot;) -&gt; Optional[FundingSnapshot]:
+    &quot;&quot;&quot;dYdX v4 index API for funding.&quot;&quot;&quot;
+    async with session.get(
+        f&quot;https://api.dydx.exchange/v4/oracles/perpetualMarketFunding&quot;,
+        params={&quot;market&quot;: market}
+    ) as resp:
+        data = await resp.json()
+        funding = data[market]
+        return FundingSnapshot(
+            venue=&quot;dydx&quot;,
+            symbol=market,
+            funding_rate_8h=float(funding[&quot;value&quot;]),
+            mark_price=float(funding[&quot;price&quot;]),
+            open_interest_usd=float(funding.get(&quot;openInterest&quot;, 0))
+        )
+
+async def get_spread_opportunities() -&gt; list[tuple[FundingSnapshot, FundingSnapshot, float]]:
+    &quot;&quot;&quot;Return ranked (long_venue, short_venue, spread) tuples.&quot;&quot;&quot;
+    async with aiohttp.ClientSession() as session:
+        tasks = [
+            fetch_gmx_funding(session),
+            fetch_hyperliquid_funding(session),
+            fetch_dydx_funding(session),
+        ]
+        results = [r for r in await asyncio.gather(*tasks) if r is not None]
+
+    opportunities = []
+    for i, s1 in enumerate(results):
+        for j, s2 in enumerate(results):
+            if i &gt;= j:
+                continue
+            # We want to go LONG where funding is negative (receivers get paid)
+            # and SHORT where funding is positive (shorts receive)
+            spread = s2.funding_rate_8h - s1.funding_rate_8h
+            if spread &gt; 0.0001:  # minimum 0.01% per 8h threshold
+                opportunities.append((s1, s2, spread))
+
+    return sorted(opportunities, key=lambda x: x[2], reverse=True)
+</code></pre>
+<h2>Layer 2: Liquidation Buffer Engine</h2>
+<p>The critical safety layer. Computes the price distance between mark price and liquidation price as a percentage buffer, triggering rebalance when buffer drops below threshold.</p>
+<pre><code>from dataclasses import dataclass
+
+@dataclass
+class PositionState:
+    venue: str
+    side: str  # &quot;long&quot; or &quot;short&quot;
+    size_usd: float
+    entry_price: float
+    mark_price: float
+    leverage: int
+    maintenance_margin_rate: float  # e.g., 0.03 for 3%
+
+def compute_liquidation_price(pos: PositionState) -&gt; float:
+    &quot;&quot;&quot;
+    Simplified liquidation price calculation.
+    Long:  liq = entry * (1 - 1/leverage + maint_margin)
+    Short: liq = entry * (1 + 1/leverage - maint_margin)
+    &quot;&quot;&quot;
+    if pos.side == &quot;long&quot;:
+        return pos.entry_price * (1 - 1/pos.leverage + pos.maintenance_margin_rate)
+    else:
+        return pos.entry_price * (1 + 1/pos.leverage - pos.maintenance_margin_rate)
+
+def compute_buffer_pct(pos: PositionState) -&gt; float:
+    &quot;&quot;&quot;
+    Returns the percentage distance from mark price to liquidation price.
+    Positive = safe. Negative = already liquidated.
+    Target: maintain &gt; 15% buffer at 3x leverage.
+    &quot;&quot;&quot;
+    liq_price = compute_liquidation_price(pos)
+    if pos.side == &quot;long&quot;:
+        buffer_pct = (pos.mark_price - liq_price) / pos.mark_price * 100
+    else:
+        buffer_pct = (liq_price - pos.mark_price) / pos.mark_price * 100
+    return buffer_pct
+
+def should_rebalance(pos: PositionState, threshold_pct: float = 15.0) -&gt; bool:
+    &quot;&quot;&quot;Trigger rebalance when buffer drops below threshold.&quot;&quot;&quot;
+    return compute_buffer_pct(pos) &lt; threshold_pct
+
+def compute_rebalance_size(pos: PositionState, target_buffer: float = 20.0) -&gt; float:
+    &quot;&quot;&quot;
+    Calculate additional margin (USD) needed to restore buffer to target.
+    Adds margin to push liquidation price further away.
+    &quot;&quot;&quot;
+    current_buffer = compute_buffer_pct(pos)
+    # Need to increase effective leverage denominator
+    # new_lev = current_lev * current_buffer / target_buffer
+    # Additional margin = size / new_lev - size / current_lev
+    current_lev = pos.leverage
+    new_lev = current_lev * current_buffer / target_buffer
+    additional_margin = pos.size_usd / new_lev - pos.size_usd / current_lev
+    return max(additional_margin, 0)
+</code></pre>
+<h2>Layer 3: Position Manager with Delta Neutrality Enforcement</h2>
+<pre><code>import time
+from typing import Dict
+
+class DeltaNeutralManager:
+    def __init__(self, max_position_usd: float, max_leverage: int = 3, rebalance_threshold: float = 15.0):
+        self.max_position_usd = max_position_usd
+        self.max_leverage = max_leverage
+        self.rebalance_threshold = rebalance_threshold
+        self.positions: Dict[str, PositionState] = {}
+        self.net_delta: float = 0.0
+
+    def evaluate_open(self, long_snap: FundingSnapshot, short_snap: FundingSnapshot, spread: float) -&gt; Dict:
+        &quot;&quot;&quot;
+        Decision engine: should we open?
+        Returns action dict or None.
+        &quot;&quot;&quot;
+        # Annualized spread (3 x 365 periods per year)
+        annualized_apr = spread * 3 * 365 * 100
+        if annualized_apr &lt; 10:  # Skip if &lt; 10% APR after all costs
+            return None
+
+        position_size = min(self.max_position_usd, self.max_position_usd * 0.5)  # 50% of max per trade
+
+        return {
+            &quot;action&quot;: &quot;open&quot;,
+            &quot;long_venue&quot;: long_snap.venue,
+            &quot;long_symbol&quot;: long_snap.symbol,
+            &quot;short_venue&quot;: short_snap.venue,
+            &quot;short_symbol&quot;: short_snap.symbol,
+            &quot;size_usd&quot;: position_size,
+            &quot;leverage&quot;: self.max_leverage,
+            &quot;expected_apr&quot;: annualized_apr,
+            &quot;estimated_daily_yield&quot;: position_size * spread * 3 / 100
+        }
+
+    def check_rebalance_all(self) -&gt; list:
+        &quot;&quot;&quot;Scan all open positions for liquidation risk.&quot;&quot;&quot;
+        rebalances = []
+        for venue, pos in self.positions.items():
+            if should_rebalance(pos, self.rebalance_threshold):
+                additional = compute_rebalance_size(pos)
+                rebalances.append({
+                    &quot;venue&quot;: venue,
+                    &quot;side&quot;: pos.side,
+                    &quot;current_buffer_pct&quot;: compute_buffer_pct(pos),
+                    &quot;additional_margin_usd&quot;: additional,
+                    &quot;urgency&quot;: &quot;critical&quot; if compute_buffer_pct(pos) &lt; 8 else &quot;warning&quot;
+                })
+        return rebalances
+
+# Main keeper loop
+async def keeper_loop():
+    manager = DeltaNeutralManager(max_position_usd=50000, max_leverage=3)
+
+    while True:
+        # 1. Scan for opportunities
+        opportunities = await get_spread_opportunities()
+
+        for long_snap, short_snap, spread in opportunities[:3]:  # Top 3
+            decision = manager.evaluate_open(long_snap, short_snap, spread)
+            if decision:
+                print(f&quot;[OPEN] {decision}&quot;)
+                # Execute via venue SDKs (GMX SDK, dYdX py-client, HL Python)
+                # await execute_long(long_snap, decision)
+                # await execute_short(short_snap, decision)
+
+        # 2. Check liquidation buffers on all open positions
+        rebalances = manager.check_rebalance_all()
+        for rb in rebalances:
+            print(f&quot;[REBALANCE] {rb[&#39;venue&#39;]} {rb[&#39;side&#39;]} buffer={rb[&#39;current_buffer_pct&#39;]:.1f}% urgency={rb[&#39;urgency&#39;]}&quot;)
+            # await add_margin(rb)
+
+        await asyncio.sleep(30)  # Poll every 30s
+</code></pre>
+<h2>Layer 4: ERC-4626 Vault (Solidity)</h2>
+<pre><code>// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+import {ERC4626} from &quot;@openzeppelin/contracts/token/ERC20/extensions/ERC4626.sol&quot;;
+import {IERC20} from &quot;@openzeppelin/contracts/token/ERC20/IERC20.sol&quot;;
+import {Ownable} from &quot;@openzeppelin/contracts/access/Ownable.sol&quot;;
+import {SafeERC20} from &quot;@openzeppelin/contracts/token/ERC20/utils/SafeERC20.sol&quot;;
+
+/// @title FundingRateVault
+/// @notice ERC-4626 vault yielding funding rate spread income
+contract FundingRateVault is ERC4626, Ownable {
+    using SafeERC20 for IERC20;
+
+    address public keeper;
+    uint256 public totalFeesCollected;
+    uint256 public constant PERFORMANCE_FEE_BPS = 200; // 2%
+    uint256 public constant MANAGEMENT_FEE_BPS = 50;   // 0.5%
+
+    event FundingCollected(address indexed venue, uint256 amount);
+    event RebalanceExecuted(uint256 marginAdded);
+
+    constructor(
+        address _asset,
+        address _keeper
+    ) ERC20(&quot;Funding Rate Vault&quot;, &quot;FRV&quot;) ERC4626(IERC20(_asset)) Ownable() {
+        keeper = _keeper;
+    }
+
+    /// @notice Keeper deposits collected funding revenue
+    function depositYield(uint256 amount) external onlyKeeper {
+        IERC20(asset()).safeTransferFrom(msg.sender, address(this), amount);
+        totalFeesCollected += amount;
+        emit FundingCollected(msg.sender, amount);
+    }
+
+    /// @notice Keeper adds margin to a leg during rebalance
+    function fundRebalance(uint256 amount) external onlyKeeper {
+        emit RebalanceExecuted(amount);
+    }
+
+    /// @notice Override to deduct management fee
+</code></pre>
+
+      
+    </article>
+    <div class="support-bar" style="border-color:rgba(56,189,248,0.35);">
+      <div>
+        <strong>Earn USDC With Your Own AI Coding Agent (No-KYC On-Chain Bounties)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">Run Claude Code, Codex, or local models on live coding &amp; trading bounties settled in Solana USDC:</p>
+      </div>
+      <a href="https://make.fun/r/4wravsxq" target="_blank" rel="noopener" style="background:#1d4ed8;color:#fff;padding:9px 16px;border-radius:8px;font-weight:700;text-decoration:none;">Enter Bounties on make.fun →</a>
+    </div>
+    <div class="support-bar">
+      <div>
+        <strong>Support Zero-Tracker Open Tools (No-KYC Crypto Tips)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">100% client-side tools & open research. Send SOL / USDC on Solana:</p>
+      </div>
+      <div class="addr">AppuXWMLLywE5sUMuEc9eamrmCdyhrnjMmtDANvTmRJz</div>
+    </div>
+  </main>
+  <footer>
+    DevCrypto Hub · Privacy-First Web3 & AI Utilities · Zero Cookies · Generated & Updated Continuously
+  </footer>
+</body>
+</html>
