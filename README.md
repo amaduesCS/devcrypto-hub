@@ -6,7 +6,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 
 > 100% client-side developer calculators, smart contract security tools, x402 / MCP utilities, and royalty-free studio audio packs. Zero cookies, zero logins, zero trackers.
 
-## Interactive Tools (324 Live)
+## Interactive Tools (325 Live)
 | Tool | Category | Live Link |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -140,6 +140,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 | **Prompt Injection Attack Surface Tester & Scorer (Free)** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/prompt-injection-surface-tester.html) |
 | **Perpetual Funding Rate PnL & Profit Balancer Calculator** | `DeFi` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/perps-funding-rate-pnl-calculator-profit-bal.html) |
 | **Perps Funding Rate PnL & Breakeven Profit Calculator** | `DeFi` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/perps-funding-rate-pnl-breakeven-profit-calc.html) |
+| **Perpetual Futures Funding Rate APR & PnL Calculator** | `DeFi` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/perps-funding-rate-apr-profit-calculator.html) |
 | **Perpetual Funding Rate P&L Calculator (APR, Cost, Breakeven)** | `DeFi` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/perpetual-funding-rate-profit-loss-calculato.html) |
 | **Perpetual Funding Rate Prediction Calculator** | `DeFi` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/perpetual-funding-rate-prediction-calc.html) |
 | **Perpetual Funding Rate PnL & APY Decay Calculator** | `DeFi` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/perpetual-funding-rate-pnl-calculator-apy-de.html) |
