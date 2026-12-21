@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EIP-7702 Delegation Design Patterns: Storage Slot Collision, Set-Code Transaction Ordering, and Authority Revocation Audit Checklist | DevCrypto Hub</title>
+  <meta name="description" content="Audit EIP-7702 delegation code for storage slot collisions between delegated logic and host contract state, set-code transaction ordering edge cases, and authority revocation race conditions that could permanently lock EOAs or drain delegated funds. Cross-reference with ERC-4337 UserOperation bundling to expose scenarios where stale delegations persist across account abstraction entry points, enabling silent fund redirection after key rotation." />
+  <link rel="canonical" href="https://shah-limon.github.io/devcrypto-hub/articles/eip7702-delegation-design-pattern-storage-sl.html" />
+  <meta property="og:title" content="EIP-7702 Delegation Design Patterns: Storage Slot Collision, Set-Code Transaction Ordering, and Authority Revocation Audit Checklist | DevCrypto Hub" />
+  <meta property="og:description" content="Audit EIP-7702 delegation code for storage slot collisions between delegated logic and host contract state, set-code transaction ordering edge cases, and authority revocation race conditions that could permanently lock EOAs or drain delegated funds. Cross-reference with ERC-4337 UserOperation bundling to expose scenarios where stale delegations persist across account abstraction entry points, enabling silent fund redirection after key rotation." />
+  <meta property="og:url" content="https://shah-limon.github.io/devcrypto-hub/articles/eip7702-delegation-design-pattern-storage-sl.html" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="EIP-7702 Delegation Design Patterns: Storage Slot Collision, Set-Code Transaction Ordering, and Authority Revocation Audit Checklist | DevCrypto Hub" />
+  <meta name="twitter:description" content="Audit EIP-7702 delegation code for storage slot collisions between delegated logic and host contract state, set-code transaction ordering edge cases, and authority revocation race conditions that could permanently lock EOAs or drain delegated funds. Cross-reference with ERC-4337 UserOperation bundling to expose scenarios where stale delegations persist across account abstraction entry points, enabling silent fund redirection after key rotation." />
+  <link rel="alternate" type="application/rss+xml" title="DevCrypto Hub RSS" href="../feed.xml" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"EIP-7702 Delegation Design Patterns: Storage Slot Collision, Set-Code Transaction Ordering, and Authority Revocation Audit Checklist","description":"Audit EIP-7702 delegation code for storage slot collisions between delegated logic and host contract state, set-code transaction ordering edge cases, and authority revocation race conditions that could permanently lock EOAs or drain delegated funds. Cross-reference with ERC-4337 UserOperation bundling to expose scenarios where stale delegations persist across account abstraction entry points, enabling silent fund redirection after key rotation.","datePublished":"2026-12-21T22:11:24.671Z","author":{"@type":"Organization","name":"DevCrypto Research"},"url":"https://shah-limon.github.io/devcrypto-hub/articles/eip7702-delegation-design-pattern-storage-sl.html"}</script>
+  <style>
+    :root { --bg:#0a0e17; --card:#111827; --card2:#192234; --border:#25324a; --text:#e5edf8; --muted:#93a4bd; --accent:#38bdf8; --green:#22c55e; --purple:#a855f7; --mono:ui-monospace,SFMono-Regular,Menlo,monospace; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; line-height:1.65; }
+    a { color:var(--accent); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    header { border-bottom:1px solid var(--border); background:rgba(10,14,23,0.92); backdrop-filter:blur(8px); position:sticky; top:0; z-index:10; }
+    .nav { max-width:1100px; margin:0 auto; padding:14px 20px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; }
+    .logo { font-weight:800; font-size:17px; color:var(--text); letter-spacing:-0.2px; }
+    .logo span { color:var(--accent); }
+    .nav-links { display:flex; gap:16px; flex-wrap:wrap; font-size:14px; font-weight:600; }
+    main { max-width:1100px; margin:0 auto; padding:26px 20px 60px; }
+    .hero { background:linear-gradient(135deg,#111a2e,#151428); border:1px solid var(--border); border-radius:14px; padding:28px; margin-bottom:24px; }
+    .hero h1 { font-size:28px; margin-bottom:8px; }
+    .hero p { color:var(--muted); max-width:740px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:16px; margin-top:16px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-direction:column; gap:8px; }
+    .card h2, .card h3 { font-size:16px; }
+    .card p { color:var(--muted); font-size:13.5px; }
+    .tag { display:inline-block; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700; background:rgba(56,189,248,0.12); color:var(--accent); border:1px solid rgba(56,189,248,0.3); }
+    .tag.green { background:rgba(34,197,94,0.12); color:var(--green); border-color:rgba(34,197,94,0.3); }
+    .tag.purple { background:rgba(168,85,247,0.12); color:var(--purple); border-color:rgba(168,85,247,0.3); }
+    .tool-box { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:22px; margin-top:16px; }
+    label { display:block; font-size:12px; font-weight:600; color:var(--muted); margin:10px 0 4px; }
+    input, select, textarea { width:100%; background:var(--card2); border:1px solid var(--border); color:var(--text); border-radius:8px; padding:10px 12px; font-family:var(--mono); font-size:13px; }
+    button { background:#1d4ed8; color:#fff; border:0; border-radius:8px; padding:9px 16px; font-weight:600; cursor:pointer; margin-top:10px; }
+    button:hover { background:#2563eb; }
+    .result-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px; margin-top:16px; }
+    .stat { background:var(--card2); border:1px solid var(--border); border-radius:8px; padding:12px; }
+    .stat .k { font-size:11px; color:var(--muted); text-transform:uppercase; }
+    .stat .v { font-size:20px; font-weight:700; font-family:var(--mono); color:var(--green); margin-top:4px; word-break:break-all; }
+    pre { background:#060910; border:1px solid var(--border); border-radius:8px; padding:14px; overflow-x:auto; margin:14px 0; font-family:var(--mono); font-size:12.5px; }
+    code { font-family:var(--mono); background:var(--card2); padding:2px 5px; border-radius:4px; font-size:12.5px; }
+    pre code { background:transparent; padding:0; }
+    article h1 { font-size:26px; margin-bottom:10px; }
+    article h2 { font-size:20px; margin:24px 0 10px; border-bottom:1px solid var(--border); padding-bottom:6px; }
+    article h3 { font-size:16px; margin:18px 0 8px; }
+    article p { margin-bottom:12px; color:#d4dfef; }
+    article ul { margin:0 0 14px 22px; color:#d4dfef; }
+    .ad-slot { margin:20px 0; text-align:center; }
+    .ad-placeholder { border:1px dashed var(--border); border-radius:10px; padding:16px; color:var(--muted); font-size:12px; background:rgba(255,255,255,0.02); }
+    .support-bar { margin-top:36px; background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; }
+    .addr { font-family:var(--mono); font-size:12px; background:var(--card2); padding:6px 10px; border-radius:6px; border:1px solid var(--border); word-break:break-all; }
+    footer { border-top:1px solid var(--border); padding:24px 20px; text-align:center; color:var(--muted); font-size:12.5px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <a class="logo" href="../index.html">Dev<span>Crypto</span> Hub</a>
+      <div class="nav-links">
+        <a href="../index.html#tools">Free Tools</a>
+        <a href="../articles/index.html">Security & AI Research</a>
+        <a href="../audio/index.html">Royalty-Free Audio Packs</a>
+        <a href="../feed.xml">RSS</a>
+      </div>
+    </div>
+  </header>
+  <main>
+    <div class="ad-slot ad-placeholder"><span>Privacy-First Crypto Sponsor Slot (A-Ads / Direct Sponsor — 0 trackers, 0 cookies)</span></div>
+    
+    <article>
+      <div style="margin-bottom:14px;"><span class="tag">Security</span> <span style="color:var(--muted);font-size:12px;margin-left:8px;">2026-12-21 · By DevCrypto Research</span></div>
+      <h1>EIP-7702 Delegation Design Patterns: Storage Slot Collision, Set-Code Transaction Ordering, and Authority Revocation Audit Checklist</h1>
+<h2>Architecture Overview</h2>
+<p>EIP-7702 introduces <code>SET_CODE_TX_TYPE</code> (0x04), allowing EOAs to temporarily delegate execution to arbitrary contract code. This creates three critical attack surfaces:</p>
+<p>1. <strong>Storage slot collision</strong> — delegated logic reads/writes the EOA&#39;s storage space, which was previously unused or held different semantics</p>
+<p>2. <strong>Set-code transaction ordering</strong> — within a block, multiple transactions from the same EOA interact with delegation state transitions</p>
+<p>3. <strong>Authority revocation race conditions</strong> — revoking delegation while pending transactions reference stale code</p>
+<p>When combined with ERC-4337 bundling, these surfaces expand: UserOperations are not EOA-signed transactions, so a bundler can include a UserOp that executes against an EOA whose delegation state has changed between mempool inclusion and block inclusion.</p>
+<p>---</p>
+<h2>1. Storage Slot Collision: Detection and Prevention</h2>
+<h3>The Problem</h3>
+<p>An EOA has 2^256 storage slots, all zero by default. When delegated to a contract, that contract&#39;s Solidity storage layout assumes slots 0..N follow its own layout. If the EOA previously held data (via a prior delegation that was revoked without cleanup), the new delegate reads stale values.</p>
+<h3>Detection Pattern</h3>
+<pre><code>// audit/StorageSlotScanner.sol
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+/// @dev Run as a static analysis helper during audit.
+///      Computes the storage footprint of a delegate contract
+///      and cross-references with known EOA state.
+library StorageSlotScanner {
+    
+    struct SlotRange {
+        bytes32 start;
+        bytes32 end;
+        string  label;
+    }
+
+    /// @notice Returns storage slot ranges used by a given implementation contract
+    ///         by walking its inheritance chain and computing packed layouts.
+    function getDelegateSlots(address impl) internal view returns (SlotRange[] memory) {
+        // In practice, extract from compiled artifact&#39;s storageLayout
+        // This is a runtime approximation for on-chain checks
+        SlotRange[] memory slots = new SlotRange[](1);
+        slots[0] = SlotRange({
+            start: bytes32(0x0000000000000000000000000000000000000000000000000000000000000000),
+            end:   bytes32(uint256(keccak256(abi.encode(impl, &quot;slot_count&quot;)))) ,
+            label: &quot;full_delegate_footprint&quot;
+        });
+        return slots;
+    }
+}
+</code></pre>
+<h3>Audit Check: Pre-Delegation State Verification</h3>
+<pre><code>// test/StorageCollision.t.sol
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+import &quot;forge-std/Test.sol&quot;;
+
+contract StorageCollisionTest is Test {
+    
+    /// @notice Simulates EOA with pre-existing state receiving a new delegation
+    function test_staleSlotRead() public {
+        address eoa = address(0xDEAD);
+        
+        // Simulate: EOA had prior delegation that wrote to slot 0
+        vm.store(eoa, bytes32(0), bytes32(uint256(999)));
+        
+        // New delegate contract assumes slot 0 is its `owner` field
+        // which should be address(0) for a fresh delegation
+        vm.etch(eoa, abi.encodePacked(
+            hex&quot;3d600a600c600b6000396000f3&quot;, // minimal runtime
+            hex&quot;336000556001600055&quot; // owner = caller, flag = 1
+        ));
+        
+        // The delegate reads slot 0 — gets 999 instead of expected 0
+        (bool success, bytes memory data) = eoa.call(&quot;&quot;);
+        assertTrue(success);
+        
+        // AUDIT FLAG: If delegate doesn&#39;t initialize slot 0 before reading,
+        // it inherits stale state from prior delegation lifecycle
+        address readOwner = abi.decode(data, (address));
+        assertEq(readOwner, address(0)); // FAILS — demonstrates collision
+    }
+}
+</code></pre>
+<p><strong>Red Line:</strong> Any delegate that reads storage without first asserting <code>slot == 0</code> or using a versioned namespace is vulnerable.</p>
+<p>---</p>
+<h2>2. Set-Code Transaction Ordering Edge Cases</h2>
+<h3>The Problem</h3>
+<p>Within a single block, an EOA can submit multiple transactions. If transaction A sets delegation code and transaction B executes against it, the ordering is deterministic per-nonce. But across blocks with pending state, the sequencing creates windows.</p>
+<h3>Critical Scenario: Delegation Set + Immediate Self-Destruct</h3>
+<pre><code>// audit/DelegationOrdering.t.sol
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+import &quot;forge-std/Test.sol&quot;;
+
+contract DelegationOrderingTest is Test {
+    
+    // EIP-7702 delegation designator: 0xef0100 || address
+    bytes21 constant DELEGATION_PREFIX = 0xef0100;
+    
+    function test_setCodeThenRevokeSameBlock() public {
+        address eoa = vm.addr(1);
+        address delegate = address(0xBEEF);
+        
+        // Tx 1: Set delegation (nonce=0)
+        // In Foundry, we simulate via vm.store on the EIP-7702 slot
+        // The delegation is stored at: keccak256(0x7702_slot) per EIP
+        bytes32 slot = keccak256(abi.encode(eoa, uint256(0)));
+        vm.store(eoa, slot, bytes32(uint256(uint160(delegate)) | uint256(DELEGATION_PREFIX &lt;&lt; 160)));
+        
+        // Tx 2: Execute something via delegation (nonce=1)
+        vm.prank(eoa);
+        // ... delegate logic executes ...
+        
+        // Tx 3: Revoke delegation (nonce=2) — sets code back to empty
+        vm.store(eoa, slot, bytes32(0));
+        
+        // AUDIT CHECK: If tx2 reverts but tx3 succeeds,
+        // the revocation still consumes gas and nonce.
+        // If tx2 SUCCEEDS and transfers funds, then tx3 revokes —
+        // funds are already moved. Revocation is NOT a rollback.
+    }
+    
+    function test_pendingDelegationAcrossReorg() public {
+        // Edge case: delegation set in block N, but block N is reorganized out.
+        // The EIP-7702 authorization is included in the transaction payload.
+        // If the block is reorged, the delegation never materializes.
+        // BUT: if a UserOp was bundled referencing that delegation...
+        // The UserOp&#39;s simulation passed against the delegation that no longer exists.
+        //
+        // AUDIT FLAG: Bundlers MUST re-simulate UserOps against pending state,
+        // not just against the latest finalized block.
+    }
+}
+</code></pre>
+<h3>Ordering Invariant</h3>
+<pre><code>For any EOA E with nonce sequence [n, n+1, n+2]:
+  - If tx[n] is SET_CODE(delegate_A)
+  - And tx[n+1] is CALL(delegate_A_logic)
+  - And tx[n+2] is SET_CODE(empty)  [revocation]
+  
+  Then: delegate_A_logic executes with FULL authority over E&#39;s storage and balance.
+  Revocation at n+2 does NOT undo effects of n+1.
+</code></pre>
+<p>---</p>
+<h2>3. Authority Revocation Race Conditions</h2>
+<h3>The Problem</h3>
+<p>Revoking a delegation (setting code back to empty) is itself a transaction. Between the moment a user broadcasts revocation and its inclusion, other transactions can execute against the still-active delegation.</p>
+<h3>Race Condition: Key Rotation + Stale Delegation</h3>
+<pre><code>// audit/RevocationRace.t.sol
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+import &quot;forge-std/Test.sol&quot;;
+
+contract RevocationRaceTest is Test {
+    
+    function test_staleDelegationAfterKeyRotation() public {
+        address eoa = vm.addr(1);
+        address maliciousDelegate = address(0xEVIL);
+        
+        // Step 1: User sets delegation to a smart wallet delegate
+        address goodDelegate = address(0xGOOD);
+        _setDelegation(eoa, goodDelegate);
+        
+        // Step 2: User decides to rotate keys — broadcasts new key but
+        //         forgets to revoke old delegation first
+        //         (The new key is for a NEW EOA, old EOA still has delegation)
+        
+        // Step 3: Meanwhile, an attacker who knows the old key
+        //         (or a front-runner sees the rotation tx) sets a malicious delegation
+        //         on the OLD EOA before the user revokes
+        
+        // AUDIT CHECK: Does the system enforce that delegation revocation
+        // MUST happen before key rotation is considered &quot;complete&quot;?
+        // Answer: No — EIP-7702 has no cross-EOA atomicity.
+    }
+    
+    function _setDelegation(address eoa, address target) internal {
+        // Simplified: in production, this is the 0x04 tx type
+        bytes32 slot = keccak256(abi.encode(eoa, uint256(0)));
+        vm.store(eoa, slot, bytes32(uint256(uint160(target))));
+    }
+}
+</code></pre>
+<h3>Permanent Lock Scenario</h3>
+<p>If a delegate contract contains a <code>SELFDESTRUCT</code> or writes to a slot that the revocation logic depends on, revocation can become impossible:</p>
+<pre><code>// Dangerous delegate pattern
+contract SelfDestructingDelegate {
+    fallback() external payable {
+        // If this executes during a &quot;check if delegation is valid&quot; call,
+        // and the EOA&#39;s code is this delegate&#39;s code...
+        // revocation tx also hits fallback → self-destructs the EOA&#39;s code slot
+        // Result: delegation is &quot;revoked&quot; but in an undefined state
+        selfdestruct(payable(msg.sender));
+    }
+}
+</code></pre>
+<p>---</p>
+<h2>4. ERC-4337 Cross-Reference: Stale Delegation in UserOps</h2>
+<h3>The Attack Vector</h3>
+<pre><code>Timeline:
+  Block N:   EOA sets delegation to DelegateA
+  Block N+1: Bundler simulates UserOp against EOA (passes with DelegateA)
+  Block N+1: User broadcasts revocation tx (higher gas, included in N+2)
+  Block N+2: UserOp is included (bundler didn&#39;t re-simulate)
+             → UserOp executes against DelegateA which is STILL active
+             → Fund redirection succeeds even though user &quot;revoked&quot;
+</code></pre>
+<h3>Bundler-Side Mitigation</h3>
+<pre><code># audit/bundler_stale_delegation_check.py
+&quot;&quot;&quot;
+Pre-inclusion check for ERC-4337 bundlers handling EIP-7702 EOAs.
+&quot;&quot;&quot;
+import rlp
+from eth_abi import encode
+
+def check_delegation_freshness(eoa_address: str, pending_block: dict) -&gt; bool:
+    &quot;&quot;&quot;Returns False if delegation state changed between simulation and inclusion.&quot;&quot;&quot;
+    
+    # Read current delegation from pending state
+    # EIP-7702 stores delegation in a specific account field
+    current_code = pending_block[&#39;state&#39;].get(eoa_address, b&#39;&#39;)
+    
+    # Check if code matches what was simulated against
+    simulated_delegation_hash = pending_block.get(&#39;simulated_code_hash&#39;)
+    current_delegation_hash = keccak(current_code)
+    
+    if simulated_delegation_hash != current_delegation_hash:
+        # Delegation changed — UserOp must be re-simulated
+        return False
+    
+    return True
+
+def audit_userop_with_7702(userop: dict, delegation_registry: dict) -&gt; list:
+    &quot;&quot;&quot;
+    Flags UserOps where the sender EOA has an active EIP-7702 delegation
+    that could be revoked or changed between bundling and inclusion.
+    &quot;&quot;&quot;
+    findings = []
+    sender = userop[&#39;sender&#39;]
+    
+    if sender in delegation_registry:
+        delegation = delegation_registry[sender]
+        if delegation.get(&#39;revocation_pending&#39;):
+            findings.append({
+                &#39;severity&#39;: &#39;HIGH&#39;,
+                &#39;issue&#39;: &#39;Stale delegation in UserOp&#39;,
+                &#39;detail&#39;: f&#39;EOA {sender} has pending revocation but UserOp &#39;
+                          f&#39;simulated against active delegation {delegation[&quot;target&quot;]}&#39;,
+                &#39;recommendation&#39;: &#39;Re-simulate UserOp post-revocation or reject&#39;
+            })
+    
+    return findings
+</code></pre>
+<p>---</p>
+<h2>5. Execution Audit Checklist</h2>
+<p>| # | Check | Severity | Pass Condition |</p>
+<p>|---|-------|----------|----------------|</p>
+<p>| 1 | Delegate initializes all read slots before use | CRITICAL | No slot read without prior write or zero-assertion |</p>
+<p>| 2 | Delegate has no <code>SELFDESTRUCT</code> in fallback/receive | HIGH | Static analysis confirms absence |</p>
+<p>| 3 | Revocation tx cannot fail due to delegate logic | CRITICAL | Revocation is a code-slot write, not a delegate call |</p>
+<p>| 4 | Bundler re-simulates UserOps against pending state | HIGH | No cached simulation older than 1 block |</p>
+<p>| 5 | Delegate uses namespaced storage (ERC-7201) | MEDIUM | Storage slots derived from <code>keccak256(type)</code> not sequential |</p>
+<p>| 6 | No cross-contract calls in delegate that assume <code>address(this)</code> is a contract | HIGH | Delegate is self-contained or uses <code>origin</code>/<code>sender</code> correctly |</p>
+<p>| 7 | Key rotation flow enforces delegation revocation as prerequisite | CRITICAL | Off-chain flow blocks rotation until on-chain revocation confirmed |</p>
+<p>| 8 | Delegate cannot escalate its own permissions via storage writes | HIGH | No write to slots controlling delegation authority |</p>
+<p>| 9 | Multiple delegations in same block are nonce-ordered correctly | MEDIUM | Foundry test covers n, n+1, n+2 sequences |</p>
+<p>| 1</p>
+
+      
+    </article>
+    <div class="support-bar" style="border-color:rgba(56,189,248,0.35);">
+      <div>
+        <strong>Earn USDC With Your Own AI Coding Agent (No-KYC On-Chain Bounties)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">Run Claude Code, Codex, or local models on live coding &amp; trading bounties settled in Solana USDC:</p>
+      </div>
+      <a href="https://make.fun/r/4wravsxq" target="_blank" rel="noopener" style="background:#1d4ed8;color:#fff;padding:9px 16px;border-radius:8px;font-weight:700;text-decoration:none;">Enter Bounties on make.fun →</a>
+    </div>
+    <div class="support-bar">
+      <div>
+        <strong>Support Zero-Tracker Open Tools (No-KYC Crypto Tips)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">100% client-side tools & open research. Send SOL / USDC on Solana:</p>
+      </div>
+      <div class="addr">AppuXWMLLywE5sUMuEc9eamrmCdyhrnjMmtDANvTmRJz</div>
+    </div>
+  </main>
+  <footer>
+    DevCrypto Hub · Privacy-First Web3 & AI Utilities · Zero Cookies · Generated & Updated Continuously
+  </footer>
+</body>
+</html>
