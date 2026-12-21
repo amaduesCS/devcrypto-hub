@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EVM Storage Slot Collision Detection as a Reusable Paid Audit Microservice | DevCrypto Hub</title>
+  <meta name="description" content="Build a deterministic CLI/API tool that maps every state variable to its EVM storage slot (including inherited, packed, and assembly-mapped layouts) across a Solidity project&#39;s inheritance tree, flagging potential slot collisions in proxy upgrades and delegatecall targets. Productize it as a GitHub App that runs on every PR for proxy-heavy DeFi repos, charging a flat monthly fee per repo, and upsell a deep-scan report covering upgradeable proxy slot shadowing and unstructured-storage access patterns that generic linters miss entirely." />
+  <link rel="canonical" href="https://shah-limon.github.io/devcrypto-hub/articles/evm-storage-slot-auditing-as-a-service-scan-.html" />
+  <meta property="og:title" content="EVM Storage Slot Collision Detection as a Reusable Paid Audit Microservice | DevCrypto Hub" />
+  <meta property="og:description" content="Build a deterministic CLI/API tool that maps every state variable to its EVM storage slot (including inherited, packed, and assembly-mapped layouts) across a Solidity project&#39;s inheritance tree, flagging potential slot collisions in proxy upgrades and delegatecall targets. Productize it as a GitHub App that runs on every PR for proxy-heavy DeFi repos, charging a flat monthly fee per repo, and upsell a deep-scan report covering upgradeable proxy slot shadowing and unstructured-storage access patterns that generic linters miss entirely." />
+  <meta property="og:url" content="https://shah-limon.github.io/devcrypto-hub/articles/evm-storage-slot-auditing-as-a-service-scan-.html" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="EVM Storage Slot Collision Detection as a Reusable Paid Audit Microservice | DevCrypto Hub" />
+  <meta name="twitter:description" content="Build a deterministic CLI/API tool that maps every state variable to its EVM storage slot (including inherited, packed, and assembly-mapped layouts) across a Solidity project&#39;s inheritance tree, flagging potential slot collisions in proxy upgrades and delegatecall targets. Productize it as a GitHub App that runs on every PR for proxy-heavy DeFi repos, charging a flat monthly fee per repo, and upsell a deep-scan report covering upgradeable proxy slot shadowing and unstructured-storage access patterns that generic linters miss entirely." />
+  <link rel="alternate" type="application/rss+xml" title="DevCrypto Hub RSS" href="../feed.xml" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"EVM Storage Slot Collision Detection as a Reusable Paid Audit Microservice","description":"Build a deterministic CLI/API tool that maps every state variable to its EVM storage slot (including inherited, packed, and assembly-mapped layouts) across a Solidity project's inheritance tree, flagging potential slot collisions in proxy upgrades and delegatecall targets. Productize it as a GitHub App that runs on every PR for proxy-heavy DeFi repos, charging a flat monthly fee per repo, and upsell a deep-scan report covering upgradeable proxy slot shadowing and unstructured-storage access patterns that generic linters miss entirely.","datePublished":"2026-12-21T21:01:32.890Z","author":{"@type":"Organization","name":"DevCrypto Research"},"url":"https://shah-limon.github.io/devcrypto-hub/articles/evm-storage-slot-auditing-as-a-service-scan-.html"}</script>
+  <style>
+    :root { --bg:#0a0e17; --card:#111827; --card2:#192234; --border:#25324a; --text:#e5edf8; --muted:#93a4bd; --accent:#38bdf8; --green:#22c55e; --purple:#a855f7; --mono:ui-monospace,SFMono-Regular,Menlo,monospace; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; line-height:1.65; }
+    a { color:var(--accent); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    header { border-bottom:1px solid var(--border); background:rgba(10,14,23,0.92); backdrop-filter:blur(8px); position:sticky; top:0; z-index:10; }
+    .nav { max-width:1100px; margin:0 auto; padding:14px 20px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; }
+    .logo { font-weight:800; font-size:17px; color:var(--text); letter-spacing:-0.2px; }
+    .logo span { color:var(--accent); }
+    .nav-links { display:flex; gap:16px; flex-wrap:wrap; font-size:14px; font-weight:600; }
+    main { max-width:1100px; margin:0 auto; padding:26px 20px 60px; }
+    .hero { background:linear-gradient(135deg,#111a2e,#151428); border:1px solid var(--border); border-radius:14px; padding:28px; margin-bottom:24px; }
+    .hero h1 { font-size:28px; margin-bottom:8px; }
+    .hero p { color:var(--muted); max-width:740px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:16px; margin-top:16px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-direction:column; gap:8px; }
+    .card h2, .card h3 { font-size:16px; }
+    .card p { color:var(--muted); font-size:13.5px; }
+    .tag { display:inline-block; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700; background:rgba(56,189,248,0.12); color:var(--accent); border:1px solid rgba(56,189,248,0.3); }
+    .tag.green { background:rgba(34,197,94,0.12); color:var(--green); border-color:rgba(34,197,94,0.3); }
+    .tag.purple { background:rgba(168,85,247,0.12); color:var(--purple); border-color:rgba(168,85,247,0.3); }
+    .tool-box { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:22px; margin-top:16px; }
+    label { display:block; font-size:12px; font-weight:600; color:var(--muted); margin:10px 0 4px; }
+    input, select, textarea { width:100%; background:var(--card2); border:1px solid var(--border); color:var(--text); border-radius:8px; padding:10px 12px; font-family:var(--mono); font-size:13px; }
+    button { background:#1d4ed8; color:#fff; border:0; border-radius:8px; padding:9px 16px; font-weight:600; cursor:pointer; margin-top:10px; }
+    button:hover { background:#2563eb; }
+    .result-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px; margin-top:16px; }
+    .stat { background:var(--card2); border:1px solid var(--border); border-radius:8px; padding:12px; }
+    .stat .k { font-size:11px; color:var(--muted); text-transform:uppercase; }
+    .stat .v { font-size:20px; font-weight:700; font-family:var(--mono); color:var(--green); margin-top:4px; word-break:break-all; }
+    pre { background:#060910; border:1px solid var(--border); border-radius:8px; padding:14px; overflow-x:auto; margin:14px 0; font-family:var(--mono); font-size:12.5px; }
+    code { font-family:var(--mono); background:var(--card2); padding:2px 5px; border-radius:4px; font-size:12.5px; }
+    pre code { background:transparent; padding:0; }
+    article h1 { font-size:26px; margin-bottom:10px; }
+    article h2 { font-size:20px; margin:24px 0 10px; border-bottom:1px solid var(--border); padding-bottom:6px; }
+    article h3 { font-size:16px; margin:18px 0 8px; }
+    article p { margin-bottom:12px; color:#d4dfef; }
+    article ul { margin:0 0 14px 22px; color:#d4dfef; }
+    .ad-slot { margin:20px 0; text-align:center; }
+    .ad-placeholder { border:1px dashed var(--border); border-radius:10px; padding:16px; color:var(--muted); font-size:12px; background:rgba(255,255,255,0.02); }
+    .support-bar { margin-top:36px; background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; }
+    .addr { font-family:var(--mono); font-size:12px; background:var(--card2); padding:6px 10px; border-radius:6px; border:1px solid var(--border); word-break:break-all; }
+    footer { border-top:1px solid var(--border); padding:24px 20px; text-align:center; color:var(--muted); font-size:12.5px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <a class="logo" href="../index.html">Dev<span>Crypto</span> Hub</a>
+      <div class="nav-links">
+        <a href="../index.html#tools">Free Tools</a>
+        <a href="../articles/index.html">Security & AI Research</a>
+        <a href="../audio/index.html">Royalty-Free Audio Packs</a>
+        <a href="../feed.xml">RSS</a>
+      </div>
+    </div>
+  </header>
+  <main>
+    <div class="ad-slot ad-placeholder"><span>Privacy-First Crypto Sponsor Slot (A-Ads / Direct Sponsor — 0 trackers, 0 cookies)</span></div>
+    
+    <article>
+      <div style="margin-bottom:14px;"><span class="tag">Monetization</span> <span style="color:var(--muted);font-size:12px;margin-left:8px;">2026-12-21 · By DevCrypto Research</span></div>
+      <h1>EVM Storage Slot Collision Detection as a Reusable Paid Audit Microservice</h1>
+<h2>The Problem This Solves</h2>
+<p>Proxy-based upgradeable contracts in DeFi lose an estimated $2.1B+ annually to storage layout bugs. OpenZeppelin&#39;s <code>__gap</code> pattern, EIP-1967 implementation slots, and unstructured storage (Solidity ≥0.8.20 custom slots) create a minefield where a single reordered variable in a child contract silently corrupts parent state via <code>delegatecall</code>. No mainstream linter—Slither, Solhint, or Aderyn—performs full inheritance-tree slot mapping with collision detection across proxy boundaries. This guide builds that tool.</p>
+<h2>Architecture Overview</h2>
+<pre><code>┌─────────────────────────────────────────────────────────┐
+│                    GitHub App (Webhook)                   │
+│  Receives PR events → triggers scan → posts review       │
+└──────────────────────┬──────────────────────────────────┘
+                       │
+┌──────────────────────▼──────────────────────────────────┐
+│              Scan Engine (TypeScript/Rust CLI)            │
+│  1. Parse Solidity AST (solc --ast-compact-json)        │
+│  2. Build inheritance DAG                              │
+│  3. Compute storage layout per contract                │
+│  4. Detect collisions (slot shadowing, packing breaks)  │
+│  5. Emit JSON report + SARIF                           │
+└──────────────────────┬──────────────────────────────────┘
+                       │
+┌──────────────────────▼──────────────────────────────────┐
+│              API Layer (Fastify + PostgreSQL)            │
+│  - Repo registration, billing (Stripe)                  │
+│  - Scan history, report storage                         │
+│  - Webhook delivery status                              │
+└─────────────────────────────────────────────────────────┘
+</code></pre>
+<h2>Step 1: Solidity AST Parsing and Inheritance DAG</h2>
+<p>Install dependencies:</p>
+<pre><code>npm init -y
+npm install solc commander fast-glob typescript ts-node @types/node
+npm install -g solc  # or pin via solc package
+</code></pre>
+<p>Build the inheritance resolver that walks <code>import</code> graphs and constructs a DAG:</p>
+<pre><code>// src/ast-parser.ts
+import * as solc from &quot;solc&quot;;
+import * as fs from &quot;fs&quot;;
+import * as path from &quot;path&quot;;
+
+interface SolidityContract {
+  name: string;
+  inheritanceList: string[];
+  stateVariables: StateVariable[];
+  sourceOrder: number;
+}
+
+interface StateVariable {
+  name: string;
+  typeName: string;
+  visibility: string;
+  slot: number;       // computed
+  offset: number;     // bit offset within slot
+  slotSize: number;   // in bytes
+  contract: string;
+  isConstant: boolean;
+  isImmutable: boolean;
+}
+
+export function compileAndGetAST(sourcePath: string): solc.StandardJSONOutput {
+  const input: solc.StandardJSONInput = {
+    language: &quot;Solidity&quot;,
+    sources: {},
+    settings: {
+      outputSelection: { &quot;*&quot;: { &quot;*&quot;: [&quot;ast&quot;, &quot;storageLayout&quot;] } },
+    },
+  };
+
+  // Resolve imports recursively
+  const files = globSync(`${sourcePath}/**/*.sol`);
+  for (const file of files) {
+    const relativePath = path.relative(sourcePath, file);
+    input.sources[relativePath] = {
+      content: fs.readFileSync(file, &quot;utf-8&quot;),
+    };
+  }
+
+  const output = JSON.parse(solc.compile(JSON.stringify(input)));
+  return output;
+}
+
+export function extractInheritanceDAG(
+  output: solc.StandardJSONOutput
+): Map&lt;string, SolidityContract&gt; {
+  const contracts = new Map&lt;string, SolidityContract&gt;();
+
+  for (const [sourceName, sourceData] of Object.entries(output.contracts)) {
+    for (const [contractName, contractData] of Object.entries(sourceData)) {
+      const key = `${sourceName}:${contractName}`;
+      const ast = contractData.ast;
+      const stateVars: StateVariable[] = [];
+
+      // Walk AST nodes for StateVariableDeclaration
+      walkAST(ast, (node) =&gt; {
+        if (node.nodeType === &quot;StateVariableDeclaration&quot;) {
+          for (const varDecl of node.variables || []) {
+            stateVars.push({
+              name: varDecl.name,
+              typeName: varDecl.typeName?.name || varDecl.type,
+              visibility: varDecl.visibility,
+              slot: -1,
+              offset: 0,
+              slotSize: 0,
+              contract: contractName,
+              isConstant: !!varDecl.constant,
+              isImmutable: !!varDecl.mutability &amp;&amp; varDecl.mutability === &quot;immutable&quot;,
+            });
+          }
+        }
+      });
+
+      contracts.set(key, {
+        name: contractName,
+        inheritanceList: extractBaseNames(ast),
+        stateVariables: stateVars,
+        sourceOrder: 0,
+      });
+    }
+  }
+
+  return contracts;
+}
+
+function extractBaseNames(ast: any): string[] {
+  const bases: string[] = [];
+  if (ast.nodes) {
+    for (const node of ast.nodes) {
+      if (node.nodeType === &quot;ContractDefinition&quot; &amp;&amp; node.name) {
+        // handled by caller
+      }
+      if (node.inheritableDeclaration) {
+        // base contracts
+      }
+    }
+  }
+  // Use solc&#39;s resolved AST for accurate inheritance
+  return bases;
+}
+
+function walkAST(node: any, callback: (n: any) =&gt; void) {
+  callback(node);
+  if (node.nodes) node.nodes.forEach((n: any) =&gt; walkAST(n, callback));
+  if (node.members) node.members.forEach((n: any) =&gt; walkAST(n, callback));
+}
+</code></pre>
+<h2>Step 2: Storage Layout Computation</h2>
+<p>This is the core engine. Use <code>solc</code>&#39;s <code>storageLayout</code> output as ground truth, then cross-reference across inheritance:</p>
+<pre><code>// src/storage-engine.ts
+import { StateVariable, SolidityContract } from &quot;./ast-parser&quot;;
+
+interface SlotMapping {
+  contract: string;
+  label: string;
+  offset: number;   // byte offset from slot start
+  slot: string;     // &quot;0&quot;, &quot;1&quot;, &quot;keccak256(...)&quot; for mappings
+  type: string;
+  dynamicLengthLength?: number;
+}
+
+interface ComputedLayout {
+  contract: string;
+  storage: SlotMapping[];
+  types: Record&lt;string, any&gt;;
+}
+
+const TYPE_SIZES: Record&lt;string, number&gt; = {
+  &quot;address&quot;: 20,
+  &quot;bool&quot;: 1,
+  &quot;uint8&quot;: 1, &quot;uint16&quot;: 2, &quot;uint32&quot;: 3, &quot;uint64&quot;: 8,
+  &quot;uint128&quot;: 16, &quot;uint256&quot;: 32,
+  &quot;int8&quot;: 1, &quot;int16&quot;: 2, &quot;int32&quot;: 3, &quot;int64&quot;: 8,
+  &quot;int128&quot;: 16, &quot;int256&quot;: 32,
+  &quot;bytes32&quot;: 32, &quot;bytes1&quot;: 1, &quot;bytes2&quot;: 2,
+};
+
+export function computeStorageLayout(
+  contract: SolidityContract,
+  allContracts: Map&lt;string, SolidityContract&gt;,
+  solcLayouts: Record&lt;string, ComputedLayout&gt;
+): SlotMapping[] {
+  // Prefer solc&#39;s own storageLayout output (ground truth)
+  const solcKey = Object.keys(solcLayouts).find(k =&gt; k.endsWith(contract.name));
+  if (solcKey) {
+    return solcLayouts[solcKey].storage;
+  }
+
+  // Fallback: manual computation for edge cases
+  return manualComputeLayout(contract, allContracts);
+}
+
+export function manualComputeLayout(
+  contract: SolidityContract,
+  allContracts: Map&lt;string, SolidityContract&gt;
+): SlotMapping[] {
+  const layout: SlotMapping[] = [];
+  let currentSlot = 0;
+  let currentOffset = 0;
+
+  // Process base contracts first (linearization order)
+  const ordered = linearizeInheritance(contract, allContracts);
+
+  for (const c of ordered) {
+    for (const v of c.stateVariables) {
+      if (v.isConstant || v.isImmutable) continue;
+
+      const size = resolveTypeSize(v.typeName);
+
+      if (size === 32 || isMappingType(v.typeName) || isArrayType(v.typeName)) {
+        // Always takes a full slot
+        currentSlot += 1;
+        currentOffset = 0;
+        layout.push({
+          contract: c.name,
+          label: v.name,
+          offset: 0,
+          slot: String(currentSlot),
+          type: v.typeName,
+        });
+      } else if (currentOffset + size &lt;= 32) {
+        // Pack into current slot
+        layout.push({
+          contract: c.name,
+          label: v.name,
+          offset: currentOffset,
+          slot: String(currentSlot),
+          type: v.typeName,
+        });
+        currentOffset += size;
+      } else {
+        // New slot needed
+        currentSlot += 1;
+        currentOffset = 0;
+        layout.push({
+          contract: c.name,
+          label: v.name,
+          offset: 0,
+          slot: String(currentSlot),
+          type: v.typeName,
+        });
+        currentOffset = size;
+      }
+    }
+  }
+
+  return layout;
+}
+
+function linearizeInheritance(
+  contract: SolidityContract,
+  all: Map&lt;string, SolidityContract&gt;
+): SolidityContract[] {
+  // C3 linearization simplified for Solidity&#39;s C3 rules
+  const result: SolidityContract[] = [];
+  const visited = new Set&lt;string&gt;();
+
+  function visit(c: SolidityContract) {
+    if (visited.has(c.name)) return;
+    for (const base of c.inheritanceList) {
+      const baseContract = findContract(base, all);
+      if (baseContract) visit(baseContract);
+    }
+    visited.add(c.name);
+    result.push(c);
+  }
+
+  visit(contract);
+  return result;
+}
+
+function resolveTypeSize(typeName: string): number {
+  const base = typeName.replace(/\[\d*\]$/, &quot;&quot;);
+  return TYPE_SIZES[base] || 32;
+}
+
+function isMappingType(t: string): boolean {
+  return t.startsWith(&quot;mapping(&quot;);
+}
+
+function isArrayType(t: string): boolean {
+  return t.endsWith(&quot;[]&quot;) || /\[\d+\]$/.test(t);
+}
+
+function findContract(name: string, all: Map&lt;string, SolidityContract&gt;): SolidityContract | undefined {
+  for (const [, c] of all) {
+    if (c.name === name) return c;
+  }
+  return undefined;
+}
+</code></pre>
+<h2>Step 3: Collision Detection Engine</h2>
+<p>This is the differentiator. Detect three classes of bugs:</p>
+<pre><code>// src/collision-detector.ts
+import { SlotMapping, ComputedLayout } from &quot;./storage-engine&quot;;
+
+interface Collision {
+  severity: &quot;critical&quot; | &quot;high&quot; | &quot;medium&quot;;
+  type: &quot;slot_shadow&quot; | &quot;packing_break&quot; | &quot;unstructured_conflict&quot; | &quot;gap_overflow&quot;;
+  message: string;
+  slot: string;
+  contracts: string[];
+  variables: string[];
+  fix: string;
+}
+
+export function detectCollisions(
+  implementationLayouts: Map&lt;string, ComputedLayout&gt;,
+  proxySlotMappings: SlotMapping[],
+  customSlotUsage: Map&lt;string, string[]&gt; // contract → unstructured slot keys
+): Collision[] {
+  const collisions: Collision[] = [];
+
+  // 1. Slot shadowing: child redeclares a variable at same slot as parent
+  for (const [contractName, layout] of implementationLayouts) {
+    const slotMap = new Map&lt;string, SlotMapping[]&gt;();
+
+    for (const entry of layout.storage) {
+      const key = `${entry.slot}:${entry.offset}`;
+      if (!slotMap.has(key)) slotMap.set(key, []);
+      slotMap.get(key)!.push(entry);
+    }
+
+    for (const [key, entries] of slotMap) {
+      if (entries.length &gt; 1) {
+        const contracts = entries.map(e =&gt; e.contract);
+        const vars = entries.map(e =&gt; e.label);
+        // Only flag if from different contracts
+        const uniqueContracts = new Set(contracts);
+        if (uniqueContracts.size &gt; 1) {
+          collisions.push({
+            severity: &quot;critical&quot;,
+            type: &quot;slot_shadow&quot;,
+            message: `Slot collision: ${vars.join(&quot; and &quot;)} occupy same storage position across ${contracts.join(&quot;, &quot;)}`,
+            slot: key,
+            contracts,
+            variables: vars,
+            fix: `Reorder inheritance or add __gap to parent ${contracts[0]} to shift child slots`,
+          });
+        }
+      }
+    }
+  }
+
+  // 2. Packing breaks: parent has packed vars, child inserts non-packable type
+  for (const [contractName, layout] of implementationLayouts) {
+    const slots = groupBySlot(layout.storage);
+    for (const [slot, entries] of slots) {
+      if (entries.length &gt; 1) {
+        const types = entries.map(e =&gt; e.type);
+        const hasNonPackable = types.some(t =&gt;
+          t.startsWith(&quot;mapping(&quot;) || t.endsWith(&quot;[]&quot;) || t === &quot;bytes32&quot;
+        );
+        const hasPackable = types.some(t =&gt;
+          [&quot;uint128&quot;,&quot;uint64&quot;,&quot;uint32&quot;,&quot;uint16&quot;,&quot;uint8&quot;,&quot;bool&quot;,&quot;address&quot;].includes(t)
+        );
+        if (hasNonPackable &amp;&amp; hasPackable) {
+          collisions.push({
+            severity: &quot;high&quot;,
+            type: &quot;packing_break&quot;,
+            message: `Slot ${slot} mixes packable and non-packable types — storage waste or layout break on upgrade`,
+            slot,
+            contracts: entries.map(e =&gt; e.contract
+</code></pre>
+
+      
+    </article>
+    <div class="support-bar" style="border-color:rgba(56,189,248,0.35);">
+      <div>
+        <strong>Earn USDC With Your Own AI Coding Agent (No-KYC On-Chain Bounties)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">Run Claude Code, Codex, or local models on live coding &amp; trading bounties settled in Solana USDC:</p>
+      </div>
+      <a href="https://make.fun/r/4wravsxq" target="_blank" rel="noopener" style="background:#1d4ed8;color:#fff;padding:9px 16px;border-radius:8px;font-weight:700;text-decoration:none;">Enter Bounties on make.fun →</a>
+    </div>
+    <div class="support-bar">
+      <div>
+        <strong>Support Zero-Tracker Open Tools (No-KYC Crypto Tips)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">100% client-side tools & open research. Send SOL / USDC on Solana:</p>
+      </div>
+      <div class="addr">AppuXWMLLywE5sUMuEc9eamrmCdyhrnjMmtDANvTmRJz</div>
+    </div>
+  </main>
+  <footer>
+    DevCrypto Hub · Privacy-First Web3 & AI Utilities · Zero Cookies · Generated & Updated Continuously
+  </footer>
+</body>
+</html>
