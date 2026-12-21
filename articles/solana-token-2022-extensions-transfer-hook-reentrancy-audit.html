@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Solana Token-2022 Transfer Hook Reentrancy: Auditing Cross-Program Callback Loops and Balance Inconsistency Attacks | DevCrypto Hub</title>
+  <meta name="description" content="Deep audit guide for Solana Token-2022 transfer hook reentrancy — maps reentrant CPI loops, pre-settlement balance exploits, and fee drift with Anchor test templates." />
+  <link rel="canonical" href="https://shah-limon.github.io/devcrypto-hub/articles/solana-token-2022-extensions-transfer-hook-reentrancy-audit.html" />
+  <meta property="og:title" content="Solana Token-2022 Transfer Hook Reentrancy: Auditing Cross-Program Callback Loops and Balance Inconsistency Attacks | DevCrypto Hub" />
+  <meta property="og:description" content="Deep audit guide for Solana Token-2022 transfer hook reentrancy — maps reentrant CPI loops, pre-settlement balance exploits, and fee drift with Anchor test templates." />
+  <meta property="og:url" content="https://shah-limon.github.io/devcrypto-hub/articles/solana-token-2022-extensions-transfer-hook-reentrancy-audit.html" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Solana Token-2022 Transfer Hook Reentrancy: Auditing Cross-Program Callback Loops and Balance Inconsistency Attacks | DevCrypto Hub" />
+  <meta name="twitter:description" content="Deep audit guide for Solana Token-2022 transfer hook reentrancy — maps reentrant CPI loops, pre-settlement balance exploits, and fee drift with Anchor test templates." />
+  <link rel="alternate" type="application/rss+xml" title="DevCrypto Hub RSS" href="../feed.xml" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Solana Token-2022 Transfer Hook Reentrancy: Auditing Cross-Program Callback Loops and Balance Inconsistency Attacks","description":"Deep audit guide for Solana Token-2022 transfer hook reentrancy — maps reentrant CPI loops, pre-settlement balance exploits, and fee drift with Anchor test templates.","datePublished":"2026-12-21T19:33:03.397Z","author":{"@type":"Organization","name":"DevCrypto Research"},"url":"https://shah-limon.github.io/devcrypto-hub/articles/solana-token-2022-extensions-transfer-hook-reentrancy-audit.html"}</script>
+  <style>
+    :root { --bg:#0a0e17; --card:#111827; --card2:#192234; --border:#25324a; --text:#e5edf8; --muted:#93a4bd; --accent:#38bdf8; --green:#22c55e; --purple:#a855f7; --mono:ui-monospace,SFMono-Regular,Menlo,monospace; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; line-height:1.65; }
+    a { color:var(--accent); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    header { border-bottom:1px solid var(--border); background:rgba(10,14,23,0.92); backdrop-filter:blur(8px); position:sticky; top:0; z-index:10; }
+    .nav { max-width:1100px; margin:0 auto; padding:14px 20px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; }
+    .logo { font-weight:800; font-size:17px; color:var(--text); letter-spacing:-0.2px; }
+    .logo span { color:var(--accent); }
+    .nav-links { display:flex; gap:16px; flex-wrap:wrap; font-size:14px; font-weight:600; }
+    main { max-width:1100px; margin:0 auto; padding:26px 20px 60px; }
+    .hero { background:linear-gradient(135deg,#111a2e,#151428); border:1px solid var(--border); border-radius:14px; padding:28px; margin-bottom:24px; }
+    .hero h1 { font-size:28px; margin-bottom:8px; }
+    .hero p { color:var(--muted); max-width:740px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:16px; margin-top:16px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-direction:column; gap:8px; }
+    .card h2, .card h3 { font-size:16px; }
+    .card p { color:var(--muted); font-size:13.5px; }
+    .tag { display:inline-block; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700; background:rgba(56,189,248,0.12); color:var(--accent); border:1px solid rgba(56,189,248,0.3); }
+    .tag.green { background:rgba(34,197,94,0.12); color:var(--green); border-color:rgba(34,197,94,0.3); }
+    .tag.purple { background:rgba(168,85,247,0.12); color:var(--purple); border-color:rgba(168,85,247,0.3); }
+    .tool-box { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:22px; margin-top:16px; }
+    label { display:block; font-size:12px; font-weight:600; color:var(--muted); margin:10px 0 4px; }
+    input, select, textarea { width:100%; background:var(--card2); border:1px solid var(--border); color:var(--text); border-radius:8px; padding:10px 12px; font-family:var(--mono); font-size:13px; }
+    button { background:#1d4ed8; color:#fff; border:0; border-radius:8px; padding:9px 16px; font-weight:600; cursor:pointer; margin-top:10px; }
+    button:hover { background:#2563eb; }
+    .result-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px; margin-top:16px; }
+    .stat { background:var(--card2); border:1px solid var(--border); border-radius:8px; padding:12px; }
+    .stat .k { font-size:11px; color:var(--muted); text-transform:uppercase; }
+    .stat .v { font-size:20px; font-weight:700; font-family:var(--mono); color:var(--green); margin-top:4px; word-break:break-all; }
+    pre { background:#060910; border:1px solid var(--border); border-radius:8px; padding:14px; overflow-x:auto; margin:14px 0; font-family:var(--mono); font-size:12.5px; }
+    code { font-family:var(--mono); background:var(--card2); padding:2px 5px; border-radius:4px; font-size:12.5px; }
+    pre code { background:transparent; padding:0; }
+    article h1 { font-size:26px; margin-bottom:10px; }
+    article h2 { font-size:20px; margin:24px 0 10px; border-bottom:1px solid var(--border); padding-bottom:6px; }
+    article h3 { font-size:16px; margin:18px 0 8px; }
+    article p { margin-bottom:12px; color:#d4dfef; }
+    article ul { margin:0 0 14px 22px; color:#d4dfef; }
+    .ad-slot { margin:20px 0; text-align:center; }
+    .ad-placeholder { border:1px dashed var(--border); border-radius:10px; padding:16px; color:var(--muted); font-size:12px; background:rgba(255,255,255,0.02); }
+    .support-bar { margin-top:36px; background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; }
+    .addr { font-family:var(--mono); font-size:12px; background:var(--card2); padding:6px 10px; border-radius:6px; border:1px solid var(--border); word-break:break-all; }
+    footer { border-top:1px solid var(--border); padding:24px 20px; text-align:center; color:var(--muted); font-size:12.5px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <a class="logo" href="../index.html">Dev<span>Crypto</span> Hub</a>
+      <div class="nav-links">
+        <a href="../index.html#tools">Free Tools</a>
+        <a href="../articles/index.html">Security & AI Research</a>
+        <a href="../audio/index.html">Royalty-Free Audio Packs</a>
+        <a href="../feed.xml">RSS</a>
+      </div>
+    </div>
+  </header>
+  <main>
+    <div class="ad-slot ad-placeholder"><span>Privacy-First Crypto Sponsor Slot (A-Ads / Direct Sponsor — 0 trackers, 0 cookies)</span></div>
+    
+    <article>
+      <div style="margin-bottom:14px;"><span class="tag">Security</span> <span style="color:var(--muted);font-size:12px;margin-left:8px;">2026-12-21 · By DevCrypto Research</span></div>
+      <h1>Solana Token-2022 Transfer Hook Reentrancy: Auditing Cross-Program Callback Loops and Balance Inconsistency Attacks</h1>
+<h2>Understanding the Transfer Hook Execution Model</h2>
+<p>Token-2022&#39;s transfer hook extension allows a token mint to designate a program that executes <strong>mid-transfer</strong> — after the SPL Token program has validated the sender&#39;s balance but <strong>before</strong> it atomically debits the source and credits the destination. This window is the core reentrancy surface.</p>
+<p>The execution order inside <code>token::transfer</code> is:</p>
+<p>1. Validate token program ownership and account states</p>
+<p>2. Lock source and destination token accounts (PDA seeds)</p>
+<p>3. <strong>Invoke the transfer hook program</strong> via CPI</p>
+<p>4. Debit <code>source.amount</code> by <code>transfer_amount</code></p>
+<p>5. Credit <code>destination.amount</code> by <code>transfer_amount</code></p>
+<p>6. Emit transfer event</p>
+<p>Steps 4–5 are the atomic settlement. Step 3 is where arbitrary logic runs. Any program that reads token account state during step 3 sees <strong>pre-settlement balances</strong> — the source still holds the full amount, and the destination still holds its original amount. This is not a bug in Token-2022 itself; it is by design. The danger arises when downstream protocols consume that intermediate state.</p>
+<h2>Attack Vector 1: Balance Snapshot Exploitation via Hook CPI</h2>
+<p>A malicious or poorly-designed hook program can issue a CPI back into the Token-2022 program (or any program that reads <code>TokenAccount</code> data) to observe the <strong>un-debited</strong> source balance. If a DeFi protocol&#39;s hook handler uses this snapshot to calculate collateral ratios, mint shares, or authorize withdrawals, the attacker extracts value from a balance that no longer exists post-transfer.</p>
+<h3>Concrete Scenario: Staking Vault Share Minting</h3>
+<pre><code>// Hook program — runs during token::transfer
+pub fn execute_hook(ctx: Context&lt;HookTransfer&gt;) -&gt; Result&lt;()&gt; {
+    // Read the source token account DURING the transfer (pre-debit)
+    let source_account: Account&lt;TokenAccount&gt; = ctx.accounts.source_token_account.to_account_info();
+    let source_data = source_account.data.borrow();
+    let source_balance = unsafe { &amp;*(source_data.as_ptr() as *const TokenAccount) };
+
+    // BUG: This balance includes the amount about to be transferred out.
+    // If the vault mints shares proportional to this balance,
+    // the attacker gets inflated shares for a smaller final deposit.
+    let shares_to_mint = source_balance.amount
+        .checked_mul(ctx.accounts.user_shares)
+        .ok_or(TokenError::MathOverflow)?
+        .checked_div(total_supply)
+        .ok_or(TokenError::MathOverflow)?;
+
+    // ... mint shares based on inflated balance
+    Ok(())
+}
+</code></pre>
+<p><strong>Fix:</strong> The hook must not trust <code>source_balance.amount</code> as a post-transfer value. Either read the <code>transfer_amount</code> from the instruction data and subtract it manually, or defer share calculation to a post-transfer verification step.</p>
+<h2>Attack Vector 2: Reentrant Transfer Loops</h2>
+<p>A hook program can issue a <strong>new CPI into <code>token::transfer</code></strong> for the same token mint. Token-2022 does not maintain a global reentrancy guard on the hook callback. If the hook triggers another transfer of the same mint, the inner transfer&#39;s hook fires again, creating a recursive call chain:</p>
+<pre><code>Hook A → token::transfer(mint_X) → Hook A → token::transfer(mint_X) → ...
+</code></pre>
+<p>Each nesting level reads the same pre-debit balance. An attacker can loop N times, each time observing the full balance, and accumulate N× the legitimate output.</p>
+<h3>Reproducing with Anchor</h3>
+<pre><code>// Test: reentrant hook triggers nested transfer
+#[test]
+fn test_reentrant_hook_double_spend() {
+    let mut program_test = ProgramTest::new(
+        &quot;malicious_hook&quot;, id,
+        processor!(malicious_hook::entry),
+    );
+    program_test.add_program(
+        &quot;spl_token_2022&quot;, spl_token_2022::id(),
+        processor!(spl_token_2022::entry),
+    );
+
+    let mut tests = ctx.banks_client.test_ledger();
+
+    // Setup: attacker holds 1000 tokens, vault holds 0
+    // Attacker&#39;s hook will re-enter transfer during the hook callback
+    // Expected: vault receives 1000 tokens total
+    // Exploit:  hook reads 1000 balance, triggers inner transfer of 1000,
+    //           inner hook also reads 1000 (pre-debit), double-counts
+
+    let final_vault_balance = get_token_balance(&amp;tests, &amp;vault_ata);
+    assert_eq!(final_vault_balance, 1000); // Should fail if reentrancy exploited
+}
+</code></pre>
+<p><strong>Mitigation:</strong> Use a <code>ReentrancyGuard</code> PDA in the hook program. Set it at the start of hook execution, require it to be unset on entry, and clear it on exit.</p>
+<pre><code>pub fn execute_hook(ctx: Context&lt;HookTransfer&gt;) -&gt; Result&lt;()&gt; {
+    // Enforce single-entry
+    if ctx.accounts.reentrancy_guard.data.borrow()[0] == 1 {
+        return err(TokenError::ReentrancyDetected);
+    }
+    ctx.accounts.reentrancy_guard.data.borrow_mut()[0] = 1;
+
+    // ... hook logic ...
+
+    ctx.accounts.reentrancy_guard.data.borrow_mut()[0] = 0;
+    Ok(())
+}
+</code></pre>
+<h2>Attack Vector 3: Transfer Fee Rounding and Supply Drift</h2>
+<p>Token-2022&#39;s transfer fee extension deducts a fee during settlement. The hook executes <strong>before</strong> the fee is computed. If the hook&#39;s logic (e.g., a reflection mechanism or fee-on-transfer accounting layer) assumes the full <code>amount</code> was transferred, it over-distributes:</p>
+<pre><code>actual_received = transfer_amount - fee
+hook_assumed    = transfer_amount
+
+over_distribution = hook_assumed - actual_received
+                  = fee_amount
+</code></pre>
+<p>Over thousands of transfers, this drift compounds. For a 1% fee on 1B tokens, the hook misattributes 10M tokens.</p>
+<h2>Audit Checklist</h2>
+<p>| Check | Description | Severity |</p>
+<p>|-------|-------------|----------|</p>
+<p>| <strong>Pre-settlement balance reads</strong> | Does the hook read <code>source.amount</code> or <code>dest.amount</code> and use them as post-transfer values? | Critical |</p>
+<p>| <strong>Reentrant CPI into same mint</strong> | Can the hook trigger another <code>token::transfer</code> for the same mint? Is there a reentrancy guard? | Critical |</p>
+<p>| <strong>Transfer fee awareness</strong> | Does the hook account for the transfer fee extension when computing outputs? | High |</p>
+<p>| <strong>Delegation record reads</strong> | If the token uses transfer hooks with close-account or transfer-hook-enabled accounts, does the hook read stale delegation states? | Medium |</p>
+<p>| <strong>Hook program upgrade authority</strong> | Who controls the hook program? Can the authority swap logic mid-flight? | High |</p>
+<p>| <strong>CPI depth and compute budget</strong> | Is there a compute budget cap on the hook? Unbounded recursion can exhaust CU and cause partial state writes. | Medium |</p>
+<p>| <strong>Cross-mint hook interactions</strong> | If multiple Token-2022 mints use the same hook program, can a transfer of Mint A trigger logic that reads Mint B&#39;s intermediate state? | High |</p>
+<p>| <strong>Post-hook verification</strong> | Does the consuming protocol re-validate balances after the transfer completes (e.g., via event parsing or post-instruction CPI)? | Medium |</p>
+<h2>Key Takeaway</h2>
+<p>Token-2022 transfer hooks are powerful but fundamentally execute in a <strong>pre-settlement context</strong>. Every audit must treat the hook&#39;s view of token state as a <strong>snapshot that will be invalidated</strong> the moment the hook returns. The three critical invariants to verify: (1) no consumer relies on hook-time balances as final balances, (2) reentrancy into the same mint is guarded, and (3) transfer fees are accounted for in any proportional calculation.</p>
+
+      
+    </article>
+    <div class="support-bar" style="border-color:rgba(56,189,248,0.35);">
+      <div>
+        <strong>Earn USDC With Your Own AI Coding Agent (No-KYC On-Chain Bounties)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">Run Claude Code, Codex, or local models on live coding &amp; trading bounties settled in Solana USDC:</p>
+      </div>
+      <a href="https://make.fun/r/4wravsxq" target="_blank" rel="noopener" style="background:#1d4ed8;color:#fff;padding:9px 16px;border-radius:8px;font-weight:700;text-decoration:none;">Enter Bounties on make.fun →</a>
+    </div>
+    <div class="support-bar">
+      <div>
+        <strong>Support Zero-Tracker Open Tools (No-KYC Crypto Tips)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">100% client-side tools & open research. Send SOL / USDC on Solana:</p>
+      </div>
+      <div class="addr">AppuXWMLLywE5sUMuEc9eamrmCdyhrnjMmtDANvTmRJz</div>
+    </div>
+  </main>
+  <footer>
+    DevCrypto Hub · Privacy-First Web3 & AI Utilities · Zero Cookies · Generated & Updated Continuously
+  </footer>
+</body>
+</html>
