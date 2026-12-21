@@ -6,7 +6,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 
 > 100% client-side developer calculators, smart contract security tools, x402 / MCP utilities, and royalty-free studio audio packs. Zero cookies, zero logins, zero trackers.
 
-## Interactive Tools (294 Live)
+## Interactive Tools (295 Live)
 | Tool | Category | Live Link |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -251,6 +251,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 | **ERC-4337 UserOperation Nonce Gap & Paymaster Validation Audit** | `EVM` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/erc4337-userop-nonce-sequence-gap-and-paymas.html) |
 | **ERC-4337 UserOperation Calldata & Gas Padding Validator** | `EVM` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/erc4337-userop-calldata-gas-padding-validato.html) |
 | **ERC-4337 Paymaster Gas Sponsorship & Billing Engine** | `EVM` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/erc4337-paymaster-gas-sponsorship-billing-engine.html) |
+| **ERC-8004 Agent Wallet & Verification Eligibility Checker** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/erc-8004-agent-wallet-verification-eligibili.html) |
 | **ERC-7702 Delegation Scope & Permission Auditor** | `EVM` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/erc-7702-delegation-scope-permission-auditor.html) |
 | **EIP-7702 Delegation Designator & Authorization Validation Auditor** | `EVM` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/eip7702-delegation-designator-code-validatio.html) |
 | **EIP-7702 Delegation Authority & Revocation Risk Auditor** | `EVM` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/eip7702-delegation-code-authority-revocation.html) |

@@ -4,9 +4,9 @@
 
 ライブサイト: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah-limon.github.io/devcrypto-hub/feed.xml** | AIインデックス: **https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% ブラウザ完結・登録不要・Cookieゼロ。**294 個の開発者ツール**、**352 本のセキュリティ・AI収益化ガイド**、**15 セットのロイヤリティフリー音源**を無料公開中。
+> 100% ブラウザ完結・登録不要・Cookieゼロ。**295 個の開発者ツール**、**352 本のセキュリティ・AI収益化ガイド**、**15 セットのロイヤリティフリー音源**を無料公開中。
 
-## インタラクティブツール一覧 (294)
+## インタラクティブツール一覧 (295)
 - **[Solana Lamports, SOL & Priority Fee Calculator](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html)** (`Solana`) — Convert SOL to Lamports, estimate Solana compute unit priority fees in micro-lamports, and calculate USD cost instantly.
 - **[EVM Wei / Gwei / ETH & Gas Cost Calculator](https://shah-limon.github.io/devcrypto-hub/tools/evm-gas-calculator.html)** (`EVM / Solidity`) — Convert Wei, Gwei, and ETH accurately and estimate EIP-1559 Ethereum, Base, and Arbitrum transaction gas costs.
 - **[DeFi Impermanent Loss & APY/APR Compounding Calculator](https://shah-limon.github.io/devcrypto-hub/tools/defi-il-calculator.html)** (`DeFi Math`) — Simulate Uniswap v2/v3 / Raydium 50-50 liquidity pool impermanent loss vs HODL and compute exact daily compounding APY.
@@ -249,6 +249,7 @@
 - **[ERC-4337 UserOperation Nonce Gap & Paymaster Validation Audit](https://shah-limon.github.io/devcrypto-hub/tools/erc4337-userop-nonce-sequence-gap-and-paymas.html)** (`EVM`) — Client-side simulator that detects EntryPoint v0.6/v0.7 nonce gaps, key overflow, and paymaster validation failures in raw ERC-4337 UserOperation bundles before submission.
 - **[ERC-4337 UserOperation Calldata & Gas Padding Validator](https://shah-limon.github.io/devcrypto-hub/tools/erc4337-userop-calldata-gas-padding-validato.html)** (`EVM`) — Validate ERC-4337 UserOperation calldata, check paymaster and signature field constraints, and detect gas padding that inflates bundler costs or bypasses simulation.
 - **[ERC-4337 Paymaster Gas Sponsorship & Billing Engine](https://shah-limon.github.io/devcrypto-hub/tools/erc4337-paymaster-gas-sponsorship-billing-engine.html)** (`EVM`) — Simulate and calculate paymaster gas sponsorship costs, userop validation gas, and billing splits for ERC-4337 smart accounts.
+- **[ERC-8004 Agent Wallet & Verification Eligibility Checker](https://shah-limon.github.io/devcrypto-hub/tools/erc-8004-agent-wallet-verification-eligibili.html)** (`AI Agents`) — Check if your AI agent qualifies for ERC-8004 on-chain identity, wallet ownership, and verification requirements across EVM chains.
 - **[ERC-7702 Delegation Scope & Permission Auditor](https://shah-limon.github.io/devcrypto-hub/tools/erc-7702-delegation-scope-permission-auditor.html)** (`EVM`) — Interactive tool that audits ERC-7702 EOA delegation code for dangerous permission scopes including code re-delegation, self-destruct, arbitrary call, and fund-drain risks before signing a B2 transaction.
 - **[EIP-7702 Delegation Designator & Authorization Validation Auditor](https://shah-limon.github.io/devcrypto-hub/tools/eip7702-delegation-designator-code-validatio.html)** (`EVM`) — Paste an EIP-7702 authorization tuple or account code to validate delegation designator format, chain ID, nonce, signature, and detect replay or takeover risks.
 - **[EIP-7702 Delegation Authority & Revocation Risk Auditor](https://shah-limon.github.io/devcrypto-hub/tools/eip7702-delegation-code-authority-revocation.html)** (`EVM`) — Analyze EIP-7702 delegation designators, authority chains, and revocation gaps to flag privilege-escalation and drain risks in browser.

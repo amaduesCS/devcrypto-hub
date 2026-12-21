@@ -4,9 +4,9 @@
 
 在线站点：**https://shah-limon.github.io/devcrypto-hub/** ｜ RSS：**https://shah-limon.github.io/devcrypto-hub/feed.xml** ｜ AI 索引：**https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **294 款免费开发/链上/AI 计算器**、**352 篇实战安全与无 KYC 变现蓝图**，以及 **15 套免版权游戏音乐与音效包**。
+> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **295 款免费开发/链上/AI 计算器**、**352 篇实战安全与无 KYC 变现蓝图**，以及 **15 套免版权游戏音乐与音效包**。
 
-## 免费在线工具（已上线 294 款）
+## 免费在线工具（已上线 295 款）
 | 工具名称 | 分类 | 在线直达 |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -251,6 +251,7 @@
 | **ERC-4337 UserOperation Nonce Gap & Paymaster Validation Audit** | `EVM` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/erc4337-userop-nonce-sequence-gap-and-paymas.html) |
 | **ERC-4337 UserOperation Calldata & Gas Padding Validator** | `EVM` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/erc4337-userop-calldata-gas-padding-validato.html) |
 | **ERC-4337 Paymaster Gas Sponsorship & Billing Engine** | `EVM` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/erc4337-paymaster-gas-sponsorship-billing-engine.html) |
+| **ERC-8004 Agent Wallet & Verification Eligibility Checker** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/erc-8004-agent-wallet-verification-eligibili.html) |
 | **ERC-7702 Delegation Scope & Permission Auditor** | `EVM` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/erc-7702-delegation-scope-permission-auditor.html) |
 | **EIP-7702 Delegation Designator & Authorization Validation Auditor** | `EVM` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/eip7702-delegation-designator-code-validatio.html) |
 | **EIP-7702 Delegation Authority & Revocation Risk Auditor** | `EVM` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/eip7702-delegation-code-authority-revocation.html) |
