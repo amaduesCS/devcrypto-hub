@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Deterministic MCP Tool-Call Forking &amp; Replay Auditor as a Metered SaaS API | DevCrypto Hub</title>
+  <meta name="description" content="Build a Node/Python middleware that intercepts MCP tool-call sequences, forks execution at arbitrary call boundaries with full state snapshots, and replays them deterministically to surface non-deterministic side-effects, prompt drift, and silent state mutations across LLM versions. Sell replay-audit reports as a pay-per-call API (x402/Solana USDC metered) to teams shipping MCP servers who need regression-grade confidence that their tools behave identically after model upgrades or prompt changes." />
+  <link rel="canonical" href="https://shah-limon.github.io/devcrypto-hub/articles/mcp-tool-call-fork-deterministic-replay-audi.html" />
+  <meta property="og:title" content="Deterministic MCP Tool-Call Forking &amp; Replay Auditor as a Metered SaaS API | DevCrypto Hub" />
+  <meta property="og:description" content="Build a Node/Python middleware that intercepts MCP tool-call sequences, forks execution at arbitrary call boundaries with full state snapshots, and replays them deterministically to surface non-deterministic side-effects, prompt drift, and silent state mutations across LLM versions. Sell replay-audit reports as a pay-per-call API (x402/Solana USDC metered) to teams shipping MCP servers who need regression-grade confidence that their tools behave identically after model upgrades or prompt changes." />
+  <meta property="og:url" content="https://shah-limon.github.io/devcrypto-hub/articles/mcp-tool-call-fork-deterministic-replay-audi.html" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Deterministic MCP Tool-Call Forking &amp; Replay Auditor as a Metered SaaS API | DevCrypto Hub" />
+  <meta name="twitter:description" content="Build a Node/Python middleware that intercepts MCP tool-call sequences, forks execution at arbitrary call boundaries with full state snapshots, and replays them deterministically to surface non-deterministic side-effects, prompt drift, and silent state mutations across LLM versions. Sell replay-audit reports as a pay-per-call API (x402/Solana USDC metered) to teams shipping MCP servers who need regression-grade confidence that their tools behave identically after model upgrades or prompt changes." />
+  <link rel="alternate" type="application/rss+xml" title="DevCrypto Hub RSS" href="../feed.xml" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Deterministic MCP Tool-Call Forking & Replay Auditor as a Metered SaaS API","description":"Build a Node/Python middleware that intercepts MCP tool-call sequences, forks execution at arbitrary call boundaries with full state snapshots, and replays them deterministically to surface non-deterministic side-effects, prompt drift, and silent state mutations across LLM versions. Sell replay-audit reports as a pay-per-call API (x402/Solana USDC metered) to teams shipping MCP servers who need regression-grade confidence that their tools behave identically after model upgrades or prompt changes.","datePublished":"2026-12-21T20:41:25.297Z","author":{"@type":"Organization","name":"DevCrypto Research"},"url":"https://shah-limon.github.io/devcrypto-hub/articles/mcp-tool-call-fork-deterministic-replay-audi.html"}</script>
+  <style>
+    :root { --bg:#0a0e17; --card:#111827; --card2:#192234; --border:#25324a; --text:#e5edf8; --muted:#93a4bd; --accent:#38bdf8; --green:#22c55e; --purple:#a855f7; --mono:ui-monospace,SFMono-Regular,Menlo,monospace; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; line-height:1.65; }
+    a { color:var(--accent); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    header { border-bottom:1px solid var(--border); background:rgba(10,14,23,0.92); backdrop-filter:blur(8px); position:sticky; top:0; z-index:10; }
+    .nav { max-width:1100px; margin:0 auto; padding:14px 20px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; }
+    .logo { font-weight:800; font-size:17px; color:var(--text); letter-spacing:-0.2px; }
+    .logo span { color:var(--accent); }
+    .nav-links { display:flex; gap:16px; flex-wrap:wrap; font-size:14px; font-weight:600; }
+    main { max-width:1100px; margin:0 auto; padding:26px 20px 60px; }
+    .hero { background:linear-gradient(135deg,#111a2e,#151428); border:1px solid var(--border); border-radius:14px; padding:28px; margin-bottom:24px; }
+    .hero h1 { font-size:28px; margin-bottom:8px; }
+    .hero p { color:var(--muted); max-width:740px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:16px; margin-top:16px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-direction:column; gap:8px; }
+    .card h2, .card h3 { font-size:16px; }
+    .card p { color:var(--muted); font-size:13.5px; }
+    .tag { display:inline-block; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700; background:rgba(56,189,248,0.12); color:var(--accent); border:1px solid rgba(56,189,248,0.3); }
+    .tag.green { background:rgba(34,197,94,0.12); color:var(--green); border-color:rgba(34,197,94,0.3); }
+    .tag.purple { background:rgba(168,85,247,0.12); color:var(--purple); border-color:rgba(168,85,247,0.3); }
+    .tool-box { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:22px; margin-top:16px; }
+    label { display:block; font-size:12px; font-weight:600; color:var(--muted); margin:10px 0 4px; }
+    input, select, textarea { width:100%; background:var(--card2); border:1px solid var(--border); color:var(--text); border-radius:8px; padding:10px 12px; font-family:var(--mono); font-size:13px; }
+    button { background:#1d4ed8; color:#fff; border:0; border-radius:8px; padding:9px 16px; font-weight:600; cursor:pointer; margin-top:10px; }
+    button:hover { background:#2563eb; }
+    .result-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px; margin-top:16px; }
+    .stat { background:var(--card2); border:1px solid var(--border); border-radius:8px; padding:12px; }
+    .stat .k { font-size:11px; color:var(--muted); text-transform:uppercase; }
+    .stat .v { font-size:20px; font-weight:700; font-family:var(--mono); color:var(--green); margin-top:4px; word-break:break-all; }
+    pre { background:#060910; border:1px solid var(--border); border-radius:8px; padding:14px; overflow-x:auto; margin:14px 0; font-family:var(--mono); font-size:12.5px; }
+    code { font-family:var(--mono); background:var(--card2); padding:2px 5px; border-radius:4px; font-size:12.5px; }
+    pre code { background:transparent; padding:0; }
+    article h1 { font-size:26px; margin-bottom:10px; }
+    article h2 { font-size:20px; margin:24px 0 10px; border-bottom:1px solid var(--border); padding-bottom:6px; }
+    article h3 { font-size:16px; margin:18px 0 8px; }
+    article p { margin-bottom:12px; color:#d4dfef; }
+    article ul { margin:0 0 14px 22px; color:#d4dfef; }
+    .ad-slot { margin:20px 0; text-align:center; }
+    .ad-placeholder { border:1px dashed var(--border); border-radius:10px; padding:16px; color:var(--muted); font-size:12px; background:rgba(255,255,255,0.02); }
+    .support-bar { margin-top:36px; background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; }
+    .addr { font-family:var(--mono); font-size:12px; background:var(--card2); padding:6px 10px; border-radius:6px; border:1px solid var(--border); word-break:break-all; }
+    footer { border-top:1px solid var(--border); padding:24px 20px; text-align:center; color:var(--muted); font-size:12.5px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <a class="logo" href="../index.html">Dev<span>Crypto</span> Hub</a>
+      <div class="nav-links">
+        <a href="../index.html#tools">Free Tools</a>
+        <a href="../articles/index.html">Security & AI Research</a>
+        <a href="../audio/index.html">Royalty-Free Audio Packs</a>
+        <a href="../feed.xml">RSS</a>
+      </div>
+    </div>
+  </header>
+  <main>
+    <div class="ad-slot ad-placeholder"><span>Privacy-First Crypto Sponsor Slot (A-Ads / Direct Sponsor — 0 trackers, 0 cookies)</span></div>
+    
+    <article>
+      <div style="margin-bottom:14px;"><span class="tag">Monetization</span> <span style="color:var(--muted);font-size:12px;margin-left:8px;">2026-12-21 · By DevCrypto Research</span></div>
+      <h1>Deterministic MCP Tool-Call Forking &amp; Replay Auditor as a Metered SaaS API</h1>
+<h2>The Problem This Solves</h2>
+<p>Every team shipping MCP servers faces the same silent killer: model upgrades and prompt tweaks that introduce non-deterministic side-effects. A tool that returned <code>{ &quot;status&quot;: &quot;ok&quot; }</code> yesterday now returns <code>{ &quot;status&quot;: &quot;ok&quot;, &quot;metadata&quot;: { &quot;retry_count&quot;: 3 } }</code> because the LLM hallucinated a new field. Nobody catches it until production. This middleware intercepts MCP tool-call sequences, forks execution at arbitrary boundaries, snapshots full state, replays deterministically, and emits audit reports—sold as a pay-per-call x402/Solana USDC metered API.</p>
+<h2>Architecture Overview</h2>
+<pre><code>┌─────────────────────────────────────────────────────────┐
+│                    CLIENT (MCP Host)                      │
+│         Claude Desktop / Custom Agent / IDE Plugin        │
+└────────────────────────┬────────────────────────────────┘
+                         │ MCP Protocol (JSON-RPC 2.0)
+                         ▼
+┌─────────────────────────────────────────────────────────┐
+│              REPLAY AUDITOR MIDDLEWARE                    │
+│  ┌──────────┐  ┌──────────┐  ┌────────────────────┐    │
+│  │ Interceptor│→│ Forker   │→│ Deterministic Replayer│   │
+│  │ (proxy)   │  │ (snapshot│  │ (N-run comparison)  │    │
+│  │           │  │  engine) │  │                     │    │
+│  └──────────┘  └──────────┘  └─────────┬──────────┘    │
+│                                         │                │
+│  ┌──────────────────────────────────────▼──────────┐   │
+│  │           Audit Report Generator                  │   │
+│  │  (drift score, mutation diff, side-effect log)    │   │
+│  └──────────────────────────────────────────────────┘   │
+│  ┌──────────────────────────────────────────────────┐   │
+│  │  x402 Payment Gate (Solana USDC metering)         │   │
+│  └──────────────────────────────────────────────────┘   │
+└─────────────────────────────────────────────────────────┘
+                         │
+                         ▼
+┌─────────────────────────────────────────────────────────┐
+│              UPSTREAM MCP SERVER(S)                       │
+│         (Your actual tool implementations)                │
+└─────────────────────────────────────────────────────────┘
+</code></pre>
+<h2>Core Implementation: The Interceptor &amp; Fork Engine</h2>
+<h3>1. MCP Tool-Call Interceptor (Node.js)</h3>
+<p>This proxy sits between the MCP host and your MCP server, capturing every <code>tools/call</code> request and response pair with full timing and state metadata.</p>
+<pre><code>// src/interceptor/mcp-interceptor.ts
+import { JSONRPCMessage, JSONRPCRequest, JSONRPCResponse } from &quot;@modelcontextprotocol/sdk/types.js&quot;;
+import { createHash } from &quot;crypto&quot;;
+import { SnapshotEngine } from &quot;../snapshot/engine.js&quot;;
+
+export interface CapturedToolCall {
+  id: string;
+  sequence_index: number;
+  timestamp: number;
+  request: {
+    method: string;
+    params: {
+      name: string;
+      arguments: Record&lt;string, unknown&gt;;
+    };
+  };
+  response: {
+    content: Array&lt;{ type: string; text?: string; data?: string }&gt;;
+    isError?: boolean;
+  };
+  state_hash: string;
+  duration_ms: number;
+}
+
+export interface ForkPoint {
+  after_sequence_index: number;
+  snapshot_id: string;
+  created_at: number;
+}
+
+export class MCPInterceptor {
+  private capturedCalls: CapturedToolCall[] = [];
+  private forkPoints: Map&lt;string, ForkPoint&gt; = new Map();
+  private snapshotEngine: SnapshotEngine;
+  private sequenceCounter = 0;
+
+  constructor(private upstreamUrl: string, private snapshotDir: string) {
+    this.snapshotEngine = new SnapshotEngine(snapshotDir);
+  }
+
+  // Intercept a single JSON-RPC message flowing through the proxy
+  async intercept(message: JSONRPCMessage): Promise&lt;JSONRPCMessage&gt; {
+    if (message.method !== &quot;tools/call&quot;) {
+      return this.forwardToUpstream(message);
+    }
+
+    const req = message as JSONRPCRequest;
+    const callIndex = this.sequenceCounter++;
+    const startTime = performance.now();
+
+    // Forward to real MCP server
+    const upstreamResponse = await this.forwardToUpstream(req);
+    const duration = performance.now() - startTime;
+
+    // Compute deterministic hash of the tool call + response
+    const stateHash = this.computeStateHash(
+      req.params as Record&lt;string, unknown&gt;,
+      upstreamResponse as Record&lt;string, unknown&gt;
+    );
+
+    const captured: CapturedToolCall = {
+      id: createHash(&quot;sha256&quot;).update(`${callIndex}:${Date.now()}`).digest(&quot;hex&quot;).slice(0, 16),
+      sequence_index: callIndex,
+      timestamp: Date.now(),
+      request: {
+        method: req.method,
+        params: req.params as { name: string; arguments: Record&lt;string, unknown&gt; },
+      },
+      response: (upstreamResponse as JSONRPCResponse).result as CapturedToolCall[&quot;response&quot;],
+      state_hash: stateHash,
+      duration_ms: Math.round(duration),
+    };
+
+    this.capturedCalls.push(captured);
+
+    // Auto-snapshot at configured fork boundaries
+    await this.snapshotEngine.createSnapshot(captured, this.capturedCalls);
+
+    return upstreamResponse;
+  }
+
+  // Fork execution: replay from a specific point with modified parameters
+  async forkFrom(forkPointId: string, overrides: Record&lt;string, unknown&gt;): Promise&lt;ForkResult&gt; {
+    const forkPoint = this.forkPoints.get(forkPointId);
+    if (!forkPoint) throw new Error(`Fork point ${forkPointId} not found`);
+
+    const callsToReplay = this.capturedCalls.filter(
+      (c) =&gt; c.sequence_index &lt;= forkPoint.after_sequence_index
+    );
+
+    return this.replaySequence(callsToReplay, overrides);
+  }
+
+  private async replaySequence(
+    calls: CapturedToolCall[],
+    overrides: Record&lt;string, unknown&gt;,
+    runCount: number = 3
+  ): Promise&lt;ForkResult&gt; {
+    const results: CapturedToolCall[][] = [];
+
+    for (let run = 0; run &lt; runCount; run++) {
+      const runResults: CapturedToolCall[] = [];
+      for (const call of calls) {
+        const modifiedCall = { ...call };
+        if (overrides[call.request.params.name]) {
+          modifiedCall.request = {
+            ...modifiedCall.request,
+            params: {
+              ...modifiedCall.request.params,
+              arguments: {
+                ...modifiedCall.request.params.arguments,
+                ...overrides[call.request.params.name],
+              },
+            },
+          };
+        }
+        const replayed = await this.forwardToUpstream({
+          jsonrpc: &quot;2.0&quot;,
+          id: `replay-${run}-${call.sequence_index}`,
+          method: modifiedCall.request.method,
+          params: modifiedCall.request.params,
+        } as JSONRPCRequest);
+
+        runResults.push({
+          ...modifiedCall,
+          response: (replayed as JSONRPCResponse).result as CapturedToolCall[&quot;response&quot;],
+          state_hash: this.computeStateHash(
+            modifiedCall.request.params as Record&lt;string, unknown&gt;,
+            replayed as Record&lt;string, unknown&gt;
+          ),
+        });
+      }
+      results.push(runResults);
+    }
+
+    return this.computeDriftReport(calls, results);
+  }
+
+  private computeStateHash(request: unknown, response: unknown): string {
+    const canonical = JSON.stringify({ request, response }, Object.keys as never);
+    return createHash(&quot;sha256&quot;).update(canonical).digest(&quot;hex&quot;).slice(0, 32);
+  }
+
+  private computeDriftReport(
+    original: CapturedToolCall[],
+    replayRuns: CapturedToolCall[][]
+  ): ForkResult {
+    const drifts: DriftEntry[] = [];
+
+    for (let i = 0; i &lt; original.length; i++) {
+      const hashes = replayRuns.map((run) =&gt; run[i]?.state_hash);
+      const uniqueHashes = new Set(hashes);
+      const matchesOriginal = hashes.filter((h) =&gt; h === original[i].state_hash).length;
+
+      if (uniqueHashes.size &gt; 1 || matchesOriginal &lt; hashes.length) {
+        drifts.push({
+          sequence_index: i,
+          tool_name: original[i].request.params.name,
+          drift_type: uniqueHashes.size &gt; 1 ? &quot;non_deterministic&quot; : &quot;prompt_drift&quot;,
+          confidence: matchesOriginal / hashes.length,
+          diffs: this.diffResponses(original[i].response, replayRuns.map((r) =&gt; r[i]?.response)),
+        });
+      }
+    }
+
+    return {
+      total_calls: original.length,
+      drift_count: drifts.length,
+      drift_score: drifts.length / original.length,
+      drifts,
+      report_id: createHash(&quot;sha256&quot;).update(JSON.stringify(drifts)).digest(&quot;hex&quot;).slice(0, 16),
+    };
+  }
+
+  private diffResponses(original: CapturedToolCall[&quot;response&quot;], replays: (CapturedToolCall[&quot;response&quot;] | undefined)[]): string[] {
+    const diffs: string[] = [];
+    const origStr = JSON.stringify(original, null, 2);
+    for (const replay of replays) {
+      if (!replay) { diffs.push(&quot;MISSING_RESPONSE&quot;); continue; }
+      const replayStr = JSON.stringify(replay, null, 2);
+      if (origStr !== replayStr) {
+        diffs.push(this.generateUnifiedDiff(origStr, replayStr));
+      }
+    }
+    return diffs;
+  }
+
+  private generateUnifiedDiff(a: string, b: string): string {
+    // Simplified line-level diff for audit reports
+    const aLines = a.split(&quot;\n&quot;);
+    const bLines = b.split(&quot;\n&quot;);
+    const changes: string[] = [];
+    for (let i = 0; i &lt; Math.max(aLines.length, bLines.length); i++) {
+      if (aLines[i] !== bLines[i]) {
+        changes.push(`L${i}: &quot;${aLines[i] ?? &quot;&lt;missing&gt;&quot;}&quot; → &quot;${bLines[i] ?? &quot;&lt;missing&gt;&quot;}&quot;`);
+      }
+    }
+    return changes.join(&quot;\n&quot;);
+  }
+
+  private async forwardToUpstream(message: JSONRPCMessage): Promise&lt;JSONRPCMessage&gt; {
+    const res = await fetch(this.upstreamUrl, {
+      method: &quot;POST&quot;,
+      headers: { &quot;Content-Type&quot;: &quot;application/json&quot; },
+      body: JSON.stringify(message),
+    });
+    return (await res.json()) as JSONRPCMessage;
+  }
+}
+
+export interface DriftEntry {
+  sequence_index: number;
+  tool_name: string;
+  drift_type: &quot;non_deterministic&quot; | &quot;prompt_drift&quot; | &quot;state_mutation&quot;;
+  confidence: number;
+  diffs: string[];
+}
+
+export interface ForkResult {
+  total_calls: number;
+  drift_count: number;
+  drift_score: number;
+  drifts: DriftEntry[];
+  report_id: string;
+}
+</code></pre>
+<h3>2. Snapshot Engine (Persistence Layer)</h3>
+<pre><code># src/snapshot/engine.py
+import json
+import hashlib
+import sqlite3
+from pathlib import Path
+from dataclasses import dataclass, asdict
+from typing import Any
+
+@dataclass
+class StateSnapshot:
+    snapshot_id: str
+    sequence_index: int
+    tool_name: str
+    request_args: dict
+    response_payload: dict
+    environment_fingerprint: str  # model version, prompt hash, tool version
+    created_at: float
+
+class SnapshotEngine:
+    def __init__(self, db_path: str = &quot;./snapshots.db&quot;):
+        self.db_path = db_path
+        self._init_db()
+
+    def _init_db(self):
+        with sqlite3.connect(self.db_path) as conn:
+            conn.execute(&quot;&quot;&quot;
+                CREATE TABLE IF NOT EXISTS snapshots (
+                    snapshot_id TEXT PRIMARY KEY,
+                    sequence_index INTEGER NOT NULL,
+                    tool_name TEXT NOT NULL,
+                    request_args TEXT NOT NULL,
+                    response_payload TEXT NOT NULL,
+                    environment_fingerprint TEXT NOT NULL,
+                    created_at REAL NOT NULL
+                )
+            &quot;&quot;&quot;)
+            conn.execute(&quot;&quot;&quot;
+                CREATE INDEX IF NOT EXISTS idx_seq ON snapshots(sequence_index)
+            &quot;&quot;&quot;)
+            conn.execute(&quot;&quot;&quot;
+                CREATE INDEX IF NOT EXISTS idx_tool ON snapshots(tool_name)
+            &quot;&quot;&quot;)
+
+    def create_snapshot(
+        self,
+        captured_call: dict,
+        full_sequence: list[dict],
+        env_fingerprint: str = &quot;&quot;
+    ) -&gt; str:
+        snapshot_id = hashlib.sha256(
+            json.dumps(captured_call, sort_keys=True).encode()
+        ).hexdigest()[:24]
+
+        # Compute environment fingerprint from prompt hash + model version
+        if not env_fingerprint:
+            env_fingerprint = hashlib.sha256(
+                json.dumps(full_sequence, sort_keys=True).encode()
+            ).hexdigest()[:16]
+
+        with sqlite3.connect(self.db_path) as conn:
+            conn.execute(
+                &quot;&quot;&quot;INSERT OR REPLACE INTO snapshots 
+                   (snapshot_id, sequence_index, tool_name, request_args, 
+                    response_payload, environment_fingerprint, created_at)
+                   VALUES (?, ?, ?, ?, ?, ?, ?)&quot;&quot;&quot;,
+                (
+                    snapshot_id,
+                    captured_call[&quot;sequence_index&quot;],
+                    captured_call[&quot;request&quot;][&quot;params&quot;][&quot;name&quot;],
+                    json.dumps(captured_call[&quot;request&quot;][&quot;params&quot;][&quot;arguments&quot;]),
+                    json.dumps(captured_call[&quot;response&quot;]),
+                    env_fingerprint,
+                    captured_call[&quot;timestamp&quot;] / 1000.0,
+                )
+            )
+        return snapshot_id
+
+    def load_snapshot(self, snapshot_id: str) -&gt; StateSnapshot | None:
+        with sqlite3.connect(self.db_path) as conn:
+            row = conn.execute(
+                &quot;SELECT * FROM snapshots WHERE snapshot_id = ?&quot;, (snapshot
+</code></pre>
+
+      
+    </article>
+    <div class="support-bar" style="border-color:rgba(56,189,248,0.35);">
+      <div>
+        <strong>Earn USDC With Your Own AI Coding Agent (No-KYC On-Chain Bounties)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">Run Claude Code, Codex, or local models on live coding &amp; trading bounties settled in Solana USDC:</p>
+      </div>
+      <a href="https://make.fun/r/4wravsxq" target="_blank" rel="noopener" style="background:#1d4ed8;color:#fff;padding:9px 16px;border-radius:8px;font-weight:700;text-decoration:none;">Enter Bounties on make.fun →</a>
+    </div>
+    <div class="support-bar">
+      <div>
+        <strong>Support Zero-Tracker Open Tools (No-KYC Crypto Tips)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">100% client-side tools & open research. Send SOL / USDC on Solana:</p>
+      </div>
+      <div class="addr">AppuXWMLLywE5sUMuEc9eamrmCdyhrnjMmtDANvTmRJz</div>
+    </div>
+  </main>
+  <footer>
+    DevCrypto Hub · Privacy-First Web3 & AI Utilities · Zero Cookies · Generated & Updated Continuously
+  </footer>
+</body>
+</html>
