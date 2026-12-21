@@ -137,7 +137,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 - **[Solana Anchor Security: PDA Seed Collisions, Missing Owner Checks & CPI Privilege Escalation](https://shah-limon.github.io/devcrypto-hub/articles/solana-anchor-cpi-signer-privilege-escalation-guide.html)** (`Security`) — Deep-dive into Solana Anchor security: PDA seed collisions, missing owner checks, CPI privilege escalation, stale reload bugs, and remaining_accounts validation with patched Rust code.
 - **[Borsh Deserialization OOM & Compute Budget Exhaustion Audit Playbook for Solana Anchor Programs](https://shah-limon.github.io/devcrypto-hub/articles/solana-anchor-borsh-deser-oom-gas-limit-audi.html)** (`Security`) — Many Anchor programs blindly deseri­alize untrusted account data via Borsh without bounding input length, letting a malicious CPI caller or token account filler inflate Vec/String allocations past the 1.4M compute-unit ceiling and DoS the entire instruction. Build a paid audit checklist and automated fuzzing harness that instruments every deserialize::<T> call site with max-length constraints and simulates adversarial account-data sizes to prove compute-budget safety before mainnet deployment.
 
-## Royalty-Free Music & Game SFX Packs (8 Packs)
+## Royalty-Free Music & Game SFX Packs (9 Packs)
 Preview and download CC0 previews or unlock commercial licenses via Solana USDC at [Audio Storefront](https://shah-limon.github.io/devcrypto-hub/audio/).
 
 ## Earn Solana USDC With AI Coding Agents (No-KYC)

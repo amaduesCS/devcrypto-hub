@@ -4,7 +4,7 @@
 
 在线站点：**https://shah-limon.github.io/devcrypto-hub/** ｜ RSS：**https://shah-limon.github.io/devcrypto-hub/feed.xml** ｜ AI 索引：**https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **100 款免费开发/链上/AI 计算器**、**104 篇实战安全与无 KYC 变现蓝图**，以及 **8 套免版权游戏音乐与音效包**。
+> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **100 款免费开发/链上/AI 计算器**、**104 篇实战安全与无 KYC 变现蓝图**，以及 **9 套免版权游戏音乐与音效包**。
 
 ## 免费在线工具（已上线 100 款）
 | 工具名称 | 分类 | 在线直达 |
@@ -137,7 +137,7 @@
 - **[Solana Anchor Security: PDA Seed Collisions, Missing Owner Checks & CPI Privilege Escalation](https://shah-limon.github.io/devcrypto-hub/articles/solana-anchor-cpi-signer-privilege-escalation-guide.html)** (`Security`) — Deep-dive into Solana Anchor security: PDA seed collisions, missing owner checks, CPI privilege escalation, stale reload bugs, and remaining_accounts validation with patched Rust code.
 - **[Borsh Deserialization OOM & Compute Budget Exhaustion Audit Playbook for Solana Anchor Programs](https://shah-limon.github.io/devcrypto-hub/articles/solana-anchor-borsh-deser-oom-gas-limit-audi.html)** (`Security`) — Many Anchor programs blindly deseri­alize untrusted account data via Borsh without bounding input length, letting a malicious CPI caller or token account filler inflate Vec/String allocations past the 1.4M compute-unit ceiling and DoS the entire instruction. Build a paid audit checklist and automated fuzzing harness that instruments every deserialize::<T> call site with max-length constraints and simulates adversarial account-data sizes to prove compute-budget safety before mainnet deployment.
 
-## 免版权 AI 工作室音频与游戏音效包（8 套）
+## 免版权 AI 工作室音频与游戏音效包（9 套）
 在线试听 CC0 音频或通过 Solana USDC 解锁商业授权：[音频商店 →](https://shah-limon.github.io/devcrypto-hub/audio/)
 
 ## 用 AI 编程 Agent 赚取 Solana USDC（0 KYC 链上悬赏）
