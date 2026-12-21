@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Solana Token-2022 Metadata Pointer Dangling Reference and Authority Takeover Audit Checklist | DevCrypto Hub</title>
+  <meta name="description" content="Audit checklist for Token-2022 MetadataPointer dangling references, authority takeover races, and stale cache poisoning in DeFi settlement paths" />
+  <link rel="canonical" href="https://shah-limon.github.io/devcrypto-hub/articles/solana-token-2022-metadata-pointer-dangling-.html" />
+  <meta property="og:title" content="Solana Token-2022 Metadata Pointer Dangling Reference and Authority Takeover Audit Checklist | DevCrypto Hub" />
+  <meta property="og:description" content="Audit checklist for Token-2022 MetadataPointer dangling references, authority takeover races, and stale cache poisoning in DeFi settlement paths" />
+  <meta property="og:url" content="https://shah-limon.github.io/devcrypto-hub/articles/solana-token-2022-metadata-pointer-dangling-.html" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Solana Token-2022 Metadata Pointer Dangling Reference and Authority Takeover Audit Checklist | DevCrypto Hub" />
+  <meta name="twitter:description" content="Audit checklist for Token-2022 MetadataPointer dangling references, authority takeover races, and stale cache poisoning in DeFi settlement paths" />
+  <link rel="alternate" type="application/rss+xml" title="DevCrypto Hub RSS" href="../feed.xml" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Solana Token-2022 Metadata Pointer Dangling Reference and Authority Takeover Audit Checklist","description":"Audit checklist for Token-2022 MetadataPointer dangling references, authority takeover races, and stale cache poisoning in DeFi settlement paths","datePublished":"2026-12-21T22:17:30.204Z","author":{"@type":"Organization","name":"DevCrypto Research"},"url":"https://shah-limon.github.io/devcrypto-hub/articles/solana-token-2022-metadata-pointer-dangling-.html"}</script>
+  <style>
+    :root { --bg:#0a0e17; --card:#111827; --card2:#192234; --border:#25324a; --text:#e5edf8; --muted:#93a4bd; --accent:#38bdf8; --green:#22c55e; --purple:#a855f7; --mono:ui-monospace,SFMono-Regular,Menlo,monospace; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; line-height:1.65; }
+    a { color:var(--accent); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    header { border-bottom:1px solid var(--border); background:rgba(10,14,23,0.92); backdrop-filter:blur(8px); position:sticky; top:0; z-index:10; }
+    .nav { max-width:1100px; margin:0 auto; padding:14px 20px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; }
+    .logo { font-weight:800; font-size:17px; color:var(--text); letter-spacing:-0.2px; }
+    .logo span { color:var(--accent); }
+    .nav-links { display:flex; gap:16px; flex-wrap:wrap; font-size:14px; font-weight:600; }
+    main { max-width:1100px; margin:0 auto; padding:26px 20px 60px; }
+    .hero { background:linear-gradient(135deg,#111a2e,#151428); border:1px solid var(--border); border-radius:14px; padding:28px; margin-bottom:24px; }
+    .hero h1 { font-size:28px; margin-bottom:8px; }
+    .hero p { color:var(--muted); max-width:740px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:16px; margin-top:16px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-direction:column; gap:8px; }
+    .card h2, .card h3 { font-size:16px; }
+    .card p { color:var(--muted); font-size:13.5px; }
+    .tag { display:inline-block; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700; background:rgba(56,189,248,0.12); color:var(--accent); border:1px solid rgba(56,189,248,0.3); }
+    .tag.green { background:rgba(34,197,94,0.12); color:var(--green); border-color:rgba(34,197,94,0.3); }
+    .tag.purple { background:rgba(168,85,247,0.12); color:var(--purple); border-color:rgba(168,85,247,0.3); }
+    .tool-box { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:22px; margin-top:16px; }
+    label { display:block; font-size:12px; font-weight:600; color:var(--muted); margin:10px 0 4px; }
+    input, select, textarea { width:100%; background:var(--card2); border:1px solid var(--border); color:var(--text); border-radius:8px; padding:10px 12px; font-family:var(--mono); font-size:13px; }
+    button { background:#1d4ed8; color:#fff; border:0; border-radius:8px; padding:9px 16px; font-weight:600; cursor:pointer; margin-top:10px; }
+    button:hover { background:#2563eb; }
+    .result-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px; margin-top:16px; }
+    .stat { background:var(--card2); border:1px solid var(--border); border-radius:8px; padding:12px; }
+    .stat .k { font-size:11px; color:var(--muted); text-transform:uppercase; }
+    .stat .v { font-size:20px; font-weight:700; font-family:var(--mono); color:var(--green); margin-top:4px; word-break:break-all; }
+    pre { background:#060910; border:1px solid var(--border); border-radius:8px; padding:14px; overflow-x:auto; margin:14px 0; font-family:var(--mono); font-size:12.5px; }
+    code { font-family:var(--mono); background:var(--card2); padding:2px 5px; border-radius:4px; font-size:12.5px; }
+    pre code { background:transparent; padding:0; }
+    article h1 { font-size:26px; margin-bottom:10px; }
+    article h2 { font-size:20px; margin:24px 0 10px; border-bottom:1px solid var(--border); padding-bottom:6px; }
+    article h3 { font-size:16px; margin:18px 0 8px; }
+    article p { margin-bottom:12px; color:#d4dfef; }
+    article ul { margin:0 0 14px 22px; color:#d4dfef; }
+    .ad-slot { margin:20px 0; text-align:center; }
+    .ad-placeholder { border:1px dashed var(--border); border-radius:10px; padding:16px; color:var(--muted); font-size:12px; background:rgba(255,255,255,0.02); }
+    .support-bar { margin-top:36px; background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; }
+    .addr { font-family:var(--mono); font-size:12px; background:var(--card2); padding:6px 10px; border-radius:6px; border:1px solid var(--border); word-break:break-all; }
+    footer { border-top:1px solid var(--border); padding:24px 20px; text-align:center; color:var(--muted); font-size:12.5px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <a class="logo" href="../index.html">Dev<span>Crypto</span> Hub</a>
+      <div class="nav-links">
+        <a href="../index.html#tools">Free Tools</a>
+        <a href="../articles/index.html">Security & AI Research</a>
+        <a href="../audio/index.html">Royalty-Free Audio Packs</a>
+        <a href="../feed.xml">RSS</a>
+      </div>
+    </div>
+  </header>
+  <main>
+    <div class="ad-slot ad-placeholder"><span>Privacy-First Crypto Sponsor Slot (A-Ads / Direct Sponsor — 0 trackers, 0 cookies)</span></div>
+    
+    <article>
+      <div style="margin-bottom:14px;"><span class="tag">Security</span> <span style="color:var(--muted);font-size:12px;margin-left:8px;">2026-12-21 · By DevCrypto Research</span></div>
+      <h1>Solana Token-2022 Metadata Pointer Dangling Reference and Authority Takeover Audit Checklist</h1>
+<h2>Architecture: How MetadataPointer Extension Creates a Dangling Reference Attack Surface</h2>
+<p>The Token-2022 program&#39;s <strong>MetadataPointer</strong> extension stores a reference (Pubkey) to an external <strong>Metadata</strong> account owned by the SPL Metadata program. Unlike legacy SPL Token where metadata lives in a PDA derived from the mint, the MetadataPointer introduces an <strong>indirection layer</strong>: the mint&#39;s authority can re-point this reference to any arbitrary account at any time via <code>UpdateMetadataPointer</code>. This creates a class of vulnerabilities where downstream protocols cache or resolve token identity (symbol, URI, name) at a point in time that diverges from settlement.</p>
+<p>The attack vector: a token owner calls <code>UpdateMetadataPointer</code> to redirect the metadata pointer to an attacker-controlled account containing a crafted <code>Metadata</code> account with arbitrary symbol/URI. Any protocol that resolved the original metadata for user approval, then reads metadata again at execution time, sees a different token identity.</p>
+<h3>Core Data Structures</h3>
+<pre><code>// Token-2022 MetadataPointer extension state (simplified)
+#[account]
+pub struct MetadataPointer {
+    pub authority: Option&lt;Publickey&gt;,  // who can update the pointer
+    pub metadata: Option&lt;Publickey&gt;,   // current target metadata account
+}
+
+// SPL Metadata program&#39;s Metadata account
+#[account]
+pub struct Metadata {
+    pub update_authority: Publickey,
+    pub mint: Pubkey,
+    pub data: MetadataData, // name, symbol, uri
+}
+
+// The dangling reference: metadata.mint != expected_mint after re-point
+</code></pre>
+<h2>Vulnerability Classes and Audit Checklist</h2>
+<h3>Class 1: Missing Authority Consistency Validation</h3>
+<p>The mint&#39;s <code>mint_authority</code> and the metadata pointer&#39;s <code>authority</code> are <strong>independent</strong>. A token can have <code>mint_authority = TokenOwner</code> but <code>metadata_pointer.authority = DifferentDelegate</code>. Audit for:</p>
+<pre><code>// VULNERABLE: Protocol reads metadata without checking authority alignment
+pub fn get_token_identity(ctx: Context&lt;ResolveToken&gt;) -&gt; TokenIdentity {
+    let token = &amp;ctx.accounts.token_program;
+    let metadata_ptr = get_extension::&lt;MetadataPointer&gt;(token)?;
+    
+    // BUG: No check that metadata_ptr.authority == token.mint_authority
+    // Attacker can change pointer AFTER this read but BEFORE settlement
+    let metadata_key = metadata_ptr.metadata.unwrap();
+    let metadata = anchor_spl::token::metadata::Metadata::from_account_info(
+        &amp;ctx.accounts.metadata_account
+    )?;
+    
+    TokenIdentity {
+        symbol: metadata.data.symbol,
+        uri: metadata.data.uri,
+    }
+}
+</code></pre>
+<p><strong>Fix Pattern — Atomic Authority Binding:</strong></p>
+<pre><code>// SECURE: Validate that metadata.mint == expected_mint AND authority chain is intact
+pub fn validate_metadata_binding(
+    mint_key: &amp;Pubkey,
+    metadata_ptr: &amp;MetadataPointer,
+    metadata: &amp;Metadata,
+) -&gt; Result&lt;(), MetadataDanglingError&gt; {
+    // 1. Pointer must exist
+    let meta_key = metadata_ptr.metadata
+        .ok_or(MetadataDanglingError::NoPointer)?;
+    
+    // 2. Metadata account must claim this mint
+    if metadata.mint != *mint_key {
+        return Err(MetadataDanglingError::MintMismatch {
+            expected: *mint_key,
+            found: metadata.mint,
+        });
+    }
+    
+    // 3. Update authority must match mint authority (or be explicitly allowed)
+    if let Some(ptr_authority) = metadata_ptr.authority {
+        // The pointer authority must be the mint authority or a verified delegate
+        // This check MUST happen at the same slot as the read
+        if ptr_authority != metadata.update_authority {
+            return Err(MetadataDanglingError::AuthorityDiverged);
+        }
+    }
+    
+    Ok(())
+}
+</code></pre>
+<h3>Class 2: Race Window Between Authority Transfer and Metadata Read</h3>
+<p>When <code>mint_authority</code> is being transferred (e.g., renounce or delegate to timelock), there is a <strong>window</strong> where:</p>
+<ul>
+<li>Old authority can still call <code>UpdateMetadataPointer</code></li>
+<li>New authority has not yet been set</li>
+<li>Downstream protocols see inconsistent state</li>
+</ul>
+<pre><code>// AUDIT CHECK: Does the protocol handle authority transition atomically?
+// 
+// Scenario: Token owner initiates authority transfer to Timelock
+// Slot N:   Owner calls SetAuthority(mint_authority -&gt; Timelock)
+// Slot N-1: Owner calls UpdateMetadataPointer(new_authority -&gt; Attacker)
+//
+// If the protocol caches metadata at Slot N-2 and settles at Slot N+1,
+// the metadata may have been re-pointed with the OLD authority still active.
+
+pub struct AuthorityTransitionGuard {
+    pub expected_mint_authority: Pubkey,
+    pub expected_metadata_authority: Pubkey,
+    pub slot_snapshot: Slot,
+}
+
+pub fn assert_no_pending_authority_change(
+    token: &amp;TokenAccount,
+    metadata: &amp;Metadata,
+    current_slot: Slot,
+    max_staleness_slots: u64,
+) -&gt; Result&lt;(), TransitionRisk&gt; {
+    // Reject if authority was changed within the staleness window
+    // Token-2022 doesn&#39;t expose last-modified slot directly,
+    // so protocols MUST track this via events or CPI wrappers
+    
+    if current_slot.saturating_sub(max_staleness_slots) &lt; current_slot {
+        // Force a fresh read at current slot
+        return Err(TransitionRisk::StaleRead);
+    }
+    
+    Ok(())
+}
+</code></pre>
+<h3>Class 3: Cross-Extension Interaction — PermanentDelegate + MetadataPointer</h3>
+<p>When <strong>PermanentDelegate</strong> is active, the delegate cannot be revoked. However, <code>MetadataPointer</code> authority is <strong>independent</strong> of the PermanentDelegate. This means:</p>
+<ul>
+<li>A PermanentDelegate retains trading power</li>
+<li>But the <strong>original mint owner</strong> can still re-point metadata</li>
+<li>The delegate has no veto over metadata changes</li>
+</ul>
+<pre><code>// AUDIT CHECK: If PermanentDelegate is active, does the protocol assume
+// metadata stability based on delegate permanence?
+//
+// WRONG ASSUMPTION:
+// &quot;If PermanentDelegate is set, token properties are immutable&quot;
+//
+// REALITY:
+// PermanentDelegate only locks the DELEGATE extension.
+// MetadataPointer can still be updated by metadata_pointer.authority.
+// These are SEPARATE authority domains.
+
+pub fn check_extension_conflicts(mint: &amp;Token2022Mint) -&gt; Vec&lt;ConflictWarning&gt; {
+    let mut warnings = vec![];
+    
+    let has_perm_delegate = mint.extensions.iter()
+        .any(|e| matches!(e, TokenExtension::PermanentDelegate(_)));
+    let has_meta_pointer = mint.extensions.iter()
+        .any(|e| matches!(e, TokenExtension::MetadataPointer(_)));
+    
+    if has_perm_delegate &amp;&amp; has_meta_pointer {
+        let perm_del = get_extension::&lt;PermanentDelegate&gt;(mint).unwrap();
+        let meta_ptr = get_extension::&lt;MetadataPointer&gt;(mint).unwrap();
+        
+        // CRITICAL: These authorities can be DIFFERENT entities
+        if perm_del.delegate != meta_ptr.authority {
+            warnings.push(ConflictWarning::SplitAuthority {
+                delegate: perm_del.delegate,
+                metadata_authority: meta_ptr.authority,
+            });
+        }
+    }
+    
+    warnings
+}
+</code></pre>
+<h3>Class 4: Stale Metadata Cache Poisoning in CPI-Heavy DeFi Routing</h3>
+<p>DeFi routers that resolve token identity at <strong>display time</strong> (off-chain or in a prior instruction) but settle at <strong>execution time</strong> create a TOCTOU vulnerability:</p>
+<pre><code>// VULNERABLE ROUTER PATTERN (TypeScript/Anchor client)
+async function executeSwap(
+    provider: Provider,
+    inputMint: PublicKey,
+    expectedSymbol: string, // resolved at UI render time
+) {
+    const tx = new Transaction();
+    
+    // Step 1: Resolve metadata (could be stale by minutes)
+    const metaAccount = await resolveMetadataPointer(provider, inputMint);
+    
+    // BUG: No re-validation at settlement time
+    if (metaAccount.data.symbol !== expectedSymbol) {
+        throw new Error(&quot;Symbol mismatch&quot;); // checks STALE data
+    }
+    
+    // Step 2: Build swap instruction
+    tx.add(buildSwapInstruction(inputMint, /* ... */));
+    
+    // Between step 1 and confirmation, owner can re-point metadata
+    // The on-chain program never validated symbol at execution
+    await provider.sendAndConfirm(tx);
+}
+</code></pre>
+<p><strong>Secure Pattern — On-Chain Identity Pinning:</strong></p>
+<pre><code>// SECURE: Pin expected metadata hash at instruction time
+pub fn swap_with_metadata_pin(ctx: Context&lt;SwapWithPin&gt;, expected_meta_hash: [u8; 32]) {
+    let meta_ptr = get_extension::&lt;MetadataPointer&gt;(&amp;ctx.accounts.input_mint)?;
+    let meta_key = meta_ptr.metadata.ok_or(MetadataError::Dangling)?;
+    
+    // Re-read metadata at execution slot and hash it
+    let metadata_seeds = &amp;[b&quot;metadata&quot;, ctx.accounts.metadata_program.key, &amp;meta_key.to_bytes()];
+    let meta_data = cpi::get_metadata_data(&amp;ctx.accounts.metadata_account, meta_key)?;
+    let current_hash = hash_metadata(&amp;meta_data);
+    
+    if current_hash != expected_meta_hash {
+        // Metadata changed between display and settlement — revert
+        throw!(MetadataError::StaleIdentity);
+    }
+    
+    // Safe to proceed with swap
+    execute_swap_logic(ctx);
+}
+
+fn hash_metadata(data: &amp;MetadataData) -&gt; [u8; 32] {
+    let mut hasher = sha256::Hash::default();
+    hasher.update(data.name.as_bytes());
+    hasher.update(data.symbol.as_bytes());
+    hasher.update(data.uri.as_bytes());
+    hasher.finalize().into()
+}
+</code></pre>
+<h2>Execution Checklist</h2>
+<p>| # | Check | Severity | Status |</p>
+<p>|---|-------|----------|--------|</p>
+<p>| 1 | Does the protocol validate <code>metadata.mint == expected_mint</code> after following the MetadataPointer? | <strong>Critical</strong> | ☐ |</p>
+<p>| 2 | Is <code>metadata_pointer.authority</code> verified to match <code>token.mint_authority</code> or an explicit allowlist? | <strong>Critical</strong> | ☐ |</p>
+<p>| 3 | Does the protocol handle the case where <code>metadata_pointer.metadata</code> is <code>None</code> (uninitialized)? | <strong>High</strong> | ☐ |</p>
+<p>| 4 | Is there a staleness bound on cached metadata reads? (Max slot age enforced?) | <strong>High</strong> | ☐ |</p>
+<p>| 5 | When PermanentDelegate is active, does the protocol incorrectly assume metadata immutability? | <strong>High</strong> | ☐ |</p>
+<p>| 6 | Does the on-chain settlement path re-validate metadata identity, or does it trust a client-supplied symbol/URI? | <strong>Critical</strong> | ☐ |</p>
+<p>| 7 | Is there a metadata hash pin mechanism to detect TOCTOU divergence between approval and execution? | <strong>Medium</strong> | ☐ |</p>
+<p>| 8 | Does the protocol emit events/logs on metadata pointer resolution for off-chain monitoring? | <strong>Medium</strong> | ☐ |</p>
+<p>| 9 | Can a malicious token owner create a Metadata account with <code>mint</code> field set to a DIFFERENT mint and have it accepted? | <strong>Critical</strong> | ☐ |</p>
+<p>| 10 | Is the MetadataPointer authority checked to be a multisig/timelock for high-TVL tokens? | <strong>Medium</strong> | ☐ |</p>
+<p>| 11 | Does the protocol handle MetadataPointer re-pointing to a zeroed/closed account gracefully? | <strong>High</strong> | ☐ |</p>
+<p>| 12 | Are CPI call paths that read metadata protected against reentrancy during authority transitions? | <strong>High</strong> | ☐ |</p>
+<h2>Business Ledger</h2>
+<h3>Startup Cost Estimate</h3>
+<p>| Item | Cost (USD) |</p>
+<p>|------|-----------|</p>
+<p>| Senior Solana security auditor (200h @ $350/h) | $70,000 |</p>
+<p>| Testnet infrastructure (Faucet, RPC nodes, monitoring) | $3,500/mo |</p>
+<p>| Audit tooling (Anchor, Cubit, custom fuzzers) | $5,000 |</p>
+<p>| Legal review (smart contract liability opinion) | $15,000 |</p>
+<p>| <strong>Total Initial</strong> | <strong>$93,500</strong> |</p>
+<h3>Pricing / Yield Model</h3>
+<p>| Tier | Price | Deliverable |</p>
+<p>|------|-------|-------------|</p>
+<p>| Token-2022 Metadata Audit (single extension) | $12,000 | Checklist + report + 1 revision |</p>
+<p>| Full Token-2022 Extension Audit (all 12 extensions) | $45,000 | Full scope + 2 revisions + 30-day support |</p>
+<p>| Continuous Monitoring (on-chain watcher for metadata re-points) | $2,500/mo | Alerting + dashboard |</p>
+<h3>CAC / LTV Math</h3>
+<ul>
+<li><strong>CAC</strong>: $3,200 (conference presence + content marketing + direct outreach)</li>
+<li><strong>Average Deal Size</strong>: $28,000 (blended across tiers)</li>
+<li><strong>Close Rate</strong>: 35% (security audits have high intent)</li>
+<li><strong>LTV</strong>: $28,000 × 2.4 (repeat + monitoring upsell) = <strong>$67,200</strong></li>
+<li><strong>LTV:CAC Ratio</strong>: 21:1 — extremely healthy</li>
+<li><strong>Payback Period</strong>: 1.2 deals per quarter covers CAC for that quarter</li>
+</ul>
+<h3>North Star Metric</h3>
+<p><strong>Metadata Divergence Detection Rate</strong>: Percentage of audited protocols that implement on-chain metadata hash pinning before mainnet launch. Target: &gt;90% of clients implement the pin pattern within 30 days of audit delivery.</p>
+<h3>Risk Red Lines</h3>
+<p>1. <strong>Do NOT accept engagements where the client refuses to fix Critical findings</strong> — publish nothing, retain the report as internal reference only.</p>
+<p>2. <strong>Do NOT audit protocols with TVL &gt; $50M without a secondary reviewer</strong> — single-auditor liability exceeds firm insurance cap.</p>
+<p>3. <strong>Do NOT offer fixed-price audits on Token-2022 without scope lock</strong> — extension interactions are combinatorial; scope creep kills margin.</p>
+<p>4. <strong>Do NOT skip the PermanentDelegate × MetadataPointer interaction test</strong> — this is the highest-severity finding class and the most commonly missed.</p>
+
+      
+    </article>
+    <div class="support-bar" style="border-color:rgba(56,189,248,0.35);">
+      <div>
+        <strong>Earn USDC With Your Own AI Coding Agent (No-KYC On-Chain Bounties)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">Run Claude Code, Codex, or local models on live coding &amp; trading bounties settled in Solana USDC:</p>
+      </div>
+      <a href="https://make.fun/r/4wravsxq" target="_blank" rel="noopener" style="background:#1d4ed8;color:#fff;padding:9px 16px;border-radius:8px;font-weight:700;text-decoration:none;">Enter Bounties on make.fun →</a>
+    </div>
+    <div class="support-bar">
+      <div>
+        <strong>Support Zero-Tracker Open Tools (No-KYC Crypto Tips)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">100% client-side tools & open research. Send SOL / USDC on Solana:</p>
+      </div>
+      <div class="addr">AppuXWMLLywE5sUMuEc9eamrmCdyhrnjMmtDANvTmRJz</div>
+    </div>
+  </main>
+  <footer>
+    DevCrypto Hub · Privacy-First Web3 & AI Utilities · Zero Cookies · Generated & Updated Continuously
+  </footer>
+</body>
+</html>
