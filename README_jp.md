@@ -4,9 +4,9 @@
 
 ライブサイト: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah-limon.github.io/devcrypto-hub/feed.xml** | AIインデックス: **https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% ブラウザ完結・登録不要・Cookieゼロ。**74 個の開発者ツール**、**77 本のセキュリティ・AI収益化ガイド**、**8 セットのロイヤリティフリー音源**を無料公開中。
+> 100% ブラウザ完結・登録不要・Cookieゼロ。**75 個の開発者ツール**、**77 本のセキュリティ・AI収益化ガイド**、**8 セットのロイヤリティフリー音源**を無料公開中。
 
-## インタラクティブツール一覧 (74)
+## インタラクティブツール一覧 (75)
 - **[Solana Lamports, SOL & Priority Fee Calculator](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html)** (`Solana`) — Convert SOL to Lamports, estimate Solana compute unit priority fees in micro-lamports, and calculate USD cost instantly.
 - **[EVM Wei / Gwei / ETH & Gas Cost Calculator](https://shah-limon.github.io/devcrypto-hub/tools/evm-gas-calculator.html)** (`EVM / Solidity`) — Convert Wei, Gwei, and ETH accurately and estimate EIP-1559 Ethereum, Base, and Arbitrum transaction gas costs.
 - **[DeFi Impermanent Loss & APY/APR Compounding Calculator](https://shah-limon.github.io/devcrypto-hub/tools/defi-il-calculator.html)** (`DeFi Math`) — Simulate Uniswap v2/v3 / Raydium 50-50 liquidity pool impermanent loss vs HODL and compute exact daily compounding APY.
@@ -27,6 +27,7 @@
 - **[Solidity 4-Byte Function Selector & Event Topic0 Calculator](https://shah-limon.github.io/devcrypto-hub/tools/solidity-abi-selector-calculator.html)** (`EVM / Solidity`) — Compute Keccak-256 / SHA-256 function selectors, ABI encoding previews, and signature collisions client-side.
 - **[Token-2022 Transfer Hook Allowlist Diff Audit](https://shah-limon.github.io/devcrypto-hub/tools/solana-token2022-transfer-hook-allowlist-dif.html)** (`Solana`) — Compare two Token-2022 transfer hook extra-account-metas allowlists and map PDA/authority drift before upgrading a mint.
 - **[Token-2022 Transfer Fee Net Amount Calculator & Audit](https://shah-limon.github.io/devcrypto-hub/tools/solana-token2022-transfer-fee-net-amount-cal.html)** (`Solana`) — Compute exact Token-2022 transfer fee withheld and net received amounts for any mint and amount, and audit config risks like maximum fee caps and transfer-hook interactions.
+- **[Token-2022 Transfer Fee Net Amount Calculator & Extension Audit](https://shah-limon.github.io/devcrypto-hub/tools/solana-token2022-transfer-fee-calculate-net-.html)** (`Solana`) — Compute exact Token-2022 transfer fee net received, fee withheld, and rounding for any amount and basis-point rate, and audit which Token-2022 extensions a mint enables before you send.
 - **[Solana Token-2022 Transfer Fee & Interest-Bearing Supply Calculator](https://shah-limon.github.io/devcrypto-hub/tools/solana-token-2022-transfer-fee-staking-calc.html)** (`Solana`) — Calculate Token-2022 transfer fees, net received amounts, and interest-bearing token balances with configurable fee rates and epoch compounding.
 - **[Solana Account Size & Rent-Exemption Lamports Calculator](https://shah-limon.github.io/devcrypto-hub/tools/solana-rent-exemption-calculator.html)** (`Solana`) — Estimate exact Solana rent-exempt minimum SOL balance for Anchor PDAs, SPL token accounts, and Token-2022 extensions.
 - **[Solana Rent-Exemption Lamport Calculator](https://shah-limon.github.io/devcrypto-hub/tools/solana-rent-exemption-calculator-live-lampor.html)** (`DevTools`) — Calculate the exact rent-exemption minimum lamports for any Solana account size, including Token-2022 extension overhead, with real-time lamport/SOL conversion and close-account SOL recovery estimates.
