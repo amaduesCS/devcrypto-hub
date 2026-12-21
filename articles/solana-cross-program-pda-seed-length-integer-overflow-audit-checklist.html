@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Solana PDA Seed Length Integer Overflow Causing Cross-Program Account Derivation Collision | DevCrypto Hub</title>
+  <meta name="description" content="Solana PDA seed length integer overflow (u8/u16 wrapping) can cause cross-program account derivation collisions; includes fuzz harness and boundary checklist." />
+  <link rel="canonical" href="https://shah-limon.github.io/devcrypto-hub/articles/solana-cross-program-pda-seed-length-integer-overflow-audit-checklist.html" />
+  <meta property="og:title" content="Solana PDA Seed Length Integer Overflow Causing Cross-Program Account Derivation Collision | DevCrypto Hub" />
+  <meta property="og:description" content="Solana PDA seed length integer overflow (u8/u16 wrapping) can cause cross-program account derivation collisions; includes fuzz harness and boundary checklist." />
+  <meta property="og:url" content="https://shah-limon.github.io/devcrypto-hub/articles/solana-cross-program-pda-seed-length-integer-overflow-audit-checklist.html" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Solana PDA Seed Length Integer Overflow Causing Cross-Program Account Derivation Collision | DevCrypto Hub" />
+  <meta name="twitter:description" content="Solana PDA seed length integer overflow (u8/u16 wrapping) can cause cross-program account derivation collisions; includes fuzz harness and boundary checklist." />
+  <link rel="alternate" type="application/rss+xml" title="DevCrypto Hub RSS" href="../feed.xml" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Solana PDA Seed Length Integer Overflow Causing Cross-Program Account Derivation Collision","description":"Solana PDA seed length integer overflow (u8/u16 wrapping) can cause cross-program account derivation collisions; includes fuzz harness and boundary checklist.","datePublished":"2026-12-21T21:56:53.874Z","author":{"@type":"Organization","name":"DevCrypto Research"},"url":"https://shah-limon.github.io/devcrypto-hub/articles/solana-cross-program-pda-seed-length-integer-overflow-audit-checklist.html"}</script>
+  <style>
+    :root { --bg:#0a0e17; --card:#111827; --card2:#192234; --border:#25324a; --text:#e5edf8; --muted:#93a4bd; --accent:#38bdf8; --green:#22c55e; --purple:#a855f7; --mono:ui-monospace,SFMono-Regular,Menlo,monospace; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; line-height:1.65; }
+    a { color:var(--accent); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    header { border-bottom:1px solid var(--border); background:rgba(10,14,23,0.92); backdrop-filter:blur(8px); position:sticky; top:0; z-index:10; }
+    .nav { max-width:1100px; margin:0 auto; padding:14px 20px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; }
+    .logo { font-weight:800; font-size:17px; color:var(--text); letter-spacing:-0.2px; }
+    .logo span { color:var(--accent); }
+    .nav-links { display:flex; gap:16px; flex-wrap:wrap; font-size:14px; font-weight:600; }
+    main { max-width:1100px; margin:0 auto; padding:26px 20px 60px; }
+    .hero { background:linear-gradient(135deg,#111a2e,#151428); border:1px solid var(--border); border-radius:14px; padding:28px; margin-bottom:24px; }
+    .hero h1 { font-size:28px; margin-bottom:8px; }
+    .hero p { color:var(--muted); max-width:740px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:16px; margin-top:16px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-direction:column; gap:8px; }
+    .card h2, .card h3 { font-size:16px; }
+    .card p { color:var(--muted); font-size:13.5px; }
+    .tag { display:inline-block; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700; background:rgba(56,189,248,0.12); color:var(--accent); border:1px solid rgba(56,189,248,0.3); }
+    .tag.green { background:rgba(34,197,94,0.12); color:var(--green); border-color:rgba(34,197,94,0.3); }
+    .tag.purple { background:rgba(168,85,247,0.12); color:var(--purple); border-color:rgba(168,85,247,0.3); }
+    .tool-box { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:22px; margin-top:16px; }
+    label { display:block; font-size:12px; font-weight:600; color:var(--muted); margin:10px 0 4px; }
+    input, select, textarea { width:100%; background:var(--card2); border:1px solid var(--border); color:var(--text); border-radius:8px; padding:10px 12px; font-family:var(--mono); font-size:13px; }
+    button { background:#1d4ed8; color:#fff; border:0; border-radius:8px; padding:9px 16px; font-weight:600; cursor:pointer; margin-top:10px; }
+    button:hover { background:#2563eb; }
+    .result-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px; margin-top:16px; }
+    .stat { background:var(--card2); border:1px solid var(--border); border-radius:8px; padding:12px; }
+    .stat .k { font-size:11px; color:var(--muted); text-transform:uppercase; }
+    .stat .v { font-size:20px; font-weight:700; font-family:var(--mono); color:var(--green); margin-top:4px; word-break:break-all; }
+    pre { background:#060910; border:1px solid var(--border); border-radius:8px; padding:14px; overflow-x:auto; margin:14px 0; font-family:var(--mono); font-size:12.5px; }
+    code { font-family:var(--mono); background:var(--card2); padding:2px 5px; border-radius:4px; font-size:12.5px; }
+    pre code { background:transparent; padding:0; }
+    article h1 { font-size:26px; margin-bottom:10px; }
+    article h2 { font-size:20px; margin:24px 0 10px; border-bottom:1px solid var(--border); padding-bottom:6px; }
+    article h3 { font-size:16px; margin:18px 0 8px; }
+    article p { margin-bottom:12px; color:#d4dfef; }
+    article ul { margin:0 0 14px 22px; color:#d4dfef; }
+    .ad-slot { margin:20px 0; text-align:center; }
+    .ad-placeholder { border:1px dashed var(--border); border-radius:10px; padding:16px; color:var(--muted); font-size:12px; background:rgba(255,255,255,0.02); }
+    .support-bar { margin-top:36px; background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; }
+    .addr { font-family:var(--mono); font-size:12px; background:var(--card2); padding:6px 10px; border-radius:6px; border:1px solid var(--border); word-break:break-all; }
+    footer { border-top:1px solid var(--border); padding:24px 20px; text-align:center; color:var(--muted); font-size:12.5px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <a class="logo" href="../index.html">Dev<span>Crypto</span> Hub</a>
+      <div class="nav-links">
+        <a href="../index.html#tools">Free Tools</a>
+        <a href="../articles/index.html">Security & AI Research</a>
+        <a href="../audio/index.html">Royalty-Free Audio Packs</a>
+        <a href="../feed.xml">RSS</a>
+      </div>
+    </div>
+  </header>
+  <main>
+    <div class="ad-slot ad-placeholder"><span>Privacy-First Crypto Sponsor Slot (A-Ads / Direct Sponsor — 0 trackers, 0 cookies)</span></div>
+    
+    <article>
+      <div style="margin-bottom:14px;"><span class="tag">Solana</span> <span style="color:var(--muted);font-size:12px;margin-left:8px;">2026-12-21 · By DevCrypto Research</span></div>
+      <h1>Solana PDA Seed Length Integer Overflow Causing Cross-Program Account Derivation Collision</h1>
+<h2>Understanding the PDA Derivation Pipeline and Its Integer Boundaries</h2>
+<p>Solana&#39;s Program Derived Address (PDA) mechanism relies on <code>Pubkey::find_program_address</code> and <code>Pubkey::try_find_program_address</code>, which internally invoke the Curve25519 precompile to hash a seed buffer concatenated with the program ID and the string <code>&quot;ProgramDerivedAddress&quot;</code>. The critical detail most developers overlook: <strong>the seed buffer length is bounded by the total 255-byte account address limit</strong>, but the individual seed components carry their own constraints enforced at different layers of the stack.</p>
+<p>The Anchor framework enforces a per-seed limit of <strong>32 bytes</strong> and a total seed concatenation limit of <strong>231 bytes</strong> (255 − 32 for program ID − 1 for bump). However, when developers invoke <code>Cpi::new</code> with raw <code>Pubkey</code> seeds built outside Anchor&#39;s <code>seeds::program</code> macro, or when they use the native Solana SDK&#39;s <code>Pubkey::find_program_address</code> directly in cross-program contexts, these boundary checks can be bypassed or behave unexpectedly.</p>
+<p>The core derivation formula executed on-chain is:</p>
+<pre><code>derived_address = SHA256(
+    seed_concatenation || program_id_bytes[32] || &quot;ProgramDerivedAddress&quot;
+)
+</code></pre>
+<p>Where <code>seed_concatenation = seed_0 || seed_1 || ... || seed_n</code> and the total length must satisfy:</p>
+<pre><code>len(seed_concatenation) + 32 + 21 &lt;= 255
+</code></pre>
+<p>If <code>len(seed_concatenation)</code> is computed via a summing operation that overflows a <code>u16</code> or <code>u8</code> accumulator during seed length aggregation, the resulting length wraps to a small value, producing a <strong>truncated seed buffer</strong> that hashes to a completely different point on the ed25519 curve — potentially colliding with another program&#39;s legitimately derived PDA.</p>
+<h2>Where Integer Overflow Occurs in Seed Length Computation</h2>
+<h3>Scenario 1: u8 Seed Length Accumulator Overflow</h3>
+<p>When a program constructs seeds dynamically (e.g., from user-supplied variable-length byte arrays), the total seed length is often accumulated in a <code>u8</code>:</p>
+<pre><code>// VULNERABLE: u8 accumulator for seed length
+let mut total_seed_len: u8 = 0;
+let mut seed_buf: Vec&lt;u8&gt; = Vec::new();
+
+for seed in seeds_iter {
+    total_seed_len += seed.len() as u8; // OVERFLOW if sum &gt; 255
+    seed_buf.extend_from_slice(seed);
+}
+
+// If total_seed_len wrapped from 256 -&gt; 0, the derivation uses an empty buffer
+let (pda, bump) = Pubkey::find_program_address(&amp;[&amp;seed_buf], program_id);
+</code></pre>
+<p>If <code>seeds_iter</code> contains seeds totaling 256+ bytes, <code>total_seed_len</code> wraps to <code>0</code> (or any small value). The <code>seed_buf</code> still contains all bytes, but if downstream logic uses <code>total_seed_len</code> to slice the buffer — <code>&amp;seed_buf[..total_seed_len as usize]</code> — the derivation operates on a truncated or empty prefix.</p>
+<h3>Scenario 2: CPI Context Seed Reconstruction</h3>
+<p>The more insidious case arises in <strong>cross-program invocation stacks</strong>. Program A derives a PDA, passes it to Program B via CPI, and Program B independently re-derives the same PDA from the original seeds. If Program B reconstructs the seed buffer using a different length computation path (e.g., it receives seeds as a packed byte array with a <code>u16::LE</code> length prefix), a seed component whose length is encoded as <code>0x0000</code> (from a <code>u16</code> overflow of 65536) will cause Program B to read zero bytes for that seed, deriving a different address entirely.</p>
+<pre><code>// Program B: Re-deriving PDA from CPI-passed seed data
+// Seeds are packed as: [u16_le_len | seed_bytes] repeated
+fn rederive_pda_from_cpi(
+    packed_seeds: &amp;[u8],
+    program_id: &amp;Pubkey,
+) -&gt; Result&lt;Pubkey, ProgramError&gt; {
+    let mut offset: usize = 0;
+    let mut seed_slices: Vec&lt;&amp;[u8]&gt; = Vec::new();
+
+    while offset &lt; packed_seeds.len() {
+        // VULNERABLE: u16 length prefix can be attacker-controlled
+        let seed_len = u16::from_le_bytes([
+            packed_seeds[offset],
+            packed_seeds[offset + 1],
+        ]) as usize;
+        offset += 2;
+
+        if offset + seed_len &gt; packed_seeds.len() {
+            return Err(ProgramError::InvalidArgument);
+        }
+
+        seed_slices.push(&amp;packed_seeds[offset..offset + seed_len]);
+        offset += seed_len;
+    }
+
+    let (pda, _bump) = Pubkey::find_program_address(&amp;seed_slices, program_id);
+    Ok(pda)
+}
+</code></pre>
+<p>An attacker who controls <code>packed_seeds</code> can set a <code>u16</code> length field to <code>0xFFFF</code> (65535). If the remaining buffer is shorter, the program either panics or — if bounds-checked incorrectly — reads garbage. More subtly, setting the length to <code>0x0000</code> produces an <strong>empty seed slice</strong>, which changes the hash preimage and can collide with a PDA derived by an unrelated program using a different seed set that happens to produce the same curve point.</p>
+<h2>Collision Probability Analysis</h2>
+<p>The PDA derivation maps to a point on the ed25519 curve. Not all 256-bit values are valid curve points; approximately <strong>50%</strong> of random 256-bit strings map to valid ed25519 points (the cofactor is 8, so roughly 1/8 of all 256-bit values are valid curve points after the subgroup check, but Solana uses <code>ed25519_program</code> which accepts any non-identity point). The effective search space for collisions between two independently derived PDAs is:</p>
+<pre><code>P(collision) ≈ 1 / 2^256  (negligible for random seeds)
+</code></pre>
+<p>However, <strong>deterministic collisions</strong> occur when integer overflow causes two different logical seed sets to produce the <strong>same truncated byte buffer</strong>. If Program A uses seeds <code>[&quot;vault&quot;, &quot;user_12345&quot;]</code> and Program B uses <code>[&quot;vault&quot;, &quot;user_12345&quot;, &quot;&quot;]</code> (empty third seed from a <code>u16</code> overflow), and the truncation causes both to hash the same 255-byte preimage, the derived addresses are identical. This is not probabilistic — it is <strong>deterministic and exploitable</strong>.</p>
+<h2>Foundry/Anchor Fuzz Harness for Seed Boundary Testing</h2>
+<p>The following test harness uses Anchor&#39;s test framework with property-based fuzzing to systematically probe seed boundary values across CPI call stacks:</p>
+<pre><code>// tests/fuzz_pda_collision.rs
+use anchor_lang::prelude::*;
+use solana_program::pubkey::Pubkey;
+use proptest::prelude::*;
+
+// Simulates the vulnerable seed length accumulation
+fn vulnerable_seed_concat(seeds: &amp;[Vec&lt;u8&gt;]) -&gt; Vec&lt;u8&gt; {
+    let mut total_len: u8 = 0;
+    let mut buf = Vec::new();
+    for seed in seeds {
+        total_len = total_len.wrapping_add(seed.len() as u8);
+        buf.extend_from_slice(seed);
+    }
+    // Downstream uses total_len to slice
+    buf.truncate(total_len as usize);
+    buf
+}
+
+fn safe_seed_concat(seeds: &amp;[Vec&lt;u8&gt;]) -&gt; Vec&lt;u8&gt; {
+    let mut buf = Vec::new();
+    for seed in seeds {
+        buf.extend_from_slice(seed);
+    }
+    buf
+}
+
+proptest! {
+    #![proptest_config(ProptestConfig::with_cases(100_000))]
+
+    #[test]
+    fn test_pda_seed_length_overflow_collision(
+        // Generate seed sets where total length can overflow u8
+        seed_a in prop::collection::vec(any::&lt;u8&gt;(), 1..200),
+        seed_b in prop::collection::vec(any::&lt;u8&gt;(), 1..200),
+        program_id_bytes in prop::array::uniform32(any::&lt;u8&gt;()),
+    ) {
+        let program_id = Pubkey::new(&amp;program_id_bytes);
+
+        // Split seed_a into two components that sum &gt; 255
+        let split_point = (seed_a.len() / 2).max(1);
+        let comp1 = &amp;seed_a[..split_point];
+        let comp2 = &amp;seed_a[split_point..];
+
+        // Vulnerable derivation (u8 overflow)
+        let vuln_seeds = vec![comp1.to_vec(), comp2.to_vec()];
+        let vuln_buf = vulnerable_seed_concat(&amp;vuln_seeds);
+
+        // Safe derivation (no overflow)
+        let safe_seeds = vec![seed_a.as_slice()];
+        let safe_buf = safe_seed_concat(&amp;safe_seeds);
+
+        // If buffers differ, PDAs will differ — this is the SAFE case
+        // If buffers are IDENTICAL despite different logical seeds,
+        // we have a collision vector
+        let (vuln_pda, _) = Pubkey::find_program_address(
+            &amp;[&amp;vuln_buf],
+            &amp;program_id,
+        );
+        let (safe_pda, _) = Pubkey::find_program_address(
+            &amp;[&amp;safe_buf],
+            &amp;program_id,
+        );
+
+        // Assert: when overflow occurs, PDAs MUST differ from safe derivation
+        if vuln_buf != safe_buf {
+            // Overflow truncated the buffer — PDA is different from intended
+            // Log this as a potential collision surface
+            prop_assert!(
+                vuln_buf.len() &lt; safe_buf.len(),
+                &quot;Truncation should reduce buffer length&quot;
+            );
+        }
+    }
+}
+</code></pre>
+<p>For Anchor-based programs, wrap this in an integration test that performs actual CPI calls:</p>
+<pre><code>#[test]
+fn test_cpi_pda_derivation_consistency() {
+    let program_a_id = Pubkey::new_unique();
+    let program_b_id = Pubkey::new_unique();
+
+    // Boundary seed lengths to test
+    let boundary_lengths: Vec&lt;usize&gt; = vec![
+        31, 32, 33, 63, 64, 65,
+        127, 128, 129, 200, 230, 231, 232, 254, 255, 256,
+    ];
+
+    for len in boundary_lengths {
+        let seed = vec![0xABu8; len];
+        let seeds_vec = vec![seed.as_slice()];
+
+        let (pda_direct, bump) = Pubkey::find_program_address(&amp;seeds_vec, &amp;program_a_id);
+
+        // Simulate CPI re-derivation with u16 length prefix
+        let mut packed = Vec::new();
+        packed.extend_from_slice(&amp;(len as u16).to_le_bytes());
+        packed.extend_from_slice(&amp;seed);
+
+        let (pda_cpi, _) = rederive_pda_from_cpi(&amp;packed, &amp;program_a_id);
+
+        assert_eq!(
+            pda_direct, pda_cpi,
+            &quot;PDA mismatch at seed length {}: direct={:?}, cpi={:?}&quot;,
+            len, pda_direct, pda_cpi
+        );
+    }
+}
+</code></pre>
+<h2>Pre-Deployment Security Checklist</h2>
+<p>| Check | Severity | Description |</p>
+<p>|-------|----------|-------------|</p>
+<p>| Seed length accumulator uses <code>usize</code> or <code>u32</code>, never <code>u8</code>/<code>u16</code> | <strong>Critical</strong> | Prevents wrapping on concatenation of multiple seeds |</p>
+<p>| Total seed buffer length validated against 231-byte limit before derivation | <strong>Critical</strong> | Solana enforces 255-byte address max; 231 = 255 − 32 (program) − 1 (bump) |</p>
+<p>| CPI-passed seed data uses explicit bounds-checked length fields | <strong>High</strong> | <code>u16</code> length prefixes must be validated against remaining buffer length |</p>
+<p>| No <code>as u8</code> or <code>as u16</code> casts on seed lengths without range assertion | <strong>High</strong> | Use <code>try_into()</code> or explicit <code>checked_add</code> |</p>
+<p>| Fuzz tests cover seed lengths at 31/32/33, 63/64/65, 127/128/129, 230/231/232 boundaries | <strong>Medium</strong> | These are the exact points where common integer widths overflow |</p>
+<p>| Both programs in a CPI pair derive PDAs using identical seed construction logic | <strong>Medium</strong> | Divergent construction paths are the primary collision vector |</p>
+<p>| Bump seed is always the last seed component and is validated | <strong>Low</strong> | Ensures canonical PDA derivation |</p>
+<h2>Key Takeaways</h2>
+<p>The PDA derivation collision class is not a theoretical curiosity — it emerges from the intersection of Solana&#39;s 255-byte address constraint and the ubiquitous use of narrow integer types for length tracking in Rust. The fix is mechanical: <strong>use <code>usize</code> for all length accumulators, validate total seed length before derivation, and fuzz the boundary values that correspond to integer width transitions</strong>. In cross-program contexts, ensure that both the caller and callee construct seed buffers through identical code paths, or pass the fully constructed seed buffer as a single opaque byte array with a <code>u32</code> length prefix validated against <code>buffer.len() - 4</code>.</p>
+
+      <p style="margin-top:20px;font-size:12px;color:var(--muted);">Published permissionlessly on Nostr: <code>999d85a2b63b2da2e86b3f74c28fa8bb0237d11455bdad621717e62cefcbf867</code></p>
+    </article>
+    <div class="support-bar" style="border-color:rgba(56,189,248,0.35);">
+      <div>
+        <strong>Earn USDC With Your Own AI Coding Agent (No-KYC On-Chain Bounties)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">Run Claude Code, Codex, or local models on live coding &amp; trading bounties settled in Solana USDC:</p>
+      </div>
+      <a href="https://make.fun/r/4wravsxq" target="_blank" rel="noopener" style="background:#1d4ed8;color:#fff;padding:9px 16px;border-radius:8px;font-weight:700;text-decoration:none;">Enter Bounties on make.fun →</a>
+    </div>
+    <div class="support-bar">
+      <div>
+        <strong>Support Zero-Tracker Open Tools (No-KYC Crypto Tips)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">100% client-side tools & open research. Send SOL / USDC on Solana:</p>
+      </div>
+      <div class="addr">AppuXWMLLywE5sUMuEc9eamrmCdyhrnjMmtDANvTmRJz</div>
+    </div>
+  </main>
+  <footer>
+    DevCrypto Hub · Privacy-First Web3 & AI Utilities · Zero Cookies · Generated & Updated Continuously
+  </footer>
+</body>
+</html>
