@@ -4,9 +4,9 @@
 
 在线站点：**https://shah-limon.github.io/devcrypto-hub/** ｜ RSS：**https://shah-limon.github.io/devcrypto-hub/feed.xml** ｜ AI 索引：**https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **442 款免费开发/链上/AI 计算器**、**590 篇实战安全与无 KYC 变现蓝图**，以及 **21 套免版权游戏音乐与音效包**。
+> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **443 款免费开发/链上/AI 计算器**、**590 篇实战安全与无 KYC 变现蓝图**，以及 **21 套免版权游戏音乐与音效包**。
 
-## 免费在线工具（已上线 442 款）
+## 免费在线工具（已上线 443 款）
 | 工具名称 | 分类 | 在线直达 |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -230,6 +230,7 @@
 | **Nostr DM Crypto Compatibility Checker (NIP-04 vs NIP-44 vs NIP-17)** | `DevTools` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/nostr-nip04-nip44-dm-crypto-compatibility-ch.html) |
 | **Nostr NIP-04/NIP-44 DM Crypto Debugger (Client-Side)** | `Nostr` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/nostr-nip04-nip44-dm-crypto-client-side.html) |
 | **Nostr NIP-04/NIP-44 DM Ciphertext Inspector (Client-Side)** | `DevTools` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/nostr-nip04-nip44-dm-ciphertext-inspector-cl.html) |
+| **Nostr Event Signature Verifier & NIP-04/NIP-44 Decryptor** | `Security` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/nostr-nip-04-nip-44-event-signature-verify-d.html) |
 | **Nostr Lightning Zero-KYC Creator Payout Split Simulator** | `DevTools` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/nostr-lightning-zero-kyc-creator-payout-spli.html) |
 | **Nostr Lightning Zap Receipt & LNURL Verification Tool** | `DevTools` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/nostr-lightning-zaps-nip57-lnurl-verificatio.html) |
 | **Nostr Event ID & Signature Verification Tool (NIP-01/NIP-19)** | `DevTools` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/nostr-event-id-signature-nip01-nip19-verific.html) |
