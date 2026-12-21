@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Solana CPI Caller-Context Account Info Owner and Discrimination Bypass: Audit Checklist for Missing CpiContext Origin Validation in Cross-Program Account Handoff | DevCrypto Hub</title>
+  <meta name="description" content="Deep audit checklist covering how inner CPI calls can silently swap or forge AccountInfo owner/discrimination fields when the callee trusts caller-provided accounts without verifying CpiContext origin seeds — focusing on token vault drainer patterns where a malicious outer program supplies a misowned PDA that passes outer checks but fails inner ownership assumptions. Map every Anchor and raw Solana SDK CPI invocation site to a provenance-tracking matrix, then quantify the economic loss ceiling of unchecked owner/discriminator passthrough in staking, lending, and NFT mint pipelines." />
+  <link rel="canonical" href="https://shah-limon.github.io/devcrypto-hub/articles/solana-runtime-cpi-caller-context-account-in.html" />
+  <meta property="og:title" content="Solana CPI Caller-Context Account Info Owner and Discrimination Bypass: Audit Checklist for Missing CpiContext Origin Validation in Cross-Program Account Handoff | DevCrypto Hub" />
+  <meta property="og:description" content="Deep audit checklist covering how inner CPI calls can silently swap or forge AccountInfo owner/discrimination fields when the callee trusts caller-provided accounts without verifying CpiContext origin seeds — focusing on token vault drainer patterns where a malicious outer program supplies a misowned PDA that passes outer checks but fails inner ownership assumptions. Map every Anchor and raw Solana SDK CPI invocation site to a provenance-tracking matrix, then quantify the economic loss ceiling of unchecked owner/discriminator passthrough in staking, lending, and NFT mint pipelines." />
+  <meta property="og:url" content="https://shah-limon.github.io/devcrypto-hub/articles/solana-runtime-cpi-caller-context-account-in.html" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Solana CPI Caller-Context Account Info Owner and Discrimination Bypass: Audit Checklist for Missing CpiContext Origin Validation in Cross-Program Account Handoff | DevCrypto Hub" />
+  <meta name="twitter:description" content="Deep audit checklist covering how inner CPI calls can silently swap or forge AccountInfo owner/discrimination fields when the callee trusts caller-provided accounts without verifying CpiContext origin seeds — focusing on token vault drainer patterns where a malicious outer program supplies a misowned PDA that passes outer checks but fails inner ownership assumptions. Map every Anchor and raw Solana SDK CPI invocation site to a provenance-tracking matrix, then quantify the economic loss ceiling of unchecked owner/discriminator passthrough in staking, lending, and NFT mint pipelines." />
+  <link rel="alternate" type="application/rss+xml" title="DevCrypto Hub RSS" href="../feed.xml" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Solana CPI Caller-Context Account Info Owner and Discrimination Bypass: Audit Checklist for Missing CpiContext Origin Validation in Cross-Program Account Handoff","description":"Deep audit checklist covering how inner CPI calls can silently swap or forge AccountInfo owner/discrimination fields when the callee trusts caller-provided accounts without verifying CpiContext origin seeds — focusing on token vault drainer patterns where a malicious outer program supplies a misowned PDA that passes outer checks but fails inner ownership assumptions. Map every Anchor and raw Solana SDK CPI invocation site to a provenance-tracking matrix, then quantify the economic loss ceiling of unchecked owner/discriminator passthrough in staking, lending, and NFT mint pipelines.","datePublished":"2026-12-21T23:32:22.169Z","author":{"@type":"Organization","name":"DevCrypto Research"},"url":"https://shah-limon.github.io/devcrypto-hub/articles/solana-runtime-cpi-caller-context-account-in.html"}</script>
+  <style>
+    :root { --bg:#0a0e17; --card:#111827; --card2:#192234; --border:#25324a; --text:#e5edf8; --muted:#93a4bd; --accent:#38bdf8; --green:#22c55e; --purple:#a855f7; --mono:ui-monospace,SFMono-Regular,Menlo,monospace; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; line-height:1.65; }
+    a { color:var(--accent); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    header { border-bottom:1px solid var(--border); background:rgba(10,14,23,0.92); backdrop-filter:blur(8px); position:sticky; top:0; z-index:10; }
+    .nav { max-width:1100px; margin:0 auto; padding:14px 20px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; }
+    .logo { font-weight:800; font-size:17px; color:var(--text); letter-spacing:-0.2px; }
+    .logo span { color:var(--accent); }
+    .nav-links { display:flex; gap:16px; flex-wrap:wrap; font-size:14px; font-weight:600; }
+    main { max-width:1100px; margin:0 auto; padding:26px 20px 60px; }
+    .hero { background:linear-gradient(135deg,#111a2e,#151428); border:1px solid var(--border); border-radius:14px; padding:28px; margin-bottom:24px; }
+    .hero h1 { font-size:28px; margin-bottom:8px; }
+    .hero p { color:var(--muted); max-width:740px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:16px; margin-top:16px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-direction:column; gap:8px; }
+    .card h2, .card h3 { font-size:16px; }
+    .card p { color:var(--muted); font-size:13.5px; }
+    .tag { display:inline-block; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700; background:rgba(56,189,248,0.12); color:var(--accent); border:1px solid rgba(56,189,248,0.3); }
+    .tag.green { background:rgba(34,197,94,0.12); color:var(--green); border-color:rgba(34,197,94,0.3); }
+    .tag.purple { background:rgba(168,85,247,0.12); color:var(--purple); border-color:rgba(168,85,247,0.3); }
+    .tool-box { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:22px; margin-top:16px; }
+    label { display:block; font-size:12px; font-weight:600; color:var(--muted); margin:10px 0 4px; }
+    input, select, textarea { width:100%; background:var(--card2); border:1px solid var(--border); color:var(--text); border-radius:8px; padding:10px 12px; font-family:var(--mono); font-size:13px; }
+    button { background:#1d4ed8; color:#fff; border:0; border-radius:8px; padding:9px 16px; font-weight:600; cursor:pointer; margin-top:10px; }
+    button:hover { background:#2563eb; }
+    .result-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px; margin-top:16px; }
+    .stat { background:var(--card2); border:1px solid var(--border); border-radius:8px; padding:12px; }
+    .stat .k { font-size:11px; color:var(--muted); text-transform:uppercase; }
+    .stat .v { font-size:20px; font-weight:700; font-family:var(--mono); color:var(--green); margin-top:4px; word-break:break-all; }
+    pre { background:#060910; border:1px solid var(--border); border-radius:8px; padding:14px; overflow-x:auto; margin:14px 0; font-family:var(--mono); font-size:12.5px; }
+    code { font-family:var(--mono); background:var(--card2); padding:2px 5px; border-radius:4px; font-size:12.5px; }
+    pre code { background:transparent; padding:0; }
+    article h1 { font-size:26px; margin-bottom:10px; }
+    article h2 { font-size:20px; margin:24px 0 10px; border-bottom:1px solid var(--border); padding-bottom:6px; }
+    article h3 { font-size:16px; margin:18px 0 8px; }
+    article p { margin-bottom:12px; color:#d4dfef; }
+    article ul { margin:0 0 14px 22px; color:#d4dfef; }
+    .ad-slot { margin:20px 0; text-align:center; }
+    .ad-placeholder { border:1px dashed var(--border); border-radius:10px; padding:16px; color:var(--muted); font-size:12px; background:rgba(255,255,255,0.02); }
+    .support-bar { margin-top:36px; background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; }
+    .addr { font-family:var(--mono); font-size:12px; background:var(--card2); padding:6px 10px; border-radius:6px; border:1px solid var(--border); word-break:break-all; }
+    footer { border-top:1px solid var(--border); padding:24px 20px; text-align:center; color:var(--muted); font-size:12.5px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <a class="logo" href="../index.html">Dev<span>Crypto</span> Hub</a>
+      <div class="nav-links">
+        <a href="../index.html#tools">Free Tools</a>
+        <a href="../articles/index.html">Security & AI Research</a>
+        <a href="../audio/index.html">Royalty-Free Audio Packs</a>
+        <a href="../feed.xml">RSS</a>
+      </div>
+    </div>
+  </header>
+  <main>
+    <div class="ad-slot ad-placeholder"><span>Privacy-First Crypto Sponsor Slot (A-Ads / Direct Sponsor — 0 trackers, 0 cookies)</span></div>
+    
+    <article>
+      <div style="margin-bottom:14px;"><span class="tag">Security</span> <span style="color:var(--muted);font-size:12px;margin-left:8px;">2026-12-21 · By DevCrypto Research</span></div>
+      <h1>Solana CPI Caller-Context Account Info Owner and Discrimination Bypass: Audit Checklist for Missing CpiContext Origin Validation in Cross-Program Account Handoff</h1>
+<h2>The Core Failure Mode</h2>
+<p>When Program A invokes Program B via CPI, Program B receives <code>AccountInfo</code> structs that carry the <strong>actual on-chain owner</strong> of each account. The danger arises when Program A performs its own validation checks against caller-supplied accounts, then passes those same accounts into a CPI call to Program B — but Program B&#39;s security model assumes certain ownership or discriminator invariants that were never re-verified in the inner context. A malicious outer program can construct a scenario where accounts pass outer checks but violate inner assumptions, enabling token vault drainage, phantom authority escalation, or discriminator forgery.</p>
+<p>This is not a theoretical edge case. It is the structural gap between Anchor&#39;s <code>cpi::invoke</code> and raw <code>solana_program::program::invoke_signed</code> where the callee has no way to distinguish a legitimate caller from a hostile intermediary that pre-satisfied the caller&#39;s own checks with forged or misowned accounts.</p>
+<h2>Architecture: Where Provenance Breaks Down</h2>
+<pre><code>┌─────────────────────────────────────────────────────────┐
+│  USER TRANSACTION                                        │
+│  ┌───────────────────────────────────────────────────┐  │
+│  │  OUTER PROGRAM (Program A)                         │  │
+│  │  - Validates caller authority                      │  │
+│  │  - Checks token owner == expected mint             │  │
+│  │  - Passes AccountInfo[] to CPI                     │  │
+│  │                                                    │  │
+│  │  ┌─────────────────────────────────────────────┐   │  │
+│  │  │  INNER PROGRAM (Program B)                   │   │  │
+│  │  │  - Assumes account.owner == SPL Token        │   │  │
+│  │  │  - Assumes discriminator matches layout      │   │  │
+│  │  │  - Executes state mutation on account data   │   │  │
+│  │  │  ← NO RE-VALIDATION OF ORIGIN CHAIN         │   │  │
+│  │  └─────────────────────────────────────────────┘   │  │
+│  └───────────────────────────────────────────────────┘  │
+└─────────────────────────────────────────────────────────┘
+</code></pre>
+<p>The inner program (B) has <strong>no native mechanism</strong> to inspect the call stack. It cannot query &quot;who called me&quot; beyond <code>program::is_signer</code> checks on the direct caller&#39;s <code>AccountInfo</code>. If Program A is malicious or misconfigured, Program B operates on corrupted assumptions.</p>
+<h2>Attack Vector: Token Vault Drainer via Misowned PDA</h2>
+<h3>Concrete Scenario in a Lending Protocol</h3>
+<p>A lending protocol (Program B) expects a collateral token account to be owned by the user and contain SPL tokens of a specific mint. A malicious aggregator (Program A) supplies a PDA that:</p>
+<p>1. Passes Program A&#39;s own check (e.g., PDA seeds derived from aggregator config)</p>
+<p>2. Has <code>account_data_len</code> matching the expected token account size</p>
+<p>3. Contains arbitrary bytes that satisfy a shallow discriminator check</p>
+<p>4. Is <strong>not</strong> actually owned by the Token Program or contains a crafted balance</p>
+<pre><code>// VULNERABLE: Program A passes unchecked accounts to Program B
+#[program]
+mod malicious_aggregator {
+    use anchor_lang::prelude::*;
+    use anchor_lang::solana_program::program::invoke_signed;
+
+    pub fn execute_via_lending_protocol(
+        ctx: Context&lt;Self&gt;,
+        collateral_account: AccountInfo, // User-supplied, not validated
+        lending_program: AccountInfo,
+    ) -&gt; Result&lt;()&gt; {
+        // Outer check: only verifies account is writable &amp; has correct keys
+        require!(collateral_account.lamports() &gt; 0, ErrorCode::EmptyAccount);
+        // BUG: No check that collateral_account.owner == &amp;spl_token::ID
+        // BUG: No check that account data parses as valid SPL Token account
+
+        let accounts = LendingAccounts {
+            user_token_account: collateral_account,
+            // ... other accounts
+        };
+
+        // CPI to lending protocol — inner program trusts these blindly
+        invoke_signed(
+            &amp;lending_instruction_data,
+            &amp;[/* accounts */],
+            &amp;[&amp;ctx.bumps],
+        )?;
+        Ok(())
+    }
+}
+</code></pre>
+<h3>What the Inner Program (Lending Protocol) Assumes</h3>
+<pre><code>// Program B: Lending Protocol
+pub fn deposit_collateral(
+    ctx: Context&lt;DepositCollateral&gt;,
+    amount: u64,
+) -&gt; Result&lt;()&gt; {
+    let token_account = &amp;ctx.accounts.user_token_account;
+
+    // Anchor deserializes assuming this is a valid SPL Token account
+    // If the account data is crafted bytes, this could panic or
+    // if using raw AccountInfo, could read garbage as balance
+    let token_data = token_account.data; // No owner re-check
+
+    // Transfer tokens — if owner isn&#39;t Token Program, this could
+    // invoke transfer on a non-token account with crafted data
+    let cpi_accounts = Transfer {
+        from: token_account.to_account_info(),
+        to: ctx.accounts.vault.to_account_info(),
+        authority: ctx.accounts.user_authority.to_account_info(),
+    };
+    // ... CPI transfer
+    Ok(())
+}
+</code></pre>
+<h2>The Audit Checklist: CpiContext Origin Validation</h2>
+<h3>Phase 1: Map All CPI Invocation Sites</h3>
+<pre><code># Find all CPI call sites in your codebase
+grep -rn &quot;invoke\|invoke_signed\|CpiContext\|cpi::&quot; programs/ --include=&quot;*.rs&quot; | \
+  grep -v &quot;test\|target\|node_modules&quot; | sort
+</code></pre>
+<p>Build a provenance matrix:</p>
+<p>| CPI Site | Caller Program | Callee Program | Accounts Passed | Owner Check? | Discriminator Check? | Signer Seeds Verified? |</p>
+<p>|----------|---------------|----------------|-----------------|--------------|---------------------|----------------------|</p>
+<p>| <code>lending::deposit</code> | Aggregator | Lending Protocol | user_token_account | ❌ | ❌ | ❌ |</p>
+<p>| <code>staking::stake</code> | Router | Stake Program | stake_account | ✅ | ✅ | ✅ |</p>
+<p>| <code>nft::mint</code> | Marketplace | Mint Program | metadata_account | ❌ | ⚠️ partial | ❌ |</p>
+<h3>Phase 2: Enforce Owner Validation at CPI Boundary</h3>
+<pre><code>// FIX: Validate account provenance before passing to inner CPI
+pub fn validate_spl_token_account(
+    account: &amp;AccountInfo,
+    expected_owner: &amp;Pubkey,
+    expected_mint: Option&lt;&amp;Pubkey&gt;,
+) -&gt; Result&lt;()&gt; {
+    // 1. Verify the account is owned by the SPL Token program
+    require_keys_eq!(
+        account.owner,
+        *expected_owner,
+        ErrorCode::InvalidTokenAccountOwner
+    );
+
+    // 2. Verify minimum data length for SPL Token layout
+    require!(
+        account.data_len() &gt;= spl_token::state::Account::LEN,
+        ErrorCode::InvalidTokenAccountSize
+    );
+
+    // 3. If mint is specified, verify it matches
+    if let Some(expected_mint) = expected_mint {
+        let token_data = spl_token::state::Account::unpack(&amp;account.data.borrow())
+            .map_err(|_| error!(ErrorCode::TokenAccountUnpackFailed))?;
+        require_keys_eq!(token_data.mint, *expected_mint, ErrorCode::MintMismatch);
+    }
+
+    Ok(())
+}
+
+// Apply before every CPI that touches token accounts
+pub fn execute_via_lending_protocol(
+    ctx: Context&lt;Self&gt;,
+    collateral_account: AccountInfo,
+    lending_program: AccountInfo,
+) -&gt; Result&lt;()&gt; {
+    // MANDATORY: Validate owner before handoff
+    validate_spl_token_account(
+        &amp;collateral_account,
+        &amp;spl_token::ID,
+        Some(&amp;ctx.accounts.expected_mint.key()),
+    )?;
+
+    // Now safe to pass to inner program
+    invoke_signed(&amp;instruction, &amp;[accounts], &amp;[seeds])?;
+    Ok(())
+}
+</code></pre>
+<h3>Phase 3: Discriminator Validation for PDA Accounts</h3>
+<pre><code>// For Anchor-based inner programs, the discriminator is the first 8 bytes
+// of the account data. A malicious outer program can supply an account
+// whose first 8 bytes match but whose remaining data is garbage.
+
+pub fn validate_anchor_account&lt;T: anchor_lang::AnchorSerialize&gt;(
+    account: &amp;AccountInfo,
+    expected_seeds: &amp;[&amp;[u8]],
+    expected_bump: u8,
+) -&gt; Result&lt;()&gt; {
+    // 1. Verify PDA derivation
+    let expected_pda = Pubkey::find_program_address(expected_seeds, account.owner).0;
+    require_keys_eq!(account.key(), expected_pda, ErrorCode::InvalidPDA);
+
+    // 2. Verify discriminator
+    let data = account.try_borrow_data()?;
+    let expected_discriminator: [u8; 8] = anchor_lang::discriminator::&lt;T&gt;();
+    require!(
+        data[0..8] == expected_discriminator,
+        ErrorCode::InvalidAccountDiscriminator
+    );
+
+    // 3. Verify minimum account size for the type
+    let expected_size = T::DISCRIMINATOR.len() + T::SIZE_OF;
+    require!(data.len() &gt;= expected_size, ErrorCode::AccountTooSmall);
+
+    Ok(())
+}
+</code></pre>
+<h3>Phase 4: CpiContext Provenance Tracking (Raw SDK Pattern)</h3>
+<pre><code>// When building CpiContext manually, track the origin of each account
+pub struct CpiAccountProvenance {
+    pub account: AccountInfo,
+    pub origin: AccountOrigin,
+    pub validated: bool,
+}
+
+#[derive(Debug, Clone)]
+pub enum AccountOrigin {
+    /// Directly from transaction instruction accounts (user-controlled)
+    UserSupplied,
+    /// Derived from PDA with verified seeds
+    PdaVerified { seeds: Vec&lt;Vec&lt;u8&gt;&gt;, bump: u8 },
+    /// Derived from another account&#39;s data (e.g., lookup table)
+    DerivedFromAccount { source: Pubkey, derivation_path: String },
+    /// Hardcoded in the program (immutable)
+    ProgramConstant,
+}
+
+pub fn build_validated_cpi_accounts(
+    raw_accounts: &amp;[AccountInfo],
+    validation_rules: Vec&lt;ValidationRule&gt;,
+) -&gt; Result&lt;Vec&lt;AccountInfo&gt;&gt; {
+    let mut validated = Vec::new();
+
+    for (idx, account) in raw_accounts.iter().enumerate() {
+        let rule = &amp;validation_rules[idx];
+        match rule {
+            ValidationRule::MustBeOwnedBy(owner) =&gt; {
+                require_keys_eq!(account.owner, *owner, ErrorCode::OwnerMismatch);
+            }
+            ValidationRule::MustHaveDiscriminator(disc) =&gt; {
+                let data = account.try_borrow_data()?;
+                require!(data.starts_with(disc), ErrorCode::DiscriminatorMismatch);
+            }
+            ValidationRule::MustBePda(seeds, program_id) =&gt; {
+                let pda = Pubkey::find_program_address(seeds, program_id).0;
+                require_keys_eq!(account.key(), pda, ErrorCode::PdaMismatch);
+            }
+            ValidationRule::NoCheck =&gt; {
+                // Explicitly marked as unchecked — audit flag
+                msg!(&quot;WARNING: Account {} passed without validation&quot;, idx);
+            }
+        }
+        validated.push(account.clone());
+    }
+
+    Ok(validated)
+}
+</code></pre>
+<h2>Execution Checklist</h2>
+<pre><code>## Pre-Deployment Audit Gate
+
+- [ ] Enumerate ALL `invoke` / `invoke_signed` / `CpiContext` call sites
+- [ ] For each CPI, document which accounts are user-supplied vs. PDA-derived
+- [ ] Verify every user-supplied account passed to CPI has an owner check
+- [ ] Verify every account with expected Anchor layout has discriminator validation
+- [ ] Verify PDA accounts passed to inner programs have seed re-derivation
+- [ ] Check that `is_signer` / `is_writable` flags are re-asserted in callee context
+- [ ] Confirm no account is passed to CPI without a `ValidationRule` entry
+- [ ] Run `anchor test` with adversarial test cases that supply misowned accounts
+- [ ] Fuzz the outer program with randomly crafted AccountInfo to find panics
+- [ ] Verify token accounts are unpacked (not just size-checked) before CPI
+- [ ] Audit all `Option&lt;AccountInfo&gt;` fields — None handling must not skip validation
+- [ ] Confirm rent exemption is checked for accounts the inner program will write to
+</code></pre>
+<h2>Economic Loss Ceiling Quantification</h2>
+<h3>Staking Protocols</h3>
+<p>In a staking pipeline where an aggregator routes stake accounts to a stake program:</p>
+<ul>
+<li><strong>Loss formula</strong>: <code>max_loss = Σ(unstakeable_position_value)</code> across all routed accounts</li>
+<li><strong>Typical exposure</strong>: $50M–$500M TVL in Solana liquid staking (mSOL, jitoSOL, bSOL)</li>
+<li><strong>Per-transaction ceiling</strong>: If the aggregator can route N positions per tx, loss = <code>N × avg_position_size</code></li>
+<li><strong>Unchecked owner bypass</strong>: A crafted account with <code>lamports = 0</code> but valid data length can pass shallow checks, causing the inner program to &quot;stake&quot; phantom SOL</li>
+</ul>
+<h3>Lending Protocols</h3>
+<ul>
+<li><strong>Collateral drain</strong>: <code>loss = Σ(collateral_value × ltv)</code> for each misowned token account</li>
+<li><strong>Real-world analog</strong>: Mango Markets oracle manipulation ($110M) demonstrated the class of failure</li>
+<li><strong>Ceiling</strong>: Full protocol TVL if multiple positions can be opened in a single transaction against forged collateral</li>
+<li><strong>Formula</strong>: <code>loss_ceiling = min(protocol_reserve_liquidity, Σ(forged_collateral × max_ltv))</code></li>
+</ul>
+<h3>NFT Mint Pipelines</h3>
+<ul>
+<li><strong>Royalty bypass</strong>: If metadata account owner is not verified, attacker mints with arbitrary royalty recipients</li>
+<li><strong>Loss</strong>: <code>Σ(secondary_sale_volume × stolen_royalty_rate)</code> — typically 0.5%–5% of marketplace volume</li>
+<li><strong>Ceiling</strong>: Unbounded over time, but bounded by marketplace liquidity depth</li>
+</ul>
+<h2>Business Ledger</h2>
+<p>| Metric | Value |</p>
+<p>|--------|-------|</p>
+<p>| <strong>Audit cost (this checklist)</strong> | $15,000–$45,000 (2 senior auditors × 5–10 days) |</p>
+<p>| <strong>Average protocol TVL at risk</strong> | $50M–$200M (Solana DeFi median</p>
+
+      
+    </article>
+    <div class="support-bar" style="border-color:rgba(56,189,248,0.35);">
+      <div>
+        <strong>Earn USDC With Your Own AI Coding Agent (No-KYC On-Chain Bounties)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">Run Claude Code, Codex, or local models on live coding &amp; trading bounties settled in Solana USDC:</p>
+      </div>
+      <a href="https://make.fun/r/4wravsxq" target="_blank" rel="noopener" style="background:#1d4ed8;color:#fff;padding:9px 16px;border-radius:8px;font-weight:700;text-decoration:none;">Enter Bounties on make.fun →</a>
+    </div>
+    <div class="support-bar">
+      <div>
+        <strong>Support Zero-Tracker Open Tools (No-KYC Crypto Tips)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">100% client-side tools & open research. Send SOL / USDC on Solana:</p>
+      </div>
+      <div class="addr">AppuXWMLLywE5sUMuEc9eamrmCdyhrnjMmtDANvTmRJz</div>
+    </div>
+  </main>
+  <footer>
+    DevCrypto Hub · Privacy-First Web3 & AI Utilities · Zero Cookies · Generated & Updated Continuously
+  </footer>
+</body>
+</html>
