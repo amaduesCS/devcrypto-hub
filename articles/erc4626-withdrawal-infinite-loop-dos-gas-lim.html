@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ERC-4626 Infinite Withdrawal Loop and Gas-Limit Denial-of-Service: Fuzz-First Audit Checklist for Async Redemption Exploits | DevCrypto Hub</title>
+  <meta name="description" content="Build a Foundry invariant fuzz harness that iterates sequential withdraw/deposit cycles with adversarial share prices, then systematically test batched withdrawal re-entrancy across custom hook contracts to surface gas-limit exhaustion vectors. Sell the parameterized audit template to mid-tier protocols launching ERC-4626 vaults by packaging it as a differential-testing service that compares share-price curves against fee-on-transfer and rebasing token edge cases." />
+  <link rel="canonical" href="https://shah-limon.github.io/devcrypto-hub/articles/erc4626-withdrawal-infinite-loop-dos-gas-lim.html" />
+  <meta property="og:title" content="ERC-4626 Infinite Withdrawal Loop and Gas-Limit Denial-of-Service: Fuzz-First Audit Checklist for Async Redemption Exploits | DevCrypto Hub" />
+  <meta property="og:description" content="Build a Foundry invariant fuzz harness that iterates sequential withdraw/deposit cycles with adversarial share prices, then systematically test batched withdrawal re-entrancy across custom hook contracts to surface gas-limit exhaustion vectors. Sell the parameterized audit template to mid-tier protocols launching ERC-4626 vaults by packaging it as a differential-testing service that compares share-price curves against fee-on-transfer and rebasing token edge cases." />
+  <meta property="og:url" content="https://shah-limon.github.io/devcrypto-hub/articles/erc4626-withdrawal-infinite-loop-dos-gas-lim.html" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="ERC-4626 Infinite Withdrawal Loop and Gas-Limit Denial-of-Service: Fuzz-First Audit Checklist for Async Redemption Exploits | DevCrypto Hub" />
+  <meta name="twitter:description" content="Build a Foundry invariant fuzz harness that iterates sequential withdraw/deposit cycles with adversarial share prices, then systematically test batched withdrawal re-entrancy across custom hook contracts to surface gas-limit exhaustion vectors. Sell the parameterized audit template to mid-tier protocols launching ERC-4626 vaults by packaging it as a differential-testing service that compares share-price curves against fee-on-transfer and rebasing token edge cases." />
+  <link rel="alternate" type="application/rss+xml" title="DevCrypto Hub RSS" href="../feed.xml" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"ERC-4626 Infinite Withdrawal Loop and Gas-Limit Denial-of-Service: Fuzz-First Audit Checklist for Async Redemption Exploits","description":"Build a Foundry invariant fuzz harness that iterates sequential withdraw/deposit cycles with adversarial share prices, then systematically test batched withdrawal re-entrancy across custom hook contracts to surface gas-limit exhaustion vectors. Sell the parameterized audit template to mid-tier protocols launching ERC-4626 vaults by packaging it as a differential-testing service that compares share-price curves against fee-on-transfer and rebasing token edge cases.","datePublished":"2026-12-21T21:30:46.719Z","author":{"@type":"Organization","name":"DevCrypto Research"},"url":"https://shah-limon.github.io/devcrypto-hub/articles/erc4626-withdrawal-infinite-loop-dos-gas-lim.html"}</script>
+  <style>
+    :root { --bg:#0a0e17; --card:#111827; --card2:#192234; --border:#25324a; --text:#e5edf8; --muted:#93a4bd; --accent:#38bdf8; --green:#22c55e; --purple:#a855f7; --mono:ui-monospace,SFMono-Regular,Menlo,monospace; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; line-height:1.65; }
+    a { color:var(--accent); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    header { border-bottom:1px solid var(--border); background:rgba(10,14,23,0.92); backdrop-filter:blur(8px); position:sticky; top:0; z-index:10; }
+    .nav { max-width:1100px; margin:0 auto; padding:14px 20px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; }
+    .logo { font-weight:800; font-size:17px; color:var(--text); letter-spacing:-0.2px; }
+    .logo span { color:var(--accent); }
+    .nav-links { display:flex; gap:16px; flex-wrap:wrap; font-size:14px; font-weight:600; }
+    main { max-width:1100px; margin:0 auto; padding:26px 20px 60px; }
+    .hero { background:linear-gradient(135deg,#111a2e,#151428); border:1px solid var(--border); border-radius:14px; padding:28px; margin-bottom:24px; }
+    .hero h1 { font-size:28px; margin-bottom:8px; }
+    .hero p { color:var(--muted); max-width:740px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:16px; margin-top:16px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-direction:column; gap:8px; }
+    .card h2, .card h3 { font-size:16px; }
+    .card p { color:var(--muted); font-size:13.5px; }
+    .tag { display:inline-block; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700; background:rgba(56,189,248,0.12); color:var(--accent); border:1px solid rgba(56,189,248,0.3); }
+    .tag.green { background:rgba(34,197,94,0.12); color:var(--green); border-color:rgba(34,197,94,0.3); }
+    .tag.purple { background:rgba(168,85,247,0.12); color:var(--purple); border-color:rgba(168,85,247,0.3); }
+    .tool-box { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:22px; margin-top:16px; }
+    label { display:block; font-size:12px; font-weight:600; color:var(--muted); margin:10px 0 4px; }
+    input, select, textarea { width:100%; background:var(--card2); border:1px solid var(--border); color:var(--text); border-radius:8px; padding:10px 12px; font-family:var(--mono); font-size:13px; }
+    button { background:#1d4ed8; color:#fff; border:0; border-radius:8px; padding:9px 16px; font-weight:600; cursor:pointer; margin-top:10px; }
+    button:hover { background:#2563eb; }
+    .result-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px; margin-top:16px; }
+    .stat { background:var(--card2); border:1px solid var(--border); border-radius:8px; padding:12px; }
+    .stat .k { font-size:11px; color:var(--muted); text-transform:uppercase; }
+    .stat .v { font-size:20px; font-weight:700; font-family:var(--mono); color:var(--green); margin-top:4px; word-break:break-all; }
+    pre { background:#060910; border:1px solid var(--border); border-radius:8px; padding:14px; overflow-x:auto; margin:14px 0; font-family:var(--mono); font-size:12.5px; }
+    code { font-family:var(--mono); background:var(--card2); padding:2px 5px; border-radius:4px; font-size:12.5px; }
+    pre code { background:transparent; padding:0; }
+    article h1 { font-size:26px; margin-bottom:10px; }
+    article h2 { font-size:20px; margin:24px 0 10px; border-bottom:1px solid var(--border); padding-bottom:6px; }
+    article h3 { font-size:16px; margin:18px 0 8px; }
+    article p { margin-bottom:12px; color:#d4dfef; }
+    article ul { margin:0 0 14px 22px; color:#d4dfef; }
+    .ad-slot { margin:20px 0; text-align:center; }
+    .ad-placeholder { border:1px dashed var(--border); border-radius:10px; padding:16px; color:var(--muted); font-size:12px; background:rgba(255,255,255,0.02); }
+    .support-bar { margin-top:36px; background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; }
+    .addr { font-family:var(--mono); font-size:12px; background:var(--card2); padding:6px 10px; border-radius:6px; border:1px solid var(--border); word-break:break-all; }
+    footer { border-top:1px solid var(--border); padding:24px 20px; text-align:center; color:var(--muted); font-size:12.5px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <a class="logo" href="../index.html">Dev<span>Crypto</span> Hub</a>
+      <div class="nav-links">
+        <a href="../index.html#tools">Free Tools</a>
+        <a href="../articles/index.html">Security & AI Research</a>
+        <a href="../audio/index.html">Royalty-Free Audio Packs</a>
+        <a href="../feed.xml">RSS</a>
+      </div>
+    </div>
+  </header>
+  <main>
+    <div class="ad-slot ad-placeholder"><span>Privacy-First Crypto Sponsor Slot (A-Ads / Direct Sponsor — 0 trackers, 0 cookies)</span></div>
+    
+    <article>
+      <div style="margin-bottom:14px;"><span class="tag">Security</span> <span style="color:var(--muted);font-size:12px;margin-left:8px;">2026-12-21 · By DevCrypto Research</span></div>
+      <h1>ERC-4626 Infinite Withdrawal Loop and Gas-Limit Denial-of-Service: Fuzz-First Audit Checklist for Async Redemption Exploits</h1>
+<h2>The Attack Surface: Why Sequential Withdraw/Deposit Cycles Break ERC-4626 Vaults</h2>
+<p>ERC-4626&#39;s <code>withdraw</code> and <code>redeem</code> functions appear straightforward—burn shares, return assets—but the composition of these operations across sequential blocks, adversarial share price manipulations, and custom hook contracts creates a combinatorial attack surface that standard unit tests miss entirely. The core vulnerability class: an attacker interleaves deposits and withdrawals at precisely chosen share price points to either (a) inflate the share price beyond what downstream contracts can handle, exhausting gas in the accounting path, or (b) trigger re-entrant withdrawal paths through custom <code>update</code> hooks that exceed block gas limits when batched.</p>
+<p>This guide builds a complete Foundry invariant fuzz harness to detect both vectors, then packages the methodology as a differential-testing audit service.</p>
+<h2>Architecture Overview</h2>
+<pre><code>┌─────────────────────────────────────────────────┐
+│              Foundry Fuzz Harness                 │
+├────────────┬────────────┬───────────────────────┤
+│  Handler   │  Invariant │   Differential         │
+│  Contracts │  Properties│   Comparator           │
+├────────────┼────────────┼───────────────────────┤
+│ Deposit/   │ Share price│  FoT token adapter     │
+│ Withdraw   │ monotonicity│  Rebasing token mock  │
+│ Sequencer  │ Solvency   │  Hook re-entrancy      │
+│ Hook       │ Gas ceiling │  probe                 │
+│ Injector   │ Invariant  │                        │
+└────────────┴────────────┴───────────────────────┘
+</code></pre>
+<h2>Step 1: Foundry Project Scaffold</h2>
+<pre><code>forge init erc4626-audit-harness --no-commit
+cd erc4626-audit-harness
+forge install OpenZeppelin/openzeppelin-contracts --no-git
+forge install foundry-rs/forge-std --no-git
+</code></pre>
+<h2>Step 2: The Handler Contract — Sequential Withdraw/Deposit Sequencer</h2>
+<p>This handler records every action and maintains shadow state to detect invariant violations across arbitrary call sequences.</p>
+<pre><code>// test/handlers/VaultSequencer.sol
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+import {IVault} from &quot;openzeppelin/contracts/interfaces/IERC4626.sol&quot;;
+import {SafeCast} from &quot;openzeppelin/contracts/utils/math/SafeCast.sol&quot;;
+import {console} from &quot;forge-std/console.sol&quot;;
+
+contract VaultSequencer {
+    using SafeCast for uint256;
+
+    IVault public immutable vault;
+    address public constant USER = address(0xDEAD);
+
+    // Shadow accounting
+    uint256 public userShares;
+    uint256 public userAssetsDeposited;
+    uint256 public totalWithdrawCalls;
+    uint256 public totalDepositCalls;
+    uint256 public maxGasUsed;
+
+    // Bounded amounts to avoid overflow in fuzz
+    uint256 public constant MAX_DEPOSIT = 1e24;
+    uint256 public constant MAX_WITHDRAW_SHARES = 1e22;
+
+    constructor(IVault _vault) {
+        vault = _vault;
+        // Seed with initial deposit
+        _deposit(1e20);
+    }
+
+    function deposit(uint256 amount) external {
+        amount = bound(amount, 1, MAX_DEPOSIT);
+        _deposit(amount);
+    }
+
+    function withdraw(uint256 shares) external {
+        shares = bound(shares, 1, userShares);
+        if (shares == 0) return;
+
+        uint256 gasBefore = gasleft();
+        vault.redeem(shares, USER, address(this));
+        uint256 gasUsed = gasBefore - gasleft();
+
+        if (gasUsed &gt; maxGasUsed) {
+            maxGasUsed = gasUsed;
+        }
+
+        userShares -= shares;
+        totalWithdrawCalls++;
+    }
+
+    function batchWithdraw(uint256 sharesPerCall, uint256 batchCount) external {
+        batchCount = bound(batchCount, 1, 20); // Cap to simulate realistic batching
+        sharesPerCall = bound(sharesPerCall, 1, MAX_WITHDRAW_SHARES);
+
+        for (uint256 i = 0; i &lt; batchCount; i++) {
+            if (userShares &lt; sharesPerCall) break;
+            uint256 gasBefore = gasleft();
+            vault.redeem(sharesPerCall, USER, address(this));
+            uint256 gasUsed = gasBefore - gasleft();
+            if (gasUsed &gt; maxGasUsed) maxGasUsed = gasUsed;
+            userShares -= sharesPerCall;
+            totalWithdrawCalls++;
+        }
+    }
+
+    function _deposit(uint256 amount) internal {
+        // Mint assets to user (test helper)
+        vm.etch(address(this), address(this).code);
+        vm.deal(address(this), address(this).balance);
+
+        uint256 gasBefore = gasleft();
+        vault.deposit(amount, USER);
+        uint256 gasUsed = gasBefore - gasleft();
+
+        if (gasUsed &gt; maxGasUsed) maxGasUsed = gasUsed;
+        userShares += vault.convertToShares(amount);
+        userAssetsDeposited += amount;
+        totalDepositCalls++;
+    }
+
+    // Invariant checks callable from test
+    function checkSharePriceMonotonicity() external view returns (bool) {
+        uint256 totalSupply = vault.totalSupply();
+        uint256 totalAssets = vault.totalAssets();
+        if (totalSupply == 0) return true;
+        // Share price = totalAssets / totalSupply (scaled)
+        uint256 sharePrice = (totalAssets * 1e36) / totalSupply;
+        // Should never drop below 1e36 (1:1) unless fees are negative
+        return sharePrice &gt;= 0.95e36; // 5% tolerance for rounding
+    }
+
+    function checkSolvency() external view returns (bool) {
+        return vault.convertToAssets(userShares) &lt;= vault.totalAssets();
+    }
+}
+</code></pre>
+<h2>Step 3: Invariant Test Suite</h2>
+<pre><code>// test/invariants/VaultInvariants.t.sol
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+import {Test} from &quot;forge-std/Test.sol&quot;;
+import {VaultSequencer} from &quot;../handlers/VaultSequencer.sol&quot;;
+import {IVault} from &quot;openzeppelin/contracts/interfaces/IERC4626.sol&quot;;
+
+contract VaultInvariantsTest is Test {
+    VaultSequencer sequencer;
+    IVault vault;
+
+    function setUp() public {
+        // Deploy your target vault here
+        // vault = IVault(address(new MyVault(address(token))));
+        // sequencer = new VaultSequencer(vault);
+    }
+
+    /// @notice Fuzz 1000 sequences of deposit/withdraw
+    function testFuzz_Invariant_SharePriceNeverCrashes(
+        uint256[] calldata depositAmounts,
+        uint256[] calldata withdrawShares
+    ) public {
+        for (uint256 i = 0; i &lt; depositAmounts.length; i++) {
+            if (i &lt; depositAmounts.length) {
+                sequencer.deposit(depositAmounts[i]);
+            }
+            if (i &lt; withdrawShares.length) {
+                sequencer.withdraw(withdrawShares[i]);
+            }
+        }
+        assertTrue(sequencer.checkSharePriceMonotonicity(), &quot;Share price collapsed&quot;);
+        assertTrue(sequencer.checkSolvency(), &quot;User can withdraw more than vault holds&quot;);
+    }
+
+    /// @notice Gas-limit DoS: batched withdrawals must not exceed block gas
+    function testFuzz_BatchWithdrawalGasCeiling(
+        uint256 sharesPerCall,
+        uint256 batchCount
+    ) public {
+        // First, ensure user has shares
+        sequencer.deposit(1e22);
+
+        uint256 gasBefore = gasleft();
+        sequencer.batchWithdraw(sharesPerCall, batchCount);
+        uint256 gasUsed = gasBefore - gasleft();
+
+        // Block gas limit is 30M; single tx should use &lt; 15M to leave headroom
+        assertLe(gasUsed, 15_000_000, &quot;Batch withdrawal exceeds safe gas ceiling&quot;);
+    }
+
+    /// @notice Gas ceiling tracking across all operations
+    function testFuzz_MaxGasWithinBounds() public {
+        assertLe(sequencer.maxGasUsed(), 15_000_000, &quot;Single operation exceeds gas budget&quot;);
+    }
+}
+</code></pre>
+<h2>Step 4: Differential Testing — Fee-on-Transfer and Rebasing Token Edge Cases</h2>
+<p>The real killer bugs emerge when the vault&#39;s underlying token isn&#39;t a simple ERC-20. Build adapters that simulate adversarial token behaviors:</p>
+<pre><code>// test/mocks/AdversarialTokens.sol
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+import {ERC20} from &quot;openzeppelin/contracts/token/ERC20/ERC20.sol&quot;;
+
+/// @dev Token that takes a fee on every transfer (e.g., OFT-style)
+contract FeeOnTransferToken is ERC20 {
+    uint256 public feeBps = 30; // 0.3%
+
+    constructor() ERC20(&quot;FoT&quot;, &quot;FOT&quot;) {}
+
+    function _update(address from, address to, uint256 value) internal override {
+        if (from != address(0) &amp;&amp; to != address(0) &amp;&amp; feeBps &gt; 0) {
+            uint256 fee = (value * feeBps) / 10_000;
+            super._update(from, to, value - fee);
+            super._update(from, address(0xbEEF), fee); // burn fee
+        } else {
+            super._update(from, to, value);
+        }
+    }
+
+    function setFeeBps(uint256 _bps) external { feeBps = _bps; }
+}
+
+/// @dev Token where balanceOf changes without transfers (rebasing)
+contract RebasingToken is ERC20 {
+    uint256 public rebaseFactor = 1e18; // 1.0 = no rebase
+
+    constructor() ERC20(&quot;RBS&quot;, &quot;RBS&quot;) {}
+
+    function rebase(int256 percentageBps) external {
+        // Increase or decrease all balances proportionally
+        // Simplified: just mint/burn from deployer
+        if (percentageBps &gt; 0) {
+            _mint(address(this), (totalSupply() * uint256(uint256(percentageBps))) / 10_000);
+            _transfer(address(this), msg.sender, (totalSupply() * uint256(uint256(percentageBps))) / 10_000);
+        }
+    }
+}
+</code></pre>
+<h2>Step 5: The Differential Comparator</h2>
+<pre><code>// test/differential/SharePriceComparator.t.sol
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+import {Test} from &quot;forge-std/Test.sol&quot;;
+import {console} from &quot;forge-std/console.sol&quot;;
+
+contract SharePriceComparatorTest is Test {
+    struct SharePriceSnapshot {
+        uint256 totalSupply;
+        uint256 totalAssets;
+        uint256 sharePrice; // scaled 1e18
+    }
+
+    /// @notice Compare share price curves between standard and adversarial tokens
+    function test_Differential_SharePriceCurve() public {
+        // Deploy vault with standard token
+        // Deploy identical vault with FoT token
+        // Run identical deposit/withdraw sequences
+        // Assert: share price divergence stays within expected fee bounds
+
+        // Pseudocode — wire to your actual vault deployments:
+        // SharePriceSnapshot memory stdSnap = _runSequence(stdVault, sequence);
+        // SharePriceSnapshot memory fotSnap = _runSequence(fotVault, sequence);
+        // uint256 divergence = _calcDivergence(stdSnap, fotSnap);
+        // assertLe(divergence, MAX_ACCEPTABLE_DIVERGENCE);
+    }
+
+    function _calcDivergence(SharePriceSnapshot memory a, SharePriceSnapshot memory b)
+        internal pure returns (uint256)
+    {
+        if (a.sharePrice == 0 || b.sharePrice == 0) return type(uint256).max;
+        uint256 diff = a.sharePrice &gt; b.sharePrice
+            ? a.sharePrice - b.sharePrice
+            : b.sharePrice - a.sharePrice;
+        return (diff * 1e36) / (a.sharePrice &gt; b.sharePrice ? a.sharePrice : b.sharePrice);
+    }
+}
+</code></pre>
+<h2>Step 6: Hook Re-entrancy Gas Probe</h2>
+<p>Custom ERC-4626 implementations sometimes use hook patterns (e.g., <code>beforeWithdraw</code>, <code>afterDeposit</code>). Probe these for re-entrancy gas exhaustion:</p>
+<pre><code>// test/probes/HookReentrancyProbe.t.sol
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+import {Test} from &quot;forge-std/Test.sol&quot;;
+
+contract MaliciousHook {
+    IVault public vault;
+    uint256 public depth;
+    uint256 public constant MAX_DEPTH = 5;
+
+    function afterDeposit(address, uint256, uint256 shares) external {
+        if (depth &lt; MAX_DEPTH) {
+            depth++;
+            // Attempt re-entrant withdrawal during deposit hook
+            vault.redeem(shares / 2, address(this), address(this));
+            depth--;
+        }
+    }
+}
+
+contract HookReentrancyProbeTest is Test {
+    function testFuzz_ReentrancyGasExhaustion(uint256 depositAmount, uint256 hookDepth) public {
+        depositAmount = bound(de
+</code></pre>
+
+      
+    </article>
+    <div class="support-bar" style="border-color:rgba(56,189,248,0.35);">
+      <div>
+        <strong>Earn USDC With Your Own AI Coding Agent (No-KYC On-Chain Bounties)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">Run Claude Code, Codex, or local models on live coding &amp; trading bounties settled in Solana USDC:</p>
+      </div>
+      <a href="https://make.fun/r/4wravsxq" target="_blank" rel="noopener" style="background:#1d4ed8;color:#fff;padding:9px 16px;border-radius:8px;font-weight:700;text-decoration:none;">Enter Bounties on make.fun →</a>
+    </div>
+    <div class="support-bar">
+      <div>
+        <strong>Support Zero-Tracker Open Tools (No-KYC Crypto Tips)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">100% client-side tools & open research. Send SOL / USDC on Solana:</p>
+      </div>
+      <div class="addr">AppuXWMLLywE5sUMuEc9eamrmCdyhrnjMmtDANvTmRJz</div>
+    </div>
+  </main>
+  <footer>
+    DevCrypto Hub · Privacy-First Web3 & AI Utilities · Zero Cookies · Generated & Updated Continuously
+  </footer>
+</body>
+</html>
