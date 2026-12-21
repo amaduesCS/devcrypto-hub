@@ -4,9 +4,9 @@
 
 在线站点：**https://shah-limon.github.io/devcrypto-hub/** ｜ RSS：**https://shah-limon.github.io/devcrypto-hub/feed.xml** ｜ AI 索引：**https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **195 款免费开发/链上/AI 计算器**、**216 篇实战安全与无 KYC 变现蓝图**，以及 **12 套免版权游戏音乐与音效包**。
+> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **196 款免费开发/链上/AI 计算器**、**216 篇实战安全与无 KYC 变现蓝图**，以及 **12 套免版权游戏音乐与音效包**。
 
-## 免费在线工具（已上线 195 款）
+## 免费在线工具（已上线 196 款）
 | 工具名称 | 分类 | 在线直达 |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -137,6 +137,7 @@
 | **Foundry Gas Snapshot Regression Diff Analyzer** | `DevTools` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/foundry-gas-snapshot-regression-diff-analyze.html) |
 | **Foundry Fuzz Invariant Correlation Matrix Generator** | `Security` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/foundry-fuzz-invariant-correlation-matrix-ge.html) |
 | **Foundry Fork Test State Diff Anomaly Detector** | `Security` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/foundry-fork-test-state-diff-anomaly-detecto.html) |
+| **Foundry Forge Test Generator: Invariant & Fuzz Assertion Builder** | `Security` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/foundry-forge-test-assertion-generator-invar.html) |
 | **Foundry ABI Encode/Decode Calldata Visual Inspector** | `Security` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/foundry-abi-encode-decode-calldata-visual-in.html) |
 | **EVM Trace Opcode Gas Cost Analyzer** | `DevTools` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/evm-trace-opcode-gas-cost-analyzer-browser.html) |
 | **EVM Storage Slot Variable Calculator & Packing Collision Detector** | `EVM` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/evm-storage-slot-variables-calculation-patte.html) |
