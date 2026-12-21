@@ -6,7 +6,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 
 > 100% client-side developer calculators, smart contract security tools, x402 / MCP utilities, and royalty-free studio audio packs. Zero cookies, zero logins, zero trackers.
 
-## Interactive Tools (163 Live)
+## Interactive Tools (164 Live)
 | Tool | Category | Live Link |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -95,6 +95,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 | **MCP Stdio Server Tool Schema & JSON-RPC Conformance Validator** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/mcp-stdio-server-tool-schema-jsonrpc-conform.html) |
 | **MCP Server VRAM & GPU Capacity Planner for Local LLM Ops** | `MCP Server` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/mcp-server-vram-gpu-capacity-planner-local-l.html) |
 | **MCP Tool Schema → JSON-RPC Payload & Token Budget Estimator** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/mcp-server-tool-schema-to-jsonrpc-token-budg.html) |
+| **MCP Server Tool Schema & Prompt Injection Audit Checklist** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/mcp-server-tool-schema-prompt-injection-audi.html) |
 | **MCP Server Tool Schema Diff & Compatibility Checker** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/mcp-server-tool-schema-diff-compatibility-ch.html) |
 | **MCP Server Tool Schema & Capability Manifest Generator** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/mcp-server-tool-schema-capability-manifest-g.html) |
 | **MCP Server Tool-Call Token Budget Calculator** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/mcp-server-tool-call-token-budget-calculator.html) |
@@ -200,7 +201,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 - **[Solana State Account Migration: Account Data Split Compatibility and Audit Checklist](https://shah-limon.github.io/devcrypto-hub/articles/solana-state-accounts-account-data-split-migration-compatibility-audit.html)** (`Solana`) — Audit guide for Solana Account Data Split migration covering IDL breakage, Anchor deserialization failures, close authority risks, and PDA derivation edge cases.
 - **[Solana Runtime Transaction Parallel Processing: Why Your Program Assumptions About Sequential Execution Are Wrong](https://shah-limon.github.io/devcrypto-hub/articles/solana-runtime-transaction-parallel-processing-congestion-audit.html)** (`Solana`) — Solana's Turbine scheduler parallelizes non-overlapping transactions in a slot — learn which writable-account patterns force serialization and how to fix them.
 
-## Royalty-Free Music & Game SFX Packs (10 Packs)
+## Royalty-Free Music & Game SFX Packs (11 Packs)
 Preview and download CC0 previews or unlock commercial licenses via Solana USDC at [Audio Storefront](https://shah-limon.github.io/devcrypto-hub/audio/).
 
 ## Earn Solana USDC With AI Coding Agents (No-KYC)

@@ -4,9 +4,9 @@
 
 在线站点：**https://shah-limon.github.io/devcrypto-hub/** ｜ RSS：**https://shah-limon.github.io/devcrypto-hub/feed.xml** ｜ AI 索引：**https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **163 款免费开发/链上/AI 计算器**、**172 篇实战安全与无 KYC 变现蓝图**，以及 **10 套免版权游戏音乐与音效包**。
+> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **164 款免费开发/链上/AI 计算器**、**172 篇实战安全与无 KYC 变现蓝图**，以及 **11 套免版权游戏音乐与音效包**。
 
-## 免费在线工具（已上线 163 款）
+## 免费在线工具（已上线 164 款）
 | 工具名称 | 分类 | 在线直达 |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -95,6 +95,7 @@
 | **MCP Stdio Server Tool Schema & JSON-RPC Conformance Validator** | `DevTools` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/mcp-stdio-server-tool-schema-jsonrpc-conform.html) |
 | **MCP Server VRAM & GPU Capacity Planner for Local LLM Ops** | `MCP Server` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/mcp-server-vram-gpu-capacity-planner-local-l.html) |
 | **MCP Tool Schema → JSON-RPC Payload & Token Budget Estimator** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/mcp-server-tool-schema-to-jsonrpc-token-budg.html) |
+| **MCP Server Tool Schema & Prompt Injection Audit Checklist** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/mcp-server-tool-schema-prompt-injection-audi.html) |
 | **MCP Server Tool Schema Diff & Compatibility Checker** | `DevTools` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/mcp-server-tool-schema-diff-compatibility-ch.html) |
 | **MCP Server Tool Schema & Capability Manifest Generator** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/mcp-server-tool-schema-capability-manifest-g.html) |
 | **MCP Server Tool-Call Token Budget Calculator** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/mcp-server-tool-call-token-budget-calculator.html) |
@@ -200,7 +201,7 @@
 - **[Solana State Account Migration: Account Data Split Compatibility and Audit Checklist](https://shah-limon.github.io/devcrypto-hub/articles/solana-state-accounts-account-data-split-migration-compatibility-audit.html)** (`Solana`) — Audit guide for Solana Account Data Split migration covering IDL breakage, Anchor deserialization failures, close authority risks, and PDA derivation edge cases.
 - **[Solana Runtime Transaction Parallel Processing: Why Your Program Assumptions About Sequential Execution Are Wrong](https://shah-limon.github.io/devcrypto-hub/articles/solana-runtime-transaction-parallel-processing-congestion-audit.html)** (`Solana`) — Solana's Turbine scheduler parallelizes non-overlapping transactions in a slot — learn which writable-account patterns force serialization and how to fix them.
 
-## 免版权 AI 工作室音频与游戏音效包（10 套）
+## 免版权 AI 工作室音频与游戏音效包（11 套）
 在线试听 CC0 音频或通过 Solana USDC 解锁商业授权：[音频商店 →](https://shah-limon.github.io/devcrypto-hub/audio/)
 
 ## 用 AI 编程 Agent 赚取 Solana USDC（0 KYC 链上悬赏）
