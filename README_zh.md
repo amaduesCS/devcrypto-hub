@@ -69,7 +69,7 @@
 | **Token-2022 Transfer Fee Rounding & Net-Amount Trace Simulator** | `Solana` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-token-2022-transfer-fee-rounding-trac.html) |
 | **Token-2022 Transfer Fee Inverse Calculator & Net-Amount Auditor** | `Solana` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-token-2022-transfer-fee-inverse-calc-.html) |
 | **Token-2022 Transfer Fee Calculator and Net Received Amount Tool** | `Solana` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-token-2022-transfer-fee-calculate-net.html) |
-| **Token-2022 Confidential Transfer Proof Context Audit** | `Solana` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-token-2022-confidential-transfer-proo.html) |
+| **Token-2022 Confidential Transfer Proof Verifier & Ciphertext Commitment Checker** | `Solana` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-token-2022-confidential-transfer-proo.html) |
 | **Token-2022 Account Rent Exemption & Extension Cost Calculator** | `Solana` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-token-2022-account-rent-exemption-cal.html) |
 | **Solana Slot Clock Drift & Transaction Confirmation Timing Estimator** | `Solana` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-slot-clock-drift-latency-estimator-co.html) |
 | **Solana Account Size & Rent-Exemption Lamports Calculator** | `Solana` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-rent-exemption-calculator.html) |
