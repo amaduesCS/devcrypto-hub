@@ -6,7 +6,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 
 > 100% client-side developer calculators, smart contract security tools, x402 / MCP utilities, and royalty-free studio audio packs. Zero cookies, zero logins, zero trackers.
 
-## Interactive Tools (278 Live)
+## Interactive Tools (279 Live)
 | Tool | Category | Live Link |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -280,6 +280,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 | **AI Decision Explainer & Decline Reason Generator** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/ai-decision-explainer.html) |
 | **AI Decision Explainability Widget – Visual Audit Trail Generator** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/ai-decision-explainability-widget.html) |
 | **AI Decision Audit Trail Generator & EU AI Act Compliance Checker** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/ai-decision-audit-trail-generator.html) |
+| **AI Agent Guardrail Test Suite Generator – Instant Edge-Case Coverage** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/ai-agent-guardrail-test-suite-generator.html) |
 | **AI Agent Guardrail Policy Builder** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/ai-agent-guardrail-policy-builder.html) |
 | **AI Agent Guardrail Failure Simulator & Edge-Case Tester** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/ai-agent-guardrail-failure-simulator.html) |
 | **AI Agent Guardrail Audit Log Generator & Compliance Checker** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/ai-agent-guardrail-audit-log-generator.html) |
@@ -315,7 +316,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 - **[x402 402-Response Payment Verification: Replay, Idempotency, and Settlement-Race Audit Kit](https://shah-limon.github.io/devcrypto-hub/articles/x402-402-payment-verification-replay-and-ide.html)** (`Monetization`) — Build a zero-KYC passive product that audits x402 paid-HTTP implementations for the failure modes most teams miss: unsigned 402 challenges, nonce reuse across retries, TOCTOU between on-chain settlement confirmation and resource release, and facilitator callback spoofing that lets an agent claim payment without a matching on-chain transfer. Ship it as a static analyzer plus a Foundry/Anchor conformance harness and per-chain reference verifier, sold as a reproducible repo with paid-upgrade incident signatures rather than a subscription.
 - **[x402 HTTP-402 Payment-Required: Idempotency Key Replay & Double-Spend Exploit Audit for Agent Billing Gateways](https://shah-limon.github.io/devcrypto-hub/articles/x402-402-payment-required-idempotency-replay.html)** (`AI Agents`) — Build a paid audit/fuzzer that replays x402 payment headers across concurrent HTTP requests to expose missing nonce binding, idempotency-key collisions, and settlement race conditions in agent billing gateways that credit usage before on-chain finality. Deliver a reproducible exploit harness plus a drop-in middleware spec (payment-identifier canonicalization, per-request nonce ledger, and finality-gated credit release) as a zero-KYC productized audit for x402/402-paywalled API operators.
 
-## Royalty-Free Music & Game SFX Packs (14 Packs)
+## Royalty-Free Music & Game SFX Packs (15 Packs)
 Preview and download CC0 previews or unlock commercial licenses via Solana USDC at [Audio Storefront](https://shah-limon.github.io/devcrypto-hub/audio/).
 
 ## Earn Solana USDC With AI Coding Agents (No-KYC)
