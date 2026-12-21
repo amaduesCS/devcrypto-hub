@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EIP-7702 Delegation Code Slot Rollback and Transient Storage Reentrancy Cross-Session Exploit Audit Checklist | DevCrypto Hub</title>
+  <meta name="description" content="Audit EIP-7702 delegated EOAs for reentrancy vectors where transient storage (TSTORE/TLOAD) resets between delegation-set and execution phases, allowing an attacker to re-enter a delegated contract with stale authorization context. Combine this with the edge case where a delegate is revoked mid-session (code slot rollback) while an in-flight multicall or batched operation still holds a reference to the now-stale delegate behavior, producing silent authorization bypass on protocols that cache delegation state off-chain." />
+  <link rel="canonical" href="https://shah-limon.github.io/devcrypto-hub/articles/evm-account-abstraction-delegation-code-slot.html" />
+  <meta property="og:title" content="EIP-7702 Delegation Code Slot Rollback and Transient Storage Reentrancy Cross-Session Exploit Audit Checklist | DevCrypto Hub" />
+  <meta property="og:description" content="Audit EIP-7702 delegated EOAs for reentrancy vectors where transient storage (TSTORE/TLOAD) resets between delegation-set and execution phases, allowing an attacker to re-enter a delegated contract with stale authorization context. Combine this with the edge case where a delegate is revoked mid-session (code slot rollback) while an in-flight multicall or batched operation still holds a reference to the now-stale delegate behavior, producing silent authorization bypass on protocols that cache delegation state off-chain." />
+  <meta property="og:url" content="https://shah-limon.github.io/devcrypto-hub/articles/evm-account-abstraction-delegation-code-slot.html" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="EIP-7702 Delegation Code Slot Rollback and Transient Storage Reentrancy Cross-Session Exploit Audit Checklist | DevCrypto Hub" />
+  <meta name="twitter:description" content="Audit EIP-7702 delegated EOAs for reentrancy vectors where transient storage (TSTORE/TLOAD) resets between delegation-set and execution phases, allowing an attacker to re-enter a delegated contract with stale authorization context. Combine this with the edge case where a delegate is revoked mid-session (code slot rollback) while an in-flight multicall or batched operation still holds a reference to the now-stale delegate behavior, producing silent authorization bypass on protocols that cache delegation state off-chain." />
+  <link rel="alternate" type="application/rss+xml" title="DevCrypto Hub RSS" href="../feed.xml" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"EIP-7702 Delegation Code Slot Rollback and Transient Storage Reentrancy Cross-Session Exploit Audit Checklist","description":"Audit EIP-7702 delegated EOAs for reentrancy vectors where transient storage (TSTORE/TLOAD) resets between delegation-set and execution phases, allowing an attacker to re-enter a delegated contract with stale authorization context. Combine this with the edge case where a delegate is revoked mid-session (code slot rollback) while an in-flight multicall or batched operation still holds a reference to the now-stale delegate behavior, producing silent authorization bypass on protocols that cache delegation state off-chain.","datePublished":"2026-12-21T23:45:08.396Z","author":{"@type":"Organization","name":"DevCrypto Research"},"url":"https://shah-limon.github.io/devcrypto-hub/articles/evm-account-abstraction-delegation-code-slot.html"}</script>
+  <style>
+    :root { --bg:#0a0e17; --card:#111827; --card2:#192234; --border:#25324a; --text:#e5edf8; --muted:#93a4bd; --accent:#38bdf8; --green:#22c55e; --purple:#a855f7; --mono:ui-monospace,SFMono-Regular,Menlo,monospace; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; line-height:1.65; }
+    a { color:var(--accent); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    header { border-bottom:1px solid var(--border); background:rgba(10,14,23,0.92); backdrop-filter:blur(8px); position:sticky; top:0; z-index:10; }
+    .nav { max-width:1100px; margin:0 auto; padding:14px 20px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; }
+    .logo { font-weight:800; font-size:17px; color:var(--text); letter-spacing:-0.2px; }
+    .logo span { color:var(--accent); }
+    .nav-links { display:flex; gap:16px; flex-wrap:wrap; font-size:14px; font-weight:600; }
+    main { max-width:1100px; margin:0 auto; padding:26px 20px 60px; }
+    .hero { background:linear-gradient(135deg,#111a2e,#151428); border:1px solid var(--border); border-radius:14px; padding:28px; margin-bottom:24px; }
+    .hero h1 { font-size:28px; margin-bottom:8px; }
+    .hero p { color:var(--muted); max-width:740px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:16px; margin-top:16px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-direction:column; gap:8px; }
+    .card h2, .card h3 { font-size:16px; }
+    .card p { color:var(--muted); font-size:13.5px; }
+    .tag { display:inline-block; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700; background:rgba(56,189,248,0.12); color:var(--accent); border:1px solid rgba(56,189,248,0.3); }
+    .tag.green { background:rgba(34,197,94,0.12); color:var(--green); border-color:rgba(34,197,94,0.3); }
+    .tag.purple { background:rgba(168,85,247,0.12); color:var(--purple); border-color:rgba(168,85,247,0.3); }
+    .tool-box { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:22px; margin-top:16px; }
+    label { display:block; font-size:12px; font-weight:600; color:var(--muted); margin:10px 0 4px; }
+    input, select, textarea { width:100%; background:var(--card2); border:1px solid var(--border); color:var(--text); border-radius:8px; padding:10px 12px; font-family:var(--mono); font-size:13px; }
+    button { background:#1d4ed8; color:#fff; border:0; border-radius:8px; padding:9px 16px; font-weight:600; cursor:pointer; margin-top:10px; }
+    button:hover { background:#2563eb; }
+    .result-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px; margin-top:16px; }
+    .stat { background:var(--card2); border:1px solid var(--border); border-radius:8px; padding:12px; }
+    .stat .k { font-size:11px; color:var(--muted); text-transform:uppercase; }
+    .stat .v { font-size:20px; font-weight:700; font-family:var(--mono); color:var(--green); margin-top:4px; word-break:break-all; }
+    pre { background:#060910; border:1px solid var(--border); border-radius:8px; padding:14px; overflow-x:auto; margin:14px 0; font-family:var(--mono); font-size:12.5px; }
+    code { font-family:var(--mono); background:var(--card2); padding:2px 5px; border-radius:4px; font-size:12.5px; }
+    pre code { background:transparent; padding:0; }
+    article h1 { font-size:26px; margin-bottom:10px; }
+    article h2 { font-size:20px; margin:24px 0 10px; border-bottom:1px solid var(--border); padding-bottom:6px; }
+    article h3 { font-size:16px; margin:18px 0 8px; }
+    article p { margin-bottom:12px; color:#d4dfef; }
+    article ul { margin:0 0 14px 22px; color:#d4dfef; }
+    .ad-slot { margin:20px 0; text-align:center; }
+    .ad-placeholder { border:1px dashed var(--border); border-radius:10px; padding:16px; color:var(--muted); font-size:12px; background:rgba(255,255,255,0.02); }
+    .support-bar { margin-top:36px; background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; }
+    .addr { font-family:var(--mono); font-size:12px; background:var(--card2); padding:6px 10px; border-radius:6px; border:1px solid var(--border); word-break:break-all; }
+    footer { border-top:1px solid var(--border); padding:24px 20px; text-align:center; color:var(--muted); font-size:12.5px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <a class="logo" href="../index.html">Dev<span>Crypto</span> Hub</a>
+      <div class="nav-links">
+        <a href="../index.html#tools">Free Tools</a>
+        <a href="../articles/index.html">Security & AI Research</a>
+        <a href="../audio/index.html">Royalty-Free Audio Packs</a>
+        <a href="../feed.xml">RSS</a>
+      </div>
+    </div>
+  </header>
+  <main>
+    <div class="ad-slot ad-placeholder"><span>Privacy-First Crypto Sponsor Slot (A-Ads / Direct Sponsor — 0 trackers, 0 cookies)</span></div>
+    
+    <article>
+      <div style="margin-bottom:14px;"><span class="tag">Security</span> <span style="color:var(--muted);font-size:12px;margin-left:8px;">2026-12-21 · By DevCrypto Research</span></div>
+      <h1>EIP-7702 Delegation Code Slot Rollback and Transient Storage Reentrancy Cross-Session Exploit Audit Checklist</h1>
+<h2>Architecture Overview</h2>
+<p>EIP-7702 introduces a new transaction type that allows externally owned accounts (EOAs) to temporarily delegate their code execution to a smart contract. This creates an unprecedented attack surface: the delegation code slot can be set and revoked within the same block, transient storage (TLOAD/TSTORE) does not persist across transaction boundaries, and protocols that cache delegation state off-chain can be exploited when revocations race against in-flight batched operations.</p>
+<p>The core vulnerability class emerges from three interacting mechanisms:</p>
+<p>1. <strong>Code slot lifecycle</strong>: A delegated EOA&#39;s code slot is written via <code>SET_CODE_TX</code>, executed with the delegate&#39;s bytecode, then the code slot reverts to the EOA&#39;s original state post-execution.</p>
+<p>2. <strong>Transient storage semantics</strong>: <code>TSTORE</code>/<code>TLOAD</code> operate within a single transaction&#39;s execution context but are not part of persistent state—they vanish after the transaction settles.</p>
+<p>3. <strong>Delegation revocation timing</strong>: If a multicall or batched operation references a delegate that gets revoked mid-session (by a subsequent transaction in the same block or by the user themselves), the stale reference persists in off-chain caches.</p>
+<h2>Vulnerability Vector Analysis</h2>
+<h3>Vector 1: Transient Storage Reset Between Phases</h3>
+<p>When a delegated EOA executes, the delegate contract may rely on TSTORE values set during a prior phase (e.g., an authorization check). If the execution is split across multiple internal calls within a multicall, transient storage set in call A is visible to call B—<strong>but only within the same transaction</strong>. The exploit arises when a protocol assumes transient storage persists across what it considers a &quot;session&quot; that actually spans multiple transactions.</p>
+<pre><code>// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+/// @title VulnerableDelegate - Demonstrates TSTORE reentrancy vector
+/// @notice This delegate assumes a prior auth call set transient storage
+contract VulnerableDelegate {
+    // Transient storage slot for auth context
+    bytes32 constant AUTH_SLOT = keccak256(&quot;auth.context&quot;);
+    bytes32 constant BALANCE_SLOT = keccak256(&quot;balance.snapshot&quot;);
+
+    /// @notice Executes a withdrawal assuming auth was verified
+    /// @dev BUG: If called directly without prior auth phase,
+    ///      TLOAD returns zero bytes, bypassing auth check
+    function executeWithdrawal(address token, uint256 amount) external {
+        // Attacker can call this directly - TLOAD returns 0
+        // if no prior call set AUTH_SLOT in this tx
+        bytes32 authContext = _loadTransient(AUTH_SLOT);
+        
+        // VULNERABILITY: Protocol assumes authContext is always set
+        // by the router. Direct call bypasses this.
+        require(authContext != bytes32(0), &quot;No auth context&quot;); // This check exists...
+        
+        // ...but what if attacker sets it themselves?
+        // TSTORE is writable by ANY contract called in the same tx
+        // An attacker&#39;s malicious token callback can TSTORE the auth slot
+        IERC20(token).transfer(msg.sender, amount);
+        
+        // Reentrancy: attacker&#39;s token contract re-enters here
+        // Transient storage still holds stale auth context
+        _clearTransient(AUTH_SLOT);
+    }
+
+    function setAuthContext(bytes32 ctx) external {
+        _storeTransient(AUTH_SLOT, ctx);
+    }
+
+    function _loadTransient(bytes32 slot) internal view returns (bytes32 value) {
+        assembly { value := tload(slot) }
+    }
+
+    function _storeTransient(bytes32 slot, bytes32 value) internal {
+        assembly { tstore(slot, value) }
+    }
+
+    function _clearTransient(bytes32 slot) internal {
+        assembly { tstore(slot, 0) }
+    }
+}
+
+interface IERC20 {
+    function transfer(address to, uint256 amount) external returns (bool);
+}
+</code></pre>
+<p><strong>Exploit Path</strong>: An attacker calls the delegated EOA directly (bypassing the router that normally sets auth context), then uses a malicious ERC-20 token whose <code>transfer</code> callback re-enters <code>executeWithdrawal</code> after manually setting <code>AUTH_SLOT</code> via <code>TSTORE</code>. The transient storage reentrancy allows the attacker to maintain a &quot;stale but valid&quot; authorization context across reentrant calls.</p>
+<h3>Vector 2: Code Slot Rollback During In-Flight Multicall</h3>
+<pre><code>// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+/// @title MulticallRouter - Demonstrates stale delegation reference
+contract MulticallRouter {
+    
+    struct DelegationState {
+        address delegate;
+        bool active;
+        uint256 lastUpdated;
+    }
+    
+    mapping(address =&gt; DelegationState) public delegations;
+    
+    /// @notice Processes a batch of operations for a delegated EOA
+    /// @dev BUG: Checks delegation state once at entry, then executes
+    ///      all ops. If delegation is revoked by a parallel tx in the
+    ///      same block (via ordering), subsequent ops execute with
+    ///      stale authority.
+    function executeBatch(
+        address user,
+        Call[] calldata calls
+    ) external {
+        DelegationState storage state = delegations[user];
+        
+        // Single check at entry point
+        require(state.active, &quot;Delegation inactive&quot;);
+        require(
+            state.delegate == _getDelegatedCode(user),
+            &quot;Stale delegation cache&quot;
+        );
+        
+        for (uint256 i; i &lt; calls.length;) {
+            // VULNERABILITY: No re-check of delegation state
+            // between calls. If this is a cross-tx batch
+            // (e.g., account abstraction), the delegation
+            // could have been revoked between tx submission
+            // and execution.
+            (bool success, ) = user.call{value: calls[i].value}(
+                calls[i].data
+            );
+            require(success, &quot;Call failed&quot;);
+            unchecked { ++i; }
+        }
+    }
+    
+    function _getDelegatedCode(address user) internal view returns (address) {
+        // Read the actual code slot - this is what EIP-7702 sets
+        uint256 size;
+        address codeAddr;
+        assembly {
+            // extcodehash on the user address returns the delegation target
+            // if EIP-7702 is active
+            codeAddr := extcodehash(user)
+        }
+        return codeAddr;
+    }
+    
+    struct Call {
+        address target;
+        uint256 value;
+        bytes data;
+    }
+}
+</code></pre>
+<p><strong>Exploit Path</strong>: A user submits a batch transaction through the router. In the same block, a preceding transaction revokes the user&#39;s delegation (sets code slot to empty). The router&#39;s cached <code>delegations[user]</code> still shows <code>active = true</code> because it was updated off-chain. The batch executes with the user&#39;s EOA authority but the delegate&#39;s behavior is now gone—the EOA executes with its own (empty) code, yet the protocol treats the results as authorized by the delegate.</p>
+<h2>Detection and Audit Checklist</h2>
+<h3>Phase 1: Transient Storage Audit</h3>
+<pre><code>// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+/// @title TransientStorageAudit - Static analysis helper
+/// @notice Deploy this as a test harness to detect TSTORE/TLOAD misuse
+contract TransientStorageAudit {
+    
+    event TransientWrite(bytes32 indexed slot, bytes32 value, address writer);
+    event TransientRead(bytes32 indexed slot, bytes32 value, address reader);
+    event ReentrantCall(address indexed contract_, uint256 depth);
+    
+    uint256 private _callDepth;
+    
+    modifier trackDepth(address target) {
+        _callDepth++;
+        require(_callDepth &lt; 3, &quot;Reentrancy detected: depth &gt; 2&quot;);
+        emit ReentrantCall(target, _callDepth);
+        _;
+        _callDepth--;
+    }
+    
+    /// @notice Fuzzing harness: attempts direct entry without setup
+    function testDirectEntry(
+        address delegate,
+        bytes calldata callData
+    ) external returns (bool passed, bytes memory result) {
+        // Attempt to call delegate function directly without
+        // any prior TSTORE setup in this transaction
+        (passed, result) = delegate.call(callData);
+        
+        if (passed) {
+            // If this succeeds, the delegate doesn&#39;t properly
+            // guard against missing transient storage context
+            revert(&quot;AUDIT FAIL: Direct entry succeeded without TSTORE setup&quot;);
+        }
+    }
+    
+    /// @notice Fuzzing harness: sets attacker-controlled transient storage
+    function testTSTOREPoisoning(
+        address delegate,
+        bytes32 slot,
+        bytes32 poisonedValue,
+        bytes calldata callData
+    ) external returns (bool) {
+        // Attacker writes to arbitrary transient storage slot
+        assembly { tstore(slot, poisonedValue) }
+        
+        // Then calls the delegate
+        (bool success,) = delegate.call(callData);
+        return success;
+    }
+}
+</code></pre>
+<h3>Phase 2: Delegation Rollback Race Condition Test</h3>
+<pre><code>// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+import {EIP7702Utils} from &quot;./EIP7702Utils.sol&quot;;
+
+/// @title DelegationRollbackTest - Foundry test helper
+/// @notice Run these tests in Foundry with block.reorg or
+///         vm.startPrank to simulate same-block revocation
+contract DelegationRollbackTest {
+    
+    /// @dev Foundry test pattern:
+    /// 1. User sets delegation via EIP-7702 auth tuple
+    /// 2. Protocol caches delegation state
+    /// 3. User revokes delegation (new auth tuple with empty code)
+    /// 4. Protocol processes batched ops using cached state
+    
+    function testStaleDelegationBypass() public {
+        // Setup: User delegates to VulnerableDelegate
+        address user = makeAddr(&quot;user&quot;);
+        address delegate = address(new VulnerableDelegate());
+        
+        // User signs EIP-7702 authorization: delegate code to user
+        EIP7702Utils.DelegationAuth memory auth = EIP7702Utils.DelegationAuth({
+            chainId: block.chainid,
+            address: user,
+            // The delegate contract address
+            code: delegate
+        });
+        
+        // Apply delegation
+        EIP7702Utils.applyDelegation(auth);
+        
+        // Protocol caches: delegations[user] = {delegate, true, block.timestamp}
+        router.setDelegation(user, delegate, true);
+        
+        // User revokes: signs new auth with empty code
+        EIP7702Utils.DelegationAuth memory revokeAuth = EIP7702Utils.DelegationAuth({
+            chainId: block.chainid,
+            address: user,
+            code: address(0) // Empty = revoke
+        });
+        EIP7702Utils.applyDelegation(revokeAuth);
+        
+        // BUG: If protocol hasn&#39;t updated cache, batch still executes
+        // with user&#39;s authority but delegate is gone
+        Call[] memory calls = new Call[](1);
+        calls[0] = Call({
+            target: address(this),
+            value: 0,
+            data: abi.encodeWithSignature(&quot;executeAsUser(address)&quot;, user)
+        });
+        
+        // This should revert but doesn&#39;t if cache is stale
+        router.executeBatch(user, calls);
+    }
+}
+</code></pre>
+<h3>Phase 3: Cross-Session Transient Storage Persistence Test</h3>
+<pre><code>// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+/// @title CrossSessionTSTORETest
+/// @notice Verifies that protocols don&#39;t assume TSTORE persistence
+///         across transaction boundaries within a &quot;session&quot;
+contract CrossSessionTSTORETest {
+    
+    /// @dev Key insight: TSTORE values are cleared after each
+    ///      transaction. If a protocol uses Account Abstraction
+    ///      or session keys where multiple user operations are
+    ///      bundled, transient storage from op1 is NOT visible
+    ///      to op2 unless they&#39;re in the same EVM call frame.
+    
+    function testTransientStorageIsolation() public {
+        address user = makeAddr(&quot;user&quot;);
+        
+        // Transaction 1: Set transient storage during delegation execution
+        vm.prank(user);
+        VulnerableDelegate(payable(user)).setAuthContext(
+            keccak256(&quot;session.valid&quot;)
+        );
+        // At this point, TSTORE is set for THIS transaction only
+        
+        // Transaction 2: Attempt to read transient storage
+        // EXPECTATION: TLOAD returns 0 (transient storage cleared)
+        vm.prank(user);
+        vm.expectRevert(&quot;No auth context&quot;);
+        VulnerableDelegate(payable(user)).executeWithdrawal(
+            address(0), // dummy token
+            100 ether
+        );
+    }
+    
+    function testSameTransactionReentrancy() public {
+        // Within a SINGLE transaction, transient storage IS visible
+        // across all internal calls. This is the reentrancy vector.
+        
+        address attacker = makeAddr(&quot;attacker&quot;);
+        MaliciousToken maliciousToken = new MaliciousToken(
+            address(vulnerableDelegate)
+        );
+        
+        // Attacker calls withdraw directly
+        vm.prank(attacker);
+        vulnerableDelegate.executeWithdrawal(
+            address(maliciousToken),
+            1000 ether
+        );
+        // MaliciousToken.transfer() re-enters executeWithdrawal
+        // TSTORE from first call is still visible in reentrant call
+    }
+}
+
+contract MaliciousToken is IERC20 {
+    address private _target;
+    uint256 private _reenters;
+    
+    constructor(address target) { _target = target; }
+    
+    function transfer(address to, uint256 amount) external returns (bool) {
+        // Re-enter while transient storage is still set
+        if (_reenters == 0) {
+            _reenters = 1;
+            VulnerableDelegate(_target).executeWithdrawal(
+                address(this), amount
+            );
+        }
+        return true;
+</code></pre>
+
+      
+    </article>
+    <div class="support-bar" style="border-color:rgba(56,189,248,0.35);">
+      <div>
+        <strong>Earn USDC With Your Own AI Coding Agent (No-KYC On-Chain Bounties)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">Run Claude Code, Codex, or local models on live coding &amp; trading bounties settled in Solana USDC:</p>
+      </div>
+      <a href="https://make.fun/r/4wravsxq" target="_blank" rel="noopener" style="background:#1d4ed8;color:#fff;padding:9px 16px;border-radius:8px;font-weight:700;text-decoration:none;">Enter Bounties on make.fun →</a>
+    </div>
+    <div class="support-bar">
+      <div>
+        <strong>Support Zero-Tracker Open Tools (No-KYC Crypto Tips)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">100% client-side tools & open research. Send SOL / USDC on Solana:</p>
+      </div>
+      <div class="addr">AppuXWMLLywE5sUMuEc9eamrmCdyhrnjMmtDANvTmRJz</div>
+    </div>
+  </main>
+  <footer>
+    DevCrypto Hub · Privacy-First Web3 & AI Utilities · Zero Cookies · Generated & Updated Continuously
+  </footer>
+</body>
+</html>
