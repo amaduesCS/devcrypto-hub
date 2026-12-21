@@ -4,9 +4,9 @@
 
 ライブサイト: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah-limon.github.io/devcrypto-hub/feed.xml** | AIインデックス: **https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% ブラウザ完結・登録不要・Cookieゼロ。**464 個の開発者ツール**、**621 本のセキュリティ・AI収益化ガイド**、**22 セットのロイヤリティフリー音源**を無料公開中。
+> 100% ブラウザ完結・登録不要・Cookieゼロ。**465 個の開発者ツール**、**621 本のセキュリティ・AI収益化ガイド**、**22 セットのロイヤリティフリー音源**を無料公開中。
 
-## インタラクティブツール一覧 (464)
+## インタラクティブツール一覧 (465)
 - **[Solana Lamports, SOL & Priority Fee Calculator](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html)** (`Solana`) — Convert SOL to Lamports, estimate Solana compute unit priority fees in micro-lamports, and calculate USD cost instantly.
 - **[EVM Wei / Gwei / ETH & Gas Cost Calculator](https://shah-limon.github.io/devcrypto-hub/tools/evm-gas-calculator.html)** (`EVM / Solidity`) — Convert Wei, Gwei, and ETH accurately and estimate EIP-1559 Ethereum, Base, and Arbitrum transaction gas costs.
 - **[DeFi Impermanent Loss & APY/APR Compounding Calculator](https://shah-limon.github.io/devcrypto-hub/tools/defi-il-calculator.html)** (`DeFi Math`) — Simulate Uniswap v2/v3 / Raydium 50-50 liquidity pool impermanent loss vs HODL and compute exact daily compounding APY.
@@ -460,6 +460,7 @@
 - **[AI Content Ops Audit Dashboard & Daily Plan Generator](https://shah-limon.github.io/devcrypto-hub/tools/ai-content-ops-audit-dashboard.html)** (`AI Agents`) — Audit your short-form content metrics, compute CTR and completion ratios, run one-variable A/B experiments, and generate a daily content plan — all client-side.
 - **[AI Content Metrics Auditor & Experiment Planner](https://shah-limon.github.io/devcrypto-hub/tools/ai-content-metrics-auditor.html)** (`AI Agents`) — Audit your AI-generated content metrics, diagnose bottlenecks, and generate a one-variable experiment plan with a client-side calculator.
 - **[AI Agent Revenue Model Picker & Monetization Simulator](https://shah-limon.github.io/devcrypto-hub/tools/ai-agent-revenue-model-picker.html)** (`AI Agents`) — Instantly discover which monetization model fits your AI agent — compare 12 revenue strategies with projected income, effort, and scalability scores in one interactive tool.
+- **[AI Agent Revenue Case Study Extractor & Monetization Model Analyzer](https://shah-limon.github.io/devcrypto-hub/tools/ai-agent-revenue-case-study-extractor.html)** (`AI Agents`) — Paste any AI agent product description, video transcript, or landing page URL to auto-extract revenue model, pricing tiers, target customer, and tool stack—then compare against 50+ known agent business models.
 - **[AI Agent Guardrail Test Suite Generator – Instant Edge-Case Coverage](https://shah-limon.github.io/devcrypto-hub/tools/ai-agent-guardrail-test-suite-generator.html)** (`AI Agents`) — Paste your AI agent system prompt and instantly generate a comprehensive test suite of prompt injection attacks, edge cases, and refusal scenarios to validate guardrails before deployment.
 - **[AI Agent Guardrail Policy Builder](https://shah-limon.github.io/devcrypto-hub/tools/ai-agent-guardrail-policy-builder.html)** (`AI Agents`) — Configure guardrail policies for AI agents and export as YAML/JSON for popular frameworks like LangChain, CrewAI, and AutoGen.
 - **[AI Agent Guardrail Failure Simulator & Edge-Case Tester](https://shah-limon.github.io/devcrypto-hub/tools/ai-agent-guardrail-failure-simulator.html)** (`AI Agents`) — Simulate edge-case prompts against your AI agent guardrails to discover failure modes before deployment — free interactive tester with visual decision-tree output.
