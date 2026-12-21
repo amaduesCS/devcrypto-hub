@@ -4,9 +4,9 @@
 
 라이브 사이트: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah-limon.github.io/devcrypto-hub/feed.xml** | AI 인덱스: **https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% 브라우저 로컬 실행 · 로그인/쿠키 없음. **134개 개발자 유틸리티**, **139개 보안·AI 수익화 가이드**, **10개 로열티 프리 오디오 팩** 무료 제공.
+> 100% 브라우저 로컬 실행 · 로그인/쿠키 없음. **135개 개발자 유틸리티**, **139개 보안·AI 수익화 가이드**, **10개 로열티 프리 오디오 팩** 무료 제공.
 
-## 무료 온라인 도구 (134개 라이브)
+## 무료 온라인 도구 (135개 라이브)
 - **[Solana Lamports, SOL & Priority Fee Calculator](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html)** (`Solana`) — Convert SOL to Lamports, estimate Solana compute unit priority fees in micro-lamports, and calculate USD cost instantly.
 - **[EVM Wei / Gwei / ETH & Gas Cost Calculator](https://shah-limon.github.io/devcrypto-hub/tools/evm-gas-calculator.html)** (`EVM / Solidity`) — Convert Wei, Gwei, and ETH accurately and estimate EIP-1559 Ethereum, Base, and Arbitrum transaction gas costs.
 - **[DeFi Impermanent Loss & APY/APR Compounding Calculator](https://shah-limon.github.io/devcrypto-hub/tools/defi-il-calculator.html)** (`DeFi Math`) — Simulate Uniswap v2/v3 / Raydium 50-50 liquidity pool impermanent loss vs HODL and compute exact daily compounding APY.
@@ -74,6 +74,7 @@
 - **[Nostr NIP-04/NIP-44 DM Ciphertext Inspector (Client-Side)](https://shah-limon.github.io/devcrypto-hub/tools/nostr-nip04-nip44-dm-ciphertext-inspector-cl.html)** (`DevTools`) — Decrypt, validate, and inspect Nostr NIP-04 and NIP-44 direct-message events entirely in your browser with no backend, no key upload, and no network calls.
 - **[MCP Tool Schema Validator & JSON Schema Linter](https://shah-limon.github.io/devcrypto-hub/tools/mcp-tool-schema-validator.html)** (`AI Agents`) — Validate MCP tool definitions against JSON Schema, catch unsafe input patterns, and generate hardened schemas in your browser.
 - **[MCP Tool Schema Breaking-Change Diff Detector](https://shah-limon.github.io/devcrypto-hub/tools/mcp-tool-schema-jsonschema-diff-breaking-cha.html)** (`DevTools`) — Paste two JSON Schema versions and instantly see added/removed/modified properties, new required fields, type changes, and breaking vs non-breaking classification for MCP tool schema migrations.
+- **[MCP Server VRAM & GPU Capacity Planner for Local LLM Ops](https://shah-limon.github.io/devcrypto-hub/tools/mcp-server-vram-gpu-capacity-planner-local-l.html)** (`MCP Server`) — Estimate total GPU VRAM, KV-cache memory, and concurrent MCP tool-server capacity for local LLM deployments from model size, quantization, context length, and tool-schema overhead.
 - **[MCP Tool Schema → JSON-RPC Payload & Token Budget Estimator](https://shah-limon.github.io/devcrypto-hub/tools/mcp-server-tool-schema-to-jsonrpc-token-budg.html)** (`AI Agents`) — Paste MCP tool definitions and sample calls to compute exact JSON-RPC payload sizes, per-tool token overhead, and context-window cost before wiring an MCP server to an LLM.
 - **[MCP Server Tool Schema Diff & Compatibility Checker](https://shah-limon.github.io/devcrypto-hub/tools/mcp-server-tool-schema-diff-compatibility-ch.html)** (`DevTools`) — Compare two MCP server tool manifests to detect breaking schema changes, removed tools, and unsafe parameter renames before upgrading clients.
 - **[MCP Server Tool Schema & Capability Manifest Generator](https://shah-limon.github.io/devcrypto-hub/tools/mcp-server-tool-schema-capability-manifest-g.html)** (`AI Agents`) — Generate a valid MCP server capability manifest and per-tool JSON schemas from a plain list of tool names, descriptions, and parameters, ready to paste into your server or client config.
