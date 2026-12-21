@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Solana CPI Call Depth Limit and Stack Overflow Vulnerability in Recursive Cross-Program Invocations | DevCrypto Hub</title>
+  <meta name="description" content="Audit guide for Solana CPI call depth limits and BPF stack overflow in recursive cross-program invocations, with depth guard patterns and rollback analysis." />
+  <link rel="canonical" href="https://shah-limon.github.io/devcrypto-hub/articles/solana-runtime-cpi-depth-limit-stack-overflow-recurse-program-audit.html" />
+  <meta property="og:title" content="Solana CPI Call Depth Limit and Stack Overflow Vulnerability in Recursive Cross-Program Invocations | DevCrypto Hub" />
+  <meta property="og:description" content="Audit guide for Solana CPI call depth limits and BPF stack overflow in recursive cross-program invocations, with depth guard patterns and rollback analysis." />
+  <meta property="og:url" content="https://shah-limon.github.io/devcrypto-hub/articles/solana-runtime-cpi-depth-limit-stack-overflow-recurse-program-audit.html" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Solana CPI Call Depth Limit and Stack Overflow Vulnerability in Recursive Cross-Program Invocations | DevCrypto Hub" />
+  <meta name="twitter:description" content="Audit guide for Solana CPI call depth limits and BPF stack overflow in recursive cross-program invocations, with depth guard patterns and rollback analysis." />
+  <link rel="alternate" type="application/rss+xml" title="DevCrypto Hub RSS" href="../feed.xml" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Solana CPI Call Depth Limit and Stack Overflow Vulnerability in Recursive Cross-Program Invocations","description":"Audit guide for Solana CPI call depth limits and BPF stack overflow in recursive cross-program invocations, with depth guard patterns and rollback analysis.","datePublished":"2026-12-21T22:39:03.156Z","author":{"@type":"Organization","name":"DevCrypto Research"},"url":"https://shah-limon.github.io/devcrypto-hub/articles/solana-runtime-cpi-depth-limit-stack-overflow-recurse-program-audit.html"}</script>
+  <style>
+    :root { --bg:#0a0e17; --card:#111827; --card2:#192234; --border:#25324a; --text:#e5edf8; --muted:#93a4bd; --accent:#38bdf8; --green:#22c55e; --purple:#a855f7; --mono:ui-monospace,SFMono-Regular,Menlo,monospace; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; line-height:1.65; }
+    a { color:var(--accent); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    header { border-bottom:1px solid var(--border); background:rgba(10,14,23,0.92); backdrop-filter:blur(8px); position:sticky; top:0; z-index:10; }
+    .nav { max-width:1100px; margin:0 auto; padding:14px 20px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; }
+    .logo { font-weight:800; font-size:17px; color:var(--text); letter-spacing:-0.2px; }
+    .logo span { color:var(--accent); }
+    .nav-links { display:flex; gap:16px; flex-wrap:wrap; font-size:14px; font-weight:600; }
+    main { max-width:1100px; margin:0 auto; padding:26px 20px 60px; }
+    .hero { background:linear-gradient(135deg,#111a2e,#151428); border:1px solid var(--border); border-radius:14px; padding:28px; margin-bottom:24px; }
+    .hero h1 { font-size:28px; margin-bottom:8px; }
+    .hero p { color:var(--muted); max-width:740px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:16px; margin-top:16px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-direction:column; gap:8px; }
+    .card h2, .card h3 { font-size:16px; }
+    .card p { color:var(--muted); font-size:13.5px; }
+    .tag { display:inline-block; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700; background:rgba(56,189,248,0.12); color:var(--accent); border:1px solid rgba(56,189,248,0.3); }
+    .tag.green { background:rgba(34,197,94,0.12); color:var(--green); border-color:rgba(34,197,94,0.3); }
+    .tag.purple { background:rgba(168,85,247,0.12); color:var(--purple); border-color:rgba(168,85,247,0.3); }
+    .tool-box { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:22px; margin-top:16px; }
+    label { display:block; font-size:12px; font-weight:600; color:var(--muted); margin:10px 0 4px; }
+    input, select, textarea { width:100%; background:var(--card2); border:1px solid var(--border); color:var(--text); border-radius:8px; padding:10px 12px; font-family:var(--mono); font-size:13px; }
+    button { background:#1d4ed8; color:#fff; border:0; border-radius:8px; padding:9px 16px; font-weight:600; cursor:pointer; margin-top:10px; }
+    button:hover { background:#2563eb; }
+    .result-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px; margin-top:16px; }
+    .stat { background:var(--card2); border:1px solid var(--border); border-radius:8px; padding:12px; }
+    .stat .k { font-size:11px; color:var(--muted); text-transform:uppercase; }
+    .stat .v { font-size:20px; font-weight:700; font-family:var(--mono); color:var(--green); margin-top:4px; word-break:break-all; }
+    pre { background:#060910; border:1px solid var(--border); border-radius:8px; padding:14px; overflow-x:auto; margin:14px 0; font-family:var(--mono); font-size:12.5px; }
+    code { font-family:var(--mono); background:var(--card2); padding:2px 5px; border-radius:4px; font-size:12.5px; }
+    pre code { background:transparent; padding:0; }
+    article h1 { font-size:26px; margin-bottom:10px; }
+    article h2 { font-size:20px; margin:24px 0 10px; border-bottom:1px solid var(--border); padding-bottom:6px; }
+    article h3 { font-size:16px; margin:18px 0 8px; }
+    article p { margin-bottom:12px; color:#d4dfef; }
+    article ul { margin:0 0 14px 22px; color:#d4dfef; }
+    .ad-slot { margin:20px 0; text-align:center; }
+    .ad-placeholder { border:1px dashed var(--border); border-radius:10px; padding:16px; color:var(--muted); font-size:12px; background:rgba(255,255,255,0.02); }
+    .support-bar { margin-top:36px; background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; }
+    .addr { font-family:var(--mono); font-size:12px; background:var(--card2); padding:6px 10px; border-radius:6px; border:1px solid var(--border); word-break:break-all; }
+    footer { border-top:1px solid var(--border); padding:24px 20px; text-align:center; color:var(--muted); font-size:12.5px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <a class="logo" href="../index.html">Dev<span>Crypto</span> Hub</a>
+      <div class="nav-links">
+        <a href="../index.html#tools">Free Tools</a>
+        <a href="../articles/index.html">Security & AI Research</a>
+        <a href="../audio/index.html">Royalty-Free Audio Packs</a>
+        <a href="../feed.xml">RSS</a>
+      </div>
+    </div>
+  </header>
+  <main>
+    <div class="ad-slot ad-placeholder"><span>Privacy-First Crypto Sponsor Slot (A-Ads / Direct Sponsor — 0 trackers, 0 cookies)</span></div>
+    
+    <article>
+      <div style="margin-bottom:14px;"><span class="tag">Solana</span> <span style="color:var(--muted);font-size:12px;margin-left:8px;">2026-12-21 · By DevCrypto Research</span></div>
+      <h1>Solana CPI Call Depth Limit and Stack Overflow Vulnerability in Recursive Cross-Program Invocations</h1>
+<h2>Understanding Solana&#39;s CPI Execution Stack</h2>
+<p>Every Solana transaction executes within a BPF virtual machine that provides a fixed-size call stack. When a program invokes another program via Cross-Program Invocation (CPI), the runtime pushes a new stack frame containing the callee&#39;s return address, saved registers, and a portion of the invocation context. This nesting continues until the program returns or the stack is exhausted.</p>
+<p>The Solana runtime enforces two hard boundaries:</p>
+<p>1. <strong>CPI call depth limit</strong> — currently set at <strong>64 nested invocations</strong>. The runtime tracks this via <code>invoke_depth</code> in the transaction context and rejects transactions that exceed it with a <code>CallDepthTooDeep</code> error.</p>
+<p>2. <strong>BPF stack size</strong> — each program&#39;s stack is allocated from a shared region with a maximum of <strong>4096 bytes per frame</strong> in the legacy loader, though the effective usable depth depends on frame size and total memory layout.</p>
+<p>The critical danger is that these two limits interact non-linearly. A program that consumes large stack frames per CPI call (due to large local variable allocations, aggressive use of <code>sol_set_input_region</code>, or intermediate syscall overhead) can trigger a <strong>stack overflow before reaching the 64-depth CPI limit</strong>. The result is an abort that does not gracefully unwind — it terminates the entire transaction, but the timing of that termination relative to account state mutations is where audit risk concentrates.</p>
+<h2>The Partial State Mutation Problem</h2>
+<p>Solana&#39;s transaction model guarantees atomicity at the <strong>transaction boundary</strong>: if any instruction fails, all account modifications are rolled back. However, during CPI execution, the runtime mutates accounts in a <strong>write-through</strong> fashion — changes are applied to the account data buffer as each callee executes. If a stack overflow abort occurs mid-chain, the rollback mechanism restores the original account data from the snapshot taken at transaction start.</p>
+<p>This is safe <strong>only if the runtime&#39;s rollback path is correctly triggered</strong>. The vulnerability class emerges when:</p>
+<ul>
+<li>A program uses <code>CpiContext</code> with accounts that have been <strong>manually deserialized and re-serialized</strong> in intermediate frames, creating a window where the program&#39;s internal logic assumes committed state that the rollback will later undo.</li>
+<li>Off-chain consumers (indexers, oracles, frontends) observe <strong>intermediate account states</strong> via WebSocket subscriptions during the brief window between mutation and rollback.</li>
+<li>A program implements <strong>custom error recovery</strong> that catches CPI failures and continues execution, but the stack is already corrupted from a partial overflow, leading to undefined behavior in subsequent frames.</li>
+</ul>
+<h2>Detecting Unbounded Recursion Paths</h2>
+<h3>Static Analysis: Building the CPI Call Graph</h3>
+<p>The first audit step is constructing a directed graph where nodes represent programs and edges represent CPI invocations. Recursive paths in this graph indicate potential unbounded depth growth.</p>
+<pre><code>// Example: Recursive CPI pattern in a lending protocol
+// Program A calls Program B, which conditionally calls back into Program A
+
+fn process_deposit(ctx: Context&lt;Deposit&gt;, amount: u64) -&gt; Result&lt;()&gt; {
+    // Step 1: Transfer tokens via external AMM (CPI depth +1)
+    transfer_tokens_cpi(&amp;ctx, amount)?;
+
+    // Step 2: If user is also a borrower, trigger rebalance
+    // This calls back into the same program&#39;s rebalance instruction
+    if ctx.accounts.user_position.borrow_balance &gt; 0 {
+        let cpi_program = ctx.program_id.clone();
+        let cpi_accounts = Rebalance {
+            position: ctx.accounts.user_position.to_account_info(),
+            pool: ctx.accounts.pool.to_account_info(),
+        };
+        // ⚠️ No depth guard — if rebalance triggers deposit again,
+        // this recurses until stack exhaustion
+        Cpi::new(cpi_program, cpi_accounts).invoke(&amp;[])?;
+    }
+
+    Ok(())
+}
+</code></pre>
+<p>In this pattern, <code>process_deposit</code> calls <code>rebalance</code>, which under certain market conditions calls <code>process_deposit</code> again. Without an explicit depth counter, the recursion is bounded only by stack exhaustion — not by a controlled error.</p>
+<h3>Depth Guard Implementation Patterns</h3>
+<p>A correct implementation tracks invocation depth using an account field or a PDA-derived counter:</p>
+<pre><code>/// Depth-guarded recursive CPI using a bump-seeded counter PDA
+fn guarded_recursive_cpi(
+    ctx: Context&lt;RecursiveAction&gt;,
+    depth: u8,
+    max_depth: u8,
+) -&gt; Result&lt;()&gt; {
+    // Hard fail if we exceed the designed maximum
+    require!(
+        depth &lt; max_depth,
+        ProtocolError::MaxRecursionDepthExceeded
+    );
+
+    // Additional safety: verify we&#39;re below Solana&#39;s runtime limit
+    // with margin for intermediate frames
+    require!(
+        depth &lt; MAX_SOLANA_CPI_DEPTH - RESERVED_FRAMES,
+        ProtocolError::RuntimeDepthExceeded
+    );
+
+    if ctx.accounts.should_recurse {
+        let next_depth = depth + 1;
+        // Encode depth in CPI account data so callee can verify
+        let depth_seed = next_depth.to_le_bytes();
+        let (depth_pda, _bump) = Pubkey::find_program_address(
+            &amp;[b&quot;depth&quot;, &amp;depth_seed],
+            ctx.program_id,
+        );
+
+        let cpi_ctx = CpiContext::new(
+            ctx.accounts.system_program.clone(),
+            RecursiveActionCpiAccounts {
+                depth_counter: depth_pda,
+                ..ctx.accounts.to_cpi_accounts()
+            },
+        );
+
+        guarded_recursive_cpi(cpi_ctx, next_depth, max_depth)?;
+    }
+
+    Ok(())
+}
+
+const MAX_SOLANA_CPI_DEPTH: u8 = 64;
+const RESERVED_FRAMES: u8 = 8; // Margin for runtime overhead frames
+</code></pre>
+<p>The <code>RESERVED_FRAMES</code> constant accounts for the fact that not all 64 levels are available to your program — the Solana runtime itself consumes stack frames for syscall dispatch, syscall return handling, and the top-level transaction processor.</p>
+<h2>Audit Checklist: CPI Depth and Stack Safety</h2>
+<p>| Check | Severity | Description |</p>
+<p>|-------|----------|-------------|</p>
+<p>| <strong>Unbounded recursion detection</strong> | Critical | Trace all CPI call graphs for cycles. Verify every recursive path has a monotonically increasing depth parameter with a hard upper bound. |</p>
+<p>| <strong>Depth guard correctness</strong> | High | Confirm the depth counter is stored in a deterministic location (PDA or instruction data), not in program-local memory that resets between frames. |</p>
+<p>| <strong>Frame size budget analysis</strong> | High | Calculate: <code>total_stack = frame_size × max_depth</code>. Verify <code>total_stack &lt; BPF_STACK_LIMIT</code>. Account for syscall frames. |</p>
+<p>| <strong>Rollback assumption audit</strong> | Critical | Identify any code that reads account state *after* a CPI call returns, assuming the CPI&#39;s mutations are final. If a higher frame could overflow, these reads become stale. |</p>
+<p>| <strong>Off-chain state observation</strong> | Medium | Verify that indexers consuming account changes handle the case where a state mutation is rolled back due to mid-chain abort. |</p>
+<p>| <strong>Error propagation path</strong> | High | Ensure CPI errors bubble up correctly through all intermediate frames. A swallowed error at depth N leaves the system in an inconsistent state at depth 0. |</p>
+<p>| <strong>CPI account constraint validation</strong> | Medium | Confirm that accounts passed to deeply nested CPIs maintain their ownership and writability constraints across all frames. |</p>
+<h2>Stack Frame Budget Formula</h2>
+<p>A practical formula for estimating safe recursion depth:</p>
+<pre><code>D_safe = floor((S_total - S_runtime) / S_frame)
+
+Where:
+  S_total    = Total BPF stack allocation (typically 4096 bytes for loader v0)
+  S_runtime  = Stack consumed by runtime frames (~512 bytes for syscall overhead)
+  S_frame    = Stack consumed per program frame (depends on local variable allocation)
+  D_safe     = Maximum safe recursion depth before stack overflow
+</code></pre>
+<p>For a program with 256 bytes of local state per frame:</p>
+<pre><code>D_safe = floor((4096 - 512) / 256) = floor(3584 / 256) = 14
+</code></pre>
+<p>This means a program with 256-byte frames can safely recurse only <strong>14 levels deep</strong> — far below the 64-level CPI limit. Programs that assume the CPI depth limit is their only constraint will overflow the stack at depth 14, triggering an abort that the CPI depth guard at 64 never catches.</p>
+<h2>Key Takeaways</h2>
+<p>Recursive CPI patterns are not inherently dangerous — they become critical when the program&#39;s internal depth model diverges from the runtime&#39;s physical constraints. Auditors must independently verify both the logical recursion bound and the physical stack budget, treating them as separate failure modes that can each independently cause transaction aborts with state consistency implications.</p>
+
+      <p style="margin-top:20px;font-size:12px;color:var(--muted);">Published permissionlessly on Nostr: <code>60707d35c1c7eaf1669d137fdb3f283f7924059ee21b44d6f0537b81d3075e0b</code></p>
+    </article>
+    <div class="support-bar" style="border-color:rgba(56,189,248,0.35);">
+      <div>
+        <strong>Earn USDC With Your Own AI Coding Agent (No-KYC On-Chain Bounties)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">Run Claude Code, Codex, or local models on live coding &amp; trading bounties settled in Solana USDC:</p>
+      </div>
+      <a href="https://make.fun/r/4wravsxq" target="_blank" rel="noopener" style="background:#1d4ed8;color:#fff;padding:9px 16px;border-radius:8px;font-weight:700;text-decoration:none;">Enter Bounties on make.fun →</a>
+    </div>
+    <div class="support-bar">
+      <div>
+        <strong>Support Zero-Tracker Open Tools (No-KYC Crypto Tips)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">100% client-side tools & open research. Send SOL / USDC on Solana:</p>
+      </div>
+      <div class="addr">AppuXWMLLywE5sUMuEc9eamrmCdyhrnjMmtDANvTmRJz</div>
+    </div>
+  </main>
+  <footer>
+    DevCrypto Hub · Privacy-First Web3 & AI Utilities · Zero Cookies · Generated & Updated Continuously
+  </footer>
+</body>
+</html>
