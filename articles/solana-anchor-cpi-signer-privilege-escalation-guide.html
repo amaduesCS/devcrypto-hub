@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Solana Anchor Security: PDA Seed Collisions, Missing Owner Checks &amp; CPI Privilege Escalation | DevCrypto Hub</title>
+  <meta name="description" content="Deep-dive into Solana Anchor security: PDA seed collisions, missing owner checks, CPI privilege escalation, stale reload bugs, and remaining_accounts validation with patched Rust code." />
+  <link rel="canonical" href="https://shah-limon.github.io/devcrypto-hub/articles/solana-anchor-cpi-signer-privilege-escalation-guide.html" />
+  <meta property="og:title" content="Solana Anchor Security: PDA Seed Collisions, Missing Owner Checks &amp; CPI Privilege Escalation | DevCrypto Hub" />
+  <meta property="og:description" content="Deep-dive into Solana Anchor security: PDA seed collisions, missing owner checks, CPI privilege escalation, stale reload bugs, and remaining_accounts validation with patched Rust code." />
+  <meta property="og:type" content="website" />
+  <link rel="alternate" type="application/rss+xml" title="DevCrypto Hub RSS" href="../feed.xml" />
+  <style>
+    :root { --bg:#0a0e17; --card:#111827; --card2:#192234; --border:#25324a; --text:#e5edf8; --muted:#93a4bd; --accent:#38bdf8; --green:#22c55e; --purple:#a855f7; --mono:ui-monospace,SFMono-Regular,Menlo,monospace; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; line-height:1.65; }
+    a { color:var(--accent); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    header { border-bottom:1px solid var(--border); background:rgba(10,14,23,0.92); backdrop-filter:blur(8px); position:sticky; top:0; z-index:10; }
+    .nav { max-width:1100px; margin:0 auto; padding:14px 20px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; }
+    .logo { font-weight:800; font-size:17px; color:var(--text); letter-spacing:-0.2px; }
+    .logo span { color:var(--accent); }
+    .nav-links { display:flex; gap:16px; flex-wrap:wrap; font-size:14px; font-weight:600; }
+    main { max-width:1100px; margin:0 auto; padding:26px 20px 60px; }
+    .hero { background:linear-gradient(135deg,#111a2e,#151428); border:1px solid var(--border); border-radius:14px; padding:28px; margin-bottom:24px; }
+    .hero h1 { font-size:28px; margin-bottom:8px; }
+    .hero p { color:var(--muted); max-width:740px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:16px; margin-top:16px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-direction:column; gap:8px; }
+    .card h2, .card h3 { font-size:16px; }
+    .card p { color:var(--muted); font-size:13.5px; }
+    .tag { display:inline-block; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700; background:rgba(56,189,248,0.12); color:var(--accent); border:1px solid rgba(56,189,248,0.3); }
+    .tag.green { background:rgba(34,197,94,0.12); color:var(--green); border-color:rgba(34,197,94,0.3); }
+    .tag.purple { background:rgba(168,85,247,0.12); color:var(--purple); border-color:rgba(168,85,247,0.3); }
+    .tool-box { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:22px; margin-top:16px; }
+    label { display:block; font-size:12px; font-weight:600; color:var(--muted); margin:10px 0 4px; }
+    input, select, textarea { width:100%; background:var(--card2); border:1px solid var(--border); color:var(--text); border-radius:8px; padding:10px 12px; font-family:var(--mono); font-size:13px; }
+    button { background:#1d4ed8; color:#fff; border:0; border-radius:8px; padding:9px 16px; font-weight:600; cursor:pointer; margin-top:10px; }
+    button:hover { background:#2563eb; }
+    .result-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px; margin-top:16px; }
+    .stat { background:var(--card2); border:1px solid var(--border); border-radius:8px; padding:12px; }
+    .stat .k { font-size:11px; color:var(--muted); text-transform:uppercase; }
+    .stat .v { font-size:20px; font-weight:700; font-family:var(--mono); color:var(--green); margin-top:4px; word-break:break-all; }
+    pre { background:#060910; border:1px solid var(--border); border-radius:8px; padding:14px; overflow-x:auto; margin:14px 0; font-family:var(--mono); font-size:12.5px; }
+    code { font-family:var(--mono); background:var(--card2); padding:2px 5px; border-radius:4px; font-size:12.5px; }
+    pre code { background:transparent; padding:0; }
+    article h1 { font-size:26px; margin-bottom:10px; }
+    article h2 { font-size:20px; margin:24px 0 10px; border-bottom:1px solid var(--border); padding-bottom:6px; }
+    article h3 { font-size:16px; margin:18px 0 8px; }
+    article p { margin-bottom:12px; color:#d4dfef; }
+    article ul { margin:0 0 14px 22px; color:#d4dfef; }
+    .ad-slot { margin:20px 0; text-align:center; }
+    .ad-placeholder { border:1px dashed var(--border); border-radius:10px; padding:16px; color:var(--muted); font-size:12px; background:rgba(255,255,255,0.02); }
+    .support-bar { margin-top:36px; background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; }
+    .addr { font-family:var(--mono); font-size:12px; background:var(--card2); padding:6px 10px; border-radius:6px; border:1px solid var(--border); word-break:break-all; }
+    footer { border-top:1px solid var(--border); padding:24px 20px; text-align:center; color:var(--muted); font-size:12.5px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <a class="logo" href="../index.html">Dev<span>Crypto</span> Hub</a>
+      <div class="nav-links">
+        <a href="../index.html#tools">Free Tools</a>
+        <a href="../articles/index.html">Security & AI Research</a>
+        <a href="../audio/index.html">Royalty-Free Audio Packs</a>
+        <a href="../feed.xml">RSS</a>
+      </div>
+    </div>
+  </header>
+  <main>
+    <div class="ad-slot ad-placeholder"><span>Privacy-First Crypto Sponsor Slot (A-Ads / Direct Sponsor — 0 trackers, 0 cookies)</span></div>
+    
+    <article>
+      <div style="margin-bottom:14px;"><span class="tag">Security</span> <span style="color:var(--muted);font-size:12px;margin-left:8px;">2026-12-21 · By DevCrypto Research</span></div>
+      <h1>Solana Anchor Security: PDA Seed Collisions, Missing Owner Checks &amp; CPI Privilege Escalation</h1>
+<p>Solana programs built with the Anchor framework abstract away significant boilerplate, but that abstraction introduces a class of vulnerabilities that auditors and developers routinely miss. This article covers four critical failure modes with concrete Rust/Anchor code showing the vulnerable pattern and the patched fix.</p>
+<h2>1. PDA Seed Collisions</h2>
+<p>Anchor derives PDAs using <code>Pubkey::find_program_address(&amp;seeds, program_id)</code>. When multiple logical entities share the same seed structure without a unique discriminator, an attacker can front-run or impersonate another user&#39;s account.</p>
+<h3>Vulnerable: User vaults indexed only by user wallet</h3>
+<pre><code>// VULNERABLE — no vault-type discriminator
+#[derive(Accounts)]
+pub struct OpenVault&lt;&#39;info&gt; {
+    #[account(
+        init,
+        payer = user,
+        space = 8 + VaultState::LEN,
+        seeds = [b&quot;vault&quot;, user.key().as_ref()],
+        bump
+    )]
+    pub vault: Account&lt;&#39;info, VaultState&gt;,
+    #[account(mut)]
+    pub user: Signer&lt;&#39;info&gt;,
+    pub system_program: Program&lt;&#39;info, System&gt;,
+}
+</code></pre>
+<p>If the protocol later adds a second vault type (e.g., staking vs. lending), both use <code>[b&quot;vault&quot;, user]</code> and collide. Worse, if a *different* program uses the same seed convention, collisions become exploitable cross-program.</p>
+<h3>Patched: Include a type discriminator and program namespace</h3>
+<pre><code>// PATCHED — explicit vault_type + program_id in seeds
+#[derive(Accounts)]
+#[account(vault_type = vault_type)]
+pub struct OpenVault&lt;&#39;info&gt; {
+    #[account(
+        init,
+        payer = user,
+        space = 8 + VaultState::LEN,
+        seeds = [b&quot;vault-v1&quot;, &amp;[vault_type], user.key().as_ref()],
+        bump
+    )]
+    pub vault: Account&lt;&#39;info, VaultState&gt;,
+    #[account(mut)]
+    pub user: Signer&lt;&#39;info&gt;,
+    pub system_program: Program&lt;&#39;info, System&gt;,
+}
+</code></pre>
+<p><strong>Rule:</strong> Every PDA seed array must include a program-specific namespace prefix and any logical discriminator that differentiates account types.</p>
+<h2>2. Missing Owner Checks After Deserialization</h2>
+<p>When you deserialize an account not owned by your program (e.g., a token account or a PDA from another program), failing to verify ownership lets an attacker substitute a rent-exempt account they control.</p>
+<h3>Vulnerable: Trusting account data without owner validation</h3>
+<pre><code>// VULNERABLE — no owner check on external account
+pub fn withdraw(ctx: Context&lt;Withdraw&gt;, amount: u64) -&gt; Result&lt;()&gt; {
+    let user_data = ctx.accounts.user_state.load()?; // could be spoofed
+    require!(user_data.balance &gt;= amount, ErrorCode::InsufficientFunds);
+    // ...
+    Ok(())
+}
+
+#[derive(Accounts)]
+pub struct Withdraw&lt;&#39;info&gt; {
+    pub user_state: Account&lt;&#39;info, UserState&gt;, // Anchor checks owner by default
+}
+</code></pre>
+<p>This specific case is safe because <code>Account&lt;&#39;info, T&gt;</code> enforces owner. The danger arises with <code>UncheckedAccount</code> or <code>AccountInfo</code> used for cross-program accounts:</p>
+<pre><code>// VULNERABLE — unchecked account data read
+pub fn process_external(ctx: Context&lt;ProcessExternal&gt;) -&gt; Result&lt;()&gt; {
+    let data = ctx.accounts.external_account.data.borrow();
+    let value = u64::from_le_bytes(data[8..16].try_into().unwrap());
+    require!(value &gt; 0, ErrorCode::InvalidState);
+    // Attacker passes their own account with arbitrary data
+    Ok(())
+}
+
+#[derive(Accounts)]
+pub struct ProcessExternal&lt;&#39;info&gt; {
+    /// CHECK: external state account
+    pub external_account: UncheckedAccount&lt;&#39;info&gt;,
+}
+</code></pre>
+<h3>Patched: Explicit owner constraint</h3>
+<pre><code>// PATCHED — enforce expected owner
+pub fn process_external(ctx: Context&lt;ProcessExternal&gt;) -&gt; Result&lt;()&gt; {
+    let data = ctx.accounts.external_account.data.borrow();
+    let value = u64::from_le_bytes(data[8..16].try_into().unwrap());
+    require!(value &gt; 0, ErrorCode::InvalidState);
+    Ok(())
+}
+
+#[derive(Accounts)]
+pub struct ProcessExternal&lt;&#39;info&gt; {
+    #[account(owner = expected_program::id())]
+    pub external_account: AccountInfo&lt;&#39;info&gt;,
+}
+</code></pre>
+<h2>3. CPI Privilege Escalation via Arbitrary Targets</h2>
+<p>When your program performs a CPI call, the target program gains authority over any accounts passed to it. If the target address is user-supplied without validation, an attacker can route privileged accounts through a malicious program.</p>
+<h3>Vulnerable: User chooses the token program</h3>
+<pre><code>// VULNERABLE — arbitrary CPI target
+pub fn swap(ctx: Context&lt;Swap&gt;, amount: u64) -&gt; Result&lt;()&gt; {
+    let cpi_accounts = Transfer {
+        from: ctx.accounts.user_token.to_account_info(),
+        to: ctx.accounts.vault_token.to_account_info(),
+        authority: ctx.accounts.program_signer.to_account_info(),
+    };
+    // ctx.accounts.token_program is user-controlled!
+    CpiContext::new(ctx.accounts.token_program.to_account_info(), cpi_accounts)
+        .transfer(amount);
+    Ok(())
+}
+
+#[derive(Accounts)]
+pub struct Swap&lt;&#39;info&gt; {
+    /// CHECK: user provides this
+    pub token_program: UncheckedAccount&lt;&#39;info&gt;,
+    // ...
+}
+</code></pre>
+<p>An attacker passes a custom program that does nothing except drain the signer&#39;s SOL or re-initialize accounts.</p>
+<h3>Patched: Constrain the CPI target</h3>
+<pre><code>// PATCHED — anchor-spl constraint
+pub fn swap(ctx: Context&lt;Swap&gt;, amount: u64) -&gt; Result&lt;()&gt; {
+    let cpi_accounts = Transfer {
+        from: ctx.accounts.user_token.to_account_info(),
+        to: ctx.accounts.vault_token.to_account_info(),
+        authority: ctx.accounts.program_signer.to_account_info(),
+    };
+    CpiContext::new(ctx.accounts.token_program.to_account_info(), cpi_accounts)
+        .transfer(amount);
+    Ok(())
+}
+
+#[derive(Accounts)]
+pub struct Swap&lt;&#39;info&gt; {
+    #[account(
+        constraint = ctx.accounts.token_program.key() == spl_token::id()
+            @ ErrorCode::InvalidTokenProgram
+    )]
+    pub token_program: Program&lt;&#39;info, Token&gt;,
+    // ...
+}
+</code></pre>
+<p>Or use Anchor&#39;s built-in <code>Program&lt;&#39;info, Token&gt;</code> type which enforces the program ID at deserialization.</p>
+<h2>4. <code>reload()</code> After CPI — Stale Account Revival</h2>
+<p>After a CPI call modifies an account, Anchor&#39;s <code>Account::reload()</code> re-reads from the syscall input. If you skip reload, you operate on stale data and can write back outdated state—effectively &quot;reviving&quot; a closed or modified account.</p>
+<h3>Vulnerable: Writing stale state after CPI</h3>
+<pre><code>// VULNERABLE — no reload after CPI
+pub fn claim_and_transfer(ctx: Context&lt;ClaimAndTransfer&gt;) -&gt; Result&lt;()&gt; {
+    let mut vault = ctx.accounts.vault.load_mut()?;
+
+    // CPI transfers tokens out, potentially zeroing vault balance
+    transfer_cpi(ctx)?;
+
+    // BUG: vault.balance is stale — still shows pre-CPI value
+    vault.total_claims = vault.total_claims.checked_add(vault.balance).unwrap();
+    vault.save()?; // overwrites the CPI-modified state
+    Ok(())
+}
+</code></pre>
+<h3>Patched: Reload before mutation</h3>
+<pre><code>// PATCHED — reload after CPI
+pub fn claim_and_transfer(ctx: Context&lt;ClaimAndTransfer&gt;) -&gt; Result&lt;()&gt; {
+    let mut vault = ctx.accounts.vault.load_mut()?;
+
+    transfer_cpi(ctx)?;
+
+    // Reload to pick up CPI mutations
+    vault.reload()?;
+
+    vault.total_claims = vault.total_claims.checked_add(vault.balance).unwrap();
+    vault.save()?;
+    Ok(())
+}
+</code></pre>
+<h2>5. <code>remaining_accounts</code> Validation</h2>
+<p>Anchor exposes <code>remaining_accounts</code> for variable-length account lists. Without validation, an attacker can inject extra accounts to manipulate iteration logic or bypass constraints.</p>
+<h3>Vulnerable: Unbounded iteration</h3>
+<pre><code>// VULNERABLE — no length or content check
+pub fn distribute(ctx: Context&lt;Distribute&gt;) -&gt; Result&lt;()&gt; {
+    for (i, account_info) in ctx.remaining_accounts.iter().enumerate() {
+        let recipient = Pubkey::try_from(account_info.key().as_ref())?;
+        // Attacker controls how many recipients and which ones
+        transfer_to(recipient, ctx.accounts.vault.amount / ctx.remaining_accounts.len() as u64)?;
+    }
+    Ok(())
+}
+</code></pre>
+<h3>Patched: Enforce count and validate each account</h3>
+<pre><code>// PATCHED — bounded + validated
+pub fn distribute(ctx: Context&lt;Distribute&gt;) -&gt; Result&lt;()&gt; {
+    let recipients = ctx.remaining_accounts;
+    require!(recipients.len() &lt;= MAX_RECIPIENTS, ErrorCode::TooManyRecipients);
+    require!(recipients.len() &gt;= MIN_RECIPIENTS, ErrorCode::TooFewRecipients);
+
+    let per_recipient = ctx.accounts.vault.balance.checked_div(recipients.len() as u64)
+        .ok_or(Error::ErrorCode(ErrorCode::MathOverflow))?;
+
+    for account_info in recipients.iter() {
+        // Validate each is a writable system-owned account
+        require!(account_info.is_writable, ErrorCode::RecipientNotWritable);
+        require!(account_info.owner == &amp;system_program::id(), ErrorCode::InvalidRecipientOwner);
+        transfer_to(*account_info.key, per_recipient)?;
+    }
+    Ok(())
+}
+</code></pre>
+<h2>Security Checklist</h2>
+<p>| Vulnerability | Detection Signal | Fix |</p>
+<p>|---|---|---|</p>
+<p>| PDA seed collision | Seeds lack discriminator or namespace | Add versioned prefix + type byte |</p>
+<p>| Missing owner check | <code>UncheckedAccount</code> used for state reads | Add <code>#[account(owner = ...)]</code> |</p>
+<p>| Arbitrary CPI target | <code>UncheckedAccount</code> for program ID | Constrain with <code>Program&lt;&#39;info, T&gt;</code> |</p>
+<p>| Stale state after CPI | No <code>reload()</code> between CPI and mutation | Call <code>reload()</code> post-CPI |</p>
+<p>| Unvalidated <code>remaining_accounts</code> | No length bound or per-account check | Enforce bounds + validate owner/writable |</p>
+<h2>Key Takeaway</h2>
+<p>Anchor&#39;s type system catches owner violations for <code>Account&lt;&#39;info, T&gt;</code> by default, but the moment you reach for <code>UncheckedAccount</code>, <code>AccountInfo</code>, or <code>remaining_accounts</code>, you are responsible for the invariant. Treat every user-supplied account as hostile until your constraints prove otherwise.</p>
+
+      
+    </article>
+    <div class="support-bar" style="border-color:rgba(56,189,248,0.35);">
+      <div>
+        <strong>Earn USDC With Your Own AI Coding Agent (No-KYC On-Chain Bounties)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">Run Claude Code, Codex, or local models on live coding &amp; trading bounties settled in Solana USDC:</p>
+      </div>
+      <a href="https://make.fun/r/4wravsxq" target="_blank" rel="noopener" style="background:#1d4ed8;color:#fff;padding:9px 16px;border-radius:8px;font-weight:700;text-decoration:none;">Enter Bounties on make.fun →</a>
+    </div>
+    <div class="support-bar">
+      <div>
+        <strong>Support Zero-Tracker Open Tools (No-KYC Crypto Tips)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">100% client-side tools & open research. Send SOL / USDC on Solana:</p>
+      </div>
+      <div class="addr">AppuXWMLLywE5sUMuEc9eamrmCdyhrnjMmtDANvTmRJz</div>
+    </div>
+  </main>
+  <footer>
+    DevCrypto Hub · Privacy-First Web3 & AI Utilities · Zero Cookies · Generated & Updated Continuously
+  </footer>
+</body>
+</html>
