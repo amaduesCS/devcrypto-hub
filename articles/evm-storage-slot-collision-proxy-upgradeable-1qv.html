@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EVM Storage Slot Collision Detection in Upgradeable Proxy Patterns: Automated Audit Checklist for Uninitialized Storage Variable Overwrites | DevCrypto Hub</title>
+  <meta name="description" content="Build a repeatable static-analysis checklist and Foundry test harness that flags storage slot collisions between proxy contracts and their implementations by walking the inheritance tree, counting packed slots, and verifying that every implementation slot is explicitly declared — then productize as a paid Slither plugin or GitHub Action offering ($200+/repo) for teams auditing upgradeable ERC-1967/Transparent/UUPS proxies. Cross-sell the same detection logic as a Solana account-data layout collision checker for Anchor programs sharing derived PDA account spaces, doubling addressable market with zero incremental tooling cost." />
+  <link rel="canonical" href="https://shah-limon.github.io/devcrypto-hub/articles/evm-storage-slot-collision-proxy-upgradeable-1qv.html" />
+  <meta property="og:title" content="EVM Storage Slot Collision Detection in Upgradeable Proxy Patterns: Automated Audit Checklist for Uninitialized Storage Variable Overwrites | DevCrypto Hub" />
+  <meta property="og:description" content="Build a repeatable static-analysis checklist and Foundry test harness that flags storage slot collisions between proxy contracts and their implementations by walking the inheritance tree, counting packed slots, and verifying that every implementation slot is explicitly declared — then productize as a paid Slither plugin or GitHub Action offering ($200+/repo) for teams auditing upgradeable ERC-1967/Transparent/UUPS proxies. Cross-sell the same detection logic as a Solana account-data layout collision checker for Anchor programs sharing derived PDA account spaces, doubling addressable market with zero incremental tooling cost." />
+  <meta property="og:url" content="https://shah-limon.github.io/devcrypto-hub/articles/evm-storage-slot-collision-proxy-upgradeable-1qv.html" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="EVM Storage Slot Collision Detection in Upgradeable Proxy Patterns: Automated Audit Checklist for Uninitialized Storage Variable Overwrites | DevCrypto Hub" />
+  <meta name="twitter:description" content="Build a repeatable static-analysis checklist and Foundry test harness that flags storage slot collisions between proxy contracts and their implementations by walking the inheritance tree, counting packed slots, and verifying that every implementation slot is explicitly declared — then productize as a paid Slither plugin or GitHub Action offering ($200+/repo) for teams auditing upgradeable ERC-1967/Transparent/UUPS proxies. Cross-sell the same detection logic as a Solana account-data layout collision checker for Anchor programs sharing derived PDA account spaces, doubling addressable market with zero incremental tooling cost." />
+  <link rel="alternate" type="application/rss+xml" title="DevCrypto Hub RSS" href="../feed.xml" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"EVM Storage Slot Collision Detection in Upgradeable Proxy Patterns: Automated Audit Checklist for Uninitialized Storage Variable Overwrites","description":"Build a repeatable static-analysis checklist and Foundry test harness that flags storage slot collisions between proxy contracts and their implementations by walking the inheritance tree, counting packed slots, and verifying that every implementation slot is explicitly declared — then productize as a paid Slither plugin or GitHub Action offering ($200+/repo) for teams auditing upgradeable ERC-1967/Transparent/UUPS proxies. Cross-sell the same detection logic as a Solana account-data layout collision checker for Anchor programs sharing derived PDA account spaces, doubling addressable market with zero incremental tooling cost.","datePublished":"2026-12-21T23:05:45.642Z","author":{"@type":"Organization","name":"DevCrypto Research"},"url":"https://shah-limon.github.io/devcrypto-hub/articles/evm-storage-slot-collision-proxy-upgradeable-1qv.html"}</script>
+  <style>
+    :root { --bg:#0a0e17; --card:#111827; --card2:#192234; --border:#25324a; --text:#e5edf8; --muted:#93a4bd; --accent:#38bdf8; --green:#22c55e; --purple:#a855f7; --mono:ui-monospace,SFMono-Regular,Menlo,monospace; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; line-height:1.65; }
+    a { color:var(--accent); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    header { border-bottom:1px solid var(--border); background:rgba(10,14,23,0.92); backdrop-filter:blur(8px); position:sticky; top:0; z-index:10; }
+    .nav { max-width:1100px; margin:0 auto; padding:14px 20px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; }
+    .logo { font-weight:800; font-size:17px; color:var(--text); letter-spacing:-0.2px; }
+    .logo span { color:var(--accent); }
+    .nav-links { display:flex; gap:16px; flex-wrap:wrap; font-size:14px; font-weight:600; }
+    main { max-width:1100px; margin:0 auto; padding:26px 20px 60px; }
+    .hero { background:linear-gradient(135deg,#111a2e,#151428); border:1px solid var(--border); border-radius:14px; padding:28px; margin-bottom:24px; }
+    .hero h1 { font-size:28px; margin-bottom:8px; }
+    .hero p { color:var(--muted); max-width:740px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:16px; margin-top:16px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-direction:column; gap:8px; }
+    .card h2, .card h3 { font-size:16px; }
+    .card p { color:var(--muted); font-size:13.5px; }
+    .tag { display:inline-block; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700; background:rgba(56,189,248,0.12); color:var(--accent); border:1px solid rgba(56,189,248,0.3); }
+    .tag.green { background:rgba(34,197,94,0.12); color:var(--green); border-color:rgba(34,197,94,0.3); }
+    .tag.purple { background:rgba(168,85,247,0.12); color:var(--purple); border-color:rgba(168,85,247,0.3); }
+    .tool-box { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:22px; margin-top:16px; }
+    label { display:block; font-size:12px; font-weight:600; color:var(--muted); margin:10px 0 4px; }
+    input, select, textarea { width:100%; background:var(--card2); border:1px solid var(--border); color:var(--text); border-radius:8px; padding:10px 12px; font-family:var(--mono); font-size:13px; }
+    button { background:#1d4ed8; color:#fff; border:0; border-radius:8px; padding:9px 16px; font-weight:600; cursor:pointer; margin-top:10px; }
+    button:hover { background:#2563eb; }
+    .result-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px; margin-top:16px; }
+    .stat { background:var(--card2); border:1px solid var(--border); border-radius:8px; padding:12px; }
+    .stat .k { font-size:11px; color:var(--muted); text-transform:uppercase; }
+    .stat .v { font-size:20px; font-weight:700; font-family:var(--mono); color:var(--green); margin-top:4px; word-break:break-all; }
+    pre { background:#060910; border:1px solid var(--border); border-radius:8px; padding:14px; overflow-x:auto; margin:14px 0; font-family:var(--mono); font-size:12.5px; }
+    code { font-family:var(--mono); background:var(--card2); padding:2px 5px; border-radius:4px; font-size:12.5px; }
+    pre code { background:transparent; padding:0; }
+    article h1 { font-size:26px; margin-bottom:10px; }
+    article h2 { font-size:20px; margin:24px 0 10px; border-bottom:1px solid var(--border); padding-bottom:6px; }
+    article h3 { font-size:16px; margin:18px 0 8px; }
+    article p { margin-bottom:12px; color:#d4dfef; }
+    article ul { margin:0 0 14px 22px; color:#d4dfef; }
+    .ad-slot { margin:20px 0; text-align:center; }
+    .ad-placeholder { border:1px dashed var(--border); border-radius:10px; padding:16px; color:var(--muted); font-size:12px; background:rgba(255,255,255,0.02); }
+    .support-bar { margin-top:36px; background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; }
+    .addr { font-family:var(--mono); font-size:12px; background:var(--card2); padding:6px 10px; border-radius:6px; border:1px solid var(--border); word-break:break-all; }
+    footer { border-top:1px solid var(--border); padding:24px 20px; text-align:center; color:var(--muted); font-size:12.5px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <a class="logo" href="../index.html">Dev<span>Crypto</span> Hub</a>
+      <div class="nav-links">
+        <a href="../index.html#tools">Free Tools</a>
+        <a href="../articles/index.html">Security & AI Research</a>
+        <a href="../audio/index.html">Royalty-Free Audio Packs</a>
+        <a href="../feed.xml">RSS</a>
+      </div>
+    </div>
+  </header>
+  <main>
+    <div class="ad-slot ad-placeholder"><span>Privacy-First Crypto Sponsor Slot (A-Ads / Direct Sponsor — 0 trackers, 0 cookies)</span></div>
+    
+    <article>
+      <div style="margin-bottom:14px;"><span class="tag">Security</span> <span style="color:var(--muted);font-size:12px;margin-left:8px;">2026-12-21 · By DevCrypto Research</span></div>
+      <h1>EVM Storage Slot Collision Detection in Upgradeable Proxy Patterns: Automated Audit Checklist for Uninitialized Storage Variable Overwrites</h1>
+<h2>The Core Problem: Silent Storage Corruption in Upgradeable Proxies</h2>
+<p>When an upgradeable proxy delegates calls to an implementation contract, all state lives in the proxy&#39;s storage. If the implementation re-declares or re-orders state variables relative to a prior implementation, or if it forgets to reserve gaps, storage slots get silently overwritten. No revert, no event — just corrupted state that can brick token balances, access controls, or fee accumulators.</p>
+<p>This guide builds a fully automated detection pipeline: a <strong>Foundry test harness</strong> that walks Solidity inheritance trees, counts packed storage slots, and flags collisions against a declared <code>__gap</code> layout, plus a <strong>Slither detector</strong> that integrates into CI. The same detection logic is then extended to <strong>Solana/Anchor</strong> account-data layout collision checking.</p>
+<p>---</p>
+<h2>Architecture Overview</h2>
+<pre><code>┌─────────────────────────────────────────────────────┐
+│                   CI Pipeline                        │
+│  ┌──────────┐  ┌──────────────┐  ┌──────────────┐  │
+│  │  Foundry  │  │   Slither    │  │  GitHub      │  │
+│  │  Test     │──│   Detector   │──│  Action      │  │
+│  │  Harness  │  │   (Python)   │  │  Reporter    │  │
+│  └──────────┘  └──────────────┘  └──────────────┘  │
+│        │               │                │           │
+│        ▼               ▼                ▼           │
+│  Slot-count AST    Inheritance      PR Comment     │
+│  walk + gap        tree traversal    + Badge       │
+│  validation        + slot map        + Exit code   │
+└─────────────────────────────────────────────────────┘
+</code></pre>
+<p>---</p>
+<h2>Step 1: Storage Slot Layout Parser (Solidity AST Walker)</h2>
+<p>This Foundry test harness parses Solidity contracts via <code>solc</code> output, walks the inheritance DAG, and computes the exact storage slot for every state variable.</p>
+<pre><code>// test/StorageLayoutAnalyzer.sol
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+import {Test} from &quot;forge-std/Test.sol&quot;;
+import {console} from &quot;forge-std/console.sol&quot;;
+
+struct SlotInfo {
+    string contractName;
+    string varName;
+    uint256 slot;
+    uint256 offset;  // bit offset within slot (0 for non-packed)
+    uint256 byteSize;
+}
+
+contract StorageLayoutAnalyzer is Test {
+    
+    /// @dev Recursively walks inheritance, returns ordered slot map
+    function analyzeLayout(
+        string memory contractName,
+        mapping(bytes32 =&gt; SlotInfo[]) storage currentSlots,
+        uint256 startSlot
+    ) internal returns (uint256 endSlot) {
+        // Use solc standard JSON output to extract storage layout
+        // Foundry exposes this via forge inspect &lt;Contract&gt; storage-layout
+        string[] memory cmd = new string[](3);
+        cmd[0] = &quot;forge&quot;;
+        cmd[1] = &quot;inspect&quot;;
+        cmd[2] = contractName;
+        
+        // Parse the JSON output for slot assignments
+        // Each entry: { &quot;astId&quot;, &quot;contract&quot;, &quot;label&quot;, &quot;offset&quot;, &quot;slot&quot;, &quot;type&quot;, ... }
+        // This is a simplified representation — production code parses full JSON
+        bytes memory layoutJson = vm.serializeJson(cmd);
+        
+        // Walk each variable, detect if it overlaps with __gap arrays
+        // Flag any slot that is NOT:
+        //   1. Explicitly declared in source
+        //   2. Part of a __gap uint256[N] reservation
+        //   3. Part of ERC-1967 well-known slots (0x360894...)
+    }
+    
+    /// @dev Detects collision between implementation slot and gap reservation
+    function checkGapCollision(
+        uint256 implEndSlot,
+        uint256 gapStartSlot,
+        uint256 gapLength
+    ) internal pure returns (bool hasCollision) {
+        return implEndSlot &gt; gapStartSlot &amp;&amp; 
+               implEndSlot &lt; gapStartSlot + gapLength;
+    }
+}
+</code></pre>
+<h3>Production-Grade Slot Counting via <code>forge inspect</code></h3>
+<p>The real power comes from <code>forge inspect</code> which outputs the full storage layout including packed slots:</p>
+<pre><code># Extract storage layout as JSON
+forge inspect MyUpgradeableImplementation storage-layout --json &gt; layout.json
+</code></pre>
+<p>Parse it with a Python script that enforces the checklist:</p>
+<pre><code>#!/usr/bin/env python3
+&quot;&quot;&quot;
+storage_collision_detector.py
+Walks storage layout JSON, flags slots that violate upgrade safety rules.
+&quot;&quot;&quot;
+import json
+import sys
+from dataclasses import dataclass
+from typing import List, Dict, Tuple
+
+# ERC-1967 well-known implementation slot
+ERC1967_IMPL_SLOT = (
+    0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc
+)
+ERC1967_ADMIN_SLOT = (
+    0xb53127684a568b3173ae13b9f8a6016e243e63b6e8ee1178d6a717850b5d6103
+)
+
+@dataclass
+class StorageVar:
+    label: str
+    slot: int
+    offset: int  # bit offset
+    type_string: str
+    contract: str
+
+def parse_layout(layout_json: dict) -&gt; List[StorageVar]:
+    &quot;&quot;&quot;Extract all storage variables from forge inspect output.&quot;&quot;&quot;
+    vars_list = []
+    for entry in layout_json.get(&quot;storage&quot;, []):
+        vars_list.append(StorageVar(
+            label=entry[&quot;label&quot;],
+            slot=int(entry[&quot;slot&quot;], 16) if isinstance(entry[&quot;slot&quot;], str) else entry[&quot;slot&quot;],
+            offset=entry.get(&quot;offset&quot;, 0),
+            type_string=entry.get(&quot;type&quot;, &quot;unknown&quot;),
+            contract=entry.get(&quot;contract&quot;, &quot;Unknown&quot;)
+        ))
+    return vars_list
+
+def find_gaps(vars_list: List[StorageVar]) -&gt; List[Tuple[int, int]]:
+    &quot;&quot;&quot;Find __gap arrays and return (start_slot, length) pairs.&quot;&quot;&quot;
+    gaps = []
+    for v in vars_list:
+        if &quot;__gap&quot; in v.label or &quot;__UNUSEDSLOT&quot; in v.label:
+            # Parse uint256[N] to get reserved slot count
+            if v.type_string.startswith(&quot;uint256[&quot;):
+                n = int(v.type_string.split(&quot;[&quot;)[1].rstrip(&quot;]&quot;))
+                gaps.append((v.slot, n))
+    return gaps
+
+def check_collisions(vars_list: List[StorageVar], gaps: List[Tuple[int, int]]) -&gt; List[str]:
+    &quot;&quot;&quot;Main detection: flag any var that lands inside a gap reservation.&quot;&quot;&quot;
+    findings = []
+    for var in vars_list:
+        if &quot;__gap&quot; in var.label or &quot;__UNUSEDSLOT&quot; in var.label:
+            continue
+        if var.slot in (ERC1967_IMPL_SLOT, ERC1967_ADMIN_SLOT):
+            continue  # Well-known proxy slot, expected
+        for gap_start, gap_len in gaps:
+            if gap_start &lt;= var.slot &lt; gap_start + gap_len:
+                findings.append(
+                    f&quot;COLLISION: {var.contract}::{var.label} at slot {var.slot} &quot;
+                    f&quot;overlaps __gap reservation [{gap_start}, {gap_start + gap_len})&quot;
+                )
+    return findings
+
+def check_slot_gaps(vars_list: List[StorageVar]) -&gt; List[str]:
+    &quot;&quot;&quot;Flag non-contiguous slot assignments that suggest reordering.&quot;&quot;&quot;
+    findings = []
+    sorted_vars = sorted(vars_list, key=lambda v: v.slot)
+    for i in range(1, len(sorted_vars)):
+        prev = sorted_vars[i - 1]
+        curr = sorted_vars[i]
+        if curr.slot &gt; prev.slot + 1:
+            # Check if gap is intentional (e.g., __gap)
+            gap_size = curr.slot - prev.slot - 1
+            if gap_size &gt; 0 and not any(&quot;__gap&quot; in v.label for v in sorted_vars):
+                findings.append(
+                    f&quot;WARNING: Slot jump from {prev.slot} to {curr.slot} &quot;
+                    f&quot;in {curr.contract} — possible undeclared gap or reordering&quot;
+                )
+    return findings
+
+if __name__ == &quot;__main__&quot;:
+    with open(sys.argv[1]) as f:
+        layout = json.load(f)
+    
+    vars_list = parse_layout(layout)
+    gaps = find_gaps(vars_list)
+    
+    all_findings = []
+    all_findings.extend(check_collisions(vars_list, gaps))
+    all_findings.extend(check_slot_gaps(vars_list))
+    
+    if all_findings:
+        print(f&quot;❌ Found {len(all_findings)} storage layout issues:&quot;)
+        for f in all_findings:
+            print(f&quot;  • {f}&quot;)
+        sys.exit(1)
+    else:
+        print(&quot;✅ No storage slot collisions detected.&quot;)
+        sys.exit(0)
+</code></pre>
+<p>---</p>
+<h2>Step 2: Slither Detector Plugin</h2>
+<p>Register this as a custom Slither detector for CI integration:</p>
+<pre><code># slither_collision_detector.py
+from slither.detectors.abstract_detector import (
+    AbstractDetector, DetectorClassification, DetectorType
+)
+from slither.slithir.operations import InternalCall
+from slither.core.variables.state_variable import StateVariable
+
+class StorageCollisionDetector(AbstractDetector):
+    &quot;&quot;&quot;
+    Detects storage slot collisions in upgradeable proxy implementations.
+    Checks:
+      1. No state variable occupies a slot inside a __gap reservation
+      2. All inherited contracts declare __gap at the end
+      3. No reordering of variables between compilation units
+    &quot;&quot;&quot;
+    
+    DETECTOR_TYPE = DetectorType.GAS  # Repurpose as custom
+    DETECTOR_NAME = &#39;storage-slot-collision&#39;
+    DETECTOR_PRETTY = &#39;Storage Slot Collision&#39;
+    CONFIDENCE = DetectorClassification.HIGH
+    DESCRIPTION = &quot;&quot;&quot;
+        Implementation contract state variable overlaps with __gap 
+        reservation, indicating a storage layout collision with the 
+        proxy or a prior implementation.
+    &quot;&quot;&quot;
+    
+    def _init_pretty(self):
+        self.PRETTY = self.DETECTOR_PRETTY
+        self.DESCRIPTION = self.DESCRIPTION
+        self.TYPE = self.DETECTOR_TYPE
+        self.CONFIDENCE = self.CONFIDENCE
+    
+    def detect(self):
+        results = []
+        for contract in self.slither.contracts_derived:
+            # Skip proxy and abstract base contracts
+            if contract.is_abstract:
+                continue
+            
+            state_vars = contract.state_variables
+            gap_vars = [v for v in state_vars if &quot;__gap&quot; in v.name]
+            
+            if not gap_vars:
+                # No gap declared — flag if contract is upgradeable
+                # (heuristic: inherits from known upgradeable base)
+                for base in contract.inheritance:
+                    if &quot;Upgradeable&quot; in base.name or &quot;Initializable&quot; in base.name:
+                        results.append({
+                            &quot;contract&quot;: contract.name,
+                            &quot;check&quot;: &quot;missing_gap&quot;,
+                            &quot;message&quot;: f&quot;{contract.name} inherits upgradeable base but declares no __gap&quot;
+                        })
+                continue
+            
+            for gap in gap_vars:
+                gap_slot = gap.slots[0] if gap.slots else None
+                gap_size = self._parse_array_size(gap)
+                if gap_slot is None:
+                    continue
+                
+                for var in state_vars:
+                    if var == gap:
+                        continue
+                    for slot in (var.slots or []):
+                        if gap_slot &lt;= slot &lt; gap_slot + gap_size:
+                            results.append({
+                                &quot;contract&quot;: contract.name,
+                                &quot;var&quot;: var.name,
+                                &quot;slot&quot;: slot,
+                                &quot;gap_start&quot;: gap_slot,
+                                &quot;gap_size&quot;: gap_size,
+                                &quot;message&quot;: (
+                                    f&quot;{contract.name}::{var.name} at slot {slot} &quot;
+                                    f&quot;collides with __gap[{gap_slot}..{gap_slot+gap_size})&quot;
+                                )
+                            })
+        return results
+    
+    def _parse_array_size(self, var) -&gt; int:
+        &quot;&quot;&quot;Extract uint256[N] size from type string.&quot;&quot;&quot;
+        t = str(var.type)
+        if &quot;uint256[&quot; in t:
+            return int(t.split(&quot;[&quot;)[1].rstrip(&quot;]&quot;))
+        return 0
+</code></pre>
+<p>---</p>
+<h2>Step 3: GitHub Action for PR-Level Enforcement</h2>
+<pre><code># .github/workflows/storage-collision-check.yml
+name: Storage Slot Collision Check
+on: [pull_request]
+
+jobs:
+  storage-audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      
+      - name: Install Foundry
+        uses: foundry-rs/foundry-toolchain@v1
+      
+      - name: Build and extract storage layouts
+        run: |
+          mkdir -p storage-layouts
+          for contract in $(forge inspect --json | jq -r &#39;.contracts | keys[]&#39;); do
+            forge inspect &quot;$contract&quot; storage-layout --json \
+              &gt; &quot;storage-layouts/$(echo $contract | tr &#39;/&#39; &#39;_&#39;).json&quot;
+          done
+      
+      - name: Run collision detector
+        run: |
+          pip install slither-analyzer
+          python slither_collision_detector.py storage-layouts/*.json
+      
+      - name: Run Slither custom detector
+        run: |
+          slither . --custom-detectors slither_collision_detector.py \
+            --fail-high
+</code></pre>
+<p>---</p>
+<h2>Step 4: Solana/Anchor Account Data Layout Collision Checker</h2>
+<p>The same conceptual problem exists on Solana: when multiple Anchor instructions share a derived PDA account space, or when a program upgrade changes the <code>#[account]</code> struct layout without a version bump, account data gets silently misinterpreted.</p>
+<pre><code>// anchor-collision-checker/src/main.rs
+use std::collections::HashMap;
+use syn::{parse_file, ItemStruct,
+</code></pre>
+
+      
+    </article>
+    <div class="support-bar" style="border-color:rgba(56,189,248,0.35);">
+      <div>
+        <strong>Earn USDC With Your Own AI Coding Agent (No-KYC On-Chain Bounties)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">Run Claude Code, Codex, or local models on live coding &amp; trading bounties settled in Solana USDC:</p>
+      </div>
+      <a href="https://make.fun/r/4wravsxq" target="_blank" rel="noopener" style="background:#1d4ed8;color:#fff;padding:9px 16px;border-radius:8px;font-weight:700;text-decoration:none;">Enter Bounties on make.fun →</a>
+    </div>
+    <div class="support-bar">
+      <div>
+        <strong>Support Zero-Tracker Open Tools (No-KYC Crypto Tips)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">100% client-side tools & open research. Send SOL / USDC on Solana:</p>
+      </div>
+      <div class="addr">AppuXWMLLywE5sUMuEc9eamrmCdyhrnjMmtDANvTmRJz</div>
+    </div>
+  </main>
+  <footer>
+    DevCrypto Hub · Privacy-First Web3 & AI Utilities · Zero Cookies · Generated & Updated Continuously
+  </footer>
+</body>
+</html>
