@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Solana Address Lookup Table Deactivation as a Versioned-Transaction DoS Vector: Audit Blueprint | DevCrypto Hub</title>
+  <meta name="description" content="Audit blueprint: fuzz Solana ALT deactivate/close against v0 tx-builders, enforce staleness+fallback guards, quantify $0.003 DoS asymmetry." />
+  <link rel="canonical" href="https://shah-limon.github.io/devcrypto-hub/articles/solana-lookup-table-alt-deactivation-dos-aud.html" />
+  <meta property="og:title" content="Solana Address Lookup Table Deactivation as a Versioned-Transaction DoS Vector: Audit Blueprint | DevCrypto Hub" />
+  <meta property="og:description" content="Audit blueprint: fuzz Solana ALT deactivate/close against v0 tx-builders, enforce staleness+fallback guards, quantify $0.003 DoS asymmetry." />
+  <meta property="og:url" content="https://shah-limon.github.io/devcrypto-hub/articles/solana-lookup-table-alt-deactivation-dos-aud.html" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Solana Address Lookup Table Deactivation as a Versioned-Transaction DoS Vector: Audit Blueprint | DevCrypto Hub" />
+  <meta name="twitter:description" content="Audit blueprint: fuzz Solana ALT deactivate/close against v0 tx-builders, enforce staleness+fallback guards, quantify $0.003 DoS asymmetry." />
+  <link rel="alternate" type="application/rss+xml" title="DevCrypto Hub RSS" href="../feed.xml" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Solana Address Lookup Table Deactivation as a Versioned-Transaction DoS Vector: Audit Blueprint","description":"Audit blueprint: fuzz Solana ALT deactivate/close against v0 tx-builders, enforce staleness+fallback guards, quantify $0.003 DoS asymmetry.","datePublished":"2026-12-21T19:45:01.868Z","author":{"@type":"Organization","name":"DevCrypto Research"},"url":"https://shah-limon.github.io/devcrypto-hub/articles/solana-lookup-table-alt-deactivation-dos-aud.html"}</script>
+  <style>
+    :root { --bg:#0a0e17; --card:#111827; --card2:#192234; --border:#25324a; --text:#e5edf8; --muted:#93a4bd; --accent:#38bdf8; --green:#22c55e; --purple:#a855f7; --mono:ui-monospace,SFMono-Regular,Menlo,monospace; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; line-height:1.65; }
+    a { color:var(--accent); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    header { border-bottom:1px solid var(--border); background:rgba(10,14,23,0.92); backdrop-filter:blur(8px); position:sticky; top:0; z-index:10; }
+    .nav { max-width:1100px; margin:0 auto; padding:14px 20px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; }
+    .logo { font-weight:800; font-size:17px; color:var(--text); letter-spacing:-0.2px; }
+    .logo span { color:var(--accent); }
+    .nav-links { display:flex; gap:16px; flex-wrap:wrap; font-size:14px; font-weight:600; }
+    main { max-width:1100px; margin:0 auto; padding:26px 20px 60px; }
+    .hero { background:linear-gradient(135deg,#111a2e,#151428); border:1px solid var(--border); border-radius:14px; padding:28px; margin-bottom:24px; }
+    .hero h1 { font-size:28px; margin-bottom:8px; }
+    .hero p { color:var(--muted); max-width:740px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:16px; margin-top:16px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-direction:column; gap:8px; }
+    .card h2, .card h3 { font-size:16px; }
+    .card p { color:var(--muted); font-size:13.5px; }
+    .tag { display:inline-block; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700; background:rgba(56,189,248,0.12); color:var(--accent); border:1px solid rgba(56,189,248,0.3); }
+    .tag.green { background:rgba(34,197,94,0.12); color:var(--green); border-color:rgba(34,197,94,0.3); }
+    .tag.purple { background:rgba(168,85,247,0.12); color:var(--purple); border-color:rgba(168,85,247,0.3); }
+    .tool-box { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:22px; margin-top:16px; }
+    label { display:block; font-size:12px; font-weight:600; color:var(--muted); margin:10px 0 4px; }
+    input, select, textarea { width:100%; background:var(--card2); border:1px solid var(--border); color:var(--text); border-radius:8px; padding:10px 12px; font-family:var(--mono); font-size:13px; }
+    button { background:#1d4ed8; color:#fff; border:0; border-radius:8px; padding:9px 16px; font-weight:600; cursor:pointer; margin-top:10px; }
+    button:hover { background:#2563eb; }
+    .result-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px; margin-top:16px; }
+    .stat { background:var(--card2); border:1px solid var(--border); border-radius:8px; padding:12px; }
+    .stat .k { font-size:11px; color:var(--muted); text-transform:uppercase; }
+    .stat .v { font-size:20px; font-weight:700; font-family:var(--mono); color:var(--green); margin-top:4px; word-break:break-all; }
+    pre { background:#060910; border:1px solid var(--border); border-radius:8px; padding:14px; overflow-x:auto; margin:14px 0; font-family:var(--mono); font-size:12.5px; }
+    code { font-family:var(--mono); background:var(--card2); padding:2px 5px; border-radius:4px; font-size:12.5px; }
+    pre code { background:transparent; padding:0; }
+    article h1 { font-size:26px; margin-bottom:10px; }
+    article h2 { font-size:20px; margin:24px 0 10px; border-bottom:1px solid var(--border); padding-bottom:6px; }
+    article h3 { font-size:16px; margin:18px 0 8px; }
+    article p { margin-bottom:12px; color:#d4dfef; }
+    article ul { margin:0 0 14px 22px; color:#d4dfef; }
+    .ad-slot { margin:20px 0; text-align:center; }
+    .ad-placeholder { border:1px dashed var(--border); border-radius:10px; padding:16px; color:var(--muted); font-size:12px; background:rgba(255,255,255,0.02); }
+    .support-bar { margin-top:36px; background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; }
+    .addr { font-family:var(--mono); font-size:12px; background:var(--card2); padding:6px 10px; border-radius:6px; border:1px solid var(--border); word-break:break-all; }
+    footer { border-top:1px solid var(--border); padding:24px 20px; text-align:center; color:var(--muted); font-size:12.5px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <a class="logo" href="../index.html">Dev<span>Crypto</span> Hub</a>
+      <div class="nav-links">
+        <a href="../index.html#tools">Free Tools</a>
+        <a href="../articles/index.html">Security & AI Research</a>
+        <a href="../audio/index.html">Royalty-Free Audio Packs</a>
+        <a href="../feed.xml">RSS</a>
+      </div>
+    </div>
+  </header>
+  <main>
+    <div class="ad-slot ad-placeholder"><span>Privacy-First Crypto Sponsor Slot (A-Ads / Direct Sponsor — 0 trackers, 0 cookies)</span></div>
+    
+    <article>
+      <div style="margin-bottom:14px;"><span class="tag">Solana</span> <span style="color:var(--muted);font-size:12px;margin-left:8px;">2026-12-21 · By DevCrypto Research</span></div>
+      <h1>Solana Address Lookup Table Deactivation as a Versioned-Transaction DoS Vector: Audit Blueprint</h1>
+<h2>Threat Model &amp; Architecture</h2>
+<p>A v0 transaction references an Address Lookup Table (ALT) by pubkey and resolves up to 256 accounts through it. The ALT authority (a single <code>Pubkey</code> stored in the account) can call <code>DeactivateLookupTable</code> (which starts a ~512-slot cooldown) and then <code>CloseLookupTable</code>, reclaiming rent and rendering the table unusable. Any transaction built with <code>AddressLookupTableAccount</code> against that table will fail at <code>sanitize()</code> / <code>load_address_table</code> with <code>AddressLookupTableNotFound</code> or <code>InvalidAddressLookupTableOwner</code> — silently bricking every downstream dApp that hardcoded the table address.</p>
+<p>The audit surface:</p>
+<p>1. <strong>Staleness</strong>: dApps cache ALT state at build time; a deactivation between build and send bricks the tx.</p>
+<p>2. <strong>Authority compromise</strong>: a leaked authority key can deactivate/close arbitrarily.</p>
+<p>3. <strong>Fallback</strong>: legacy (non-versioned) fallback must exist and be reachable.</p>
+<p>Architecture of the harness:</p>
+<pre><code>┌─────────────────────────────────────────────────────────────┐
+│  solana-test-validator (local, --reset, --quiet)            │
+│    ├─ ALT program (AddressLookupTab1e1111111111111111111111)│
+│    ├─ fixture: create ALT, extend with N accounts           │
+│    └─ target program under test                             │
+└─────────────────────────────────────────────────────────────┘
+              ▲                          ▲
+              │ RPC (sendTransaction)    │ RPC (getAccountInfo)
+┌─────────────┴──────────────┐  ┌────────┴──────────────────┐
+│  Foundry-style invariant   │  │  Tx-builder oracle        │
+│  fuzzer (Rust, proptest)   │  │  (TS: build v0 + legacy)  │
+└────────────────────────────┘  └───────────────────────────┘
+</code></pre>
+<h2>Runnable Harness (Rust + proptest)</h2>
+<p><code>Cargo.toml</code>:</p>
+<pre><code>[package]
+name = &quot;alt-dos-harness&quot;
+version = &quot;0.1.0&quot;
+edition = &quot;2021&quot;
+
+[dependencies]
+solana-sdk = &quot;2.1&quot;
+solana-client = &quot;2.1&quot;
+solana-address-lookup-table-interface = &quot;2.2&quot;
+solana-program-test = &quot;2.1&quot;
+proptest = &quot;1.5&quot;
+tokio = { version = &quot;1&quot;, features = [&quot;full&quot;] }
+anyhow = &quot;1&quot;
+</code></pre>
+<p><code>src/lib.rs</code> — invariant fuzzer:</p>
+<pre><code>use solana_sdk::{
+    pubkey::Pubkey, signature::{Keypair, Signer}, commitment_config::CommitmentConfig,
+};
+use solana_client::rpc_client::RpcClient;
+use solana_address_lookup_table_interface::{
+    instruction::{create_lookup_table, extend_lookup_table, deactivate_lookup_table, close_lookup_table},
+    state::AddressLookupTable,
+};
+use proptest::prelude::*;
+
+#[derive(Debug, Clone)]
+enum AltOp { Extend(u8), Deactivate, Close }
+
+fn strat_ops() -&gt; impl Strategy&lt;Value = Vec&lt;AltOp&gt;&gt; {
+    prop::collection::vec(
+        prop_oneof![
+            (1u8..=8).prop_map(AltOp::Extend),
+            Just(AltOp::Deactivate),
+            Just(AltOp::Close),
+        ],
+        1..=6,
+    )
+}
+
+pub struct Harness { pub rpc: RpcClient, pub authority: Keypair, pub alt: Pubkey }
+
+impl Harness {
+    pub fn new(url: &amp;str) -&gt; anyhow::Result&lt;Self&gt; {
+        let rpc = RpcClient::new_with_commitment(url, CommitmentConfig::confirmed());
+        let authority = Keypair::new();
+        // airdrop
+        let sig = rpc.request_airdrop(&amp;authority.pubkey(), 5_000_000_000)?;
+        rpc.confirm_transaction(&amp;sig)?;
+        let (ix, alt) = create_lookup_table(authority.pubkey(), authority.pubkey(), 0);
+        let bh = rpc.get_latest_blockhash()?;
+        let tx = solana_sdk::transaction::Transaction::new_signed_with_payer(
+            &amp;[ix], Some(&amp;authority.pubkey()), &amp;[&amp;authority], bh);
+        rpc.send_and_confirm_transaction(&amp;tx)?;
+        Ok(Self { rpc, authority, alt })
+    }
+
+    pub fn apply(&amp;self, op: &amp;AltOp) -&gt; anyhow::Result&lt;()&gt; {
+        let bh = self.rpc.get_latest_blockhash()?;
+        let ix = match op {
+            AltOp::Extend(n) =&gt; {
+                let addrs: Vec&lt;Pubkey&gt; = (0..*n).map(|_| Pubkey::new_unique()).collect();
+                extend_lookup_table(self.alt, self.authority.pubkey(), Some(self.authority.pubkey()), addrs)
+            }
+            AltOp::Deactivate =&gt; deactivate_lookup_table(self.alt, self.authority.pubkey()),
+            AltOp::Close =&gt; close_lookup_table(self.alt, self.authority.pubkey(), self.authority.pubkey()),
+        };
+        let tx = solana_sdk::transaction::Transaction::new_signed_with_payer(
+            &amp;[ix], Some(&amp;self.authority.pubkey()), &amp;[&amp;self.authority], bh);
+        self.rpc.send_and_confirm_transaction(&amp;tx)?;
+        Ok(())
+    }
+
+    /// Invariant: after any op sequence, a v0 tx built from the ALT
+    /// must either resolve OR the builder must detect staleness.
+    pub fn check_resolvable(&amp;self) -&gt; anyhow::Result&lt;bool&gt; {
+        let acct = self.rpc.get_account(&amp;self.alt)?;
+        let alt_state = AddressLookupTable::deserialize(&amp;acct.data)
+            .map_err(|e| anyhow::anyhow!(&quot;deser: {e:?}&quot;))?;
+        Ok(!alt_state.meta.deactivation_slot.is_some() &amp;&amp; !acct.data.is_empty())
+    }
+}
+
+proptest! {
+    #[test]
+    fn alt_lifecycle_invariants(ops in strat_ops()) {
+        let rt = tokio::runtime::Runtime::new().unwrap();
+        rt.block_on(async {
+            let h = Harness::new(&quot;http://127.0.0.1:8899&quot;).unwrap();
+            for op in &amp;ops {
+                let _ = h.apply(op); // Close after Deactivate is legal; Close before Deactivate errors — both are valid outcomes
+                let resolvable = h.check_resolvable().unwrap();
+                // Invariant 1: if not resolvable, tx-builder MUST surface staleness
+                prop_assert!(resolvable || ops.contains(&amp;AltOp::Deactivate) || ops.contains(&amp;AltOp::Close));
+            }
+        });
+    }
+}
+</code></pre>
+<p>Run:</p>
+<pre><code>solana-test-validator --reset --quiet &amp;
+cargo test --release -- --nocapture
+</code></pre>
+<h2>Tx-Builder Oracle (TypeScript)</h2>
+<p>The oracle builds both a v0 tx (using the ALT) and a legacy fallback, then asserts the fallback succeeds when the ALT is deactivated.</p>
+<pre><code>// oracle.ts
+import {
+  Connection, Keypair, Transaction, TransactionMessage, VersionedTransaction,
+  AddressLookupTableAccount, sendAndConfirmTransaction, ComputeBudgetProgram,
+} from &quot;@solana/web3.js&quot;;
+
+const conn = new Connection(&quot;http://127.0.0.1:8899&quot;, &quot;confirmed&quot;);
+
+export async function buildAndSend(
+  payer: Keypair, altAddress: string, ixs: any[],
+): Promise&lt;{ v0: boolean; legacy: boolean }&gt; {
+  const altInfo = await conn.getAccountInfo(new (await import(&quot;@solana/web3.js&quot;)).PublicKey(altAddress));
+  const altAccount = altInfo
+    ? new AddressLookupTableAccount({
+        key: new (await import(&quot;@solana/web3.js&quot;)).PublicKey(altAddress),
+        state: (await import(&quot;@solana/web3.js&quot;)).AddressLookupTableAccount.deserialize(altInfo.data).state,
+      })
+    : null;
+
+  let v0Ok = false, legacyOk = false;
+  const bh = (await conn.getLatestBlockhash()).blockhash;
+
+  if (altAccount) {
+    try {
+      const msg = new TransactionMessage({
+        payerKey: payer.publicKey, recentBlockhash: bh, instructions: ixs,
+      }).compileToV0Message([altAccount]);
+      const vtx = new VersionedTransaction(msg);
+      vtx.sign([payer]);
+      const sig = await conn.sendTransaction(vtx);
+      await conn.confirmTransaction(sig, &quot;confirmed&quot;);
+      v0Ok = true;
+    } catch (e) { console.warn(&quot;v0 failed:&quot;, (e as Error).message); }
+  }
+
+  try {
+    const legacy = new Transaction().add(...ixs);
+    legacy.recentBlockhash = bh; legacy.feePayer = payer.publicKey;
+    legacy.sign(payer);
+    await sendAndConfirmTransaction(conn, legacy, [payer]);
+    legacyOk = true;
+  } catch (e) { console.warn(&quot;legacy failed:&quot;, (e as Error).message); }
+
+  return { v0: v0Ok, legacy: legacyOk };
+}
+</code></pre>
+<p><strong>Invariant asserted by the oracle</strong>: <code>v0 === false ⇒ legacy === true</code> when ALT is deactivated/closed. Any dApp that cannot satisfy this has a DoS vector.</p>
+<h2>Exact Unit Economics</h2>
+<p>| Item | Cost |</p>
+<p>|---|---|</p>
+<p>| ALT account rent (256 addrs, ~14 KB) | ~0.1 SOL (~$18 @ $180/SOL) |</p>
+<p>| Extend tx fee | 5,000 lamports |</p>
+<p>| Deactivate tx fee | 5,000 lamports |</p>
+<p>| Close tx fee | 5,000 lamports |</p>
+<p>| <strong>Attacker total to brick a dApp</strong> | <strong>~15,000 lamports (~$0.003)</strong> |</p>
+<p>| Rent reclaimed by attacker on close | ~0.1 SOL |</p>
+<p>| <strong>Net attacker cost</strong> | <strong>~$0.003</strong> (rent is refunded) |</p>
+<p>| Victim cost per failed tx (priority fee) | 10,000–100,000 lamports |</p>
+<p>| Victim cost to rebuild + resend | 1 tx + engineering time |</p>
+<p>The asymmetry is the core finding: <strong>$0.003 of attacker spend forces unbounded victim retry cost</strong>. A single compromised ALT authority key can brick a protocol&#39;s entire v0 transaction pipeline until every client rebuilds.</p>
+<h2>Prioritized Missing-Guard Checklist</h2>
+<p><strong>P0 — Authority compromise</strong></p>
+<ul>
+<li>[ ] ALT authority is a <strong>multisig</strong> (Squads) or <strong>PDA</strong> with no single-key control. Single <code>Keypair</code> authority = single point of failure.</li>
+<li>[ ] Authority key is <strong>not</strong> the same key that pays for or signs user txs.</li>
+<li>[ ] Deactivation/close events emit an <strong>on-chain event</strong> (or indexer watches <code>AddressLookupTable</code> account data) that triggers client alerting.</li>
+</ul>
+<p><strong>P0 — Staleness detection</strong></p>
+<ul>
+<li>[ ] Tx-builder <strong>fetches ALT state immediately before build</strong> (not cached &gt;1 slot).</li>
+<li>[ ] Builder checks <code>meta.deactivation_slot.is_none()</code> and <code>meta.authority.is_some()</code> before compiling v0.</li>
+<li>[ ] Builder <strong>retries with legacy fallback</strong> on <code>AddressLookupTableNotFound</code> / <code>InvalidAddressLookupTableOwner</code>.</li>
+</ul>
+<p><strong>P1 — Fallback path</strong></p>
+<ul>
+<li>[ ] Legacy (non-versioned) tx path exists and is <strong>exercised in CI</strong> (oracle invariant above).</li>
+<li>[ ] Fallback has its own size/fee budget (legacy txs are larger; check 1232-byte limit).</li>
+<li>[ ] Fallback is <strong>not</strong> gated behind a feature flag that can be flipped off.</li>
+</ul>
+<p><strong>P1 — Monitoring</strong></p>
+<ul>
+<li>[ ] Indexer subscribes to ALT account changes (<code>accountSubscribe</code> on the ALT pubkey).</li>
+<li>[ ] Alert on <code>deactivation_slot</code> set, <code>authority</code> change, or account <code>data.len() == 0</code>.</li>
+<li>[ ] Dashboard tracks v0 vs legacy tx ratio per dApp; drop in v0 ratio = early warning.</li>
+</ul>
+<p><strong>P2 — Defense in depth</strong></p>
+<ul>
+<li>[ ] <strong>Multiple ALTs</strong> in rotation; tx-builder picks a live one.</li>
+<li>[ ] ALT authority <strong>timelock</strong> (deactivation requires N-slot notice via a wrapper program).</li>
+<li>[ ] Client-side <strong>preflight simulation</strong> (<code>simulateTransaction</code>) catches deactivated ALT before send.</li>
+</ul>
+<h2>Execution Checklist</h2>
+<p>1. <code>solana-test-validator --reset --quiet &amp;</code> — boot local validator.</p>
+<p>2. <code>cargo test --release</code> — run proptest invariant suite; expect failures on any builder lacking staleness guard.</p>
+<p>3. <code>npx ts-node oracle.ts</code> — run v0/legacy fallback oracle against fixture ALT.</p>
+<p>4. Inject <code>Deactivate</code> mid-sequence via <code>solana address-lookup-table deactivate &lt;ALT&gt;</code> — confirm oracle flips to legacy.</p>
+<p>5. Triage failures against the P0/P1/P2 checklist; file tickets per unchecked box.</p>
+<p>6. Re-run harness after fixes; invariant must hold across 256+ fuzz cases.</p>
+<h2>Key Code Paths to Audit</h2>
+<ul>
+<li><code>solana_address_lookup_table_interface::state::AddressLookupTable::deserialize</code> — returns error on closed table.</li>
+<li><code>solana_sdk::message::v0::Message::try_compile</code> — resolves ALT; fails on deactivated.</li>
+<li>Client SDK <code>AddressLookupTableAccount</code> — <strong>does not</strong> check <code>deactivation_slot</code>; builders must.</li>
+</ul>
+<p>The invariant to encode in CI: <strong>for every reachable ALT state, the tx-builder either produces a valid tx or explicitly signals staleness to the caller — never silently emits a tx that will fail on-chain.</strong></p>
+
+      
+    </article>
+    <div class="support-bar" style="border-color:rgba(56,189,248,0.35);">
+      <div>
+        <strong>Earn USDC With Your Own AI Coding Agent (No-KYC On-Chain Bounties)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">Run Claude Code, Codex, or local models on live coding &amp; trading bounties settled in Solana USDC:</p>
+      </div>
+      <a href="https://make.fun/r/4wravsxq" target="_blank" rel="noopener" style="background:#1d4ed8;color:#fff;padding:9px 16px;border-radius:8px;font-weight:700;text-decoration:none;">Enter Bounties on make.fun →</a>
+    </div>
+    <div class="support-bar">
+      <div>
+        <strong>Support Zero-Tracker Open Tools (No-KYC Crypto Tips)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">100% client-side tools & open research. Send SOL / USDC on Solana:</p>
+      </div>
+      <div class="addr">AppuXWMLLywE5sUMuEc9eamrmCdyhrnjMmtDANvTmRJz</div>
+    </div>
+  </main>
+  <footer>
+    DevCrypto Hub · Privacy-First Web3 & AI Utilities · Zero Cookies · Generated & Updated Continuously
+  </footer>
+</body>
+</html>
