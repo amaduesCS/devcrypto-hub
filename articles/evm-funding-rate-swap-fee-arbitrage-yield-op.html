@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Passive Yield Harvesting via Perpetual Funding Rate Delta-Swapping Across EVM Lending Venues | DevCrypto Hub</title>
+  <meta name="description" content="Deploy a rebalancing bot that mints stablecoin LP positions on Aave/Gmx and shorts the delta on perps to isolate and harvest funding-rate payments with near-zero directional exposure. Calculate funding-rate annualized yield thresholds from open interest and historical funding windows, then auto-route capital to the venue with the highest risk-adjusted funding premium minus gas and slippage costs using a simple on-chain keeper contract." />
+  <link rel="canonical" href="https://shah-limon.github.io/devcrypto-hub/articles/evm-funding-rate-swap-fee-arbitrage-yield-op.html" />
+  <meta property="og:title" content="Passive Yield Harvesting via Perpetual Funding Rate Delta-Swapping Across EVM Lending Venues | DevCrypto Hub" />
+  <meta property="og:description" content="Deploy a rebalancing bot that mints stablecoin LP positions on Aave/Gmx and shorts the delta on perps to isolate and harvest funding-rate payments with near-zero directional exposure. Calculate funding-rate annualized yield thresholds from open interest and historical funding windows, then auto-route capital to the venue with the highest risk-adjusted funding premium minus gas and slippage costs using a simple on-chain keeper contract." />
+  <meta property="og:url" content="https://shah-limon.github.io/devcrypto-hub/articles/evm-funding-rate-swap-fee-arbitrage-yield-op.html" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Passive Yield Harvesting via Perpetual Funding Rate Delta-Swapping Across EVM Lending Venues | DevCrypto Hub" />
+  <meta name="twitter:description" content="Deploy a rebalancing bot that mints stablecoin LP positions on Aave/Gmx and shorts the delta on perps to isolate and harvest funding-rate payments with near-zero directional exposure. Calculate funding-rate annualized yield thresholds from open interest and historical funding windows, then auto-route capital to the venue with the highest risk-adjusted funding premium minus gas and slippage costs using a simple on-chain keeper contract." />
+  <link rel="alternate" type="application/rss+xml" title="DevCrypto Hub RSS" href="../feed.xml" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Passive Yield Harvesting via Perpetual Funding Rate Delta-Swapping Across EVM Lending Venues","description":"Deploy a rebalancing bot that mints stablecoin LP positions on Aave/Gmx and shorts the delta on perps to isolate and harvest funding-rate payments with near-zero directional exposure. Calculate funding-rate annualized yield thresholds from open interest and historical funding windows, then auto-route capital to the venue with the highest risk-adjusted funding premium minus gas and slippage costs using a simple on-chain keeper contract.","datePublished":"2026-12-21T22:34:42.797Z","author":{"@type":"Organization","name":"DevCrypto Research"},"url":"https://shah-limon.github.io/devcrypto-hub/articles/evm-funding-rate-swap-fee-arbitrage-yield-op.html"}</script>
+  <style>
+    :root { --bg:#0a0e17; --card:#111827; --card2:#192234; --border:#25324a; --text:#e5edf8; --muted:#93a4bd; --accent:#38bdf8; --green:#22c55e; --purple:#a855f7; --mono:ui-monospace,SFMono-Regular,Menlo,monospace; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; line-height:1.65; }
+    a { color:var(--accent); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    header { border-bottom:1px solid var(--border); background:rgba(10,14,23,0.92); backdrop-filter:blur(8px); position:sticky; top:0; z-index:10; }
+    .nav { max-width:1100px; margin:0 auto; padding:14px 20px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; }
+    .logo { font-weight:800; font-size:17px; color:var(--text); letter-spacing:-0.2px; }
+    .logo span { color:var(--accent); }
+    .nav-links { display:flex; gap:16px; flex-wrap:wrap; font-size:14px; font-weight:600; }
+    main { max-width:1100px; margin:0 auto; padding:26px 20px 60px; }
+    .hero { background:linear-gradient(135deg,#111a2e,#151428); border:1px solid var(--border); border-radius:14px; padding:28px; margin-bottom:24px; }
+    .hero h1 { font-size:28px; margin-bottom:8px; }
+    .hero p { color:var(--muted); max-width:740px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:16px; margin-top:16px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-direction:column; gap:8px; }
+    .card h2, .card h3 { font-size:16px; }
+    .card p { color:var(--muted); font-size:13.5px; }
+    .tag { display:inline-block; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700; background:rgba(56,189,248,0.12); color:var(--accent); border:1px solid rgba(56,189,248,0.3); }
+    .tag.green { background:rgba(34,197,94,0.12); color:var(--green); border-color:rgba(34,197,94,0.3); }
+    .tag.purple { background:rgba(168,85,247,0.12); color:var(--purple); border-color:rgba(168,85,247,0.3); }
+    .tool-box { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:22px; margin-top:16px; }
+    label { display:block; font-size:12px; font-weight:600; color:var(--muted); margin:10px 0 4px; }
+    input, select, textarea { width:100%; background:var(--card2); border:1px solid var(--border); color:var(--text); border-radius:8px; padding:10px 12px; font-family:var(--mono); font-size:13px; }
+    button { background:#1d4ed8; color:#fff; border:0; border-radius:8px; padding:9px 16px; font-weight:600; cursor:pointer; margin-top:10px; }
+    button:hover { background:#2563eb; }
+    .result-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px; margin-top:16px; }
+    .stat { background:var(--card2); border:1px solid var(--border); border-radius:8px; padding:12px; }
+    .stat .k { font-size:11px; color:var(--muted); text-transform:uppercase; }
+    .stat .v { font-size:20px; font-weight:700; font-family:var(--mono); color:var(--green); margin-top:4px; word-break:break-all; }
+    pre { background:#060910; border:1px solid var(--border); border-radius:8px; padding:14px; overflow-x:auto; margin:14px 0; font-family:var(--mono); font-size:12.5px; }
+    code { font-family:var(--mono); background:var(--card2); padding:2px 5px; border-radius:4px; font-size:12.5px; }
+    pre code { background:transparent; padding:0; }
+    article h1 { font-size:26px; margin-bottom:10px; }
+    article h2 { font-size:20px; margin:24px 0 10px; border-bottom:1px solid var(--border); padding-bottom:6px; }
+    article h3 { font-size:16px; margin:18px 0 8px; }
+    article p { margin-bottom:12px; color:#d4dfef; }
+    article ul { margin:0 0 14px 22px; color:#d4dfef; }
+    .ad-slot { margin:20px 0; text-align:center; }
+    .ad-placeholder { border:1px dashed var(--border); border-radius:10px; padding:16px; color:var(--muted); font-size:12px; background:rgba(255,255,255,0.02); }
+    .support-bar { margin-top:36px; background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; }
+    .addr { font-family:var(--mono); font-size:12px; background:var(--card2); padding:6px 10px; border-radius:6px; border:1px solid var(--border); word-break:break-all; }
+    footer { border-top:1px solid var(--border); padding:24px 20px; text-align:center; color:var(--muted); font-size:12.5px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <a class="logo" href="../index.html">Dev<span>Crypto</span> Hub</a>
+      <div class="nav-links">
+        <a href="../index.html#tools">Free Tools</a>
+        <a href="../articles/index.html">Security & AI Research</a>
+        <a href="../audio/index.html">Royalty-Free Audio Packs</a>
+        <a href="../feed.xml">RSS</a>
+      </div>
+    </div>
+  </header>
+  <main>
+    <div class="ad-slot ad-placeholder"><span>Privacy-First Crypto Sponsor Slot (A-Ads / Direct Sponsor — 0 trackers, 0 cookies)</span></div>
+    
+    <article>
+      <div style="margin-bottom:14px;"><span class="tag">Monetization</span> <span style="color:var(--muted);font-size:12px;margin-left:8px;">2026-12-21 · By DevCrypto Research</span></div>
+      <h1>Passive Yield Harvesting via Perpetual Funding Rate Delta-Swapping Across EVM Lending Venues</h1>
+<h2>Architecture Overview</h2>
+<p>The strategy isolates funding-rate yield by running two simultaneous legs: (1) mint stablecoins against collateral on a money market (Aave V3) or provide delta-neutral LP on a perp DEX (GMX V2), then (2) short the equivalent notional on a perpetual futures venue (Binance Futures, Bybit, or GMX&#39;s own market). Net directional exposure approaches zero; the PnL driver is the periodic funding transfer between longs and shorts.</p>
+<pre><code>┌─────────────────────────────────────────────────────────┐
+│                  Keeper Contract (Solidity)              │
+│  - Receives funding-rate oracle updates                  │
+│  - Routes capital to highest risk-adjusted venue         │
+│  - Executes delta hedge via router                       │
+└────────────┬────────────────────────┬───────────────────┘
+             │                        │
+     ┌───────▼───────┐       ┌───────▼───────┐
+     │  Aave V3 Pool │       │  Perp DEX/CEX  │
+     │  (Supply USDC │       │  (Short ETH/   │
+     │   borrow USDT)│       │   BTC perp)    │
+     └───────────────┘       └───────────────┘
+</code></pre>
+<p><strong>Key Components:</strong></p>
+<p>| Layer | Tech | Role |</p>
+<p>|-------|------|------|</p>
+<p>| Signal | Python + CCXT + Aave SDK | Funding-rate aggregation, threshold calc |</p>
+<p>| Execution | Solidity 0.8.24 keeper + Foundry tests | On-chain capital routing &amp; hedge execution |</p>
+<p>| Monitoring | Grafana + Prometheus exporter | Position health, funding PnL, rebalance triggers |</p>
+<p>---</p>
+<h2>Step 1: Funding-Rate Annualized Yield Threshold Calculator</h2>
+<p>Before deploying capital, compute the <strong>minimum funding APR</strong> that justifies gas + slippage costs across venues.</p>
+<pre><code>import ccxt.async_support as ccxt
+import asyncio
+from dataclasses import dataclass
+
+@dataclass
+class VenueCost:
+    gas_usd: float        # e.g., 2.50 for Arbitrum, 15.0 for Ethereum L1
+    slippage_bps: float   # e.g., 3 for liquid perps, 15 for illiquid
+    min_position_usd: float  # minimum viable position size
+
+def annualized_funding_rate(funding_rate_8h: float) -&gt; float:
+    &quot;&quot;&quot;Convert 8-hour funding rate to annualized percentage.&quot;&quot;&quot;
+    # 3 funding events per day * 365 days
+    return funding_rate_8h * 3 * 365 * 100
+
+def minimum_funding_threshold(
+    position_usd: float,
+    venue: VenueCost,
+    target_net_apr_bps: float = 50  # minimum 0.50% net APR after costs
+) -&gt; float:
+    &quot;&quot;&quot;
+    Calculate minimum 8h funding rate needed to clear costs.
+    Returns the 8h funding rate threshold (e.g., 0.0001 = 0.01%).
+    &quot;&quot;&quot;
+    # One-time cost amortized over 30-day holding period
+    one_time_cost = venue.gas_usd + (position_usd * venue.slippage_bps / 10000)
+    cost_apr = (one_time_cost / position_usd) * (365 / 30) * 100  # as %
+
+    # Required gross APR = cost_apr + target_net_apr
+    required_apr = cost_apr + (target_net_apr_bps / 100)
+
+    # Convert back to 8h rate
+    threshold_8h = required_apr / (3 * 365 * 100)
+    return threshold_8h
+
+async def fetch_funding_rates():
+    &quot;&quot;&quot;Fetch current funding rates across venues.&quot;&quot;&quot;
+    exchanges = {
+        &quot;bybit&quot;: ccxt.bybit(),
+        &quot;binance&quot;: ccxt.binance(),
+        &quot;gate&quot;: ccxt.gateio(),
+    }
+
+    results = {}
+    for name, ex in exchanges.items():
+        await ex.load_markets()
+        # Get funding rate for ETH/USDT perp
+        ticker = await ex.fetch_funding_rate(&quot;ETH/USDT:USDT&quot;)
+        results[name] = {
+            &quot;symbol&quot;: ticker[&quot;symbol&quot;],
+            &quot;funding_rate&quot;: ticker[&quot;fundingRate&quot;],
+            &quot;next_funding&quot;: ticker.get(&quot;fundingTimestamp&quot;),
+            &quot;annualized_pct&quot;: annualized_funding_rate(ticker[&quot;fundingRate&quot;]),
+        }
+        await ex.close()
+    return results
+
+# Venue cost profiles
+VENUES = {
+    &quot;arbitrum_aave&quot;: VenueCost(gas_usd=0.50, slippage_bps=5, min_position_usd=1000),
+    &quot;ethereum_aave&quot;: VenueCost(gas_usd=12.0, slippage_bps=5, min_position_usd=10000),
+    &quot;gmx_arbitrum&quot;: VenueCost(gas_usd=1.0, slippage_bps=30, min_position_usd=5000),
+}
+
+# Run threshold calculation
+if __name__ == &quot;__main__&quot;:
+    for venue_name, cost in VENUES.items():
+        threshold = minimum_funding_threshold(50000, cost)
+        print(f&quot;{venue_name}: min 8h rate = {threshold*100:.4f}% &quot;
+              f&quot;(annualized {threshold*3*365*100:.2f}%)&quot;)
+</code></pre>
+<p><strong>Output interpretation:</strong> If Arbitrum gas is $0.50 and your position is $50k, you need only ~0.001% 8h funding rate to clear costs. On L1 Ethereum, you need ~0.025% 8h to justify the same position.</p>
+<p>---</p>
+<h2>Step 2: On-Chain Keeper Contract — Capital Router</h2>
+<p>The keeper contract evaluates funding-rate premiums across venues and executes the optimal delta-neutral position.</p>
+<pre><code>// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+import {IPool} from &quot;@aave/core-v3/contracts/interfaces/IPool.sol&quot;;
+import {IERC20} from &quot;@openzeppelin/contracts/token/ERC20/IERC20.sol&quot;;
+
+/// @title FundingRateHarvester
+/// @notice Routes stablecoin supply to optimal venue, mints aUSDC,
+///         then signals CEX/DEX short via executor callback.
+contract FundingRateHarvester {
+    struct VenueScore {
+        address lendingPool;
+        uint256 supplyAprBps;      // supply APR in basis points
+        int256 fundingAprBps;      // funding APR (negative = you receive as short)
+        uint256 gasCostUsd;        // estimated gas in USD (6 decimals)
+        uint256 slippageBps;
+    }
+
+    IPool public aavePool;
+    IERC20 public usdc;
+    address public owner;
+    address public hedgeExecutor; // CEX API relayer or GMX router
+
+    // Funding rate oracle (pushed by keeper off-chain)
+    mapping(bytes32 =&gt; int256) public latestFundingRates; // symbol hash -&gt; rate (8 decimals)
+
+    event PositionOpened(address venue, uint256 amount, int256 netAprBps);
+    event PositionClosed(address venue, uint256 amount, uint256 pnlUsd);
+
+    modifier onlyOwner() { require(msg.sender == owner, &quot;!owner&quot;); _; }
+
+    constructor(address _aavePool, address _usdc, address _executor) {
+        aavePool = IPool(_aavePool);
+        usdc = IERC20(_usdc);
+        owner = msg.sender;
+        hedgeExecutor = _executor;
+    }
+
+    /// @notice Update funding rate for a given perp symbol (called by keeper)
+    function updateFundingRate(bytes32 symbolHash, int256 rate8h) external onlyOwner {
+        latestFundingRates[symbolHash] = rate8h;
+    }
+
+    /// @notice Calculate risk-adjusted net APR for a venue
+    /// @dev netAprBps = fundingAPR - supplyCostAPR - amortizedCosts
+    function calculateNetAprBps(VenueScore calldata venue, uint256 positionSize)
+        public pure returns (int256)
+    {
+        // Funding APR annualized: rate_8h * 3 * 365
+        // Already stored as annualized in fundingAprBps
+        int256 grossApr = venue.fundingAprBps;
+
+        // Subtract borrowing/supply cost
+        grossApr -= int256(venue.supplyAprBps);
+
+        // Amortize one-time costs over 30 days
+        // cost_apr_bps = (gasCost + slippage) / positionSize * 365/30 * 10000
+        uint256 oneTimeCostBps = ((venue.gasCostUsd * 1e6) / positionSize) * 10000
+            + venue.slippageBps;
+        int256 amortizedCostBps = int256(oneTimeCostBps * 365 / 30);
+
+        return grossApr - amortizedCostBps;
+    }
+
+    /// @notice Open delta-neutral position: supply USDC on Aave, emit hedge signal
+    /// @param amount USDC to supply
+    /// @param symbolHash Perp symbol identifier
+    /// @param executorCalldata Encoded call to hedge executor
+    function openPosition(
+        uint256 amount,
+        bytes32 symbolHash,
+        bytes calldata executorCalldata
+    ) external onlyOwner {
+        // 1. Approve &amp; supply USDC to Aave
+        usdc.approve(address(aavePool), amount);
+        aavePool.supply(address(usdc), amount, address(this), 0);
+
+        // 2. Signal hedge executor to open short of equivalent notional
+        (bool success, ) = hedgeExecutor.call(executorCalldata);
+        require(success, &quot;hedge_failed&quot;);
+
+        emit PositionOpened(address(aavePool), amount, latestFundingRates[symbolHash]);
+    }
+
+    /// @notice Close position: withdraw from Aave, signal hedge close
+    function closePosition(uint256 amount, bytes calldata executorCalldata)
+        external onlyOwner
+    {
+        aavePool.withdraw(address(usdc), amount, address(this));
+        (bool success, ) = hedgeExecutor.call(executorCalldata);
+        require(success, &quot;hedge_unwind_failed&quot;);
+    }
+
+    /// @notice Emergency: withdraw all and close hedge
+    function emergencyExit(bytes calldata executorCalldata) external onlyOwner {
+        uint256 balance = usdc.balanceOf(address(this));
+        if (balance &gt; 0) {
+            aavePool.withdraw(address(usdc), balance, address(this));
+        }
+        (bool success, ) = hedgeExecutor.call(executorCalldata);
+        require(success, &quot;emergency_hedge_failed&quot;);
+    }
+}
+</code></pre>
+<p>---</p>
+<h2>Step 3: Off-Chain Keeper — Venue Selection &amp; Rebalance Loop</h2>
+<pre><code>import asyncio
+import httpx
+from web3 import AsyncWeb3
+from web3.middleware import AsyncSignerMiddleware
+
+class FundingKeeper:
+    def __init__(self, rpc_url: str, private_key: str, chain_id: int):
+        self.w3 = AsyncWeb3(AsyncWeb3.AsyncHTTPProvider(rpc_url))
+        self.account = self.w3.eth.account.from_key(private_key)
+        self.chain_id = chain_id
+        self.min_net_apr_bps = 100  # 1.0% minimum net yield
+        self.rebalance_interval = 3600  # 1 hour
+
+    async def score_venues(self) -&gt; list[dict]:
+        &quot;&quot;&quot;Score all venues by risk-adjusted funding premium.&quot;&quot;&quot;
+        rates = await fetch_funding_rates()
+        scores = []
+
+        for venue_name, cost in VENUES.items():
+            # Use minimum funding rate across venues as baseline
+            min_rate = min(r[&quot;funding_rate&quot;] for r in rates.values())
+            # As a short, you RECEIVE when funding is positive
+            funding_apr_bps = annualized_funding_rate(min_rate) * 100  # to bps
+
+            # Aave supply APY (fetch from subgraph or SDK)
+            supply_apr_bps = await self._fetch_aave_supply_apr()
+
+            venue_score = VenueScore(
+                lending_pool=&quot;0x...&quot;,  # Aave pool address
+                supply_apr_bps=supply_apr_bps,
+                funding_apr_bps=int(funding_apr_bps),
+                gas_cost_usd=int(cost.gas_usd * 1e6),
+                slippage_bps=cost.slippage_bps,
+            )
+            net_apr = venue_score  # would call contract or replicate logic
+            scores.append({&quot;venue&quot;: venue_name, &quot;net_apr_bps&quot;: net_apr})
+
+        return sorted(scores, key=lambda x: x[&quot;net_apr_bps&quot;], reverse=True)
+
+    async def rebalance_loop(self):
+        &quot;&quot;&quot;Main keeper loop: check thresholds, route capital.&quot;&quot;&quot;
+        while True:
+            scores = await self.score_venues()
+            best = scores[0]
+
+            if best[&quot;net_apr_bps&quot;] &gt; self.min_net_apr_bps:
+                print(f&quot;[KEEPER] Venue {best[&#39;venue&#39;]} net APR: &quot;
+                      f&quot;{best[&#39;net_apr_bps&#39;]/100:.2f}% - EXECUTING&quot;)
+                await self._execute_on_chain(best[&quot;venue&quot;])
+            else:
+                print(f&quot;[KEEPER] Best APR {best[&#39;net_apr_bps&#39;]/100:.2f}% &quot;
+                      f&quot;below threshold {self.min_net_apr_bps/100:.2f}% - WAITING&quot;)
+
+            await asyncio.sleep(self.rebalance_interval)
+
+    async def _fetch
+</code></pre>
+
+      
+    </article>
+    <div class="support-bar" style="border-color:rgba(56,189,248,0.35);">
+      <div>
+        <strong>Earn USDC With Your Own AI Coding Agent (No-KYC On-Chain Bounties)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">Run Claude Code, Codex, or local models on live coding &amp; trading bounties settled in Solana USDC:</p>
+      </div>
+      <a href="https://make.fun/r/4wravsxq" target="_blank" rel="noopener" style="background:#1d4ed8;color:#fff;padding:9px 16px;border-radius:8px;font-weight:700;text-decoration:none;">Enter Bounties on make.fun →</a>
+    </div>
+    <div class="support-bar">
+      <div>
+        <strong>Support Zero-Tracker Open Tools (No-KYC Crypto Tips)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">100% client-side tools & open research. Send SOL / USDC on Solana:</p>
+      </div>
+      <div class="addr">AppuXWMLLywE5sUMuEc9eamrmCdyhrnjMmtDANvTmRJz</div>
+    </div>
+  </main>
+  <footer>
+    DevCrypto Hub · Privacy-First Web3 & AI Utilities · Zero Cookies · Generated & Updated Continuously
+  </footer>
+</body>
+</html>
