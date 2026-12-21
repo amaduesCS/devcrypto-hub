@@ -4,9 +4,9 @@
 
 在线站点：**https://shah-limon.github.io/devcrypto-hub/** ｜ RSS：**https://shah-limon.github.io/devcrypto-hub/feed.xml** ｜ AI 索引：**https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **42 款免费开发/链上/AI 计算器**、**44 篇实战安全与无 KYC 变现蓝图**，以及 **7 套免版权游戏音乐与音效包**。
+> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **43 款免费开发/链上/AI 计算器**、**44 篇实战安全与无 KYC 变现蓝图**，以及 **7 套免版权游戏音乐与音效包**。
 
-## 免费在线工具（已上线 42 款）
+## 免费在线工具（已上线 43 款）
 | 工具名称 | 分类 | 在线直达 |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -15,6 +15,7 @@
 | **Local LLM VRAM, Quantization & Token Cost Estimator** | `AI / Local LLM` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/llm-vram-calculator.html) |
 | **Zero-Upload Dev Workbench: JSON, Base64, JWT & SHA-256** | `DevTools` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/dev-workbench.html) |
 | **x402 HTTP 402 Payment Header Builder & Payload Inspector** | `x402 / AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/x402-payment-header-builder.html) |
+| **x402 HTTP 402 Payment Flow Simulator** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/x402-http-402-payment-flow-simulator-interac.html) |
 | **VPS Cost-per-Token Calculator for AI Workloads** | `DevTools` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/vps-cost-comparator.html) |
 | **Solidity Storage Slot & ERC-7201 Namespace Calculator** | `EVM / Security` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solidity-storage-slot-calculator.html) |
 | **Solidity Storage Layout Upgrade Safety Validator** | `Security` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solidity-storage-layout-upgrade-safety-valid.html) |

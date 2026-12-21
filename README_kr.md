@@ -4,15 +4,16 @@
 
 라이브 사이트: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah-limon.github.io/devcrypto-hub/feed.xml** | AI 인덱스: **https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% 브라우저 로컬 실행 · 로그인/쿠키 없음. **42개 개발자 유틸리티**, **44개 보안·AI 수익화 가이드**, **7개 로열티 프리 오디오 팩** 무료 제공.
+> 100% 브라우저 로컬 실행 · 로그인/쿠키 없음. **43개 개발자 유틸리티**, **44개 보안·AI 수익화 가이드**, **7개 로열티 프리 오디오 팩** 무료 제공.
 
-## 무료 온라인 도구 (42개 라이브)
+## 무료 온라인 도구 (43개 라이브)
 - **[Solana Lamports, SOL & Priority Fee Calculator](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html)** (`Solana`) — Convert SOL to Lamports, estimate Solana compute unit priority fees in micro-lamports, and calculate USD cost instantly.
 - **[EVM Wei / Gwei / ETH & Gas Cost Calculator](https://shah-limon.github.io/devcrypto-hub/tools/evm-gas-calculator.html)** (`EVM / Solidity`) — Convert Wei, Gwei, and ETH accurately and estimate EIP-1559 Ethereum, Base, and Arbitrum transaction gas costs.
 - **[DeFi Impermanent Loss & APY/APR Compounding Calculator](https://shah-limon.github.io/devcrypto-hub/tools/defi-il-calculator.html)** (`DeFi Math`) — Simulate Uniswap v2/v3 / Raydium 50-50 liquidity pool impermanent loss vs HODL and compute exact daily compounding APY.
 - **[Local LLM VRAM, Quantization & Token Cost Estimator](https://shah-limon.github.io/devcrypto-hub/tools/llm-vram-calculator.html)** (`AI / Local LLM`) — Calculate exact GPU VRAM requirements (FP16, Q8, Q4, EXL3 3-bit) plus KV-cache memory for DeepSeek, Qwen, and Llama models.
 - **[Zero-Upload Dev Workbench: JSON, Base64, JWT & SHA-256](https://shah-limon.github.io/devcrypto-hub/tools/dev-workbench.html)** (`DevTools`) — Format JSON, encode/decode Base64, inspect JWT payloads, and compute WebCrypto SHA-256 hashes 100% locally in your browser.
 - **[x402 HTTP 402 Payment Header Builder & Payload Inspector](https://shah-limon.github.io/devcrypto-hub/tools/x402-payment-header-builder.html)** (`x402 / AI Agents`) — Construct, decode, and validate x402 machine-to-machine USDC payment headers for Base and Solana AI agent APIs.
+- **[x402 HTTP 402 Payment Flow Simulator](https://shah-limon.github.io/devcrypto-hub/tools/x402-http-402-payment-flow-simulator-interac.html)** (`AI Agents`) — Simulate x402 payment negotiation between an AI agent and a paid API endpoint step-by-step, visualizing header exchanges, payment proofs, and settlement outcomes in the browser.
 - **[VPS Cost-per-Token Calculator for AI Workloads](https://shah-limon.github.io/devcrypto-hub/tools/vps-cost-comparator.html)** (`DevTools`) — Compare VPS providers by calculating effective cost per 1M tokens processed for your AI fleet
 - **[Solidity Storage Slot & ERC-7201 Namespace Calculator](https://shah-limon.github.io/devcrypto-hub/tools/solidity-storage-slot-calculator.html)** (`EVM / Security`) — Compute EVM storage packing layout, mapping slot formulas, and ERC-7201 upgradeable proxy namespace alignment.
 - **[Solidity Storage Layout Upgrade Safety Validator](https://shah-limon.github.io/devcrypto-hub/tools/solidity-storage-layout-upgrade-safety-valid.html)** (`Security`) — Paste two Solidity contract versions and instantly detect storage layout collisions, gaps violations, and unsafe upgrade patterns per OpenZeppelin and Foundry UUPS best practices.
