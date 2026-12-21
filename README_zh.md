@@ -4,7 +4,7 @@
 
 在线站点：**https://shah-limon.github.io/devcrypto-hub/** ｜ RSS：**https://shah-limon.github.io/devcrypto-hub/feed.xml** ｜ AI 索引：**https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **72 款免费开发/链上/AI 计算器**、**74 篇实战安全与无 KYC 变现蓝图**，以及 **7 套免版权游戏音乐与音效包**。
+> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **72 款免费开发/链上/AI 计算器**、**74 篇实战安全与无 KYC 变现蓝图**，以及 **8 套免版权游戏音乐与音效包**。
 
 ## 免费在线工具（已上线 72 款）
 | 工具名称 | 分类 | 在线直达 |
@@ -109,7 +109,7 @@
 - **[Prompt Injection Test Harness as a Service: Zero-KYC Implementation & Monetization Blueprint](https://shah-limon.github.io/devcrypto-hub/articles/playbook-prompt-injection-test-harness-as-a-service.html)** (`Monetization`) — Create a browser-based 'Prompt Injection Test Suite' with 40+ attack payloads and a pass/fail report, then sell a $49 'AI SRE Hardening Kit' (checklist + remediation snippets) via Stripe Payment Links. Capture long-tail SEO from the viral AWS AI SRE post.
 - **[MCP App Security Audit Micro-Tool: Zero-KYC Implementation & Monetization Blueprint](https://shah-limon.github.io/devcrypto-hub/articles/playbook-mcp-app-security-audit-micro-tool.html)** (`Monetization`) — Build a free client-side 'MCP App Manifest & Permission Auditor' that flags risky scopes, then upsell a $29 one-time 'MCP Security Checklist' PDF + Notion template via Gumroad. Target the Dev.to MCP Apps hype cycle with SEO pages for 'MCP app security' and 'MCP manifest validator'.
 
-## 免版权 AI 工作室音频与游戏音效包（7 套）
+## 免版权 AI 工作室音频与游戏音效包（8 套）
 在线试听 CC0 音频或通过 Solana USDC 解锁商业授权：[音频商店 →](https://shah-limon.github.io/devcrypto-hub/audio/)
 
 ## 用 AI 编程 Agent 赚取 Solana USDC（0 KYC 链上悬赏）
