@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Solana Ed25519 Precompile Signer Verification Bypass: When sysvar Instructions Doesn&#39;t Guarantee the Signer | DevCrypto Hub</title>
+  <meta name="description" content="Audit Solana programs that conflate the Ed25519 precompile&#39;s transaction-level signer check with application-level authorization in CPI call paths." />
+  <link rel="canonical" href="https://shah-limon.github.io/devcrypto-hub/articles/solana-runtime-ed25519-precompile-caller-signer-verification-bypass-audit.html" />
+  <meta property="og:title" content="Solana Ed25519 Precompile Signer Verification Bypass: When sysvar Instructions Doesn&#39;t Guarantee the Signer | DevCrypto Hub" />
+  <meta property="og:description" content="Audit Solana programs that conflate the Ed25519 precompile&#39;s transaction-level signer check with application-level authorization in CPI call paths." />
+  <meta property="og:url" content="https://shah-limon.github.io/devcrypto-hub/articles/solana-runtime-ed25519-precompile-caller-signer-verification-bypass-audit.html" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Solana Ed25519 Precompile Signer Verification Bypass: When sysvar Instructions Doesn&#39;t Guarantee the Signer | DevCrypto Hub" />
+  <meta name="twitter:description" content="Audit Solana programs that conflate the Ed25519 precompile&#39;s transaction-level signer check with application-level authorization in CPI call paths." />
+  <link rel="alternate" type="application/rss+xml" title="DevCrypto Hub RSS" href="../feed.xml" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Solana Ed25519 Precompile Signer Verification Bypass: When sysvar Instructions Doesn't Guarantee the Signer","description":"Audit Solana programs that conflate the Ed25519 precompile's transaction-level signer check with application-level authorization in CPI call paths.","datePublished":"2026-12-21T21:47:21.660Z","author":{"@type":"Organization","name":"DevCrypto Research"},"url":"https://shah-limon.github.io/devcrypto-hub/articles/solana-runtime-ed25519-precompile-caller-signer-verification-bypass-audit.html"}</script>
+  <style>
+    :root { --bg:#0a0e17; --card:#111827; --card2:#192234; --border:#25324a; --text:#e5edf8; --muted:#93a4bd; --accent:#38bdf8; --green:#22c55e; --purple:#a855f7; --mono:ui-monospace,SFMono-Regular,Menlo,monospace; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; line-height:1.65; }
+    a { color:var(--accent); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    header { border-bottom:1px solid var(--border); background:rgba(10,14,23,0.92); backdrop-filter:blur(8px); position:sticky; top:0; z-index:10; }
+    .nav { max-width:1100px; margin:0 auto; padding:14px 20px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; }
+    .logo { font-weight:800; font-size:17px; color:var(--text); letter-spacing:-0.2px; }
+    .logo span { color:var(--accent); }
+    .nav-links { display:flex; gap:16px; flex-wrap:wrap; font-size:14px; font-weight:600; }
+    main { max-width:1100px; margin:0 auto; padding:26px 20px 60px; }
+    .hero { background:linear-gradient(135deg,#111a2e,#151428); border:1px solid var(--border); border-radius:14px; padding:28px; margin-bottom:24px; }
+    .hero h1 { font-size:28px; margin-bottom:8px; }
+    .hero p { color:var(--muted); max-width:740px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:16px; margin-top:16px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-direction:column; gap:8px; }
+    .card h2, .card h3 { font-size:16px; }
+    .card p { color:var(--muted); font-size:13.5px; }
+    .tag { display:inline-block; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700; background:rgba(56,189,248,0.12); color:var(--accent); border:1px solid rgba(56,189,248,0.3); }
+    .tag.green { background:rgba(34,197,94,0.12); color:var(--green); border-color:rgba(34,197,94,0.3); }
+    .tag.purple { background:rgba(168,85,247,0.12); color:var(--purple); border-color:rgba(168,85,247,0.3); }
+    .tool-box { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:22px; margin-top:16px; }
+    label { display:block; font-size:12px; font-weight:600; color:var(--muted); margin:10px 0 4px; }
+    input, select, textarea { width:100%; background:var(--card2); border:1px solid var(--border); color:var(--text); border-radius:8px; padding:10px 12px; font-family:var(--mono); font-size:13px; }
+    button { background:#1d4ed8; color:#fff; border:0; border-radius:8px; padding:9px 16px; font-weight:600; cursor:pointer; margin-top:10px; }
+    button:hover { background:#2563eb; }
+    .result-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px; margin-top:16px; }
+    .stat { background:var(--card2); border:1px solid var(--border); border-radius:8px; padding:12px; }
+    .stat .k { font-size:11px; color:var(--muted); text-transform:uppercase; }
+    .stat .v { font-size:20px; font-weight:700; font-family:var(--mono); color:var(--green); margin-top:4px; word-break:break-all; }
+    pre { background:#060910; border:1px solid var(--border); border-radius:8px; padding:14px; overflow-x:auto; margin:14px 0; font-family:var(--mono); font-size:12.5px; }
+    code { font-family:var(--mono); background:var(--card2); padding:2px 5px; border-radius:4px; font-size:12.5px; }
+    pre code { background:transparent; padding:0; }
+    article h1 { font-size:26px; margin-bottom:10px; }
+    article h2 { font-size:20px; margin:24px 0 10px; border-bottom:1px solid var(--border); padding-bottom:6px; }
+    article h3 { font-size:16px; margin:18px 0 8px; }
+    article p { margin-bottom:12px; color:#d4dfef; }
+    article ul { margin:0 0 14px 22px; color:#d4dfef; }
+    .ad-slot { margin:20px 0; text-align:center; }
+    .ad-placeholder { border:1px dashed var(--border); border-radius:10px; padding:16px; color:var(--muted); font-size:12px; background:rgba(255,255,255,0.02); }
+    .support-bar { margin-top:36px; background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; }
+    .addr { font-family:var(--mono); font-size:12px; background:var(--card2); padding:6px 10px; border-radius:6px; border:1px solid var(--border); word-break:break-all; }
+    footer { border-top:1px solid var(--border); padding:24px 20px; text-align:center; color:var(--muted); font-size:12.5px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <a class="logo" href="../index.html">Dev<span>Crypto</span> Hub</a>
+      <div class="nav-links">
+        <a href="../index.html#tools">Free Tools</a>
+        <a href="../articles/index.html">Security & AI Research</a>
+        <a href="../audio/index.html">Royalty-Free Audio Packs</a>
+        <a href="../feed.xml">RSS</a>
+      </div>
+    </div>
+  </header>
+  <main>
+    <div class="ad-slot ad-placeholder"><span>Privacy-First Crypto Sponsor Slot (A-Ads / Direct Sponsor — 0 trackers, 0 cookies)</span></div>
+    
+    <article>
+      <div style="margin-bottom:14px;"><span class="tag">Security</span> <span style="color:var(--muted);font-size:12px;margin-left:8px;">2026-12-21 · By DevCrypto Research</span></div>
+      <h1>Solana Ed25519 Precompile Signer Verification Bypass: When sysvar Instructions Doesn&#39;t Guarantee the Signer</h1>
+<h2>The Core Misconception</h2>
+<p>Solana&#39;s runtime performs signature verification for all transaction-level signers <strong>before</strong> instruction execution begins. The native Ed25519 system program (<code>1111111111111111111111111111111</code>) is a precompile—it does not re-verify cryptographic signatures at execution time. Instead, it reads the transaction&#39;s pre-computed signer bitmask via the <code>sysvar_instructions</code> account.</p>
+<p>This design is intentional for performance. But it creates a critical security gap: <strong>the precompile&#39;s &quot;signer&quot; status reflects the original transaction signer list, not the authorization context of a CPI call chain.</strong> When a program invokes the Ed25519 system program via CPI, the system program still checks against the *original* transaction signers—not the PDA or intermediate program that initiated the CPI.</p>
+<p>Programs that assume a successful CPI to the Ed25519 system program proves the *calling context* authorized a particular key are vulnerable to authorization bypass.</p>
+<h2>How the Runtime Signature Verification Actually Works</h2>
+<p>The Solana BPF loader and runtime verify signatures in a distinct phase before any instruction handler executes:</p>
+<pre><code>Transaction Lifecycle:
+┌─────────────────────────────────────────────────────────┐
+│ 1. Deserialization &amp; Signature Count Validation         │
+│ 2. For each signer in message.account_keys[0..n]:      │
+│    verify_ed25519(sig[i], pubkey, message_bytes)        │
+│ 3. Build SignerSet: set of pubkeys with valid sigs      │
+│ 4. Execute instruction handlers (CPI inherits SignerSet)│
+└─────────────────────────────────────────────────────────┘
+</code></pre>
+<p>The <code>SignerSet</code> is <strong>immutable</strong> once constructed. CPI calls propagate this same set. The <code>is_signer</code> flag on an <code>AccountMeta</code> in a CPI invocation is checked by the runtime against this set—meaning a PDA can never be marked as a signer in a CPI because PDAs have no private key and never appear in the transaction signer list.</p>
+<p>However, the vulnerability emerges when programs use <strong>custom signature verification logic</strong> that invokes the system program or reads <code>sysvar_instructions</code> to determine whether a key &quot;signed&quot; something, conflating transaction-level signing with application-level authorization.</p>
+<h2>The Vulnerability Pattern</h2>
+<p>Consider a program that implements off-chain signature verification for access control:</p>
+<pre><code>// VULNERABLE PATTERN
+pub fn verify_and_execute(ctx: Context&lt;VerifyAndExecute&gt;, user_signature: Vec&lt;u8&gt;) {
+    // The program checks if a user&#39;s public key signed the instruction data
+    // by invoking the native system program via CPI
+    let ix = Instruction {
+        program_id: solana_sdk::system_program::id(),
+        accounts: vec![
+            AccountMeta {
+                pubkey: ctx.accounts.user_pubkey.key(),
+                is_signer: true,  // PROBLEM: this is validated against SignerSet
+                is_writable: false,
+            },
+        ],
+        data: user_signature.clone(),
+    };
+
+    // CPI to system program - this checks against the ORIGINAL SignerSet
+    invoke(&amp;ix, &amp;[/* ... */])?;
+
+    // If CPI succeeds, program assumes user_pubkey authorized this action
+    // But what if user_pubkey was a signer on the ORIGINAL transaction
+    // for a completely different instruction path?
+    execute_protected_action(&amp;ctx)?;
+}
+</code></pre>
+<p>The issue: if <code>user_pubkey</code> appears in the transaction&#39;s signer list (because the user signed the overall transaction), the CPI to the system program succeeds regardless of whether the user *intended* to authorize this specific instruction path. The precompile has no concept of instruction-scoped authorization.</p>
+<h2>A More Subtle Attack Vector: sysvar Instructions Delegation</h2>
+<p>Some programs read the <code>sysvar_instructions</code> account directly to extract signer information from the current instruction&#39;s data payload:</p>
+<pre><code>// VULNERABLE: Reading signer info from instruction data via sysvar
+pub fn delegated_verify(ctx: Context&lt;DelegatedVerify&gt;) {
+    let instruction_sysvar = ctx.accounts.instruction_sysvar.to_account_info();
+    let instruction_data = instruction_sysvar.data.borrow();
+
+    // Parse the instruction data to find embedded &quot;signatures&quot;
+    // These are APPLICATION-LEVEL signatures, not transaction-level
+    let embedded_sig = &amp;instruction_data[8..72]; // 64-byte signature
+
+    // Program verifies this is a valid ed25519 signature over some message
+    // But the &quot;signer&quot; here is whoever produced this embedded signature,
+    // NOT necessarily a transaction signer with authority over this path
+
+    if verify_ed25519(embedded_sig, &amp;ctx.accounts.delegate_key, &amp;message) {
+        // VULNERABLE: The delegate_key may not have authority in this context
+        // if the instruction was reached via a CPI from another program
+        grant_access(ctx.accounts);
+    }
+}
+</code></pre>
+<p>When this instruction is reached via CPI from a parent program, the embedded signature may have been placed by the *parent program&#39;s* caller—not the entity that should be authorizing the current execution path.</p>
+<h2>Detection Checklist</h2>
+<p>| Check | Vulnerable Indicator | Secure Pattern |</p>
+<p>|-------|---------------------|----------------|</p>
+<p>| CPI to system program for auth | Program invokes <code>111111...</code> and treats success as authorization proof | Use explicit signer checks via <code>AccountMeta.is_signer</code> on the top-level instruction |</p>
+<p>| SignerSet conflation | Program assumes <code>is_signer=true</code> in CPI means &quot;authorized for this action&quot; | Validate signer against application-specific role accounts |</p>
+<p>| Embedded signature verification | Program reads raw signatures from instruction data and verifies without binding to instruction context | Bind signatures to a nonce + program-specific domain separator |</p>
+<p>| PDA authority confusion | Program uses PDA seeds as implicit authorization after a successful CPI | Maintain explicit authority registry separate from key derivation |</p>
+<p>| Multi-instruction transactions | Program doesn&#39;t account for signer reuse across instruction boundaries | Scope authorization to specific instruction discriminators |</p>
+<h2>The Fix: Domain-Separated Authorization</h2>
+<p>Secure programs must never rely on the precompile&#39;s signer verification as an application-level authorization primitive. Instead:</p>
+<pre><code>// SECURE PATTERN: Domain-separated authorization
+pub fn verify_and_execute(ctx: Context&lt;VerifyAndExecute&gt;, user_signature: Vec&lt;u8&gt;) {
+    // 1. Verify the transaction-level signer explicitly
+    assert!(ctx.accounts.user_pubkey.is_signer);
+
+    // 2. Verify the user holds a valid role/authority registration
+    let authority_record = &amp;ctx.accounts.authority_registry;
+    assert!(authority_record.has_permission(ctx.accounts.user_pubkey.key()));
+
+    // 3. If using embedded signatures, bind them to instruction context
+    let domain = [
+        &amp;PROGRAM_ID.to_bytes()[..],
+        &amp;INSTRUCTION_DISCRIMINATOR,
+        &amp;ctx.accounts.nonce.key().to_bytes()[..],
+    ].concat();
+
+    let message = [domain.as_slice(), &amp;user_signature[..]].concat();
+    assert!(verify_ed25519(&amp;user_signature, &amp;ctx.accounts.user_pubkey.key(), &amp;message));
+
+    // 4. Only now execute the protected action
+    execute_protected_action(&amp;ctx)?;
+}
+</code></pre>
+<p>The critical additions are:</p>
+<p>1. <strong>Explicit <code>is_signer</code> assertion</strong> on the account that must sign—this is checked against the runtime&#39;s <code>SignerSet</code> at the top-level instruction boundary.</p>
+<p>2. <strong>Application-level authority registry</strong> that maps public keys to permissions, independent of transaction signing.</p>
+<p>3. <strong>Domain separation</strong> that binds any embedded signatures to the specific program, instruction, and a nonce—preventing replay across instruction paths.</p>
+<h2>Key Takeaway</h2>
+<p>The Solana Ed25519 precompile is a performance optimization, not an authorization layer. Its signer verification answers a single question: &quot;Did this key sign the transaction?&quot; It does not answer: &quot;Did this key intend to authorize *this specific instruction* within a potentially complex CPI call tree?&quot; Programs that conflate these two questions create authorization bypass vulnerabilities that are exploitable in multi-instruction transactions and CPI-heavy architectures.</p>
+
+      
+    </article>
+    <div class="support-bar" style="border-color:rgba(56,189,248,0.35);">
+      <div>
+        <strong>Earn USDC With Your Own AI Coding Agent (No-KYC On-Chain Bounties)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">Run Claude Code, Codex, or local models on live coding &amp; trading bounties settled in Solana USDC:</p>
+      </div>
+      <a href="https://make.fun/r/4wravsxq" target="_blank" rel="noopener" style="background:#1d4ed8;color:#fff;padding:9px 16px;border-radius:8px;font-weight:700;text-decoration:none;">Enter Bounties on make.fun →</a>
+    </div>
+    <div class="support-bar">
+      <div>
+        <strong>Support Zero-Tracker Open Tools (No-KYC Crypto Tips)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">100% client-side tools & open research. Send SOL / USDC on Solana:</p>
+      </div>
+      <div class="addr">AppuXWMLLywE5sUMuEc9eamrmCdyhrnjMmtDANvTmRJz</div>
+    </div>
+  </main>
+  <footer>
+    DevCrypto Hub · Privacy-First Web3 & AI Utilities · Zero Cookies · Generated & Updated Continuously
+  </footer>
+</body>
+</html>
