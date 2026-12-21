@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Solana BPF Syscall Memory Region Overlap and CPI Buffer Aliasing Audit Checklist | DevCrypto Hub</title>
+  <meta name="description" content="Audit Solana BPF syscalls for overlapping memory during CPI—detect buffer aliasing in Anchor macros and manual serialization that causes silent data corruption." />
+  <link rel="canonical" href="https://shah-limon.github.io/devcrypto-hub/articles/solana-bpf-syscall-memory-region-overlap-cpi-buffer-aliasing-audit.html" />
+  <meta property="og:title" content="Solana BPF Syscall Memory Region Overlap and CPI Buffer Aliasing Audit Checklist | DevCrypto Hub" />
+  <meta property="og:description" content="Audit Solana BPF syscalls for overlapping memory during CPI—detect buffer aliasing in Anchor macros and manual serialization that causes silent data corruption." />
+  <meta property="og:url" content="https://shah-limon.github.io/devcrypto-hub/articles/solana-bpf-syscall-memory-region-overlap-cpi-buffer-aliasing-audit.html" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Solana BPF Syscall Memory Region Overlap and CPI Buffer Aliasing Audit Checklist | DevCrypto Hub" />
+  <meta name="twitter:description" content="Audit Solana BPF syscalls for overlapping memory during CPI—detect buffer aliasing in Anchor macros and manual serialization that causes silent data corruption." />
+  <link rel="alternate" type="application/rss+xml" title="DevCrypto Hub RSS" href="../feed.xml" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Solana BPF Syscall Memory Region Overlap and CPI Buffer Aliasing Audit Checklist","description":"Audit Solana BPF syscalls for overlapping memory during CPI—detect buffer aliasing in Anchor macros and manual serialization that causes silent data corruption.","datePublished":"2026-12-21T22:32:12.329Z","author":{"@type":"Organization","name":"DevCrypto Research"},"url":"https://shah-limon.github.io/devcrypto-hub/articles/solana-bpf-syscall-memory-region-overlap-cpi-buffer-aliasing-audit.html"}</script>
+  <style>
+    :root { --bg:#0a0e17; --card:#111827; --card2:#192234; --border:#25324a; --text:#e5edf8; --muted:#93a4bd; --accent:#38bdf8; --green:#22c55e; --purple:#a855f7; --mono:ui-monospace,SFMono-Regular,Menlo,monospace; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; line-height:1.65; }
+    a { color:var(--accent); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    header { border-bottom:1px solid var(--border); background:rgba(10,14,23,0.92); backdrop-filter:blur(8px); position:sticky; top:0; z-index:10; }
+    .nav { max-width:1100px; margin:0 auto; padding:14px 20px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; }
+    .logo { font-weight:800; font-size:17px; color:var(--text); letter-spacing:-0.2px; }
+    .logo span { color:var(--accent); }
+    .nav-links { display:flex; gap:16px; flex-wrap:wrap; font-size:14px; font-weight:600; }
+    main { max-width:1100px; margin:0 auto; padding:26px 20px 60px; }
+    .hero { background:linear-gradient(135deg,#111a2e,#151428); border:1px solid var(--border); border-radius:14px; padding:28px; margin-bottom:24px; }
+    .hero h1 { font-size:28px; margin-bottom:8px; }
+    .hero p { color:var(--muted); max-width:740px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:16px; margin-top:16px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-direction:column; gap:8px; }
+    .card h2, .card h3 { font-size:16px; }
+    .card p { color:var(--muted); font-size:13.5px; }
+    .tag { display:inline-block; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700; background:rgba(56,189,248,0.12); color:var(--accent); border:1px solid rgba(56,189,248,0.3); }
+    .tag.green { background:rgba(34,197,94,0.12); color:var(--green); border-color:rgba(34,197,94,0.3); }
+    .tag.purple { background:rgba(168,85,247,0.12); color:var(--purple); border-color:rgba(168,85,247,0.3); }
+    .tool-box { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:22px; margin-top:16px; }
+    label { display:block; font-size:12px; font-weight:600; color:var(--muted); margin:10px 0 4px; }
+    input, select, textarea { width:100%; background:var(--card2); border:1px solid var(--border); color:var(--text); border-radius:8px; padding:10px 12px; font-family:var(--mono); font-size:13px; }
+    button { background:#1d4ed8; color:#fff; border:0; border-radius:8px; padding:9px 16px; font-weight:600; cursor:pointer; margin-top:10px; }
+    button:hover { background:#2563eb; }
+    .result-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px; margin-top:16px; }
+    .stat { background:var(--card2); border:1px solid var(--border); border-radius:8px; padding:12px; }
+    .stat .k { font-size:11px; color:var(--muted); text-transform:uppercase; }
+    .stat .v { font-size:20px; font-weight:700; font-family:var(--mono); color:var(--green); margin-top:4px; word-break:break-all; }
+    pre { background:#060910; border:1px solid var(--border); border-radius:8px; padding:14px; overflow-x:auto; margin:14px 0; font-family:var(--mono); font-size:12.5px; }
+    code { font-family:var(--mono); background:var(--card2); padding:2px 5px; border-radius:4px; font-size:12.5px; }
+    pre code { background:transparent; padding:0; }
+    article h1 { font-size:26px; margin-bottom:10px; }
+    article h2 { font-size:20px; margin:24px 0 10px; border-bottom:1px solid var(--border); padding-bottom:6px; }
+    article h3 { font-size:16px; margin:18px 0 8px; }
+    article p { margin-bottom:12px; color:#d4dfef; }
+    article ul { margin:0 0 14px 22px; color:#d4dfef; }
+    .ad-slot { margin:20px 0; text-align:center; }
+    .ad-placeholder { border:1px dashed var(--border); border-radius:10px; padding:16px; color:var(--muted); font-size:12px; background:rgba(255,255,255,0.02); }
+    .support-bar { margin-top:36px; background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; }
+    .addr { font-family:var(--mono); font-size:12px; background:var(--card2); padding:6px 10px; border-radius:6px; border:1px solid var(--border); word-break:break-all; }
+    footer { border-top:1px solid var(--border); padding:24px 20px; text-align:center; color:var(--muted); font-size:12.5px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <a class="logo" href="../index.html">Dev<span>Crypto</span> Hub</a>
+      <div class="nav-links">
+        <a href="../index.html#tools">Free Tools</a>
+        <a href="../articles/index.html">Security & AI Research</a>
+        <a href="../audio/index.html">Royalty-Free Audio Packs</a>
+        <a href="../feed.xml">RSS</a>
+      </div>
+    </div>
+  </header>
+  <main>
+    <div class="ad-slot ad-placeholder"><span>Privacy-First Crypto Sponsor Slot (A-Ads / Direct Sponsor — 0 trackers, 0 cookies)</span></div>
+    
+    <article>
+      <div style="margin-bottom:14px;"><span class="tag">Security</span> <span style="color:var(--muted);font-size:12px;margin-left:8px;">2026-12-21 · By DevCrypto Research</span></div>
+      <h1>Solana BPF Syscall Memory Region Overlap and CPI Buffer Aliasing Audit Checklist</h1>
+<h2>Understanding the Threat Model</h2>
+<p>Solana&#39;s BPF runtime exposes memory manipulation through syscalls like <code>sol_memcpy_</code> and <code>sol_memset_</code>, which operate on raw virtual address ranges within the program&#39;s heap and stack regions. When Cross-Program Invocation (CPI) is involved, the runtime copies account data into the callee&#39;s address space and copies results back afterward. If your program constructs overlapping or aliased buffer pointers—where the same physical memory range is referenced by both the CPI argument buffer and a destination slice for a subsequent <code>sol_memcpy_</code>—the syscall can silently corrupt state with no error returned.</p>
+<p>The core danger surfaces in three scenarios:</p>
+<p>1. <strong>Manual account serialization</strong> where <code>try_from_slice</code> or raw byte copies reuse the instruction data buffer as an account data destination.</p>
+<p>2. <strong>Anchor macro expansions</strong> that generate internal buffers sharing lifetime with caller-provided slices.</p>
+<p>3. <strong>CPI argument construction</strong> where the serialized instruction buffer overlaps with account data already deserialized into the same heap region.</p>
+<h2>How CPI Buffer Aliasing Occurs at the Syscall Level</h2>
+<p>When a program invokes CPI, the Solana runtime:</p>
+<p>1. Serializes the instruction data into a contiguous buffer in the caller&#39;s heap.</p>
+<p>2. Passes account pointers (into the caller&#39;s serialized account region) to the callee.</p>
+<p>3. After execution, copies the callee&#39;s modified account data back into the caller&#39;s address space.</p>
+<p>The aliasing risk arises when step 3 writes back into a region that step 1 still references, or when a user-constructed buffer for step 1 overlaps with account data that will be modified in step 3.</p>
+<pre><code>// DANGER: instruction_data and account_data may share heap regions
+// after Anchor&#39;s internal borsh serialization
+
+#[derive(Accounts)]
+pub struct TransferAccounts&lt;&#39;info&gt; {
+    #[account(mut)]
+    pub from: Account&lt;&#39;info, TokenAccount&gt;,
+    #[account(mut)]
+    pub to: Account&lt;&#39;info, TokenAccount&gt;,
+    // If we manually serialize CPI args here using a slice of `from`&#39;s data,
+    // the serialized buffer may alias `from.to_account_info().data.borrow()`
+}
+
+pub fn transfer_cpi(ctx: Context&lt;TransferAccounts&gt;, amount: u64) -&gt; Result&lt;()&gt; {
+    let token_program = &amp;ctx.accounts.token_program;
+    let from_data = ctx.accounts.from.to_account_info();
+    let to_data = ctx.accounts.to.to_account_info();
+
+    // Anchor&#39;s CpiContext internally borrows account data slices
+    // If we also do a manual borsh::to_vec into a reused Vec that
+    // shares backing memory with from_data&#39;s data region...
+    let cpi_accounts = Transfer {
+        from: from_data.clone(),
+        to: to_data.clone(),
+        authority: ctx.accounts.authority.to_account_info(),
+    };
+
+    invoke(
+        &amp;spl_token::instruction::transfer(token_program.key, from_data.key, to_data.key, &amp;ctx.accounts.authority.key, &amp;[], amount)?,
+        &amp;[from_data, to_data, ctx.accounts.authority.to_account_info()],
+    )?;
+
+    Ok(())
+}
+</code></pre>
+<p>In the example above, Anchor handles the serialization safely because it constructs fresh <code>AccountInfo</code> references. However, manual serialization flows introduce risk:</p>
+<pre><code>// UNSAFE PATTERN: Manual buffer reuse causing aliasing
+pub fn unsafe_cpi_handler(
+    program_id: &amp;Pubkey,
+    instruction_data: &amp;[u8],  // borrowed from input buffer
+    account_data: &amp;mut [u8],  // mutable reference to account region
+) -&gt; Result&lt;()&gt; {
+    // If instruction_data was deserialized from account_data in a prior step,
+    // and we now pass instruction_data as CPI args while account_data is also
+    // passed as a mutable account to the callee...
+    let cpi_args = instruction_data.to_vec(); // This is safe (copies)
+
+    // BUT: if we used a zero-copy approach or passed a slice directly:
+    let cpi_args_slice: &amp;[u8] = instruction_data; // aliases account_data!
+
+    // The CPI invocation will copy account_data back after execution,
+    // potentially overwriting the region cpi_args_slice points to.
+    // sol_memcpy_ inside the runtime may then read corrupted bytes.
+    Ok(())
+}
+</code></pre>
+<h2>Critical Overlap Detection Formula</h2>
+<p>For any two memory regions <code>A</code> and <code>B</code> with base addresses <code>base_A</code>, <code>base_B</code> and lengths <code>len_A</code>, <code>len_B</code>, overlap exists when:</p>
+<pre><code>overlap(base_A, base_B) = max(0, min(base_A + len_A, base_B + len_B) - max(base_A, base_B))
+</code></pre>
+<p>If <code>overlap(base_A, base_B) &gt; 0</code>, the regions alias. During CPI, if region A is the serialized instruction buffer and region B is an account data slice that the callee will mutate, the writeback will corrupt A.</p>
+<p>In practice, you cannot observe raw heap addresses in Solana programs, but you can reason about aliasing through pointer arithmetic on slices:</p>
+<pre><code>fn slices_may_alias(a: &amp;[u8], b: &amp;[u8]) -&gt; bool {
+    let a_start = a.as_ptr() as usize;
+    let a_end = a_start + a.len();
+    let b_start = b.as_ptr() as usize;
+    let b_end = b_start + b.len();
+    a_start &lt; b_end &amp;&amp; b_start &lt; a_end
+}
+</code></pre>
+<h2>Audit Checklist</h2>
+<p>| Check | Pattern | Risk | Mitigation |</p>
+<p>|-------|---------|------|------------|</p>
+<p>| 1 | <code>instruction_data</code> slice reused as CPI arg while same underlying account is <code>mut</code> | Writeback corrupts CPI args | Clone instruction data into a fresh <code>Vec</code> before CPI |</p>
+<p>| 2 | <code>sol_memcpy_</code> destination overlaps source (e.g., <code>data[offset..]</code> ← <code>data[0..n]</code>) | Silent byte corruption | Assert non-overlap or use a temporary buffer |</p>
+<p>| 3 | Anchor <code>#[account]</code> with <code>init</code> + CPI in same handler | PDA realloc may move heap region | Ensure CPI occurs after all reads from the realloc&#39;d account |</p>
+<p>| 4 | Manual <code>bytemuck::cast_slice</code> on account data passed to external crate that also receives it as CPI account | Type-punned alias with mutation | Separate read-only and mutable views before CPI |</p>
+<p>| 5 | <code>sol_memset_</code> on account data that is simultaneously referenced by a CPI account info | Zero-fill overwrites data the callee reads | Zero-fill after CPI completes, not before |</p>
+<p>| 6 | Reused scratch buffer (e.g., <code>let mut buf = [0u8; 1024]</code>) used for both serialization and account data extraction | Stale data in buffer after partial overwrite | Use distinct buffers or re-zero between uses |</p>
+<p>| 7 | <code>CpiContext::new</code> with accounts derived from <code>ctx.remaining_accounts</code> that share backing with <code>ctx.accounts</code> | Double-mutation race | Deduplicate account keys before CPI |</p>
+<h2>Anchor-Specific Patterns That Produce Aliasing</h2>
+<p><strong>Pattern A: <code>#[account(mut)]</code> + manual <code>try_from_slice</code> + CPI</strong></p>
+<pre><code>pub fn handler(ctx: Context&lt;MyAccounts&gt;) -&gt; Result&lt;()&gt; {
+    let mut state: MyState = MyState::try_from_slice(ctx.accounts.vault.data.borrow().as_ref())?;
+    // state borrows from vault.data
+
+    // CPI using vault as mutable account
+    invoke(&amp;instruction, &amp;[ctx.accounts.vault.to_account_info(), ...])?;
+
+    // BUG: state still references old bytes, but vault.data was mutated by CPI
+    // If state is then serialized back into vault, it overwrites CPI results
+    vault.data.borrow_mut().copy_from_slice(&amp;state.serialize()); // OVERWRITES
+    Ok(())
+}
+</code></pre>
+<p><strong>Pattern B: <code>Ctx::accounts</code> field ordering causing heap layout collisions</strong></p>
+<p>When Anchor deserializes multiple accounts into contiguous heap allocations, adjacent accounts may share cache-line boundaries. While not a direct aliasing bug, <code>sol_memcpy_</code> with incorrectly calculated lengths can bleed into adjacent account regions.</p>
+<h2>Defensive Programming Rules</h2>
+<p>1. <strong>Never hold a borrowed slice across a CPI boundary</strong> into the same account.</p>
+<p>2. <strong>Always <code>.to_vec()</code> instruction data</strong> before passing as CPI arguments if the source overlaps with a mutable account.</p>
+<p>3. <strong>Assert pointer disjointness</strong> in debug builds using the <code>slices_may_alias</code> pattern above.</p>
+<p>4. <strong>Re-read account data after CPI</strong> rather than caching pre-CPI borrows.</p>
+<p>5. <strong>Use separate heap allocations</strong> for serialization scratch space—never reuse account data buffers as intermediate serialization targets.</p>
+<p>By systematically applying this checklist during audit, you eliminate the class of silent corruption bugs that produce no runtime panic but yield exploitable state inconsistencies—particularly in financial protocols where partial overwrites can shift token balances or vault states by subtle amounts.</p>
+
+      
+    </article>
+    <div class="support-bar" style="border-color:rgba(56,189,248,0.35);">
+      <div>
+        <strong>Earn USDC With Your Own AI Coding Agent (No-KYC On-Chain Bounties)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">Run Claude Code, Codex, or local models on live coding &amp; trading bounties settled in Solana USDC:</p>
+      </div>
+      <a href="https://make.fun/r/4wravsxq" target="_blank" rel="noopener" style="background:#1d4ed8;color:#fff;padding:9px 16px;border-radius:8px;font-weight:700;text-decoration:none;">Enter Bounties on make.fun →</a>
+    </div>
+    <div class="support-bar">
+      <div>
+        <strong>Support Zero-Tracker Open Tools (No-KYC Crypto Tips)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">100% client-side tools & open research. Send SOL / USDC on Solana:</p>
+      </div>
+      <div class="addr">AppuXWMLLywE5sUMuEc9eamrmCdyhrnjMmtDANvTmRJz</div>
+    </div>
+  </main>
+  <footer>
+    DevCrypto Hub · Privacy-First Web3 & AI Utilities · Zero Cookies · Generated & Updated Continuously
+  </footer>
+</body>
+</html>
