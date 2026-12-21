@@ -4,9 +4,9 @@
 
 在线站点：**https://shah-limon.github.io/devcrypto-hub/** ｜ RSS：**https://shah-limon.github.io/devcrypto-hub/feed.xml** ｜ AI 索引：**https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **36 款免费开发/链上/AI 计算器**、**37 篇实战安全与无 KYC 变现蓝图**，以及 **7 套免版权游戏音乐与音效包**。
+> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **37 款免费开发/链上/AI 计算器**、**37 篇实战安全与无 KYC 变现蓝图**，以及 **7 套免版权游戏音乐与音效包**。
 
-## 免费在线工具（已上线 36 款）
+## 免费在线工具（已上线 37 款）
 | 工具名称 | 分类 | 在线直达 |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -44,6 +44,7 @@
 | **Perp DEX Funding Rate APR & Basis Arbitrage Calculator** | `DeFi Math` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/defi-funding-rate-apr-calculator.html) |
 | **Tokenomics Vesting, Cliff & Unlock Schedule Simulator** | `DeFi Math` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/crypto-token-vesting-cliff-simulator.html) |
 | **Cron Expression & CRON_TZ Next-Runs Visualizer** | `DevTools` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/cron-expression-timezone-visualizer.html) |
+| **Claude Code / OpenClaw / Local LLM Proxy & Env One-Click Config Generator** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/claude-code-openclaw-proxy-config-generator.html) |
 | **AI Agent API Cost Calculator & Comparison (OpenAI, Anthropic, Gemini)** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/ai-agent-cost-simulator.html) |
 
 ## 深度安全研究与 AI 自动化变现蓝图（已发布 37 篇）
