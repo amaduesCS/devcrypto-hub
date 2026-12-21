@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Perpetual Funding Rate Arbitrage with Cross-Protocol Liquidation Cascade Harvesting on EVM and Solana | DevCrypto Hub</title>
+  <meta name="description" content="Build a bot that monitors funding rate divergence across GMX, Hyperliquid, Jupiter Perps, and dYdX v4 simultaneously, auto-entering delta-neutral funding rate captures when the annualized spread exceeds 40% while dynamically hedging against liquidation cascade events by pre-computing cascade-triggered spread widening thresholds. Implement on-chain keeper logic that compounds harvested funding payments into the short leg each epoch, auto-rebalancing position sizes when aggregate open interest in any single venue crosses 60% of total protocol TVL as a regime-shift signal to rotate capital toward venues with persistent rate dislocations." />
+  <link rel="canonical" href="https://shah-limon.github.io/devcrypto-hub/articles/perps-funding-rate-arbitrage-cascade-liquida.html" />
+  <meta property="og:title" content="Perpetual Funding Rate Arbitrage with Cross-Protocol Liquidation Cascade Harvesting on EVM and Solana | DevCrypto Hub" />
+  <meta property="og:description" content="Build a bot that monitors funding rate divergence across GMX, Hyperliquid, Jupiter Perps, and dYdX v4 simultaneously, auto-entering delta-neutral funding rate captures when the annualized spread exceeds 40% while dynamically hedging against liquidation cascade events by pre-computing cascade-triggered spread widening thresholds. Implement on-chain keeper logic that compounds harvested funding payments into the short leg each epoch, auto-rebalancing position sizes when aggregate open interest in any single venue crosses 60% of total protocol TVL as a regime-shift signal to rotate capital toward venues with persistent rate dislocations." />
+  <meta property="og:url" content="https://shah-limon.github.io/devcrypto-hub/articles/perps-funding-rate-arbitrage-cascade-liquida.html" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Perpetual Funding Rate Arbitrage with Cross-Protocol Liquidation Cascade Harvesting on EVM and Solana | DevCrypto Hub" />
+  <meta name="twitter:description" content="Build a bot that monitors funding rate divergence across GMX, Hyperliquid, Jupiter Perps, and dYdX v4 simultaneously, auto-entering delta-neutral funding rate captures when the annualized spread exceeds 40% while dynamically hedging against liquidation cascade events by pre-computing cascade-triggered spread widening thresholds. Implement on-chain keeper logic that compounds harvested funding payments into the short leg each epoch, auto-rebalancing position sizes when aggregate open interest in any single venue crosses 60% of total protocol TVL as a regime-shift signal to rotate capital toward venues with persistent rate dislocations." />
+  <link rel="alternate" type="application/rss+xml" title="DevCrypto Hub RSS" href="../feed.xml" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Perpetual Funding Rate Arbitrage with Cross-Protocol Liquidation Cascade Harvesting on EVM and Solana","description":"Build a bot that monitors funding rate divergence across GMX, Hyperliquid, Jupiter Perps, and dYdX v4 simultaneously, auto-entering delta-neutral funding rate captures when the annualized spread exceeds 40% while dynamically hedging against liquidation cascade events by pre-computing cascade-triggered spread widening thresholds. Implement on-chain keeper logic that compounds harvested funding payments into the short leg each epoch, auto-rebalancing position sizes when aggregate open interest in any single venue crosses 60% of total protocol TVL as a regime-shift signal to rotate capital toward venues with persistent rate dislocations.","datePublished":"2026-12-21T21:53:02.129Z","author":{"@type":"Organization","name":"DevCrypto Research"},"url":"https://shah-limon.github.io/devcrypto-hub/articles/perps-funding-rate-arbitrage-cascade-liquida.html"}</script>
+  <style>
+    :root { --bg:#0a0e17; --card:#111827; --card2:#192234; --border:#25324a; --text:#e5edf8; --muted:#93a4bd; --accent:#38bdf8; --green:#22c55e; --purple:#a855f7; --mono:ui-monospace,SFMono-Regular,Menlo,monospace; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; line-height:1.65; }
+    a { color:var(--accent); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    header { border-bottom:1px solid var(--border); background:rgba(10,14,23,0.92); backdrop-filter:blur(8px); position:sticky; top:0; z-index:10; }
+    .nav { max-width:1100px; margin:0 auto; padding:14px 20px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; }
+    .logo { font-weight:800; font-size:17px; color:var(--text); letter-spacing:-0.2px; }
+    .logo span { color:var(--accent); }
+    .nav-links { display:flex; gap:16px; flex-wrap:wrap; font-size:14px; font-weight:600; }
+    main { max-width:1100px; margin:0 auto; padding:26px 20px 60px; }
+    .hero { background:linear-gradient(135deg,#111a2e,#151428); border:1px solid var(--border); border-radius:14px; padding:28px; margin-bottom:24px; }
+    .hero h1 { font-size:28px; margin-bottom:8px; }
+    .hero p { color:var(--muted); max-width:740px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:16px; margin-top:16px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-direction:column; gap:8px; }
+    .card h2, .card h3 { font-size:16px; }
+    .card p { color:var(--muted); font-size:13.5px; }
+    .tag { display:inline-block; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700; background:rgba(56,189,248,0.12); color:var(--accent); border:1px solid rgba(56,189,248,0.3); }
+    .tag.green { background:rgba(34,197,94,0.12); color:var(--green); border-color:rgba(34,197,94,0.3); }
+    .tag.purple { background:rgba(168,85,247,0.12); color:var(--purple); border-color:rgba(168,85,247,0.3); }
+    .tool-box { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:22px; margin-top:16px; }
+    label { display:block; font-size:12px; font-weight:600; color:var(--muted); margin:10px 0 4px; }
+    input, select, textarea { width:100%; background:var(--card2); border:1px solid var(--border); color:var(--text); border-radius:8px; padding:10px 12px; font-family:var(--mono); font-size:13px; }
+    button { background:#1d4ed8; color:#fff; border:0; border-radius:8px; padding:9px 16px; font-weight:600; cursor:pointer; margin-top:10px; }
+    button:hover { background:#2563eb; }
+    .result-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px; margin-top:16px; }
+    .stat { background:var(--card2); border:1px solid var(--border); border-radius:8px; padding:12px; }
+    .stat .k { font-size:11px; color:var(--muted); text-transform:uppercase; }
+    .stat .v { font-size:20px; font-weight:700; font-family:var(--mono); color:var(--green); margin-top:4px; word-break:break-all; }
+    pre { background:#060910; border:1px solid var(--border); border-radius:8px; padding:14px; overflow-x:auto; margin:14px 0; font-family:var(--mono); font-size:12.5px; }
+    code { font-family:var(--mono); background:var(--card2); padding:2px 5px; border-radius:4px; font-size:12.5px; }
+    pre code { background:transparent; padding:0; }
+    article h1 { font-size:26px; margin-bottom:10px; }
+    article h2 { font-size:20px; margin:24px 0 10px; border-bottom:1px solid var(--border); padding-bottom:6px; }
+    article h3 { font-size:16px; margin:18px 0 8px; }
+    article p { margin-bottom:12px; color:#d4dfef; }
+    article ul { margin:0 0 14px 22px; color:#d4dfef; }
+    .ad-slot { margin:20px 0; text-align:center; }
+    .ad-placeholder { border:1px dashed var(--border); border-radius:10px; padding:16px; color:var(--muted); font-size:12px; background:rgba(255,255,255,0.02); }
+    .support-bar { margin-top:36px; background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; }
+    .addr { font-family:var(--mono); font-size:12px; background:var(--card2); padding:6px 10px; border-radius:6px; border:1px solid var(--border); word-break:break-all; }
+    footer { border-top:1px solid var(--border); padding:24px 20px; text-align:center; color:var(--muted); font-size:12.5px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <a class="logo" href="../index.html">Dev<span>Crypto</span> Hub</a>
+      <div class="nav-links">
+        <a href="../index.html#tools">Free Tools</a>
+        <a href="../articles/index.html">Security & AI Research</a>
+        <a href="../audio/index.html">Royalty-Free Audio Packs</a>
+        <a href="../feed.xml">RSS</a>
+      </div>
+    </div>
+  </header>
+  <main>
+    <div class="ad-slot ad-placeholder"><span>Privacy-First Crypto Sponsor Slot (A-Ads / Direct Sponsor — 0 trackers, 0 cookies)</span></div>
+    
+    <article>
+      <div style="margin-bottom:14px;"><span class="tag">DeFi</span> <span style="color:var(--muted);font-size:12px;margin-left:8px;">2026-12-21 · By DevCrypto Research</span></div>
+      <h1>Perpetual Funding Rate Arbitrage with Cross-Protocol Liquidation Cascade Harvesting on EVM and Solana</h1>
+<h2>Architecture Overview</h2>
+<p>This system monitors funding rate divergence across four perpetual DEX venues—GMX v2 (Arbitrum), Hyperliquid, Jupiter Perps (Solana), and dYdX v4 (Cosmos/EVM bridge)—and executes delta-neutral funding rate captures when annualized spreads exceed 40%. The bot pre-computes liquidation cascade thresholds to dynamically hedge against forced-deleveraging events that widen spreads, and compounds harvested funding into short-leg positions each epoch.</p>
+<pre><code>┌─────────────────────────────────────────────────────────────────┐
+│                    ORCHESTRATOR (Node.js/TS)                     │
+├────────────┬────────────┬────────────┬────────────┬─────────────┤
+│ GMX Adapter│ Hyperliquid│ Jupiter    │ dYdX v4    │             │
+│ (Arbitrum) │ Adapter    │ Perps      │ Adapter    │             │
+│            │            │ Adapter    │            │             │
+├────────────┴────────────┴────────────┴────────────┴─────────────┤
+│              FUNDING RATE DIVERGENCE ENGINE                      │
+├─────────────────────────────────────────────────────────────────┤
+│    CASCADE THRESHOLD CALCULATOR  │  OI/TVL REGIME MONITOR       │
+├─────────────────────────────────────────────────────────────────┤
+│    POSITION MANAGER  │  REBALANCER  │  KEEPER (compounding)     │
+├─────────────────────────────────────────────────────────────────┤
+│    STATE: PostgreSQL + Redis (hot cache)                        │
+└─────────────────────────────────────────────────────────────────┘
+</code></pre>
+<h2>Funding Rate Divergence Detection</h2>
+<p>The core signal: when one venue pays funding (longs pay shorts) at a significantly different rate than another venue for the same asset, you capture the spread by going long on the receiving venue and short on the paying venue.</p>
+<pre><code>// src/engines/fundingDivergence.ts
+import { Big } from &quot;big.js&quot;;
+
+interface FundingRate {
+  venue: &quot;gmx&quot; | &quot;hyperliquid&quot; | &quot;jupiter&quot; | &quot;dydx&quot;;
+  asset: string;
+  rate: number;        // per-hour rate
+  nextFundingTime: number; // unix timestamp
+  openInterest: number;
+  protocolTvl: number;
+}
+
+const ANNUALIZATION_FACTOR = 24 * 365; // hourly rate → annualized
+const SPREAD_THRESHOLD = 0.40; // 40% annualized minimum
+
+function computeAnnualizedSpread(
+  longVenueRate: number,   // venue where we go LONG (negative funding = we receive)
+  shortVenueRate: number   // venue where we go SHORT (positive funding = we receive)
+): number {
+  // Net funding received = shortVenueRate (we&#39;re short, funding is positive for shorts)
+  // minus longVenueRate cost (if long funding is positive, we pay as long)
+  const netHourlyRate = shortVenueRate - longVenueRate;
+  return netHourlyRate * ANNUALIZATION_FACTOR;
+}
+
+function shouldEnter(
+  rates: FundingRate[],
+  asset: string,
+  minSpread: number = SPREAD_THRESHOLD
+): { longVenue: FundingRate; shortVenue: FundingRate; spread: number } | null {
+  const assetRates = rates.filter(r =&gt; r.asset === asset);
+  if (assetRates.length &lt; 2) return null;
+
+  let bestPair: { longVenue: FundingRate; shortVenue: FundingRate; spread: number } | null = null;
+
+  for (const longCandidate of assetRates) {
+    for (const shortCandidate of assetRates) {
+      if (longCandidate.venue === shortCandidate.venue) continue;
+      const spread = computeAnnualizedSpread(longCandidate.rate, shortCandidate.rate);
+      if (spread &gt; minSpread &amp;&amp; (!bestPair || spread &gt; bestPair.spread)) {
+        bestPair = { longVenue: longCandidate, shortVenue: shortCandidate, spread };
+      }
+    }
+  }
+  return bestPair;
+}
+</code></pre>
+<h2>Liquidation Cascade Threshold Pre-Computation</h2>
+<p>Cascade events occur when a price move triggers sequential liquidations, forcing the oracle to update rapidly and creating temporary funding rate dislocations. We pre-compute the price move that would trigger cascades based on aggregate leverage.</p>
+<pre><code>// src/engines/cascadeThreshold.ts
+import { Big } from &quot;big.js&quot;;
+
+interface LiquidationLevel {
+  price: number;
+  notionalUSD: number;
+  side: &quot;long&quot; | &quot;short&quot;;
+}
+
+interface CascadeThreshold {
+  asset: string;
+  venue: string;
+  triggerPriceMove: number;    // % move that starts cascade
+  cascadeDepth: number;        // estimated sequential liquidation levels
+  spreadWideningEstimate: number; // expected funding rate widening during cascade
+  maxAdverseMove: number;      // max move before our position is in danger
+}
+
+// Compute cascade risk from order book depth data
+function computeCascadeThreshold(
+  asset: string,
+  venue: string,
+  currentPrice: number,
+  liquidationLevels: LiquidationLevel[],
+  aggregateLeverage: number,
+  positionSizeUSD: number
+): CascadeThreshold {
+  // Sort liquidation levels by proximity to current price
+  const sortedLongs = liquidationLevels
+    .filter(l =&gt; l.side === &quot;long&quot;)
+    .sort((a, b) =&gt; b.price - a.price); // highest first (closest to price)
+  
+  const sortedShorts = liquidationLevels
+    .filter(l =&gt; l.side === &quot;short&quot;)
+    .sort((a, b) =&gt; a.price - b.price); // lowest first
+
+  // Estimate trigger: first liquidation level within 2% of current price
+  const nearestLongLiq = sortedLongs.find(l =&gt; l.price &gt; currentPrice * 0.98);
+  const nearestShortLiq = sortedShorts.find(l =&gt; l.price &lt; currentPrice * 1.02);
+
+  const triggerPriceMove = nearestLongLiq
+    ? ((currentPrice - nearestLongLiq.price) / currentPrice) * 100
+    : 5; // default 5% if no dense cluster
+
+  // Cascade depth: count liquidation levels within 3x trigger distance
+  const cascadeZone = currentPrice * (triggerPriceMove / 100) * 3;
+  const cascadeDepth = liquidationLevels.filter(l =&gt;
+    Math.abs(l.price - currentPrice) &lt; cascadeZone
+  ).length;
+
+  // Empirical: each cascade level widens funding by ~0.01-0.05% per hour
+  const spreadWideningEstimate = cascadeDepth * 0.03 * 0.01; // 3% per level per hour
+
+  // Our max adverse move: position size relative to liquidity
+  const totalLiqNotional = liquidationLevels.reduce((s, l) =&gt; s + l.notionalUSD, 0);
+  const maxAdverseMove = Math.min(
+    (positionSizeUSD / totalLiqNotional) * 100 * 2, // 2x leverage buffer
+    triggerPriceMove * 0.8 // stay 80% of trigger distance
+  );
+
+  return {
+    asset,
+    venue,
+    triggerPriceMove,
+    cascadeDepth,
+    spreadWideningEstimate,
+    maxAdverseMove,
+  };
+}
+</code></pre>
+<h2>Cross-Chain Execution Adapters</h2>
+<h3>GMX v2 (Arbitrum) Adapter</h3>
+<pre><code>// src/adapters/gmx.ts
+import { Contract } from &quot;ethers&quot;;
+import { ArbitrumClient } from &quot;../clients/arbitrum&quot;;
+
+const GMX_READER_ABI = [
+  &quot;function queryMarketInfo(address pool) view returns (tuple(uint256 minUssdAmount, uint256 maxUssdAmount, uint256 maxIncrLeverage, uint256 fundingRate, uint256 borrowedAmountWithoutUsdg, uint256 shortAmountWithoutUsdg, uint256 longAmountWithoutUsdg, uint256 shortFeeRatio, uint256 longFeeRatio, uint256 longFeeUsd, uint256 shortFeeUsd, uint256 totalFeeUsd, uint256 netUsdgAmount, uint256 totalTokenAmount, uint256 usdgGain, uint256 shortPnlFactor, uint256 longPnlFactor, uint256 cumulativeFeeGrowthGlobalShort, uint256 cumulativeFeeGrowthGlobalLong, uint256 cumulativeFundingRateGlobalShort, uint256 cumulativeFundingRateGlobalLong, uint256 cumulativeInterestGlobal, uint256 indexPrice, uint256 targetBorrowFeeOpenTakes, uint256 targetBorrowFeeCloseTakes, uint256 borrowFeeOpen, uint256 borrowFeeClose, uint256 usdgPrice, uint256 price, uint256 virtualTokenPrice, uint256 maxTokenAmount, uint256 maxUsdgAmount, uint256 depositAmount, uint256 withdrawnTokenAmount, uint256 withdrawnUsdgAmount))&quot;
+];
+
+class GMXAdapter {
+  private reader: Contract;
+  private executor: Contract;
+
+  constructor(rpcUrl: string, keeperWallet: string) {
+    const client = new ArbitrumClient(rpcUrl);
+    this.reader = new Contract(
+      &quot;0x2Ee528E4B011cB2b29dEFd9c44cB3hbA2BB9f56B&quot;, // GMX Reader on Arbitrum
+      GMX_READER_ABI,
+      client
+    );
+    // Executor would use GMX Router + Vault contracts
+  }
+
+  async getFundingRate(poolAddress: string): Promise&lt;number&gt; {
+    const info = await this.reader.queryMarketInfo(poolAddress);
+    // Funding rate is stored as cumulative; compute per-hour from delta
+    const currentCumulative = Number(info.cumulativeFundingRateGlobalShort);
+    const lastStored = await this.getLastCumulative(poolAddress);
+    const hoursSinceLast = (Date.now() - lastStored.timestamp) / 3600000;
+    return (currentCumulative - lastStored.rate) / hoursSinceLast / 1e30;
+  }
+
+  async openPosition(
+    poolAddress: string,
+    isLong: boolean,
+    collateralUSD: number,
+    leverage: number
+  ): Promise&lt;string&gt; {
+    // Execute via GMX Router: createIncreasePosition or createDecreasePosition
+    // This is a simplified call — production uses GMX SDK
+    const tx = await this.executeGmxTrade(poolAddress, isLong, collateralUSD, leverage);
+    return tx.hash;
+  }
+
+  private async executeGmxTrade(
+    pool: string, isLong: boolean, collateral: number, leverage: number
+  ): Promise&lt;{ hash: string }&gt; {
+    // GMX v2 uses SwapExecutor + PositionRouter
+    // Placeholder for full implementation
+    return { hash: &quot;0x...&quot; };
+  }
+
+  private async getLastCumulative(pool: string): Promise&lt;{ rate: number; timestamp: number }&gt; {
+    // Redis-backed state
+    return { rate: 0, timestamp: Date.now() - 3600000 };
+  }
+}
+</code></pre>
+<h3>Hyperliquid Adapter</h3>
+<pre><code>// src/adapters/hyperliquid.ts
+
+const HL_API_BASE = &quot;https://api.hyperliquid.xyz&quot;;
+
+class HyperliquidAdapter {
+  async getFundingRates(): Promise&lt;Map&lt;string, number&gt;&gt; {
+    const res = await fetch(`${HL_API_BASE}/info`, {
+      method: &quot;POST&quot;,
+      headers: { &quot;Content-Type&quot;: &quot;application/json&quot; },
+      body: JSON.stringify({ type: &quot;metaAndAssetCtxs&quot; }),
+    });
+    const [meta, assetCtxs] = await res.json();
+    const rates = new Map&lt;string, number&gt;();
+    
+    meta.universe.forEach((asset: any, i: number) =&gt; {
+      // Hyperliquid funding is per-hour, stored in assetCtxs
+      rates.set(asset.name, parseFloat(assetCtxs[i].funding));
+    });
+    return rates;
+  }
+
+  async getOpenInterest(asset: string): Promise&lt;number&gt; {
+    const res = await fetch(`${HL_API_BASE}/info`, {
+      method: &quot;POST&quot;,
+      headers: { &quot;Content-Type&quot;: &quot;application/json&quot; },
+      body: JSON.stringify({ type: &quot;meta&quot; }),
+    });
+    const meta = await res.json();
+    // OI data available via openInterest endpoint
+    const oiRes = await fetch(`${HL_API_BASE}/info`, {
+      method: &quot;POST&quot;,
+      body: JSON.stringify({ type: &quot;openInterest&quot;, coin: asset }),
+    });
+    const data = await oiRes.json();
+    return parseFloat(data);
+  }
+
+  async openPosition(
+    asset: string, isLong: boolean, sizeUSD: number, leverage: number
+  ): Promise&lt;any&gt; {
+    // Uses Hyperliquid&#39;s order API with signed action
+    // Signing requires the user&#39;s wallet private key
+    const action = {
+      type: &quot;order&quot;,
+      a: asset,
+      b: isLong, // true = buy (long)
+      p: &quot;0&quot;,    // market order price (0 = market)
+      s: sizeUSD,
+      r: leverage,
+    };
+    // Sign and submit via /exchange endpoint
+    return this.submitSignedAction(action);
+  }
+
+  private async submitSignedAction(action: any): Promise&lt;any&gt; {
+    // Implementation uses HL SDK for signing
+    return { status: &quot;submitted&quot; };
+  }
+}
+</code></pre>
+<h2>OI/TVL Regime-Shift Monitor</h2>
+<p>When any single venue&#39;s open interest exceeds 60% of its protocol TVL, it signals overcrowding and potential cascade vulnerability. The bot rotates capital toward venues with persistent rate dislocations.</p>
+<pre><code>// src/engines/regimeMonitor.ts
+
+interface RegimeSignal {
+  venue: string;
+  oiToTvlRatio: number;
+</code></pre>
+
+      
+    </article>
+    <div class="support-bar" style="border-color:rgba(56,189,248,0.35);">
+      <div>
+        <strong>Earn USDC With Your Own AI Coding Agent (No-KYC On-Chain Bounties)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">Run Claude Code, Codex, or local models on live coding &amp; trading bounties settled in Solana USDC:</p>
+      </div>
+      <a href="https://make.fun/r/4wravsxq" target="_blank" rel="noopener" style="background:#1d4ed8;color:#fff;padding:9px 16px;border-radius:8px;font-weight:700;text-decoration:none;">Enter Bounties on make.fun →</a>
+    </div>
+    <div class="support-bar">
+      <div>
+        <strong>Support Zero-Tracker Open Tools (No-KYC Crypto Tips)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">100% client-side tools & open research. Send SOL / USDC on Solana:</p>
+      </div>
+      <div class="addr">AppuXWMLLywE5sUMuEc9eamrmCdyhrnjMmtDANvTmRJz</div>
+    </div>
+  </main>
+  <footer>
+    DevCrypto Hub · Privacy-First Web3 & AI Utilities · Zero Cookies · Generated & Updated Continuously
+  </footer>
+</body>
+</html>
