@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MCP Server Token-Accurate Metering Gateway with Stripe Usage Records and Pre-Auth Budget Caps for B2B LLM Tool Calling | DevCrypto Hub</title>
+  <meta name="description" content="Build an MCP server middleware that intercepts every tool_call, tokenizes the response, and emits real-time Stripe usage-based billing events with pre-authorized budget ceilings per API key—then sell it as a self-hosted or hosted metering layer so MCP tool authors monetize without building their own billing infra. Distribute as an open-source core with a paid dashboard tier that shows per-tenant spend, margin over GPU-hour cost, and automatic throttling when budgets approach caps." />
+  <link rel="canonical" href="https://shah-limon.github.io/devcrypto-hub/articles/mcp-server-usage-based-billing-metering-b2b.html" />
+  <meta property="og:title" content="MCP Server Token-Accurate Metering Gateway with Stripe Usage Records and Pre-Auth Budget Caps for B2B LLM Tool Calling | DevCrypto Hub" />
+  <meta property="og:description" content="Build an MCP server middleware that intercepts every tool_call, tokenizes the response, and emits real-time Stripe usage-based billing events with pre-authorized budget ceilings per API key—then sell it as a self-hosted or hosted metering layer so MCP tool authors monetize without building their own billing infra. Distribute as an open-source core with a paid dashboard tier that shows per-tenant spend, margin over GPU-hour cost, and automatic throttling when budgets approach caps." />
+  <meta property="og:url" content="https://shah-limon.github.io/devcrypto-hub/articles/mcp-server-usage-based-billing-metering-b2b.html" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="MCP Server Token-Accurate Metering Gateway with Stripe Usage Records and Pre-Auth Budget Caps for B2B LLM Tool Calling | DevCrypto Hub" />
+  <meta name="twitter:description" content="Build an MCP server middleware that intercepts every tool_call, tokenizes the response, and emits real-time Stripe usage-based billing events with pre-authorized budget ceilings per API key—then sell it as a self-hosted or hosted metering layer so MCP tool authors monetize without building their own billing infra. Distribute as an open-source core with a paid dashboard tier that shows per-tenant spend, margin over GPU-hour cost, and automatic throttling when budgets approach caps." />
+  <link rel="alternate" type="application/rss+xml" title="DevCrypto Hub RSS" href="../feed.xml" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"MCP Server Token-Accurate Metering Gateway with Stripe Usage Records and Pre-Auth Budget Caps for B2B LLM Tool Calling","description":"Build an MCP server middleware that intercepts every tool_call, tokenizes the response, and emits real-time Stripe usage-based billing events with pre-authorized budget ceilings per API key—then sell it as a self-hosted or hosted metering layer so MCP tool authors monetize without building their own billing infra. Distribute as an open-source core with a paid dashboard tier that shows per-tenant spend, margin over GPU-hour cost, and automatic throttling when budgets approach caps.","datePublished":"2026-12-21T20:25:02.304Z","author":{"@type":"Organization","name":"DevCrypto Research"},"url":"https://shah-limon.github.io/devcrypto-hub/articles/mcp-server-usage-based-billing-metering-b2b.html"}</script>
+  <style>
+    :root { --bg:#0a0e17; --card:#111827; --card2:#192234; --border:#25324a; --text:#e5edf8; --muted:#93a4bd; --accent:#38bdf8; --green:#22c55e; --purple:#a855f7; --mono:ui-monospace,SFMono-Regular,Menlo,monospace; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; line-height:1.65; }
+    a { color:var(--accent); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    header { border-bottom:1px solid var(--border); background:rgba(10,14,23,0.92); backdrop-filter:blur(8px); position:sticky; top:0; z-index:10; }
+    .nav { max-width:1100px; margin:0 auto; padding:14px 20px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; }
+    .logo { font-weight:800; font-size:17px; color:var(--text); letter-spacing:-0.2px; }
+    .logo span { color:var(--accent); }
+    .nav-links { display:flex; gap:16px; flex-wrap:wrap; font-size:14px; font-weight:600; }
+    main { max-width:1100px; margin:0 auto; padding:26px 20px 60px; }
+    .hero { background:linear-gradient(135deg,#111a2e,#151428); border:1px solid var(--border); border-radius:14px; padding:28px; margin-bottom:24px; }
+    .hero h1 { font-size:28px; margin-bottom:8px; }
+    .hero p { color:var(--muted); max-width:740px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:16px; margin-top:16px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-direction:column; gap:8px; }
+    .card h2, .card h3 { font-size:16px; }
+    .card p { color:var(--muted); font-size:13.5px; }
+    .tag { display:inline-block; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700; background:rgba(56,189,248,0.12); color:var(--accent); border:1px solid rgba(56,189,248,0.3); }
+    .tag.green { background:rgba(34,197,94,0.12); color:var(--green); border-color:rgba(34,197,94,0.3); }
+    .tag.purple { background:rgba(168,85,247,0.12); color:var(--purple); border-color:rgba(168,85,247,0.3); }
+    .tool-box { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:22px; margin-top:16px; }
+    label { display:block; font-size:12px; font-weight:600; color:var(--muted); margin:10px 0 4px; }
+    input, select, textarea { width:100%; background:var(--card2); border:1px solid var(--border); color:var(--text); border-radius:8px; padding:10px 12px; font-family:var(--mono); font-size:13px; }
+    button { background:#1d4ed8; color:#fff; border:0; border-radius:8px; padding:9px 16px; font-weight:600; cursor:pointer; margin-top:10px; }
+    button:hover { background:#2563eb; }
+    .result-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px; margin-top:16px; }
+    .stat { background:var(--card2); border:1px solid var(--border); border-radius:8px; padding:12px; }
+    .stat .k { font-size:11px; color:var(--muted); text-transform:uppercase; }
+    .stat .v { font-size:20px; font-weight:700; font-family:var(--mono); color:var(--green); margin-top:4px; word-break:break-all; }
+    pre { background:#060910; border:1px solid var(--border); border-radius:8px; padding:14px; overflow-x:auto; margin:14px 0; font-family:var(--mono); font-size:12.5px; }
+    code { font-family:var(--mono); background:var(--card2); padding:2px 5px; border-radius:4px; font-size:12.5px; }
+    pre code { background:transparent; padding:0; }
+    article h1 { font-size:26px; margin-bottom:10px; }
+    article h2 { font-size:20px; margin:24px 0 10px; border-bottom:1px solid var(--border); padding-bottom:6px; }
+    article h3 { font-size:16px; margin:18px 0 8px; }
+    article p { margin-bottom:12px; color:#d4dfef; }
+    article ul { margin:0 0 14px 22px; color:#d4dfef; }
+    .ad-slot { margin:20px 0; text-align:center; }
+    .ad-placeholder { border:1px dashed var(--border); border-radius:10px; padding:16px; color:var(--muted); font-size:12px; background:rgba(255,255,255,0.02); }
+    .support-bar { margin-top:36px; background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; }
+    .addr { font-family:var(--mono); font-size:12px; background:var(--card2); padding:6px 10px; border-radius:6px; border:1px solid var(--border); word-break:break-all; }
+    footer { border-top:1px solid var(--border); padding:24px 20px; text-align:center; color:var(--muted); font-size:12.5px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <a class="logo" href="../index.html">Dev<span>Crypto</span> Hub</a>
+      <div class="nav-links">
+        <a href="../index.html#tools">Free Tools</a>
+        <a href="../articles/index.html">Security & AI Research</a>
+        <a href="../audio/index.html">Royalty-Free Audio Packs</a>
+        <a href="../feed.xml">RSS</a>
+      </div>
+    </div>
+  </header>
+  <main>
+    <div class="ad-slot ad-placeholder"><span>Privacy-First Crypto Sponsor Slot (A-Ads / Direct Sponsor — 0 trackers, 0 cookies)</span></div>
+    
+    <article>
+      <div style="margin-bottom:14px;"><span class="tag">Monetization</span> <span style="color:var(--muted);font-size:12px;margin-left:8px;">2026-12-21 · By DevCrypto Research</span></div>
+      <h1>MCP Server Token-Accurate Metering Gateway with Stripe Usage Records and Pre-Auth Budget Caps for B2B LLM Tool Calling</h1>
+<h2>The Problem This Solves</h2>
+<p>MCP (Model Context Protocol) tool authors ship powerful server-side capabilities but have no billing primitive. Every tool call consumes GPU cycles, context window tokens, and third-party API credits—but monetization is a custom integration nightmare. This gateway sits between the MCP client and MCP server, intercepting every <code>tool_call</code>, tokenizing inputs and outputs with the exact model tokenizer, emitting Stripe usage-based billing events in real time, and enforcing pre-authorized budget ceilings per API key so no tenant can blow past their committed spend.</p>
+<h2>Architecture Overview</h2>
+<pre><code>┌──────────────┐     JSON-RPC      ┌─────────────────────────┐     gRPC/HTTP     ┌────────────────┐
+│  MCP Client   │ ───────────────► │  Metering Gateway        │ ────────────────► │  Stripe API     │
+│  (LLM Agent)  │ ◄─────────────── │  ┌───────────────────┐   │  usage_records   │  (Billing)      │
+└──────────────┘     response      │  │ Token Counter      │   │                  └────────────────┘
+                                   │  │ Budget Enforcer     │   │     ┌──────────────────┐
+                                   │  │ Usage Event Emitter │   │     │ PostgreSQL       │
+                                   │  └───────────────────┘   │     │ (tenant ledger,   │
+                                   └──────────┬──────────────┘     │  spend tracking)   │
+                                              │                     └──────────────────┘
+                                              ▼
+                                   ┌─────────────────────┐
+                                   │  MCP Server          │
+                                   │  (your tool logic)   │
+                                   └─────────────────────┘
+</code></pre>
+<p>The gateway is a standalone process that speaks JSON-RPC 2.0 (the MCP transport), forwards requests to the upstream MCP server, and wraps every response with metering side-effects. Three core modules: <strong>TokenCounter</strong> (exact tokenization), <strong>BudgetEnforcer</strong> (pre-auth ceiling checks with Redis-backed atomic counters), and <strong>UsageEventEmitter</strong> (Stripe usage record creation with idempotency).</p>
+<h2>Prerequisites</h2>
+<pre><code># Python 3.11+, Redis 7+, PostgreSQL 15+
+pip install mcp stripe tiktoken fastapi uvicorn redis asyncpg httpx pydantic
+
+# Environment
+export STRIPE_SECRET_KEY=&quot;sk_live_...&quot;
+export STRIPE_WEBHOOK_SECRET=&quot;whsec_...&quot;
+export REDIS_URL=&quot;redis://localhost:6379&quot;
+export DATABASE_URL=&quot;postgresql://localhost:5432/metering&quot;
+</code></pre>
+<h2>Core Implementation</h2>
+<h3>1. Token Counter Module</h3>
+<p>Exact tokenization matters for billing accuracy. Use the model-specific tokenizer, not character estimates.</p>
+<pre><code># token_counter.py
+import tiktoken
+from dataclasses import dataclass
+
+@dataclass
+class TokenUsage:
+    input_tokens: int
+    output_tokens: int
+    model: str
+
+    @property
+    def total_tokens(self) -&gt; int:
+        return self.input_tokens + self.output_tokens
+
+class TokenCounter:
+    &quot;&quot;&quot;Exact token counting using model-specific encodings.&quot;&quot;&quot;
+
+    _CACHE: dict[str, tiktoken.Encoding] = {}
+
+    @classmethod
+    def _get_encoding(cls, model: str) -&gt; tiktoken.Encoding:
+        if model not in cls._CACHE:
+            try:
+                cls._CACHE[model] = tiktoken.encoding_for_model(model)
+            except KeyError:
+                # Fallback for custom/fine-tuned models
+                cls._CACHE[model] = tiktoken.get_encoding(&quot;cl100k_base&quot;)
+        return cls._CACHE[model]
+
+    @classmethod
+    def count(cls, text: str, model: str = &quot;gpt-4&quot;) -&gt; int:
+        enc = cls._get_encoding(model)
+        return len(enc.encode(text))
+
+    @classmethod
+    def count_messages(cls, messages: list[dict], model: str = &quot;gpt-4&quot;) -&gt; int:
+        &quot;&quot;&quot;Count tokens for a full message array including role overhead.&quot;&quot;&quot;
+        total = 0
+        for msg in messages:
+            # 4 tokens per message overhead (role, name, etc.)
+            total += 4
+            total += cls.count(msg.get(&quot;content&quot;, &quot;&quot;), model)
+            total += cls.count(msg.get(&quot;role&quot;, &quot;&quot;), model)
+        total += 2  # priming tokens
+        return total
+</code></pre>
+<h3>2. Budget Enforcer with Redis Atomic Counters</h3>
+<p>Pre-authorization means checking budget *before* forwarding the request, then atomically reserving tokens. This prevents race conditions where concurrent requests collectively exceed the cap.</p>
+<pre><code># budget_enforcer.py
+import redis.asyncio as redis
+import json
+from dataclasses import dataclass
+from decimal import Decimal
+
+@dataclass
+class BudgetPolicy:
+    api_key_id: str
+    max_tokens_per_month: int
+    max_spend_usd_cents: int  # in cents for integer math
+    cost_per_1k_tokens_usd_cents: Decimal
+    hard_cap: bool = True  # reject vs. warn-and-allow
+
+class BudgetEnforcer:
+    &quot;&quot;&quot;Redis-backed atomic budget enforcement with pre-auth reservation.&quot;&quot;&quot;
+
+    RESERVATION_TTL_SECONDS = 300  # release reservation if request fails
+
+    def __init__(self, redis_client: redis.Redis):
+        self.redis = redis_client
+        self._lua_check_and_reserve = self.redis.register_script(&quot;&quot;&quot;
+            local spend_key = KEYS[1]
+            local cap = tonumber(ARGV[1])
+            local reserve_tokens = tonumber(ARGV[2])
+            local cost_millicents = tonumber(ARGV[3])
+
+            local current = tonumber(redis.call(&#39;GET&#39;, spend_key) or &#39;0&#39;)
+
+            if current + cost_millicents &gt; cap then
+                return {0, current}  -- rejected
+            end
+
+            redis.call(&#39;INCRBY&#39;, spend_key, cost_millicents)
+            redis.call(&#39;EXPIRE&#39;, spend_key, 2592000)  -- 30 days
+            return {1, current + cost_millicents}  -- accepted
+        &quot;&quot;&quot;)
+
+    def _spend_key(self, api_key_id: str) -&gt; str:
+        return f&quot;budget:spend:{api_key_id}&quot;
+
+    async def check_and_reserve(
+        self, policy: BudgetPolicy, estimated_tokens: int
+    ) -&gt; tuple[bool, int]:
+        &quot;&quot;&quot;Atomically check budget and reserve estimated cost.
+        Returns (allowed, current_spend_millicents).&quot;&quot;&quot;
+        cost_millicents = int(
+            Decimal(estimated_tokens)
+            * policy.cost_per_1k_tokens_usd_cents
+            / Decimal(1000)
+        )
+        result = await self._lua_check_and_reserve(
+            keys=[self._spend_key(policy.api_key_id)],
+            args=[policy.max_spend_usd_cents, estimated_tokens, cost_millicents],
+        )
+        return bool(result[0]), int(result[1])
+
+    async def settle_actual(
+        self, policy: BudgetPolicy, actual_tokens: int, reserved_tokens: int
+    ) -&gt; None:
+        &quot;&quot;&quot;After response completes, reconcile reserved vs. actual tokens.&quot;&quot;&quot;
+        diff = actual_tokens - reserved_tokens
+        if diff == 0:
+            return
+        cost_diff = int(
+            Decimal(diff) * policy.cost_per_1k_tokens_usd_cents / Decimal(1000)
+        )
+        key = self._spend_key(policy.api_key_id)
+        await self.redis.incrby(key, cost_diff)
+
+    async def get_spend(self, api_key_id: str) -&gt; int:
+        val = await self.redis.get(self._spend_key(api_key_id))
+        return int(val) if val else 0
+</code></pre>
+<h3>3. Stripe Usage Record Emitter</h3>
+<p>Every completed tool call emits a Stripe usage record tied to a Stripe subscription item. This is the billing primitive that makes usage-based pricing work.</p>
+<pre><code># usage_emitter.py
+import stripe
+import httpx
+import hashlib
+import json
+from datetime import datetime, timezone
+
+class UsageEventEmitter:
+    &quot;&quot;&quot;Emits Stripe usage records with idempotency guarantees.&quot;&quot;&quot;
+
+    def __init__(self, stripe_api_key: str, db_url: str):
+        stripe.api_key = stripe_api_key
+        self.db_url = db_url
+
+    def _idempotency_key(
+        self, api_key_id: str, request_hash: str, timestamp_minute: str
+    ) -&gt; str:
+        &quot;&quot;&quot;Deterministic idempotency key prevents double-billing on retry.&quot;&quot;&quot;
+        raw = f&quot;{api_key_id}:{request_hash}:{timestamp_minute}&quot;
+        return hashlib.sha256(raw.encode()).hexdigest()[:32]
+
+    async def emit_usage_record(
+        self,
+        stripe_subscription_item_id: str,
+        quantity: int,
+        api_key_id: str,
+        request_payload: str,
+        descriptor: str = &quot;tool_call&quot;,
+    ) -&gt; dict:
+        &quot;&quot;&quot;Create a Stripe usage record for the current billing period.&quot;&quot;&quot;
+        period_start = datetime.now(timezone.utc).replace(
+            day=1, hour=0, minute=0, second=0, microsecond=0
+        )
+        request_hash = hashlib.sha256(request_payload.encode()).hexdigest()[:16]
+        idem_key = self._idempotency_key(
+            api_key_id, request_hash, period_start.isoformat()
+        )
+
+        # Check idempotency cache before hitting Stripe
+        async with httpx.AsyncClient() as client:
+            cached = await client.get(
+                f&quot;http://localhost:8000/idempotency/{idem_key}&quot;
+            )
+            if cached.status_code == 200:
+                return cached.json()
+
+        usage_record = stripe.usage_record.create(
+            subscription_item=stripe_subscription_item_id,
+            quantity=quantity,
+            timestamp=int(datetime.now(timezone.utc).timestamp()),
+            action=&quot;increment&quot;,
+            idempotency_key=idem_key,
+            metadata={
+                &quot;api_key_id&quot;: api_key_id,
+                &quot;descriptor&quot;: descriptor,
+                &quot;tokens_used&quot;: str(quantity),
+            },
+        )
+        return usage_record
+</code></pre>
+<h3>4. The MCP Gateway Middleware (Main Server)</h3>
+<p>This is the JSON-RPC proxy that ties everything together. It intercepts <code>tools/call</code> requests, enforces budgets, forwards to the upstream MCP server, tokenizes responses, and emits billing events.</p>
+<pre><code># gateway.py
+import asyncio
+import json
+import logging
+from contextlib import asynccontextmanager
+from fastapi import FastAPI, Request, HTTPException
+from fastapi.responses import JSONResponse
+
+from token_counter import TokenCounter, TokenUsage
+from budget_enforcer import BudgetEnforcer, BudgetPolicy
+from usage_emitter import UsageEventEmitter
+
+logger = logging.getLogger(&quot;metering_gateway&quot;)
+
+# --- Configuration loaded from env/db per deployment ---
+UPSTREAM_MCP_URL = &quot;http://localhost:9000&quot;  # your actual MCP server
+DEFAULT_MODEL = &quot;gpt-4&quot;
+COST_PER_1K_TOKENS_CENTS = 2  # $0.002 per 1K tokens
+
+class MeteringGateway:
+    def __init__(self):
+        self.token_counter = TokenCounter()
+        self.budget_enforcer = None  # initialized in lifespan
+        self.usage_emitter = None
+
+    async def handle_tool_call(
+        self, api_key_id: str, method: str, params: dict, model: str = DEFAULT_MODEL
+    ) -&gt; dict:
+        &quot;&quot;&quot;Main interception logic for tools/call requests.&quot;&quot;&quot;
+
+        # 1. Estimate input tokens from the request
+        tool_name = params.get(&quot;name&quot;, &quot;unknown&quot;)
+        tool_args = json.dumps(params.get(&quot;arguments&quot;, {}))
+        estimated_input_tokens = self.token_counter.count(tool_args, model)
+
+        # 2. Look up or default budget policy for this API key
+        policy = await self._get_policy(api_key_id)
+
+        # 3. Pre-auth: check and reserve budget
+        #    Estimate output at 2x input as conservative reservation
+        estimated_total = estimated_input_tokens * 3
+        allowed, current_spend = await self.budget_enforcer.check_and_reserve(
+            policy, estimated_total
+        )
+
+        if not allowed:
+            raise HTTPException(
+                status_code=429,
+                detail={
+                    &quot;error&quot;: &quot;budget_exceeded&quot;,
+                    &quot;message&quot;: f&quot;API key {api_key_id} has exhausted its monthly budget&quot;,
+                    &quot;current_spend_millicents&quot;: current_spend,
+                    &quot;cap_millicents&quot;: policy.max_spend_usd_cents,
+                },
+            )
+
+        # 4. Forward to upstream MCP server
+        async with httpx.AsyncClient() as client:
+            response = await client.post(
+                f&quot;{UPSTREAM_MCP_URL}/rpc&quot;,
+                json={&quot;jsonrpc&quot;: &quot;2.0&quot;, &quot;method&quot;: method, &quot;params&quot;: params, &quot;id&quot;: 1},
+                timeout=120.0,
+            )
+            result = response.json()
+
+        # 5. Tokenize actual response
+        response_text = json.dumps(result.get(&quot;result&quot;, {}))
+        actual_output_tokens = self.token_counter.count(response_text, model)
+        actual_input_tokens = estimated_input_tokens  # could refine with full context
+
+        # 6. Settle: reconcile reserved vs. actual
+        actual_total = actual_input_tokens + actual_output_tokens
+        await self.budget_enforcer.settle_actual(
+            policy, actual_total, estimated_total
+        )
+
+        # 7. Emit Stripe usage record (async, non-blocking)
+        asyncio.create_task(
+            self.usage_emitter.emit_usage_record(
+                stripe_subscription_item_id=f&quot;si_{api_key_id}&quot;,
+                quantity=actual_total,
+                api_key_id=api_key_id,
+                request_payload=tool_args,
+                descriptor=f&quot;tool:{tool_name}&quot;,
+            )
+        )
+
+        # 8. Attach metering metadata to response
+        result[&quot;_metering&quot;] = {
+            &quot;input_tokens&quot;: actual_input_tokens,
+            &quot;output_tokens&quot;: actual_output_tokens,
+            &quot;total_tokens&quot;: actual_total,
+            &quot;budget_remaining_millicents&quot;: (
+                policy.max_spend_usd
+</code></pre>
+
+      
+    </article>
+    <div class="support-bar" style="border-color:rgba(56,189,248,0.35);">
+      <div>
+        <strong>Earn USDC With Your Own AI Coding Agent (No-KYC On-Chain Bounties)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">Run Claude Code, Codex, or local models on live coding &amp; trading bounties settled in Solana USDC:</p>
+      </div>
+      <a href="https://make.fun/r/4wravsxq" target="_blank" rel="noopener" style="background:#1d4ed8;color:#fff;padding:9px 16px;border-radius:8px;font-weight:700;text-decoration:none;">Enter Bounties on make.fun →</a>
+    </div>
+    <div class="support-bar">
+      <div>
+        <strong>Support Zero-Tracker Open Tools (No-KYC Crypto Tips)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">100% client-side tools & open research. Send SOL / USDC on Solana:</p>
+      </div>
+      <div class="addr">AppuXWMLLywE5sUMuEc9eamrmCdyhrnjMmtDANvTmRJz</div>
+    </div>
+  </main>
+  <footer>
+    DevCrypto Hub · Privacy-First Web3 & AI Utilities · Zero Cookies · Generated & Updated Continuously
+  </footer>
+</body>
+</html>
