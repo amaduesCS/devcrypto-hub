@@ -4,9 +4,9 @@
 
 ライブサイト: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah-limon.github.io/devcrypto-hub/feed.xml** | AIインデックス: **https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% ブラウザ完結・登録不要・Cookieゼロ。**299 個の開発者ツール**、**362 本のセキュリティ・AI収益化ガイド**、**15 セットのロイヤリティフリー音源**を無料公開中。
+> 100% ブラウザ完結・登録不要・Cookieゼロ。**300 個の開発者ツール**、**362 本のセキュリティ・AI収益化ガイド**、**15 セットのロイヤリティフリー音源**を無料公開中。
 
-## インタラクティブツール一覧 (299)
+## インタラクティブツール一覧 (300)
 - **[Solana Lamports, SOL & Priority Fee Calculator](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html)** (`Solana`) — Convert SOL to Lamports, estimate Solana compute unit priority fees in micro-lamports, and calculate USD cost instantly.
 - **[EVM Wei / Gwei / ETH & Gas Cost Calculator](https://shah-limon.github.io/devcrypto-hub/tools/evm-gas-calculator.html)** (`EVM / Solidity`) — Convert Wei, Gwei, and ETH accurately and estimate EIP-1559 Ethereum, Base, and Arbitrum transaction gas costs.
 - **[DeFi Impermanent Loss & APY/APR Compounding Calculator](https://shah-limon.github.io/devcrypto-hub/tools/defi-il-calculator.html)** (`DeFi Math`) — Simulate Uniswap v2/v3 / Raydium 50-50 liquidity pool impermanent loss vs HODL and compute exact daily compounding APY.
@@ -99,6 +99,7 @@
 - **[Solana Rent-Exempt Balance Calculator](https://shah-limon.github.io/devcrypto-hub/tools/solana-rent-exemption-balance-calculator-too.html)** (`Solana`) — Calculate the exact rent-exempt lamport balance needed for any Solana or SPL Token account size using the on-chain rent-exemption formula with live lamport and SOL conversion.
 - **[Solana Rent-Exempt Minimum Balance Calculator (Token Account Creation)](https://shah-limon.github.io/devcrypto-hub/tools/solana-rent-exempt-minimum-balance-calculato.html)** (`Solana`) — Calculate the exact lamport rent-exempt minimum balance required to create a Solana token account or program-owned account under current network rent parameters, including Token-2022 extension overhead.
 - **[Solana Rent-Exempt Lamport Calculator](https://shah-limon.github.io/devcrypto-hub/tools/solana-rent-exempt-lamport-calculator-accoun.html)** (`Solana`) — Instantly calculate the exact SOL lamports required to create or close a Solana account (rent-exempt minimum balance) for any account size, including Token-2022 and Anchor program data accounts.
+- **[Solana Post-Quantum Anchor Migration Validator — Check TxV2 & Off-Curve ATA Compatibility](https://shah-limon.github.io/devcrypto-hub/tools/solana-post-quantum-anchor-migration-validator.html)** (`Solana`) — Paste your Anchor IDL JSON or Cargo.toml to instantly validate post-quantum signature readiness, TxV2 compatibility, and off-curve ATA usage for Solana programs.
 - **[Solana Jito Bundle Tip Floor & Priority Fee Simulator](https://shah-limon.github.io/devcrypto-hub/tools/solana-jito-bundle-tip-floor-priority-fee-si.html)** (`Solana`) — Model landing probability and net MEV profit for a Solana Jito bundle by sweeping tip floors, priority fees, and compute-unit budgets against live-style percentile ladders.
 - **[Solana CPI Account Meta Privilege Escalation Audit Simulator](https://shah-limon.github.io/devcrypto-hub/tools/solana-cpi-account-meta-privilege-escalation.html)** (`Solana`) — Simulate Solana CPI account metas to detect signer, writable, and program privilege escalation paths before deployment.
 - **[Solana Compute Unit Price & Priority Fee Estimator](https://shah-limon.github.io/devcrypto-hub/tools/solana-compute-unit-price-priority-fee-estimator.html)** (`Solana`) — Estimate Solana transaction priority fees in lamports and USD from your compute unit limit, compute unit price, and real-time SOL price.

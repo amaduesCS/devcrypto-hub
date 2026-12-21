@@ -6,7 +6,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 
 > 100% client-side developer calculators, smart contract security tools, x402 / MCP utilities, and royalty-free studio audio packs. Zero cookies, zero logins, zero trackers.
 
-## Interactive Tools (299 Live)
+## Interactive Tools (300 Live)
 | Tool | Category | Live Link |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -101,6 +101,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 | **Solana Rent-Exempt Balance Calculator** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-rent-exemption-balance-calculator-too.html) |
 | **Solana Rent-Exempt Minimum Balance Calculator (Token Account Creation)** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-rent-exempt-minimum-balance-calculato.html) |
 | **Solana Rent-Exempt Lamport Calculator** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-rent-exempt-lamport-calculator-accoun.html) |
+| **Solana Post-Quantum Anchor Migration Validator — Check TxV2 & Off-Curve ATA Compatibility** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-post-quantum-anchor-migration-validator.html) |
 | **Solana Jito Bundle Tip Floor & Priority Fee Simulator** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-jito-bundle-tip-floor-priority-fee-si.html) |
 | **Solana CPI Account Meta Privilege Escalation Audit Simulator** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-cpi-account-meta-privilege-escalation.html) |
 | **Solana Compute Unit Price & Priority Fee Estimator** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-compute-unit-price-priority-fee-estimator.html) |
