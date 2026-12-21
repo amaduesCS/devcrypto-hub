@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Solana Transaction Scheduling and TPU Forwarding: QUIC Stream Priority Ordering and Forwarder Queue Starvation Audit | DevCrypto Hub</title>
+  <meta name="description" content="Audit Agave TPU QUIC stream priority, stake-weighted forwarding, and scheduler queues to detect priority inversion and forwarding-path starvation." />
+  <link rel="canonical" href="https://shah-limon.github.io/devcrypto-hub/articles/solana-runtime-transaction-scheduling-quic-tpu-forwarding-priority-ordering-audit.html" />
+  <meta property="og:title" content="Solana Transaction Scheduling and TPU Forwarding: QUIC Stream Priority Ordering and Forwarder Queue Starvation Audit | DevCrypto Hub" />
+  <meta property="og:description" content="Audit Agave TPU QUIC stream priority, stake-weighted forwarding, and scheduler queues to detect priority inversion and forwarding-path starvation." />
+  <meta property="og:url" content="https://shah-limon.github.io/devcrypto-hub/articles/solana-runtime-transaction-scheduling-quic-tpu-forwarding-priority-ordering-audit.html" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Solana Transaction Scheduling and TPU Forwarding: QUIC Stream Priority Ordering and Forwarder Queue Starvation Audit | DevCrypto Hub" />
+  <meta name="twitter:description" content="Audit Agave TPU QUIC stream priority, stake-weighted forwarding, and scheduler queues to detect priority inversion and forwarding-path starvation." />
+  <link rel="alternate" type="application/rss+xml" title="DevCrypto Hub RSS" href="../feed.xml" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Solana Transaction Scheduling and TPU Forwarding: QUIC Stream Priority Ordering and Forwarder Queue Starvation Audit","description":"Audit Agave TPU QUIC stream priority, stake-weighted forwarding, and scheduler queues to detect priority inversion and forwarding-path starvation.","datePublished":"2026-12-21T22:46:48.047Z","author":{"@type":"Organization","name":"DevCrypto Research"},"url":"https://shah-limon.github.io/devcrypto-hub/articles/solana-runtime-transaction-scheduling-quic-tpu-forwarding-priority-ordering-audit.html"}</script>
+  <style>
+    :root { --bg:#0a0e17; --card:#111827; --card2:#192234; --border:#25324a; --text:#e5edf8; --muted:#93a4bd; --accent:#38bdf8; --green:#22c55e; --purple:#a855f7; --mono:ui-monospace,SFMono-Regular,Menlo,monospace; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; line-height:1.65; }
+    a { color:var(--accent); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    header { border-bottom:1px solid var(--border); background:rgba(10,14,23,0.92); backdrop-filter:blur(8px); position:sticky; top:0; z-index:10; }
+    .nav { max-width:1100px; margin:0 auto; padding:14px 20px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; }
+    .logo { font-weight:800; font-size:17px; color:var(--text); letter-spacing:-0.2px; }
+    .logo span { color:var(--accent); }
+    .nav-links { display:flex; gap:16px; flex-wrap:wrap; font-size:14px; font-weight:600; }
+    main { max-width:1100px; margin:0 auto; padding:26px 20px 60px; }
+    .hero { background:linear-gradient(135deg,#111a2e,#151428); border:1px solid var(--border); border-radius:14px; padding:28px; margin-bottom:24px; }
+    .hero h1 { font-size:28px; margin-bottom:8px; }
+    .hero p { color:var(--muted); max-width:740px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:16px; margin-top:16px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-direction:column; gap:8px; }
+    .card h2, .card h3 { font-size:16px; }
+    .card p { color:var(--muted); font-size:13.5px; }
+    .tag { display:inline-block; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700; background:rgba(56,189,248,0.12); color:var(--accent); border:1px solid rgba(56,189,248,0.3); }
+    .tag.green { background:rgba(34,197,94,0.12); color:var(--green); border-color:rgba(34,197,94,0.3); }
+    .tag.purple { background:rgba(168,85,247,0.12); color:var(--purple); border-color:rgba(168,85,247,0.3); }
+    .tool-box { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:22px; margin-top:16px; }
+    label { display:block; font-size:12px; font-weight:600; color:var(--muted); margin:10px 0 4px; }
+    input, select, textarea { width:100%; background:var(--card2); border:1px solid var(--border); color:var(--text); border-radius:8px; padding:10px 12px; font-family:var(--mono); font-size:13px; }
+    button { background:#1d4ed8; color:#fff; border:0; border-radius:8px; padding:9px 16px; font-weight:600; cursor:pointer; margin-top:10px; }
+    button:hover { background:#2563eb; }
+    .result-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px; margin-top:16px; }
+    .stat { background:var(--card2); border:1px solid var(--border); border-radius:8px; padding:12px; }
+    .stat .k { font-size:11px; color:var(--muted); text-transform:uppercase; }
+    .stat .v { font-size:20px; font-weight:700; font-family:var(--mono); color:var(--green); margin-top:4px; word-break:break-all; }
+    pre { background:#060910; border:1px solid var(--border); border-radius:8px; padding:14px; overflow-x:auto; margin:14px 0; font-family:var(--mono); font-size:12.5px; }
+    code { font-family:var(--mono); background:var(--card2); padding:2px 5px; border-radius:4px; font-size:12.5px; }
+    pre code { background:transparent; padding:0; }
+    article h1 { font-size:26px; margin-bottom:10px; }
+    article h2 { font-size:20px; margin:24px 0 10px; border-bottom:1px solid var(--border); padding-bottom:6px; }
+    article h3 { font-size:16px; margin:18px 0 8px; }
+    article p { margin-bottom:12px; color:#d4dfef; }
+    article ul { margin:0 0 14px 22px; color:#d4dfef; }
+    .ad-slot { margin:20px 0; text-align:center; }
+    .ad-placeholder { border:1px dashed var(--border); border-radius:10px; padding:16px; color:var(--muted); font-size:12px; background:rgba(255,255,255,0.02); }
+    .support-bar { margin-top:36px; background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; }
+    .addr { font-family:var(--mono); font-size:12px; background:var(--card2); padding:6px 10px; border-radius:6px; border:1px solid var(--border); word-break:break-all; }
+    footer { border-top:1px solid var(--border); padding:24px 20px; text-align:center; color:var(--muted); font-size:12.5px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <a class="logo" href="../index.html">Dev<span>Crypto</span> Hub</a>
+      <div class="nav-links">
+        <a href="../index.html#tools">Free Tools</a>
+        <a href="../articles/index.html">Security & AI Research</a>
+        <a href="../audio/index.html">Royalty-Free Audio Packs</a>
+        <a href="../feed.xml">RSS</a>
+      </div>
+    </div>
+  </header>
+  <main>
+    <div class="ad-slot ad-placeholder"><span>Privacy-First Crypto Sponsor Slot (A-Ads / Direct Sponsor — 0 trackers, 0 cookies)</span></div>
+    
+    <article>
+      <div style="margin-bottom:14px;"><span class="tag">Solana</span> <span style="color:var(--muted);font-size:12px;margin-left:8px;">2026-12-21 · By DevCrypto Research</span></div>
+      <h1>Solana Transaction Scheduling and TPU Forwarding: QUIC Stream Priority Ordering and Forwarder Queue Starvation Audit</h1>
+<p>Solana&#39;s transaction ingestion path is a pipeline of independent queues, and every queue is a potential inversion point. A transaction can enter with a high compute-unit price, be forwarded by a well-staked peer, and still lose its slot to a low-fee transaction because the priority signal was dropped, re-derived, or reordered somewhere between the QUIC socket and the banking-stage scheduler. This article maps the Agave TPU path, identifies the concrete mechanisms that produce priority inversion and forwarding-path starvation, and provides a reproducible audit harness.</p>
+<h2>1. The ingestion pipeline and where priority is carried</h2>
+<p>Agave&#39;s TPU (Transaction Processing Unit) receives transactions over QUIC on <code>tpu_quic</code> (default <code>0.0.0.0:8003</code>), with a separate <code>tpu_quic_fwd</code> socket for forwarded packets. The path is:</p>
+<pre><code>UDP/QUIC socket
+  └─ quinn Endpoint → per-connection bi/uni streams
+      └─ streamer task → PacketBatch (Vec&lt;Packet&gt;)
+          └─ sigverify (GPU/CPU, rayon) → VerifiedPacketBatch
+              └─ forwarder channel (bounded, crossbeam)
+                  ├─ TPU-forwards socket (UDP, stake-weighted peer set)
+                  └─ banking-stage channel → Scheduler (PoH / banking thread)
+                      └─ SchedulerBindings → WorkingSlot → execute
+</code></pre>
+<p>Priority in Solana is not a field on <code>Packet</code>. It is *derived* from the transaction itself: <code>compute_unit_price</code> (micro-lamports per CU) multiplied by requested CUs, or in Agave&#39;s scheduler, the <code>PrioritizationFee</code> computed as:</p>
+<pre><code>priority_score = compute_unit_price_micro_lamports × compute_unit_limit
+effective_fee  = base_fee_lamports + ceil(priority_score / 1_000_000)
+</code></pre>
+<p>The critical observation: <strong>the score is recomputed at multiple stages, and each stage has its own ordering discipline.</strong> QUIC stream ordering, forwarder channel ordering, and scheduler queue ordering are three different sorts. Inversion happens when stage *n*&#39;s sort key is not a monotone function of stage *n+1*&#39;s sort key.</p>
+<h2>2. QUIC stream priority ordering</h2>
+<p>Agave&#39;s QUIC server (<code>quic-server</code> / <code>streamer</code>) accepts connections and reads streams. Two properties matter:</p>
+<p><strong>Stream concurrency, not stream priority.</strong> Each connection can open many streams; the server reads them with a bounded number of concurrent stream tasks (<code>MAX_STREAMS_PER_CONNECTION</code>, historically 128, and <code>num_streams</code> per connection in <code>QuicStreamerConfig</code>). Quinn does not implement HTTP/3-style stream prioritization for Solana&#39;s use — there is no <code>Priority</code> header, no dependency tree. Ordering is therefore <strong>arrival-order across streams</strong>, and a client that opens 128 streams with 1-CU, 0-micro-lamport transactions can occupy the read budget ahead of a single stream carrying a 1,000,000-micro-lamport transaction.</p>
+<p><strong>Connection-level fairness is absent by default.</strong> <code>quic_server</code> limits total connections and per-connection streams, but the accept loop does not weight by stake, fee, or stream count. A single client with many connections can monopolize the accept queue. This is the first starvation surface: *stream-level head-of-line blocking* where a low-fee flood delays high-fee reads.</p>
+<p>Mitigation levers in Agave: <code>--tpu-quic-max-connections</code>, <code>--tpu-quic-num-streams-per-connection</code>, <code>--tpu-quic-max-connection-idle-timeout</code>, and the <code>staked_nodes_overrides</code> for forwarder weighting. None of these are fee-aware.</p>
+<h2>3. Stake-weighted forwarding</h2>
+<p>The TPU forwarder (<code>tpu/src/forwarder.rs</code>) fans out <code>PacketBatch</code>es to a peer set derived from <code>ClusterNodes</code> and stake. The peer set is sampled with probability proportional to stake (<code>staked_nodes</code>), with <code>--tpu-forwarder-num-threads</code> and a bounded channel (<code>--tpu-forwarder-channel-size</code>, default 1000 batches).</p>
+<p>Two failure modes:</p>
+<p>1. <strong>Channel backpressure drops the tail.</strong> When the forwarder channel is full, <code>try_send</code> fails and the batch is dropped (or the streamer blocks, depending on config). Because the channel is FIFO and not priority-ordered, a burst of low-fee batches fills it and high-fee batches are dropped at the tail. This is *forwarding-path starvation*: the transaction never reaches the leader.</p>
+<p>2. <strong>Stake weighting is blind to fee.</strong> A high-stake peer with a saturated ingress will still be selected. The forwarder does not track per-peer queue depth, so stake-weighted selection can concentrate load on the same peers and amplify their drops.</p>
+<p>The forwarder also does not re-sort. It preserves the order in which batches arrive from sigverify, which is arrival order, not priority order.</p>
+<h2>4. Scheduler queue prioritization</h2>
+<p>The banking-stage scheduler (<code>core/src/banking_stage/</code> and the newer <code>scheduler-bindings</code>) is where priority is finally honored — but only partially. Agave&#39;s scheduler maintains per-bank queues and, in the <code>PrioritizedTransaction</code> path, sorts by <code>compute_unit_price</code> (not the full <code>priority_score</code>) within a <code>WorkingSlot</code>. Key facts:</p>
+<ul>
+<li>The scheduler&#39;s <code>TransactionScheduler</code> uses a <code>MinHeap</code>/priority queue keyed on <code>compute_unit_price</code>, with a <code>SanitizedTransactionReceiveTime</code> tiebreaker.</li>
+<li><code>--banking-stage-decoding-recv-thread</code> and <code>--num-worker-threads</code> determine drain rate. If the scheduler drains faster than the scheduler queue fills, priority never matters; if it drains slower, the queue&#39;s *capacity* (<code>--scheduler-queue-capacity</code>) determines how many high-fee transactions survive.</li>
+<li><strong>Inversion source:</strong> the scheduler queue is bounded and drops on overflow. Because the queue is priority-ordered *at insertion*, a low-fee transaction inserted early can be evicted by a later high-fee one — good — but a high-fee transaction that arrives *after* the queue is full and is dropped at the QUIC/forwarder stage never reaches insertion at all. The inversion is upstream, not in the scheduler.</li>
+</ul>
+<h2>5. Priority inversion formula</h2>
+<p>Define the end-to-end survival probability of a transaction with priority score <code>p</code> under load <code>λ</code>:</p>
+<pre><code>P_survive(p) = P_quic(p) × P_fwd(p) × P_sched(p)
+
+P_quic(p)  ≈ 1 − Φ( (Q_quic − p) / σ_quic )      # stream read budget
+P_fwd(p)   ≈ 1 − Φ( (Q_fwd  − p) / σ_fwd  )      # forwarder channel
+P_sched(p) ≈ 1 − Φ( (Q_sched − p) / σ_sched )    # scheduler queue
+</code></pre>
+<p>where <code>Q_*</code> is the effective queue capacity in priority units and <code>Φ</code> is the standard normal CDF under arrival jitter. <strong>Inversion</strong> occurs when <code>P_survive(p_high) &lt; P_survive(p_low)</code> for <code>p_high &gt; p_low</code>, which happens whenever an upstream stage&#39;s <code>Q</code> is small relative to the priority spread — i.e., the stage is fee-blind and drops by arrival order.</p>
+<p>The audit target is the *inversion ratio*:</p>
+<pre><code>IR = P_survive(p_90) / P_survive(p_10)
+</code></pre>
+<p>Healthy: <code>IR &gt; 1</code>. Inverted: <code>IR &lt; 1</code>. A well-tuned validator should show <code>IR</code> between 1.5 and 4 under congestion.</p>
+<h2>6. Reproducible audit methodology</h2>
+<p><strong>Step 1 — Instrument the pipeline.</strong> Patch or wrap the streamer, forwarder, and scheduler to emit per-stage counters keyed by priority bucket. A minimal Rust probe:</p>
+<pre><code>// audit_probe.rs — attach to streamer/forwarder/scheduler boundaries
+use std::sync::atomic::{AtomicU64, Ordering};
+
+#[derive(Default)]
+pub struct StageCounters {
+    pub received: [AtomicU64; 8],   // buckets by log2(priority_score)
+    pub dropped:  [AtomicU64; 8],
+    pub forwarded:[AtomicU64; 8],
+    pub scheduled:[AtomicU64; 8],
+}
+
+#[inline]
+fn bucket(priority_score: u64) -&gt; usize {
+    (64 - priority_score.max(1).leading_zeros()) as usize / 8
+}
+
+pub fn record(c: &amp;StageCounters, score: u64, kind: StageKind) {
+    let b = bucket(score).min(7);
+    match kind {
+        StageKind::Recv  =&gt; c.received[b].fetch_add(1, Ordering::Relaxed),
+        StageKind::Drop  =&gt; c.dropped[b].fetch_add(1, Ordering::Relaxed),
+        StageKind::Fwd   =&gt; c.forwarded[b].fetch_add(1, Ordering::Relaxed),
+        StageKind::Sched =&gt; c.scheduled[b].fetch_add(1, Ordering::Relaxed),
+    };
+}
+
+pub enum StageKind { Recv, Drop, Fwd, Sched }
+</code></pre>
+<p><strong>Step 2 — Generate a controlled load matrix.</strong> Use <code>solana-bench-tps</code> or a custom <code>solana-client</code> harness to submit transactions across priority buckets (0, 1k, 10k, 100k, 1M micro-lamports/CU) at fixed rates, and sweep total load from 50% to 200% of the validator&#39;s observed TPS ceiling. Hold the fee distribution constant per run.</p>
+<p><strong>Step 3 — Compute per-stage survival.</strong> For each bucket <code>b</code>:</p>
+<pre><code>survival_stage(b) = 1 − dropped[b] / received[b]
+IR_stage = survival_stage(bucket_7) / survival_stage(bucket_0)
+</code></pre>
+<p><strong>Step 4 — Localize the inversion.</strong> Run the matrix against three configurations: (a) default Agave, (b) <code>--tpu-forwarder-channel-size 10000</code> + <code>--scheduler-queue-capacity 100000</code>, (c) QUIC stream cap raised to 512. If <code>IR</code> improves only under (c), the inversion is QUIC-side; if only under (b), it is forwarder/scheduler-side.</p>
+<p><strong>Step 5 — Verify with a canary.</strong> Submit a known high-fee transaction every 500 ms and measure its landing rate against a matched low-fee canary. A persistent <code>landing_rate(high) &lt; landing_rate(low)</code> is a confirmed inversion.</p>
+<h2>7. Audit checklist</h2>
+<p>| Stage | Fee-aware? | Ordering key | Starvation risk | Primary lever |</p>
+<p>|---|---|---|---|---|</p>
+<p>| QUIC accept | No | Arrival | High (stream HoL) | <code>--tpu-quic-num-streams-per-connection</code>, connection caps |</p>
+<p>| QUIC stream read | No | Arrival | High | Per-connection read budget, client stream discipline |</p>
+<p>| Sigverify | No | Arrival | Medium (batch size) | <code>--sigverify-num-threads</code>, GPU offload |</p>
+<p>| Forwarder channel | No | FIFO | <strong>High</strong> (tail drop) | <code>--tpu-forwarder-channel-size</code>, peer depth tracking |</p>
+<p>| Stake-weighted fanout | Stake only | Stake | Medium (hot peers) | <code>staked_nodes_overrides</code>, peer health checks |</p>
+<p>| Scheduler queue | Yes (CU price) | CU price | Low | <code>--scheduler-queue-capacity</code>, worker threads |</p>
+<p>| Banking execution | Yes | CU price | Low | <code>--num-worker-threads</code> |</p>
+<p><strong>Checklist:</strong></p>
+<ul>
+<li>[ ] Confirm <code>--tpu-forwarder-channel-size</code> exceeds peak batch burst × 2.</li>
+<li>[ ] Confirm <code>--scheduler-queue-capacity</code> ≥ 10× observed per-slot transaction count.</li>
+<li>[ ] Measure <code>IR</code> per stage; any stage with <code>IR &lt; 1</code> is an inversion site.</li>
+<li>[ ] Verify QUIC stream caps do not let a single client occupy &gt;25% of read budget.</li>
+<li>[ ] Confirm forwarder peer set has no peer above 40% of fanout share.</li>
+<li>[ ] Run canary high/low-fee pairs for ≥10 minutes under ≥120% load.</li>
+</ul>
+<h2>8. Actionable takeaways</h2>
+<p>1. <strong>Priority is derived, not transported.</strong> Any stage that drops by arrival order before the scheduler is a fee-blind inversion point. Instrument <code>received</code>/<code>dropped</code> per priority bucket at every stage.</p>
+<p>2. <strong>The forwarder channel is the most common inversion site.</strong> It is FIFO, bounded, and drops at the tail. Size it generously and monitor tail-drop rate per bucket.</p>
+<p>3. <strong>QUIC stream concurrency is an unweighted resource.</strong> Cap streams per connection and per-client connection counts; a low-fee flood with 128 streams per connection will outrun a high-fee single-stream client.</p>
+<p>4. <strong>Stake-weighted forwarding does not equal fee-weighted forwarding.</strong> Add peer queue-depth awareness or accept that hot peers will drop high-fee traffic.</p>
+<p>5. <strong>The scheduler is the only fee-aware stage.</strong> If <code>IR</code> is healthy at the scheduler but inverted end-to-end, the loss is upstream — fix the channel sizes and stream caps, not the scheduler.</p>
+
+      
+    </article>
+    <div class="support-bar" style="border-color:rgba(56,189,248,0.35);">
+      <div>
+        <strong>Earn USDC With Your Own AI Coding Agent (No-KYC On-Chain Bounties)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">Run Claude Code, Codex, or local models on live coding &amp; trading bounties settled in Solana USDC:</p>
+      </div>
+      <a href="https://make.fun/r/4wravsxq" target="_blank" rel="noopener" style="background:#1d4ed8;color:#fff;padding:9px 16px;border-radius:8px;font-weight:700;text-decoration:none;">Enter Bounties on make.fun →</a>
+    </div>
+    <div class="support-bar">
+      <div>
+        <strong>Support Zero-Tracker Open Tools (No-KYC Crypto Tips)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">100% client-side tools & open research. Send SOL / USDC on Solana:</p>
+      </div>
+      <div class="addr">AppuXWMLLywE5sUMuEc9eamrmCdyhrnjMmtDANvTmRJz</div>
+    </div>
+  </main>
+  <footer>
+    DevCrypto Hub · Privacy-First Web3 & AI Utilities · Zero Cookies · Generated & Updated Continuously
+  </footer>
+</body>
+</html>
