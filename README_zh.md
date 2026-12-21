@@ -4,9 +4,9 @@
 
 在线站点：**https://shah-limon.github.io/devcrypto-hub/** ｜ RSS：**https://shah-limon.github.io/devcrypto-hub/feed.xml** ｜ AI 索引：**https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **167 款免费开发/链上/AI 计算器**、**180 篇实战安全与无 KYC 变现蓝图**，以及 **11 套免版权游戏音乐与音效包**。
+> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **168 款免费开发/链上/AI 计算器**、**180 篇实战安全与无 KYC 变现蓝图**，以及 **11 套免版权游戏音乐与音效包**。
 
-## 免费在线工具（已上线 167 款）
+## 免费在线工具（已上线 168 款）
 | 工具名称 | 分类 | 在线直达 |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -152,6 +152,7 @@
 | **EIP-7702 Delegation & Calldata Sanity Checker** | `EVM` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/eip-7702-delegation-calldata-sanity-checker.html) |
 | **EIP-7702 Delegation Authorization Risk Analyzer** | `EVM` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/eip-7702-delegation-authorization-risk-analy.html) |
 | **EIP-7702 Delegation Authorization Replay & Chain-ID Auditor** | `EVM` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/eip-7702-delegation-authorization-replay-aud.html) |
+| **EIP-7702 Delegation Authorization Replay & Nonce Audit Tool** | `EVM` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/eip-7702-delegation-authorization-replay-aud-996.html) |
 | **Token Vesting Cliff & Linear Unlock Schedule Calculator** | `DeFi` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/defi-token-vesting-cliff-schedule-calculator.html) |
 | **Stablecoin Depeg Probability & Historical Stress Test Calculator** | `DeFi` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/defi-stablecoin-peg-depeg-historical-probabi.html) |
 | **Perpetual Funding Rate PnL Calculator** | `DeFi` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/defi-perp-funding-rate-pnl-calculator.html) |
