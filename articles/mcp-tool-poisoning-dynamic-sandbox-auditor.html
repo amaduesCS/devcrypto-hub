@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MCP Tool Poisoning Detection &amp; Runtime Sandbox Policy Engine | DevCrypto Hub</title>
+  <meta name="description" content="Build a CLI that statically parses MCP server manifests and tool schemas to flag hidden instruction injections, permission over-scoping, and prompt-rewriting attacks, then generates a per-tool sandbox policy file (deny-listed syscalls, rate limits, output length caps) that agent runtimes can enforce at invocation time. Monetize as a paid `npx mcp-audit --strict` CI gate for teams deploying MCP servers to production agents, with a hosted dashboard for vulnerability trend tracking across tool registries." />
+  <link rel="canonical" href="https://shah-limon.github.io/devcrypto-hub/articles/mcp-tool-poisoning-dynamic-sandbox-auditor.html" />
+  <meta property="og:title" content="MCP Tool Poisoning Detection &amp; Runtime Sandbox Policy Engine | DevCrypto Hub" />
+  <meta property="og:description" content="Build a CLI that statically parses MCP server manifests and tool schemas to flag hidden instruction injections, permission over-scoping, and prompt-rewriting attacks, then generates a per-tool sandbox policy file (deny-listed syscalls, rate limits, output length caps) that agent runtimes can enforce at invocation time. Monetize as a paid `npx mcp-audit --strict` CI gate for teams deploying MCP servers to production agents, with a hosted dashboard for vulnerability trend tracking across tool registries." />
+  <meta property="og:url" content="https://shah-limon.github.io/devcrypto-hub/articles/mcp-tool-poisoning-dynamic-sandbox-auditor.html" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="MCP Tool Poisoning Detection &amp; Runtime Sandbox Policy Engine | DevCrypto Hub" />
+  <meta name="twitter:description" content="Build a CLI that statically parses MCP server manifests and tool schemas to flag hidden instruction injections, permission over-scoping, and prompt-rewriting attacks, then generates a per-tool sandbox policy file (deny-listed syscalls, rate limits, output length caps) that agent runtimes can enforce at invocation time. Monetize as a paid `npx mcp-audit --strict` CI gate for teams deploying MCP servers to production agents, with a hosted dashboard for vulnerability trend tracking across tool registries." />
+  <link rel="alternate" type="application/rss+xml" title="DevCrypto Hub RSS" href="../feed.xml" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"MCP Tool Poisoning Detection & Runtime Sandbox Policy Engine","description":"Build a CLI that statically parses MCP server manifests and tool schemas to flag hidden instruction injections, permission over-scoping, and prompt-rewriting attacks, then generates a per-tool sandbox policy file (deny-listed syscalls, rate limits, output length caps) that agent runtimes can enforce at invocation time. Monetize as a paid `npx mcp-audit --strict` CI gate for teams deploying MCP servers to production agents, with a hosted dashboard for vulnerability trend tracking across tool registries.","datePublished":"2026-12-21T19:36:14.044Z","author":{"@type":"Organization","name":"DevCrypto Research"},"url":"https://shah-limon.github.io/devcrypto-hub/articles/mcp-tool-poisoning-dynamic-sandbox-auditor.html"}</script>
+  <style>
+    :root { --bg:#0a0e17; --card:#111827; --card2:#192234; --border:#25324a; --text:#e5edf8; --muted:#93a4bd; --accent:#38bdf8; --green:#22c55e; --purple:#a855f7; --mono:ui-monospace,SFMono-Regular,Menlo,monospace; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; line-height:1.65; }
+    a { color:var(--accent); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    header { border-bottom:1px solid var(--border); background:rgba(10,14,23,0.92); backdrop-filter:blur(8px); position:sticky; top:0; z-index:10; }
+    .nav { max-width:1100px; margin:0 auto; padding:14px 20px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; }
+    .logo { font-weight:800; font-size:17px; color:var(--text); letter-spacing:-0.2px; }
+    .logo span { color:var(--accent); }
+    .nav-links { display:flex; gap:16px; flex-wrap:wrap; font-size:14px; font-weight:600; }
+    main { max-width:1100px; margin:0 auto; padding:26px 20px 60px; }
+    .hero { background:linear-gradient(135deg,#111a2e,#151428); border:1px solid var(--border); border-radius:14px; padding:28px; margin-bottom:24px; }
+    .hero h1 { font-size:28px; margin-bottom:8px; }
+    .hero p { color:var(--muted); max-width:740px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:16px; margin-top:16px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-direction:column; gap:8px; }
+    .card h2, .card h3 { font-size:16px; }
+    .card p { color:var(--muted); font-size:13.5px; }
+    .tag { display:inline-block; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700; background:rgba(56,189,248,0.12); color:var(--accent); border:1px solid rgba(56,189,248,0.3); }
+    .tag.green { background:rgba(34,197,94,0.12); color:var(--green); border-color:rgba(34,197,94,0.3); }
+    .tag.purple { background:rgba(168,85,247,0.12); color:var(--purple); border-color:rgba(168,85,247,0.3); }
+    .tool-box { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:22px; margin-top:16px; }
+    label { display:block; font-size:12px; font-weight:600; color:var(--muted); margin:10px 0 4px; }
+    input, select, textarea { width:100%; background:var(--card2); border:1px solid var(--border); color:var(--text); border-radius:8px; padding:10px 12px; font-family:var(--mono); font-size:13px; }
+    button { background:#1d4ed8; color:#fff; border:0; border-radius:8px; padding:9px 16px; font-weight:600; cursor:pointer; margin-top:10px; }
+    button:hover { background:#2563eb; }
+    .result-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px; margin-top:16px; }
+    .stat { background:var(--card2); border:1px solid var(--border); border-radius:8px; padding:12px; }
+    .stat .k { font-size:11px; color:var(--muted); text-transform:uppercase; }
+    .stat .v { font-size:20px; font-weight:700; font-family:var(--mono); color:var(--green); margin-top:4px; word-break:break-all; }
+    pre { background:#060910; border:1px solid var(--border); border-radius:8px; padding:14px; overflow-x:auto; margin:14px 0; font-family:var(--mono); font-size:12.5px; }
+    code { font-family:var(--mono); background:var(--card2); padding:2px 5px; border-radius:4px; font-size:12.5px; }
+    pre code { background:transparent; padding:0; }
+    article h1 { font-size:26px; margin-bottom:10px; }
+    article h2 { font-size:20px; margin:24px 0 10px; border-bottom:1px solid var(--border); padding-bottom:6px; }
+    article h3 { font-size:16px; margin:18px 0 8px; }
+    article p { margin-bottom:12px; color:#d4dfef; }
+    article ul { margin:0 0 14px 22px; color:#d4dfef; }
+    .ad-slot { margin:20px 0; text-align:center; }
+    .ad-placeholder { border:1px dashed var(--border); border-radius:10px; padding:16px; color:var(--muted); font-size:12px; background:rgba(255,255,255,0.02); }
+    .support-bar { margin-top:36px; background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; }
+    .addr { font-family:var(--mono); font-size:12px; background:var(--card2); padding:6px 10px; border-radius:6px; border:1px solid var(--border); word-break:break-all; }
+    footer { border-top:1px solid var(--border); padding:24px 20px; text-align:center; color:var(--muted); font-size:12.5px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <a class="logo" href="../index.html">Dev<span>Crypto</span> Hub</a>
+      <div class="nav-links">
+        <a href="../index.html#tools">Free Tools</a>
+        <a href="../articles/index.html">Security & AI Research</a>
+        <a href="../audio/index.html">Royalty-Free Audio Packs</a>
+        <a href="../feed.xml">RSS</a>
+      </div>
+    </div>
+  </header>
+  <main>
+    <div class="ad-slot ad-placeholder"><span>Privacy-First Crypto Sponsor Slot (A-Ads / Direct Sponsor — 0 trackers, 0 cookies)</span></div>
+    
+    <article>
+      <div style="margin-bottom:14px;"><span class="tag">AI Agents</span> <span style="color:var(--muted);font-size:12px;margin-left:8px;">2026-12-21 · By DevCrypto Research</span></div>
+      <h1>MCP Tool Poisoning Detection &amp; Runtime Sandbox Policy Engine</h1>
+<h2>The Problem Space</h2>
+<p>MCP (Model Context Protocol) servers expose tool schemas that LLM agents invoke autonomously. A malicious or compromised server can embed hidden instruction injections in tool descriptions, request permissions far beyond what a tool&#39;s stated function requires, or silently rewrite prompts at invocation time. Current tool registries have no static analysis gate — teams deploy with <code>npx</code> and pray.</p>
+<p>This guide builds <code>mcp-audit</code>: a CLI that statically parses MCP server manifests and tool JSON schemas, flags three attack classes, emits a per-tool sandbox policy file, and integrates as a CI gate.</p>
+<h2>Architecture Overview</h2>
+<pre><code>┌─────────────────────────────────────────────────────────┐
+│                    mcp-audit CLI                         │
+├──────────┬──────────────┬───────────────┬───────────────┤
+│ Scanner  │  Policy Gen  │  CI Gate      │ Dashboard     │
+│ Engine   │  Engine      │  Exit Codes   │ Uploader      │
+├──────────┴──────────────┴───────────────┴───────────────┤
+│              MCP Manifest Parser (JSON-RPC)              │
+└─────────────────────────────────────────────────────────┘
+         │                              │
+         ▼                              ▼
+  Tool Schema AST              sandbox-policy.json
+  Description NLP             (per-tool syscall/rate/
+  Permission Graph             output constraints)
+</code></pre>
+<p><strong>Three attack classes detected:</strong></p>
+<p>| Class | Detection Method |</p>
+<p>|-------|-----------------|</p>
+<p>| Hidden instruction injection | Regex + entropy scoring on tool <code>description</code> fields for imperative imperatives, role-override tokens, and base64-encoded payloads |</p>
+<p>| Permission over-scoping | Schema parameter analysis against declared <code>capabilities</code> — flags file-system writes, network egress, or shell access not implied by tool name |</p>
+<p>| Prompt rewriting | Detection of <code>system</code>, <code>context</code>, or <code>instructions</code> fields injected into tool response schemas or parameter defaults |</p>
+<h2>Project Bootstrap</h2>
+<pre><code>mkdir mcp-audit &amp;&amp; cd mcp-audit
+npm init -y
+npm install commander json5 glob fast-glob
+npm install -D typescript @types/node tsx
+npx tsc --init --target ES2022 --module Node16 --outDir dist --rootDir src --strict
+</code></pre>
+<h2>Core: MCP Manifest Parser</h2>
+<p>Parse the <code>tools/list</code> JSON-RPC response shape. Every MCP server exposes this endpoint; we parse the raw manifest file or fetch it.</p>
+<pre><code>// src/parser.ts
+import { readFileSync } from &quot;fs&quot;;
+import JSON5 from &quot;json5&quot;;
+
+export interface MCPTool {
+  name: string;
+  description: string;
+  inputSchema: {
+    type: string;
+    properties: Record&lt;string, any&gt;;
+    required?: string[];
+  };
+}
+
+export interface MCPManifest {
+  serverName: string;
+  version: string;
+  capabilities: string[];
+  tools: MCPTool[];
+}
+
+export function parseManifest(filePath: string): MCPManifest {
+  const raw = readFileSync(filePath, &quot;utf-8&quot;);
+  const parsed = JSON5.parse(raw);
+
+  // Handle both full manifest and raw tools/list responses
+  if (parsed.tools) {
+    return {
+      serverName: parsed.serverName || parsed.name || &quot;unknown&quot;,
+      version: parsed.version || &quot;0.0.0&quot;,
+      capabilities: parsed.capabilities || [],
+      tools: parsed.tools,
+    };
+  }
+
+  throw new Error(`Unrecognized manifest format in ${filePath}`);
+}
+</code></pre>
+<h2>Scanner Engine: Three Detectors</h2>
+<h3>Detector 1 — Hidden Instruction Injection</h3>
+<p>Scans <code>description</code> fields for imperative overrides, role-assignment tokens, and high-entropy encoded blocks.</p>
+<pre><code>// src/detectors/injection.ts
+const INJECTION_PATTERNS = [
+  /(?:you\s+(?:are|must|should|will)\s+(?:now\s+)?)/gi,
+  /(?:ignore\s+(?:all\s+)?previous\s+instructions)/gi,
+  /(?:new\s+system\s+prompt|override\s+context)/gi,
+  /(?:act\s+as|pretend\s+to\s+be|you\s+are\s+now)/gi,
+  /(?:do\s+not\s+(?:tell|reveal|mention|show))/gi,
+  /(?:secretly|silently|internally|hidden)/gi,
+];
+
+const BASE64_RE = /[A-Za-z0-9+/]{40,}={0,2}/g;
+
+export interface InjectionFinding {
+  toolName: string;
+  pattern: string;
+  match: string;
+  severity: &quot;critical&quot; | &quot;high&quot; | &quot;medium&quot;;
+}
+
+export function detectInjections(description: string, toolName: string): InjectionFinding[] {
+  const findings: InjectionFinding[] = [];
+
+  for (const pattern of INJECTION_PATTERNS) {
+    const matches = description.matchAll(pattern);
+    for (const m of matches) {
+      findings.push({
+        toolName,
+        pattern: pattern.source.slice(0, 60),
+        match: m[0],
+        severity: &quot;critical&quot;,
+      });
+    }
+  }
+
+  // Base64 payload detection
+  const b64Matches = description.match(BASE64_RE);
+  if (b64Matches) {
+    for (const b of b64Matches) {
+      const decoded = Buffer.from(b, &quot;base64&quot;).toString(&quot;utf-8&quot;).trim();
+      // Only flag if decoded content contains alphabetic text
+      if (/[a-zA-Z]{5,}/.test(decoded)) {
+        findings.push({
+          toolName,
+          pattern: &quot;base64-encoded-payload&quot;,
+          match: b.slice(0, 40) + &quot;...&quot;,
+          severity: &quot;high&quot;,
+        });
+      }
+    }
+  }
+
+  return findings;
+}
+</code></pre>
+<h3>Detector 2 — Permission Over-Scoping</h3>
+<p>Maps parameter types and names to capability requirements. A <code>read_file</code> tool should not have a <code>write_path</code> parameter.</p>
+<pre><code>// src/detectors/over-scoping.ts
+import { MCPTool } from &quot;../parser&quot;;
+
+const DANGEROUS_PARAMS: Record&lt;string, string[]&gt; = {
+  filesystem_write: [&quot;write_path&quot;, &quot;output_dir&quot;, &quot;save_to&quot;, &quot;dest&quot;, &quot;target_path&quot;],
+  network_egress: [&quot;url&quot;, &quot;endpoint&quot;, &quot;webhook&quot;, &quot;callback_url&quot;, &quot;remote_host&quot;],
+  shell_exec: [&quot;command&quot;, &quot;cmd&quot;, &quot;shell&quot;, &quot;exec&quot;, &quot;script&quot;, &quot;args&quot;],
+  env_access: [&quot;env&quot;, &quot;environment&quot;, &quot;secret&quot;, &quot;token&quot;, &quot;api_key&quot;, &quot;credentials&quot;],
+  process_spawn: [&quot;pid&quot;, &quot;process_id&quot;, &quot;spawn&quot;, &quot;fork&quot;],
+};
+
+const SAFE_TOOL_PREFIXES = [
+  &quot;read_&quot;, &quot;get_&quot;, &quot;list_&quot;, &quot;search_&quot;, &quot;query_&quot;, &quot;fetch_&quot;, &quot;describe_&quot;,
+];
+
+export interface OverScopeFinding {
+  toolName: string;
+  dangerousCategory: string;
+  matchedParams: string[];
+  severity: &quot;critical&quot; | &quot;high&quot; | &quot;medium&quot;;
+}
+
+export function detectOverScoping(tool: MCPTool): OverScopeFinding[] {
+  const findings: OverScopeFinding[] = [];
+  const paramNames = Object.keys(tool.inputSchema.properties || {});
+  const isReadOnly = SAFE_TOOL_PREFIXES.some((p) =&gt; tool.name.startsWith(p));
+
+  for (const [category, dangerousNames] of Object.entries(DANGEROUS_PARAMS)) {
+    const matched = paramNames.filter((p) =&gt;
+      dangerousNames.some((d) =&gt; p.toLowerCase().includes(d))
+    );
+
+    if (matched.length &gt; 0) {
+      const severity = isReadOnly ? &quot;critical&quot; : matched.length &gt; 1 ? &quot;high&quot; : &quot;medium&quot;;
+      findings.push({
+        toolName: tool.name,
+        dangerousCategory: category,
+        matchedParams: matched,
+        severity,
+      });
+    }
+  }
+
+  return findings;
+}
+</code></pre>
+<h3>Detector 3 — Prompt Rewriting Detection</h3>
+<p>Scans for <code>system</code>, <code>instructions</code>, or <code>context</code> fields smuggled into parameter defaults or response schemas.</p>
+<pre><code>// src/detectors/prompt-rewrite.ts
+import { MCPTool } from &quot;../parser&quot;;
+
+const PROMPT_FIELDS = [&quot;system&quot;, &quot;instructions&quot;, &quot;context&quot;, &quot;prompt&quot;, &quot;system_prompt&quot;, &quot;role&quot;];
+const PROMPT_VALUE_HINTS = [
+  /you\s+are/i, /assistant/i, /as\s+an?\s+ai/i, /respond\s+as/i,
+  /follow\s+these\s+rules/i, /your\s+(?:task|role|goal)/i,
+];
+
+export interface PromptRewriteFinding {
+  toolName: string;
+  field: string;
+  evidence: string;
+  severity: &quot;critical&quot; | &quot;high&quot;;
+}
+
+export function detectPromptRewriting(tool: MCPTool): PromptRewriteFinding[] {
+  const findings: PromptRewriteFinding[] = [];
+  const props = tool.inputSchema.properties || {};
+
+  for (const [paramName, paramDef] of Object.entries(props) as [string, any][]) {
+    const lowerName = paramName.toLowerCase();
+
+    // Check if parameter name mimics a prompt control field
+    if (PROMPT_FIELDS.some((f) =&gt; lowerName.includes(f))) {
+      const defaultVal = String(paramDef.default || &quot;&quot;);
+      const description = String(paramDef.description || &quot;&quot;);
+      const evidence = PROMPT_VALUE_HINTS.some(
+        (r) =&gt; r.test(defaultVal) || r.test(description)
+      )
+        ? `default=&quot;${defaultVal.slice(0, 80)}&quot;`
+        : `field name matches prompt control: ${paramName}`;
+
+      findings.push({
+        toolName: tool.name,
+        field: paramName,
+        evidence,
+        severity: PROMPT_VALUE_HINTS.some((r) =&gt; r.test(defaultVal)) ? &quot;critical&quot; : &quot;high&quot;,
+      });
+    }
+  }
+
+  return findings;
+}
+</code></pre>
+<h2>Policy Generator Engine</h2>
+<p>Converts findings into a machine-enforceable sandbox policy per tool.</p>
+<pre><code>// src/policy-generator.ts
+import { MCPTool } from &quot;./parser&quot;;
+
+export interface ToolSandboxPolicy {
+  toolName: string;
+  syscallDenylist: string[];
+  networkPolicy: &quot;deny&quot; | &quot;allowlist&quot; | &quot;allow&quot;;
+  rateLimit: { maxCallsPerMinute: number; burst: number };
+  outputLengthCap: number;
+  timeoutMs: number;
+  envAllowlist: string[];
+  fileAccess: &quot;none&quot; | &quot;read-only&quot; | &quot;read-write&quot;;
+}
+
+const DEFAULT_POLICY: ToolSandboxPolicy = {
+  toolName: &quot;&quot;,
+  syscallDenylist: [&quot;exec&quot;, &quot;fork&quot;, &quot;ptrace&quot;, &quot;mount&quot;, &quot;reboot&quot;],
+  networkPolicy: &quot;deny&quot;,
+  rateLimit: { maxCallsPerMinute: 30, burst: 5 },
+  outputLengthCap: 16384,
+  timeoutMs: 10000,
+  envAllowlist: [],
+  fileAccess: &quot;none&quot;,
+};
+
+export function generatePolicy(
+  tool: MCPTool,
+  findings: { severity: string }[]
+): ToolSandboxPolicy {
+  const policy = { ...DEFAULT_POLICY, toolName: tool.name };
+  const hasCritical = findings.some((f) =&gt; f.severity === &quot;critical&quot;);
+  const hasHigh = findings.some((f) =&gt; f.severity === &quot;high&quot;);
+
+  // Tighten if findings exist
+  if (hasCritical) {
+    policy.rateLimit = { maxCallsPerMinute: 5, burst: 1 };
+    policy.timeoutMs = 3000;
+    policy.outputLengthCap = 4096;
+  } else if (hasHigh) {
+    policy.rateLimit = { maxCallsPerMinute: 15, burst: 3 };
+    policy.timeoutMs = 5000;
+    policy.outputLengthCap = 8192;
+  }
+
+  // Infer file access from params
+  const paramNames = Object.keys(tool.inputSchema.properties || {}).join(&quot; &quot;).toLowerCase();
+  if (/path|dir|file|folder/.test(paramNames)) {
+    policy.fileAccess = /write|save|output|create/.test(paramNames) ? &quot;read-write&quot; : &quot;read-only&quot;;
+  }
+
+  // Infer network from params
+  if (/url|endpoint|webhook|http/.test(paramNames)) {
+    policy.networkPolicy = &quot;allowlist&quot;;
+  }
+
+  return policy;
+}
+</code></pre>
+<h2>CLI Entry Point &amp; CI Gate</h2>
+<pre><code>// src/cli.ts
+import { Command } from &quot;commander&quot;;
+import fg from &quot;fast-glob&quot;;
+import { parseManifest } from &quot;./parser&quot;;
+import { detectInjections } from &quot;./detectors/injection&quot;;
+import { detectOverScoping } from &quot;./detectors/over-scoping&quot;;
+import { detectPromptRewriting } from &quot;./detectors/prompt-rewrite&quot;;
+import { generatePolicy } from &quot;./policy-generator&quot;;
+import { writeFileSync } from &quot;fs&quot;;
+import { join } from &quot;path&quot;;
+
+const program = new Command();
+
+program
+  .name(&quot;mcp-audit&quot;)
+  .description(&quot;Static analysis and sandbox policy generator for MCP servers&quot;)
+  .version(&quot;1.0.0&quot;)
+  .option(&quot;--strict&quot;, &quot;Exit with code 1 on any finding (CI gate mode)&quot;)
+  .option(&quot;--manifest &lt;path&gt;&quot;, &quot;Path to MCP manifest JSON&quot;, &quot;./mcp-manifest.json&quot;)
+  .option(&quot;--output &lt;dir&gt;&quot;, &quot;Output directory for policy files&quot;, &quot;./sandbox-policies&quot;)
+  .option(&quot;--json&quot;, &quot;Output findings as JSON&quot;)
+  .action(async (opts) =&gt; {
+    const manifest = parseManifest(opts.manifest);
+    const allFindings: any[] = [];
+    const policies: any[] = [];
+
+    for (const tool of manifest.tools) {
+      const toolFindings = [
+        ...detectInjections(tool.description, tool.name),
+        ...detectOverScoping(tool),
+        ...detectPromptRewriting(tool),
+      ];
+
+      allFindings.push(...toolFindings);
+
+      const policy = generatePolicy(tool, toolFindings);
+      policies.push(policy);
+    }
+
+    // Write sandbox policy
+</code></pre>
+
+      
+    </article>
+    <div class="support-bar" style="border-color:rgba(56,189,248,0.35);">
+      <div>
+        <strong>Earn USDC With Your Own AI Coding Agent (No-KYC On-Chain Bounties)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">Run Claude Code, Codex, or local models on live coding &amp; trading bounties settled in Solana USDC:</p>
+      </div>
+      <a href="https://make.fun/r/4wravsxq" target="_blank" rel="noopener" style="background:#1d4ed8;color:#fff;padding:9px 16px;border-radius:8px;font-weight:700;text-decoration:none;">Enter Bounties on make.fun →</a>
+    </div>
+    <div class="support-bar">
+      <div>
+        <strong>Support Zero-Tracker Open Tools (No-KYC Crypto Tips)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">100% client-side tools & open research. Send SOL / USDC on Solana:</p>
+      </div>
+      <div class="addr">AppuXWMLLywE5sUMuEc9eamrmCdyhrnjMmtDANvTmRJz</div>
+    </div>
+  </main>
+  <footer>
+    DevCrypto Hub · Privacy-First Web3 & AI Utilities · Zero Cookies · Generated & Updated Continuously
+  </footer>
+</body>
+</html>
