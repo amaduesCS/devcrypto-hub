@@ -4,9 +4,9 @@
 
 ライブサイト: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah-limon.github.io/devcrypto-hub/feed.xml** | AIインデックス: **https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% ブラウザ完結・登録不要・Cookieゼロ。**485 個の開発者ツール**、**649 本のセキュリティ・AI収益化ガイド**、**23 セットのロイヤリティフリー音源**を無料公開中。
+> 100% ブラウザ完結・登録不要・Cookieゼロ。**486 個の開発者ツール**、**649 本のセキュリティ・AI収益化ガイド**、**23 セットのロイヤリティフリー音源**を無料公開中。
 
-## インタラクティブツール一覧 (485)
+## インタラクティブツール一覧 (486)
 - **[Solana Lamports, SOL & Priority Fee Calculator](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html)** (`Solana`) — Convert SOL to Lamports, estimate Solana compute unit priority fees in micro-lamports, and calculate USD cost instantly.
 - **[EVM Wei / Gwei / ETH & Gas Cost Calculator](https://shah-limon.github.io/devcrypto-hub/tools/evm-gas-calculator.html)** (`EVM / Solidity`) — Convert Wei, Gwei, and ETH accurately and estimate EIP-1559 Ethereum, Base, and Arbitrum transaction gas costs.
 - **[DeFi Impermanent Loss & APY/APR Compounding Calculator](https://shah-limon.github.io/devcrypto-hub/tools/defi-il-calculator.html)** (`DeFi Math`) — Simulate Uniswap v2/v3 / Raydium 50-50 liquidity pool impermanent loss vs HODL and compute exact daily compounding APY.
@@ -388,6 +388,7 @@
 - **[EIP-7702 Delegation Scope Safety Simulator](https://shah-limon.github.io/devcrypto-hub/tools/evm-eip7702-delegation-scope-safety-simulato.html)** (`EVM`) — Simulate EIP-7702 delegation authorization to detect dangerous contract scopes, re-delegation loops, and privilege escalation risks before signing.
 - **[EIP-7702 Delegation Designation Gas Cost Calculator](https://shah-limon.github.io/devcrypto-hub/tools/evm-eip7702-delegation-designation-gas-cost-.html)** (`EVM`) — Calculate the exact gas overhead, effective balance impact, and net ETH cost of setting or revoking EIP-7702 delegation designations on EOAs before you sign a transaction.
 - **[EIP-7702 Delegation Gas & Cost Estimator](https://shah-limon.github.io/devcrypto-hub/tools/evm-eip7702-delegation-code-gas-estimation-c.html)** (`EVM`) — Estimate the exact gas overhead, storage costs, and total ETH expense of setting, executing via, and revoking EIP-7702 type-4 transaction delegations on Ethereum.
+- **[EIP-7702 Delegation Authorization Signature & Replay Audit Checker](https://shah-limon.github.io/devcrypto-hub/tools/evm-eip7702-delegation-authorization-signatu.html)** (`EVM`) — Client-side checker that validates EIP-7702 delegation authorization tuples, verifies signature malleability and replay protection (chain ID, nonce, authority), and flags known attack vectors without any backend.
 - **[EIP-7702 Delegation Authorization Replay & Chain-ID Audit](https://shah-limon.github.io/devcrypto-hub/tools/evm-eip7702-delegation-authorization-replay-.html)** (`EVM`) — Check EIP-7702 set-code authorization tuples for chain-ID, nonce, and authority-signature replay risks before delegating an EOA.
 - **[EIP-1967 Proxy Storage Slot Collision & Admin Slot Auditor](https://shah-limon.github.io/devcrypto-hub/tools/evm-eip1967-proxy-storage-slot-collision-aud.html)** (`Security`) — Paste any proxy and implementation bytecode to detect EIP-1967 admin/implementation/beacon slot collisions, overlapping storage layouts, and unsafe upgrade patterns completely client-side.
 - **[EVM Deployment Bytecode Verification Diff Checker](https://shah-limon.github.io/devcrypto-hub/tools/evm-deployment-bytecode-verification-diff-ch.html)** (`EVM`) — Paste two EVM deployment bytecode strings to instantly detect differing opcode ranges, auto-strip constructor arguments, decode PUSH opcodes, and highlight constructor argument boundaries to verify contract deployments match across chains.
