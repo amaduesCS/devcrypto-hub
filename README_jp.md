@@ -4,9 +4,9 @@
 
 ライブサイト: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah-limon.github.io/devcrypto-hub/feed.xml** | AIインデックス: **https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% ブラウザ完結・登録不要・Cookieゼロ。**254 個の開発者ツール**、**295 本のセキュリティ・AI収益化ガイド**、**14 セットのロイヤリティフリー音源**を無料公開中。
+> 100% ブラウザ完結・登録不要・Cookieゼロ。**255 個の開発者ツール**、**295 本のセキュリティ・AI収益化ガイド**、**14 セットのロイヤリティフリー音源**を無料公開中。
 
-## インタラクティブツール一覧 (254)
+## インタラクティブツール一覧 (255)
 - **[Solana Lamports, SOL & Priority Fee Calculator](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html)** (`Solana`) — Convert SOL to Lamports, estimate Solana compute unit priority fees in micro-lamports, and calculate USD cost instantly.
 - **[EVM Wei / Gwei / ETH & Gas Cost Calculator](https://shah-limon.github.io/devcrypto-hub/tools/evm-gas-calculator.html)** (`EVM / Solidity`) — Convert Wei, Gwei, and ETH accurately and estimate EIP-1559 Ethereum, Base, and Arbitrum transaction gas costs.
 - **[DeFi Impermanent Loss & APY/APR Compounding Calculator](https://shah-limon.github.io/devcrypto-hub/tools/defi-il-calculator.html)** (`DeFi Math`) — Simulate Uniswap v2/v3 / Raydium 50-50 liquidity pool impermanent loss vs HODL and compute exact daily compounding APY.
@@ -72,6 +72,7 @@
 - **[Token-2022 Transfer Fee Rounding & Net-Amount Trace Simulator](https://shah-limon.github.io/devcrypto-hub/tools/solana-token-2022-transfer-fee-rounding-trac.html)** (`Solana`) — Simulate Token-2022 transfer fee calculation, rounding direction, withheld amounts, and net recipient balance across transfer chains for a given mint configuration.
 - **[Token-2022 Transfer Fee Inverse Calculator & Net-Amount Auditor](https://shah-limon.github.io/devcrypto-hub/tools/solana-token-2022-transfer-fee-inverse-calc-.html)** (`Solana`) — Client-side calculator that inverts Token-2022 transfer fees (basis points + maximum fee) to find the gross amount a sender must transfer so the recipient receives an exact net amount, with clamping, rounding, and authority checks.
 - **[Token-2022 Transfer Fee In-Token Recipient Net Calculator](https://shah-limon.github.io/devcrypto-hub/tools/solana-token-2022-transfer-fee-in-token-reci.html)** (`Solana`) — Compute exact Token-2022 transfer-fee-in-token recipient net amounts, fee derivation, and minimum transfer-by-amount thresholds for any mint and transfer amount.
+- **[Token-2022 Transfer Fee Calculation & Rounding Audit](https://shah-limon.github.io/devcrypto-hub/tools/solana-token-2022-transfer-fee-calculation-r.html)** (`Solana`) — Simulate Token-2022 transfer fee math, ceiling rounding, and epoch-based fee configuration to detect overcharges and rounding discrepancies before deploying or auditing a mint.
 - **[Token-2022 Transfer Fee Calculation & Balance Audit](https://shah-limon.github.io/devcrypto-hub/tools/solana-token-2022-transfer-fee-calculation-b.html)** (`Solana`) — Calculate Token-2022 transfer fees, withheld amounts, and net recipient balances for any transfer, transfer-hook, or mint configuration client-side.
 - **[Token-2022 Transfer Fee Calculator and Net Received Amount Tool](https://shah-limon.github.io/devcrypto-hub/tools/solana-token-2022-transfer-fee-calculate-net.html)** (`Solana`) — Calculate Token-2022 transfer fee amounts, net recipient tokens, and authority/account state requirements for any mint and transfer amount.
 - **[Token-2022 Permanent Delegate Transfer Rule Auditor](https://shah-limon.github.io/devcrypto-hub/tools/solana-token-2022-permanent-delegate-transfe.html)** (`Security`) — Audit Token-2022 mint accounts with permanent delegate and transfer-rule interactions to find authority bypass and forced-transfer risks before deployment.

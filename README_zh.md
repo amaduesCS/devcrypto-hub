@@ -4,9 +4,9 @@
 
 在线站点：**https://shah-limon.github.io/devcrypto-hub/** ｜ RSS：**https://shah-limon.github.io/devcrypto-hub/feed.xml** ｜ AI 索引：**https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **254 款免费开发/链上/AI 计算器**、**295 篇实战安全与无 KYC 变现蓝图**，以及 **14 套免版权游戏音乐与音效包**。
+> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **255 款免费开发/链上/AI 计算器**、**295 篇实战安全与无 KYC 变现蓝图**，以及 **14 套免版权游戏音乐与音效包**。
 
-## 免费在线工具（已上线 254 款）
+## 免费在线工具（已上线 255 款）
 | 工具名称 | 分类 | 在线直达 |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -74,6 +74,7 @@
 | **Token-2022 Transfer Fee Rounding & Net-Amount Trace Simulator** | `Solana` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-token-2022-transfer-fee-rounding-trac.html) |
 | **Token-2022 Transfer Fee Inverse Calculator & Net-Amount Auditor** | `Solana` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-token-2022-transfer-fee-inverse-calc-.html) |
 | **Token-2022 Transfer Fee In-Token Recipient Net Calculator** | `Solana` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-token-2022-transfer-fee-in-token-reci.html) |
+| **Token-2022 Transfer Fee Calculation & Rounding Audit** | `Solana` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-token-2022-transfer-fee-calculation-r.html) |
 | **Token-2022 Transfer Fee Calculation & Balance Audit** | `Solana` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-token-2022-transfer-fee-calculation-b.html) |
 | **Token-2022 Transfer Fee Calculator and Net Received Amount Tool** | `Solana` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-token-2022-transfer-fee-calculate-net.html) |
 | **Token-2022 Permanent Delegate Transfer Rule Auditor** | `Security` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-token-2022-permanent-delegate-transfe.html) |
