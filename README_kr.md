@@ -4,9 +4,9 @@
 
 라이브 사이트: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah-limon.github.io/devcrypto-hub/feed.xml** | AI 인덱스: **https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% 브라우저 로컬 실행 · 로그인/쿠키 없음. **319개 개발자 유틸리티**, **392개 보안·AI 수익화 가이드**, **16개 로열티 프리 오디오 팩** 무료 제공.
+> 100% 브라우저 로컬 실행 · 로그인/쿠키 없음. **320개 개발자 유틸리티**, **392개 보안·AI 수익화 가이드**, **16개 로열티 프리 오디오 팩** 무료 제공.
 
-## 무료 온라인 도구 (319개 라이브)
+## 무료 온라인 도구 (320개 라이브)
 - **[Solana Lamports, SOL & Priority Fee Calculator](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html)** (`Solana`) — Convert SOL to Lamports, estimate Solana compute unit priority fees in micro-lamports, and calculate USD cost instantly.
 - **[EVM Wei / Gwei / ETH & Gas Cost Calculator](https://shah-limon.github.io/devcrypto-hub/tools/evm-gas-calculator.html)** (`EVM / Solidity`) — Convert Wei, Gwei, and ETH accurately and estimate EIP-1559 Ethereum, Base, and Arbitrum transaction gas costs.
 - **[DeFi Impermanent Loss & APY/APR Compounding Calculator](https://shah-limon.github.io/devcrypto-hub/tools/defi-il-calculator.html)** (`DeFi Math`) — Simulate Uniswap v2/v3 / Raydium 50-50 liquidity pool impermanent loss vs HODL and compute exact daily compounding APY.
@@ -256,6 +256,7 @@
 - **[EVM Deployment Bytecode Verification Diff Checker](https://shah-limon.github.io/devcrypto-hub/tools/evm-deployment-bytecode-verification-diff-ch.html)** (`EVM`) — Paste two EVM deployment bytecode strings to instantly detect differing opcode ranges, auto-strip constructor arguments, decode PUSH opcodes, and highlight constructor argument boundaries to verify contract deployments match across chains.
 - **[EIP-7702 Delegation Designator Gas Calculator & Safety Checker](https://shah-limon.github.io/devcrypto-hub/tools/evm-delegation-designator-eip7702-calculator.html)** (`EVM`) — Calculate the exact gas overhead of an EIP-7702 authorization tuple, preview delegation effects on any EOA, and validate designator safety before signing — entirely client-side.
 - **[EVM Calldata & Function Selector Decoder (Offline, Client-Side)](https://shah-limon.github.io/devcrypto-hub/tools/evm-calldata-selector-calldata-decoder-offli.html)** (`EVM`) — Decode raw EVM transaction calldata into a 4-byte function selector and ABI-typed arguments entirely in your browser, with zero backend calls.
+- **[EVM Calldata Selector and 4byte Collision Proxy/Delegatecall Auditor](https://shah-limon.github.io/devcrypto-hub/tools/evm-calldata-selector-4byte-collision-proxy-.html)** (`Security`) — Decode raw EVM calldata, match 4-byte selectors against a local collision database, and flag proxy/delegatecall selectors that could be hijacked by ambiguous function signatures.
 - **[EVM Calldata & Blob Gas Cost Calculator (EIP-4844 + Compressed Tx)](https://shah-limon.github.io/devcrypto-hub/tools/evm-calldata-cost-gas-price-calculator-compr.html)** (`DevTools`) — Free browser calculator that estimates transaction cost for EVM chains by parsing calldata hex, separating zero vs non-zero bytes, and computing L1 data gas, EIP-4844 blob fees, and total ETH cost with live gas price inputs.
 - **[EVM Calldata Cost Estimator & Zero-Byte Optimization](https://shah-limon.github.io/devcrypto-hub/tools/evm-calldata-cost-estimator-bloom-filter-opt.html)** (`EVM`) — Estimate exact EVM transaction gas cost from calldata byte composition (zero vs non-zero), compare payload encoding strategies, and find cheapest calldata packing for contract deployments and cross-chain messages.
 - **[EVM Calldata Assembly Offset & Calldatasize Audit Tool](https://shah-limon.github.io/devcrypto-hub/tools/evm-calldata-calldatasize-calldatacopy-assem.html)** (`Security`) — Paste EVM bytecode or Solidity inline-assembly snippets to detect calldatasize/calldatacopy/calldataload offset miscalculations, missing bounds checks, and ABI-decoding desync bugs before deployment.
