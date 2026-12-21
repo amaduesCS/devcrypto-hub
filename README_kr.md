@@ -4,9 +4,9 @@
 
 라이브 사이트: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah-limon.github.io/devcrypto-hub/feed.xml** | AI 인덱스: **https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% 브라우저 로컬 실행 · 로그인/쿠키 없음. **152개 개발자 유틸리티**, **154개 보안·AI 수익화 가이드**, **10개 로열티 프리 오디오 팩** 무료 제공.
+> 100% 브라우저 로컬 실행 · 로그인/쿠키 없음. **153개 개발자 유틸리티**, **154개 보안·AI 수익화 가이드**, **10개 로열티 프리 오디오 팩** 무료 제공.
 
-## 무료 온라인 도구 (152개 라이브)
+## 무료 온라인 도구 (153개 라이브)
 - **[Solana Lamports, SOL & Priority Fee Calculator](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html)** (`Solana`) — Convert SOL to Lamports, estimate Solana compute unit priority fees in micro-lamports, and calculate USD cost instantly.
 - **[EVM Wei / Gwei / ETH & Gas Cost Calculator](https://shah-limon.github.io/devcrypto-hub/tools/evm-gas-calculator.html)** (`EVM / Solidity`) — Convert Wei, Gwei, and ETH accurately and estimate EIP-1559 Ethereum, Base, and Arbitrum transaction gas costs.
 - **[DeFi Impermanent Loss & APY/APR Compounding Calculator](https://shah-limon.github.io/devcrypto-hub/tools/defi-il-calculator.html)** (`DeFi Math`) — Simulate Uniswap v2/v3 / Raydium 50-50 liquidity pool impermanent loss vs HODL and compute exact daily compounding APY.
@@ -47,6 +47,7 @@
 - **[Solana Token-2022 Confidential Transfer Proof Verifier & Parameter Validator](https://shah-limon.github.io/devcrypto-hub/tools/solana-token2022-confidential-transfer-proof.html)** (`Solana`) — Client-side verifier for Token-2022 confidential transfer zk-proofs and account parameters that catches malformed proofs, wrong ElGamal commitments, and extension mismatches before submitting a transaction.
 - **[Token-2022 Account State Borsh Layout Visualizer & Extension Decoder](https://shah-limon.github.io/devcrypto-hub/tools/solana-token2022-account-state-borsh-layout-.html)** (`Solana`) — Paste any base64 Token-2022 account buffer to decode its Borsh layout, extensions, authorities, and size against on-chain account data in your browser.
 - **[Token-2022 Transfer Fee Queue & Throttle Calculator](https://shah-limon.github.io/devcrypto-hub/tools/solana-token-2022-transfer-queue-throttle-ca.html)** (`Solana`) — Calculate Token-2022 transfer-fee withholding, queued-withdrawal delays, and per-mint throttled supply bounds for any fee configuration.
+- **[Token-2022 Transfer Hook Account Resolution Audit](https://shah-limon.github.io/devcrypto-hub/tools/solana-token-2022-transfer-hook-account-reso.html)** (`Solana`) — Audit Token-2022 transfer-hook extra-account metas and PDA validation to catch missing-account, wrong-seed, and authority-confusion bugs before deployment.
 - **[Token-2022 Transfer Fee Withheld Amount Calculator & Audit](https://shah-limon.github.io/devcrypto-hub/tools/solana-token-2022-transfer-fee-withheld-amou.html)** (`Solana`) — Calculate Token-2022 transfer fees, withheld amounts on recipient accounts, and epoch-bound fee harvesting risk across transfer-hook and fee-config combinations.
 - **[Solana Token-2022 Transfer Fee & Interest-Bearing Supply Calculator](https://shah-limon.github.io/devcrypto-hub/tools/solana-token-2022-transfer-fee-staking-calc.html)** (`Solana`) — Calculate Token-2022 transfer fees, net received amounts, and interest-bearing token balances with configurable fee rates and epoch compounding.
 - **[Token-2022 Transfer Fee Roundtrip & Net-Receive Auditor](https://shah-limon.github.io/devcrypto-hub/tools/solana-token-2022-transfer-fee-roundtrip-aud.html)** (`Solana`) — Simulate Token-2022 transfer-fee extensions across chained hops to compute exact gross-to-net receive amounts, fee leakage, and roundtrip break-even thresholds client-side.
