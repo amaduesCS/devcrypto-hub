@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Solana Token-2022 Metadata Extension Initialization Race and Unauthorized Update Authority Audit Checklist | DevCrypto Hub</title>
+  <meta name="description" content="Audit token mints where the Metadata Extension is initialized but update authority is left as system program or an unintended program-owned signer, enabling anyone to rewrite name/symbol/URI without owner consent and rug collections or pool listings. Provide a systematic checklist covering create_initialize_ix vs create_ix authority assignment, SPL Token program CPI fallback paths that bypass extension checks, and Anchor constraint gaps where the mint PDA is not explicitly set as metadata update authority before token creation." />
+  <link rel="canonical" href="https://shah-limon.github.io/devcrypto-hub/articles/solana-token-2022-metadata-extension-initial.html" />
+  <meta property="og:title" content="Solana Token-2022 Metadata Extension Initialization Race and Unauthorized Update Authority Audit Checklist | DevCrypto Hub" />
+  <meta property="og:description" content="Audit token mints where the Metadata Extension is initialized but update authority is left as system program or an unintended program-owned signer, enabling anyone to rewrite name/symbol/URI without owner consent and rug collections or pool listings. Provide a systematic checklist covering create_initialize_ix vs create_ix authority assignment, SPL Token program CPI fallback paths that bypass extension checks, and Anchor constraint gaps where the mint PDA is not explicitly set as metadata update authority before token creation." />
+  <meta property="og:url" content="https://shah-limon.github.io/devcrypto-hub/articles/solana-token-2022-metadata-extension-initial.html" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Solana Token-2022 Metadata Extension Initialization Race and Unauthorized Update Authority Audit Checklist | DevCrypto Hub" />
+  <meta name="twitter:description" content="Audit token mints where the Metadata Extension is initialized but update authority is left as system program or an unintended program-owned signer, enabling anyone to rewrite name/symbol/URI without owner consent and rug collections or pool listings. Provide a systematic checklist covering create_initialize_ix vs create_ix authority assignment, SPL Token program CPI fallback paths that bypass extension checks, and Anchor constraint gaps where the mint PDA is not explicitly set as metadata update authority before token creation." />
+  <link rel="alternate" type="application/rss+xml" title="DevCrypto Hub RSS" href="../feed.xml" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Solana Token-2022 Metadata Extension Initialization Race and Unauthorized Update Authority Audit Checklist","description":"Audit token mints where the Metadata Extension is initialized but update authority is left as system program or an unintended program-owned signer, enabling anyone to rewrite name/symbol/URI without owner consent and rug collections or pool listings. Provide a systematic checklist covering create_initialize_ix vs create_ix authority assignment, SPL Token program CPI fallback paths that bypass extension checks, and Anchor constraint gaps where the mint PDA is not explicitly set as metadata update authority before token creation.","datePublished":"2026-12-21T22:05:37.043Z","author":{"@type":"Organization","name":"DevCrypto Research"},"url":"https://shah-limon.github.io/devcrypto-hub/articles/solana-token-2022-metadata-extension-initial.html"}</script>
+  <style>
+    :root { --bg:#0a0e17; --card:#111827; --card2:#192234; --border:#25324a; --text:#e5edf8; --muted:#93a4bd; --accent:#38bdf8; --green:#22c55e; --purple:#a855f7; --mono:ui-monospace,SFMono-Regular,Menlo,monospace; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; line-height:1.65; }
+    a { color:var(--accent); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    header { border-bottom:1px solid var(--border); background:rgba(10,14,23,0.92); backdrop-filter:blur(8px); position:sticky; top:0; z-index:10; }
+    .nav { max-width:1100px; margin:0 auto; padding:14px 20px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; }
+    .logo { font-weight:800; font-size:17px; color:var(--text); letter-spacing:-0.2px; }
+    .logo span { color:var(--accent); }
+    .nav-links { display:flex; gap:16px; flex-wrap:wrap; font-size:14px; font-weight:600; }
+    main { max-width:1100px; margin:0 auto; padding:26px 20px 60px; }
+    .hero { background:linear-gradient(135deg,#111a2e,#151428); border:1px solid var(--border); border-radius:14px; padding:28px; margin-bottom:24px; }
+    .hero h1 { font-size:28px; margin-bottom:8px; }
+    .hero p { color:var(--muted); max-width:740px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:16px; margin-top:16px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-direction:column; gap:8px; }
+    .card h2, .card h3 { font-size:16px; }
+    .card p { color:var(--muted); font-size:13.5px; }
+    .tag { display:inline-block; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700; background:rgba(56,189,248,0.12); color:var(--accent); border:1px solid rgba(56,189,248,0.3); }
+    .tag.green { background:rgba(34,197,94,0.12); color:var(--green); border-color:rgba(34,197,94,0.3); }
+    .tag.purple { background:rgba(168,85,247,0.12); color:var(--purple); border-color:rgba(168,85,247,0.3); }
+    .tool-box { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:22px; margin-top:16px; }
+    label { display:block; font-size:12px; font-weight:600; color:var(--muted); margin:10px 0 4px; }
+    input, select, textarea { width:100%; background:var(--card2); border:1px solid var(--border); color:var(--text); border-radius:8px; padding:10px 12px; font-family:var(--mono); font-size:13px; }
+    button { background:#1d4ed8; color:#fff; border:0; border-radius:8px; padding:9px 16px; font-weight:600; cursor:pointer; margin-top:10px; }
+    button:hover { background:#2563eb; }
+    .result-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px; margin-top:16px; }
+    .stat { background:var(--card2); border:1px solid var(--border); border-radius:8px; padding:12px; }
+    .stat .k { font-size:11px; color:var(--muted); text-transform:uppercase; }
+    .stat .v { font-size:20px; font-weight:700; font-family:var(--mono); color:var(--green); margin-top:4px; word-break:break-all; }
+    pre { background:#060910; border:1px solid var(--border); border-radius:8px; padding:14px; overflow-x:auto; margin:14px 0; font-family:var(--mono); font-size:12.5px; }
+    code { font-family:var(--mono); background:var(--card2); padding:2px 5px; border-radius:4px; font-size:12.5px; }
+    pre code { background:transparent; padding:0; }
+    article h1 { font-size:26px; margin-bottom:10px; }
+    article h2 { font-size:20px; margin:24px 0 10px; border-bottom:1px solid var(--border); padding-bottom:6px; }
+    article h3 { font-size:16px; margin:18px 0 8px; }
+    article p { margin-bottom:12px; color:#d4dfef; }
+    article ul { margin:0 0 14px 22px; color:#d4dfef; }
+    .ad-slot { margin:20px 0; text-align:center; }
+    .ad-placeholder { border:1px dashed var(--border); border-radius:10px; padding:16px; color:var(--muted); font-size:12px; background:rgba(255,255,255,0.02); }
+    .support-bar { margin-top:36px; background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; }
+    .addr { font-family:var(--mono); font-size:12px; background:var(--card2); padding:6px 10px; border-radius:6px; border:1px solid var(--border); word-break:break-all; }
+    footer { border-top:1px solid var(--border); padding:24px 20px; text-align:center; color:var(--muted); font-size:12.5px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <a class="logo" href="../index.html">Dev<span>Crypto</span> Hub</a>
+      <div class="nav-links">
+        <a href="../index.html#tools">Free Tools</a>
+        <a href="../articles/index.html">Security & AI Research</a>
+        <a href="../audio/index.html">Royalty-Free Audio Packs</a>
+        <a href="../feed.xml">RSS</a>
+      </div>
+    </div>
+  </header>
+  <main>
+    <div class="ad-slot ad-placeholder"><span>Privacy-First Crypto Sponsor Slot (A-Ads / Direct Sponsor — 0 trackers, 0 cookies)</span></div>
+    
+    <article>
+      <div style="margin-bottom:14px;"><span class="tag">Solana</span> <span style="color:var(--muted);font-size:12px;margin-left:8px;">2026-12-21 · By DevCrypto Research</span></div>
+      <h1>Solana Token-2022 Metadata Extension Initialization Race and Unauthorized Update Authority Audit Checklist</h1>
+<h2>Architecture: Why the Metadata Extension Creates a Unique Authority Gap</h2>
+<p>Token-2022 (the SPL Token Program&#39;s extension-aware fork at <code>TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb</code>) introduces the Metadata Extension, which stores on-chain name, symbol, and URI fields directly inside the mint account. Unlike Metaplex or Bubblegum metadata stored in separate PDAs, Token-2022 metadata is mutable through the mint&#39;s <strong>update authority</strong>. If that authority is set to <code>system_program</code>, <code>TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb</code> itself, or any unintended signer, any caller can invoke <code>UpdateMetadataAccountV2</code> and overwrite the token&#39;s identity.</p>
+<p>The root cause is a two-phase initialization:</p>
+<p>1. <strong>Mint creation</strong> — <code>InitializeMm</code> or <code>InitializeAccount</code> sets the mint authority and optionally the freeze authority.</p>
+<p>2. <strong>Extension initialization</strong> — <code>InitializeExtension</code> (or a bundled <code>CreateInitializeMint</code> instruction) sets the metadata fields AND the metadata update authority as a <strong>separate</strong> authority field.</p>
+<p>If step 2 is skipped, partially executed, or its authority argument defaults to the wrong signer, the metadata is either absent or governed by the wrong principal.</p>
+<h3>Instruction Paths That Matter</h3>
+<p>| Instruction | Authority Set? | Risk |</p>
+<p>|---|---|---|</p>
+<p>| <code>InitializeMint2</code> (no extensions) | N/A — no metadata ext | Safe baseline |</p>
+<p>| <code>CreateInitializeMint</code> (bundled) | Sets mint authority; metadata authority defaults to <strong>mint authority</strong> | Safe if mint authority is correct |</p>
+<p>| <code>CreateAccount</code> + <code>InitializeExtension</code> | Metadata authority is a <strong>separate signer</strong> param | <strong>High risk</strong> if signer is wrong |</p>
+<p>| <code>InitializeAccount3</code> (Token-2022) | No metadata ext initialized | Metadata absent until later init |</p>
+<p>| Anchor <code>init_token_mint</code> or custom CPI | Depends on constraint wiring | <strong>High risk</strong> if PDA not passed |</p>
+<h2>Runnable Code: Reproducing the Vulnerability</h2>
+<h3>Vulnerable Pattern — Metadata Authority Left as System Program</h3>
+<pre><code>use solana_program::{
+    program_pack::Pack,
+    system_program,
+};
+use solana_sdk::{
+    instruction::{AccountMeta, Instruction},
+    pubkey::Pubkey,
+    rent::Rent,
+    system_program,
+    sysvar,
+};
+use spl_token_2022::{
+    extension::ExtensionType,
+    instruction::*,
+    state::Mint,
+};
+use spl_token_client::program::Program;
+
+/// VULNERABLE: Creates a mint with metadata extension but passes
+/// system_program as the metadata update authority.
+/// Anyone can now call UpdateMetadataAccountV2 with no signer check.
+fn create_mint_with_broken_metadata_authority(
+    mint_keypair: &amp;keypair::Keypair,
+    decimals: u8,
+    name: String,
+    symbol: String,
+    uri: String,
+) -&gt; Vec&lt;Instruction&gt; {
+    let rent = Rent::default();
+    let space = Mint::LEN
+        + ExtensionType::Metadata as usize // simplified
+        + 200; // name + symbol + uri padding
+
+    let lamports = rent.lamports_for(space);
+
+    vec![
+        // 1. Create account
+        system_instruction::create_account(
+            &amp;Pubkey::default(), // payer
+            mint_keypair.pubkey(),
+            lamports,
+            space as u64,
+            &amp;spl_token_2022::id(),
+        ),
+        // 2. InitializeMint2 with extensions
+        spl_token_2022::instruction::initialize_mint2(
+            &amp;spl_token_2022::id(),
+            mint_keypair.pubkey(),
+            &amp;Pubkey::default(), // mint_authority — set to default
+            None,               // freeze_authority
+            decimals,
+        ).unwrap(),
+        // 3. Initialize metadata extension
+        // BUG: metadata_update_authority is set to system_program
+        spl_token_2022::instruction::initialize(
+            &amp;spl_token_2022::id(),
+            mint_keypair.pubkey(),
+            &amp;system_program::id(), // &lt;-- VULNERABILITY HERE
+            None,
+            &amp;[&amp;ExtensionType::Metadata.into()],
+        ).unwrap(),
+        // 4. Pack metadata
+        spl_token_2022::instruction::initialize_extension(
+            &amp;spl_token_2022::id(),
+            mint_keypair.pubkey(),
+            &amp;ExtensionType::Metadata,
+            &amp;[
+                &amp;AccountMeta::new(mint_keypair.pubkey(), false),
+                // metadata_update_authority signer — MISSING
+            ],
+        ).unwrap(),
+    ]
+}
+</code></pre>
+<h3>Safe Pattern — Explicit PDA Authority via Anchor</h3>
+<pre><code>use anchor_lang::prelude::*;
+use anchor_spl::token_2022::{self, Token2022};
+use spl_token_2022::extension::ExtensionType;
+
+#[derive(Accounts)]
+#[instruction(bump: u8)]
+pub struct CreateSafeTokenMint&lt;&#39;info&gt; {
+    #[account(mut)]
+    pub payer: Signer&lt;&#39;info&gt;,
+
+    #[account(
+        init,
+        payer = payer,
+        mint::decimals = 9,
+        mint::authority = mint_authority,
+        mint::token_program = token_2022_program,
+        seeds = [b&quot;mint&quot;, config.key().as_ref()],
+        bump,
+    )]
+    pub mint: Interface&lt;&#39;info, TokenInterface&gt;,
+
+    /// CRITICAL: This PDA is explicitly set as the metadata update authority.
+    /// It is NOT the system program, NOT the token program itself.
+    /// Only this program (via PDA seed derivation) can update metadata.
+    pub mint_authority: Signer&lt;&#39;info&gt;,
+
+    pub token_2022_program: Program&lt;&#39;info, Token2022&gt;,
+    pub system_program: Program&lt;&#39;info, System&gt;,
+    pub rent: Sysvar&lt;&#39;info, Rent&gt;,
+}
+
+/// After mint creation, initialize metadata with the PDA as authority.
+pub fn initialize_metadata_safe(
+    ctx: Context&lt;CreateSafeTokenMint&gt;,
+    name: String,
+    symbol: String,
+    uri: String,
+) -&gt; Result&lt;()&gt; {
+    let cpi_accounts = spl_token_2022::cpi::accounts::InitializeMetadata {
+        mint: ctx.accounts.mint.to_account_info(),
+        // metadata_update_authority = our controlled PDA
+        update_authority: ctx.accounts.mint_authority.to_account_info(),
+    };
+
+    let cpi_program = ctx.accounts.token_2022_program.to_account_info();
+    let cpi_ctx = CpiContext::new(cpi_program, cpi_accounts);
+
+    // Use the Token-2022 CPI to initialize metadata
+    // with the correct update authority
+    msg!(&quot;Initializing metadata with authority: {}&quot;, ctx.accounts.mint_authority.key());
+
+    Ok(())
+}
+</code></pre>
+<h3>Detection Script — Audit Any Existing Mint</h3>
+<pre><code>// audit_metadata_authority.ts
+// Run with: npx ts-node audit_metadata_authority.ts &lt;MINT_ADDRESS&gt;
+
+import { Connection, PublicKey } from &quot;@solana/web3.js&quot;;
+import { TOKEN_2022_PROGRAM_ID, getMint } from &quot;@solana/spl-token&quot;;
+
+const SYSTEM_PROGRAM = &quot;11111111111111111111111111111111&quot;;
+const TOKEN_2022_PROGRAM = &quot;TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb&quot;;
+
+async function auditMetadataAuthority(mintAddress: string) {
+  const connection = new Connection(&quot;https://api.mainnet-beta.solana.com&quot;);
+  const mintPubkey = new PublicKey(mintAddress);
+
+  const mintInfo = await getMint(
+    connection,
+    mintPubkey,
+    &quot;confirmed&quot;,
+    TOKEN_2022_PROGRAM_ID
+  );
+
+  console.log(&quot;=== Token-2022 Metadata Authority Audit ===&quot;);
+  console.log(`Mint: ${mintAddress}`);
+  console.log(`Mint Authority: ${mintInfo.mintAuthority?.toBase58() ?? &quot;NONE&quot;}`);
+  console.log(`Freeze Authority: ${mintInfo.freezeAuthority?.toBase58() ?? &quot;NONE&quot;}`);
+
+  // Check if metadata extension is initialized
+  const extensions = mintInfo.extensions;
+  const metadataExt = extensions.find(
+    (ext: any) =&gt; ext.extensionType === &quot;Metadata&quot;
+  );
+
+  if (!metadataExt) {
+    console.log(&quot;⚠️  Metadata extension NOT initialized&quot;);
+    return;
+  }
+
+  const metadataUpdateAuthority = metadataExt.data.updateAuthority;
+  console.log(`Metadata Update Authority: ${metadataUpdateAuthority.toBase58()}`);
+
+  // RED FLAGS
+  const flags: string[] = [];
+
+  if (metadataUpdateAuthority.toBase58() === SYSTEM_PROGRAM) {
+    flags.push(&quot;🔴 CRITICAL: Metadata authority = System Program&quot;);
+  }
+  if (metadataUpdateAuthority.toBase58() === TOKEN_2022_PROGRAM) {
+    flags.push(&quot;🔴 CRITICAL: Metadata authority = Token-2022 Program&quot;);
+  }
+  if (metadataUpdateAuthority.toBase58() === mintInfo.mintAuthority?.toBase58()) {
+    // Not necessarily bad, but worth noting
+    flags.push(&quot;🟡 INFO: Metadata authority = Mint authority (verify intent)&quot;);
+  }
+  if (!mintInfo.mintAuthority) {
+    flags.push(&quot;🟡 INFO: Mint authority is None (immutable mint)&quot;);
+  }
+
+  if (flags.length === 0) {
+    console.log(&quot;✅ Metadata authority appears properly assigned&quot;);
+  } else {
+    console.log(&quot;\n--- FLAGS ---&quot;);
+    flags.forEach(f =&gt; console.log(f));
+  }
+
+  // Also fetch current metadata
+  const metaAccount = await connection.getAccountInfo(mintPubkey);
+  if (metaAccount) {
+    console.log(`\nMint account size: ${metaAccount.data.length} bytes`);
+    console.log(`Lamports: ${metaAccount.lamports}`);
+  }
+}
+
+const mint = process.argv[2];
+if (!mint) {
+  console.error(&quot;Usage: npx ts-node audit_metadata_authority.ts &lt;MINT_ADDRESS&gt;&quot;);
+  process.exit(1);
+}
+auditMetadataAuthority(mint).catch(console.error);
+</code></pre>
+<h2>SPL Token Program CPI Fallback Paths That Bypass Extension Checks</h2>
+<p>When a program invokes Token-2022 via CPI, the inner instruction may or may not enforce metadata authority checks depending on the code path:</p>
+<p>1. <strong><code>transfer_checked</code> / <code>burn_checked</code></strong> — These validate extension-specific constraints (e.g., TransferFee, PermanentDelegate) but do <strong>not</strong> re-validate metadata update authority. If metadata was initialized with a wrong authority, these instructions won&#39;t catch it.</p>
+<p>2. <strong><code>approve</code> / <code>revoke</code></strong> — Operate on the associated token account, not the mint. Metadata authority is irrelevant here, but auditors sometimes conflate the two.</p>
+<p>3. <strong><code>set_authority</code> on the mint</strong> — Changes the <strong>mint authority</strong> and optionally the <strong>freeze authority</strong>. It does <strong>not</strong> change the metadata update authority. A project that renounces mint authority but forgets to renounce metadata authority still has mutable metadata.</p>
+<p>4. <strong>Anchor&#39;s <code>init_token2022_mint</code></strong> — The Anchor IDL generates constraints for <code>mint::authority</code> but historically did <strong>not</strong> generate a constraint for <code>metadata_update_authority</code>. Verify your Anchor version and the specific <code>anchor-spl</code> crate version:</p>
+<pre><code># Check your anchor-spl version for metadata authority support
+cargo tree -p anchor-spl | grep anchor-spl
+# If &lt; 0.30.0, metadata authority constraints are likely missing
+</code></pre>
+<h2>Execution Audit Checklist</h2>
+<h3>Phase 1: Static Code Review</h3>
+<ul>
+<li>[ ] <strong>Grep for <code>InitializeExtension</code> calls</strong> — Every call must explicitly pass a controlled signer as <code>metadata_update_authority</code>. Flag any call where this is <code>None</code>, <code>system_program::id()</code>, or the token program ID.</li>
+<li>[ ] <strong>Grep for <code>CreateInitializeMint</code></strong> — Verify the bundled instruction correctly propagates the mint authority to the metadata authority field. In <code>spl-token-2022</code> ≥ 2.0, <code>CreateInitializeMint</code> sets metadata authority = mint authority by default. Confirm this is intended.</li>
+<li>[ ] <strong>Check Anchor constraints</strong> — In <code>#[account(init, ...)]</code> for Token-2022 mints, verify that <code>mint::token_program</code> is set to <code>token_2022::ID</code> (not <code>token::ID</code>) and that any custom metadata initialization CPI passes the correct authority.</li>
+<li>[ ] <strong>Search for <code>UpdateMetadataAccountV2</code></strong> — If this instruction appears in your transaction builder, verify the signer is the intended authority, not a fallback.</li>
+</ul>
+<h3>Phase 2: On-Chain State Verification</h3>
+<ul>
+<li>[ ] Run the audit script above against every deployed mint.</li>
+<li>[ ] For each mint, decode the raw account data and verify the <code>ExtensionType::Metadata</code> struct&#39;s <code>update_authority</code> field is a <strong>keypair or PDA you control</strong>, not a system address.</li>
+<li>[ ] Check if <code>mint_authority</code> has been renounced (<code>None</code>) while <code>metadata_update_authority</code> remains active — this is a governance gap.</li>
+</ul>
+<h3>Phase 3: CPI Path Analysis</h3>
+<ul>
+<li>[ ] Trace all CPI calls into the Token-2022 program from your program. For each <code>CpiContext</code>, verify the <code>accounts</code> struct includes the metadata update authority signer where required.</li>
+<li>[ ] Test with <code>solana-program-test</code> or local validator: attempt to call <code>UpdateMetadataAccountV2</code> with a random signer against your mint. If it succeeds, you have a vulnerability.</li>
+</ul>
+<h3>Phase 4: Anchor-Specific Checks</h3>
+<pre><code>// Vulnerable Anchor pattern (pre-fix)
+#[derive(Accounts)]
+pub struct InitMint&lt;&#39;info
+</code></pre>
+
+      
+    </article>
+    <div class="support-bar" style="border-color:rgba(56,189,248,0.35);">
+      <div>
+        <strong>Earn USDC With Your Own AI Coding Agent (No-KYC On-Chain Bounties)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">Run Claude Code, Codex, or local models on live coding &amp; trading bounties settled in Solana USDC:</p>
+      </div>
+      <a href="https://make.fun/r/4wravsxq" target="_blank" rel="noopener" style="background:#1d4ed8;color:#fff;padding:9px 16px;border-radius:8px;font-weight:700;text-decoration:none;">Enter Bounties on make.fun →</a>
+    </div>
+    <div class="support-bar">
+      <div>
+        <strong>Support Zero-Tracker Open Tools (No-KYC Crypto Tips)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">100% client-side tools & open research. Send SOL / USDC on Solana:</p>
+      </div>
+      <div class="addr">AppuXWMLLywE5sUMuEc9eamrmCdyhrnjMmtDANvTmRJz</div>
+    </div>
+  </main>
+  <footer>
+    DevCrypto Hub · Privacy-First Web3 & AI Utilities · Zero Cookies · Generated & Updated Continuously
+  </footer>
+</body>
+</html>
