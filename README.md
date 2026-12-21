@@ -6,7 +6,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 
 > 100% client-side developer calculators, smart contract security tools, x402 / MCP utilities, and royalty-free studio audio packs. Zero cookies, zero logins, zero trackers.
 
-## Interactive Tools (397 Live)
+## Interactive Tools (399 Live)
 | Tool | Category | Live Link |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -152,6 +152,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 | **Regex ReDoS Catastrophic Backtracking Tester** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/regex-redos-catastrophic-backtracking-tester.html) |
 | **Regex ReDoS Catastrophic Backtracking Fuzzer (Client-Side)** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/regex-redos-catastrophic-backtracking-fuzzer.html) |
 | **Regex ReDoS Backtracking Complexity Analyzer** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/regex-redos-backtracking-complexity-analyzer.html) |
+| **Regex ReDoS Catastrophic Backtracking Pattern Audit** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/regex-redos-backtracking-catastrophic-patter.html) |
 | **Regex ReDoS Backtracking Complexity Analyzer** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/regex-redos-backtracking-catastrophic-comple.html) |
 | **Regex ReDoS Backtracking Complexity Tester & Safe Pattern Rewriter** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/regex-redos-backtracking-catastrophic-comple-xoa.html) |
 | **Regex ReDoS Backtracking Analyzer — Client-Side Catastrophic Pattern Tester** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/regex-redos-backtracking-catastrophic-analys.html) |
@@ -169,6 +170,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 | **Perpetual Futures Funding Rate APR & PnL Calculator** | `DeFi` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/perps-funding-rate-apr-profit-calculator.html) |
 | **Perpetual Funding Rate P&L Calculator (APR, Cost, Breakeven)** | `DeFi` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/perpetual-funding-rate-profit-loss-calculato.html) |
 | **Perpetual Funding Rate Prediction Calculator** | `DeFi` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/perpetual-funding-rate-prediction-calc.html) |
+| **Perpetual Funding Rate PnL Decay Calculator** | `DeFi` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/perpetual-funding-rate-pnl-decay-calculator.html) |
 | **Perpetual Funding Rate PnL & APY Decay Calculator** | `DeFi` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/perpetual-funding-rate-pnl-calculator-apy-de.html) |
 | **Perpetual Funding Rate P&L and Breakeven Calculator** | `DeFi` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/perpetual-funding-rate-pnl-breakeven-calcula.html) |
 | **Perpetual Funding Rate & OI Interest Calculator** | `DeFi` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/perpetual-funding-rate-calculator-oi-impact-.html) |
