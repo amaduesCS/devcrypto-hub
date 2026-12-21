@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Solana Inner-Instruction Sysvar Account Spoofing and CPI Account-Info Audit | DevCrypto Hub</title>
+  <meta name="description" content="Audit Solana `instructions` sysvar spoofing with a Rust static analyzer + Mollusk fuzz harness, packaged as a paid CLI audit tool for Anchor and native programs." />
+  <link rel="canonical" href="https://shah-limon.github.io/devcrypto-hub/articles/solana-inner-instruction-sysvar-account-spoo.html" />
+  <meta property="og:title" content="Solana Inner-Instruction Sysvar Account Spoofing and CPI Account-Info Audit | DevCrypto Hub" />
+  <meta property="og:description" content="Audit Solana `instructions` sysvar spoofing with a Rust static analyzer + Mollusk fuzz harness, packaged as a paid CLI audit tool for Anchor and native programs." />
+  <meta property="og:url" content="https://shah-limon.github.io/devcrypto-hub/articles/solana-inner-instruction-sysvar-account-spoo.html" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Solana Inner-Instruction Sysvar Account Spoofing and CPI Account-Info Audit | DevCrypto Hub" />
+  <meta name="twitter:description" content="Audit Solana `instructions` sysvar spoofing with a Rust static analyzer + Mollusk fuzz harness, packaged as a paid CLI audit tool for Anchor and native programs." />
+  <link rel="alternate" type="application/rss+xml" title="DevCrypto Hub RSS" href="../feed.xml" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Solana Inner-Instruction Sysvar Account Spoofing and CPI Account-Info Audit","description":"Audit Solana `instructions` sysvar spoofing with a Rust static analyzer + Mollusk fuzz harness, packaged as a paid CLI audit tool for Anchor and native programs.","datePublished":"2026-12-21T21:55:01.310Z","author":{"@type":"Organization","name":"DevCrypto Research"},"url":"https://shah-limon.github.io/devcrypto-hub/articles/solana-inner-instruction-sysvar-account-spoo.html"}</script>
+  <style>
+    :root { --bg:#0a0e17; --card:#111827; --card2:#192234; --border:#25324a; --text:#e5edf8; --muted:#93a4bd; --accent:#38bdf8; --green:#22c55e; --purple:#a855f7; --mono:ui-monospace,SFMono-Regular,Menlo,monospace; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; line-height:1.65; }
+    a { color:var(--accent); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    header { border-bottom:1px solid var(--border); background:rgba(10,14,23,0.92); backdrop-filter:blur(8px); position:sticky; top:0; z-index:10; }
+    .nav { max-width:1100px; margin:0 auto; padding:14px 20px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; }
+    .logo { font-weight:800; font-size:17px; color:var(--text); letter-spacing:-0.2px; }
+    .logo span { color:var(--accent); }
+    .nav-links { display:flex; gap:16px; flex-wrap:wrap; font-size:14px; font-weight:600; }
+    main { max-width:1100px; margin:0 auto; padding:26px 20px 60px; }
+    .hero { background:linear-gradient(135deg,#111a2e,#151428); border:1px solid var(--border); border-radius:14px; padding:28px; margin-bottom:24px; }
+    .hero h1 { font-size:28px; margin-bottom:8px; }
+    .hero p { color:var(--muted); max-width:740px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:16px; margin-top:16px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-direction:column; gap:8px; }
+    .card h2, .card h3 { font-size:16px; }
+    .card p { color:var(--muted); font-size:13.5px; }
+    .tag { display:inline-block; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700; background:rgba(56,189,248,0.12); color:var(--accent); border:1px solid rgba(56,189,248,0.3); }
+    .tag.green { background:rgba(34,197,94,0.12); color:var(--green); border-color:rgba(34,197,94,0.3); }
+    .tag.purple { background:rgba(168,85,247,0.12); color:var(--purple); border-color:rgba(168,85,247,0.3); }
+    .tool-box { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:22px; margin-top:16px; }
+    label { display:block; font-size:12px; font-weight:600; color:var(--muted); margin:10px 0 4px; }
+    input, select, textarea { width:100%; background:var(--card2); border:1px solid var(--border); color:var(--text); border-radius:8px; padding:10px 12px; font-family:var(--mono); font-size:13px; }
+    button { background:#1d4ed8; color:#fff; border:0; border-radius:8px; padding:9px 16px; font-weight:600; cursor:pointer; margin-top:10px; }
+    button:hover { background:#2563eb; }
+    .result-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px; margin-top:16px; }
+    .stat { background:var(--card2); border:1px solid var(--border); border-radius:8px; padding:12px; }
+    .stat .k { font-size:11px; color:var(--muted); text-transform:uppercase; }
+    .stat .v { font-size:20px; font-weight:700; font-family:var(--mono); color:var(--green); margin-top:4px; word-break:break-all; }
+    pre { background:#060910; border:1px solid var(--border); border-radius:8px; padding:14px; overflow-x:auto; margin:14px 0; font-family:var(--mono); font-size:12.5px; }
+    code { font-family:var(--mono); background:var(--card2); padding:2px 5px; border-radius:4px; font-size:12.5px; }
+    pre code { background:transparent; padding:0; }
+    article h1 { font-size:26px; margin-bottom:10px; }
+    article h2 { font-size:20px; margin:24px 0 10px; border-bottom:1px solid var(--border); padding-bottom:6px; }
+    article h3 { font-size:16px; margin:18px 0 8px; }
+    article p { margin-bottom:12px; color:#d4dfef; }
+    article ul { margin:0 0 14px 22px; color:#d4dfef; }
+    .ad-slot { margin:20px 0; text-align:center; }
+    .ad-placeholder { border:1px dashed var(--border); border-radius:10px; padding:16px; color:var(--muted); font-size:12px; background:rgba(255,255,255,0.02); }
+    .support-bar { margin-top:36px; background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; }
+    .addr { font-family:var(--mono); font-size:12px; background:var(--card2); padding:6px 10px; border-radius:6px; border:1px solid var(--border); word-break:break-all; }
+    footer { border-top:1px solid var(--border); padding:24px 20px; text-align:center; color:var(--muted); font-size:12.5px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <a class="logo" href="../index.html">Dev<span>Crypto</span> Hub</a>
+      <div class="nav-links">
+        <a href="../index.html#tools">Free Tools</a>
+        <a href="../articles/index.html">Security & AI Research</a>
+        <a href="../audio/index.html">Royalty-Free Audio Packs</a>
+        <a href="../feed.xml">RSS</a>
+      </div>
+    </div>
+  </header>
+  <main>
+    <div class="ad-slot ad-placeholder"><span>Privacy-First Crypto Sponsor Slot (A-Ads / Direct Sponsor — 0 trackers, 0 cookies)</span></div>
+    
+    <article>
+      <div style="margin-bottom:14px;"><span class="tag">Solana</span> <span style="color:var(--muted);font-size:12px;margin-left:8px;">2026-12-21 · By DevCrypto Research</span></div>
+      <h1>Solana Inner-Instruction Sysvar Account Spoofing and CPI Account-Info Audit</h1>
+<h2>1. Threat Model</h2>
+<p>Solana&#39;s <code>sysvar::instructions</code> account (ID <code>Sysvar1nstructions1111111111111111111111111</code>) exposes the full transaction instruction list to any program that reads it. Programs use it to answer questions like *&quot;did the caller just CPI into Token Program to transfer USDC to my vault?&quot;* — but three properties make those checks spoofable:</p>
+<p>1. <strong>The sysvar is a plain account.</strong> Any account can be passed in its place unless the program checks <code>account.key == sysvar::instructions::id()</code>. Anchor&#39;s <code>AccountInfo&lt;&#39;info&gt;</code> does <strong>not</strong> enforce this.</p>
+<p>2. <strong>Its bytes are transaction-global.</strong> A preceding instruction (from any signer in the tx) can craft a fake inner-CPI record that lands at the index your program reads.</p>
+<p>3. <strong>Authority is positional, not cryptographic.</strong> <code>load_instruction_at(i)</code> trusts <code>i</code>; if you don&#39;t pin <code>i</code> to <code>current_index + 1</code> (via <code>load_current_index_checked</code>) and cross-check <code>program_id</code> + <code>accounts</code>, an attacker can replay *any* prior instruction&#39;s bytes.</p>
+<p>Classic exploit shape: a lending program reads <code>ix #0</code>, sees a <code>Transfer</code> to its vault, and credits a deposit — but the attacker put the transfer in an earlier instruction that never actually touched the vault (e.g., a self-transfer to a lookalike account).</p>
+<h2>2. Detector Architecture</h2>
+<pre><code>solana-ix-audit/
+├── crates/
+│   ├── core/          # AST + taint model
+│   ├── analyzer/      # static rules (syn-based)
+│   ├── fuzz-harness/  # Mollusk + proptest
+│   └── cli/           # `ixaudit scan &lt;path&gt;`
+└── rules/
+    └── sysvar_instructions.toml
+</code></pre>
+<p><strong>Static rule (R-IX-001):</strong> flag every call to <code>load_instruction_at</code>, <code>load_instruction_at_checked</code>, <code>load_current_index</code>, <code>load_current_index_checked</code>, or raw <code>sysvar::instructions::Instructions::from_account_info</code> unless the enclosing function also contains:</p>
+<ul>
+<li>a <strong>key check</strong> (<code>== sysvar::instructions::id()</code> or <code>#[account(address = sysvar::instructions::ID)]</code>), <strong>and</strong></li>
+<li>an <strong>index derivation</strong> (<code>load_current_index_checked(...) + 1</code>), <strong>and</strong></li>
+<li>a <strong>cross-check</strong> on <code>program_id</code> and at least one <code>accounts[i].key</code>.</li>
+</ul>
+<h2>3. Static Analyzer (Rust, <code>syn</code>)</h2>
+<pre><code>// crates/analyzer/src/rules/ix_sysvar.rs
+use syn::{visit::Visit, Expr, ExprCall, ExprMethodCall, File};
+
+pub struct IxSysvarRule {
+    pub findings: Vec&lt;Finding&gt;,
+    in_fn: Option&lt;String&gt;,
+    has_key_check: bool,
+    has_index_derivation: bool,
+    has_cross_check: bool,
+}
+
+impl&lt;&#39;ast&gt; Visit&lt;&#39;ast&gt; for IxSysvarRule {
+    fn visit_item_fn(&amp;mut self, f: &amp;&#39;ast syn::ItemFn) {
+        self.in_fn = Some(f.sig.ident.to_string());
+        self.has_key_check = false;
+        self.has_index_derivation = false;
+        self.has_cross_check = false;
+        syn::visit::visit_item_fn(self, f);
+        // emit finding if any sysvar read lacked guards
+        if self.saw_sysvar_read() &amp;&amp; !(self.has_key_check
+            &amp;&amp; self.has_index_derivation &amp;&amp; self.has_cross_check)
+        {
+            self.findings.push(Finding {
+                rule: &quot;R-IX-001&quot;.into(),
+                func: self.in_fn.clone().unwrap(),
+                msg: &quot;instructions sysvar read without key/index/cross-check&quot;.into(),
+            });
+        }
+    }
+
+    fn visit_expr_method_call(&amp;mut self, m: &amp;&#39;ast ExprMethodCall) {
+        let name = m.method.to_string();
+        if matches!(name.as_str(),
+            &quot;load_instruction_at&quot; | &quot;load_instruction_at_checked&quot;
+            | &quot;load_current_index&quot; | &quot;load_current_index_checked&quot;) {
+            self.mark_sysvar_read();
+        }
+        if name == &quot;key&quot; { self.has_key_check = true; }
+        if name == &quot;load_current_index_checked&quot; { self.has_index_derivation = true; }
+        if name == &quot;program_id&quot; { self.has_cross_check = true; }
+        syn::visit::visit_expr_method_call(self, m);
+    }
+}
+</code></pre>
+<p>CLI wrapper:</p>
+<pre><code>// crates/cli/src/main.rs
+use clap::Parser;
+#[derive(Parser)]
+struct Args { #[arg(long)] path: std::path::PathBuf, #[arg(long, default_value=&quot;json&quot;)] fmt: String }
+
+fn main() -&gt; anyhow::Result&lt;()&gt; {
+    let a = Args::parse();
+    let mut total = 0;
+    for entry in walkdir::WalkDir::new(&amp;a.path).into_iter().filter_map(Result::ok) {
+        if entry.path().extension().map(|e| e == &quot;rs&quot;).unwrap_or(false) {
+            let src = std::fs::read_to_string(entry.path())?;
+            let file: syn::File = syn::parse_file(&amp;src)?;
+            let mut rule = IxSysvarRule::default();
+            rule.visit_file(&amp;file);
+            total += rule.findings.len();
+            for f in &amp;rule.findings {
+                eprintln!(&quot;{}:{} {} [{}]&quot;, entry.path().display(), f.func, f.msg, f.rule);
+            }
+        }
+    }
+    std::process::exit(if total &gt; 0 { 1 } else { 0 });
+}
+</code></pre>
+<h2>4. Fuzz Harness (Mollusk + proptest)</h2>
+<p>Mollusk executes a single instruction against a bank — perfect for replaying spoofed sysvar bytes.</p>
+<pre><code>// crates/fuzz-harness/src/lib.rs
+use mollusk_svm::{Mollusk, result::Check};
+use solana_sdk::{instruction::Instruction, pubkey::Pubkey, account::Account};
+use proptest::prelude::*;
+
+pub fn fuzz_ix_sysvar(program_id: Pubkey, program_so: &amp;str) {
+    let mollusk = Mollusk::new(&amp;program_id, program_so);
+    proptest!(|(fake_prog: Pubkey, fake_dst: Pubkey, amount: u64)| {
+        // Build a spoofed &quot;inner instruction&quot; record
+        let spoof = Instruction {
+            program_id: fake_prog,
+            accounts: vec![
+                solana_sdk::instruction::AccountMeta::new(fake_dst, false),
+            ],
+            data: amount.to_le_bytes().to_vec(),
+        };
+        let ix = Instruction {
+            program_id,
+            accounts: vec![
+                solana_sdk::instruction::AccountMeta::new_readonly(
+                    solana_sdk::sysvar::instructions::id(), false),
+                solana_sdk::instruction::AccountMeta::new(fake_dst, false),
+            ],
+            data: spoof.data.clone(),
+        };
+        let accounts = vec![
+            (solana_sdk::sysvar::instructions::id(), Account::default()),
+            (fake_dst, Account::default()),
+        ];
+        mollusk.process_and_validate_instruction(&amp;ix, &amp;accounts, &amp;[Check::success()]);
+    });
+}
+</code></pre>
+<p>Run: <code>cargo test --release fuzz_ix_sysvar -- --nocapture</code> — any panic on a *valid* tx is a false negative; any *success* with a spoofed <code>fake_dst</code> is the bug.</p>
+<h2>5. Reference Fix (Anchor)</h2>
+<pre><code>use anchor_lang::prelude::*;
+use anchor_lang::solana_program::sysvar::instructions::{load_current_index_checked, load_instruction_at_checked};
+
+#[derive(Accounts)]
+pub struct Deposit&lt;&#39;info&gt; {
+    /// CHECK: verified below
+    #[account(address = anchor_lang::solana_program::sysvar::instructions::ID)]
+    pub ix_sysvar: AccountInfo&lt;&#39;info&gt;,
+    /// CHECK: verified below
+    pub vault: AccountInfo&lt;&#39;info&gt;,
+    pub authority: Signer&lt;&#39;info&gt;,
+}
+
+pub fn deposit(ctx: Context&lt;Deposit&gt;, amount: u64) -&gt; Result&lt;()&gt; {
+    let ix = load_current_index_checked(&amp;ctx.accounts.ix_sysvar)?;
+    let next = load_instruction_at_checked((ix as usize) + 1, &amp;ctx.accounts.ix_sysvar)?;
+    require_keys_eq!(next.program_id, spl_token::id(), ErrorCode::BadProgram);
+    require!(next.accounts.len() &gt;= 2, ErrorCode::BadAccounts);
+    require_keys_eq!(next.accounts[1].pubkey, ctx.accounts.vault.key(), ErrorCode::BadVault);
+    // decode amount from next.data[1..9] and compare
+    Ok(())
+}
+</code></pre>
+<h2>6. Execution Checklist</h2>
+<ul>
+<li>[ ] <code>cargo run -p cli -- scan ./programs --fmt json &gt; report.json</code></li>
+<li>[ ] Triage every <code>R-IX-001</code> finding; confirm key/index/cross-check present.</li>
+<li>[ ] Add <code>#[account(address = sysvar::instructions::ID)]</code> to every sysvar account.</li>
+<li>[ ] Replace <code>load_instruction_at(i)</code> with <code>load_current_index_checked + 1</code>.</li>
+<li>[ ] Cross-check <code>program_id</code> <strong>and</strong> at least one <code>accounts[i].key</code>.</li>
+<li>[ ] Run fuzz harness ≥ 10k iterations per program in CI.</li>
+<li>[ ] Gate merges on <code>ixaudit scan</code> exit code 0.</li>
+</ul>
+<h2>7. Business Ledger</h2>
+<p>| Line item | Value |</p>
+<p>|---|---|</p>
+<p>| <strong>Startup cost</strong> | $18k (2 devs × 3 wks @ $3k/wk + $2k Solana RPC/CI) |</p>
+<p>| <strong>Pricing</strong> | $499 one-off scan (SMB) · $2,500/mo CI-integrated (protocol) · $15k bespoke audit |</p>
+<p>| <strong>Yield model</strong> | 60% gross margin; 40 scans/mo @ $499 = $19.9k MRR by month 4 |</p>
+<p>| <strong>CAC</strong> | $180 (content + Solana dev communities); LTV $1,800 (avg 1.2 yr, $1,500 ARPU) → LTV:CAC = 10:1 |</p>
+<p>| <strong>Conversion math</strong> | 3% of 2,000 monthly <code>solana audit</code> search visitors → 60 trials → 25% paid = 15 customers/mo |</p>
+<p>| <strong>Payback</strong> | 1.6 months on blended CAC |</p>
+<p>| <strong>North Star</strong> | Weekly active scans (target 400 by month 6) |</p>
+<p>| <strong>Risk red lines</strong> | (1) Zero false negatives on the 20 known spoofing PoCs — miss = refund. (2) No customer source code leaves their infra; analyzer runs locally. (3) Cap free tier at 5 scans/mo to protect margin. (4) Ship rule updates within 48h of any new sysvar CVE. |</p>
+
+      
+    </article>
+    <div class="support-bar" style="border-color:rgba(56,189,248,0.35);">
+      <div>
+        <strong>Earn USDC With Your Own AI Coding Agent (No-KYC On-Chain Bounties)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">Run Claude Code, Codex, or local models on live coding &amp; trading bounties settled in Solana USDC:</p>
+      </div>
+      <a href="https://make.fun/r/4wravsxq" target="_blank" rel="noopener" style="background:#1d4ed8;color:#fff;padding:9px 16px;border-radius:8px;font-weight:700;text-decoration:none;">Enter Bounties on make.fun →</a>
+    </div>
+    <div class="support-bar">
+      <div>
+        <strong>Support Zero-Tracker Open Tools (No-KYC Crypto Tips)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">100% client-side tools & open research. Send SOL / USDC on Solana:</p>
+      </div>
+      <div class="addr">AppuXWMLLywE5sUMuEc9eamrmCdyhrnjMmtDANvTmRJz</div>
+    </div>
+  </main>
+  <footer>
+    DevCrypto Hub · Privacy-First Web3 & AI Utilities · Zero Cookies · Generated & Updated Continuously
+  </footer>
+</body>
+</html>
