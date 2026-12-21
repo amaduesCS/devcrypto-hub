@@ -4,9 +4,9 @@
 
 ライブサイト: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah-limon.github.io/devcrypto-hub/feed.xml** | AIインデックス: **https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% ブラウザ完結・登録不要・Cookieゼロ。**345 個の開発者ツール**、**424 本のセキュリティ・AI収益化ガイド**、**17 セットのロイヤリティフリー音源**を無料公開中。
+> 100% ブラウザ完結・登録不要・Cookieゼロ。**346 個の開発者ツール**、**424 本のセキュリティ・AI収益化ガイド**、**17 セットのロイヤリティフリー音源**を無料公開中。
 
-## インタラクティブツール一覧 (345)
+## インタラクティブツール一覧 (346)
 - **[Solana Lamports, SOL & Priority Fee Calculator](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html)** (`Solana`) — Convert SOL to Lamports, estimate Solana compute unit priority fees in micro-lamports, and calculate USD cost instantly.
 - **[EVM Wei / Gwei / ETH & Gas Cost Calculator](https://shah-limon.github.io/devcrypto-hub/tools/evm-gas-calculator.html)** (`EVM / Solidity`) — Convert Wei, Gwei, and ETH accurately and estimate EIP-1559 Ethereum, Base, and Arbitrum transaction gas costs.
 - **[DeFi Impermanent Loss & APY/APR Compounding Calculator](https://shah-limon.github.io/devcrypto-hub/tools/defi-il-calculator.html)** (`DeFi Math`) — Simulate Uniswap v2/v3 / Raydium 50-50 liquidity pool impermanent loss vs HODL and compute exact daily compounding APY.
@@ -269,6 +269,7 @@
 - **[EVM Slippage & Gas Price Transaction Failure Simulator](https://shah-limon.github.io/devcrypto-hub/tools/evm-slippage-tx-failure-simulator-gas-price-.html)** (`EVM`) — Simulate whether your EVM swap transaction will revert based on slippage tolerance, gas price, and liquidity depth before submitting on-chain.
 - **[MEV Bundle Profitability Simulator](https://shah-limon.github.io/devcrypto-hub/tools/evm-mev-bundle-profitability-simulator.html)** (`DeFi`) — Simulate EVM MEV bundle execution with gas costs, priority fees, and revert risk to estimate net profit per block opportunity before submitting bundles.
 - **[EVM MEV Bundle Profit & Break-Even Calculator](https://shah-limon.github.io/devcrypto-hub/tools/evm-mev-builder-bundle-profit-sandwich-backr.html)** (`DeFi`) — Compute net profit, break-even gross output, and required priority tip for two-leg DEX sandwich and backrun bundles from gas, bribe, and slippage inputs.
+- **[EVM Calldata Suffix & Selector Dispatch Griefing Analyzer](https://shah-limon.github.io/devcrypto-hub/tools/evm-memory-safe-selector-dispatch-calldata-s.html)** (`Security`) — Paste any EVM bytecode and calldata to detect selector-dispatch, calldata-length, and ABI-decoding griefing vectors before deployment.
 - **[Uniswap V3 Max Imbalance & Concentration Range Calculator](https://shah-limon.github.io/devcrypto-hub/tools/evm-max-imbalance-uniswap-v3-concentrated-li.html)** (`DeFi`) — Calculate exact maximum token imbalance, range concentration factor, and required capital efficiency for any Uniswap V3 concentrated liquidity position before minting.
 - **[EVM Gas Cost Optimizer & Savings Calculator](https://shah-limon.github.io/devcrypto-hub/tools/evm-gas-cost-optimizer-savings-calculator.html)** (`EVM`) — Free client-side tool that estimates gas costs of common Solidity patterns vs optimized alternatives and calculates total ETH/USD savings across millions of transactions.
 - **[EVM Gas Cost Estimator & Solidity Function Computation Breakdown](https://shah-limon.github.io/devcrypto-hub/tools/evm-gas-cost-estimator-solidity-function-com.html)** (`DevTools`) — Free browser tool that estimates Solidity function gas costs by breaking down EVM opcode computation steps, storage slots, memory expansion, and calldata costs in real time.

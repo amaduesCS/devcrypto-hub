@@ -4,9 +4,9 @@
 
 在线站点：**https://shah-limon.github.io/devcrypto-hub/** ｜ RSS：**https://shah-limon.github.io/devcrypto-hub/feed.xml** ｜ AI 索引：**https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **345 款免费开发/链上/AI 计算器**、**424 篇实战安全与无 KYC 变现蓝图**，以及 **17 套免版权游戏音乐与音效包**。
+> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **346 款免费开发/链上/AI 计算器**、**424 篇实战安全与无 KYC 变现蓝图**，以及 **17 套免版权游戏音乐与音效包**。
 
-## 免费在线工具（已上线 345 款）
+## 免费在线工具（已上线 346 款）
 | 工具名称 | 分类 | 在线直达 |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -271,6 +271,7 @@
 | **EVM Slippage & Gas Price Transaction Failure Simulator** | `EVM` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/evm-slippage-tx-failure-simulator-gas-price-.html) |
 | **MEV Bundle Profitability Simulator** | `DeFi` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/evm-mev-bundle-profitability-simulator.html) |
 | **EVM MEV Bundle Profit & Break-Even Calculator** | `DeFi` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/evm-mev-builder-bundle-profit-sandwich-backr.html) |
+| **EVM Calldata Suffix & Selector Dispatch Griefing Analyzer** | `Security` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/evm-memory-safe-selector-dispatch-calldata-s.html) |
 | **Uniswap V3 Max Imbalance & Concentration Range Calculator** | `DeFi` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/evm-max-imbalance-uniswap-v3-concentrated-li.html) |
 | **EVM Gas Cost Optimizer & Savings Calculator** | `EVM` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/evm-gas-cost-optimizer-savings-calculator.html) |
 | **EVM Gas Cost Estimator & Solidity Function Computation Breakdown** | `DevTools` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/evm-gas-cost-estimator-solidity-function-com.html) |

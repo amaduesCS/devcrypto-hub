@@ -6,7 +6,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 
 > 100% client-side developer calculators, smart contract security tools, x402 / MCP utilities, and royalty-free studio audio packs. Zero cookies, zero logins, zero trackers.
 
-## Interactive Tools (345 Live)
+## Interactive Tools (346 Live)
 | Tool | Category | Live Link |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -271,6 +271,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 | **EVM Slippage & Gas Price Transaction Failure Simulator** | `EVM` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/evm-slippage-tx-failure-simulator-gas-price-.html) |
 | **MEV Bundle Profitability Simulator** | `DeFi` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/evm-mev-bundle-profitability-simulator.html) |
 | **EVM MEV Bundle Profit & Break-Even Calculator** | `DeFi` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/evm-mev-builder-bundle-profit-sandwich-backr.html) |
+| **EVM Calldata Suffix & Selector Dispatch Griefing Analyzer** | `Security` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/evm-memory-safe-selector-dispatch-calldata-s.html) |
 | **Uniswap V3 Max Imbalance & Concentration Range Calculator** | `DeFi` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/evm-max-imbalance-uniswap-v3-concentrated-li.html) |
 | **EVM Gas Cost Optimizer & Savings Calculator** | `EVM` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/evm-gas-cost-optimizer-savings-calculator.html) |
 | **EVM Gas Cost Estimator & Solidity Function Computation Breakdown** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/evm-gas-cost-estimator-solidity-function-com.html) |
