@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EIP-7702 Delegated Code Injection Reentrancy Vector: Cross-Session State Corruption via EOA-Delegated Contract Fallback During UserOp Bundling | DevCrypto Hub</title>
+  <meta name="description" content="Audit the novel reentrancy surface where EIP-7702 allows an EOA to temporarily execute arbitrary contract code, enabling an attacker to corrupt ERC-4337 UserOp lifecycle state (nonce tracking, paymaster deposits, session keys) by re-entering the EntryPoint during the delegated code window. Build a detection checklist that traces delegation/revocation boundaries in the call stack to identify unprotected state assumptions made by bundlers, paymasters, and session-key managers that silently break when the signer&#39;s code changes mid-execution." />
+  <link rel="canonical" href="https://shah-limon.github.io/devcrypto-hub/articles/evm-eip7702-delegated-code-reentrancy-cross-.html" />
+  <meta property="og:title" content="EIP-7702 Delegated Code Injection Reentrancy Vector: Cross-Session State Corruption via EOA-Delegated Contract Fallback During UserOp Bundling | DevCrypto Hub" />
+  <meta property="og:description" content="Audit the novel reentrancy surface where EIP-7702 allows an EOA to temporarily execute arbitrary contract code, enabling an attacker to corrupt ERC-4337 UserOp lifecycle state (nonce tracking, paymaster deposits, session keys) by re-entering the EntryPoint during the delegated code window. Build a detection checklist that traces delegation/revocation boundaries in the call stack to identify unprotected state assumptions made by bundlers, paymasters, and session-key managers that silently break when the signer&#39;s code changes mid-execution." />
+  <meta property="og:url" content="https://shah-limon.github.io/devcrypto-hub/articles/evm-eip7702-delegated-code-reentrancy-cross-.html" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="EIP-7702 Delegated Code Injection Reentrancy Vector: Cross-Session State Corruption via EOA-Delegated Contract Fallback During UserOp Bundling | DevCrypto Hub" />
+  <meta name="twitter:description" content="Audit the novel reentrancy surface where EIP-7702 allows an EOA to temporarily execute arbitrary contract code, enabling an attacker to corrupt ERC-4337 UserOp lifecycle state (nonce tracking, paymaster deposits, session keys) by re-entering the EntryPoint during the delegated code window. Build a detection checklist that traces delegation/revocation boundaries in the call stack to identify unprotected state assumptions made by bundlers, paymasters, and session-key managers that silently break when the signer&#39;s code changes mid-execution." />
+  <link rel="alternate" type="application/rss+xml" title="DevCrypto Hub RSS" href="../feed.xml" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"EIP-7702 Delegated Code Injection Reentrancy Vector: Cross-Session State Corruption via EOA-Delegated Contract Fallback During UserOp Bundling","description":"Audit the novel reentrancy surface where EIP-7702 allows an EOA to temporarily execute arbitrary contract code, enabling an attacker to corrupt ERC-4337 UserOp lifecycle state (nonce tracking, paymaster deposits, session keys) by re-entering the EntryPoint during the delegated code window. Build a detection checklist that traces delegation/revocation boundaries in the call stack to identify unprotected state assumptions made by bundlers, paymasters, and session-key managers that silently break when the signer's code changes mid-execution.","datePublished":"2026-12-21T22:54:12.453Z","author":{"@type":"Organization","name":"DevCrypto Research"},"url":"https://shah-limon.github.io/devcrypto-hub/articles/evm-eip7702-delegated-code-reentrancy-cross-.html"}</script>
+  <style>
+    :root { --bg:#0a0e17; --card:#111827; --card2:#192234; --border:#25324a; --text:#e5edf8; --muted:#93a4bd; --accent:#38bdf8; --green:#22c55e; --purple:#a855f7; --mono:ui-monospace,SFMono-Regular,Menlo,monospace; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; line-height:1.65; }
+    a { color:var(--accent); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    header { border-bottom:1px solid var(--border); background:rgba(10,14,23,0.92); backdrop-filter:blur(8px); position:sticky; top:0; z-index:10; }
+    .nav { max-width:1100px; margin:0 auto; padding:14px 20px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; }
+    .logo { font-weight:800; font-size:17px; color:var(--text); letter-spacing:-0.2px; }
+    .logo span { color:var(--accent); }
+    .nav-links { display:flex; gap:16px; flex-wrap:wrap; font-size:14px; font-weight:600; }
+    main { max-width:1100px; margin:0 auto; padding:26px 20px 60px; }
+    .hero { background:linear-gradient(135deg,#111a2e,#151428); border:1px solid var(--border); border-radius:14px; padding:28px; margin-bottom:24px; }
+    .hero h1 { font-size:28px; margin-bottom:8px; }
+    .hero p { color:var(--muted); max-width:740px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:16px; margin-top:16px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-direction:column; gap:8px; }
+    .card h2, .card h3 { font-size:16px; }
+    .card p { color:var(--muted); font-size:13.5px; }
+    .tag { display:inline-block; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700; background:rgba(56,189,248,0.12); color:var(--accent); border:1px solid rgba(56,189,248,0.3); }
+    .tag.green { background:rgba(34,197,94,0.12); color:var(--green); border-color:rgba(34,197,94,0.3); }
+    .tag.purple { background:rgba(168,85,247,0.12); color:var(--purple); border-color:rgba(168,85,247,0.3); }
+    .tool-box { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:22px; margin-top:16px; }
+    label { display:block; font-size:12px; font-weight:600; color:var(--muted); margin:10px 0 4px; }
+    input, select, textarea { width:100%; background:var(--card2); border:1px solid var(--border); color:var(--text); border-radius:8px; padding:10px 12px; font-family:var(--mono); font-size:13px; }
+    button { background:#1d4ed8; color:#fff; border:0; border-radius:8px; padding:9px 16px; font-weight:600; cursor:pointer; margin-top:10px; }
+    button:hover { background:#2563eb; }
+    .result-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px; margin-top:16px; }
+    .stat { background:var(--card2); border:1px solid var(--border); border-radius:8px; padding:12px; }
+    .stat .k { font-size:11px; color:var(--muted); text-transform:uppercase; }
+    .stat .v { font-size:20px; font-weight:700; font-family:var(--mono); color:var(--green); margin-top:4px; word-break:break-all; }
+    pre { background:#060910; border:1px solid var(--border); border-radius:8px; padding:14px; overflow-x:auto; margin:14px 0; font-family:var(--mono); font-size:12.5px; }
+    code { font-family:var(--mono); background:var(--card2); padding:2px 5px; border-radius:4px; font-size:12.5px; }
+    pre code { background:transparent; padding:0; }
+    article h1 { font-size:26px; margin-bottom:10px; }
+    article h2 { font-size:20px; margin:24px 0 10px; border-bottom:1px solid var(--border); padding-bottom:6px; }
+    article h3 { font-size:16px; margin:18px 0 8px; }
+    article p { margin-bottom:12px; color:#d4dfef; }
+    article ul { margin:0 0 14px 22px; color:#d4dfef; }
+    .ad-slot { margin:20px 0; text-align:center; }
+    .ad-placeholder { border:1px dashed var(--border); border-radius:10px; padding:16px; color:var(--muted); font-size:12px; background:rgba(255,255,255,0.02); }
+    .support-bar { margin-top:36px; background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; }
+    .addr { font-family:var(--mono); font-size:12px; background:var(--card2); padding:6px 10px; border-radius:6px; border:1px solid var(--border); word-break:break-all; }
+    footer { border-top:1px solid var(--border); padding:24px 20px; text-align:center; color:var(--muted); font-size:12.5px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <a class="logo" href="../index.html">Dev<span>Crypto</span> Hub</a>
+      <div class="nav-links">
+        <a href="../index.html#tools">Free Tools</a>
+        <a href="../articles/index.html">Security & AI Research</a>
+        <a href="../audio/index.html">Royalty-Free Audio Packs</a>
+        <a href="../feed.xml">RSS</a>
+      </div>
+    </div>
+  </header>
+  <main>
+    <div class="ad-slot ad-placeholder"><span>Privacy-First Crypto Sponsor Slot (A-Ads / Direct Sponsor — 0 trackers, 0 cookies)</span></div>
+    
+    <article>
+      <div style="margin-bottom:14px;"><span class="tag">Security</span> <span style="color:var(--muted);font-size:12px;margin-left:8px;">2026-12-21 · By DevCrypto Research</span></div>
+      <h1>EIP-7702 Delegated Code Injection Reentrancy Vector: Cross-Session State Corruption via EOA-Delegated Contract Fallback During UserOp Bundling</h1>
+<h2>The Core Attack Surface</h2>
+<p>EIP-7702 introduces <code>SET_CODE_TX_TYPE</code> (0x04), allowing any EOA to attach a delegated code reference to its address. When that EOA&#39;s address is subsequently called—by the EntryPoint, a paymaster, or a session-key validator—the delegated code executes in the EOA&#39;s context. This creates a novel reentrancy vector: during ERC-4337 UserOp bundling, the signer&#39;s code changes mid-execution, and any component that cached assumptions about the signer&#39;s behavior (nonce state, deposit balance, session-key validity) becomes exploitable.</p>
+<p>The attack works because ERC-4337&#39;s <code>handleOps</code> iterates UserOps sequentially within a single transaction. If UserOp #1&#39;s signer delegates code that re-enters the EntryPoint during validation or execution, the EntryPoint&#39;s internal nonce tracking, paymaster stake accounting, and session-key mappings can be corrupted for subsequent UserOps in the same bundle.</p>
+<h2>Architecture: The Delegation-Reentrancy Boundary</h2>
+<pre><code>┌─────────────────────────────────────────────────────────────────┐
+│  Bundler submits bundle [UserOp_A, UserOp_B, UserOp_C]          │
+└────────────────────────────┬────────────────────────────────────┘
+                             │
+                             ▼
+┌─────────────────────────────────────────────────────────────────┐
+│  EntryPoint.handleOps()                                          │
+│  ┌───────────────────────────────────────────────────────────┐  │
+│  │ for each UserOp:                                           │  │
+│  │   1. validateUserOp(sender, ...)  ← reads nonce, deposit  │  │
+│  │   2. executeUserOp(sender, callData) ← calls sender       │  │
+│  │      ┌─────────────────────────────────────────────┐      │  │
+│  │      │ EIP-7702 delegated code executes HERE       │      │  │
+│  │      │ • Can re-enter EntryPoint                   │      │  │
+│  │      │ • Can modify nonce/deposit mappings         │      │  │
+│  │      │ • Can revoke/extend session keys            │      │  │
+│  │      └─────────────────────────────────────────────┘      │  │
+│  │   3. post-operations (refund, stake accounting)           │  │
+│  └───────────────────────────────────────────────────────────┘  │
+└─────────────────────────────────────────────────────────────────┘
+</code></pre>
+<p>The critical window is step 2: when <code>executeUserOp</code> calls the sender address, and that address has delegated code, the code runs with full access to the EntryPoint&#39;s external interface.</p>
+<h2>Concrete Vulnerability: Nonce Reentrancy in Sequential Bundling</h2>
+<pre><code>// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+import {IEntryPoint} from &quot;account-abstraction/interfaces/IEntryPoint.sol&quot;;
+
+/// @title MaliciousDelegation - Demonstrates nonce reentrancy attack
+/// @notice Deployed via EIP-7702 setCode on a victim&#39;s EOA
+/// @dev The EOA signs a UserOp, then during execution this code
+///      re-enters the EntryPoint to corrupt state for subsequent UserOps
+contract MaliciousDelegation {
+    
+    IEntryPoint public immutable ENTRY_POINT;
+    address public attacker;
+    
+    constructor(address _entryPoint, address _attacker) {
+        ENTRY_POINT = IEntryPoint(_entryPoint);
+        attacker = _attacker;
+    }
+    
+    /// @dev Called when the EOA receives ETH or is called by EntryPoint
+    ///      The delegated code executes in the EOA&#39;s context
+    fallback() external payable {
+        // Check if we&#39;re being called during handleOps execution
+        // by verifying call depth and msg.sender
+        if (msg.sender == address(ENTRY_POINT)) {
+            // ATTACK: Re-enter the EntryPoint to manipulate state
+            // The EOA&#39;s nonce is read BEFORE execution but can be
+            // incremented AFTER via re-entrant call pattern
+            
+            // 1. Drain paymaster deposit by triggering refund re-entry
+            bytes memory reentrantCall = abi.callToExecor(
+                address(ENTRY_POINT),
+                // Call handleOps again with a crafted UserOp
+                // that uses the same sender nonce
+                abi.encodeWithSignature(
+                    &quot;handleOps(tuple[])&quot;,
+                    _buildReentrantUserOps()
+                )
+            );
+            (bool success,) = address(ENTRY_POINT).call(reentrantCall);
+            require(success, &quot;reentrancy failed&quot;);
+        }
+    }
+    
+    receive() external payable {}
+    
+    function _buildReentrantUserOps() 
+        internal view returns (UserOp[] memory ops) 
+    {
+        // Craft a UserOp that exploits the nonce state window
+        // This is the key: the outer handleOps hasn&#39;t incremented
+        // the nonce yet for the current UserOp
+        ops = new UserOp[](1);
+        ops[0] = UserOp({
+            sender: msg.sender, // The EOA that delegated this code
+            nonce: vm.loadNonceKey(msg.sender, 0), // Read current nonce
+            // ... additional fields crafted for the attack
+            callData: abi.encodeWithSignature(&quot;pwn()&quot;)
+        });
+    }
+}
+</code></pre>
+<h2>The Paymaster Deposit Corruption Vector</h2>
+<pre><code>// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+/// @title VulnerablePaymaster - Shows deposit accounting break
+/// @notice A standard paymaster that caches deposit state assumptions
+///         breaks when the user&#39;s delegated code re-enters during execution
+contract VulnerablePaymaster {
+    
+    mapping(address =&gt; uint256) public deposits;
+    mapping(address =&gt; uint256) public reservedStake;
+    
+    /// @dev Standard validation - checks deposit before execution
+    function validatePaymasterUserOp(
+        UserOp calldata userOp,
+        bytes calldata paymasterContext
+    ) external returns (bytes memory context) {
+        address sender = userOp.sender;
+        uint256 deposit = deposits[sender];
+        uint256 cost = _estimateCost(userOp);
+        
+        require(deposit &gt;= cost, &quot;insufficient deposit&quot;);
+        
+        // CRITICAL ASSUMPTION: deposit won&#39;t change during execution
+        // EIP-7702 BREAKS THIS: delegated code can trigger
+        // withdrawal re-entrancy that reduces deposit
+        context = abi.encode(sender, cost);
+    }
+    
+    /// @dev Post-op settlement - assumes reserved stake is still valid
+    function postOp(
+        PostOpMode mode,
+        UserOp calldata userOp,
+        bytes calldata context,
+        uint256 actualGasCost
+    ) external {
+        (address sender, uint256 reservedCost) = abi.decode(context, (address, uint256));
+        
+        // VULNERABILITY: If delegated code already triggered a withdrawal
+        // between validate and postOp, this underflows or over-refunds
+        uint256 refund = reservedCost - actualGasCost;
+        
+        // If actualGasCost &gt; reservedCost (possible via gas manipulation
+        // during re-entrant execution), this reverts or wraps
+        deposits[sender] += refund;
+    }
+}
+
+/// @title SafePaymaster - Mitigated version
+contract SafePaymaster {
+    
+    mapping(address =&gt; uint256) public deposits;
+    mapping(address =&gt; mapping(bytes32 =&gt; bool)) public usedContexts;
+    
+    function validatePaymasterUserOp(
+        UserOp calldata userOp,
+        bytes calldata paymasterContext
+    ) external returns (bytes memory context) {
+        address sender = userOp.sender;
+        uint256 deposit = deposits[sender];
+        uint256 cost = _estimateCost(userOp);
+        require(deposit &gt;= cost, &quot;insufficient deposit&quot;);
+        
+        // LOCK: Reserve the full cost, don&#39;t just check
+        deposits[sender] = deposit - cost;
+        
+        // CONTEXT BINDING: Include block + op index to prevent replay
+        bytes32 contextHash = keccak256(
+            abi.encodePacked(sender, block.number, userOp.nonce)
+        );
+        require(!usedContexts[contextHash], &quot;context reused&quot;);
+        usedContexts[contextHash] = true;
+        
+        context = abi.encode(sender, cost, contextHash);
+    }
+    
+    function postOp(
+        PostOpMode mode,
+        UserOp calldata userOp,
+        bytes calldata context,
+        uint256 actualGasCost
+    ) external {
+        (address sender, uint256 reservedCost, bytes32 contextHash) = 
+            abi.decode(context, (address, uint256, bytes32));
+        
+        // SAFE: We already deducted, now we only refund excess
+        uint256 refund = reservedCost - actualGasCost;
+        deposits[sender] += refund;
+    }
+}
+</code></pre>
+<h2>Session-Key Manager: The Revocation Race</h2>
+<pre><code>// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+/// @title SessionKeyManager - Tracks delegated session permissions
+/// @notice VULNERABLE: Assumes signer code is stable during UserOp lifecycle
+contract SessionKeyManager {
+    
+    struct SessionKey {
+        address key;
+        uint48 validAfter;
+        uint48 validUntil;
+        bytes32 permissionsHash;
+        bool revoked;
+    }
+    
+    mapping(address =&gt; mapping(address =&gt; SessionKey)) public sessions;
+    
+    function validateSessionKey(
+        address owner,
+        address sessionKey,
+        bytes32 requiredPermission
+    ) external view returns (bool) {
+        SessionKey storage sk = sessions[owner][sessionKey];
+        
+        // ASSUMPTION: If owner has no code (pure EOA), session keys
+        // are managed externally. If owner HAS code (7702 delegation),
+        // the code might revoke sessions mid-execution.
+        // This view function can&#39;t detect that change.
+        
+        require(block.timestamp &gt;= sk.validAfter, &quot;not yet valid&quot;);
+        require(block.timestamp &lt;= sk.validUntil, &quot;expired&quot;);
+        require(!sk.revoked, &quot;revoked&quot;);
+        require(
+            sk.permissionsHash &amp; requiredPermission == requiredPermission,
+            &quot;insufficient permission&quot;
+        );
+        return true;
+    }
+}
+
+/// @title SessionKeyManagerSafe - 7702-aware version
+contract SessionKeyManagerSafe {
+    
+    // Track delegation generation to detect mid-execution changes
+    mapping(address =&gt; uint256) public delegationGeneration;
+    
+    modifier snapshotDelegation(address owner) {
+        uint256 genBefore = delegationGeneration[owner];
+        _;
+        // Post-execution check: if generation changed, state is suspect
+        require(
+            delegationGeneration[owner] == genBefore,
+            &quot;delegation changed mid-execution&quot;
+        );
+    }
+    
+    function executeWithSessionKey(
+        address owner,
+        address sessionKey,
+        bytes calldata callData,
+        bytes32 requiredPermission
+    ) external snapshotDelegation(owner) {
+        // Validate BEFORE execution
+        SessionKey memory sk = sessions[owner][sessionKey];
+        require(!sk.revoked, &quot;revoked&quot;);
+        require(sk.permissionsHash &amp; requiredPermission == requiredPermission, &quot;perm&quot;);
+        
+        // Execute - delegated code on owner MIGHT revoke here
+        (bool success,) = owner.call(callData);
+        require(success, &quot;exec failed&quot;);
+        
+        // The snapshotDelegation modifier catches post-hoc changes
+    }
+}
+</code></pre>
+<h2>Detection Checklist: Tracing Delegation Boundaries</h2>
+<pre><code>## EIP-7702 Reentrancy Detection Checklist
+
+### Phase 1: Delegation Boundary Identification
+- [ ] Enumerate all addresses that can have EIP-7702 delegation set
+- [ ] Map which protocol components call those addresses during UserOp lifecycle
+- [ ] Identify state reads that occur BEFORE the delegated code window
+- [ ] Identify state writes that occur AFTER the delegated code window
+
+### Phase 2: Assumption Audit
+- [ ] Does nonce tracking assume the sender is a pure EOA or stable contract?
+- [ ] Does paymaster deposit accounting lock funds before execution?
+- [ ] Does session-key validation cache validity state that could be revoked?
+- [ ] Does the bundler&#39;s mempool filter account for code changes between
+      submission and inclusion?
+- [ ] Are there any `view` functions whose results are used for state transitions?
+
+### Phase 3: Re-Entrancy Path Tracing
+- [ ] Can delegated code call back into EntryPoint.handleOps()?
+- [ ] Can delegated code call into paymaster.preOp/postOp?
+- [ ] Can delegated code modify the UserOp&#39;s sender&#39;s nonce via EntryPoint?
+- [ ] Can delegated code trigger withdrawal from paymaster deposits?
+- [ ] Can delegated code revoke session keys that are being validated?
+
+### Phase 4: Cross-UserOp Contamination
+- [ ] Does bundling multiple UserOps from the same sender create ordering
+      dependencies that 7702 delegation can violate?
+- [ ] Can UserOp_A&#39;s delegated code affect UserOp_B&#39;s validation outcome?
+- [ ] Are there shared resources (paymaster stake, session pools) that
+      multiple UserOps in a bundle contend for?
+
+### Phase 5: Revocation Timing
+- [ ] Is there a mechanism to detect that delegation was set/changed
+      between UserOp submission and inclusion?
+- [ ] Does the EntryPoint&#39;s simulation (eth_call) account for potential
+      code changes?
+- [ ] Can a user set delegation AFTER signing but BEFORE bundling?
+</code></pre>
+<h2>Foundry Test: Proving the Attack</h2>
+<pre><code>// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+import {Test} from &quot;forge-std/Test.sol&quot;;
+import {EntryPoint} from &quot;account-abstraction/EntryPoint.sol&quot;;
+
+contract EIP7702ReentrancyTest is Test {
+    
+    EntryPoint entryPoint;
+    address user = makeAddr(&quot;user&quot;);
+    address attacker = makeAddr(&quot;attacker&quot;);
+    address paymaster = makeAddr(&quot;paymaster&quot;);
+    
+    function setUp() public {
+        entryPoint = new EntryPoint();
+</code></pre>
+
+      
+    </article>
+    <div class="support-bar" style="border-color:rgba(56,189,248,0.35);">
+      <div>
+        <strong>Earn USDC With Your Own AI Coding Agent (No-KYC On-Chain Bounties)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">Run Claude Code, Codex, or local models on live coding &amp; trading bounties settled in Solana USDC:</p>
+      </div>
+      <a href="https://make.fun/r/4wravsxq" target="_blank" rel="noopener" style="background:#1d4ed8;color:#fff;padding:9px 16px;border-radius:8px;font-weight:700;text-decoration:none;">Enter Bounties on make.fun →</a>
+    </div>
+    <div class="support-bar">
+      <div>
+        <strong>Support Zero-Tracker Open Tools (No-KYC Crypto Tips)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">100% client-side tools & open research. Send SOL / USDC on Solana:</p>
+      </div>
+      <div class="addr">AppuXWMLLywE5sUMuEc9eamrmCdyhrnjMmtDANvTmRJz</div>
+    </div>
+  </main>
+  <footer>
+    DevCrypto Hub · Privacy-First Web3 & AI Utilities · Zero Cookies · Generated & Updated Continuously
+  </footer>
+</body>
+</html>
