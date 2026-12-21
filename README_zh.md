@@ -4,7 +4,7 @@
 
 在线站点：**https://shah-limon.github.io/devcrypto-hub/** ｜ RSS：**https://shah-limon.github.io/devcrypto-hub/feed.xml** ｜ AI 索引：**https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **84 款免费开发/链上/AI 计算器**、**84 篇实战安全与无 KYC 变现蓝图**，以及 **8 套免版权游戏音乐与音效包**。
+> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **84 款免费开发/链上/AI 计算器**、**85 篇实战安全与无 KYC 变现蓝图**，以及 **8 套免版权游戏音乐与音效包**。
 
 ## 免费在线工具（已上线 84 款）
 | 工具名称 | 分类 | 在线直达 |
@@ -94,7 +94,7 @@
 | **AI Agent API Cost Calculator & Comparison (OpenAI, Anthropic, Gemini)** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/ai-agent-cost-simulator.html) |
 | **AI Agent Memory Graph Visualizer** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/agent-memory-visualizer.html) |
 
-## 深度安全研究与 AI 自动化变现蓝图（已发布 84 篇）
+## 深度安全研究与 AI 自动化变现蓝图（已发布 85 篇）
 - **[x402 Streaming Micro-Payment Protocol: Building Usage-Checkpointed Metered Billing for AI Agent API Calls](https://shah-limon.github.io/devcrypto-hub/articles/x402-mpp-streaming-usage-checkpoint-billing.html)** (`Monetization`) — Design and deploy a middleware billing gateway that wraps any OpenAI-compatible endpoint with x402 402-payment challenges, issuing per-increment usage checkpoints (token counts, latency, tool calls) as verifiable payment receipts so agents pay proportionally via streaming micro-settlements instead of upfront subscriptions. Ship it as a standalone MCP-compatible server with a public demo agent that exhausts a budget cap in real time, then monetize via a 1.5% take on settled payment volume plus a hosted dashboard tier for API providers who want to accept x402 without writing payment logic.
 - **[x402 Pay-Per-Request AI APIs: Complete No-KYC Monetization Blueprint on Base & Solana](https://shah-limon.github.io/devcrypto-hub/articles/x402-micropayment-api-monetization-blueprint.html)** (`Monetization`) — Build no-KYC x402 AI APIs on Base/Solana: middleware code, 95% margin math, replay protection, and a 10-step launch checklist.
 - **[Dual-Rail x402 Facilitator: Monetizing Solana SPL + EVM ERC-20 Micropayment Settlement](https://shah-limon.github.io/devcrypto-hub/articles/x402-facilitator-solana-evm-dual-rail-blueprint.html)** (`Monetization`) — Self-hosted x402 facilitator settling Solana SPL + EVM ERC-3009 micropayments with 0.5–2% take-rate, nonce replay protection, and signed webhook receipts.

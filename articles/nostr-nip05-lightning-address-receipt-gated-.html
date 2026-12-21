@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Build a Zero-KYC Nostr Paywalled Content Pipeline with NIP-05 Identity, Lightning Address Invoices, and Encrypted DM Delivery | DevCrypto Hub</title>
+  <meta name="description" content="Deploy a lightweight relay-side subscriber that watches for NIP-05-verified Lightning invoice payments (LUD-06), triggers AES-GCM decryption of NIP-17 gift-wrapped DM payloads only after on-chain settlement confirmation, and auto-forwards the decrypted payload — eliminating any custodial middleman. Show how to wire a single Rust relay plugin + a static site generator into a fully self-hosted, zero-KYC paid content stack that costs under $5/month in VPS and earns sats per unlock without ever touching a payment processor or identity provider." />
+  <link rel="canonical" href="https://shah-limon.github.io/devcrypto-hub/articles/nostr-nip05-lightning-address-receipt-gated-.html" />
+  <meta property="og:title" content="Build a Zero-KYC Nostr Paywalled Content Pipeline with NIP-05 Identity, Lightning Address Invoices, and Encrypted DM Delivery | DevCrypto Hub" />
+  <meta property="og:description" content="Deploy a lightweight relay-side subscriber that watches for NIP-05-verified Lightning invoice payments (LUD-06), triggers AES-GCM decryption of NIP-17 gift-wrapped DM payloads only after on-chain settlement confirmation, and auto-forwards the decrypted payload — eliminating any custodial middleman. Show how to wire a single Rust relay plugin + a static site generator into a fully self-hosted, zero-KYC paid content stack that costs under $5/month in VPS and earns sats per unlock without ever touching a payment processor or identity provider." />
+  <meta property="og:url" content="https://shah-limon.github.io/devcrypto-hub/articles/nostr-nip05-lightning-address-receipt-gated-.html" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Build a Zero-KYC Nostr Paywalled Content Pipeline with NIP-05 Identity, Lightning Address Invoices, and Encrypted DM Delivery | DevCrypto Hub" />
+  <meta name="twitter:description" content="Deploy a lightweight relay-side subscriber that watches for NIP-05-verified Lightning invoice payments (LUD-06), triggers AES-GCM decryption of NIP-17 gift-wrapped DM payloads only after on-chain settlement confirmation, and auto-forwards the decrypted payload — eliminating any custodial middleman. Show how to wire a single Rust relay plugin + a static site generator into a fully self-hosted, zero-KYC paid content stack that costs under $5/month in VPS and earns sats per unlock without ever touching a payment processor or identity provider." />
+  <link rel="alternate" type="application/rss+xml" title="DevCrypto Hub RSS" href="../feed.xml" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Build a Zero-KYC Nostr Paywalled Content Pipeline with NIP-05 Identity, Lightning Address Invoices, and Encrypted DM Delivery","description":"Deploy a lightweight relay-side subscriber that watches for NIP-05-verified Lightning invoice payments (LUD-06), triggers AES-GCM decryption of NIP-17 gift-wrapped DM payloads only after on-chain settlement confirmation, and auto-forwards the decrypted payload — eliminating any custodial middleman. Show how to wire a single Rust relay plugin + a static site generator into a fully self-hosted, zero-KYC paid content stack that costs under $5/month in VPS and earns sats per unlock without ever touching a payment processor or identity provider.","datePublished":"2026-12-21T20:06:18.458Z","author":{"@type":"Organization","name":"DevCrypto Research"},"url":"https://shah-limon.github.io/devcrypto-hub/articles/nostr-nip05-lightning-address-receipt-gated-.html"}</script>
+  <style>
+    :root { --bg:#0a0e17; --card:#111827; --card2:#192234; --border:#25324a; --text:#e5edf8; --muted:#93a4bd; --accent:#38bdf8; --green:#22c55e; --purple:#a855f7; --mono:ui-monospace,SFMono-Regular,Menlo,monospace; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; line-height:1.65; }
+    a { color:var(--accent); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    header { border-bottom:1px solid var(--border); background:rgba(10,14,23,0.92); backdrop-filter:blur(8px); position:sticky; top:0; z-index:10; }
+    .nav { max-width:1100px; margin:0 auto; padding:14px 20px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; }
+    .logo { font-weight:800; font-size:17px; color:var(--text); letter-spacing:-0.2px; }
+    .logo span { color:var(--accent); }
+    .nav-links { display:flex; gap:16px; flex-wrap:wrap; font-size:14px; font-weight:600; }
+    main { max-width:1100px; margin:0 auto; padding:26px 20px 60px; }
+    .hero { background:linear-gradient(135deg,#111a2e,#151428); border:1px solid var(--border); border-radius:14px; padding:28px; margin-bottom:24px; }
+    .hero h1 { font-size:28px; margin-bottom:8px; }
+    .hero p { color:var(--muted); max-width:740px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:16px; margin-top:16px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-direction:column; gap:8px; }
+    .card h2, .card h3 { font-size:16px; }
+    .card p { color:var(--muted); font-size:13.5px; }
+    .tag { display:inline-block; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700; background:rgba(56,189,248,0.12); color:var(--accent); border:1px solid rgba(56,189,248,0.3); }
+    .tag.green { background:rgba(34,197,94,0.12); color:var(--green); border-color:rgba(34,197,94,0.3); }
+    .tag.purple { background:rgba(168,85,247,0.12); color:var(--purple); border-color:rgba(168,85,247,0.3); }
+    .tool-box { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:22px; margin-top:16px; }
+    label { display:block; font-size:12px; font-weight:600; color:var(--muted); margin:10px 0 4px; }
+    input, select, textarea { width:100%; background:var(--card2); border:1px solid var(--border); color:var(--text); border-radius:8px; padding:10px 12px; font-family:var(--mono); font-size:13px; }
+    button { background:#1d4ed8; color:#fff; border:0; border-radius:8px; padding:9px 16px; font-weight:600; cursor:pointer; margin-top:10px; }
+    button:hover { background:#2563eb; }
+    .result-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px; margin-top:16px; }
+    .stat { background:var(--card2); border:1px solid var(--border); border-radius:8px; padding:12px; }
+    .stat .k { font-size:11px; color:var(--muted); text-transform:uppercase; }
+    .stat .v { font-size:20px; font-weight:700; font-family:var(--mono); color:var(--green); margin-top:4px; word-break:break-all; }
+    pre { background:#060910; border:1px solid var(--border); border-radius:8px; padding:14px; overflow-x:auto; margin:14px 0; font-family:var(--mono); font-size:12.5px; }
+    code { font-family:var(--mono); background:var(--card2); padding:2px 5px; border-radius:4px; font-size:12.5px; }
+    pre code { background:transparent; padding:0; }
+    article h1 { font-size:26px; margin-bottom:10px; }
+    article h2 { font-size:20px; margin:24px 0 10px; border-bottom:1px solid var(--border); padding-bottom:6px; }
+    article h3 { font-size:16px; margin:18px 0 8px; }
+    article p { margin-bottom:12px; color:#d4dfef; }
+    article ul { margin:0 0 14px 22px; color:#d4dfef; }
+    .ad-slot { margin:20px 0; text-align:center; }
+    .ad-placeholder { border:1px dashed var(--border); border-radius:10px; padding:16px; color:var(--muted); font-size:12px; background:rgba(255,255,255,0.02); }
+    .support-bar { margin-top:36px; background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; }
+    .addr { font-family:var(--mono); font-size:12px; background:var(--card2); padding:6px 10px; border-radius:6px; border:1px solid var(--border); word-break:break-all; }
+    footer { border-top:1px solid var(--border); padding:24px 20px; text-align:center; color:var(--muted); font-size:12.5px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <a class="logo" href="../index.html">Dev<span>Crypto</span> Hub</a>
+      <div class="nav-links">
+        <a href="../index.html#tools">Free Tools</a>
+        <a href="../articles/index.html">Security & AI Research</a>
+        <a href="../audio/index.html">Royalty-Free Audio Packs</a>
+        <a href="../feed.xml">RSS</a>
+      </div>
+    </div>
+  </header>
+  <main>
+    <div class="ad-slot ad-placeholder"><span>Privacy-First Crypto Sponsor Slot (A-Ads / Direct Sponsor — 0 trackers, 0 cookies)</span></div>
+    
+    <article>
+      <div style="margin-bottom:14px;"><span class="tag">Monetization</span> <span style="color:var(--muted);font-size:12px;margin-left:8px;">2026-12-21 · By DevCrypto Research</span></div>
+      <h1>Build a Zero-KYC Nostr Paywalled Content Pipeline with NIP-05-verified Lightning Address Invoices, and Encrypted DM Delivery</h1>
+<h2>Architecture Overview</h2>
+<p>This stack has four components:</p>
+<p>1. <strong>Static Site Generator (SSG)</strong> — publishes NIP-17 gift-wrapped encrypted DMs as paid content, gated behind a Lightning invoice</p>
+<p>2. <strong>Rust Relay Plugin</strong> — subscribes to <code>kind:9734</code> (invoice) and <code>kind:9735</code> (receipt) events, confirms settlement, triggers decryption</p>
+<p>3. <strong>NIP-05 Identity Resolver</strong> — maps a domain to a Nostr pubkey, enabling Lightning Address (LUD-06) invoice generation without a centralized payment processor</p>
+<p>4. <strong>Client-Side Unlocker</strong> — a lightweight browser module that polls the relay, confirms payment, and decrypts the NIP-17 payload locally</p>
+<p>No Stripe. No Coinbase. No Google OAuth. The only trust anchor is the Lightning settlement itself.</p>
+<pre><code>┌─────────────┐     kind:1 (publish)      ┌──────────────┐
+│  SSG / CMS  │ ───────────────────────► │  Nostr Relay  │
+└─────────────┘                           │  (Rust, self  │
+       │                                  │   hosted)     │
+       │ LUD-06 invoice request           │              │
+       ▼                                  │  ┌────────┐  │
+┌─────────────┐    kind:9734/9735         │  │Plugin  │  │
+│LN Address   │ ◄──────────────────────► │  │(Rust)  │  │
+│(LUD-06)     │                           │  └───┬────┘  │
+└─────────────┘                           └──────┼────────┘
+                                                 │ settlement confirmed
+                                                 ▼
+                                        ┌────────────────┐
+                                        │ Decrypt &amp;      │
+                                        │ Forward NIP-17 │
+                                        │ gift-wrapped   │
+                                        │ DM payload     │
+                                        └────────────────┘
+</code></pre>
+<h2>Step 1: NIP-05 Identity + Lightning Address (LUD-06)</h2>
+<p>Serve a <code>.well-known/lnurlp/&lt;username&gt;</code> endpoint that returns a LNURL-pay response. This is your zero-KYC payment gate — the LNURL spec requires no identity documents, only a reachable server.</p>
+<pre><code>// src/lnurl.rs — minimal LNURL-pay endpoint using axum
+use axum::{extract::Path, http::StatusCode, response::IntoResponse, Json, Router};
+use serde_json::{json, Value};
+
+pub fn lnurl_router(lud16_domain: &amp;str) -&gt; Router {
+    Router::new().route(
+        &quot;/.well-known/lnurlp/:username&quot;,
+        get(|Path(username): Path&lt;String&gt;| async move {
+            // LUD-06 callback: generate a bolt11 invoice server-side
+            let amount_msats: u64 = 21_000; // 21 sats per unlock
+            let callback = format!(
+                &quot;https://{}/ln/callback?amount={}&amp;user={}&quot;,
+                lud16_domain, amount_msats, username
+            );
+
+            let response = json!({
+                &quot;callback&quot;: callback,
+                &quot;maxSendable&quot;: 21000 * 1000, // msats
+                &quot;minSendable&quot;: 21000 * 1000,
+                &quot;metadata&quot;: format!(
+                    &quot;[[text/plain,Nostr content unlock for @{}]]&quot;,
+                    username
+                ),
+                &quot;allowsNostr&quot;: true,
+                &quot;nostrPubkey&quot;: &quot;your_hex_pubkey_here&quot;
+            });
+
+            (StatusCode::OK, Json(response))
+        }),
+    )
+}
+</code></pre>
+<p><strong>Unit Economics:</strong> A 21-sat invoice at current BTC price (~$95k) yields ~$0.02 per unlock. At 500 unlocks/day that&#39;s ~$10/day. Your VPS cost: $4–5/month for a 1GB RAM instance running <code>rust-nostr-relay</code> + this endpoint. Break-even is at <strong>7 unlocks</strong>.</p>
+<h2>Step 2: Invoice Generation via LUD-06 Callback</h2>
+<p>When the client hits the callback URL, you generate a real bolt11 invoice from your LND/CLN node and associate it with the Nostr pubkey from the LNURL handshake.</p>
+<pre><code>// src/invoice.rs — generate bolt11 and store pending payment state
+use std::collections::HashMap;
+use std::sync::{Arc, Mutex};
+use serde::{Deserialize, Serialize};
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct PendingInvoice {
+    pub payment_hash: String,
+    pub bolt11: String,
+    pub nostr_pubkey: String,
+    pub content_id: String,
+    pub amount_sats: u64,
+    pub settled: bool,
+}
+
+pub type InvoiceStore = Arc&lt;Mutex&lt;HashMap&lt;String, PendingInvoice&gt;&gt;&gt;;
+
+pub async fn generate_invoice(
+    store: InvoiceStore,
+    amount_sats: u64,
+    nostr_pubkey: &amp;str,
+    content_id: &amp;str,
+    lnd_grpc_client: &amp;LndClient, // your LND/CLN gRPC stub
+) -&gt; Result&lt;String, Box&lt;dyn std::error::Error&gt;&gt; {
+    let memo = format!(&quot;nostr-unlock:{}&quot;, content_id);
+
+    // Call LND AddInvoice via gRPC
+    let invoice = lnd_grpc_client
+        .add_invoice(amount_sats * 1000, &amp;memo, 3600) // 1hr expiry
+        .await?;
+
+    let pending = PendingInvoice {
+        payment_hash: invoice.r_hash.clone(),
+        bolt11: invoice.payment_request.clone(),
+        nostr_pubkey: nostr_pubkey.to_string(),
+        content_id: content_id.to_string(),
+        amount_sats,
+        settled: false,
+    };
+
+    store.lock().unwrap().insert(invoice.r_hash.clone(), pending);
+
+    Ok(invoice.payment_request)
+}
+</code></pre>
+<h2>Step 3: Relay-Side Settlement Watcher Plugin</h2>
+<p>This is the core. A Rust plugin that runs inside or alongside your Nostr relay, subscribing to <code>kind:9735</code> (receipt) events. When a receipt arrives matching a pending invoice&#39;s payment hash, it confirms settlement and triggers the NIP-17 gift-wrap delivery.</p>
+<pre><code>// src/settlement_watcher.rs
+use nostr_sdk::{Client, Filter, Kind, Event, RelayPoolNotification};
+use tokio::sync::broadcast;
+use std::sync::Arc;
+
+use crate::invoice::{InvoiceStore, PendingInvoice};
+
+#[tokio::main]
+async fn main() -&gt; Result&lt;(), Box&lt;dyn std::error::Error&gt;&gt; {
+    let client = Client::new(&quot;your_relay_pubkey_hex&quot;);
+    client.add_relay(&quot;wss://your-relay.com&quot;, None).await?;
+    client.connect().await;
+
+    // Subscribe to receipt events (kind:9735)
+    let filter = Filter::new().kind(Kind::PaymentReceived);
+    client.subscribe(vec![filter], None).await?;
+
+    let settlement_tx: broadcast::Sender&lt;String&gt; = broadcast::channel(100).0;
+
+    // Main event loop
+    loop {
+        match client.handle_notifications().await {
+            Some(RelayPoolNotification::Event { event, .. }) =&gt; {
+                if event.kind == Kind::PaymentReceived {
+                    // Extract payment_hash from the receipt event tags
+                    let payment_hash = event.tags.iter()
+                        .find(|t| t.as_slice().first().map(|s| s.as_str()) == Some(&quot;description_hash&quot;))
+                        .and_then(|t| t.get(1))
+                        .cloned();
+
+                    if let Some(hash) = payment_hash {
+                        // Mark invoice as settled
+                        if let Some(mut invoice) = INVOICE_STORE.lock().unwrap().get_mut(&amp;hash) {
+                            if !invoice.settled {
+                                invoice.settled = true;
+                                println!(&quot;[SETTLED] {} sats for content {}&quot;,
+                                    invoice.amount_sats, invoice.content_id);
+
+                                // Broadcast settlement to trigger NIP-17 delivery
+                                let _ = settlement_tx.send(invoice.content_id.clone());
+                            }
+                        }
+                    }
+                }
+            }
+            _ =&gt; {}
+        }
+    }
+}
+</code></pre>
+<h2>Step 4: NIP-17 Gift-Wrapped DM Encryption &amp; Delivery</h2>
+<p>NIP-17 uses two layers: a rumor (unsigned inner event) and gift-wrapping with ephemeral keys. You encrypt the content *before* payment, store it, and only release the decryption key after settlement confirmation.</p>
+<pre><code>// src/nip17_delivery.rs — encrypt content, gate delivery on settlement
+use nostr_sdk::{
+    Keys, EventBuilder, Kind, ToBeSigned, UnsignedEvent,
+    secp256k1::Scalar,
+};
+use aes_gcm::{
+    Aes256Gcm, Key, Nonce,
+    aead::{Aead, KeyInit},
+};
+use rand::rngs::OsRng;
+
+/// Encrypt content with AES-256-GCM using a derived key.
+/// The key is only released to the buyer after payment settlement.
+pub fn encrypt_content(content: &amp;str, shared_secret: &amp;[u32; 32]) -&gt; (Vec&lt;u8&gt;, Vec&lt;u8&gt;) {
+    let key = Key::&lt;Aes256Gcm&gt;::from(shared_secret);
+    let cipher = Aes256Gcm::new(&amp;key);
+
+    let mut nonce_bytes = [0u8; 12];
+    use rand::RngCore;
+    OsRng.fill_bytes(&amp;mut nonce_bytes);
+    let nonce = Nonce::from(nonce_bytes);
+
+    let ciphertext = cipher
+        .encrypt(&amp;nonce, content.as_bytes())
+        .expect(&quot;encryption failed&quot;);
+
+    (ciphertext, nonce_bytes.to_vec())
+}
+
+/// After settlement, build a NIP-17 gift-wrapped DM and send it
+/// to the buyer&#39;s pubkey via the relay.
+pub async fn deliver_unlocked_content(
+    client: &amp;Client,
+    buyer_pubkey: &amp;str,
+    seller_keys: &amp;Keys,
+    decrypted_content: &amp;str,
+    settlement_rx: &amp;mut broadcast::Receiver&lt;String&gt;,
+    content_id: &amp;str,
+) -&gt; Result&lt;(), Box&lt;dyn std::error::Error&gt;&gt; {
+    // Wait for settlement signal
+    loop {
+        match settlement_rx.recv().await {
+            Ok(received_id) if received_id == content_id =&gt; break,
+            Ok(_) =&gt; continue, // different content, keep waiting
+            Err(e) =&gt; return Err(e.into()),
+        }
+    }
+
+    // Build NIP-17 gift wrap:
+    // 1. Create the inner rumor (unsigned event, kind:14 = direct message)
+    let rumor = UnsignedEvent::new(
+        Keys::generate().public_key(), // ephemeral sender
+        Kind::DirectMessage.as_u16(),
+        vec![], // no tags needed for simple content
+        decrypted_content.to_string(),
+    );
+
+    // 2. Seal: encrypt rumor with seller&#39;s key -&gt; buyer&#39;s pubkey
+    //    (In production, use nostr-sdk&#39;s NIP-59 seal builder)
+    let seal_event = EventBuilder::new(Kind::SealedDM, &quot;&quot;)
+        .content(serde_json::to_string(&amp;rumor)?)
+        .sign(&amp;seller_keys.clone())
+        .await?;
+
+    // 3. Gift wrap: encrypt seal with ephemeral key -&gt; buyer&#39;s pubkey
+    let gift_wrap = EventBuilder::new(Kind::GiftWrap, &quot;&quot;)
+        .content(serde_json::to_string(&amp;seal_event.as_json())?)
+        .to(&amp;buyer_pubkey.parse()?)
+        .sign(&amp;Keys::generate())
+        .await?;
+
+    // Send to relay
+    client.send_event(gift_wrap).await?;
+
+    println!(&quot;[DELIVERED] NIP-17 gift-wrap sent to {}&quot;, buyer_pubkey);
+    Ok(())
+}
+</code></pre>
+<h2>Step 5: Client-Side Unlock Flow (Browser)</h2>
+<p>The buyer&#39;s client polls the relay for settlement confirmation, then decrypts locally.</p>
+<pre><code>// unlock.js — browser-side content unlock
+import { nostr, finalizeEvent, getEventHash } from &#39;nostr-tools&#39;;
+
+const RELAY_URL = &#39;wss://your-relay.com&#39;;
+const CONTENT_ID = &#39;article-001&#39;;
+
+async function unlockContent(paymentHash) {
+  const pool = new window.NostrTools.SimplePool();
+  const relay = pool.get(Relay_URL);
+
+  // Poll for settlement receipt (kind:9735)
+  const sub = relay.subscribe([{
+    &#39;#e&#39;: [paymentHash],
+    kinds: [9735]
+  }], {
+    onevent: (event) =&gt; {
+      // Payment confirmed — decrypt content
+      const encryptedPayload = getStoredEncryptedPayload(CONTENT_ID);
+      const decrypted = decryptAESGCM(encryptedPayload, deriveKey(paymentHash));
+      document.getElementById(&#39;content&#39;).innerHTML = marked.parse(decrypted);
+      sub.close();
+    }
+  });
+}
+
+function deriveKey(paymentHash) {
+  // Derive symmetric key from payment hash + content ID
+  // Both buyer and seller compute this deterministically
+  return sha256(paymentHash + &#39;:&#39; + CONTENT_ID);
+}
+</code></pre>
+<h2>Step 6: Static Site Generator Integration</h2>
+<p>Wire the SSG to pre-encrypt content and publish paywall metadata as a Nostr event.</p>
+<pre><code># ssg_plugin.py — generate encrypted content bundles at build time
+import json, hashlib, os
+from cryptography.hazmat.primitives.ciphers.aead import AESGCM
+
+def build_paid_article(title: str, body: str, price_sats: int = 21):
+    content_id = hashlib.sha256(title.encode()).hexdigest()[:16]
+    key = AESGCM.generate_key(bit_length=256)
+
+    # Encrypt the body
+    aesgcm = AESGCM(key)
+    nonce = os.urandom(12)
+    ciphertext = aesgcm.encrypt(nonce, body.encode(), None)
+
+    # Publish paywall metadata as kind:30
+</code></pre>
+
+      
+    </article>
+    <div class="support-bar" style="border-color:rgba(56,189,248,0.35);">
+      <div>
+        <strong>Earn USDC With Your Own AI Coding Agent (No-KYC On-Chain Bounties)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">Run Claude Code, Codex, or local models on live coding &amp; trading bounties settled in Solana USDC:</p>
+      </div>
+      <a href="https://make.fun/r/4wravsxq" target="_blank" rel="noopener" style="background:#1d4ed8;color:#fff;padding:9px 16px;border-radius:8px;font-weight:700;text-decoration:none;">Enter Bounties on make.fun →</a>
+    </div>
+    <div class="support-bar">
+      <div>
+        <strong>Support Zero-Tracker Open Tools (No-KYC Crypto Tips)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">100% client-side tools & open research. Send SOL / USDC on Solana:</p>
+      </div>
+      <div class="addr">AppuXWMLLywE5sUMuEc9eamrmCdyhrnjMmtDANvTmRJz</div>
+    </div>
+  </main>
+  <footer>
+    DevCrypto Hub · Privacy-First Web3 & AI Utilities · Zero Cookies · Generated & Updated Continuously
+  </footer>
+</body>
+</html>
