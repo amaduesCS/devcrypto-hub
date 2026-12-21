@@ -4,7 +4,7 @@
 
 在线站点：**https://shah-limon.github.io/devcrypto-hub/** ｜ RSS：**https://shah-limon.github.io/devcrypto-hub/feed.xml** ｜ AI 索引：**https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **38 款免费开发/链上/AI 计算器**、**37 篇实战安全与无 KYC 变现蓝图**，以及 **7 套免版权游戏音乐与音效包**。
+> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **38 款免费开发/链上/AI 计算器**、**38 篇实战安全与无 KYC 变现蓝图**，以及 **7 套免版权游戏音乐与音效包**。
 
 ## 免费在线工具（已上线 38 款）
 | 工具名称 | 分类 | 在线直达 |
@@ -48,7 +48,7 @@
 | **AI Agent API Cost Calculator & Comparison (OpenAI, Anthropic, Gemini)** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/ai-agent-cost-simulator.html) |
 | **AI Agent Memory Graph Visualizer** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/agent-memory-visualizer.html) |
 
-## 深度安全研究与 AI 自动化变现蓝图（已发布 37 篇）
+## 深度安全研究与 AI 自动化变现蓝图（已发布 38 篇）
 - **[x402 Pay-Per-Request AI APIs: Complete No-KYC Monetization Blueprint on Base & Solana](https://shah-limon.github.io/devcrypto-hub/articles/x402-micropayment-api-monetization-blueprint.html)** (`Monetization`) — Build no-KYC x402 AI APIs on Base/Solana: middleware code, 95% margin math, replay protection, and a 10-step launch checklist.
 - **[Dual-Rail x402 Facilitator: Monetizing Solana SPL + EVM ERC-20 Micropayment Settlement](https://shah-limon.github.io/devcrypto-hub/articles/x402-facilitator-solana-evm-dual-rail-blueprint.html)** (`Monetization`) — Self-hosted x402 facilitator settling Solana SPL + EVM ERC-3009 micropayments with 0.5–2% take-rate, nonce replay protection, and signed webhook receipts.
 - **[Earning On-Chain Crypto on GitHub: Automated Workflows for UbiquityOS, Opire & Open Bounties](https://shah-limon.github.io/devcrypto-hub/articles/ubiquityos-onchain-github-bounties-guide.html)** (`Crypto Bounties`) — Technical walkthrough of Permit2 claim flows, maintainer-funded bounty triage, avoiding unfunded proposals, and passing automated PR reviews.
@@ -56,6 +56,7 @@
 - **[Auditing Solana Token-2022 Extensions: TransferFee, TransferHook & PermanentDelegate Hazards](https://shah-limon.github.io/devcrypto-hub/articles/solana-token-2022-extension-security-deep-dive.html)** (`Security`) — Deep engineering analysis with Rust/Anchor checks for every high-severity Token-2022 integration pitfall.
 - **[Solana Priority Fees & Compute Units in 2026: Exact Math and Landing Rate Optimization](https://shah-limon.github.io/devcrypto-hub/articles/solana-priority-fees-compute-units-optimization-guide.html)** (`Solana`) — Master Solana priority fees & compute unit math in 2026. Learn ComputeBudgetProgram, dynamic fee pricing formulas, and landing rate optimization with TypeScript & Rust code examples.
 - **[PDA Seed Cross-Program Collision: Why Your Derived Address Isn't Safe From Other Protocols](https://shah-limon.github.io/devcrypto-hub/articles/solana-pda-seed-cross-program-collision-audit-checklist.html)** (`Solana`) — Audit Solana PDA derivations for cross-program seed collisions. Learn how shared seeds like b"vault" cause fund locks and enforce program-id scoping.
+- **[Solana Jito Bundle Tip-Floor Math: Quantifying Backrun Profitability Decay Under Dynamic Priority Fee Regimes](https://shah-limon.github.io/devcrypto-hub/articles/solana-jito-bundle-tip-floor-sandwich-backru.html)** (`DeFi`) — Monte Carlo Jito tip-floor simulator pricing backrun decay via CU-tip elasticity; ship decay curves as a $49-199/mo searcher dashboard.
 - **[Solana Anchor Security: PDA Seed Collisions, Missing Owner Checks & CPI Privilege Escalation](https://shah-limon.github.io/devcrypto-hub/articles/solana-anchor-cpi-signer-privilege-escalation-guide.html)** (`Security`) — Deep-dive into Solana Anchor security: PDA seed collisions, missing owner checks, CPI privilege escalation, stale reload bugs, and remaining_accounts validation with patched Rust code.
 - **[Running Large Open-Weight Models Locally in 2026: VRAM, EXL3/MLX Quantization & KV-Cache Math](https://shah-limon.github.io/devcrypto-hub/articles/running-70b-deepseek-qwen-local-gpu-vram-guide-2026.html)** (`Local AI`) — Engineering guide to running 70B-1T+ open-weight models locally in 2026: VRAM sizing formulas, EXL3/MLX quantization, KV-cache math at 128K-1M context, and Apple Silicon vs NVIDIA Blackwell comparison.
 - **[Procedural & AI Game Audio Packs: Automated Synthesis and Direct USDC Licensing](https://shah-limon.github.io/devcrypto-hub/articles/royalty-free-ai-game-audio-crypto-storefront-playbook.html)** (`Digital Products`) — Synthesizing seamless 44.1kHz stereo loops and indie game SFX on local GPUs, packaging CC0 previews with commercial USDC licenses, and distributing on Audius.
@@ -73,7 +74,6 @@
 - **[Architecting a 24/7 Multi-Node Local Agent Cluster: NVIDIA GB10 + Apple M4/M5 Ultra](https://shah-limon.github.io/devcrypto-hub/articles/local-blackwell-gb10-vs-apple-silicon-agent-cluster.html)** (`Local AI`) — Concurrency guards, proxy bypass for Tailscale meshes, EXL3 vs MLX quantization tradeoffs, and zero-idle task scheduling.
 - **[Prompt Injection Defense Patterns for LLM Agents with Tool Use and Function Calling](https://shah-limon.github.io/devcrypto-hub/articles/llm-prompt-injection-tool-use-agent-defense-patterns.html)** (`Local AI`) — Learn defense-in-depth patterns for LLM agent prompt injection: structured output constraints, tool-call allowlisting, and sandboxed execution for local models.
 - **[Permissionless Smart Contract Auditing on Hats Finance: 2-Agent Adversarial Verification](https://shah-limon.github.io/devcrypto-hub/articles/hats-finance-no-kyc-smart-contract-auditing-playbook.html)** (`Security`) — How to combine LLM vulnerability hunters with adversarial critic verification and Foundry PoC harnesses to eliminate false positives.
-- **[Writing Foundry Invariant Tests That Catch Real DeFi Vault Bugs Before Auditors Do](https://shah-limon.github.io/devcrypto-hub/articles/foundry-invariant-fuzzing-erc4626-vaults-guide.html)** (`Security`) — Handler-based stateful fuzzing templates for ERC-4626 share/asset conservation, rounding invariants, and flash-donation resilience.
 
 ## 免版权 AI 工作室音频与游戏音效包（7 套）
 在线试听 CC0 音频或通过 Solana USDC 解锁商业授权：[音频商店 →](https://shah-limon.github.io/devcrypto-hub/audio/)
