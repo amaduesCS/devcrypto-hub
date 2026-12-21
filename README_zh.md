@@ -4,9 +4,9 @@
 
 在线站点：**https://shah-limon.github.io/devcrypto-hub/** ｜ RSS：**https://shah-limon.github.io/devcrypto-hub/feed.xml** ｜ AI 索引：**https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **357 款免费开发/链上/AI 计算器**、**445 篇实战安全与无 KYC 变现蓝图**，以及 **17 套免版权游戏音乐与音效包**。
+> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **358 款免费开发/链上/AI 计算器**、**445 篇实战安全与无 KYC 变现蓝图**，以及 **17 套免版权游戏音乐与音效包**。
 
-## 免费在线工具（已上线 357 款）
+## 免费在线工具（已上线 358 款）
 | 工具名称 | 分类 | 在线直达 |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -175,6 +175,7 @@
 | **Nostr NIP-44/NIP-47 Encrypted DM & Gift-Wrap Key Derivation Inspector** | `DevTools` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/nostr-nip44-nip47-encrypted-dm-gift-wrap-key.html) |
 | **Nostr NIP-44 Encrypted DM Envelope Inspector & NIP-17 Gift-Wrap Unwrapper** | `DevTools` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/nostr-nip44-nip17-dm-decrypt-envelope-inspec.html) |
 | **Nostr NIP-44 DM Key Rotation & Conversation Migration Auditor** | `Security` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/nostr-nip44-encrypted-dm-key-rotation-migrat.html) |
+| **Nostr NIP-19 / NIP-05 / NIP-44 Key & Encoding Audit Tool** | `Security` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/nostr-nip19-nip05-nip44-key-encoding-audit-t.html) |
 | **Nostr NIP-19 Identifier & NIP-05 Verification Preview** | `DevTools` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/nostr-nip19-nip05-identifier-decoder-verifie.html) |
 | **Nostr NIP-13 Proof-of-Work Mining Difficulty Calculator** | `DevTools` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/nostr-nip13-proof-of-work-mining-difficulty-.html) |
 | **Nostr NIP-13 Proof-of-Work Mining Difficulty Calculator** | `DevTools` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/nostr-nip13-proof-of-work-mining-difficulty--y6z.html) |
