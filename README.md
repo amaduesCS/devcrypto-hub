@@ -6,7 +6,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 
 > 100% client-side developer calculators, smart contract security tools, x402 / MCP utilities, and royalty-free studio audio packs. Zero cookies, zero logins, zero trackers.
 
-## Interactive Tools (376 Live)
+## Interactive Tools (377 Live)
 | Tool | Category | Live Link |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -196,6 +196,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 | **Nostr NIP-04 vs NIP-44 DM Encryption Round-Trip Tester** | `Security` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/nostr-nip04-nip44-dm-encryption-roundtrip-te.html) |
 | **Nostr DM Encryption & NWC Key Derivation Client-Side Audit Tool** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/nostr-nip04-nip44-dm-encryption-nwc-key-deri.html) |
 | **Nostr DM Encryption Interop Audit (NIP-04 vs NIP-44)** | `Security` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/nostr-nip04-nip44-dm-encryption-interoperabi.html) |
+| **Nostr DM Decrypt & Encrypt Tool (NIP-04/NIP-44, Client-Side)** | `Security` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/nostr-nip04-nip44-dm-encryption-decrypt-past.html) |
 | **Nostr DM Crypto Compatibility Checker (NIP-04 vs NIP-44 vs NIP-17)** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/nostr-nip04-nip44-dm-crypto-compatibility-ch.html) |
 | **Nostr NIP-04/NIP-44 DM Crypto Debugger (Client-Side)** | `Nostr` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/nostr-nip04-nip44-dm-crypto-client-side.html) |
 | **Nostr NIP-04/NIP-44 DM Ciphertext Inspector (Client-Side)** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/nostr-nip04-nip44-dm-ciphertext-inspector-cl.html) |
