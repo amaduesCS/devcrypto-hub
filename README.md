@@ -6,7 +6,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 
 > 100% client-side developer calculators, smart contract security tools, x402 / MCP utilities, and royalty-free studio audio packs. Zero cookies, zero logins, zero trackers.
 
-## Interactive Tools (40 Live)
+## Interactive Tools (41 Live)
 | Tool | Category | Live Link |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -37,6 +37,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 | **2026 LLM API vs Local GPU Cost & Break-Even Calculator** | `Local AI` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/llm-api-cost-comparator.html) |
 | **JWT Security Auditor: alg=none, Expiry & Claim Inspector** | `Security` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/jwt-security-auditor-workbench.html) |
 | **JSON to TypeScript Interface & Zod Schema Generator** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/json-schema-typescript-converter.html) |
+| **EVM Trace Opcode Gas Cost Analyzer** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/evm-trace-opcode-gas-cost-analyzer-browser.html) |
 | **EVM Deployment Bytecode Verification Diff Checker** | `EVM` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/evm-deployment-bytecode-verification-diff-ch.html) |
 | **EVM Calldata & Function Selector Decoder (Offline, Client-Side)** | `EVM` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/evm-calldata-selector-calldata-decoder-offli.html) |
 | **EVM Calldata & 4-Byte Selector Decoder** | `EVM` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/evm-calldata-4byte-selector-decoder.html) |
