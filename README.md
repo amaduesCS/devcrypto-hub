@@ -6,7 +6,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 
 > 100% client-side developer calculators, smart contract security tools, x402 / MCP utilities, and royalty-free studio audio packs. Zero cookies, zero logins, zero trackers.
 
-## Interactive Tools (35 Live)
+## Interactive Tools (36 Live)
 | Tool | Category | Live Link |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -44,6 +44,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 | **Perp DEX Funding Rate APR & Basis Arbitrage Calculator** | `DeFi Math` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/defi-funding-rate-apr-calculator.html) |
 | **Tokenomics Vesting, Cliff & Unlock Schedule Simulator** | `DeFi Math` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/crypto-token-vesting-cliff-simulator.html) |
 | **Cron Expression & CRON_TZ Next-Runs Visualizer** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/cron-expression-timezone-visualizer.html) |
+| **AI Agent API Cost Calculator & Comparison (OpenAI, Anthropic, Gemini)** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/ai-agent-cost-simulator.html) |
 
 ## Deep Security & AI Monetization Blueprints (37 Published)
 - **[x402 Pay-Per-Request AI APIs: Complete No-KYC Monetization Blueprint on Base & Solana](https://shah-limon.github.io/devcrypto-hub/articles/x402-micropayment-api-monetization-blueprint.html)** (`Monetization`) — Build no-KYC x402 AI APIs on Base/Solana: middleware code, 95% margin math, replay protection, and a 10-step launch checklist.
