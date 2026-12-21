@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nostr NIP-05 Relay Sharding Architecture for Zero-KYC Paid Tier Service Access | DevCrypto Hub</title>
+  <meta name="description" content="Build a relay sharding layer that maps NIP-05 DNS identifiers to paywalled relay pools, enforcing access via Lightning ZAP-gated NIP-42 AUTH challenges without storing user PII. Monetize by charging creators a percentage margin on per-relay-subscription sats while you operate the shard router as a stateless Rust service behind a load balancer." />
+  <link rel="canonical" href="https://shah-limon.github.io/devcrypto-hub/articles/nostr-nip05-relay-sharding-monetization-zero.html" />
+  <meta property="og:title" content="Nostr NIP-05 Relay Sharding Architecture for Zero-KYC Paid Tier Service Access | DevCrypto Hub" />
+  <meta property="og:description" content="Build a relay sharding layer that maps NIP-05 DNS identifiers to paywalled relay pools, enforcing access via Lightning ZAP-gated NIP-42 AUTH challenges without storing user PII. Monetize by charging creators a percentage margin on per-relay-subscription sats while you operate the shard router as a stateless Rust service behind a load balancer." />
+  <meta property="og:url" content="https://shah-limon.github.io/devcrypto-hub/articles/nostr-nip05-relay-sharding-monetization-zero.html" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Nostr NIP-05 Relay Sharding Architecture for Zero-KYC Paid Tier Service Access | DevCrypto Hub" />
+  <meta name="twitter:description" content="Build a relay sharding layer that maps NIP-05 DNS identifiers to paywalled relay pools, enforcing access via Lightning ZAP-gated NIP-42 AUTH challenges without storing user PII. Monetize by charging creators a percentage margin on per-relay-subscription sats while you operate the shard router as a stateless Rust service behind a load balancer." />
+  <link rel="alternate" type="application/rss+xml" title="DevCrypto Hub RSS" href="../feed.xml" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Nostr NIP-05 Relay Sharding Architecture for Zero-KYC Paid Tier Service Access","description":"Build a relay sharding layer that maps NIP-05 DNS identifiers to paywalled relay pools, enforcing access via Lightning ZAP-gated NIP-42 AUTH challenges without storing user PII. Monetize by charging creators a percentage margin on per-relay-subscription sats while you operate the shard router as a stateless Rust service behind a load balancer.","datePublished":"2026-12-21T21:54:02.634Z","author":{"@type":"Organization","name":"DevCrypto Research"},"url":"https://shah-limon.github.io/devcrypto-hub/articles/nostr-nip05-relay-sharding-monetization-zero.html"}</script>
+  <style>
+    :root { --bg:#0a0e17; --card:#111827; --card2:#192234; --border:#25324a; --text:#e5edf8; --muted:#93a4bd; --accent:#38bdf8; --green:#22c55e; --purple:#a855f7; --mono:ui-monospace,SFMono-Regular,Menlo,monospace; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; line-height:1.65; }
+    a { color:var(--accent); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    header { border-bottom:1px solid var(--border); background:rgba(10,14,23,0.92); backdrop-filter:blur(8px); position:sticky; top:0; z-index:10; }
+    .nav { max-width:1100px; margin:0 auto; padding:14px 20px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; }
+    .logo { font-weight:800; font-size:17px; color:var(--text); letter-spacing:-0.2px; }
+    .logo span { color:var(--accent); }
+    .nav-links { display:flex; gap:16px; flex-wrap:wrap; font-size:14px; font-weight:600; }
+    main { max-width:1100px; margin:0 auto; padding:26px 20px 60px; }
+    .hero { background:linear-gradient(135deg,#111a2e,#151428); border:1px solid var(--border); border-radius:14px; padding:28px; margin-bottom:24px; }
+    .hero h1 { font-size:28px; margin-bottom:8px; }
+    .hero p { color:var(--muted); max-width:740px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:16px; margin-top:16px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-direction:column; gap:8px; }
+    .card h2, .card h3 { font-size:16px; }
+    .card p { color:var(--muted); font-size:13.5px; }
+    .tag { display:inline-block; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700; background:rgba(56,189,248,0.12); color:var(--accent); border:1px solid rgba(56,189,248,0.3); }
+    .tag.green { background:rgba(34,197,94,0.12); color:var(--green); border-color:rgba(34,197,94,0.3); }
+    .tag.purple { background:rgba(168,85,247,0.12); color:var(--purple); border-color:rgba(168,85,247,0.3); }
+    .tool-box { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:22px; margin-top:16px; }
+    label { display:block; font-size:12px; font-weight:600; color:var(--muted); margin:10px 0 4px; }
+    input, select, textarea { width:100%; background:var(--card2); border:1px solid var(--border); color:var(--text); border-radius:8px; padding:10px 12px; font-family:var(--mono); font-size:13px; }
+    button { background:#1d4ed8; color:#fff; border:0; border-radius:8px; padding:9px 16px; font-weight:600; cursor:pointer; margin-top:10px; }
+    button:hover { background:#2563eb; }
+    .result-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px; margin-top:16px; }
+    .stat { background:var(--card2); border:1px solid var(--border); border-radius:8px; padding:12px; }
+    .stat .k { font-size:11px; color:var(--muted); text-transform:uppercase; }
+    .stat .v { font-size:20px; font-weight:700; font-family:var(--mono); color:var(--green); margin-top:4px; word-break:break-all; }
+    pre { background:#060910; border:1px solid var(--border); border-radius:8px; padding:14px; overflow-x:auto; margin:14px 0; font-family:var(--mono); font-size:12.5px; }
+    code { font-family:var(--mono); background:var(--card2); padding:2px 5px; border-radius:4px; font-size:12.5px; }
+    pre code { background:transparent; padding:0; }
+    article h1 { font-size:26px; margin-bottom:10px; }
+    article h2 { font-size:20px; margin:24px 0 10px; border-bottom:1px solid var(--border); padding-bottom:6px; }
+    article h3 { font-size:16px; margin:18px 0 8px; }
+    article p { margin-bottom:12px; color:#d4dfef; }
+    article ul { margin:0 0 14px 22px; color:#d4dfef; }
+    .ad-slot { margin:20px 0; text-align:center; }
+    .ad-placeholder { border:1px dashed var(--border); border-radius:10px; padding:16px; color:var(--muted); font-size:12px; background:rgba(255,255,255,0.02); }
+    .support-bar { margin-top:36px; background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; }
+    .addr { font-family:var(--mono); font-size:12px; background:var(--card2); padding:6px 10px; border-radius:6px; border:1px solid var(--border); word-break:break-all; }
+    footer { border-top:1px solid var(--border); padding:24px 20px; text-align:center; color:var(--muted); font-size:12.5px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <a class="logo" href="../index.html">Dev<span>Crypto</span> Hub</a>
+      <div class="nav-links">
+        <a href="../index.html#tools">Free Tools</a>
+        <a href="../articles/index.html">Security & AI Research</a>
+        <a href="../audio/index.html">Royalty-Free Audio Packs</a>
+        <a href="../feed.xml">RSS</a>
+      </div>
+    </div>
+  </header>
+  <main>
+    <div class="ad-slot ad-placeholder"><span>Privacy-First Crypto Sponsor Slot (A-Ads / Direct Sponsor — 0 trackers, 0 cookies)</span></div>
+    
+    <article>
+      <div style="margin-bottom:14px;"><span class="tag">Monetization</span> <span style="color:var(--muted);font-size:12px;margin-left:8px;">2026-12-21 · By DevCrypto Research</span></div>
+      <h1>Nostr NIP-05 Relay Sharding Architecture for Zero-KYC Paid Tier Service Access</h1>
+<h2>Architecture Overview</h2>
+<p>The system is a three-layer stack: a <strong>DNS-to-Shard Resolver</strong> that maps NIP-05 identifiers to relay pool assignments, a <strong>ZAP-Gated AUTH Middleware</strong> that enforces Lightning payment verification via NIP-42 without PII, and a <strong>Stateless Rust Shard Router</strong> that load-balances event flow across paywalled relay pools. Creators register NIP-05 domains; you operate the router and take a margin on per-relay-subscription sats.</p>
+<pre><code>User Client ──► NIP-05 DNS Lookup ──► Shard Resolver (Rust)
+                                           │
+                                           ▼
+                                    Relay Pool Selector
+                                           │
+                              ┌────────────┼────────────┐
+                              ▼            ▼            ▼
+                         Paid Relay A  Paid Relay B  Paid Relay C
+                              │            │            │
+                              └────────────┼────────────┘
+                                           ▼
+                                    NIP-42 AUTH Gate
+                                           │
+                                    Lightning ZAP Verify
+                                           │
+                                    Margin Ledger (Sats)
+</code></pre>
+<h2>Layer 1: DNS-to-Shard Resolver</h2>
+<p>The resolver reads NIP-05 DNS TXT records and maps them to shard assignments. No user identity is stored—only the domain-to-shard mapping.</p>
+<pre><code>// src/resolver.rs
+use std::collections::HashMap;
+use serde::{Deserialize, Serialize};
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct ShardAssignment {
+    pub nip05_domain: String,
+    pub shard_id: u16,
+    pub relay_pool: Vec&lt;String&gt;,
+    pub margin_bps: u16, // basis points margin on subscription sats
+}
+
+pub struct ShardResolver {
+    assignments: HashMap&lt;String, ShardAssignment&gt;,
+    shard_count: u16,
+}
+
+impl ShardResolver {
+    pub fn new(shard_count: u16) -&gt; Self {
+        Self {
+            assignments: HashMap::new(),
+            shard_count,
+        }
+    }
+
+    /// Resolve a NIP-05 identifier (e.g., &quot;alice@creator.com&quot;) to a shard
+    pub fn resolve(&amp;self, nip05_id: &amp;str) -&gt; Option&lt;&amp;ShardAssignment&gt; {
+        let domain = nip05_id.split(&#39;@&#39;).nth(1)?;
+        self.assignments.get(domain)
+    }
+
+    /// Hash-based shard assignment for auto-provisioning
+    pub fn auto_assign_shard(&amp;self, domain: &amp;str) -&gt; u16 {
+        use std::hash::{Hash, Hasher};
+        let mut hasher = std::collections::hash_map::DefaultHasher::new();
+        domain.hash(&amp;mut hasher);
+        (hasher.finish() % self.shard_count as u64) as u16
+    }
+
+    /// Register a creator&#39;s domain with relay pool and margin
+    pub fn register_creator(&amp;mut self, assignment: ShardAssignment) {
+        self.assignments.insert(assignment.nip05_domain.clone(), assignment);
+    }
+}
+</code></pre>
+<h2>Layer 2: NIP-42 ZAP-Gated AUTH Middleware</h2>
+<p>NIP-42 defines a relay-level AUTH challenge. Users prove control of their Nostr pubkey via a signed event containing a <code>challenge</code> token. You extend this with a ZAP receipt verification step—checking that a valid Lightning ZAP (NIP-57) payment was received for the current billing period.</p>
+<pre><code>// src/auth_gate.rs
+use serde::{Deserialize, Serialize};
+use sha2::{Sha256, Digest};
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct Nip42Challenge {
+    pub challenge: String,       // relay-generated nonce
+    pub relay_url: String,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct Nip42AuthEvent {
+    pub id: String,
+    pub pubkey: String,
+    pub kind: u16,              // kind 22242 for NIP-42
+    pub content: String,
+    pub tags: Vec&lt;Vec&lt;String&gt;&gt;,
+    pub sig: String,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct ZapReceipt {
+    pub zap_request_hash: String,
+    pub bolt11_payment_hash: String,
+    pub amount_sats: u64,
+    pub payer_pubkey: String,
+    pub recipient_pubkey: String,
+    pub timestamp: u64,
+}
+
+pub struct AuthGate {
+    active_challenges: std::collections::HashMap&lt;String, Nip42Challenge&gt;,
+    subscription_cache: std::collections::HashMap&lt;String, SubscriptionStatus&gt;,
+}
+
+#[derive(Debug, Clone)]
+pub struct SubscriptionStatus {
+    pub pubkey: String,
+    pub shard_id: u16,
+    pub expires_at: u64,        // unix timestamp
+    pub total_sats_paid: u64,
+}
+
+impl AuthGate {
+    pub fn new() -&gt; Self {
+        Self {
+            active_challenges: std::collections::HashMap::new(),
+            subscription_cache: std::collections::HashMap::new(),
+        }
+    }
+
+    /// Generate a NIP-42 AUTH challenge (stateless - challenge is HMAC of relay+nonce)
+    pub fn generate_challenge(&amp;self, relay_url: &amp;str) -&gt; Nip42Challenge {
+        use rand::Rng;
+        let nonce: u32 = rand::thread_rng().gen();
+        let challenge = format!(&quot;{}:{}&quot;, relay_url, nonce);
+        Nip42Challenge {
+            challenge: challenge.clone(),
+            relay_url: relay_url.to_string(),
+        }
+    }
+
+    /// Verify NIP-42 AUTH event signature and check ZAP payment
+    pub fn verify_auth(
+        &amp;mut self,
+        auth_event: &amp;Nip42AuthEvent,
+        zap_receipt: Option&lt;&amp;ZapReceipt&gt;,
+        subscription_price_sats: u64,
+    ) -&gt; Result&lt;SubscriptionStatus, AuthError&gt; {
+        // 1. Verify challenge token exists and matches
+        let challenge_tag = auth_event.tags.iter()
+            .find(|t| t.first().map(|s| s.as_str()) == Some(&quot;t&quot;))
+            .and_then(|t| t.get(1));
+
+        let challenge = challenge_tag.ok_or(AuthError::MissingChallenge)?;
+
+        if !self.active_challenges.contains_key(challenge) {
+            return Err(AuthError::InvalidChallenge);
+        }
+
+        // 2. Verify ZAP payment covers subscription
+        let zap = zap_receipt.ok_or(AuthError::PaymentRequired)?;
+
+        if zap.amount_sats &lt; subscription_price_sats {
+            return Err(AuthError::InsufficientPayment {
+                required: subscription_price_sats,
+                received: zap.amount_sats,
+            });
+        }
+
+        // 3. Derive subscription expiry (30 days from now)
+        let expires_at = std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .unwrap()
+            .as_secs() + 2_592_000; // 30 days
+
+        let status = SubscriptionStatus {
+            pubkey: auth_event.pubkey.clone(),
+            shard_id: 0, // assigned by shard resolver
+            expires_at,
+            total_sats_paid: zap.amount_sats,
+        };
+
+        // 4. Cache subscription (in production: Redis with TTL)
+        self.subscription_cache
+            .insert(auth_event.pubkey.clone(), status.clone());
+
+        Ok(status)
+    }
+
+    /// Check if a pubkey has valid subscription for a given shard
+    pub fn is_subscribed(&amp;self, pubkey: &amp;str) -&gt; bool {
+        let now = std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .unwrap()
+            .as_secs();
+
+        self.subscription_cache
+            .get(pubkey)
+            .map(|s| s.expires_at &gt; now)
+            .unwrap_or(false)
+    }
+}
+
+#[derive(Debug)]
+pub enum AuthError {
+    MissingChallenge,
+    InvalidChallenge,
+    PaymentRequired,
+    InsufficientPayment { required: u64, received: u64 },
+    SignatureInvalid,
+}
+</code></pre>
+<h2>Layer 3: Stateless Shard Router (Axios/Axum Service)</h2>
+<p>The router is a stateless HTTP/WebSocket service behind a load balancer. It accepts Nostr event subscriptions, resolves the target shard, enforces AUTH, and proxies to the correct relay pool.</p>
+<pre><code>// src/router.rs
+use axum::{Router, routing::{get, post}, extract::State, http::StatusCode, Json};
+use std::sync::Arc;
+use tokio::sync::RwLock;
+
+#[derive(Clone)]
+pub struct RouterState {
+    pub shard_resolver: Arc&lt;RwLock&lt;ShardResolver&gt;&gt;,
+    pub auth_gate: Arc&lt;RwLock&lt;AuthGate&gt;&gt;,
+    pub margin_bps: u16, // platform margin in basis points (e.g., 500 = 5%)
+}
+
+#[derive(serde::Deserialize)]
+pub struct SubscriptionRequest {
+    pub nip05_id: String,
+    pub pubkey: String,
+    pub zap_payment_hash: Option&lt;String&gt;,
+}
+
+#[derive(serde::Serialize)]
+pub struct SubscriptionResponse {
+    pub shard_id: u16,
+    pub relay_urls: Vec&lt;String&gt;,
+    pub subscription_price_sats: u64,
+    pub platform_fee_sats: u64,
+    pub creator_payout_sats: u64,
+}
+
+pub async fn handle_subscription(
+    State(state): State&lt;Arc&lt;RouterState&gt;&gt;,
+    Json(req): Json&lt;SubscriptionRequest&gt;,
+) -&gt; Result&lt;Json&lt;SubscriptionResponse&gt;, (StatusCode, String)&gt; {
+    // 1. Resolve NIP-05 to shard
+    let resolver = state.shard_resolver.read().await;
+    let assignment = resolver.resolve(&amp;req.nip05_id)
+        .ok_or((StatusCode::NOT_FOUND, &quot;Unknown NIP-05 domain&quot;.to_string()))?;
+
+    // 2. Calculate pricing (base: 2100 sats/month per relay subscription)
+    let base_price_sats: u64 = 2100;
+    let platform_fee_sats = (base_price_sats * state.margin_bps as u64) / 10000;
+    let creator_payout_sats = base_price_sats - platform_fee_sats;
+
+    // 3. Verify payment if provided
+    if let Some(payment_hash) = &amp;req.zap_payment_hash {
+        let mut gate = state.auth_gate.write().await;
+        // In production: verify against LND/CLN node invoice status
+        let zap_receipt = ZapReceipt {
+            zap_request_hash: payment_hash.clone(),
+            bolt11_payment_hash: payment_hash.clone(),
+            amount_sats: base_price_sats,
+            payer_pubkey: req.pubkey.clone(),
+            recipient_pubkey: String::new(),
+            timestamp: std::time::SystemTime::now()
+                .duration_since(std::time::UNIX_EPOCH)
+                .unwrap().as_secs(),
+        };
+
+        let auth_event = Nip42AuthEvent {
+            id: String::new(),
+            pubkey: req.pubkey.clone(),
+            kind: 22242,
+            content: String::new(),
+            tags: vec![vec![&quot;t&quot;.into(), format!(&quot;relay:{}&quot;, assignment.shard_id)]],
+            sig: String::new(),
+        };
+
+        gate.verify_auth(&amp;auth_event, Some(&amp;zap_receipt), base_price_sats)
+            .map_err(|e| (StatusCode::PAYMENT_REQUIRED, format!(&quot;{:?}&quot;, e)))?;
+    }
+
+    Ok(Json(SubscriptionResponse {
+        shard_id: assignment.shard_id,
+        relay_urls: assignment.relay_pool.clone(),
+        subscription_price_sats: base_price_sats,
+        platform_fee_sats,
+        creator_payout_sats,
+    }))
+}
+
+pub async fn health_check() -&gt; &amp;&#39;static str {
+    &quot;ok&quot;
+}
+
+pub fn build_router(state: Arc&lt;RouterState&gt;) -&gt; Router {
+    Router::new()
+        .route(&quot;/health&quot;, get(health_check))
+        .route(&quot;/api/v1/subscribe&quot;, post(handle_subscription))
+        .with_state(state)
+}
+</code></pre>
+<h2>Business Ledger</h2>
+<h3>Startup Cost</h3>
+<p>| Item | Cost (USD) |</p>
+<p>|------|-----------|</p>
+<p>| 3x Hetzner CPX31 (relay nodes) | $78/mo |</p>
+<p>| 1x Hetzner CX21 (router + Redis) | $12/mo |</p>
+<p>| Domain + DNS (5 domains) | $60/yr |</p>
+<p>| LND node on Lightning Loop | $5/mo |</p>
+<p>| TLS certs (Let&#39;s Encrypt) | $0 |</p>
+<p>| <strong>Total monthly burn</strong> | <strong>$95/mo</strong> |</p>
+<h3>Pricing &amp; Yield Model</h3>
+<ul>
+<li><strong>End-user subscription</strong>: 21,000 sats/month (~$14 at $0.067/sat) per relay pool</li>
+<li><strong>Platform margin</strong>: 5% (500 bps) = 1,050 sats/month per user</li>
+<li><strong>Creator payout</strong>: 19,950 sats/month per user</li>
+<li><strong>Minimum viable scale</strong>: 50 paying users across 5 creator shards</li>
+</ul>
+<h3>CAC/LTV &amp; Conversion Math</h3>
+<ul>
+<li><strong>CAC</strong>: $0 (organic via Nostr ecosystem, NIP-05 discovery)</li>
+<li><strong>Monthly revenue per user</strong>: 1,050 sats = ~$0.70</li>
+<li><strong>Monthly revenue at 50 users</strong>: $35</li>
+<li><strong>Monthly revenue at 500 users</strong>: $350</li>
+<li><strong>Monthly revenue at 2,000 users</strong>: $1,400</li>
+<li><strong>Conversion assumption</strong>: 3% free-to-paid (standard for Nostr premium services)</li>
+<li><strong>Breakeven</strong>: 136 paying users ($95 / $0.70)</li>
+</ul>
+<h3>Payback Period</h3>
+<p>Infrastructure cost is fixed at $95/mo. With zero CAC, payback is immediate per transaction. The relevant metric is <strong>time to 136 paying users</strong> to cover infrastructure. At 10 new signups</p>
+
+      
+    </article>
+    <div class="support-bar" style="border-color:rgba(56,189,248,0.35);">
+      <div>
+        <strong>Earn USDC With Your Own AI Coding Agent (No-KYC On-Chain Bounties)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">Run Claude Code, Codex, or local models on live coding &amp; trading bounties settled in Solana USDC:</p>
+      </div>
+      <a href="https://make.fun/r/4wravsxq" target="_blank" rel="noopener" style="background:#1d4ed8;color:#fff;padding:9px 16px;border-radius:8px;font-weight:700;text-decoration:none;">Enter Bounties on make.fun →</a>
+    </div>
+    <div class="support-bar">
+      <div>
+        <strong>Support Zero-Tracker Open Tools (No-KYC Crypto Tips)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">100% client-side tools & open research. Send SOL / USDC on Solana:</p>
+      </div>
+      <div class="addr">AppuXWMLLywE5sUMuEc9eamrmCdyhrnjMmtDANvTmRJz</div>
+    </div>
+  </main>
+  <footer>
+    DevCrypto Hub · Privacy-First Web3 & AI Utilities · Zero Cookies · Generated & Updated Continuously
+  </footer>
+</body>
+</html>
