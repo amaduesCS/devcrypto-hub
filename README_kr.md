@@ -4,9 +4,9 @@
 
 라이브 사이트: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah-limon.github.io/devcrypto-hub/feed.xml** | AI 인덱스: **https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% 브라우저 로컬 실행 · 로그인/쿠키 없음. **296개 개발자 유틸리티**, **355개 보안·AI 수익화 가이드**, **15개 로열티 프리 오디오 팩** 무료 제공.
+> 100% 브라우저 로컬 실행 · 로그인/쿠키 없음. **297개 개발자 유틸리티**, **355개 보안·AI 수익화 가이드**, **15개 로열티 프리 오디오 팩** 무료 제공.
 
-## 무료 온라인 도구 (296개 라이브)
+## 무료 온라인 도구 (297개 라이브)
 - **[Solana Lamports, SOL & Priority Fee Calculator](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html)** (`Solana`) — Convert SOL to Lamports, estimate Solana compute unit priority fees in micro-lamports, and calculate USD cost instantly.
 - **[EVM Wei / Gwei / ETH & Gas Cost Calculator](https://shah-limon.github.io/devcrypto-hub/tools/evm-gas-calculator.html)** (`EVM / Solidity`) — Convert Wei, Gwei, and ETH accurately and estimate EIP-1559 Ethereum, Base, and Arbitrum transaction gas costs.
 - **[DeFi Impermanent Loss & APY/APR Compounding Calculator](https://shah-limon.github.io/devcrypto-hub/tools/defi-il-calculator.html)** (`DeFi Math`) — Simulate Uniswap v2/v3 / Raydium 50-50 liquidity pool impermanent loss vs HODL and compute exact daily compounding APY.
@@ -154,6 +154,7 @@
 - **[Nostr DM Encryption & NWC Key Derivation Client-Side Audit Tool](https://shah-limon.github.io/devcrypto-hub/tools/nostr-nip04-nip44-dm-encryption-nwc-key-deri.html)** (`DevTools`) — Audit NIP-04/NIP-44 DM encryption and NIP-47 NWC secret key derivation in-browser without sending keys or payloads to any server.
 - **[Nostr DM Encryption Interop Audit (NIP-04 vs NIP-44)](https://shah-limon.github.io/devcrypto-hub/tools/nostr-nip04-nip44-dm-encryption-interoperabi.html)** (`Security`) — Client-side checker that compares NIP-04 and NIP-44 Nostr DM handling to flag plaintext leakage, padding, nonce, and metadata privacy bugs.
 - **[Nostr DM Crypto Compatibility Checker (NIP-04 vs NIP-44 vs NIP-17)](https://shah-limon.github.io/devcrypto-hub/tools/nostr-nip04-nip44-dm-crypto-compatibility-ch.html)** (`DevTools`) — Client-side checker that validates Nostr direct-message payloads against NIP-04, NIP-44, and NIP-17 gift-wrap rules and reports interoperability gaps.
+- **[Nostr NIP-04/NIP-44 DM Crypto Debugger (Client-Side)](https://shah-limon.github.io/devcrypto-hub/tools/nostr-nip04-nip44-dm-crypto-client-side.html)** (`Nostr`) — Decrypt, encrypt, and audit Nostr direct messages locally for NIP-04 and NIP-44 compatibility without a backend.
 - **[Nostr NIP-04/NIP-44 DM Ciphertext Inspector (Client-Side)](https://shah-limon.github.io/devcrypto-hub/tools/nostr-nip04-nip44-dm-ciphertext-inspector-cl.html)** (`DevTools`) — Decrypt, validate, and inspect Nostr NIP-04 and NIP-44 direct-message events entirely in your browser with no backend, no key upload, and no network calls.
 - **[Nostr Event ID & Signature Verification Tool (NIP-01/NIP-19)](https://shah-limon.github.io/devcrypto-hub/tools/nostr-event-id-signature-nip01-nip19-verific.html)** (`DevTools`) — Verify Nostr event IDs, Schnorr signatures over secp256k1, and NIP-19 bech32 encodings client-side with zero network calls.
 - **[MEV Sandwich & Backrun Profit Calculator](https://shah-limon.github.io/devcrypto-hub/tools/mev-bundle-profit-sandwich-backrun-calculato.html)** (`DeFi`) — Calculate net MEV extraction profit after DEX fees, pool price impact, gas, validator tip, and failed-landing probability for sandwich and backrun strategies.
