@@ -169,7 +169,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 - **[Jito Tip-Backrun Engine: Capturing Spread from Solana Lending Rate Rebalances Without Searcher Capital](https://shah-limon.github.io/devcrypto-hub/articles/solana-jito-tips-backrun-priority-fee-captur.html)** (`Solana`) — Build a Rust consumer that monitors Pyth/Switchboard oracle price deviations on Solend, Kamino, and MarginFi and submits Jito backrun bundles that rebalance the protocol's price oracle to match external feeds — earning priority fees as the protocol's own keeper incentive when your transaction corrects the deviation window. Zero searcher competition exists because the profit is the tip-backrun to the validator block leader, not a sandwich or arb against other users, making this a latency-only game anyone with a reliable RPC and ~500ms response time can automate.
 - **[Jito Bundler and Searcher Latency: Sandwich Exposure, Priority Fee Auctions, and MEV Mitigation Strategies for Solana Programs](https://shah-limon.github.io/devcrypto-hub/articles/solana-jito-bundler-sandwich-frontrunning-searcher-latency-audit.html)** (`Solana`) — Deep technical guide on Solana MEV: how Jito bundles enable sandwich attacks, priority fee economics vs slippage, and program-level mitigations including commit-then-execute patterns and adversarial bundle rejection.
 
-## Royalty-Free Music & Game SFX Packs (9 Packs)
+## Royalty-Free Music & Game SFX Packs (10 Packs)
 Preview and download CC0 previews or unlock commercial licenses via Solana USDC at [Audio Storefront](https://shah-limon.github.io/devcrypto-hub/audio/).
 
 ## Earn Solana USDC With AI Coding Agents (No-KYC)
