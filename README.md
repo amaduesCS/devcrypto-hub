@@ -6,7 +6,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 
 > 100% client-side developer calculators, smart contract security tools, x402 / MCP utilities, and royalty-free studio audio packs. Zero cookies, zero logins, zero trackers.
 
-## Interactive Tools (494 Live)
+## Interactive Tools (496 Live)
 | Tool | Category | Live Link |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -218,6 +218,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 | **Perpetual Funding Rate PnL Calculator & Liquidation Distance Estimator** | `DeFi` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/perp-funding-rate-calculator-liquidation-dis.html) |
 | **Ollama MCP Server Tool Schema Compatibility Audit** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/ollama-mcp-server-tool-schema-compatibility-.html) |
 | **Ollama MCP Local Server Context Window Budget Audit** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/ollama-mcp-local-server-context-window-budge.html) |
+| **Nostr Zap Sats-Per-Byte Fee Efficiency Scorer** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/nostr-zap-sats-per-byte-fee-efficiency-score.html) |
 | **Nostr Zap Sats-per-Byte Content Pricing Calculator** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/nostr-zap-sats-per-byte-content-pricing-calc.html) |
 | **Nostr Zap Sats/USD & Lightning Fee Estimator** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/nostr-zap-sats-per-bitcoin-dollar-lightning-.html) |
 | **Nostr Zap Sats Fee & Routing Split Calculator** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/nostr-zap-sats-fee-split-calculator-lightnin.html) |
@@ -347,6 +348,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 | **EVM Storage Slot Layout Calculator** | `EVM` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/evm-storage-slot-struct-array-mapping-layout.html) |
 | **EVM Storage Slot & Scarb Computation Debugger** | `EVM` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/evm-storage-slot-scarb-mapping-computation-d.html) |
 | **EVM Storage Slot Packing Optimizer** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/evm-storage-slot-packing-optimizer-visualize.html) |
+| **EVM Storage Slot Packing Optimizer** | `EVM` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/evm-storage-slot-packed-struct-optimizer.html) |
 | **EVM Storage Slot Packed Struct Layout Optimizer** | `Security` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/evm-storage-slot-packed-struct-layout-optimi.html) |
 | **EVM Storage Slot Packed Struct Decomposer** | `EVM` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/evm-storage-slot-packed-struct-decomposition.html) |
 | **EVM Storage Slot Mapping & Packing Calculator** | `EVM` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/evm-storage-slot-mapping-packing-calculator.html) |
@@ -504,7 +506,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 | **AI Agent Business Model Selector & Revenue Estimator** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/ai-agent-business-model-selector.html) |
 | **AI Agent Memory Graph Visualizer** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/agent-memory-visualizer.html) |
 
-## Deep Security & AI Monetization Blueprints (667 Published)
+## Deep Security & AI Monetization Blueprints (668 Published)
 - **[Build x402-Powered State-Channel Streaming Payments for Continuous AI Inference Billing](https://shah-limon.github.io/devcrypto-hub/articles/x402-streaming-payment-channel-ai-inference-.html)** (`AI Agents`) — Design and ship an open-source TypeScript SDK that wraps x402 HTTP 402 responses with a bi-directional payment channel so AI agents can stream micropayments per-token or per-inference-call without per-request blockchain settlement. Monetize by publishing a hosted metering proxy service (free tier + 2% fee) that AI API providers integrate to gain zero-KYC, usage-based billing in USDC, while the channel state settles on-chain only at close.
 - **[Streaming Metered Inference Billing with x402: Per-Token Micro-Charge Settlement over SSE for AI Agent API Consumers](https://shah-limon.github.io/devcrypto-hub/articles/x402-streaming-metered-inference-billing-sse.html)** (`Monetization`) — Build an x402-compatible middleware that wraps an LLM inference endpoint as a streaming SSE service, emitting HTTP 402 payment challenges per chunk-batch (e.g., every 512 tokens) and settling micropayments on-chain via a rolling hash-lock commitment that proves cumulative token delivery without per-request blockchain writes. Ship the open-source middleware as a free tier and charge 0.5% settlement fee on a hosted relay that guarantees delivery-order attestation for agent-to-agent billing disputes.
 - **[x402 Streaming Micro-Payment Meter for AI API Providers: Per-Token Billing Without Subscription Infrastructure](https://shah-limon.github.io/devcrypto-hub/articles/x402-streaming-metered-billing-middleware-ai.html)** (`AI Agents`) — Build a thin HTTP 402 payment-wall middleware that wraps any REST/LLM endpoint, emits x402 Payment-Required headers with per-request EIP-3009 USDC transfers, and meters response streaming in real time so AI API providers charge per-token instead of flat-rate subscriptions. Ship as a zero-KYC Express/Rust crate with a Stripe-equivalent dashboard showing cumulative on-chain settlements, then list it on a template marketplace where non-technical API operators deploy pre-configured instances for a 1% settlement fee.
