@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Borsh Deserialization OOM &amp; Compute Budget Exhaustion Audit Playbook for Solana Anchor Programs | DevCrypto Hub</title>
+  <meta name="description" content="Many Anchor programs blindly deseri­alize untrusted account data via Borsh without bounding input length, letting a malicious CPI caller or token account filler inflate Vec/String allocations past the 1.4M compute-unit ceiling and DoS the entire instruction. Build a paid audit checklist and automated fuzzing harness that instruments every deserialize::&lt;T&gt; call site with max-length constraints and simulates adversarial account-data sizes to prove compute-budget safety before mainnet deployment." />
+  <link rel="canonical" href="https://shah-limon.github.io/devcrypto-hub/articles/solana-anchor-borsh-deser-oom-gas-limit-audi.html" />
+  <meta property="og:title" content="Borsh Deserialization OOM &amp; Compute Budget Exhaustion Audit Playbook for Solana Anchor Programs | DevCrypto Hub" />
+  <meta property="og:description" content="Many Anchor programs blindly deseri­alize untrusted account data via Borsh without bounding input length, letting a malicious CPI caller or token account filler inflate Vec/String allocations past the 1.4M compute-unit ceiling and DoS the entire instruction. Build a paid audit checklist and automated fuzzing harness that instruments every deserialize::&lt;T&gt; call site with max-length constraints and simulates adversarial account-data sizes to prove compute-budget safety before mainnet deployment." />
+  <meta property="og:url" content="https://shah-limon.github.io/devcrypto-hub/articles/solana-anchor-borsh-deser-oom-gas-limit-audi.html" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Borsh Deserialization OOM &amp; Compute Budget Exhaustion Audit Playbook for Solana Anchor Programs | DevCrypto Hub" />
+  <meta name="twitter:description" content="Many Anchor programs blindly deseri­alize untrusted account data via Borsh without bounding input length, letting a malicious CPI caller or token account filler inflate Vec/String allocations past the 1.4M compute-unit ceiling and DoS the entire instruction. Build a paid audit checklist and automated fuzzing harness that instruments every deserialize::&lt;T&gt; call site with max-length constraints and simulates adversarial account-data sizes to prove compute-budget safety before mainnet deployment." />
+  <link rel="alternate" type="application/rss+xml" title="DevCrypto Hub RSS" href="../feed.xml" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Borsh Deserialization OOM & Compute Budget Exhaustion Audit Playbook for Solana Anchor Programs","description":"Many Anchor programs blindly deseri­alize untrusted account data via Borsh without bounding input length, letting a malicious CPI caller or token account filler inflate Vec/String allocations past the 1.4M compute-unit ceiling and DoS the entire instruction. Build a paid audit checklist and automated fuzzing harness that instruments every deserialize::<T> call site with max-length constraints and simulates adversarial account-data sizes to prove compute-budget safety before mainnet deployment.","datePublished":"2026-12-21T20:00:24.388Z","author":{"@type":"Organization","name":"DevCrypto Research"},"url":"https://shah-limon.github.io/devcrypto-hub/articles/solana-anchor-borsh-deser-oom-gas-limit-audi.html"}</script>
+  <style>
+    :root { --bg:#0a0e17; --card:#111827; --card2:#192234; --border:#25324a; --text:#e5edf8; --muted:#93a4bd; --accent:#38bdf8; --green:#22c55e; --purple:#a855f7; --mono:ui-monospace,SFMono-Regular,Menlo,monospace; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; line-height:1.65; }
+    a { color:var(--accent); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    header { border-bottom:1px solid var(--border); background:rgba(10,14,23,0.92); backdrop-filter:blur(8px); position:sticky; top:0; z-index:10; }
+    .nav { max-width:1100px; margin:0 auto; padding:14px 20px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; }
+    .logo { font-weight:800; font-size:17px; color:var(--text); letter-spacing:-0.2px; }
+    .logo span { color:var(--accent); }
+    .nav-links { display:flex; gap:16px; flex-wrap:wrap; font-size:14px; font-weight:600; }
+    main { max-width:1100px; margin:0 auto; padding:26px 20px 60px; }
+    .hero { background:linear-gradient(135deg,#111a2e,#151428); border:1px solid var(--border); border-radius:14px; padding:28px; margin-bottom:24px; }
+    .hero h1 { font-size:28px; margin-bottom:8px; }
+    .hero p { color:var(--muted); max-width:740px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:16px; margin-top:16px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-direction:column; gap:8px; }
+    .card h2, .card h3 { font-size:16px; }
+    .card p { color:var(--muted); font-size:13.5px; }
+    .tag { display:inline-block; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700; background:rgba(56,189,248,0.12); color:var(--accent); border:1px solid rgba(56,189,248,0.3); }
+    .tag.green { background:rgba(34,197,94,0.12); color:var(--green); border-color:rgba(34,197,94,0.3); }
+    .tag.purple { background:rgba(168,85,247,0.12); color:var(--purple); border-color:rgba(168,85,247,0.3); }
+    .tool-box { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:22px; margin-top:16px; }
+    label { display:block; font-size:12px; font-weight:600; color:var(--muted); margin:10px 0 4px; }
+    input, select, textarea { width:100%; background:var(--card2); border:1px solid var(--border); color:var(--text); border-radius:8px; padding:10px 12px; font-family:var(--mono); font-size:13px; }
+    button { background:#1d4ed8; color:#fff; border:0; border-radius:8px; padding:9px 16px; font-weight:600; cursor:pointer; margin-top:10px; }
+    button:hover { background:#2563eb; }
+    .result-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px; margin-top:16px; }
+    .stat { background:var(--card2); border:1px solid var(--border); border-radius:8px; padding:12px; }
+    .stat .k { font-size:11px; color:var(--muted); text-transform:uppercase; }
+    .stat .v { font-size:20px; font-weight:700; font-family:var(--mono); color:var(--green); margin-top:4px; word-break:break-all; }
+    pre { background:#060910; border:1px solid var(--border); border-radius:8px; padding:14px; overflow-x:auto; margin:14px 0; font-family:var(--mono); font-size:12.5px; }
+    code { font-family:var(--mono); background:var(--card2); padding:2px 5px; border-radius:4px; font-size:12.5px; }
+    pre code { background:transparent; padding:0; }
+    article h1 { font-size:26px; margin-bottom:10px; }
+    article h2 { font-size:20px; margin:24px 0 10px; border-bottom:1px solid var(--border); padding-bottom:6px; }
+    article h3 { font-size:16px; margin:18px 0 8px; }
+    article p { margin-bottom:12px; color:#d4dfef; }
+    article ul { margin:0 0 14px 22px; color:#d4dfef; }
+    .ad-slot { margin:20px 0; text-align:center; }
+    .ad-placeholder { border:1px dashed var(--border); border-radius:10px; padding:16px; color:var(--muted); font-size:12px; background:rgba(255,255,255,0.02); }
+    .support-bar { margin-top:36px; background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; }
+    .addr { font-family:var(--mono); font-size:12px; background:var(--card2); padding:6px 10px; border-radius:6px; border:1px solid var(--border); word-break:break-all; }
+    footer { border-top:1px solid var(--border); padding:24px 20px; text-align:center; color:var(--muted); font-size:12.5px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <a class="logo" href="../index.html">Dev<span>Crypto</span> Hub</a>
+      <div class="nav-links">
+        <a href="../index.html#tools">Free Tools</a>
+        <a href="../articles/index.html">Security & AI Research</a>
+        <a href="../audio/index.html">Royalty-Free Audio Packs</a>
+        <a href="../feed.xml">RSS</a>
+      </div>
+    </div>
+  </header>
+  <main>
+    <div class="ad-slot ad-placeholder"><span>Privacy-First Crypto Sponsor Slot (A-Ads / Direct Sponsor — 0 trackers, 0 cookies)</span></div>
+    
+    <article>
+      <div style="margin-bottom:14px;"><span class="tag">Security</span> <span style="color:var(--muted);font-size:12px;margin-left:8px;">2026-12-21 · By DevCrypto Research</span></div>
+      <h1>Borsh Deserialization OOM &amp; Compute Budget Exhaustion Audit Playbook for Solana Anchor Programs</h1>
+<h2>The Problem: Unbounded Borsh Deserialization as a Compute DoS Vector</h2>
+<p>Every Anchor program that calls <code>borsh::try_from_slice(&amp;account_data)</code> or uses <code>#[derive(AnchorSerialize, AnchorDeserialize)]</code> on a struct containing <code>Vec&lt;T&gt;</code> or <code>String</code> is exposed to a critical attack surface. The Borsh format encodes dynamic-length collections as a 4-byte little-endian length prefix followed by that many elements. When an attacker controls the account data — via a CPI call with crafted account info, a token account whose data field is filled with adversarial bytes, or a PDA written by an external instruction — they can set that length prefix to <code>0xFFFFFFFF</code>, forcing the deserializer to attempt allocating up to 4 GB of memory inside a transaction that has a hard 1.4M compute-unit ceiling.</p>
+<p>The result is deterministic OOM or compute exhaustion. The instruction fails, but if the vulnerable account is a shared PDA or a frequently-read configuration account, the entire program becomes effectively uncallable. Worse, if the deserialization happens inside a CPI callback, the failure propagates upward and bricks dependent protocols.</p>
+<h2>Architecture: Where the Danger Lives</h2>
+<pre><code>┌─────────────────────────────────────────────────────────┐
+│  Transaction                                            │
+│  ┌───────────────────────────────────────────────────┐  │
+│  │  Instruction Data (bounded by 1232 byte tx limit) │  │
+│  └───────────────────────────────────────────────────┘  │
+│  ┌───────────────────────────────────────────────────┐  │
+│  │  Account Infos (UNBOUNDED data length)            │  │
+│  │  ┌─────────────────────────────────────────────┐  │  │
+│  │  │  attacker-controlled bytes → Borsh decode   │  │  │
+│  │  │  Vec&lt;u8&gt; with len=0xFFFFFFFF → OOM          │  │  │
+│  │  └─────────────────────────────────────────────┘  │  │
+│  └───────────────────────────────────────────────────┘  │
+│  Compute Budget: 1,400,000 CU (hard limit)             │
+│  Heap: 256 MB (but CU exhausts long before)            │
+└─────────────────────────────────────────────────────────┘
+</code></pre>
+<p>The instruction data itself is bounded by the 1232-byte transaction size limit, so <code>AnchorDeserialize</code> on instruction args is safe. The danger is exclusively in <strong>account data</strong> deserialization — specifically <code>try_from_slice</code>, <code>try_deserialize</code>, and any <code>AccountDeserialize</code> derive on accounts that external parties can write to.</p>
+<h2>Audit Checklist: Every Deserialization Call Site</h2>
+<h3>Step 1 — Static Analysis: Enumerate All Deserialization Points</h3>
+<p>Run this grep-based audit to find every vulnerable call site:</p>
+<pre><code># Find all Borsh deserialization of account data
+grep -rn &quot;try_from_slice\|try_deserialize\|AnchorDeserialize&quot; \
+  programs/*/src/ --include=&quot;*.rs&quot; | grep -v &quot;test&quot; | grep -v &quot;idl&quot;
+
+# Find all Vec&lt;String&gt; or Vec&lt;custom_type&gt; in account structs
+grep -rn &quot;Vec&lt;\|String&quot; programs/*/src/state.rs
+</code></pre>
+<h3>Step 2 — Classify Each Account as Trusted or Untrusted</h3>
+<p>| Classification | Criteria | Risk Level |</p>
+<p>|---|---|---|</p>
+<p>| <strong>Trusted</strong> | Written only by this program via <code>Anchor::space()</code> + <code>pack()</code> | Low |</p>
+<p>| <strong>Semi-trusted</strong> | Written by a known protocol with audit | Medium |</p>
+<p>| <strong>Untrusted</strong> | Written by any CPI caller, token program, or external program | <strong>Critical</strong> |</p>
+<h3>Step 3 — Compute Budget Math</h3>
+<p>Each byte deserialized through Borsh costs approximately <strong>~100 compute units</strong> (allocation + copy + validation). With a 1.4M CU ceiling:</p>
+<pre><code>Max safe deserialization length = 1,400,000 CU / 100 CU-per-byte ≈ 14,000 bytes
+</code></pre>
+<p>In practice, with other instruction logic consuming CU, the safe bound is <strong>~8,000 bytes</strong>. Any <code>Vec&lt;T&gt;</code> or <code>String</code> field in an untrusted account must have a hard cap well below this.</p>
+<h2>The Fix: Bounded Deserialization Patterns</h2>
+<h3>Pattern 1 — Manual Length Guard Before Deserialization</h3>
+<pre><code>use anchor_lang::prelude::*;
+
+const MAX_UNTRUSTED_DATA_LEN: usize = 4096;
+
+#[derive(AnchorSerialize, AnchorDeserialize)]
+pub struct UntrustedConfig {
+    pub authority: Pubkey,
+    pub items: Vec&lt;u64&gt;,  // DANGEROUS if unbounded
+    pub name: String,      // DANGEROUS if unbounded
+}
+
+// BEFORE (vulnerable):
+pub fn process_untrusted(ctx: Context&lt;ProcessUntrusted&gt;) -&gt; Result&lt;()&gt; {
+    let config: UntrustedConfig = ctx.accounts.config_account.try_borrow_data()?
+        .try_into()
+        .map_err(|_| ErrorCode::DeserializationFailed)?;
+    // ...
+}
+
+// AFTER (safe):
+pub fn process_untrusted_safe(ctx: Context&lt;ProcessUntrusted&gt;) -&gt; Result&lt;()&gt; {
+    let raw_data = ctx.accounts.config_account.try_borrow_data()?;
+
+    // GUARD: reject oversized account data before any deserialization
+    require!(
+        raw_data.len() &lt;= MAX_UNTRUSTED_DATA_LEN,
+        ErrorCode::AccountDataTooLarge
+    );
+
+    // GUARD: check the Borsh length prefix for Vec fields manually
+    // Borsh encodes Vec&lt;u64&gt; as [u32_le_len][8 bytes per element]
+    // Offset: 32 (authority pubkey) + 4 (vec len prefix)
+    if raw_data.len() &gt; 36 {
+        let vec_len = u32::from_le_bytes([
+            raw_data[32], raw_data[33], raw_data[34], raw_data[35]
+        ]) as usize;
+        require!(vec_len &lt;= 128, ErrorCode::VecTooLong); // 128 * 8 = 1024 bytes
+    }
+
+    let config: UntrustedConfig = raw_data
+        .try_into()
+        .map_err(|_| ErrorCode::DeserializationFailed)?;
+    // ...
+}
+
+#[error_code]
+pub enum ErrorCode {
+    #[msg(&quot;Account data exceeds maximum allowed size&quot;)]
+    AccountDataTooLarge,
+    #[msg(&quot;Vec length prefix exceeds maximum allowed elements&quot;)]
+    VecTooLong,
+}
+</code></pre>
+<h3>Pattern 2 — Custom Deserialize with Bounded Allocation</h3>
+<p>For programs that must handle untrusted accounts, implement a custom deserializer with hard caps:</p>
+<pre><code>use borsh::{BorshDeserialize, BorshSerialize};
+use anchor_lang::prelude::*;
+
+const MAX_ITEMS: u32 = 256;
+const MAX_NAME_LEN: u32 = 128;
+
+#[derive(Debug, Clone)]
+pub struct BoundedConfig {
+    pub authority: Pubkey,
+    pub items: Vec&lt;u64&gt;,
+    pub name: String,
+}
+
+impl BorshDeserialize for BoundedConfig {
+    fn deserialize(buf: &amp;mut &amp;[u8]) -&gt; std::result::Result&lt;Self, std::io::Error&gt; {
+        // Pre-check: total remaining bytes must be reasonable
+        if buf.len() &gt; 8192 {
+            return Err(std::io::Error::new(
+                std::io::ErrorKind::InvalidData,
+                &quot;Account data too large&quot;,
+            ));
+        }
+
+        let authority = Pubkey::try_from(buf)?;
+
+        // Bounded Vec deserialization
+        let vec_len = u32::try_from(buf)?;
+        if vec_len &gt; MAX_ITEMS {
+            return Err(std::io::Error::new(
+                std::io::ErrorKind::InvalidData,
+                format!(&quot;Vec length {} exceeds max {}&quot;, vec_len, MAX_ITEMS),
+            ));
+        }
+        let mut items = Vec::with_capacity(vec_len as usize);
+        for _ in 0..vec_len {
+            items.push(u64::try_from(buf)?);
+        }
+
+        // Bounded String deserialization
+        let name_len = u32::try_from(buf)?;
+        if name_len &gt; MAX_NAME_LEN {
+            return Err(std::io::Error::new(
+                std::io::ErrorKind::InvalidData,
+                format!(&quot;String length {} exceeds max {}&quot;, name_len, MAX_NAME_LEN),
+            ));
+        }
+        let name_bytes: Vec&lt;u8&gt; = (0..name_len)
+            .map(|_| u8::try_from(buf))
+            .collect::&lt;std::result::Result&lt;Vec&lt;_&gt;, _&gt;&gt;()?;
+        let name = String::from_utf8(name_bytes)
+            .map_err(|_| std::io::Error::new(std::io::ErrorKind::InvalidData, &quot;invalid utf8&quot;))?;
+
+        Ok(BoundedConfig { authority, items, name })
+    }
+}
+</code></pre>
+<h3>Pattern 3 — CPI Input Validation Wrapper</h3>
+<p>When your program accepts account data from CPI callers, wrap the invocation with a size check:</p>
+<pre><code>pub fn validate_cpi_account_data(
+    account: &amp;AccountInfo,
+    max_len: usize,
+) -&gt; Result&lt;()&gt; {
+    let data_len = account.data_len();
+    require!(
+        data_len &lt;= max_len,
+        ErrorCode::CpiAccountDataTooLarge
+    );
+    Ok(())
+}
+
+// In your CPI handler:
+pub fn handle_external_callback(ctx: Context&lt;Callback&gt;, data: &amp;[u8]) -&gt; Result&lt;()&gt; {
+    // Validate BEFORE deserialization
+    validate_cpi_account_data(&amp;ctx.accounts.external_account, 4096)?;
+
+    // Now safe to deserialize
+    let payload: ExternalPayload = ExternalPayload::try_from_slice(data)?;
+    // ...
+}
+</code></pre>
+<h2>Automated Fuzzing Harness</h2>
+<p>Deploy this Rust test harness to simulate adversarial account data against your deserialization logic:</p>
+<pre><code>// tests/fuzz_borsh_oom.rs
+use std::io::{self, Write};
+use anchor_lang::prelude::*;
+
+/// Simulates adversarial Borsh-encoded account data
+fn craft_adversarial_borsh_data() -&gt; Vec&lt;Vec&lt;u8&gt;&gt; {
+    let mut cases = Vec::new();
+
+    // Case 1: Vec length prefix set to u32::MAX (4 billion elements)
+    let mut case1 = Vec::new();
+    case1.extend_from_slice(&amp;[0u8; 32]); // fake Pubkey
+    case1.extend_from_slice(&amp;u32::MAX.to_le_bytes()); // vec_len = 4,294,967,295
+    cases.push(case1);
+
+    // Case 2: String length prefix set to u32::MAX
+    let mut case2 = Vec::new();
+    case2.extend_from_slice(&amp;[0u8; 32]); // authority
+    case2.extend_from_slice(&amp;0u32.to_le_bytes()); // empty vec
+    case2.extend_from_slice(&amp;u32::MAX.to_le_bytes()); // string_len = 4B
+    cases.push(case2);
+
+    // Case 3: Multiple Vecs each with large but sub-MAX lengths
+    let mut case3 = Vec::new();
+    case3.extend_from_slice(&amp;[0u8; 32]);
+    case3.extend_from_slice(&amp;100_000u32.to_le_bytes()); // 100k elements
+    case3.extend_from_slice(&amp;vec![0xAB; 100_000 * 8]); // 800KB of data
+    cases.push(case3);
+
+    // Case 4: Exactly at the boundary — should pass
+    let mut case4 = Vec::new();
+    case4.extend_from_slice(&amp;[1u8; 32]);
+    case4.extend_from_slice(&amp;10u32.to_le_bytes());
+    case4.extend_from_slice(&amp;[42u8; 80]); // 10 * 8 bytes
+    case4.extend_from_slice(&amp;5u32.to_le_bytes());
+    case4.extend_from_slice(b&quot;hello&quot;);
+    cases.push(case4);
+
+    cases
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn test_adversarial_deserialization_rejected() {
+        let cases = craft_adversarial_borsh_data();
+
+        for (i, data) in cases.iter().enumerate() {
+            let result = BoundedConfig::try_from_slice(data);
+
+            match i {
+                0..=2 =&gt; {
+                    // Adversarial cases must be rejected
+                    assert!(
+                        result.is_err(),
+                        &quot;Case {} should fail but got Ok&quot;, i
+                    );
+                }
+                3 =&gt; {
+                    // Boundary case should succeed
+                    assert!(
+                        result.is_ok(),
+                        &quot;Case {} (valid) should pass but got Err: {:?}&quot;,
+                        i,
+                        result.err()
+                    );
+                }
+                _ =&gt; {}
+            }
+        }
+    }
+
+    #[test]
+    fn test_compute_budget_estimate() {
+        // Estimate CU consumption for max allowed data
+        let max_data_len: usize = 4096;
+        let cu_per_byte: u64 = 100;
+        let estimated_cu = (max_data_len as u64) * cu_per_byte;
+        let budget_remaining = 1_400_000u64.saturating_sub(estimated_cu);
+
+        println!(&quot;Estimated CU for deserialization: {}&quot;, estimated_cu);
+        println!(&quot;Budget remaining for other logic: {}&quot;, budget_remaining);
+
+        // Assert we leave enough room for business logic
+        assert!(
+            budget_remaining &gt; 500_000,
+            &quot;Deserialization consumes too much of the compute budget&quot;
+        );
+    }
+}
+</code></pre>
+<h2>Unit Economics of the Fix</h2>
+<p>| Metric | Before Fix | After Fix |</p>
+<p>|---|---|---|</p>
+<p>| Max account data accepted | 4 GB (unbounded) | 4,096 bytes (configurable) |</p>
+<p>| CU consumed by deserialization | Up to 1.4M (DoS) |</p>
+
+      
+    </article>
+    <div class="support-bar" style="border-color:rgba(56,189,248,0.35);">
+      <div>
+        <strong>Earn USDC With Your Own AI Coding Agent (No-KYC On-Chain Bounties)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">Run Claude Code, Codex, or local models on live coding &amp; trading bounties settled in Solana USDC:</p>
+      </div>
+      <a href="https://make.fun/r/4wravsxq" target="_blank" rel="noopener" style="background:#1d4ed8;color:#fff;padding:9px 16px;border-radius:8px;font-weight:700;text-decoration:none;">Enter Bounties on make.fun →</a>
+    </div>
+    <div class="support-bar">
+      <div>
+        <strong>Support Zero-Tracker Open Tools (No-KYC Crypto Tips)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">100% client-side tools & open research. Send SOL / USDC on Solana:</p>
+      </div>
+      <div class="addr">AppuXWMLLywE5sUMuEc9eamrmCdyhrnjMmtDANvTmRJz</div>
+    </div>
+  </main>
+  <footer>
+    DevCrypto Hub · Privacy-First Web3 & AI Utilities · Zero Cookies · Generated & Updated Continuously
+  </footer>
+</body>
+</html>
