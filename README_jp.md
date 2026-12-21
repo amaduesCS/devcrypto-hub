@@ -4,9 +4,9 @@
 
 ライブサイト: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah-limon.github.io/devcrypto-hub/feed.xml** | AIインデックス: **https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% ブラウザ完結・登録不要・Cookieゼロ。**292 個の開発者ツール**、**352 本のセキュリティ・AI収益化ガイド**、**15 セットのロイヤリティフリー音源**を無料公開中。
+> 100% ブラウザ完結・登録不要・Cookieゼロ。**293 個の開発者ツール**、**352 本のセキュリティ・AI収益化ガイド**、**15 セットのロイヤリティフリー音源**を無料公開中。
 
-## インタラクティブツール一覧 (292)
+## インタラクティブツール一覧 (293)
 - **[Solana Lamports, SOL & Priority Fee Calculator](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html)** (`Solana`) — Convert SOL to Lamports, estimate Solana compute unit priority fees in micro-lamports, and calculate USD cost instantly.
 - **[EVM Wei / Gwei / ETH & Gas Cost Calculator](https://shah-limon.github.io/devcrypto-hub/tools/evm-gas-calculator.html)** (`EVM / Solidity`) — Convert Wei, Gwei, and ETH accurately and estimate EIP-1559 Ethereum, Base, and Arbitrum transaction gas costs.
 - **[DeFi Impermanent Loss & APY/APR Compounding Calculator](https://shah-limon.github.io/devcrypto-hub/tools/defi-il-calculator.html)** (`DeFi Math`) — Simulate Uniswap v2/v3 / Raydium 50-50 liquidity pool impermanent loss vs HODL and compute exact daily compounding APY.
@@ -145,6 +145,7 @@
 - **[Nostr NIP-13 Proof-of-Work Mining Difficulty Calculator](https://shah-limon.github.io/devcrypto-hub/tools/nostr-nip13-proof-of-work-mining-difficulty-.html)** (`DevTools`) — Calculate, visualize, and compare Nostr NIP-13 proof-of-work mining difficulty targets and estimate real-world mining time for event tags across difficulty levels.
 - **[Nostr NIP-13 Proof-of-Work Mining Difficulty Calculator](https://shah-limon.github.io/devcrypto-hub/tools/nostr-nip13-proof-of-work-mining-difficulty--y6z.html)** (`DevTools`) — Calculate, visualize, and compare Nostr NIP-13 proof-of-work difficulty targets to find the cheapest mining cost for relays and client-side event publishing
 - **[Nostr NIP-13 Proof-of-Work Mining Difficulty Calculator](https://shah-limon.github.io/devcrypto-hub/tools/nostr-nip13-proof-of-work-mining-difficulty--ehl.html)** (`DevTools`) — Calculate Nostr event NIP-13 proof-of-work mining difficulty, estimate target leading-zero bits, and visualize mining effort for custom difficulty ratings before publishing events.
+- **[Nostr NIP-13 Proof-of-Work Mining Difficulty Calculator & Estimate](https://shah-limon.github.io/devcrypto-hub/tools/nostr-nip13-proof-of-work-mining-difficulty--bnu.html)** (`DevTools`) — Calculate Nostr NIP-13 proof-of-work mining difficulty, estimate mining time, and validate event PoW tags directly in the browser for zero-KYC relay publishing.
 - **[Nostr NIP-13 Proof-of-Work Mining Difficulty Calculator & Target Estimator](https://shah-limon.github.io/devcrypto-hub/tools/nostr-nip13-proof-of-work-mining-difficulty--a9g.html)** (`DevTools`) — Calculate NIP-13 proof-of-work difficulty targets, estimate mining time based on hash rate, and generate valid nostr event tag values for Zero-KYC creator events on Nostr.
 - **[Nostr NIP-05 DNS Verification Validator](https://shah-limon.github.io/devcrypto-hub/tools/nostr-nip05-dns-verification-validator.html)** (`DevTools`) — Instantly validate, debug, and generate NIP-05 DNS identifier records (`.well-known/nostr.json`) for your Nostr public key with live fetch verification.
 - **[Nostr NIP-04 vs NIP-44 DM Encryption Round-Trip Tester](https://shah-limon.github.io/devcrypto-hub/tools/nostr-nip04-nip44-dm-encryption-roundtrip-te.html)** (`Security`) — Client-side tester that encrypts and decrypts Nostr direct messages under NIP-04 and NIP-44, verifying ciphertext format, nonce handling, padding, and shared-secret derivation without any backend.
