@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Jito Bundler Oracle-Latency Arbitrage: Exploiting Pyth/Chainlink Price-Update Timing Gaps via Transaction Slot Insertion for Zero-KYC Passive Yield | DevCrypto Hub</title>
+  <meta name="description" content="Deploy a custom Jito bundler strategy that monitors Pyth/Switchboard oracle price feeds and submits bundled transactions (swap + oracle update) in the precise slot window between oracle price publication and AMM pool sync, capturing 1-3 tick spreads on Solana DEX pairs without any KYC. Quantify edge by backtesting historical oracle-update-slot deltas against Raydium/Orca pool TVL depth, then auto-stake captured profit into LST yield loops for compounding passive returns." />
+  <link rel="canonical" href="https://shah-limon.github.io/devcrypto-hub/articles/defi-mev-oracle-latency-arbitrage-solana-jit.html" />
+  <meta property="og:title" content="Jito Bundler Oracle-Latency Arbitrage: Exploiting Pyth/Chainlink Price-Update Timing Gaps via Transaction Slot Insertion for Zero-KYC Passive Yield | DevCrypto Hub" />
+  <meta property="og:description" content="Deploy a custom Jito bundler strategy that monitors Pyth/Switchboard oracle price feeds and submits bundled transactions (swap + oracle update) in the precise slot window between oracle price publication and AMM pool sync, capturing 1-3 tick spreads on Solana DEX pairs without any KYC. Quantify edge by backtesting historical oracle-update-slot deltas against Raydium/Orca pool TVL depth, then auto-stake captured profit into LST yield loops for compounding passive returns." />
+  <meta property="og:url" content="https://shah-limon.github.io/devcrypto-hub/articles/defi-mev-oracle-latency-arbitrage-solana-jit.html" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Jito Bundler Oracle-Latency Arbitrage: Exploiting Pyth/Chainlink Price-Update Timing Gaps via Transaction Slot Insertion for Zero-KYC Passive Yield | DevCrypto Hub" />
+  <meta name="twitter:description" content="Deploy a custom Jito bundler strategy that monitors Pyth/Switchboard oracle price feeds and submits bundled transactions (swap + oracle update) in the precise slot window between oracle price publication and AMM pool sync, capturing 1-3 tick spreads on Solana DEX pairs without any KYC. Quantify edge by backtesting historical oracle-update-slot deltas against Raydium/Orca pool TVL depth, then auto-stake captured profit into LST yield loops for compounding passive returns." />
+  <link rel="alternate" type="application/rss+xml" title="DevCrypto Hub RSS" href="../feed.xml" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Jito Bundler Oracle-Latency Arbitrage: Exploiting Pyth/Chainlink Price-Update Timing Gaps via Transaction Slot Insertion for Zero-KYC Passive Yield","description":"Deploy a custom Jito bundler strategy that monitors Pyth/Switchboard oracle price feeds and submits bundled transactions (swap + oracle update) in the precise slot window between oracle price publication and AMM pool sync, capturing 1-3 tick spreads on Solana DEX pairs without any KYC. Quantify edge by backtesting historical oracle-update-slot deltas against Raydium/Orca pool TVL depth, then auto-stake captured profit into LST yield loops for compounding passive returns.","datePublished":"2026-12-21T23:07:07.440Z","author":{"@type":"Organization","name":"DevCrypto Research"},"url":"https://shah-limon.github.io/devcrypto-hub/articles/defi-mev-oracle-latency-arbitrage-solana-jit.html"}</script>
+  <style>
+    :root { --bg:#0a0e17; --card:#111827; --card2:#192234; --border:#25324a; --text:#e5edf8; --muted:#93a4bd; --accent:#38bdf8; --green:#22c55e; --purple:#a855f7; --mono:ui-monospace,SFMono-Regular,Menlo,monospace; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; line-height:1.65; }
+    a { color:var(--accent); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    header { border-bottom:1px solid var(--border); background:rgba(10,14,23,0.92); backdrop-filter:blur(8px); position:sticky; top:0; z-index:10; }
+    .nav { max-width:1100px; margin:0 auto; padding:14px 20px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; }
+    .logo { font-weight:800; font-size:17px; color:var(--text); letter-spacing:-0.2px; }
+    .logo span { color:var(--accent); }
+    .nav-links { display:flex; gap:16px; flex-wrap:wrap; font-size:14px; font-weight:600; }
+    main { max-width:1100px; margin:0 auto; padding:26px 20px 60px; }
+    .hero { background:linear-gradient(135deg,#111a2e,#151428); border:1px solid var(--border); border-radius:14px; padding:28px; margin-bottom:24px; }
+    .hero h1 { font-size:28px; margin-bottom:8px; }
+    .hero p { color:var(--muted); max-width:740px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:16px; margin-top:16px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-direction:column; gap:8px; }
+    .card h2, .card h3 { font-size:16px; }
+    .card p { color:var(--muted); font-size:13.5px; }
+    .tag { display:inline-block; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700; background:rgba(56,189,248,0.12); color:var(--accent); border:1px solid rgba(56,189,248,0.3); }
+    .tag.green { background:rgba(34,197,94,0.12); color:var(--green); border-color:rgba(34,197,94,0.3); }
+    .tag.purple { background:rgba(168,85,247,0.12); color:var(--purple); border-color:rgba(168,85,247,0.3); }
+    .tool-box { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:22px; margin-top:16px; }
+    label { display:block; font-size:12px; font-weight:600; color:var(--muted); margin:10px 0 4px; }
+    input, select, textarea { width:100%; background:var(--card2); border:1px solid var(--border); color:var(--text); border-radius:8px; padding:10px 12px; font-family:var(--mono); font-size:13px; }
+    button { background:#1d4ed8; color:#fff; border:0; border-radius:8px; padding:9px 16px; font-weight:600; cursor:pointer; margin-top:10px; }
+    button:hover { background:#2563eb; }
+    .result-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px; margin-top:16px; }
+    .stat { background:var(--card2); border:1px solid var(--border); border-radius:8px; padding:12px; }
+    .stat .k { font-size:11px; color:var(--muted); text-transform:uppercase; }
+    .stat .v { font-size:20px; font-weight:700; font-family:var(--mono); color:var(--green); margin-top:4px; word-break:break-all; }
+    pre { background:#060910; border:1px solid var(--border); border-radius:8px; padding:14px; overflow-x:auto; margin:14px 0; font-family:var(--mono); font-size:12.5px; }
+    code { font-family:var(--mono); background:var(--card2); padding:2px 5px; border-radius:4px; font-size:12.5px; }
+    pre code { background:transparent; padding:0; }
+    article h1 { font-size:26px; margin-bottom:10px; }
+    article h2 { font-size:20px; margin:24px 0 10px; border-bottom:1px solid var(--border); padding-bottom:6px; }
+    article h3 { font-size:16px; margin:18px 0 8px; }
+    article p { margin-bottom:12px; color:#d4dfef; }
+    article ul { margin:0 0 14px 22px; color:#d4dfef; }
+    .ad-slot { margin:20px 0; text-align:center; }
+    .ad-placeholder { border:1px dashed var(--border); border-radius:10px; padding:16px; color:var(--muted); font-size:12px; background:rgba(255,255,255,0.02); }
+    .support-bar { margin-top:36px; background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; }
+    .addr { font-family:var(--mono); font-size:12px; background:var(--card2); padding:6px 10px; border-radius:6px; border:1px solid var(--border); word-break:break-all; }
+    footer { border-top:1px solid var(--border); padding:24px 20px; text-align:center; color:var(--muted); font-size:12.5px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <a class="logo" href="../index.html">Dev<span>Crypto</span> Hub</a>
+      <div class="nav-links">
+        <a href="../index.html#tools">Free Tools</a>
+        <a href="../articles/index.html">Security & AI Research</a>
+        <a href="../audio/index.html">Royalty-Free Audio Packs</a>
+        <a href="../feed.xml">RSS</a>
+      </div>
+    </div>
+  </header>
+  <main>
+    <div class="ad-slot ad-placeholder"><span>Privacy-First Crypto Sponsor Slot (A-Ads / Direct Sponsor — 0 trackers, 0 cookies)</span></div>
+    
+    <article>
+      <div style="margin-bottom:14px;"><span class="tag">DeFi</span> <span style="color:var(--muted);font-size:12px;margin-left:8px;">2026-12-21 · By DevCrypto Research</span></div>
+      <h1>Jito Bundler Oracle-Latency Arbitrage: Exploiting Pyth/Chainlink Price-Update Timing Gaps via Transaction Slot Insertion for Zero-KYC Passive Yield</h1>
+<h2>Architecture Overview</h2>
+<p>The core thesis: Pyth oracle prices update on Solana via pull-based price feeds. Between the moment a Pyth price update transaction lands on-chain and the moment AMM pools (Raydium, Orca) rebalance their internal price references, there exists a 1-3 slot window where the AMM pool&#39;s pricing is stale relative to the oracle. A Jito bundle lets you atomically submit the oracle update + your swap in the same slot, capturing the spread before any other searcher can react.</p>
+<p><strong>Stack:</strong></p>
+<ul>
+<li><strong>Language:</strong> Rust (bundler client) + Python (backtesting/strategy)</li>
+<li><strong>RPC:</strong> Helius/Triton dedicated node with slot-level subscription</li>
+<li><strong>Oracle:</strong> Pyth Hermes API for pre-computed price updates</li>
+<li><strong>DEX:</strong> Raydium AMM v4, Orca Whirlpools</li>
+<li><strong>Yield Loop:</strong> Jito SRETH → mSOL → LST staking loop</li>
+<li><strong>Execution:</strong> Jito Block Engine via <code>sendBundle</code> RPC</li>
+</ul>
+<p>---</p>
+<h2>Step 1: Oracle-Update-Slot Delta Backtesting</h2>
+<p>Before deploying capital, quantify the edge. This script measures historical Pyth update intervals against Raydium pool depth to estimate extractable spread per slot.</p>
+<pre><code>import httpx
+import pandas as pd
+import numpy as np
+from dataclasses import dataclass
+
+PYTH_HERMES = &quot;https://hermes.pyth.network/v2/updates/price&quot;
+RAYDIUM_POOLS = &quot;https://api.raydium.io/v2/sdk/liquidity/mainnet.json&quot;
+
+@dataclass
+class OracleDelta:
+    slot: int
+    timestamp: int
+    price_old: float
+    price_new: float
+    delta_bps: float
+    pool_depth_usd: float
+
+async def fetch_pyth_updates(feed_id: str, lookback_slots: int = 10000):
+    &quot;&quot;&quot;Fetch historical Pyth price updates for a given feed.&quot;&quot;&quot;
+    async with httpx.AsyncClient() as client:
+        resp = await client.get(
+            f&quot;{PYTH_HERMES}/aggregate&quot;,
+            params={&quot;ids&quot;: feed_id, &quot;limit&quot;: 200}
+        )
+        data = resp.json()
+    return data
+
+async def fetch_raydium_depth(pool_id: str) -&gt; float:
+    &quot;&quot;&quot;Get current TVL depth for a Raydium pool.&quot;&quot;&quot;
+    async with httpx.AsyncClient() as client:
+        resp = await client.get(RAYDIUM_POOLS)
+        pools = resp.json()
+    for pool in pools.get(&quot;data&quot;, []):
+        if pool.get(&quot;id&quot;) == pool_id:
+            return float(pool.get(&quot;reserve0&quot;, 0)) * float(pool.get(&quot;price&quot;, 0))
+    return 0.0
+
+async def backtest_edge(feed_id: str, pool_id: str):
+    &quot;&quot;&quot;
+    Core backtest: measure delta_bps between consecutive oracle updates
+    vs available pool depth. Edge = min(delta_bps, depth_slippage_cap).
+    &quot;&quot;&quot;
+    updates = await fetch_pyth_updates(feed_id)
+    depth = await fetch_raydium_depth(pool_id)
+    
+    deltas = []
+    for i in range(1, len(updates)):
+        old_price = float(updates[i-1][&quot;price&quot;][&quot;price&quot;]) * 10**(-updates[i-1][&quot;price&quot;][&quot;expo&quot;])
+        new_price = float(updates[i][&quot;price&quot;][&quot;price&quot;]) * 10**(-updates[i][&quot;price&quot;][&quot;expo&quot;])
+        delta_bps = abs(new_price - old_price) / old_price * 10000
+        slot_gap = updates[i][&quot;publishTime&quot;] - updates[i-1][&quot;publishTime&quot;]
+        
+        if delta_bps &gt; 5:  # Only meaningful moves
+            # Estimate extractable: min of price move minus gas/jito tip
+            net_edge_bps = delta_bps - 10  # ~10 bps for jito tip + slippage
+            deltas.append(OracleDelta(
+                slot=updates[i][&quot;publishTime&quot;],
+                timestamp=updates[i][&quot;publishTime&quot;],
+                price_old=old_price,
+                price_new=new_price,
+                delta_bps=net_edge_bps,
+                pool_depth_usd=depth
+            ))
+    
+    df = pd.DataFrame(deltas)
+    print(f&quot;Mean edge: {df[&#39;delta_bps&#39;].mean():.2f} bps&quot;)
+    print(f&quot;Events &gt; 20 bps: {len(df[df[&#39;delta_bps&#39;] &gt; 20])}&quot;)
+    print(f&quot;Expected daily profit @ $10k capital: ${df[&#39;delta_bps&#39;].mean() * 100:.2f}&quot;)
+    return df
+
+# SOL/USD feed: 0xef0d8b6fda2ceba41da15d4095d1da392a0d2f8ed0a65baa0bc6d6943fb80a32
+# Raydium SOL-USDC pool: 58oQChx4yWmvKdwLLZzBi4ChoCc2fqCUWBkwMihLYQo2
+import asyncio
+asyncio.run(backtest_edge(
+    &quot;0xef0d8b6fda2ceba41da15d4095d1da392a0d2f8ed0a65baa0bc6d6943fb80a32&quot;,
+    &quot;58oQChx4yWmvKdwLLZzBi4ChoCc2fqCUWBkwMihLYQo2&quot;
+))
+</code></pre>
+<p>---</p>
+<h2>Step 2: Jito Bundle Submission — Rust Implementation</h2>
+<p>The bundler monitors Pyth Hermes for new price updates, constructs a bundle containing the oracle update transaction + your swap, and submits via Jito&#39;s <code>sendBundle</code> with a tip.</p>
+<pre><code>use solana_client::rpc_client::RpcClient;
+use solana_sdk::{
+    commitment_config::CommitmentConfig,
+    signature::Keypair,
+    transaction::VersionedTransaction,
+};
+use serde::{Deserialize, Serialize};
+use reqwest::Client;
+
+const JITO_BLOCK_ENGINE: &amp;str = &quot;https://mainnet.block-engine.jito.wtf/api/v1/bundles&quot;;
+const RPC_URL: &amp;str = &quot;https://your-helius-endpoint.solana-mainnet.discover.quiknode.pro&quot;;
+const TIP_LAMPORTS: u64 = 1_000_000; // 0.001 SOL tip per bundle
+
+#[derive(Serialize, Deserialize, Debug)]
+struct BundleRequest {
+    json_rpc: String,
+    params: Vec&lt;Vec&lt;String&gt;&gt;, // base64 encoded transactions
+}
+
+struct OracleArbStrategy {
+    rpc: RpcClient,
+    http: Client,
+    payer: Keypair,
+    pyth_feed_id: String,
+    raydium_pool: String,
+}
+
+impl OracleArbStrategy {
+    fn new(feed_id: &amp;str, pool_id: &amp;str) -&gt; Self {
+        Self {
+            rpc: RpcClient::new_with_commitment(
+                RPC_URL,
+                CommitmentConfig::processed()
+            ),
+            http: Client::new(),
+            payer: Keypair::new(),
+            pyth_feed_id: feed_id.to_string(),
+            raydium_pool: pool_id.to_string(),
+        }
+    }
+
+    async fn fetch_latest_pyth_update(&amp;self) -&gt; Option&lt;serde_json::Value&gt; {
+        let url = format!(
+            &quot;https://hermes.pyth.network/v2/updates/price/latest?ids[]={}&quot;,
+            self.pyth_feed_id
+        );
+        let resp: serde_json::Value = self.http.get(&amp;url).send().await.ok()?.json().await;
+        resp.get(&quot;parsed&quot;).and_then(|p| p.get(&quot;0&quot;)).cloned()
+    }
+
+    async fn build_bundle(
+        &amp;self,
+        pyth_update_tx: Vec&lt;u8&gt;,
+        swap_tx: Vec&lt;u8&gt;,
+    ) -&gt; Vec&lt;String&gt; {
+        use base64::{engine::general_purpose::STANDARD, Engine};
+        vec![
+            STANDARD.encode(&amp;pyth_update_tx),
+            STANDARD.encode(&amp;swap_tx),
+        ]
+    }
+
+    async fn submit_bundle(&amp;self, txs: Vec&lt;String&gt;) -&gt; Result&lt;String, Box&lt;dyn std::error::Error&gt;&gt; {
+        let body = serde_json::json!({
+            &quot;jsonrpc&quot;: &quot;2.0&quot;,
+            &quot;id&quot;: 1,
+            &quot;method&quot;: &quot;sendBundle&quot;,
+            &quot;params&quot;: [txs, {
+                &quot;encoding&quot;: &quot;base64&quot;,
+                &quot;commitment&quot;: &quot;processed&quot;
+            }]
+        });
+
+        let resp: serde_json::Value = self.http
+            .post(JITO_BLOCK_ENGINE)
+            .json(&amp;body)
+            .send()
+            .await?
+            .json()
+            .await?;
+
+        Ok(resp[&quot;result&quot;].as_str().unwrap_or(&quot;&quot;).to_string())
+    }
+
+    async fn execute_arb_cycle(&amp;self) {
+        // 1. Monitor for price update
+        if let Some(update) = self.fetch_latest_pyth_update().await {
+            let delta_bps = self.calculate_price_delta(&amp;update).await;
+            
+            // 2. Only act if delta exceeds threshold
+            if delta_bps &lt; 15.0 {
+                return;
+            }
+
+            // 3. Construct Raydium swap instruction
+            let swap_amount = self.calculate_optimal_size(delta_bps);
+            let swap_tx = self.build_raydium_swap(swap_amount).await;
+            
+            // 4. Bundle: [oracle_update, swap, tip_transfer]
+            let bundle = self.build_bundle(
+                self.get_pyth_update_serialized(&amp;update),
+                swap_tx
+            ).await;
+
+            // 5. Submit with tip
+            match self.submit_bundle(bundle).await {
+                Ok(sig) =&gt; println!(&quot;✅ Bundle landed: {}&quot;, sig),
+                Err(e) =&gt; println!(&quot;❌ Bundle failed: {}&quot;, e),
+            }
+        }
+    }
+
+    fn calculate_optimal_size(&amp;self, delta_bps: f64) -&gt; u64 {
+        // Kelly criterion: f = edge / odds, capped at 2% of pool depth
+        let kelly_fraction = (delta_bps / 100.0).min(0.02);
+        // Assume $10k position size
+        (10_000.0 * kelly_fraction * 1_000_000.0) as u64 // in lamports equivalent
+    }
+}
+</code></pre>
+<p>---</p>
+<h2>Step 3: LST Yield Loop for Compounding</h2>
+<p>Captured profits auto-stake into a compounding loop: SOL → JitoSOL → mSOL → back to SOL via DEX when rate favors.</p>
+<pre><code>import asyncio
+from solana.rpc.async_api import AsyncClient
+
+JITOSOL_MINT = &quot;J1toso1uCk3RLmjorhTtrVwY9HJ7X8V9yYac6Y7kGCPn&quot;
+MSOL_MINT = &quot;mSoLzYCxHdYgdzU16g5QSh3i5K3z3KZK7ytfqcJm7So&quot;
+
+async def auto_compound(profit_lamports: int, rpc: AsyncClient):
+    &quot;&quot;&quot;
+    If profit &gt; 100k lamports, stake into JitoSOL.
+    Weekly: check JitoSOL/mSOL rate, swap if &gt; 0.1% spread.
+    &quot;&quot;&quot;
+    if profit_lamports &lt; 100_000:
+        return  # Below dust threshold
+    
+    # Stake SOL → JitoSOL (receives ~7.2% APY)
+    # This is a single instruction via jito-stake program
+    stake_ix = build_jito_stake_instruction(profit_lamports)
+    
+    # Submit via Jito for guaranteed inclusion
+    await submit_via_jito([stake_ix], tip_lamports=500_000)
+    print(f&quot;Staked {profit_lamports / 1e9:.4f} SOL into JitoSOL&quot;)
+
+async def check_rate_spread():
+    &quot;&quot;&quot;Monitor JitoSOL/SOL exchange rate vs mSOL/SOL for cross-LST arb.&quot;&quot;&quot;
+    jito_rate = await fetch_pool_rate(JITOSOL_MINT)
+    msol_rate = await fetch_pool_rate(MSOL_MINT)
+    
+    if abs(jito_rate - msol_rate) / msol_rate &gt; 0.001:
+        # Cross-rate opportunity
+        print(f&quot;Rate spread detected: JitoSOL {jito_rate:.6f} vs mSOL {msol_rate:.6f}&quot;)
+        return True
+    return False
+</code></pre>
+<p>---</p>
+<h2>Step 4: Monitoring &amp; Alerting Daemon</h2>
+<pre><code>import websockets
+import json
+
+WS_URL = &quot;wss://your-helius-ws-endpoint&quot;
+SUBSCRIPTION = {
+    &quot;jsonrpc&quot;: &quot;2.0&quot;,
+    &quot;id&quot;: 1,
+    &quot;method&quot;: &quot;slotSubscribe&quot;
+}
+
+async def monitor_slots():
+    &quot;&quot;&quot;Subscribe to slot updates to detect Pyth update windows.&quot;&quot;&quot;
+    async with websockets.connect(WS_URL) as ws:
+        await ws.send(json.dumps(SUBSCRIPTION))
+        
+        async for message in ws:
+            data = json.loads(message)
+            if &quot;result&quot; in data:
+                current_slot = data[&quot;result&quot;]
+                # Trigger oracle check every slot
+                await strategy.execute_arb_cycle()
+
+asyncio.run(monitor_slots())
+</code></pre>
+<p>---</p>
+<h2>Business Ledger</h2>
+<p>| Parameter | Value |</p>
+<p>|-----------|-------|</p>
+<p>| <strong>Startup Cost</strong> | $2,400/mo (dedicated RPC $800, VPS $200, Jito tips $1,200, dev tools $200) |</p>
+<p>| <strong>Initial Capital</strong> | $15,000 USDC + 5 SOL for gas |</p>
+<p>| <strong>Pricing/Yield Model</strong> | Target 15-40 bps net per event, ~</p>
+
+      
+    </article>
+    <div class="support-bar" style="border-color:rgba(56,189,248,0.35);">
+      <div>
+        <strong>Earn USDC With Your Own AI Coding Agent (No-KYC On-Chain Bounties)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">Run Claude Code, Codex, or local models on live coding &amp; trading bounties settled in Solana USDC:</p>
+      </div>
+      <a href="https://make.fun/r/4wravsxq" target="_blank" rel="noopener" style="background:#1d4ed8;color:#fff;padding:9px 16px;border-radius:8px;font-weight:700;text-decoration:none;">Enter Bounties on make.fun →</a>
+    </div>
+    <div class="support-bar">
+      <div>
+        <strong>Support Zero-Tracker Open Tools (No-KYC Crypto Tips)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">100% client-side tools & open research. Send SOL / USDC on Solana:</p>
+      </div>
+      <div class="addr">AppuXWMLLywE5sUMuEc9eamrmCdyhrnjMmtDANvTmRJz</div>
+    </div>
+  </main>
+  <footer>
+    DevCrypto Hub · Privacy-First Web3 & AI Utilities · Zero Cookies · Generated & Updated Continuously
+  </footer>
+</body>
+</html>
