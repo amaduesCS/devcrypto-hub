@@ -6,7 +6,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 
 > 100% client-side developer calculators, smart contract security tools, x402 / MCP utilities, and royalty-free studio audio packs. Zero cookies, zero logins, zero trackers.
 
-## Interactive Tools (332 Live)
+## Interactive Tools (333 Live)
 | Tool | Category | Live Link |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -323,6 +323,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 | **Cron Expression & CRON_TZ Next-Runs Visualizer** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/cron-expression-timezone-visualizer.html) |
 | **Code Tx - AI代码变更事务预览器** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/code-tx-preview.html) |
 | **CLMM Liquidity Range IL & Fee Yield Calculator** | `DeFi` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/clmm-liquidity-range-il-fee-yield-calculator.html) |
+| **Claude API Quota & Cost Calculator** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/claude-quota-calculator.html) |
 | **Claude Code / OpenClaw / Local LLM Proxy & Env One-Click Config Generator** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/claude-code-openclaw-proxy-config-generator.html) |
 | **Bitcoin PSBT Multisig Step-by-Step Construction & Co-Signer Flow Visualizer** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/bitcoin-psbt-multisig-construction-co-signer.html) |
 | **Base58 ↔ Base32 Validator Address Converter & Decoder** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/base58-base32-convert-validator-address-deco.html) |
