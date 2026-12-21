@@ -4,9 +4,9 @@
 
 ライブサイト: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah-limon.github.io/devcrypto-hub/feed.xml** | AIインデックス: **https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% ブラウザ完結・登録不要・Cookieゼロ。**412 個の開発者ツール**、**547 本のセキュリティ・AI収益化ガイド**、**20 セットのロイヤリティフリー音源**を無料公開中。
+> 100% ブラウザ完結・登録不要・Cookieゼロ。**413 個の開発者ツール**、**547 本のセキュリティ・AI収益化ガイド**、**20 セットのロイヤリティフリー音源**を無料公開中。
 
-## インタラクティブツール一覧 (412)
+## インタラクティブツール一覧 (413)
 - **[Solana Lamports, SOL & Priority Fee Calculator](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html)** (`Solana`) — Convert SOL to Lamports, estimate Solana compute unit priority fees in micro-lamports, and calculate USD cost instantly.
 - **[EVM Wei / Gwei / ETH & Gas Cost Calculator](https://shah-limon.github.io/devcrypto-hub/tools/evm-gas-calculator.html)** (`EVM / Solidity`) — Convert Wei, Gwei, and ETH accurately and estimate EIP-1559 Ethereum, Base, and Arbitrum transaction gas costs.
 - **[DeFi Impermanent Loss & APY/APR Compounding Calculator](https://shah-limon.github.io/devcrypto-hub/tools/defi-il-calculator.html)** (`DeFi Math`) — Simulate Uniswap v2/v3 / Raydium 50-50 liquidity pool impermanent loss vs HODL and compute exact daily compounding APY.
@@ -146,6 +146,7 @@
 - **[Solana Compute Unit Budget Estimator & Callback Exhaustion Analyzer](https://shah-limon.github.io/devcrypto-hub/tools/solana-compute-budget-cu-estimator-callback-.html)** (`Solana`) — Paste any Solana transaction to estimate per-instruction compute unit allocation, detect callback recursion depth, and calculate whether the compute budget ceiling will be exceeded before mainnet submission.
 - **[Solana Compute Budget & Unit Price Calculator](https://shah-limon.github.io/devcrypto-hub/tools/solana-compute-budget-calculator-fund-transa.html)** (`Solana`) — Calculate optimal compute unit limits, transaction fees, and priority fees for Solana transactions with real-time cost estimates in SOL and USD.
 - **[Solana Base58 / Hex / Byte-Array Converter & Validator](https://shah-limon.github.io/devcrypto-hub/tools/solana-base58-hex-key-converter.html)** (`Solana`) — Convert Solana public keys and signatures between Base58, Hex, and JSON uint8 arrays 100% locally in your browser.
+- **[Solana Base58/Base64 Account Data Encoding Decoder](https://shah-limon.github.io/devcrypto-hub/tools/solana-base58-base64-account-data-encoding-d.html)** (`Solana`) — Decode Solana account addresses, transaction signatures, and account data between Base58, Base64, and Hex entirely in your browser for debugging and security audits.
 - **[Solana Address Lookup Table Slot-Window Expiry Audit](https://shah-limon.github.io/devcrypto-hub/tools/solana-alt-address-lookup-table-slot-window-.html)** (`Solana`) — Check whether a Solana Address Lookup Table is still usable for a versioned transaction by comparing its deactivation slot against the chain slot and the 512-slot warmup/deactivation window.
 - **[Solana Address Base58, Ed25519 On-Curve & PDA Off-Curve Verification Tool](https://shah-limon.github.io/devcrypto-hub/tools/solana-address-base58-ed25519-pda-off-curve-.html)** (`Solana`) — Validate Solana base58 addresses, decode to 32-byte public keys, detect Ed25519 on-curve vs PDA off-curve points, and find program-derived addresses offline in-browser.
 - **[Solana Account Rent Exemption Status Checker](https://shah-limon.github.io/devcrypto-hub/tools/solana-account-rent-exemption-status-checker.html)** (`DevTools`) — Instantly check if any Solana account holds the minimum lamport balance required to avoid closure, compute the exact rent-exempt amount for a given data size, and estimate refund lamports from closing accounts.
