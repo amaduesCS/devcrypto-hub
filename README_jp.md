@@ -4,9 +4,9 @@
 
 ライブサイト: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah-limon.github.io/devcrypto-hub/feed.xml** | AIインデックス: **https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% ブラウザ完結・登録不要・Cookieゼロ。**159 個の開発者ツール**、**166 本のセキュリティ・AI収益化ガイド**、**10 セットのロイヤリティフリー音源**を無料公開中。
+> 100% ブラウザ完結・登録不要・Cookieゼロ。**160 個の開発者ツール**、**166 本のセキュリティ・AI収益化ガイド**、**10 セットのロイヤリティフリー音源**を無料公開中。
 
-## インタラクティブツール一覧 (159)
+## インタラクティブツール一覧 (160)
 - **[Solana Lamports, SOL & Priority Fee Calculator](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html)** (`Solana`) — Convert SOL to Lamports, estimate Solana compute unit priority fees in micro-lamports, and calculate USD cost instantly.
 - **[EVM Wei / Gwei / ETH & Gas Cost Calculator](https://shah-limon.github.io/devcrypto-hub/tools/evm-gas-calculator.html)** (`EVM / Solidity`) — Convert Wei, Gwei, and ETH accurately and estimate EIP-1559 Ethereum, Base, and Arbitrum transaction gas costs.
 - **[DeFi Impermanent Loss & APY/APR Compounding Calculator](https://shah-limon.github.io/devcrypto-hub/tools/defi-il-calculator.html)** (`DeFi Math`) — Simulate Uniswap v2/v3 / Raydium 50-50 liquidity pool impermanent loss vs HODL and compute exact daily compounding APY.
@@ -30,6 +30,7 @@
 - **[VPS Price/Performance Calculator - Compare VPS Deals by $/GB RAM](https://shah-limon.github.io/devcrypto-hub/tools/vps-price-compare.html)** (`DevTools`) — Input VPS specs (CPU/RAM/Storage/Bandwidth/Price) to calculate cost-efficiency scores and rank deals
 - **[VPS Cost-per-Token Calculator for AI Workloads](https://shah-limon.github.io/devcrypto-hub/tools/vps-cost-comparator.html)** (`DevTools`) — Compare VPS providers by calculating effective cost per 1M tokens processed for your AI fleet
 - **[VPS Cost Calculator for AI Fleets](https://shah-limon.github.io/devcrypto-hub/tools/vps-cost-calculator.html)** (`DevTools`) — Compare VPS offers and estimate monthly cost for deploying AI agent fleets.
+- **[SVG Model Arena - AI模型SVG生成对比](https://shah-limon.github.io/devcrypto-hub/tools/svg-model-compare.html)** (`AI Agents`) — 输入prompt，并排展示多个AI模型生成的SVG结果对比
 - **[Solidity Storage Slot & ERC-7201 Namespace Calculator](https://shah-limon.github.io/devcrypto-hub/tools/solidity-storage-slot-calculator.html)** (`EVM / Security`) — Compute EVM storage packing layout, mapping slot formulas, and ERC-7201 upgradeable proxy namespace alignment.
 - **[Solidity Storage Layout Upgrade Safety Validator](https://shah-limon.github.io/devcrypto-hub/tools/solidity-storage-layout-upgrade-safety-valid.html)** (`Security`) — Paste two Solidity contract versions and instantly detect storage layout collisions, gaps violations, and unsafe upgrade patterns per OpenZeppelin and Foundry UUPS best practices.
 - **[Solidity Storage Layout Upgrade Breakage Finder](https://shah-limon.github.io/devcrypto-hub/tools/solidity-storage-layout-upgrade-breakage-fin.html)** (`Security`) — Paste your old and new Solidity contract code to instantly detect storage layout collisions, slot gaps, and breaking changes that would corrupt proxy upgrade safety.
