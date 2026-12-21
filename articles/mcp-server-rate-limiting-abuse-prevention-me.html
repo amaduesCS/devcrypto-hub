@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MCP Server Rate Limiting, Abuse Prevention, and Token Metering for Paid Tool Access | DevCrypto Hub</title>
+  <meta name="description" content="Build a middleware layer for MCP servers that enforces per-client token budgets, sliding-window rate limits, and usage-based billing via x402 or Lightning, then publish it as an open-core tool monetized through hosted dashboard subscriptions. Cover the unique challenge of metering at the JSON-RPC transport level where a single request can fan out into multiple tool calls with variable compute costs." />
+  <link rel="canonical" href="https://shah-limon.github.io/devcrypto-hub/articles/mcp-server-rate-limiting-abuse-prevention-me.html" />
+  <meta property="og:title" content="MCP Server Rate Limiting, Abuse Prevention, and Token Metering for Paid Tool Access | DevCrypto Hub" />
+  <meta property="og:description" content="Build a middleware layer for MCP servers that enforces per-client token budgets, sliding-window rate limits, and usage-based billing via x402 or Lightning, then publish it as an open-core tool monetized through hosted dashboard subscriptions. Cover the unique challenge of metering at the JSON-RPC transport level where a single request can fan out into multiple tool calls with variable compute costs." />
+  <meta property="og:url" content="https://shah-limon.github.io/devcrypto-hub/articles/mcp-server-rate-limiting-abuse-prevention-me.html" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="MCP Server Rate Limiting, Abuse Prevention, and Token Metering for Paid Tool Access | DevCrypto Hub" />
+  <meta name="twitter:description" content="Build a middleware layer for MCP servers that enforces per-client token budgets, sliding-window rate limits, and usage-based billing via x402 or Lightning, then publish it as an open-core tool monetized through hosted dashboard subscriptions. Cover the unique challenge of metering at the JSON-RPC transport level where a single request can fan out into multiple tool calls with variable compute costs." />
+  <link rel="alternate" type="application/rss+xml" title="DevCrypto Hub RSS" href="../feed.xml" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"MCP Server Rate Limiting, Abuse Prevention, and Token Metering for Paid Tool Access","description":"Build a middleware layer for MCP servers that enforces per-client token budgets, sliding-window rate limits, and usage-based billing via x402 or Lightning, then publish it as an open-core tool monetized through hosted dashboard subscriptions. Cover the unique challenge of metering at the JSON-RPC transport level where a single request can fan out into multiple tool calls with variable compute costs.","datePublished":"2026-12-21T21:52:04.597Z","author":{"@type":"Organization","name":"DevCrypto Research"},"url":"https://shah-limon.github.io/devcrypto-hub/articles/mcp-server-rate-limiting-abuse-prevention-me.html"}</script>
+  <style>
+    :root { --bg:#0a0e17; --card:#111827; --card2:#192234; --border:#25324a; --text:#e5edf8; --muted:#93a4bd; --accent:#38bdf8; --green:#22c55e; --purple:#a855f7; --mono:ui-monospace,SFMono-Regular,Menlo,monospace; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; line-height:1.65; }
+    a { color:var(--accent); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    header { border-bottom:1px solid var(--border); background:rgba(10,14,23,0.92); backdrop-filter:blur(8px); position:sticky; top:0; z-index:10; }
+    .nav { max-width:1100px; margin:0 auto; padding:14px 20px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; }
+    .logo { font-weight:800; font-size:17px; color:var(--text); letter-spacing:-0.2px; }
+    .logo span { color:var(--accent); }
+    .nav-links { display:flex; gap:16px; flex-wrap:wrap; font-size:14px; font-weight:600; }
+    main { max-width:1100px; margin:0 auto; padding:26px 20px 60px; }
+    .hero { background:linear-gradient(135deg,#111a2e,#151428); border:1px solid var(--border); border-radius:14px; padding:28px; margin-bottom:24px; }
+    .hero h1 { font-size:28px; margin-bottom:8px; }
+    .hero p { color:var(--muted); max-width:740px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:16px; margin-top:16px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-direction:column; gap:8px; }
+    .card h2, .card h3 { font-size:16px; }
+    .card p { color:var(--muted); font-size:13.5px; }
+    .tag { display:inline-block; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700; background:rgba(56,189,248,0.12); color:var(--accent); border:1px solid rgba(56,189,248,0.3); }
+    .tag.green { background:rgba(34,197,94,0.12); color:var(--green); border-color:rgba(34,197,94,0.3); }
+    .tag.purple { background:rgba(168,85,247,0.12); color:var(--purple); border-color:rgba(168,85,247,0.3); }
+    .tool-box { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:22px; margin-top:16px; }
+    label { display:block; font-size:12px; font-weight:600; color:var(--muted); margin:10px 0 4px; }
+    input, select, textarea { width:100%; background:var(--card2); border:1px solid var(--border); color:var(--text); border-radius:8px; padding:10px 12px; font-family:var(--mono); font-size:13px; }
+    button { background:#1d4ed8; color:#fff; border:0; border-radius:8px; padding:9px 16px; font-weight:600; cursor:pointer; margin-top:10px; }
+    button:hover { background:#2563eb; }
+    .result-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px; margin-top:16px; }
+    .stat { background:var(--card2); border:1px solid var(--border); border-radius:8px; padding:12px; }
+    .stat .k { font-size:11px; color:var(--muted); text-transform:uppercase; }
+    .stat .v { font-size:20px; font-weight:700; font-family:var(--mono); color:var(--green); margin-top:4px; word-break:break-all; }
+    pre { background:#060910; border:1px solid var(--border); border-radius:8px; padding:14px; overflow-x:auto; margin:14px 0; font-family:var(--mono); font-size:12.5px; }
+    code { font-family:var(--mono); background:var(--card2); padding:2px 5px; border-radius:4px; font-size:12.5px; }
+    pre code { background:transparent; padding:0; }
+    article h1 { font-size:26px; margin-bottom:10px; }
+    article h2 { font-size:20px; margin:24px 0 10px; border-bottom:1px solid var(--border); padding-bottom:6px; }
+    article h3 { font-size:16px; margin:18px 0 8px; }
+    article p { margin-bottom:12px; color:#d4dfef; }
+    article ul { margin:0 0 14px 22px; color:#d4dfef; }
+    .ad-slot { margin:20px 0; text-align:center; }
+    .ad-placeholder { border:1px dashed var(--border); border-radius:10px; padding:16px; color:var(--muted); font-size:12px; background:rgba(255,255,255,0.02); }
+    .support-bar { margin-top:36px; background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; }
+    .addr { font-family:var(--mono); font-size:12px; background:var(--card2); padding:6px 10px; border-radius:6px; border:1px solid var(--border); word-break:break-all; }
+    footer { border-top:1px solid var(--border); padding:24px 20px; text-align:center; color:var(--muted); font-size:12.5px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <a class="logo" href="../index.html">Dev<span>Crypto</span> Hub</a>
+      <div class="nav-links">
+        <a href="../index.html#tools">Free Tools</a>
+        <a href="../articles/index.html">Security & AI Research</a>
+        <a href="../audio/index.html">Royalty-Free Audio Packs</a>
+        <a href="../feed.xml">RSS</a>
+      </div>
+    </div>
+  </header>
+  <main>
+    <div class="ad-slot ad-placeholder"><span>Privacy-First Crypto Sponsor Slot (A-Ads / Direct Sponsor — 0 trackers, 0 cookies)</span></div>
+    
+    <article>
+      <div style="margin-bottom:14px;"><span class="tag">AI Agents</span> <span style="color:var(--muted);font-size:12px;margin-left:8px;">2026-12-21 · By DevCrypto Research</span></div>
+      <h1>MCP Server Rate Limiting, Abuse Prevention, and Token Metering for Paid Tool Access</h1>
+<h2>The Core Problem: Metering at the JSON-RPC Transport Layer</h2>
+<p>MCP (Model Context Protocol) servers expose tools via JSON-RPC 2.0 over stdio or HTTP. The critical architectural challenge: a single <code>tools/call</code> request can trigger internal fan-out—retrieval pipelines, chained sub-calls, or compute-heavy transformations—making naive per-request metering useless. You need <strong>token-weighted metering</strong> that accounts for actual compute consumed, not just request count.</p>
+<h2>Architecture Overview</h2>
+<pre><code>┌─────────────┐     JSON-RPC      ┌──────────────────┐     HTTP/SSE      ┌─────────────┐
+│  MCP Client  │ ───────────────► │  Metering Proxy   │ ───────────────► │  MCP Server  │
+│  (Agent)     │ ◄─────────────── │  (This Layer)     │ ◄─────────────── │  (Upstream)  │
+└─────────────┘                   └────────┬─────────┘                   └─────────────┘
+                                           │
+                                    ┌──────▼──────┐
+                                    │  Redis/SQLite │
+                                    │  - Token Ledgers
+                                    │  - Rate Windows
+                                    │  - Billing Events
+                                    └─────────────┘
+</code></pre>
+<p>The proxy sits between client and server, intercepting every JSON-RPC frame, estimating token cost pre-dispatch, enforcing budgets, and emitting billing events post-execution.</p>
+<h2>Step 1: Sliding-Window Rate Limiter with Token Weighting</h2>
+<pre><code># rate_limiter.py
+import time
+import redis.asyncio as aioredis
+from dataclasses import dataclass
+
+@dataclass
+class RateLimitConfig:
+    max_requests_per_window: int = 60
+    max_tokens_per_window: int = 100_000
+    window_seconds: int = 60
+    burst_multiplier: float = 2.0
+
+class SlidingWindowTokenLimiter:
+    &quot;&quot;&quot;
+    Dual-axis rate limiter: request count AND token weight.
+    Uses Redis sorted sets for sliding window precision.
+    &quot;&quot;&quot;
+    def __init__(self, redis_url: str, config: RateLimitConfig):
+        self.redis = aioredis.from_url(redis_url)
+        self.config = config
+
+    def _key(self, client_id: str, axis: str) -&gt; str:
+        return f&quot;rl:{client_id}:{axis}&quot;
+
+    async def check_and_consume(self, client_id: str, estimated_tokens: int) -&gt; dict:
+        &quot;&quot;&quot;Returns {&#39;allowed&#39;: bool, &#39;retry_after&#39;: float|None, &#39;remaining&#39;: dict}&quot;&quot;&quot;
+        now = time.time()
+        window_start = now - self.config.window_seconds
+        pipe = self.redis.pipeline()
+
+        # Request count axis
+        req_key = self._key(client_id, &quot;req&quot;)
+        pipe.zremrangebyscore(req_key, &quot;-inf&quot;, window_start)
+        pipe.zadd(req_key, {f&quot;{now}&quot;: now})
+        pipe.zcard(req_key)
+
+        # Token weight axis
+        tok_key = self._key(client_id, &quot;tok&quot;)
+        pipe.zremrangebyscore(tok_key, &quot;-inf&quot;, window_start)
+        pipe.zadd(tok_key, {f&quot;{now}&quot;: estimated_tokens})
+        pipe.zrange(tok_key, 0, -1, withscores=True)
+
+        results = await pipe.execute()
+        req_count = results[2]
+        # Sum token weights in window
+        token_entries = results[5]
+        token_total = sum(float(score) for _, score in token_entries)
+
+        # Set TTL for cleanup
+        await self.redis.expire(req_key, self.config.window_seconds * 2)
+        await self.redis.expire(tok_key, self.config.window_seconds * 2)
+
+        allowed = (
+            req_count &lt;= self.config.max_requests_per_window
+            and token_total &lt;= self.config.max_tokens_per_window
+        )
+
+        retry_after = None
+        if not allowed:
+            oldest = await self.redis.zrange(req_key, 0, 0, withscores=True)
+            if oldest:
+                retry_after = oldest[0][1] + self.config.window_seconds - now
+
+        return {
+            &quot;allowed&quot;: allowed,
+            &quot;retry_after&quot;: retry_after,
+            &quot;remaining&quot;: {
+                &quot;requests&quot;: max(0, self.config.max_requests_per_window - req_count),
+                &quot;tokens&quot;: max(0, self.config.max_tokens_per_window - int(token_total)),
+            },
+        }
+</code></pre>
+<h2>Step 2: Token Cost Estimator for Fan-Out Requests</h2>
+<pre><code># cost_estimator.py
+import tiktoken
+from typing import Any
+
+# Cost multipliers per tool category (configurable per deployment)
+TOOL_COST_MULTIPLIERS = {
+    &quot;search&quot;: 500,          # lightweight retrieval
+    &quot;code_execute&quot;: 15000,  # sandboxed execution
+    &quot;file_read&quot;: 2000,
+    &quot;file_write&quot;: 3000,
+    &quot;web_fetch&quot;: 5000,
+    &quot;database_query&quot;: 8000,
+    &quot;image_generate&quot;: 50000,
+    &quot;default&quot;: 2000,
+}
+
+class TokenCostEstimator:
+    &quot;&quot;&quot;
+    Estimates token-equivalent cost BEFORE dispatch.
+    Critical for pre-auth budget checks.
+    &quot;&quot;&quot;
+    def __init__(self, model: str = &quot;gpt-4&quot;):
+        self.encoder = tiktoken.encoding_for_model(model)
+
+    def estimate_tool_call_cost(self, method: str, params: dict) -&gt; int:
+        &quot;&quot;&quot;
+        Pre-dispatch cost estimation.
+        Accounts for: input tokens + expected output + tool-specific overhead.
+        &quot;&quot;&quot;
+        # Base cost from tool category
+        tool_name = self._extract_tool_name(method, params)
+        base_cost = TOOL_COST_MULTIPLIERS.get(tool_name, TOOL_COST_MULTIPLIERS[&quot;default&quot;])
+
+        # Input token cost
+        input_text = str(params.get(&quot;arguments&quot;, params))
+        input_tokens = len(self.encoder.encode(input_text))
+
+        # Fan-out detection: if params contain nested tool references
+        fan_out_factor = self._detect_fan_out(params)
+
+        return int((base_cost + input_tokens * 4) * fan_out_factor)
+
+    def _extract_tool_name(self, method: str, params: dict) -&gt; str:
+        # MCP tools/call puts tool name in params.name
+        return params.get(&quot;name&quot;, method.split(&quot;/&quot;)[-1])
+
+    def _detect_fan_out(self, params: dict) -&gt; float:
+        &quot;&quot;&quot;Heuristic: nested structures suggest multi-step execution.&quot;&quot;&quot;
+        depth = 0
+        def _count_depth(obj, current=0):
+            nonlocal depth
+            if isinstance(obj, dict):
+                current += 1
+                for v in obj.values():
+                    _count_depth(v, current)
+            elif isinstance(obj, list):
+                current += 1
+                for item in obj:
+                    _count_depth(item, current)
+            depth = max(depth, current)
+
+        _count_depth(params)
+        # Depth &gt; 3 suggests chained operations
+        return min(1.0 + (depth - 2) * 0.5, 5.0)
+
+    def post_execution_adjust(self, actual_response: dict) -&gt; int:
+        &quot;&quot;&quot;Reconcile estimated vs actual token usage after response.&quot;&quot;&quot;
+        response_text = str(actual_response)
+        actual_tokens = len(self.encoder.encode(response_text))
+        return actual_tokens
+</code></pre>
+<h2>Step 3: The Metering Proxy (JSON-RPC Interceptor)</h2>
+<pre><code># proxy.py
+import json
+import asyncio
+from enum import Enum
+from typing import Optional
+from fastapi import FastAPI, Request, HTTPException
+from fastapi.responses import StreamingResponse
+import httpx
+
+from rate_limiter import SlidingWindowTokenLimiter, RateLimitConfig
+from cost_estimator import TokenCostEstimator
+from billing import UsageLedger, BillingEvent
+
+app = FastAPI()
+limiter = SlidingWindowTokenLimiter(&quot;redis://localhost:6379&quot;, RateLimitConfig())
+estimator = TokenCostEstimator()
+ledger = UsageLedger(&quot;postgresql+asyncpg://user:pass@localhost/metering&quot;)
+
+class AuthTier(Enum):
+    FREE = &quot;free&quot;
+    PRO = &quot;pro&quot;
+    ENTERPRISE = &quot;enterprise&quot;
+
+TIER_BUDGETS = {
+    AuthTier.FREE: {&quot;tokens_per_day&quot;: 10_000, &quot;rpm&quot;: 10},
+    AuthTier.PRO: {&quot;tokens_per_day&quot;: 500_000, &quot;rpm&quot;: 100},
+    AuthTier.ENTERPRISE: {&quot;tokens_per_day&quot;: 10_000_000, &quot;rpm&quot;: 1000},
+}
+
+async def resolve_client_tier(api_key: str) -&gt; tuple[str, AuthTier]:
+    &quot;&quot;&quot;Resolve API key to client_id and tier. In production, query your DB.&quot;&quot;&quot;
+    # Placeholder: in production, look up from API keys table
+    return (&quot;client_abc123&quot;, AuthTier.PRO)
+
+@app.post(&quot;/mcp&quot;)
+async def mcp_proxy(request: Request):
+    body = await request.json()
+
+    # Extract JSON-RPC fields
+    method = body.get(&quot;method&quot;, &quot;&quot;)
+    params = body.get(&quot;params&quot;, {})
+    req_id = body.get(&quot;id&quot;)
+
+    # Authenticate
+    api_key = request.headers.get(&quot;X-API-Key&quot;) or request.headers.get(&quot;Authorization&quot;, &quot;&quot;).removeprefix(&quot;Bearer &quot;)
+    if not api_key:
+        raise HTTPException(401, detail=&quot;Missing API key&quot;)
+
+    client_id, tier = await resolve_client_tier(api_key)
+
+    # Pre-dispatch: estimate cost and check budgets
+    if method == &quot;tools/call&quot;:
+        estimated_cost = estimator.estimate_tool_call_cost(method, params)
+    else:
+        estimated_cost = 100  # lightweight calls (list_tools, ping, etc.)
+
+    rate_check = await limiter.check_and_consume(client_id, estimated_cost)
+    if not rate_check[&quot;allowed&quot;]:
+        raise HTTPException(
+            status_code=429,
+            detail={
+                &quot;error&quot;: &quot;rate_limit_exceeded&quot;,
+                &quot;retry_after&quot;: rate_check[&quot;retry_after&quot;],
+                &quot;remaining&quot;: rate_check[&quot;remaining&quot;],
+            },
+            headers={&quot;Retry-After&quot;: str(int(rate_check[&quot;retry_after&quot;] or 60))},
+        )
+
+    # Dispatch to upstream MCP server
+    async with httpx.AsyncClient() as http:
+        upstream_resp = await http.post(
+            &quot;http://localhost:3001/mcp&quot;,  # actual MCP server
+            json=body,
+            headers={&quot;Content-Type&quot;: &quot;application/json&quot;},
+            timeout=120.0,
+        )
+
+    response_data = upstream_resp.json()
+
+    # Post-dispatch: reconcile actual cost
+    if method == &quot;tools/call&quot; and &quot;result&quot; in response_data:
+        actual_cost = estimator.post_execution_adjust(response_data[&quot;result&quot;])
+        # Emit billing event asynchronously
+        asyncio.create_task(
+            ledger.record_event(BillingEvent(
+                client_id=client_id,
+                tier=tier,
+                tool_name=params.get(&quot;name&quot;, &quot;unknown&quot;),
+                estimated_tokens=estimated_cost,
+                actual_tokens=actual_cost,
+                timestamp=request.headers.get(&quot;X-Request-Time&quot;, &quot;&quot;),
+            ))
+        )
+
+    # Inject rate limit headers
+    response_data[&quot;_meta&quot;] = {
+        &quot;rate_limit&quot;: rate_check[&quot;remaining&quot;],
+        &quot;tokens_charged&quot;: estimated_cost,
+    }
+
+    return response_data
+</code></pre>
+<h2>Step 4: Usage Ledger and Billing Event Pipeline</h2>
+<pre><code># billing.py
+from dataclasses import dataclass, asdict
+from datetime import datetime, timezone
+from typing import Optional
+import asyncpg
+
+@dataclass
+class BillingEvent:
+    client_id: str
+    tier: str
+    tool_name: str
+    estimated_tokens: int
+    actual_tokens: int
+    timestamp: str
+    event_id: Optional[str] = None
+
+class UsageLedger:
+    def __init__(self, dsn: str):
+        self.dsn = dsn
+        self.pool: Optional[asyncpg.Pool] = None
+
+    async def _get_pool(self):
+        if not self.pool:
+            self.pool = await asyncpg.create_pool(self.dsn)
+        return self.pool
+
+    async def record_event(self, event: BillingEvent):
+        pool = await self._get_pool()
+        async with pool.acquire() as conn:
+            await conn.execute(&quot;&quot;&quot;
+                INSERT INTO billing_events 
+                    (client_id, tier, tool_name, estimated_tokens, 
+                     actual_tokens, created_at)
+                VALUES ($1, $2, $3, $4, $5, NOW())
+            &quot;&quot;&quot;, event.client_id, event.tier.value if hasattr(event.tier, &#39;value&#39;) else event.tier,
+                event.tool_name, event.estimated_tokens, event.actual_tokens)
+
+    async def get_daily_usage(self, client_id: str) -&gt; dict:
+        pool = await self._get_pool()
+        async with pool.acquire() as conn:
+            row = await conn.fetchrow(&quot;&quot;&quot;
+                SELECT 
+                    SUM(actual_tokens) as total_tokens,
+                    COUNT(*) as call_count,
+                    jsonb_object_agg(tool_name, tool_count) as breakdown
+                FROM (
+                    SELECT tool_name, COUNT(*) as tool_count
+                    FROM billing_events
+                    WHERE client_id = $1 
+                      AND created_at &gt; NOW() - INTERVAL &#39;24 hours&#39;
+                    GROUP BY tool_name
+                ) sub
+            &quot;&quot;&quot;, client_id)
+            return dict(row) if row else {&quot;total_tokens&quot;: 0, &quot;call_count&quot;: 0}
+</code></pre>
+<h2>Step 5: x402 Payment Integration (HTTP 402 Flow)</h2>
+<pre><code># x402_middleware.py
+from fastapi import Request, Response
+import json
+
+X402_HEADER = &quot;X-Payment-Proof&quot;
+
+class X402PaymentGate:
+    &quot;&quot;&quot;
+    Implements the HTTP 402 Payment Required flow for x402.
+    When a client exhausts their free tier, returns 402 with payment requirements.
+    On valid payment proof, extends budget and processes the request.
+    &quot;&quot;&quot;
+    def __init__(self, price_per_1k
+</code></pre>
+
+      
+    </article>
+    <div class="support-bar" style="border-color:rgba(56,189,248,0.35);">
+      <div>
+        <strong>Earn USDC With Your Own AI Coding Agent (No-KYC On-Chain Bounties)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">Run Claude Code, Codex, or local models on live coding &amp; trading bounties settled in Solana USDC:</p>
+      </div>
+      <a href="https://make.fun/r/4wravsxq" target="_blank" rel="noopener" style="background:#1d4ed8;color:#fff;padding:9px 16px;border-radius:8px;font-weight:700;text-decoration:none;">Enter Bounties on make.fun →</a>
+    </div>
+    <div class="support-bar">
+      <div>
+        <strong>Support Zero-Tracker Open Tools (No-KYC Crypto Tips)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">100% client-side tools & open research. Send SOL / USDC on Solana:</p>
+      </div>
+      <div class="addr">AppuXWMLLywE5sUMuEc9eamrmCdyhrnjMmtDANvTmRJz</div>
+    </div>
+  </main>
+  <footer>
+    DevCrypto Hub · Privacy-First Web3 & AI Utilities · Zero Cookies · Generated & Updated Continuously
+  </footer>
+</body>
+</html>
