@@ -6,7 +6,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 
 > 100% client-side developer calculators, smart contract security tools, x402 / MCP utilities, and royalty-free studio audio packs. Zero cookies, zero logins, zero trackers.
 
-## Interactive Tools (196 Live)
+## Interactive Tools (197 Live)
 | Tool | Category | Live Link |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -47,6 +47,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 | **Solidity Delegatecall Storage Slot Collision Static Analyzer** | `Security` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solidity-delegatecall-storage-slot-collision.html) |
 | **Solidity 4-Byte Function Selector & Event Topic0 Calculator** | `EVM / Solidity` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solidity-abi-selector-calculator.html) |
 | **Solana Transaction Wire Size and Serialization Calculator** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-transaction-size-wire-format-serializ.html) |
+| **Solana Transaction Size & Compute Budget Calculator** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-transaction-size-cu-budget-encoder-ca.html) |
 | **Solana Transaction Fee & Remittance Cost Calculator** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-transaction-fee-explainer-remittance-.html) |
 | **Solana Transaction Cost Estimator & Compute Unit Budget Planner** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-transaction-cost-estimator-compute-un.html) |
 | **Token-2022 Transfer Hook Allowlist Diff Audit** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-token2022-transfer-hook-allowlist-dif.html) |
