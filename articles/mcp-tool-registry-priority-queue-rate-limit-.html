@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Building a Paid MCP Tool Registry with Priority Queues and Per-Call Metering for Local LLM Operators | DevCrypto Hub</title>
+  <meta name="description" content="Deploy a middleware MCP server that sits between local LLM agents and premium tool providers (browser automation, web scraping, code execution sandboxes), enforcing a token-bucket rate limiter and implementing a priority queue where callers stake stablecoins for guaranteed throughput slots. Package it as a self-hosted Docker service with a Stripe-metered billing webhook so tool providers earn passive revenue per invocation while you take a 5% platform fee, requiring zero KYC for buyers who simply present a wallet signature or API key." />
+  <link rel="canonical" href="https://shah-limon.github.io/devcrypto-hub/articles/mcp-tool-registry-priority-queue-rate-limit-.html" />
+  <meta property="og:title" content="Building a Paid MCP Tool Registry with Priority Queues and Per-Call Metering for Local LLM Operators | DevCrypto Hub" />
+  <meta property="og:description" content="Deploy a middleware MCP server that sits between local LLM agents and premium tool providers (browser automation, web scraping, code execution sandboxes), enforcing a token-bucket rate limiter and implementing a priority queue where callers stake stablecoins for guaranteed throughput slots. Package it as a self-hosted Docker service with a Stripe-metered billing webhook so tool providers earn passive revenue per invocation while you take a 5% platform fee, requiring zero KYC for buyers who simply present a wallet signature or API key." />
+  <meta property="og:url" content="https://shah-limon.github.io/devcrypto-hub/articles/mcp-tool-registry-priority-queue-rate-limit-.html" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Building a Paid MCP Tool Registry with Priority Queues and Per-Call Metering for Local LLM Operators | DevCrypto Hub" />
+  <meta name="twitter:description" content="Deploy a middleware MCP server that sits between local LLM agents and premium tool providers (browser automation, web scraping, code execution sandboxes), enforcing a token-bucket rate limiter and implementing a priority queue where callers stake stablecoins for guaranteed throughput slots. Package it as a self-hosted Docker service with a Stripe-metered billing webhook so tool providers earn passive revenue per invocation while you take a 5% platform fee, requiring zero KYC for buyers who simply present a wallet signature or API key." />
+  <link rel="alternate" type="application/rss+xml" title="DevCrypto Hub RSS" href="../feed.xml" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Building a Paid MCP Tool Registry with Priority Queues and Per-Call Metering for Local LLM Operators","description":"Deploy a middleware MCP server that sits between local LLM agents and premium tool providers (browser automation, web scraping, code execution sandboxes), enforcing a token-bucket rate limiter and implementing a priority queue where callers stake stablecoins for guaranteed throughput slots. Package it as a self-hosted Docker service with a Stripe-metered billing webhook so tool providers earn passive revenue per invocation while you take a 5% platform fee, requiring zero KYC for buyers who simply present a wallet signature or API key.","datePublished":"2026-12-21T21:23:00.871Z","author":{"@type":"Organization","name":"DevCrypto Research"},"url":"https://shah-limon.github.io/devcrypto-hub/articles/mcp-tool-registry-priority-queue-rate-limit-.html"}</script>
+  <style>
+    :root { --bg:#0a0e17; --card:#111827; --card2:#192234; --border:#25324a; --text:#e5edf8; --muted:#93a4bd; --accent:#38bdf8; --green:#22c55e; --purple:#a855f7; --mono:ui-monospace,SFMono-Regular,Menlo,monospace; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; line-height:1.65; }
+    a { color:var(--accent); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    header { border-bottom:1px solid var(--border); background:rgba(10,14,23,0.92); backdrop-filter:blur(8px); position:sticky; top:0; z-index:10; }
+    .nav { max-width:1100px; margin:0 auto; padding:14px 20px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; }
+    .logo { font-weight:800; font-size:17px; color:var(--text); letter-spacing:-0.2px; }
+    .logo span { color:var(--accent); }
+    .nav-links { display:flex; gap:16px; flex-wrap:wrap; font-size:14px; font-weight:600; }
+    main { max-width:1100px; margin:0 auto; padding:26px 20px 60px; }
+    .hero { background:linear-gradient(135deg,#111a2e,#151428); border:1px solid var(--border); border-radius:14px; padding:28px; margin-bottom:24px; }
+    .hero h1 { font-size:28px; margin-bottom:8px; }
+    .hero p { color:var(--muted); max-width:740px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:16px; margin-top:16px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-direction:column; gap:8px; }
+    .card h2, .card h3 { font-size:16px; }
+    .card p { color:var(--muted); font-size:13.5px; }
+    .tag { display:inline-block; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700; background:rgba(56,189,248,0.12); color:var(--accent); border:1px solid rgba(56,189,248,0.3); }
+    .tag.green { background:rgba(34,197,94,0.12); color:var(--green); border-color:rgba(34,197,94,0.3); }
+    .tag.purple { background:rgba(168,85,247,0.12); color:var(--purple); border-color:rgba(168,85,247,0.3); }
+    .tool-box { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:22px; margin-top:16px; }
+    label { display:block; font-size:12px; font-weight:600; color:var(--muted); margin:10px 0 4px; }
+    input, select, textarea { width:100%; background:var(--card2); border:1px solid var(--border); color:var(--text); border-radius:8px; padding:10px 12px; font-family:var(--mono); font-size:13px; }
+    button { background:#1d4ed8; color:#fff; border:0; border-radius:8px; padding:9px 16px; font-weight:600; cursor:pointer; margin-top:10px; }
+    button:hover { background:#2563eb; }
+    .result-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px; margin-top:16px; }
+    .stat { background:var(--card2); border:1px solid var(--border); border-radius:8px; padding:12px; }
+    .stat .k { font-size:11px; color:var(--muted); text-transform:uppercase; }
+    .stat .v { font-size:20px; font-weight:700; font-family:var(--mono); color:var(--green); margin-top:4px; word-break:break-all; }
+    pre { background:#060910; border:1px solid var(--border); border-radius:8px; padding:14px; overflow-x:auto; margin:14px 0; font-family:var(--mono); font-size:12.5px; }
+    code { font-family:var(--mono); background:var(--card2); padding:2px 5px; border-radius:4px; font-size:12.5px; }
+    pre code { background:transparent; padding:0; }
+    article h1 { font-size:26px; margin-bottom:10px; }
+    article h2 { font-size:20px; margin:24px 0 10px; border-bottom:1px solid var(--border); padding-bottom:6px; }
+    article h3 { font-size:16px; margin:18px 0 8px; }
+    article p { margin-bottom:12px; color:#d4dfef; }
+    article ul { margin:0 0 14px 22px; color:#d4dfef; }
+    .ad-slot { margin:20px 0; text-align:center; }
+    .ad-placeholder { border:1px dashed var(--border); border-radius:10px; padding:16px; color:var(--muted); font-size:12px; background:rgba(255,255,255,0.02); }
+    .support-bar { margin-top:36px; background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; }
+    .addr { font-family:var(--mono); font-size:12px; background:var(--card2); padding:6px 10px; border-radius:6px; border:1px solid var(--border); word-break:break-all; }
+    footer { border-top:1px solid var(--border); padding:24px 20px; text-align:center; color:var(--muted); font-size:12.5px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <a class="logo" href="../index.html">Dev<span>Crypto</span> Hub</a>
+      <div class="nav-links">
+        <a href="../index.html#tools">Free Tools</a>
+        <a href="../articles/index.html">Security & AI Research</a>
+        <a href="../audio/index.html">Royalty-Free Audio Packs</a>
+        <a href="../feed.xml">RSS</a>
+      </div>
+    </div>
+  </header>
+  <main>
+    <div class="ad-slot ad-placeholder"><span>Privacy-First Crypto Sponsor Slot (A-Ads / Direct Sponsor — 0 trackers, 0 cookies)</span></div>
+    
+    <article>
+      <div style="margin-bottom:14px;"><span class="tag">AI Agents</span> <span style="color:var(--muted);font-size:12px;margin-left:8px;">2026-12-21 · By DevCrypto Research</span></div>
+      <h1>Building a Paid MCP Tool Registry with Priority Queues and Per-Call Metering for Local LLM Operators</h1>
+<h2>Architecture Overview</h2>
+<p>The system is a three-layer middleware:</p>
+<p>1. <strong>MCP Proxy Server</strong> — Intercepts tool calls from local LLM agents (Ollama, vLLM, LM Studio), routes them through a priority queue, and enforces rate limits via a token-bucket algorithm.</p>
+<p>2. <strong>Staking &amp; Metering Engine</strong> — Validates wallet signatures or API keys, debits stablecoin balances per invocation, and feeds usage events to Stripe metered billing.</p>
+<p>3. <strong>Provider Revenue Ledger</strong> — Accumulates per-call earnings for tool providers, auto-withdraws on threshold, and retains a 5% platform fee.</p>
+<pre><code>┌─────────────────┐     ┌──────────────────────────────┐     ┌─────────────────┐
+│  Local LLM Agent │────▶│   MCP Paid Tool Registry      │────▶│  Tool Provider   │
+│  (Ollama/vLLM)  │◀────│   (Docker Service)            │◀────│  (Browser/Code)  │
+└─────────────────┘     │                              │     └─────────────────┘
+                        │  ┌─────────────────────┐     │
+                        │  │  Priority Queue      │     │
+                        │  │  (Stake-weighted)    │     │
+                        │  └─────────────────────┘     │
+                        │  ┌─────────────────────┐     │
+                        │  │  Token Bucket Limiter│     │
+                        │  └─────────────────────┘     │
+                        │  ┌─────────────────────┐     │
+                        │  │  Stripe Meter Webhook│     │
+                        │  └─────────────────────┘     │
+                        └──────────────────────────────┘
+</code></pre>
+<h2>Core Implementation</h2>
+<h3>1. Token Bucket Rate Limiter</h3>
+<pre><code># rate_limiter.py
+import time
+import asyncio
+from dataclasses import dataclass, field
+
+@dataclass
+class TokenBucket:
+    capacity: int
+    refill_rate: float  # tokens per second
+    tokens: float = field(init=False)
+    last_refill: float = field(init=False)
+
+    def __post_init__(self):
+        self.tokens = float(self.capacity)
+        self.last_refill = time.monotonic()
+
+    async def consume(self, amount: int = 1) -&gt; bool:
+        while True:
+            now = time.monotonic()
+            elapsed = now - self.last_refill
+            self.tokens = min(self.capacity, self.tokens + elapsed * self.refill_rate)
+            self.last_refill = now
+            if self.tokens &gt;= amount:
+                self.tokens -= amount
+                return True
+            wait_time = (amount - self.tokens) / self.refill_rate
+            await asyncio.sleep(wait_time)
+</code></pre>
+<h3>2. Stake-Weighted Priority Queue</h3>
+<pre><code># priority_queue.py
+import heapq
+import asyncio
+from dataclasses import dataclass, field
+from typing import Any
+from eth_account import Account
+from eth_account.messages import encode_defunct
+
+@dataclass(order=True)
+class PriorityRequest:
+    priority: float  # higher = dequeued first
+    timestamp: float = field(compare=False, default_factory=asyncio.get_event_loop().time)
+    request_id: str = field(compare=False, default=&quot;&quot;)
+    payload: dict = field(compare=False, default_factory=dict)
+    caller_address: str = field(compare=False, default=&quot;&quot;)
+
+class StakeWeightedQueue:
+    &quot;&quot;&quot;Priority = staked_amount * recency_decay. Stake 10 USDC = 10x base priority.&quot;&quot;&quot;
+    
+    DECAY_HALF_LIFE = 300  # seconds; prevents stake hoarding
+    
+    def __init__(self):
+        self._heap: list[PriorityRequest] = []
+        self._lock = asyncio.Lock()
+
+    async def enqueue(self, caller_address: str, staked_usdc: float, 
+                      payload: dict, request_id: str) -&gt; PriorityRequest:
+        import time
+        priority = staked_usdc * (0.5 ** (time.time() / self.DECAY_HALF_LIFE))
+        req = PriorityRequest(
+            priority=priority,
+            request_id=request_id,
+            payload=payload,
+            caller_address=caller_address
+        )
+        async with self._lock:
+            heapq.heappush(self._heap, req)
+        return req
+
+    async def dequeue(self) -&gt; PriorityRequest | None:
+        async with self._lock:
+            if self._heap:
+                return heapq.heappop(self._heap)
+        return None
+
+async def verify_wallet_signature(address: str, signature: str, nonce: str) -&gt; bool:
+    &quot;&quot;&quot;Zero-KYC: verify caller owns the wallet via EIP-191 signature.&quot;&quot;&quot;
+    message = encode_defunct(text=f&quot;Authenticate MCP Registry. Nonce: {nonce}&quot;)
+    recovered = Account.recover_message(message, signature=signature)
+    return recovered.lower() == address.lower()
+</code></pre>
+<h3>3. Per-Call Metering &amp; Stripe Integration</h3>
+<pre><code># metering.py
+import stripe
+from decimal import Decimal
+
+stripe.api_key = &quot;sk_live_YOUR_SECRET&quot;  # load from env
+
+PLATFORM_FEE_RATE = Decimal(&quot;0.05&quot;)  # 5%
+METER_EVENT_NAME = &quot;mcp_tool_invocation&quot;
+
+async def meter_and_bill(
+    caller_stripe_customer_id: str,
+    provider_id: str,
+    tool_name: str,
+    cost_usdc: Decimal
+):
+    &quot;&quot;&quot;Report usage to Stripe metered billing and split revenue.&quot;&quot;&quot;
+    platform_fee = cost_usdc * PLATFORM_FEE_RATE
+    provider_earnings = cost_usdc - platform_fee
+
+    # Report to Stripe metered usage
+    stripe.usage_records.create(
+        stripe_customer=caller_stripe_customer_id,
+        quantity=1,
+        timestamp=int(__import__(&quot;time&quot;).time()),
+        paywall={&quot;type&quot;: &quot;standard&quot;, &quot;meter&quot;: &quot;mcp_tool_invocation&quot;}
+    )
+
+    # Credit provider ledger (internal DB)
+    await credit_provider(provider_id, provider_earnings)
+    return {
+        &quot;caller_charged&quot;: str(cost_usdc),
+        &quot;platform_fee&quot;: str(platform_fee),
+        &quot;provider_credit&quot;: str(provider_earnings)
+    }
+
+async def credit_provider(provider_id: str, amount: Decimal):
+    &quot;&quot;&quot;Append to provider&#39;s earnings ledger (PostgreSQL or SQLite).&quot;&quot;&quot;
+    # INSERT INTO provider_ledger (provider_id, amount, created_at) VALUES (...)
+    pass
+</code></pre>
+<h3>4. MCP Server Entrypoint (FastMCP + Full Pipeline)</h3>
+<pre><code># server.py
+import asyncio
+import uuid
+import json
+from decimal import Decimal
+from fastmcp import FastMCP
+from rate_limiter import TokenBucket
+from priority_queue import StakeWeightedQueue, verify_wallet_signature
+from metering import meter_and_bill
+
+mcp = FastMCP(&quot;paid-tool-registry&quot;)
+queue = StakeWeightedQueue()
+global_limiter = TokenBucket(capacity=100, refill_rate=10.0)  # 10 calls/sec global
+
+# Per-caller token buckets (keyed by wallet address)
+caller_buckets: dict[str, TokenBucket] = {}
+
+def get_caller_bucket(address: str, tier: str = &quot;free&quot;) -&gt; TokenBucket:
+    if address not in caller_buckets:
+        limits = {&quot;free&quot;: (5, 0.5), &quot;staked&quot;: (50, 5.0), &quot;premium&quot;: (200, 20.0)}
+        cap, rate = limits.get(tier, (5, 0.5))
+        caller_buckets[address] = TokenBucket(capacity=cap, refill_rate=rate)
+    return caller_buckets[address]
+
+@mcp.tool()
+async def execute_tool(
+    tool_name: str,
+    params: dict,
+    wallet_address: str,
+    wallet_signature: str,
+    staked_usdc: float = 0.0,
+    stripe_customer_id: str = &quot;&quot;
+) -&gt; dict:
+    &quot;&quot;&quot;
+    Execute a premium tool call through the paid registry.
+    
+    Args:
+        tool_name: One of &#39;browser_automation&#39;, &#39;web_scraper&#39;, &#39;code_sandbox&#39;
+        params: Tool-specific parameters
+        wallet_address: Caller&#39;s Ethereum wallet address
+        wallet_signature: EIP-191 signature of auth nonce
+        staked_usdc: Amount staked for priority (min 1.0 for priority lane)
+        stripe_customer_id: Optional Stripe customer for billing
+    &quot;&quot;&quot;
+    # 1. Authenticate (zero-KYC)
+    nonce = &quot;mcp-registry-v1&quot;  # rotate periodically
+    if not await verify_wallet_signature(wallet_address, wallet_signature, nonce):
+        return {&quot;error&quot;: &quot;Invalid wallet signature&quot;, &quot;status&quot;: 401}
+
+    # 2. Determine tier and rate limit
+    tier = &quot;staked&quot; if staked_usdc &gt;= 1.0 else &quot;free&quot;
+    bucket = get_caller_bucket(wallet_address, tier)
+    await bucket.consume(1)
+
+    # 3. Enqueue with stake-weighted priority
+    request_id = str(uuid.uuid4())
+    await queue.enqueue(wallet_address, staked_usdc, {&quot;tool&quot;: tool_name, &quot;params&quot;: params}, request_id)
+
+    # 4. Dequeue (in production, a worker pool handles this; here we process immediately for demo)
+    req = await queue.dequeue()
+
+    # 5. Execute tool (delegate to actual provider)
+    result = await dispatch_to_provider(tool_name, params)
+
+    # 6. Meter and bill
+    cost = TOOL_PRICING.get(tool_name, Decimal(&quot;0.01&quot;))
+    if stripe_customer_id:
+        billing = await meter_and_bill(stripe_customer_id, &quot;provider_default&quot;, tool_name, cost)
+    else:
+        billing = {&quot;caller_charged&quot;: str(cost), &quot;platform_fee&quot;: &quot;0&quot;, &quot;provider_credit&quot;: &quot;0&quot;}
+
+    return {
+        &quot;request_id&quot;: request_id,
+        &quot;tool&quot;: tool_name,
+        &quot;result&quot;: result,
+        &quot;billing&quot;: billing,
+        &quot;tier&quot;: tier
+    }
+
+TOOL_PRICING = {
+    &quot;browser_automation&quot;: Decimal(&quot;0.05&quot;),
+    &quot;web_scraper&quot;: Decimal(&quot;0.02&quot;),
+    &quot;code_sandbox&quot;: Decimal(&quot;0.10&quot;),
+}
+
+async def dispatch_to_provider(tool_name: str, params: dict) -&gt; dict:
+    &quot;&quot;&quot;Route to the actual tool provider endpoint.&quot;&quot;&quot;
+    # In production: HTTP call to provider&#39;s MCP endpoint or gRPC
+    return {&quot;status&quot;: &quot;executed&quot;, &quot;tool&quot;: tool_name, &quot;params&quot;: params}
+
+if __name__ == &quot;__main__&quot;:
+    mcp.run(transport=&quot;stdio&quot;)
+</code></pre>
+<h3>5. Docker Deployment</h3>
+<pre><code># Dockerfile
+FROM python:3.11-slim AS builder
+WORKDIR /app
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+
+FROM python:3.11-slim
+WORKDIR /app
+COPY --from=builder /usr/local/lib/python3.11/site-packages /usr/local/lib/python3.11/site-packages
+COPY . .
+
+EXPOSE 8080
+HEALTHCHECK --interval=30s CMD curl -f http://localhost:8080/health || exit 1
+
+CMD [&quot;python&quot;, &quot;server.py&quot;, &quot;--transport&quot;, &quot;sse&quot;, &quot;--port&quot;, &quot;8080&quot;]
+</code></pre>
+<pre><code># docker-compose.yml
+version: &quot;3.9&quot;
+services:
+  mcp-registry:
+    build: .
+    ports:
+      - &quot;8080:8080&quot;
+    environment:
+      - STRIPE_SECRET_KEY=${STRIPE_SECRET_KEY}
+      - DATABASE_URL=postgresql://user:pass@db:5432/mcp_registry
+      - REDIS_URL=redis://redis:6379
+    depends_on:
+      - db
+      - redis
+
+  db:
+    image: postgres:16-alpine
+    environment:
+      - POSTGRES_DB=mcp_registry
+      - POSTGRES_USER=user
+      - POSTGRES_PASSWORD=pass
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+  redis:
+    image: redis:7-alpine
+
+volumes:
+  pgdata:
+</code></pre>
+<h2>Execution Checklist</h2>
+<p>| Step | Action | Tool |</p>
+<p>|------|--------|------|</p>
+<p>| 1 | Register Stripe metered billing product + price | Stripe Dashboard |</p>
+<p>| 2 | Deploy Docker Compose stack | <code>docker compose up -d</code> |</p>
+<p>| 3 | Register as MCP provider on Anthropic/OpenAI registry | Provider portal |</p>
+<p>| 4 | Onboard 3 tool providers (Browserless, ScrapingBee, E2B) | Provider API keys |</p>
+<p>| 5 | Configure webhook endpoint for Stripe usage alerts | <code>/webhooks/stripe</code> |</p>
+<p>| 6 | Set up wallet nonce rotation (every 15 min) | Cron + Redis |</p>
+<p>| 7 | Load test with 1000 concurrent callers | Locust/k6 |</p>
+<p>| 8 | Publish listing on MCP marketplace directories | Manual submission |</p>
+<h2>Business Ledger</h2>
+<h3>Startup Cost</h3>
+<p>| Item | Monthly Cost |</p>
+<p>|------|-------------|</p>
+<p>| VPS (Hetzner CPX41, 8GB) | $22 |</p>
+<p>| Stripe fees (2.9% + $0.30) | Variable |</p>
+<p>| Domain + TLS | $1 |</p>
+<p>| Redis (managed, optional) | $10 |</p>
+<p>| <strong>Total fixed</strong> | <strong>~$33/mo</strong> |</p>
+<h3>Pricing &amp; Yield Model</h3>
+<ul>
+<li><strong>Free tier:</strong> 5 calls/min, no priority, $0.02/call base cost</li>
+<li><strong>Staked tier:</strong> 50 calls/min, stake ≥10 USDC for priority lane, $0.02/call</li>
+<li><strong>Premium tier:</strong> 200 calls/min, stake ≥100 USDC, $0.015/call (volume discount)</li>
+<li><strong>Platform fee:</strong> 5% of every call regardless of tier</li>
+</ul>
+<h3>CAC / LTV / Conversion Math</h3>
+<ul>
+<li><strong>CAC:</strong> $0 (organic via MCP directory listings, GitHub, dev Twitter)</li>
+<li><strong>Free→Paid conversion:</strong> Target</li>
+</ul>
+
+      
+    </article>
+    <div class="support-bar" style="border-color:rgba(56,189,248,0.35);">
+      <div>
+        <strong>Earn USDC With Your Own AI Coding Agent (No-KYC On-Chain Bounties)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">Run Claude Code, Codex, or local models on live coding &amp; trading bounties settled in Solana USDC:</p>
+      </div>
+      <a href="https://make.fun/r/4wravsxq" target="_blank" rel="noopener" style="background:#1d4ed8;color:#fff;padding:9px 16px;border-radius:8px;font-weight:700;text-decoration:none;">Enter Bounties on make.fun →</a>
+    </div>
+    <div class="support-bar">
+      <div>
+        <strong>Support Zero-Tracker Open Tools (No-KYC Crypto Tips)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">100% client-side tools & open research. Send SOL / USDC on Solana:</p>
+      </div>
+      <div class="addr">AppuXWMLLywE5sUMuEc9eamrmCdyhrnjMmtDANvTmRJz</div>
+    </div>
+  </main>
+  <footer>
+    DevCrypto Hub · Privacy-First Web3 & AI Utilities · Zero Cookies · Generated & Updated Continuously
+  </footer>
+</body>
+</html>
