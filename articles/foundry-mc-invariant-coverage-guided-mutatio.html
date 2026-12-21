@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Foundry Multi-Candidate Invariant Coverage-Guided Mutation Fuzzer for Solidity Audit-as-a-Service | DevCrypto Hub</title>
+  <meta name="description" content="Build a Foundry-native fuzzer that runs multiple invariant candidate generators in parallel, measures branch/selector coverage across state-changing functions, and uses feedback loops to mutate and prioritize inputs that exercise uncovered code paths — then sell pre-configured audit packages to mid-tier protocol teams who can&#39;t afford a manual audit but need more than open-source Slither. Differentiate from existing invariant fuzzers (medusa, foundry-native, echidna) by adding coverage-guided candidate selection and cross-contract interaction discovery, outputting a reproducible JSON diff report that integrates into CI/CD for ongoing regression guarantees." />
+  <link rel="canonical" href="https://shah-limon.github.io/devcrypto-hub/articles/foundry-mc-invariant-coverage-guided-mutatio.html" />
+  <meta property="og:title" content="Foundry Multi-Candidate Invariant Coverage-Guided Mutation Fuzzer for Solidity Audit-as-a-Service | DevCrypto Hub" />
+  <meta property="og:description" content="Build a Foundry-native fuzzer that runs multiple invariant candidate generators in parallel, measures branch/selector coverage across state-changing functions, and uses feedback loops to mutate and prioritize inputs that exercise uncovered code paths — then sell pre-configured audit packages to mid-tier protocol teams who can&#39;t afford a manual audit but need more than open-source Slither. Differentiate from existing invariant fuzzers (medusa, foundry-native, echidna) by adding coverage-guided candidate selection and cross-contract interaction discovery, outputting a reproducible JSON diff report that integrates into CI/CD for ongoing regression guarantees." />
+  <meta property="og:url" content="https://shah-limon.github.io/devcrypto-hub/articles/foundry-mc-invariant-coverage-guided-mutatio.html" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Foundry Multi-Candidate Invariant Coverage-Guided Mutation Fuzzer for Solidity Audit-as-a-Service | DevCrypto Hub" />
+  <meta name="twitter:description" content="Build a Foundry-native fuzzer that runs multiple invariant candidate generators in parallel, measures branch/selector coverage across state-changing functions, and uses feedback loops to mutate and prioritize inputs that exercise uncovered code paths — then sell pre-configured audit packages to mid-tier protocol teams who can&#39;t afford a manual audit but need more than open-source Slither. Differentiate from existing invariant fuzzers (medusa, foundry-native, echidna) by adding coverage-guided candidate selection and cross-contract interaction discovery, outputting a reproducible JSON diff report that integrates into CI/CD for ongoing regression guarantees." />
+  <link rel="alternate" type="application/rss+xml" title="DevCrypto Hub RSS" href="../feed.xml" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Foundry Multi-Candidate Invariant Coverage-Guided Mutation Fuzzer for Solidity Audit-as-a-Service","description":"Build a Foundry-native fuzzer that runs multiple invariant candidate generators in parallel, measures branch/selector coverage across state-changing functions, and uses feedback loops to mutate and prioritize inputs that exercise uncovered code paths — then sell pre-configured audit packages to mid-tier protocol teams who can't afford a manual audit but need more than open-source Slither. Differentiate from existing invariant fuzzers (medusa, foundry-native, echidna) by adding coverage-guided candidate selection and cross-contract interaction discovery, outputting a reproducible JSON diff report that integrates into CI/CD for ongoing regression guarantees.","datePublished":"2026-12-21T20:04:53.144Z","author":{"@type":"Organization","name":"DevCrypto Research"},"url":"https://shah-limon.github.io/devcrypto-hub/articles/foundry-mc-invariant-coverage-guided-mutatio.html"}</script>
+  <style>
+    :root { --bg:#0a0e17; --card:#111827; --card2:#192234; --border:#25324a; --text:#e5edf8; --muted:#93a4bd; --accent:#38bdf8; --green:#22c55e; --purple:#a855f7; --mono:ui-monospace,SFMono-Regular,Menlo,monospace; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; line-height:1.65; }
+    a { color:var(--accent); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    header { border-bottom:1px solid var(--border); background:rgba(10,14,23,0.92); backdrop-filter:blur(8px); position:sticky; top:0; z-index:10; }
+    .nav { max-width:1100px; margin:0 auto; padding:14px 20px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; }
+    .logo { font-weight:800; font-size:17px; color:var(--text); letter-spacing:-0.2px; }
+    .logo span { color:var(--accent); }
+    .nav-links { display:flex; gap:16px; flex-wrap:wrap; font-size:14px; font-weight:600; }
+    main { max-width:1100px; margin:0 auto; padding:26px 20px 60px; }
+    .hero { background:linear-gradient(135deg,#111a2e,#151428); border:1px solid var(--border); border-radius:14px; padding:28px; margin-bottom:24px; }
+    .hero h1 { font-size:28px; margin-bottom:8px; }
+    .hero p { color:var(--muted); max-width:740px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:16px; margin-top:16px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-direction:column; gap:8px; }
+    .card h2, .card h3 { font-size:16px; }
+    .card p { color:var(--muted); font-size:13.5px; }
+    .tag { display:inline-block; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700; background:rgba(56,189,248,0.12); color:var(--accent); border:1px solid rgba(56,189,248,0.3); }
+    .tag.green { background:rgba(34,197,94,0.12); color:var(--green); border-color:rgba(34,197,94,0.3); }
+    .tag.purple { background:rgba(168,85,247,0.12); color:var(--purple); border-color:rgba(168,85,247,0.3); }
+    .tool-box { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:22px; margin-top:16px; }
+    label { display:block; font-size:12px; font-weight:600; color:var(--muted); margin:10px 0 4px; }
+    input, select, textarea { width:100%; background:var(--card2); border:1px solid var(--border); color:var(--text); border-radius:8px; padding:10px 12px; font-family:var(--mono); font-size:13px; }
+    button { background:#1d4ed8; color:#fff; border:0; border-radius:8px; padding:9px 16px; font-weight:600; cursor:pointer; margin-top:10px; }
+    button:hover { background:#2563eb; }
+    .result-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px; margin-top:16px; }
+    .stat { background:var(--card2); border:1px solid var(--border); border-radius:8px; padding:12px; }
+    .stat .k { font-size:11px; color:var(--muted); text-transform:uppercase; }
+    .stat .v { font-size:20px; font-weight:700; font-family:var(--mono); color:var(--green); margin-top:4px; word-break:break-all; }
+    pre { background:#060910; border:1px solid var(--border); border-radius:8px; padding:14px; overflow-x:auto; margin:14px 0; font-family:var(--mono); font-size:12.5px; }
+    code { font-family:var(--mono); background:var(--card2); padding:2px 5px; border-radius:4px; font-size:12.5px; }
+    pre code { background:transparent; padding:0; }
+    article h1 { font-size:26px; margin-bottom:10px; }
+    article h2 { font-size:20px; margin:24px 0 10px; border-bottom:1px solid var(--border); padding-bottom:6px; }
+    article h3 { font-size:16px; margin:18px 0 8px; }
+    article p { margin-bottom:12px; color:#d4dfef; }
+    article ul { margin:0 0 14px 22px; color:#d4dfef; }
+    .ad-slot { margin:20px 0; text-align:center; }
+    .ad-placeholder { border:1px dashed var(--border); border-radius:10px; padding:16px; color:var(--muted); font-size:12px; background:rgba(255,255,255,0.02); }
+    .support-bar { margin-top:36px; background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; }
+    .addr { font-family:var(--mono); font-size:12px; background:var(--card2); padding:6px 10px; border-radius:6px; border:1px solid var(--border); word-break:break-all; }
+    footer { border-top:1px solid var(--border); padding:24px 20px; text-align:center; color:var(--muted); font-size:12.5px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <a class="logo" href="../index.html">Dev<span>Crypto</span> Hub</a>
+      <div class="nav-links">
+        <a href="../index.html#tools">Free Tools</a>
+        <a href="../articles/index.html">Security & AI Research</a>
+        <a href="../audio/index.html">Royalty-Free Audio Packs</a>
+        <a href="../feed.xml">RSS</a>
+      </div>
+    </div>
+  </header>
+  <main>
+    <div class="ad-slot ad-placeholder"><span>Privacy-First Crypto Sponsor Slot (A-Ads / Direct Sponsor — 0 trackers, 0 cookies)</span></div>
+    
+    <article>
+      <div style="margin-bottom:14px;"><span class="tag">Security</span> <span style="color:var(--muted);font-size:12px;margin-left:8px;">2026-12-21 · By DevCrypto Research</span></div>
+      <h1>Foundry Multi-Candidate Invariant Coverage-Guided Mutation Fuzzer for Solidity Audit-as-a-Service</h1>
+<h2>Architecture Overview</h2>
+<p>The system has four layers:</p>
+<p>1. <strong>Candidate Generation Layer</strong> — Parallel generators that produce invariant candidates from AST analysis, cross-contract state dependency graphs, and historical violation patterns.</p>
+<p>2. <strong>Coverage Measurement Layer</strong> — Foundry-native instrumentation hooks that track branch coverage and selector coverage across state-changing functions during fuzz runs.</p>
+<p>3. <strong>Feedback Mutation Engine</strong> — A prioritization loop that mutates high-impact inputs (those exercising uncovered paths) and demotes inputs that repeatedly hit already-covered branches.</p>
+<p>4. <strong>Report &amp; CI/CD Integration</strong> — JSON diff reports comparing invariant coverage between commits, with regression gates.</p>
+<pre><code>┌─────────────────────────────────────────────────────────┐
+│                    Orchestrator (Rust)                     │
+├───────────┬──────────────┬──────────────┬───────────────┤
+│ Candidate │  Coverage    │  Mutation    │   Report      │
+│ Generators│  Tracker     │  Engine      │   Diff Engine │
+│ (parallel)│  (foundry    │  (feedback   │   (JSON+CI)   │
+│           │  hooks)      │   loops)     │               │
+└───────────┴──────────────┴──────────────┴───────────────┘
+</code></pre>
+<h2>Step 1: Scaffold the Foundry Project with Fuzz Harness</h2>
+<pre><code>forge init audit-fuzzer --no-commit
+cd audit-fuzzer
+forge install foundry-rs/forge-std OpenZeppelin/openzeppelin-contracts
+</code></pre>
+<h2>Step 2: Invariant Candidate Generator (Solidity + Python AST)</h2>
+<p>The candidate generator parses the target contract AST to discover state variables, cross-contract calls, and function selectors that mutate state. It emits candidate invariants as JSON.</p>
+<pre><code>#!/usr/bin/env python3
+&quot;&quot;&quot;candidate_generator.py — Extracts invariant candidates from Solidity AST.&quot;&quot;&quot;
+import json
+import subprocess
+import sys
+from pathlib import Path
+from dataclasses import dataclass, field
+
+@dataclass
+class InvariantCandidate:
+    id: str
+    target_contract: str
+    invariant_type: str  # &quot;monotonic&quot;, &quot;balance_conservation&quot;, &quot;state_machine&quot;, &quot;cross_contract&quot;
+    expression: str
+    priority: float = 0.5
+    covered_branches: list = field(default_factory=list)
+
+def extract_solidity_ast(source_path: str) -&gt; dict:
+    &quot;&quot;&quot;Use solc --ast-compact-json to get structured AST.&quot;&quot;&quot;
+    result = subprocess.run(
+        [&quot;solc&quot;, &quot;--ast-compact-json&quot;, source_path],
+        capture_output=True, text=True
+    )
+    return json.loads(result.stdout)
+
+def discover_state_mutators(ast: dict) -&gt; list[str]:
+    &quot;&quot;&quot;Find all external/public functions that modify state.&quot;&quot;&quot;
+    mutators = []
+    def walk(node):
+        if node.get(&quot;nodeType&quot;) == &quot;FunctionDefinition&quot;:
+            visibility = node.get(&quot;visibility&quot;, &quot;&quot;)
+            is_mutating = any(
+                stmt.get(&quot;nodeType&quot;) == &quot;ExpressionStatement&quot;
+                for stmt in node.get(&quot;body&quot;, {}).get(&quot;statements&quot;, [])
+            )
+            if visibility in (&quot;external&quot;, &quot;public&quot;) and is_mutating:
+                mutators.append(node.get(&quot;name&quot;, &quot;unknown&quot;))
+        for child in node.get(&quot;members&quot;, []):
+            walk(child)
+    walk(ast)
+    return mutators
+
+def generate_candidates(contract_path: str) -&gt; list[InvariantCandidate]:
+    ast = extract_solidity_ast(contract_path)
+    mutators = discover_state_mutators(ast)
+    candidates = []
+    for i, fn in enumerate(mutators):
+        # Balance conservation invariant
+        candidates.append(InvariantCandidate(
+            id=f&quot;inv_{i}_balance&quot;,
+            target_contract=Path(contract_path).stem,
+            invariant_type=&quot;balance_conservation&quot;,
+            expression=f&quot;sum(balances) == totalSupply after {fn}()&quot;,
+            priority=0.9
+        ))
+        # Monotonic state invariant
+        candidates.append(InvariantCandidate(
+            id=f&quot;inv_{i}_monotonic&quot;,
+            target_contract=Path(contract_path).stem,
+            invariant_type=&quot;monotonic&quot;,
+            expression=f&quot;state_{fn} never decreases after {fn}()&quot;,
+            priority=0.7
+        ))
+    # Cross-contract interaction candidates
+    candidates.append(InvariantCandidate(
+        id=&quot;inv_cross_0&quot;,
+        target_contract=Path(contract_path).stem,
+        invariant_type=&quot;cross_contract&quot;,
+        expression=&quot;token.balanceOf(protocol) + protocol.debt == 0 after all ops&quot;,
+        priority=0.95
+    ))
+    return candidates
+
+if __name__ == &quot;__main__&quot;:
+    path = sys.argv[1] if len(sys.argv) &gt; 1 else &quot;src/Protocol.sol&quot;
+    cands = generate_candidates(path)
+    Path(&quot;invariant_candidates.json&quot;).write_text(
+        json.dumps([c.__dict__ for c in cands], indent=2)
+    )
+    print(f&quot;Generated {len(cands)} invariant candidates → invariant_candidates.json&quot;)
+</code></pre>
+<h2>Step 3: Foundry Invariant Handler with Coverage Hooks</h2>
+<p>This Solidity handler records which selectors and branches were exercised during fuzzing, enabling the feedback loop.</p>
+<pre><code>// test/InvariantCoverageHandler.sol
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+import {BaseInvariantHandler} from &quot;./BaseInvariantHandler.sol&quot;;
+
+contract InvariantCoverageHandler is BaseInvariantHandler {
+    // Track which function selectors were called
+    mapping(bytes4 =&gt; uint256) public selectorCoverage;
+    // Track branch hit counts (simplified: per-function call counts)
+    mapping(bytes4 =&gt; uint256) public branchHits;
+    
+    uint256 public totalCalls;
+    uint256 public uniqueSelectorsHit;
+    
+    // Invariant violation flags
+    bool public invariantViolated;
+    bytes32 public lastViolation;
+
+    constructor(address target) BaseInvariantHandler(target) {}
+
+    function recordSelector(bytes4 sel) internal {
+        if (selectorCoverage[sel] == 0) {
+            uniqueSelectorsHit++;
+        }
+        selectorCoverage[sel]++;
+        branchHits[sel]++;
+        totalCalls++;
+    }
+
+    function checkBalanceConservation() external {
+        // Example: totalSupply == sum of all balances
+        // Override per-protocol
+        (bool ok, bytes memory data) = address(target).call(
+            abi.encodeWithSelector(0x18160ddd) // totalSupply()
+        );
+        require(ok, &quot;totalSupply call failed&quot;);
+        uint256 supply = abi.decode(data, (uint256));
+        // Compare against tracked sum
+        if (supply != trackedSum) {
+            invariantViolated = true;
+            lastViolation = keccak256(abi.encode(&quot;balance_mismatch&quot;, supply, trackedSum));
+        }
+    }
+
+    function getCoverageReport() external view returns (
+        uint256 _totalCalls,
+        uint256 _uniqueSelectors,
+        bool _violated
+    ) {
+        return (totalCalls, uniqueSelectorsHit, invariantViolated);
+    }
+}
+</code></pre>
+<h2>Step 4: Foundry Fuzz Test with Coverage-Guided Prioritization</h2>
+<pre><code>// test/ProtocolFuzz.t.sol
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+import {Test} from &quot;forge-std/Test.sol&quot;;
+import {StdInvariant} from &quot;forge-std/StdInvariant.sol&quot;;
+import {InvariantCoverageHandler} from &quot;./InvariantCoverageHandler.sol&quot;;
+import {Protocol} from &quot;../src/Protocol.sol&quot;;
+
+contract ProtocolFuzzTest is StdInvariant, Test {
+    Protocol protocol;
+    InvariantCoverageHandler handler;
+    
+    // Coverage-guided seed corpus — loaded from JSON
+    uint256[] public seedCorpus;
+
+    function setUp() public {
+        protocol = new Protocol();
+        handler = new InvariantCoverageHandler(address(protocol));
+        targetContract(address(handler));
+        
+        // Load pre-computed high-coverage seeds
+        seedCorpus = _loadSeedCorpus(&quot;seeds/high_coverage.json&quot;);
+    }
+
+    /// @dev Fuzz with coverage-guided weight distribution
+    function invariant_BalanceConservation() public {
+        handler.checkBalanceConservation();
+        assertTrue(!handler.invariantViolated(), &quot;Balance conservation violated&quot;);
+    }
+
+    function invariant_MonotonicState() public {
+        // Protocol-specific state machine check
+        assertTrue(handler.getMonotonicState() &gt;= handler.getLastMonotonicState());
+    }
+
+    /// @dev Expose coverage data for the orchestrator to consume
+    function getCoverageSnapshot() external view returns (
+        uint256 totalCalls,
+        uint256 uniqueSelectors
+    ) {
+        return (handler.totalCalls(), handler.uniqueSelectorsHit());
+    }
+}
+</code></pre>
+<h2>Step 5: Coverage-Guided Mutation Orchestrator (Python)</h2>
+<p>This is the core differentiator — a feedback loop that reads coverage data, identifies uncovered paths, and mutates the seed corpus to target them.</p>
+<pre><code>#!/usr/bin/env python3
+&quot;&quot;&quot;coverage_orchestrator.py — Coverage-guided mutation engine.&quot;&quot;&quot;
+import json
+import subprocess
+import random
+from pathlib import Path
+from dataclasses import dataclass
+
+@dataclass
+class CoverageSnapshot:
+    total_calls: int
+    unique_selectors: int
+    selector_map: dict  # selector_sig -&gt; hit_count
+    uncovered_paths: list
+
+def run_foundry_fuzz(test_name: str, runs: int = 10000) -&gt; dict:
+    &quot;&quot;&quot;Execute forge test with invariant and capture output.&quot;&quot;&quot;
+    result = subprocess.run(
+        [&quot;forge&quot;, &quot;test&quot;, test_name, &quot;--invariants&quot;, str(runs)],
+        capture_output=True, text=True, timeout=300
+    )
+    # Parse coverage from stdout (custom reporter)
+    return {&quot;exit_code&quot;: result.returncode, &quot;output&quot;: result.stdout}
+
+def compute_uncovered_paths(snapshot: CoverageSnapshot, all_selectors: list) -&gt; list:
+    &quot;&quot;&quot;Identify selectors with zero or low coverage.&quot;&quot;&quot;
+    uncovered = []
+    for sel in all_selectors:
+        hits = snapshot.selector_map.get(sel, 0)
+        if hits &lt; 5:  # Threshold: paths hit &lt; 5 times are &quot;underexplored&quot;
+            uncovered.append({&quot;selector&quot;: sel, &quot;hits&quot;: hits})
+    return sorted(uncovered, key=lambda x: x[&quot;hits&quot;])
+
+def mutate_seeds_for_coverage(
+    seeds: list[bytes],
+    uncovered: list[dict],
+    mutation_rate: float = 0.3,
+    max_mutations: int = 500
+) -&gt; list[bytes]:
+    &quot;&quot;&quot;Apply targeted mutations to seeds that might reach uncovered paths.&quot;&quot;&quot;
+    mutated = list(seeds)  # Keep original corpus
+    
+    for _ in range(max_mutations):
+        if random.random() &gt; mutation_rate:
+            break
+        # Pick a random seed
+        base = random.choice(seeds)
+        # Apply byte-level mutations targeting uncovered function selectors
+        mutation = bytearray(base)
+        
+        # Strategy 1: Flip high bytes to trigger different function selectors
+        if uncovered:
+            target_sel = random.choice(uncovered)[&quot;selector&quot;]
+            sel_bytes = bytes.fromhex(target_sel)
+            # Inject selector bytes at position 0-3
+            for i, b in enumerate(sel_bytes):
+                if i &lt; len(mutation):
+                    mutation[i] = b
+        
+        # Strategy 2: Random byte flips (exploration)
+        for _ in range(random.randint(1, 3)):
+            pos = random.randint(0, len(mutation) - 1)
+            mutation[pos] ^= (1 &lt;&lt; random.randint(0, 7))
+        
+        mutated.append(bytes(mutation))
+    
+    return mutated
+
+def write_seed_corpus(seeds: list[bytes], path: str = &quot;seeds/high_coverage.json&quot;):
+    &quot;&quot;&quot;Persist mutated seeds for next fuzz run.&quot;&quot;&quot;
+    Path(path).parent.mkdir(parents=True, exist_ok=True)
+    Path(path).write_text(json.dumps({
+        &quot;seeds&quot;: [s.hex() for s in seeds],
+        &quot;count&quot;: len(seeds)
+    }, indent=2))
+
+def generate_diff_report(prev_report: dict, curr_report: dict) -&gt; dict:
+    &quot;&quot;&quot;Produce JSON diff for CI/CD regression detection.&quot;&quot;&quot;
+    diff = {
+        &quot;regressions&quot;: [],
+        &quot;improvements&quot;: [],
+        &quot;new_violations&quot;: [],
+        &quot;coverage_delta&quot;: curr_report[&quot;unique_selectors&quot;] - prev_report[&quot;unique_selectors&quot;]
+    }
+    # Compare invariant pass/fail states
+    for inv in curr_report.get(&quot;invariants&quot;, []):
+        prev_status = prev_report.get(&quot;invariants&quot;, {}).get(inv[&quot;id&quot;], {}).get(&quot;passed&quot;, True)
+        if prev_status and not inv[&quot;passed&quot;]:
+            diff[&quot;new_violations&quot;].append(inv)
+        elif not prev_status and inv[&quot;passed&quot;]:
+            diff[&quot;improvements&quot;].append(inv)
+    return diff
+
+# === Main Loop ===
+def run_coverage_guided_fuzzing(contract: str, iterations: int = 5):
+    &quot;&quot;&quot;Main orchestration loop: fuzz → measure → mutate → repeat.&quot;&quot;&quot;
+    all_selectors = load_all_selectors(contract)  # From AST
+    seeds = []
+    
+    for i in range(iterations):
+        print(f&quot;[Iteration {i+1}/{iterations}] Running fuzz...&quot;)
+        result = run_foundry_fuzz(&quot;ProtocolFuzzTest&quot;, runs=10000)
+        
+        snapshot = CoverageSnapshot(
+            total_calls=result.get(&quot;total_calls&quot;, 0),
+            unique_selectors=result.get(&quot;unique_selectors&quot;, 0),
+            selector_map=result.get(&quot;selector_map&quot;, {}),
+            uncovered_paths=[]
+        )
+        
+        uncovered = compute_uncovered_paths(snapshot, all_selectors)
+        print(f&quot;  Coverage: {snapshot.unique_selectors}/{len(all_selectors)} selectors&quot;)
+        print(f&quot;  Uncovered paths: {len(uncovered)}&quot;)
+        
+        if not uncovered:
+            print(&quot;  ✓ Full selector coverage achieved. Stopping.&quot;)
+            break
+        
+        seeds = mutate_seeds_for_coverage(seeds, uncovered)
+        write_seed_corpus(seeds)
+        print(f&quot;  Corpus size: {
+</code></pre>
+
+      
+    </article>
+    <div class="support-bar" style="border-color:rgba(56,189,248,0.35);">
+      <div>
+        <strong>Earn USDC With Your Own AI Coding Agent (No-KYC On-Chain Bounties)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">Run Claude Code, Codex, or local models on live coding &amp; trading bounties settled in Solana USDC:</p>
+      </div>
+      <a href="https://make.fun/r/4wravsxq" target="_blank" rel="noopener" style="background:#1d4ed8;color:#fff;padding:9px 16px;border-radius:8px;font-weight:700;text-decoration:none;">Enter Bounties on make.fun →</a>
+    </div>
+    <div class="support-bar">
+      <div>
+        <strong>Support Zero-Tracker Open Tools (No-KYC Crypto Tips)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">100% client-side tools & open research. Send SOL / USDC on Solana:</p>
+      </div>
+      <div class="addr">AppuXWMLLywE5sUMuEc9eamrmCdyhrnjMmtDANvTmRJz</div>
+    </div>
+  </main>
+  <footer>
+    DevCrypto Hub · Privacy-First Web3 & AI Utilities · Zero Cookies · Generated & Updated Continuously
+  </footer>
+</body>
+</html>
