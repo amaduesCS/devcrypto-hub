@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EIP-7702 Delegation Designator Lifecycle: Stale Authority, Mass-Revocation Gas Griefing, and Cross-Chain Delegation Replay Audit Checklist | DevCrypto Hub</title>
+  <meta name="description" content="Map the five critical failure modes of EIP-7702 delegated accounts — orphaned code delegations after upgrade abandonment, gas-griefing via forced bulk revocations, cross-chain nonce reuse of signed delegation payloads, re-entrancy through fallback delegation targets, and silent authority drift when a delegated EOA becomes a smart-contract wallet — and ship a reproducible Foundry test matrix that surfaces each exploit class. Package the checklist as a paid audit template for teams shipping account-abstraction wallets that adopt EIP-7702 delegation in 2026." />
+  <link rel="canonical" href="https://shah-limon.github.io/devcrypto-hub/articles/eip7702-delegation-lifecycle-expiration-revo.html" />
+  <meta property="og:title" content="EIP-7702 Delegation Designator Lifecycle: Stale Authority, Mass-Revocation Gas Griefing, and Cross-Chain Delegation Replay Audit Checklist | DevCrypto Hub" />
+  <meta property="og:description" content="Map the five critical failure modes of EIP-7702 delegated accounts — orphaned code delegations after upgrade abandonment, gas-griefing via forced bulk revocations, cross-chain nonce reuse of signed delegation payloads, re-entrancy through fallback delegation targets, and silent authority drift when a delegated EOA becomes a smart-contract wallet — and ship a reproducible Foundry test matrix that surfaces each exploit class. Package the checklist as a paid audit template for teams shipping account-abstraction wallets that adopt EIP-7702 delegation in 2026." />
+  <meta property="og:url" content="https://shah-limon.github.io/devcrypto-hub/articles/eip7702-delegation-lifecycle-expiration-revo.html" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="EIP-7702 Delegation Designator Lifecycle: Stale Authority, Mass-Revocation Gas Griefing, and Cross-Chain Delegation Replay Audit Checklist | DevCrypto Hub" />
+  <meta name="twitter:description" content="Map the five critical failure modes of EIP-7702 delegated accounts — orphaned code delegations after upgrade abandonment, gas-griefing via forced bulk revocations, cross-chain nonce reuse of signed delegation payloads, re-entrancy through fallback delegation targets, and silent authority drift when a delegated EOA becomes a smart-contract wallet — and ship a reproducible Foundry test matrix that surfaces each exploit class. Package the checklist as a paid audit template for teams shipping account-abstraction wallets that adopt EIP-7702 delegation in 2026." />
+  <link rel="alternate" type="application/rss+xml" title="DevCrypto Hub RSS" href="../feed.xml" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"EIP-7702 Delegation Designator Lifecycle: Stale Authority, Mass-Revocation Gas Griefing, and Cross-Chain Delegation Replay Audit Checklist","description":"Map the five critical failure modes of EIP-7702 delegated accounts — orphaned code delegations after upgrade abandonment, gas-griefing via forced bulk revocations, cross-chain nonce reuse of signed delegation payloads, re-entrancy through fallback delegation targets, and silent authority drift when a delegated EOA becomes a smart-contract wallet — and ship a reproducible Foundry test matrix that surfaces each exploit class. Package the checklist as a paid audit template for teams shipping account-abstraction wallets that adopt EIP-7702 delegation in 2026.","datePublished":"2026-12-21T21:54:18.530Z","author":{"@type":"Organization","name":"DevCrypto Research"},"url":"https://shah-limon.github.io/devcrypto-hub/articles/eip7702-delegation-lifecycle-expiration-revo.html"}</script>
+  <style>
+    :root { --bg:#0a0e17; --card:#111827; --card2:#192234; --border:#25324a; --text:#e5edf8; --muted:#93a4bd; --accent:#38bdf8; --green:#22c55e; --purple:#a855f7; --mono:ui-monospace,SFMono-Regular,Menlo,monospace; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; line-height:1.65; }
+    a { color:var(--accent); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    header { border-bottom:1px solid var(--border); background:rgba(10,14,23,0.92); backdrop-filter:blur(8px); position:sticky; top:0; z-index:10; }
+    .nav { max-width:1100px; margin:0 auto; padding:14px 20px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; }
+    .logo { font-weight:800; font-size:17px; color:var(--text); letter-spacing:-0.2px; }
+    .logo span { color:var(--accent); }
+    .nav-links { display:flex; gap:16px; flex-wrap:wrap; font-size:14px; font-weight:600; }
+    main { max-width:1100px; margin:0 auto; padding:26px 20px 60px; }
+    .hero { background:linear-gradient(135deg,#111a2e,#151428); border:1px solid var(--border); border-radius:14px; padding:28px; margin-bottom:24px; }
+    .hero h1 { font-size:28px; margin-bottom:8px; }
+    .hero p { color:var(--muted); max-width:740px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:16px; margin-top:16px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-direction:column; gap:8px; }
+    .card h2, .card h3 { font-size:16px; }
+    .card p { color:var(--muted); font-size:13.5px; }
+    .tag { display:inline-block; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700; background:rgba(56,189,248,0.12); color:var(--accent); border:1px solid rgba(56,189,248,0.3); }
+    .tag.green { background:rgba(34,197,94,0.12); color:var(--green); border-color:rgba(34,197,94,0.3); }
+    .tag.purple { background:rgba(168,85,247,0.12); color:var(--purple); border-color:rgba(168,85,247,0.3); }
+    .tool-box { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:22px; margin-top:16px; }
+    label { display:block; font-size:12px; font-weight:600; color:var(--muted); margin:10px 0 4px; }
+    input, select, textarea { width:100%; background:var(--card2); border:1px solid var(--border); color:var(--text); border-radius:8px; padding:10px 12px; font-family:var(--mono); font-size:13px; }
+    button { background:#1d4ed8; color:#fff; border:0; border-radius:8px; padding:9px 16px; font-weight:600; cursor:pointer; margin-top:10px; }
+    button:hover { background:#2563eb; }
+    .result-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px; margin-top:16px; }
+    .stat { background:var(--card2); border:1px solid var(--border); border-radius:8px; padding:12px; }
+    .stat .k { font-size:11px; color:var(--muted); text-transform:uppercase; }
+    .stat .v { font-size:20px; font-weight:700; font-family:var(--mono); color:var(--green); margin-top:4px; word-break:break-all; }
+    pre { background:#060910; border:1px solid var(--border); border-radius:8px; padding:14px; overflow-x:auto; margin:14px 0; font-family:var(--mono); font-size:12.5px; }
+    code { font-family:var(--mono); background:var(--card2); padding:2px 5px; border-radius:4px; font-size:12.5px; }
+    pre code { background:transparent; padding:0; }
+    article h1 { font-size:26px; margin-bottom:10px; }
+    article h2 { font-size:20px; margin:24px 0 10px; border-bottom:1px solid var(--border); padding-bottom:6px; }
+    article h3 { font-size:16px; margin:18px 0 8px; }
+    article p { margin-bottom:12px; color:#d4dfef; }
+    article ul { margin:0 0 14px 22px; color:#d4dfef; }
+    .ad-slot { margin:20px 0; text-align:center; }
+    .ad-placeholder { border:1px dashed var(--border); border-radius:10px; padding:16px; color:var(--muted); font-size:12px; background:rgba(255,255,255,0.02); }
+    .support-bar { margin-top:36px; background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; }
+    .addr { font-family:var(--mono); font-size:12px; background:var(--card2); padding:6px 10px; border-radius:6px; border:1px solid var(--border); word-break:break-all; }
+    footer { border-top:1px solid var(--border); padding:24px 20px; text-align:center; color:var(--muted); font-size:12.5px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <a class="logo" href="../index.html">Dev<span>Crypto</span> Hub</a>
+      <div class="nav-links">
+        <a href="../index.html#tools">Free Tools</a>
+        <a href="../articles/index.html">Security & AI Research</a>
+        <a href="../audio/index.html">Royalty-Free Audio Packs</a>
+        <a href="../feed.xml">RSS</a>
+      </div>
+    </div>
+  </header>
+  <main>
+    <div class="ad-slot ad-placeholder"><span>Privacy-First Crypto Sponsor Slot (A-Ads / Direct Sponsor — 0 trackers, 0 cookies)</span></div>
+    
+    <article>
+      <div style="margin-bottom:14px;"><span class="tag">Security</span> <span style="color:var(--muted);font-size:12px;margin-left:8px;">2026-12-21 · By DevCrypto Research</span></div>
+      <h1>EIP-7702 Delegation Designator Lifecycle: Stale Authority, Mass-Revocation Gas Griefing, and Cross-Chain Delegation Replay Audit Checklist</h1>
+<h2>Architecture Overview</h2>
+<p>EIP-7702 introduces <code>SET_CODE_DELEGATION_TRANSACTION_TYPE</code> (type 0x04), allowing EOAs to temporarily delegate execution to arbitrary contract code via a <code>delegation_designator</code> tuple: <code>(address designated_contract, bytes22 selector)</code>. The delegation is encoded as an <code>0xef0100 || address</code> code fragment stored directly in the EOA&#39;s account storage slot. This creates a fundamentally new attack surface: the EOA&#39;s code is mutable, its authority is transferable, and the delegation payload is a signed, replayable structure.</p>
+<p>The lifecycle spans four phases: <strong>designation</strong> (user signs delegation), <strong>activation</strong> (tx inclusion sets code), <strong>operation</strong> (calls execute via delegatecall semantics), and <strong>revocation</strong> (user clears or replaces delegation). Each phase boundary is a failure mode.</p>
+<h2>Five Critical Failure Modes</h2>
+<h3>Failure Mode 1: Orphaned Code Delegations After Upgrade Abandonment</h3>
+<p>When a smart-contract wallet upgrades its implementation but fails to revoke the EOA&#39;s delegation pointing at the old implementation, calls continue executing stale logic. The delegation designator is never auto-cleared on contract self-destruct or proxy migration.</p>
+<pre><code>// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.28;
+
+contract DelegationRegistry {
+    struct DelegationRecord {
+        address delegator;      // EOA address
+        address target;         // delegated implementation
+        uint256 designatedAt;   // block.timestamp
+        bool active;
+    }
+
+    mapping(address =&gt; DelegationRecord) public delegations;
+    address[] public allDelegators;
+
+    event DelegationSet(address indexed delegator, address target, uint256 timestamp);
+    event DelegationRevoked(address indexed delegator, address indexed oldTarget);
+
+    function setDelegation(address target) external {
+        require(target != address(0), &quot;zero target&quot;);
+        delegations[msg.sender] = DelegationRecord({
+            delegator: msg.sender,
+            target: target,
+            designatedAt: block.timestamp,
+            active: true
+        });
+        if (delegations[msg.sender].target == address(0)) {
+            allDelegators.push(msg.sender);
+        }
+        emit DelegationSet(msg.sender, target, block.timestamp);
+    }
+
+    function revokeDelegation() external {
+        address oldTarget = delegations[msg.sender].target;
+        delete delegations[msg.sender];
+        emit DelegationRevoked(msg.sender, oldTarget);
+    }
+
+    function getActiveDelegators() external view returns (address[] memory) {
+        return allDelegators;
+    }
+}
+</code></pre>
+<p><strong>Audit Check:</strong> Verify that wallet upgrade paths (UUPS <code>upgradeToAndCall</code>, transparent proxy migrations) emit events or trigger hooks that force delegation revocation. Grep for any <code>_upgradeTo</code> path that lacks a corresponding <code>revokeDelegation()</code> call path.</p>
+<h3>Failure Mode 2: Gas-Griefing via Forced Bulk Revocations</h3>
+<p>An attacker can force a user to revoke N delegations by creating conditions where stale delegations block critical operations. If a wallet tracks delegations on-chain in an array, bulk revocation is O(n) and the attacker can inflate n by triggering repeated designation/revocation cycles on the user&#39;s behalf (via permit-style signatures or relayer abuse).</p>
+<pre><code>// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.28;
+
+import {EIP7702Utils} from &quot;./EIP7702Utils.sol&quot;;
+
+contract RevocationGuard {
+    // Tracks all delegations a user has ever set
+    mapping(address =&gt; address[]) private _delegationHistory;
+
+    function recordDelegation(address user, address target) external {
+        _delegationHistory[user].push(target);
+    }
+
+    // CRITICAL: This is griefable — attacker can inflate history
+    function revokeAll() external {
+        address[] storage history = _delegationHistory[msg.sender];
+        uint256 len = history.length;
+        for (uint256 i; i &lt; len; unchecked) {
+            // Each revocation costs ~5000 gas (SSTORE clear)
+            // Attacker can force len &gt; 200 to push cost &gt; 1M gas
+            EIP7702Utils.clearDelegation(history[i]);
+            history[i] = address(0);
+        }
+        delete _delegationHistory[msg.sender];
+    }
+
+    function delegationCount(address user) external view returns (uint256) {
+        return _delegationHistory[user].length;
+    }
+}
+
+library EIP7702Utils {
+    // EIP-7702 delegation is stored as code: 0xef0100 ++ address(20 bytes)
+    // Clearing requires setting the code to empty — done via
+    // a type-0x04 tx with empty designator
+    function clearDelegation(address target) internal {
+        // In production: send type-4 tx with delegation = (address(0), &quot;&quot;)
+        // Here we model the accounting
+        require(target != address(0), &quot;already clear&quot;);
+    }
+}
+</code></pre>
+<p><strong>Mitigation Pattern:</strong> Use a sparse Merkle tree or incremental state clearing. Cap the delegation history per-user at protocol level. Charge a dynamic fee proportional to history length.</p>
+<h3>Failure Mode 3: Cross-Chain Nonce Reuse of Signed Delegation Payloads</h3>
+<p>EIP-7702 delegation payloads are signed EIP-712 structures. If the <code>chainId</code> field is omitted or hardcoded, a delegation signed on Chain A can be replayed on Chain B. This is especially dangerous for multi-chain account-abstraction wallets that use the same signing infrastructure.</p>
+<pre><code>// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.28;
+
+contract DelegationPayloadValidator {
+    bytes32 public immutable DELEGATION_TYPEHASH;
+    bytes32 public immutable DOMAIN_TYPEHASH;
+
+    struct DelegationPayload {
+        address delegator;
+        address target;
+        uint256 nonce;
+        uint256 chainId;    // MUST be validated
+        uint256 expiry;
+    }
+
+    constructor() {
+        DELEGATION_TYPEHASH = keccak256(
+            &quot;DelegationPayload(address delegator,address target,uint256 nonce,uint256 chainId,uint256 expiry)&quot;
+        );
+        DOMAIN_TYPEHASH = keccak256(
+            &quot;EIP712Domain(uint256 chainId,address verifyingContract)&quot;
+        );
+    }
+
+    function validateDelegation(
+        DelegationPayload calldata payload,
+        bytes calldata signature
+    ) external view returns (bool) {
+        // CRITICAL CHECK: chainId must match current chain
+        require(payload.chainId == block.chainid, &quot;CHAIN_REPLAY&quot;);
+        require(payload.expiry &gt; block.timestamp, &quot;EXPIRED&quot;);
+        require(payload.nonce &gt;= _currentNonce(payload.delegator), &quot;STALE_NONCE&quot;);
+
+        bytes32 structHash = keccak256(abi.encode(
+            DELEGATION_TYPEHASH,
+            payload.delegator,
+            payload.target,
+            payload.nonce,
+            payload.chainId,
+            payload.expiry
+        ));
+
+        bytes32 domainSeparator = keccak256(abi.encode(
+            DOMAIN_TYPEHASH,
+            block.chainid,
+            address(this)
+        ));
+
+        bytes32 digest = keccak256(abi.encodePacked(
+            &quot;\x19\x01&quot;, domainSeparator, structHash
+        ));
+
+        address recovered = ECDSA.recover(digest, signature);
+        return recovered == payload.delegator;
+    }
+
+    mapping(address =&gt; uint256) private _nonces;
+
+    function _currentNonce(address account) internal view returns (uint256) {
+        return _nonces[account];
+    }
+}
+</code></pre>
+<p><strong>Audit Check:</strong> Verify that every signed delegation structure includes <code>chainId</code> in both the EIP-712 domain separator AND the struct hash. Test with <code>vm.chainId()</code> manipulation in Foundry.</p>
+<h3>Failure Mode 4: Re-entrancy Through Fallback Delegation Targets</h3>
+<p>When an EOA delegates to a contract, that contract&#39;s <code>fallback()</code> or <code>receive()</code> executes in the EOA&#39;s context. If the fallback target makes external calls without guards, a malicious callee can re-enter the EOA&#39;s context and drain funds before the first call completes.</p>
+<pre><code>// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.28;
+
+// This is the code that gets delegated onto an EOA via EIP-7702
+contract DelegatedEOAHandler {
+    mapping(address =&gt; uint256) public balances;
+
+    // VULNERABLE: No reentrancy guard
+    function executeCall(address to, uint256 value) external {
+        (bool success, ) = to.call{value: value}(&quot;&quot;);
+        require(success, &quot;call failed&quot;);
+        // Attacker&#39;s fallback re-enters here
+        balances[msg.sender] -= value;
+    }
+
+    function deposit() external payable {
+        balances[msg.sender] += msg.value;
+    }
+
+    // Fallback that auto-executes — DANGEROUS
+    fallback() external payable {
+        if (msg.value &gt; 0 &amp;&amp; msg.data.length &gt; 0) {
+            // Attacker controls msg.data via the EOA call
+            // This can trigger arbitrary re-entrancy
+            (bool s, ) = address(this).call(msg.data);
+            require(s);
+        }
+    }
+}
+
+// FIXED VERSION
+contract DelegatedEOAHandlerFixed {
+    mapping(address =&gt; uint256) public balances;
+    uint256 private _locked = 1;
+
+    modifier nonReentrant() {
+        require(_locked == 1, &quot;REENTRANCY&quot;);
+        _locked = 2;
+        _;
+        _locked = 1;
+    }
+
+    function executeCall(address to, uint256 value) external nonReentrant {
+        (bool success, ) = to.call{value: value}(&quot;&quot;);
+        require(success, &quot;call failed&quot;);
+        balances[msg.sender] -= value;
+    }
+
+    function deposit() external payable {
+        balances[msg.sender] += msg.value;
+    }
+
+    // NO blind fallback forwarding
+    fallback() external payable {
+        revert(&quot;NO_FALLBACK_DELEGATION&quot;);
+    }
+}
+</code></pre>
+<h3>Failure Mode 5: Silent Authority Drift When Delegated EOA Becomes Smart-Contract Wallet</h3>
+<p>When a user upgrades their EOA to a smart-contract wallet (via account migration), existing EIP-7702 delegations persist. The new contract wallet may not be aware of the delegation, leading to authority drift — the old delegated code still executes for certain call patterns.</p>
+<pre><code>// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.28;
+
+contract SmartWalletMigrator {
+    address public originalEOA;
+    address public newWallet;
+    bool public migrated;
+
+    // Tracks what was delegated before migration
+    mapping(bytes32 =&gt; bool) public preMigrationDelegations;
+
+    function migrateToWallet(address _newWallet) external {
+        require(!migrated, &quot;ALREADY_MIGRATED&quot;);
+        require(_newWallet != address(0));
+
+        // CRITICAL: Must enumerate and revoke all active delegations
+        // before migration completes
+        _revokeAllDelegations();
+
+        originalEOA = msg.sender;
+        newWallet = _newWallet;
+        migrated = true;
+
+        emit WalletMigrated(msg.sender, _newWallet);
+    }
+
+    function _revokeAllDelegations() internal {
+        // Read current delegation from EOA code slot
+        // In EIP-7702: code at EOA address = 0xef0100 ++ target
+        // Must send type-4 tx to clear
+        // This is the step teams forget
+        assembly {
+            let codeSize := extcodesize(originalEOA)
+            if gt(codeSize, 21) {
+                let code := extcodecopy(originalEOA, 0, 0, 23)
+                let prefix := and(code, 0xffffffffff000000000000000000000000000000000000000000)
+                if eq(prefix, 0xef01000000000000000000000000000000000000000000000000000000) {
+                    let target := and(code, 0xffffffffffffffffffffffffffffffffffffffff)
+                    preMigrationDelegations[target] = true
+                }
+            }
+        }
+    }
+
+    event WalletMigrated(address indexed oldEOA, address indexed newWallet);
+}
+</code></pre>
+<h2>Foundry Test Matrix</h2>
+<pre><code>// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.28;
+
+import {Test} from &quot;forge-std/Test.sol&quot;;
+import {DelegationPayloadValidator} from &quot;../src/DelegationPayloadValidator.sol&quot;;
+import {DelegatedEOAHandler, DelegatedEOAHandlerFixed} from &quot;../src/DelegatedEOAHandler.sol&quot;;
+
+contract EIP7702SecurityTestMatrix is Test {
+    DelegationPayloadValidator public validator;
+    DelegatedEOAHandler public vulnerable;
+    DelegatedEOAHandlerFixed public fixed;
+
+    address internal user = makeAddr(&quot;user&quot;);
+    address internal attacker = makeAddr(&quot;attacker&quot;);
+
+    function setUp() public {
+        validator = new DelegationPayloadValidator();
+        vulnerable = new DelegatedEOAHandler();
+        fixed = new DelegatedEOAHandlerFixed();
+
+        vm.deal(user, 100 ether);
+        vm.deal(attacker, 100 ether);
+    }
+
+    // ===== FAILURE MODE 1: Orphaned Delegation =====
+    function test_OrphanedDelegationPersistsAfterUpgrade() public {
+        // Simulate: user delegates to V1, V1 is &quot;upgraded&quot; to V
+</code></pre>
+
+      
+    </article>
+    <div class="support-bar" style="border-color:rgba(56,189,248,0.35);">
+      <div>
+        <strong>Earn USDC With Your Own AI Coding Agent (No-KYC On-Chain Bounties)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">Run Claude Code, Codex, or local models on live coding &amp; trading bounties settled in Solana USDC:</p>
+      </div>
+      <a href="https://make.fun/r/4wravsxq" target="_blank" rel="noopener" style="background:#1d4ed8;color:#fff;padding:9px 16px;border-radius:8px;font-weight:700;text-decoration:none;">Enter Bounties on make.fun →</a>
+    </div>
+    <div class="support-bar">
+      <div>
+        <strong>Support Zero-Tracker Open Tools (No-KYC Crypto Tips)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">100% client-side tools & open research. Send SOL / USDC on Solana:</p>
+      </div>
+      <div class="addr">AppuXWMLLywE5sUMuEc9eamrmCdyhrnjMmtDANvTmRJz</div>
+    </div>
+  </main>
+  <footer>
+    DevCrypto Hub · Privacy-First Web3 & AI Utilities · Zero Cookies · Generated & Updated Continuously
+  </footer>
+</body>
+</html>
