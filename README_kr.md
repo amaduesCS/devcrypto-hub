@@ -4,9 +4,9 @@
 
 라이브 사이트: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah-limon.github.io/devcrypto-hub/feed.xml** | AI 인덱스: **https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% 브라우저 로컬 실행 · 로그인/쿠키 없음. **170개 개발자 유틸리티**, **187개 보안·AI 수익화 가이드**, **11개 로열티 프리 오디오 팩** 무료 제공.
+> 100% 브라우저 로컬 실행 · 로그인/쿠키 없음. **171개 개발자 유틸리티**, **187개 보안·AI 수익화 가이드**, **11개 로열티 프리 오디오 팩** 무료 제공.
 
-## 무료 온라인 도구 (170개 라이브)
+## 무료 온라인 도구 (171개 라이브)
 - **[Solana Lamports, SOL & Priority Fee Calculator](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html)** (`Solana`) — Convert SOL to Lamports, estimate Solana compute unit priority fees in micro-lamports, and calculate USD cost instantly.
 - **[EVM Wei / Gwei / ETH & Gas Cost Calculator](https://shah-limon.github.io/devcrypto-hub/tools/evm-gas-calculator.html)** (`EVM / Solidity`) — Convert Wei, Gwei, and ETH accurately and estimate EIP-1559 Ethereum, Base, and Arbitrum transaction gas costs.
 - **[DeFi Impermanent Loss & APY/APR Compounding Calculator](https://shah-limon.github.io/devcrypto-hub/tools/defi-il-calculator.html)** (`DeFi Math`) — Simulate Uniswap v2/v3 / Raydium 50-50 liquidity pool impermanent loss vs HODL and compute exact daily compounding APY.
@@ -71,6 +71,7 @@
 - **[Solana Account Rent Exemption Status Checker](https://shah-limon.github.io/devcrypto-hub/tools/solana-account-rent-exemption-status-checker.html)** (`DevTools`) — Instantly check if any Solana account holds the minimum lamport balance required to avoid closure, compute the exact rent-exempt amount for a given data size, and estimate refund lamports from closing accounts.
 - **[Regex ReDoS Backtracking Complexity Analyzer](https://shah-limon.github.io/devcrypto-hub/tools/regex-redos-backtracking-catastrophic-comple.html)** (`DevTools`) — Detect catastrophic backtracking, nested quantifiers, and polynomial ReDoS risk in JavaScript and PCRE regex patterns entirely client-side.
 - **[Regex ReDoS Backtracking Analyzer](https://shah-limon.github.io/devcrypto-hub/tools/regex-redos-backtracking-analyzer-client.html)** (`DevTools`) — Detect catastrophic backtracking and ReDoS risk in JavaScript regular expressions with a client-side pattern analyzer and safe test harness.
+- **[Regex ReDoS Backtracking Analyzer (Client-Side)](https://shah-limon.github.io/devcrypto-hub/tools/regex-redos-backtracking-analyzer-client-sid.html)** (`DevTools`) — Detect catastrophic backtracking and exponential regex denial-of-service risk in JavaScript, PCRE, and RE2 patterns entirely in your browser.
 - **[Client-Side Regex PII Scrubber & Log Redactor](https://shah-limon.github.io/devcrypto-hub/tools/regex-pii-scrubber-log-redactor-browser.html)** (`DevTools`) — Redact emails, IPs, API keys, JWTs, and custom regex patterns from logs and text entirely in your browser with no upload.
 - **[Zero-Upload Regex Live Debugger & Capture Group Inspector](https://shah-limon.github.io/devcrypto-hub/tools/regex-live-debugger-cheat-sheet.html)** (`DevTools`) — Test JavaScript regular expressions with flags, highlight matches, inspect capture groups, and generate code snippets.
 - **[Go Regex Deadlock & Fatal Error Detector](https://shah-limon.github.io/devcrypto-hub/tools/regex-deadlock-goroutine-fatal-error-detecto.html)** (`DevTools`) — Client-side tool that parses Go source code to detect regex compilation errors, potential deadlocks in goroutine/channel patterns, and unhandled fatal errors before runtime.
