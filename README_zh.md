@@ -4,9 +4,9 @@
 
 在线站点：**https://shah-limon.github.io/devcrypto-hub/** ｜ RSS：**https://shah-limon.github.io/devcrypto-hub/feed.xml** ｜ AI 索引：**https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **33 款免费开发/链上/AI 计算器**、**33 篇实战安全与无 KYC 变现蓝图**，以及 **7 套免版权游戏音乐与音效包**。
+> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **34 款免费开发/链上/AI 计算器**、**33 篇实战安全与无 KYC 变现蓝图**，以及 **7 套免版权游戏音乐与音效包**。
 
-## 免费在线工具（已上线 33 款）
+## 免费在线工具（已上线 34 款）
 | 工具名称 | 分类 | 在线直达 |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -35,6 +35,7 @@
 | **2026 LLM API vs Local GPU Cost & Break-Even Calculator** | `Local AI` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/llm-api-cost-comparator.html) |
 | **JWT Security Auditor: alg=none, Expiry & Claim Inspector** | `Security` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/jwt-security-auditor-workbench.html) |
 | **JSON to TypeScript Interface & Zod Schema Generator** | `DevTools` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/json-schema-typescript-converter.html) |
+| **EVM Deployment Bytecode Verification Diff Checker** | `EVM` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/evm-deployment-bytecode-verification-diff-ch.html) |
 | **EVM Calldata & 4-Byte Selector Decoder** | `EVM` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/evm-calldata-4byte-selector-decoder.html) |
 | **ERC-4337 Paymaster Gas Sponsorship & Billing Engine** | `EVM` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/erc4337-paymaster-gas-sponsorship-billing-engine.html) |
 | **EIP-7702 Delegation Authorization Security Linter** | `EVM` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/eip7702-delegation-authorization-security-li.html) |
