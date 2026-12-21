@@ -4,9 +4,9 @@
 
 在线站点：**https://shah-limon.github.io/devcrypto-hub/** ｜ RSS：**https://shah-limon.github.io/devcrypto-hub/feed.xml** ｜ AI 索引：**https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **308 款免费开发/链上/AI 计算器**、**371 篇实战安全与无 KYC 变现蓝图**，以及 **15 套免版权游戏音乐与音效包**。
+> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **309 款免费开发/链上/AI 计算器**、**371 篇实战安全与无 KYC 变现蓝图**，以及 **15 套免版权游戏音乐与音效包**。
 
-## 免费在线工具（已上线 308 款）
+## 免费在线工具（已上线 309 款）
 | 工具名称 | 分类 | 在线直达 |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -303,6 +303,7 @@
 | **CLMM Liquidity Range IL & Fee Yield Calculator** | `DeFi` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/clmm-liquidity-range-il-fee-yield-calculator.html) |
 | **Claude Code / OpenClaw / Local LLM Proxy & Env One-Click Config Generator** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/claude-code-openclaw-proxy-config-generator.html) |
 | **Bitcoin PSBT Multisig Step-by-Step Construction & Co-Signer Flow Visualizer** | `DevTools` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/bitcoin-psbt-multisig-construction-co-signer.html) |
+| **Base58 ↔ Base32 Validator Address Converter & Decoder** | `DevTools` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/base58-base32-convert-validator-address-deco.html) |
 | **Anchor IDL to TypeScript Client Generator** | `Solana` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/anchor-idl-to-typescript-client-generator.html) |
 | **AI Model Fingerprint Checker** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/ai-model-fingerprint-checker.html) |
 | **AI Model Cost-per-Task Comparator & Budget Planner** | `DevTools` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/ai-model-cost-per-task-comparator.html) |
