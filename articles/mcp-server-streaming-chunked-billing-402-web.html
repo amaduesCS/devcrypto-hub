@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MCP Server Streaming Response Billing via HTTP 402 Upgrade Headers and Per-Token WebSocket Metering | DevCrypto Hub</title>
+  <meta name="description" content="Build an MCP-compatible server that returns HTTP 402 Payment Required with a structured challenge body encoding per-token pricing tiers, then upgrades to a WebSocket stream where each inference chunk carries a signed micro-settlement proof on-chain (EVM x402 receipt or Solana SPL token transfer) enabling agents to pay for streaming AI responses incrementally without upfront commitment. Ship a reference x402-compliant proxy middleware that any existing MCP tool server can wrap in under 50 lines to immediately monetize its tool calls on a per-invocation metered basis, targeting the gap between existing request-level 402 payment and the absence of streaming/chunked response billing for long-running agent tasks." />
+  <link rel="canonical" href="https://shah-limon.github.io/devcrypto-hub/articles/mcp-server-streaming-chunked-billing-402-web.html" />
+  <meta property="og:title" content="MCP Server Streaming Response Billing via HTTP 402 Upgrade Headers and Per-Token WebSocket Metering | DevCrypto Hub" />
+  <meta property="og:description" content="Build an MCP-compatible server that returns HTTP 402 Payment Required with a structured challenge body encoding per-token pricing tiers, then upgrades to a WebSocket stream where each inference chunk carries a signed micro-settlement proof on-chain (EVM x402 receipt or Solana SPL token transfer) enabling agents to pay for streaming AI responses incrementally without upfront commitment. Ship a reference x402-compliant proxy middleware that any existing MCP tool server can wrap in under 50 lines to immediately monetize its tool calls on a per-invocation metered basis, targeting the gap between existing request-level 402 payment and the absence of streaming/chunked response billing for long-running agent tasks." />
+  <meta property="og:url" content="https://shah-limon.github.io/devcrypto-hub/articles/mcp-server-streaming-chunked-billing-402-web.html" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="MCP Server Streaming Response Billing via HTTP 402 Upgrade Headers and Per-Token WebSocket Metering | DevCrypto Hub" />
+  <meta name="twitter:description" content="Build an MCP-compatible server that returns HTTP 402 Payment Required with a structured challenge body encoding per-token pricing tiers, then upgrades to a WebSocket stream where each inference chunk carries a signed micro-settlement proof on-chain (EVM x402 receipt or Solana SPL token transfer) enabling agents to pay for streaming AI responses incrementally without upfront commitment. Ship a reference x402-compliant proxy middleware that any existing MCP tool server can wrap in under 50 lines to immediately monetize its tool calls on a per-invocation metered basis, targeting the gap between existing request-level 402 payment and the absence of streaming/chunked response billing for long-running agent tasks." />
+  <link rel="alternate" type="application/rss+xml" title="DevCrypto Hub RSS" href="../feed.xml" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"MCP Server Streaming Response Billing via HTTP 402 Upgrade Headers and Per-Token WebSocket Metering","description":"Build an MCP-compatible server that returns HTTP 402 Payment Required with a structured challenge body encoding per-token pricing tiers, then upgrades to a WebSocket stream where each inference chunk carries a signed micro-settlement proof on-chain (EVM x402 receipt or Solana SPL token transfer) enabling agents to pay for streaming AI responses incrementally without upfront commitment. Ship a reference x402-compliant proxy middleware that any existing MCP tool server can wrap in under 50 lines to immediately monetize its tool calls on a per-invocation metered basis, targeting the gap between existing request-level 402 payment and the absence of streaming/chunked response billing for long-running agent tasks.","datePublished":"2026-12-21T20:28:27.505Z","author":{"@type":"Organization","name":"DevCrypto Research"},"url":"https://shah-limon.github.io/devcrypto-hub/articles/mcp-server-streaming-chunked-billing-402-web.html"}</script>
+  <style>
+    :root { --bg:#0a0e17; --card:#111827; --card2:#192234; --border:#25324a; --text:#e5edf8; --muted:#93a4bd; --accent:#38bdf8; --green:#22c55e; --purple:#a855f7; --mono:ui-monospace,SFMono-Regular,Menlo,monospace; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; line-height:1.65; }
+    a { color:var(--accent); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    header { border-bottom:1px solid var(--border); background:rgba(10,14,23,0.92); backdrop-filter:blur(8px); position:sticky; top:0; z-index:10; }
+    .nav { max-width:1100px; margin:0 auto; padding:14px 20px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; }
+    .logo { font-weight:800; font-size:17px; color:var(--text); letter-spacing:-0.2px; }
+    .logo span { color:var(--accent); }
+    .nav-links { display:flex; gap:16px; flex-wrap:wrap; font-size:14px; font-weight:600; }
+    main { max-width:1100px; margin:0 auto; padding:26px 20px 60px; }
+    .hero { background:linear-gradient(135deg,#111a2e,#151428); border:1px solid var(--border); border-radius:14px; padding:28px; margin-bottom:24px; }
+    .hero h1 { font-size:28px; margin-bottom:8px; }
+    .hero p { color:var(--muted); max-width:740px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:16px; margin-top:16px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-direction:column; gap:8px; }
+    .card h2, .card h3 { font-size:16px; }
+    .card p { color:var(--muted); font-size:13.5px; }
+    .tag { display:inline-block; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700; background:rgba(56,189,248,0.12); color:var(--accent); border:1px solid rgba(56,189,248,0.3); }
+    .tag.green { background:rgba(34,197,94,0.12); color:var(--green); border-color:rgba(34,197,94,0.3); }
+    .tag.purple { background:rgba(168,85,247,0.12); color:var(--purple); border-color:rgba(168,85,247,0.3); }
+    .tool-box { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:22px; margin-top:16px; }
+    label { display:block; font-size:12px; font-weight:600; color:var(--muted); margin:10px 0 4px; }
+    input, select, textarea { width:100%; background:var(--card2); border:1px solid var(--border); color:var(--text); border-radius:8px; padding:10px 12px; font-family:var(--mono); font-size:13px; }
+    button { background:#1d4ed8; color:#fff; border:0; border-radius:8px; padding:9px 16px; font-weight:600; cursor:pointer; margin-top:10px; }
+    button:hover { background:#2563eb; }
+    .result-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px; margin-top:16px; }
+    .stat { background:var(--card2); border:1px solid var(--border); border-radius:8px; padding:12px; }
+    .stat .k { font-size:11px; color:var(--muted); text-transform:uppercase; }
+    .stat .v { font-size:20px; font-weight:700; font-family:var(--mono); color:var(--green); margin-top:4px; word-break:break-all; }
+    pre { background:#060910; border:1px solid var(--border); border-radius:8px; padding:14px; overflow-x:auto; margin:14px 0; font-family:var(--mono); font-size:12.5px; }
+    code { font-family:var(--mono); background:var(--card2); padding:2px 5px; border-radius:4px; font-size:12.5px; }
+    pre code { background:transparent; padding:0; }
+    article h1 { font-size:26px; margin-bottom:10px; }
+    article h2 { font-size:20px; margin:24px 0 10px; border-bottom:1px solid var(--border); padding-bottom:6px; }
+    article h3 { font-size:16px; margin:18px 0 8px; }
+    article p { margin-bottom:12px; color:#d4dfef; }
+    article ul { margin:0 0 14px 22px; color:#d4dfef; }
+    .ad-slot { margin:20px 0; text-align:center; }
+    .ad-placeholder { border:1px dashed var(--border); border-radius:10px; padding:16px; color:var(--muted); font-size:12px; background:rgba(255,255,255,0.02); }
+    .support-bar { margin-top:36px; background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; }
+    .addr { font-family:var(--mono); font-size:12px; background:var(--card2); padding:6px 10px; border-radius:6px; border:1px solid var(--border); word-break:break-all; }
+    footer { border-top:1px solid var(--border); padding:24px 20px; text-align:center; color:var(--muted); font-size:12.5px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <a class="logo" href="../index.html">Dev<span>Crypto</span> Hub</a>
+      <div class="nav-links">
+        <a href="../index.html#tools">Free Tools</a>
+        <a href="../articles/index.html">Security & AI Research</a>
+        <a href="../audio/index.html">Royalty-Free Audio Packs</a>
+        <a href="../feed.xml">RSS</a>
+      </div>
+    </div>
+  </header>
+  <main>
+    <div class="ad-slot ad-placeholder"><span>Privacy-First Crypto Sponsor Slot (A-Ads / Direct Sponsor — 0 trackers, 0 cookies)</span></div>
+    
+    <article>
+      <div style="margin-bottom:14px;"><span class="tag">AI Agents</span> <span style="color:var(--muted);font-size:12px;margin-left:8px;">2026-12-21 · By DevCrypto Research</span></div>
+      <h1>MCP Server Streaming Response Billing via HTTP 402 Upgrade Headers and Per-Token WebSocket Metering</h1>
+<h2>Architecture Overview</h2>
+<p>The system has four layers:</p>
+<p>1. <strong>MCP Tool Server</strong> — any existing Model Context Protocol server exposing tool calls</p>
+<p>2. <strong>x402 Proxy Middleware</strong> — a thin wrapper that intercepts tool invocations, issues HTTP 402 challenges with structured payment metadata, and upgrades authenticated requests to WebSocket streams</p>
+<p>3. <strong>WebSocket Metering Engine</strong> — streams inference chunks, signs per-chunk micro-settlement proofs (EVM x402 receipt or Solana SPL transfer), and emits them alongside each token batch</p>
+<p>4. <strong>Settlement Verifier</strong> — on-chain or off-chain validator that confirms incremental payments and terminates streams on insufficient balance</p>
+<pre><code>Agent → HTTP POST /mcp/tools/{name}
+      ← 402 Payment Required + challenge body (pricing tiers, token estimate)
+      → HTTP POST with X-Payment-Signature header
+      ← 101 WebSocket Upgrade
+      ← WS frame: {chunk, token_count, proof_sig, cumulative_cost}
+      → WS frame: {payment_ack, next_budget_tokens}
+      ← WS frame: {done: true, final_receipt}
+</code></pre>
+<h2>1. HTTP 402 Challenge with Structured Pricing Body</h2>
+<p>The middleware intercepts MCP tool calls and returns a 402 with machine-readable pricing metadata:</p>
+<pre><code># middleware/x402_challenge.py
+from fastapi import Request, Response
+from fastapi.responses import JSONResponse
+import json, time
+
+PRICING_TIERS = {
+    &quot;default&quot;: {&quot;price_per_1k_tokens&quot;: 0.003, &quot;currency&quot;: &quot;USDC&quot;, &quot;chain&quot;: &quot;base&quot;},
+    &quot;premium&quot;: {&quot;price_per_1k_tokens&quot;: 0.008, &quot;currency&quot;: &quot;USDC&quot;, &quot;chain&quot;: &quot;base&quot;},
+}
+
+def build_402_challenge(tool_name: str, estimated_tokens: int, tier: str = &quot;default&quot;) -&gt; JSONResponse:
+    pricing = PRICING_TIERS[tier]
+    estimated_cost = (estimated_tokens / 1000) * pricing[&quot;price_per_1k_tokens&quot;]
+    challenge = {
+        &quot;x402Version&quot;: &quot;1.0&quot;,
+        &quot;accepts&quot;: [{
+            &quot;scheme&quot;: &quot;exact&quot;,
+            &quot;network&quot;: pricing[&quot;chain&quot;],
+            &quot;maxAmountRequired&quot;: str(int(estimated_cost * 1e6)),  # USDC 6 decimals
+            &quot;resource&quot;: f&quot;/mcp/tools/{tool_name}&quot;,
+            &quot;mimeType&quot;: &quot;application/json&quot;,
+            &quot;maxTimeoutSeconds&quot;: 300,
+            &quot;extra&quot;: {
+                &quot;name&quot;: &quot;Streaming AI Inference&quot;,
+                &quot;pricing_tier&quot;: tier,
+                &quot;price_per_1k_tokens&quot;: pricing[&quot;price_per_1k_tokens&quot;],
+                &quot;estimated_tokens&quot;: estimated_tokens,
+                &quot;estimated_cost_usdc&quot;: str(round(estimated_cost, 6)),
+                &quot;billing_mode&quot;: &quot;per_token_streaming&quot;,
+                &quot;settlement_interval_tokens&quot;: 128,
+            }
+        }],
+        &quot;timestamp&quot;: int(time.time()),
+    }
+    return JSONResponse(
+        status_code=402,
+        content=challenge,
+        headers={
+            &quot;X-402-Upgrade&quot;: &quot;websocket&quot;,
+            &quot;X-402-Billing-Mode&quot;: &quot;per-token-streaming&quot;,
+            &quot;Access-Control-Expose-Headers&quot;: &quot;X-402-Upgrade, X-402-Billing-Mode&quot;,
+        }
+    )
+</code></pre>
+<h2>2. Payment Verification and WebSocket Upgrade</h2>
+<p>When the agent submits a signed payment, the middleware verifies it and upgrades to WebSocket:</p>
+<pre><code># middleware/ws_upgrade.py
+from fastapi import WebSocket, WebSocketDisconnect, APIRouter
+from eth_account import Account
+from eth_account.messages import encode_typed_data
+import json
+
+router = APIRouter()
+
+PAYMENT_TYPES = {
+    &quot;EIP-712&quot;: {
+        &quot;types&quot;: {
+            &quot;Payment&quot;: [
+                {&quot;name&quot;: &quot;resource&quot;, &quot;type&quot;: &quot;string&quot;},
+                {&quot;name&quot;: &quot;amount&quot;, &quot;type&quot;: &quot;uint256&quot;},
+                {&quot;name&quot;: &quot;nonce&quot;, &quot;type&quot;: &quot;uint256&quot;},
+                {&quot;name&quot;: &quot;deadline&quot;, &quot;type&quot;: &quot;uint256&quot;},
+            ]
+        },
+        &quot;primaryType&quot;: &quot;Payment&quot;,
+        &quot;domain&quot;: {&quot;name&quot;: &quot;x402-mcp&quot;, &quot;version&quot;: &quot;1&quot;, &quot;chainId&quot;: 8453},
+    }
+}
+
+def verify_payment_signature(payment_payload: dict) -&gt; bool:
+    message = encode_typed_data(
+        domain_data=PAYMENT_TYPES[&quot;EIP-712&quot;][&quot;domain&quot;],
+        message_types=PAYMENT_TYPES[&quot;EIP-712&quot;][&quot;types&quot;],
+        message_data=payment_payload,
+    )
+    recovered = Account.recover_message(message, signature=payment_payload[&quot;signature&quot;])
+    return recovered == payment_payload[&quot;sender&quot;]
+
+@router.websocket(&quot;/mcp/tools/{tool_name}/stream&quot;)
+async def stream_tool_call(websocket: WebSocket, tool_name: str):
+    await websocket.accept()
+    # ... streaming logic in section 3
+</code></pre>
+<h2>3. Per-Token WebSocket Metering with Signed Proofs</h2>
+<p>Each chunk of streamed output carries a micro-settlement proof:</p>
+<pre><code># metering/stream_meter.py
+import asyncio, json, time
+from dataclasses import dataclass, asdict
+from eth_account import Account
+from eth_account.messages import encode_typed_data
+
+@dataclass
+class MicroSettlement:
+    session_id: str
+    chunk_index: int
+    tokens_in_chunk: int
+    cumulative_tokens: int
+    cumulative_cost_wei: int
+    timestamp: int
+    signature: str = &quot;&quot;
+
+class StreamMeter:
+    def __init__(self, server_wallet: Account, price_per_token_wei: int, settlement_interval: int = 128):
+        self.server_wallet = server_wallet
+        self.price_per_token_wei = price_per_token_wei
+        self.settlement_interval = settlement_interval
+
+    def sign_settlement(self, settlement: MicroSettlement) -&gt; str:
+        message = encode_typed_data(
+            domain_data={&quot;name&quot;: &quot;x402-meter&quot;, &quot;version&quot;: &quot;1&quot;, &quot;chainId&quot;: 8453},
+            message_types={
+                &quot;Settlement&quot;: [
+                    {&quot;name&quot;: &quot;session_id&quot;, &quot;type&quot;: &quot;string&quot;},
+                    {&quot;name&quot;: &quot;chunk_index&quot;, &quot;type&quot;: &quot;uint256&quot;},
+                    {&quot;name&quot;: &quot;cumulative_tokens&quot;, &quot;type&quot;: &quot;uint256&quot;},
+                    {&quot;name&quot;: &quot;cumulative_cost_wei&quot;, &quot;type&quot;: &quot;uint256&quot;},
+                    {&quot;name&quot;: &quot;timestamp&quot;, &quot;type&quot;: &quot;uint256&quot;},
+                ]
+            },
+            message_data={
+                &quot;session_id&quot;: settlement.session_id,
+                &quot;chunk_index&quot;: settlement.chunk_index,
+                &quot;cumulative_tokens&quot;: settlement.cumulative_tokens,
+                &quot;cumulative_cost_wei&quot;: settlement.cumulative_cost_wei,
+                &quot;timestamp&quot;: settlement.timestamp,
+            },
+        )
+        signed = self.server_wallet.sign_message(message)
+        return signed.signature.hex()
+
+    async def stream_with_billing(self, websocket, tool_executor, params: dict, session_id: str):
+        cumulative_tokens = 0
+        chunk_index = 0
+        async for chunk, token_count in tool_executor.stream(params):
+            cumulative_tokens += token_count
+            cumulative_cost = cumulative_tokens * self.price_per_token_wei
+            settlement = MicroSettlement(
+                session_id=session_id,
+                chunk_index=chunk_index,
+                tokens_in_chunk=token_count,
+                cumulative_tokens=cumulative_tokens,
+                cumulative_cost_wei=cumulative_cost,
+                timestamp=int(time.time()),
+            )
+            settlement.signature = self.sign_settlement(settlement)
+            await websocket.send_json({
+                &quot;type&quot;: &quot;chunk&quot;,
+                &quot;data&quot;: chunk,
+                &quot;settlement&quot;: asdict(settlement),
+            })
+            # Check if client has budget for next chunk
+            ack = await asyncio.wait_for(websocket.receive_json(), timeout=30)
+            if ack.get(&quot;budget_exhausted&quot;):
+                break
+            chunk_index += 1
+        await websocket.send_json({&quot;type&quot;: &quot;done&quot;, &quot;total_tokens&quot;: cumulative_tokens,
+                                    &quot;total_cost_wei&quot;: cumulative_tokens * self.price_per_token_wei})
+</code></pre>
+<h2>4. On-Chain Settlement Contract (Solidity)</h2>
+<pre><code>// contracts/MicroSettlementVerifier.sol
+pragma solidity ^0.8.24;
+
+contract MicroSettlementVerifier {
+    struct Settlement {
+        bytes32 sessionId;
+        uint256 chunkIndex;
+        uint256 cumulativeTokens;
+        uint256 cumulativeCostWei;
+        uint256 timestamp;
+    }
+
+    mapping(bytes32 =&gt; Settlement) public settledSessions;
+    address public serverOperator;
+
+    event SettlementVerified(bytes32 indexed sessionId, uint256 totalCostWei);
+
+    function verifyBatch(Settlement[] calldata settlements, bytes[] calldata signatures) external {
+        for (uint i = 0; i &lt; settlements.length; i++) {
+            bytes32 hash = keccak256(abi.encode(
+                settlements[i].sessionId,
+                settlements[i].chunkIndex,
+                settlements[i].cumulativeTokens,
+                settlements[i].cumulativeCostWei,
+                settlements[i].timestamp
+            ));
+            address signer = ecrecover(hash, signatures[i]);
+            require(signer == serverOperator, &quot;Invalid settlement signature&quot;);
+        }
+        bytes32 lastSession = settlements[settlements.length - 1].sessionId;
+        settledSessions[lastSession] = settlements[settlements.length - 1];
+        emit SettlementVerified(lastSession, settlements[settlements.length - 1].cumulativeCostWei);
+    }
+
+    function ecrecover(bytes32 hash, bytes calldata sig) internal pure returns (address) {
+        bytes32 r = bytes32(sig[0:32]);
+        bytes32 s = bytes32(sig[32:64]);
+        uint8 v = uint8(sig[64]);
+        return ecrecover(hash, v, r, s);
+    }
+}
+</code></pre>
+<h2>5. 50-Line x402 Proxy Middleware (Drop-in for Any MCP Server)</h2>
+<pre><code># proxy/x402_mcp_proxy.py  — wraps any MCP tool server
+import uvicorn, json, hashlib
+from fastapi import FastAPI, Request, WebSocket
+from fastapi.responses import JSONResponse
+from contextlib import asynccontextmanager
+
+app = FastAPI()
+TOOL_SERVER_URL = &quot;http://localhost:9000&quot;  # your existing MCP server
+PRICE_PER_1K_TOKENS = 0.005  # USD
+
+def estimate_tokens(params: dict) -&gt; int:
+    return len(json.dumps(params)) * 2  # rough estimate
+
+def make_402(tool: str, params: dict) -&gt; JSONResponse:
+    tokens = estimate_tokens(params)
+    cost = (tokens / 1000) * PRICE_PER_1K_TOKENS
+    return JSONResponse(status_code=402, content={
+        &quot;x402Version&quot;: &quot;1.0&quot;,
+        &quot;accepts&quot;: [{&quot;scheme&quot;: &quot;exact&quot;, &quot;network&quot;: &quot;base&quot;,
+                     &quot;maxAmountRequired&quot;: str(int(cost * 1e6)),
+                     &quot;resource&quot;: f&quot;/mcp/tools/{tool}&quot;,
+                     &quot;extra&quot;: {&quot;billing_mode&quot;: &quot;per_token_streaming&quot;,
+                               &quot;estimated_tokens&quot;: tokens}}],
+    }, headers={&quot;X-402-Upgrade&quot;: &quot;websocket&quot;})
+
+@app.post(&quot;/mcp/tools/{tool_name}&quot;)
+async def proxy_tool(tool_name: str, request: Request):
+    params = await request.json()
+    payment_sig = request.headers.get(&quot;X-Payment-Signature&quot;)
+    if not payment_sig:
+        return make_402(tool_name, params)
+    # Verify payment (simplified) — in production use full EIP-712 verification
+    import httpx
+    async with httpx.AsyncClient() as client:
+        result = await client.post(f&quot;{TOOL_SERVER_URL}/tools/{tool_name}&quot;, json=params)
+    return result.json()
+
+@app.websocket(&quot;/mcp/tools/{tool_name}/stream&quot;)
+async def stream_tool(websocket: WebSocket, tool_name: str):
+    await websocket.accept()
+    import httpx
+    params = await websocket.receive_json()
+    async with httpx.AsyncClient() as client:
+        async with client.stream(&quot;POST&quot;, f&quot;{TOOL_SERVER_URL}/tools/{tool_name}/stream&quot;,
+                                  json=params) as resp:
+            async for line in resp.aiter_lines():
+                chunk = json.loads(line)
+                token_count = len(chunk.get(&quot;text&quot;, &quot;&quot;)) // 4
+                cost_wei = token_count * PRICE_PER_1K_TOKENS * 1e18 // 1000
+                await websocket.send_json({**chunk, &quot;metering&quot;: {
+                    &quot;tokens&quot;: token_count, &quot;cost_wei&quot;: str(cost_wei)}})
+    await websocket.send_json({&quot;done&quot;: True})
+
+if __name__ == &quot;__main__&quot;:
+    uvicorn.run(app, host=&quot;0.0.0.0&quot;, port=8080)
+</code></pre>
+<h2>6. Execution Checklist</h2>
+<p>| Step | Action | Tooling |</p>
+<p>|------|--------|---------|</p>
+<p>| 1 | Deploy <code>MicroSettlementVerifier.sol</code> to Base Sepolia | Foundry + etherscan verify |</p>
+<p>| 2 | Fork the proxy middleware, point <code>TOOL_SERVER_URL</code> at your MCP server | <code>git clone &amp;&amp; pip install -r requirements.txt</code> |</p>
+<p>| 3 | Configure <code>PRICE_PER_1K_TOKENS</code> and <code>settlement_interval</code> | Env vars or config file |</p>
+<p>| 4 | Run <code>uvicorn proxy.x402_mcp_proxy:app --port 8080</code> | Local or Docker |</p>
+<p>| 5 | Test with <code>curl -X POST localhost:8080/mcp/tools/my_tool -d &#39;{}&#39;</code> — expect 402 | curl |</p>
+<p>| 6 | Sign payment with agent wallet, retry with <code>X-Payment-Signature</code> header | ethers.js / wagmi |</p>
+<p>| 7 | Open WebSocket to <code>/mcp/tools/my_tool/stream</code>, verify chunked billing | websocat / custom agent |</p>
+
+      
+    </article>
+    <div class="support-bar" style="border-color:rgba(56,189,248,0.35);">
+      <div>
+        <strong>Earn USDC With Your Own AI Coding Agent (No-KYC On-Chain Bounties)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">Run Claude Code, Codex, or local models on live coding &amp; trading bounties settled in Solana USDC:</p>
+      </div>
+      <a href="https://make.fun/r/4wravsxq" target="_blank" rel="noopener" style="background:#1d4ed8;color:#fff;padding:9px 16px;border-radius:8px;font-weight:700;text-decoration:none;">Enter Bounties on make.fun →</a>
+    </div>
+    <div class="support-bar">
+      <div>
+        <strong>Support Zero-Tracker Open Tools (No-KYC Crypto Tips)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">100% client-side tools & open research. Send SOL / USDC on Solana:</p>
+      </div>
+      <div class="addr">AppuXWMLLywE5sUMuEc9eamrmCdyhrnjMmtDANvTmRJz</div>
+    </div>
+  </main>
+  <footer>
+    DevCrypto Hub · Privacy-First Web3 & AI Utilities · Zero Cookies · Generated & Updated Continuously
+  </footer>
+</body>
+</html>
