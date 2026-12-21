@@ -4,9 +4,9 @@
 
 在线站点：**https://shah-limon.github.io/devcrypto-hub/** ｜ RSS：**https://shah-limon.github.io/devcrypto-hub/feed.xml** ｜ AI 索引：**https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **228 款免费开发/链上/AI 计算器**、**261 篇实战安全与无 KYC 变现蓝图**，以及 **13 套免版权游戏音乐与音效包**。
+> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **229 款免费开发/链上/AI 计算器**、**261 篇实战安全与无 KYC 变现蓝图**，以及 **13 套免版权游戏音乐与音效包**。
 
-## 免费在线工具（已上线 228 款）
+## 免费在线工具（已上线 229 款）
 | 工具名称 | 分类 | 在线直达 |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -135,6 +135,7 @@
 | **MCP Server Tool Schema & Capability Manifest Generator** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/mcp-server-tool-schema-capability-manifest-g.html) |
 | **MCP Server Tool-Call Token Budget Calculator** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/mcp-server-tool-call-token-budget-calculator.html) |
 | **MCP Server Stdio Transport TLS Certificate Pinning & Local Endpoint Exposure Audit** | `Security` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/mcp-server-stdio-transport-tls-cert-pinning-.html) |
+| **MCP Sampling Regression Eval Harness** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/mcp-server-llm-sampling-regression-eval-harn.html) |
 | **MCP Server Config Generator & Validator** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/mcp-server-config-generator.html) |
 | **MCP Server Security Scanner & Permission Auditor** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/mcp-security-scanner.html) |
 | **MCP App Revenue Simulator & Manifest-to-Earnings Calculator** | `x402` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/mcp-app-revenue-simulator.html) |
