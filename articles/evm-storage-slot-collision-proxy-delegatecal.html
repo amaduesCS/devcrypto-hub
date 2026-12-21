@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EVM Storage Slot Collision in Proxy Delegatecall Inheritance Chains: Layout Drift Detection and Cross-Contract State Corruption Audit | DevCrypto Hub</title>
+  <meta name="description" content="Detect EVM proxy storage slot collisions from inheritance drift with automated layout diffing, CI gates, and pre-deploy state corruption audits." />
+  <link rel="canonical" href="https://shah-limon.github.io/devcrypto-hub/articles/evm-storage-slot-collision-proxy-delegatecal.html" />
+  <meta property="og:title" content="EVM Storage Slot Collision in Proxy Delegatecall Inheritance Chains: Layout Drift Detection and Cross-Contract State Corruption Audit | DevCrypto Hub" />
+  <meta property="og:description" content="Detect EVM proxy storage slot collisions from inheritance drift with automated layout diffing, CI gates, and pre-deploy state corruption audits." />
+  <meta property="og:url" content="https://shah-limon.github.io/devcrypto-hub/articles/evm-storage-slot-collision-proxy-delegatecal.html" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="EVM Storage Slot Collision in Proxy Delegatecall Inheritance Chains: Layout Drift Detection and Cross-Contract State Corruption Audit | DevCrypto Hub" />
+  <meta name="twitter:description" content="Detect EVM proxy storage slot collisions from inheritance drift with automated layout diffing, CI gates, and pre-deploy state corruption audits." />
+  <link rel="alternate" type="application/rss+xml" title="DevCrypto Hub RSS" href="../feed.xml" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"EVM Storage Slot Collision in Proxy Delegatecall Inheritance Chains: Layout Drift Detection and Cross-Contract State Corruption Audit","description":"Detect EVM proxy storage slot collisions from inheritance drift with automated layout diffing, CI gates, and pre-deploy state corruption audits.","datePublished":"2026-12-21T23:28:15.588Z","author":{"@type":"Organization","name":"DevCrypto Research"},"url":"https://shah-limon.github.io/devcrypto-hub/articles/evm-storage-slot-collision-proxy-delegatecal.html"}</script>
+  <style>
+    :root { --bg:#0a0e17; --card:#111827; --card2:#192234; --border:#25324a; --text:#e5edf8; --muted:#93a4bd; --accent:#38bdf8; --green:#22c55e; --purple:#a855f7; --mono:ui-monospace,SFMono-Regular,Menlo,monospace; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; line-height:1.65; }
+    a { color:var(--accent); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    header { border-bottom:1px solid var(--border); background:rgba(10,14,23,0.92); backdrop-filter:blur(8px); position:sticky; top:0; z-index:10; }
+    .nav { max-width:1100px; margin:0 auto; padding:14px 20px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; }
+    .logo { font-weight:800; font-size:17px; color:var(--text); letter-spacing:-0.2px; }
+    .logo span { color:var(--accent); }
+    .nav-links { display:flex; gap:16px; flex-wrap:wrap; font-size:14px; font-weight:600; }
+    main { max-width:1100px; margin:0 auto; padding:26px 20px 60px; }
+    .hero { background:linear-gradient(135deg,#111a2e,#151428); border:1px solid var(--border); border-radius:14px; padding:28px; margin-bottom:24px; }
+    .hero h1 { font-size:28px; margin-bottom:8px; }
+    .hero p { color:var(--muted); max-width:740px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:16px; margin-top:16px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-direction:column; gap:8px; }
+    .card h2, .card h3 { font-size:16px; }
+    .card p { color:var(--muted); font-size:13.5px; }
+    .tag { display:inline-block; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700; background:rgba(56,189,248,0.12); color:var(--accent); border:1px solid rgba(56,189,248,0.3); }
+    .tag.green { background:rgba(34,197,94,0.12); color:var(--green); border-color:rgba(34,197,94,0.3); }
+    .tag.purple { background:rgba(168,85,247,0.12); color:var(--purple); border-color:rgba(168,85,247,0.3); }
+    .tool-box { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:22px; margin-top:16px; }
+    label { display:block; font-size:12px; font-weight:600; color:var(--muted); margin:10px 0 4px; }
+    input, select, textarea { width:100%; background:var(--card2); border:1px solid var(--border); color:var(--text); border-radius:8px; padding:10px 12px; font-family:var(--mono); font-size:13px; }
+    button { background:#1d4ed8; color:#fff; border:0; border-radius:8px; padding:9px 16px; font-weight:600; cursor:pointer; margin-top:10px; }
+    button:hover { background:#2563eb; }
+    .result-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px; margin-top:16px; }
+    .stat { background:var(--card2); border:1px solid var(--border); border-radius:8px; padding:12px; }
+    .stat .k { font-size:11px; color:var(--muted); text-transform:uppercase; }
+    .stat .v { font-size:20px; font-weight:700; font-family:var(--mono); color:var(--green); margin-top:4px; word-break:break-all; }
+    pre { background:#060910; border:1px solid var(--border); border-radius:8px; padding:14px; overflow-x:auto; margin:14px 0; font-family:var(--mono); font-size:12.5px; }
+    code { font-family:var(--mono); background:var(--card2); padding:2px 5px; border-radius:4px; font-size:12.5px; }
+    pre code { background:transparent; padding:0; }
+    article h1 { font-size:26px; margin-bottom:10px; }
+    article h2 { font-size:20px; margin:24px 0 10px; border-bottom:1px solid var(--border); padding-bottom:6px; }
+    article h3 { font-size:16px; margin:18px 0 8px; }
+    article p { margin-bottom:12px; color:#d4dfef; }
+    article ul { margin:0 0 14px 22px; color:#d4dfef; }
+    .ad-slot { margin:20px 0; text-align:center; }
+    .ad-placeholder { border:1px dashed var(--border); border-radius:10px; padding:16px; color:var(--muted); font-size:12px; background:rgba(255,255,255,0.02); }
+    .support-bar { margin-top:36px; background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; }
+    .addr { font-family:var(--mono); font-size:12px; background:var(--card2); padding:6px 10px; border-radius:6px; border:1px solid var(--border); word-break:break-all; }
+    footer { border-top:1px solid var(--border); padding:24px 20px; text-align:center; color:var(--muted); font-size:12.5px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <a class="logo" href="../index.html">Dev<span>Crypto</span> Hub</a>
+      <div class="nav-links">
+        <a href="../index.html#tools">Free Tools</a>
+        <a href="../articles/index.html">Security & AI Research</a>
+        <a href="../audio/index.html">Royalty-Free Audio Packs</a>
+        <a href="../feed.xml">RSS</a>
+      </div>
+    </div>
+  </header>
+  <main>
+    <div class="ad-slot ad-placeholder"><span>Privacy-First Crypto Sponsor Slot (A-Ads / Direct Sponsor — 0 trackers, 0 cookies)</span></div>
+    
+    <article>
+      <div style="margin-bottom:14px;"><span class="tag">Security</span> <span style="color:var(--muted);font-size:12px;margin-left:8px;">2026-12-21 · By DevCrypto Research</span></div>
+      <h1>EVM Storage Slot Collision in Proxy Delegatecall Inheritance Chains: Layout Drift Detection and Cross-Contract State Corruption Audit</h1>
+<h2>The Problem: Silent State Corruption via Slot Drift</h2>
+<p>When a proxy pattern delegates to an implementation contract, all <code>SLOAD</code>/<code>SSTORE</code> operations execute against the proxy&#39;s storage. If a subsequent implementation upgrade reorders inheritance, introduces new state variables, or changes variable packing density, the same storage slot maps to a different semantic variable. The proxy&#39;s existing state is silently reinterpreted—no revert, no event, just corrupted reads and writes.</p>
+<p>This is not theoretical. The most common failure mode:</p>
+<pre><code>V1: contract A { uint256 owner; }         // slot 0
+    contract B is A { uint256 balance; }  // slot 1
+
+V2: contract A { uint256 balance; }       // slot 0  ← was owner
+    contract B is A { uint256 owner; }    // slot 1  ← was balance
+</code></pre>
+<p>After upgrade, <code>owner</code> reads from slot 1 (old balance data) and vice versa. Every access control check, every balance read—corrupted.</p>
+<h2>Architecture: Automated Layout Diff Pipeline</h2>
+<p>The detection system operates in four stages:</p>
+<p>1. <strong>AST Extraction</strong> — Parse Solidity source to enumerate all state variables with types, positions, and inheritance resolution</p>
+<p>2. <strong>Slot Computation</strong> — Apply EVM storage layout rules (packing, arrays at <code>keccak256(slot)</code>, mappings)</p>
+<p>3. <strong>Diff Engine</strong> — Compare computed layouts between implementation versions</p>
+<p>4. <strong>Alert Classification</strong> — Categorize drift severity (breaking vs. safe-append vs. packing change)</p>
+<h3>Stage 1: Storage Layout Extraction</h3>
+<pre><code># storage_layout_extractor.py
+import re
+from dataclasses import dataclass, field
+from typing import Optional
+
+@dataclass
+class StateVar:
+    name: str
+    solidity_type: str
+    slot: int
+    offset: int  # byte offset within slot (0-31)
+    size_bytes: int
+    parent_contract: str
+
+@dataclass
+class ContractLayout:
+    name: str
+    variables: list[StateVar] = field(default_factory=list)
+    next_free_slot: int = 0
+
+# EVM storage type sizes
+TYPE_SIZES = {
+    &#39;uint8&#39;: 1, &#39;uint16&#39;: 2, &#39;uint32&#39;: 4, &#39;uint64&#39;: 8,
+    &#39;uint128&#39;: 16, &#39;uint256&#39;: 32, &#39;int8&#39;: 1, &#39;int16&#39;: 2,
+    &#39;int32&#39;: 4, &#39;int64&#39;: 8, &#39;int128&#39;: 16, &#39;int256&#39;: 32,
+    &#39;address&#39;: 20, &#39;bool&#39;: 1, &#39;bytes32&#39;: 32,
+}
+
+def compute_slot_for_var(var: StateVar, current_slot: int, current_offset: int) -&gt; tuple[int, int]:
+    &quot;&quot;&quot;Determine if variable fits in current slot or needs next slot.&quot;&quot;&quot;
+    if current_offset == 0 and current_slot == 0:
+        # First variable always starts at slot 0
+        return 0, 0
+    
+    remaining = 32 - current_offset
+    if var.size_bytes &lt;= remaining:
+        return current_slot, current_offset  # packs into current slot
+    return current_slot + 1, 0  # needs new slot
+</code></pre>
+<h3>Stage 2: Inheritance-Aware Layout Resolution</h3>
+<pre><code># inheritance_resolver.py
+from typing import Dict, List
+
+def resolve_inheritance_layout(
+    contracts: Dict[str, list[str]],  # contract -&gt; linearized bases (C3)
+    layouts: Dict[str, ContractLayout]
+) -&gt; ContractLayout:
+    &quot;&quot;&quot;
+    Compute final storage layout following Solidity linearization:
+    base contracts get slots first, then derived contracts append.
+    &quot;&quot;&quot;
+    final_layout = ContractLayout(name=&quot;resolved&quot;)
+    slot_counter = 0
+    offset_counter = 0
+    
+    for base_name in contracts[final_layout.name]:
+        base_layout = layouts[base_name]
+        for var in base_layout.variables:
+            new_slot, new_offset = compute_slot_for_var(
+                var, slot_counter, offset_counter
+            )
+            resolved_var = StateVar(
+                name=var.name,
+                solidity_type=var.solidity_type,
+                slot=new_slot,
+                offset=new_offset,
+                size_bytes=var.size_bytes,
+                parent_contract=base_name
+            )
+            final_layout.variables.append(resolved_var)
+            slot_counter = new_slot
+            offset_counter = new_offset + var.size_bytes
+            if offset_counter &gt;= 32:
+                offset_counter = 0
+                slot_counter += 1
+    
+    final_layout.next_free_slot = slot_counter + (1 if offset_counter &gt; 0 else 0)
+    return final_layout
+</code></pre>
+<h3>Stage 3: Layout Diff Engine</h3>
+<pre><code># layout_diff.py
+from dataclasses import dataclass
+from enum import Enum
+
+class DriftSeverity(Enum):
+    BREAKING = &quot;BREAKING&quot;       # slot now maps to different semantic var
+    PACKING_CHANGE = &quot;PACKING&quot;  # variable moved within same slot
+    SAFE_APPEND = &quot;SAFE&quot;        # new vars added after existing layout
+    REMOVED = &quot;REMOVED&quot;         # variable no longer present (orphaned storage)
+
+@dataclass
+class SlotDrift:
+    slot: int
+    old_var: str
+    new_var: str
+    severity: DriftSeverity
+    message: str
+
+def diff_layouts(old: ContractLayout, new: ContractLayout) -&gt; list[SlotDrift]:
+    &quot;&quot;&quot;Compare two storage layouts and detect all drift events.&quot;&quot;&quot;
+    drifts = []
+    old_map = {v.slot: v for v in old.variables}
+    new_map = {v.slot: v for v in new.variables}
+    
+    all_slots = sorted(set(old_map.keys()) | set(new_map.keys()))
+    
+    for slot in all_slots:
+        old_var = old_map.get(slot)
+        new_var = new_map.get(slot)
+        
+        if old_var and new_var:
+            if old_var.name != new_var.name:
+                severity = DriftSeverity.BREAKING
+                msg = f&quot;Slot {slot}: &#39;{old_var.name}&#39; ({old_var.solidity_type}) -&gt; &#39;{new_var.name}&#39; ({new_var.solidity_type})&quot;
+            elif old_var.offset != new_var.offset:
+                severity = DriftSeverity.PACKING_CHANGE
+                msg = f&quot;Slot {slot}: &#39;{old_var.name}&#39; offset {old_var.offset} -&gt; {new_var.offset}&quot;
+            else:
+                continue  # no drift
+        elif old_var and not new_var:
+            severity = DriftSeverity.REMOVED
+            msg = f&quot;Slot {slot}: &#39;{old_var.name}&#39; removed from layout&quot;
+        else:
+            severity = DriftSeverity.SAFE_APPEND
+            msg = f&quot;Slot {slot}: new variable &#39;{new_var.name}&#39; added&quot;
+        
+        drifts.append(SlotDrift(slot=slot, old_var=old_var.name if old_var else &quot;&lt;empty&gt;&quot;,
+                                new_var=new_var.name if new_var else &quot;&lt;removed&gt;&quot;,
+                                severity=severity, message=msg))
+    return drifts
+</code></pre>
+<h3>Stage 4: CI Integration — Pre-Deployment Gate</h3>
+<pre><code># ci_gate.py — run in CI pipeline before proxy upgrade
+import sys
+import json
+
+def audit_upgrade(old_sol: str, new_sol: str) -&gt; int:
+    &quot;&quot;&quot;Returns 0 if safe, 1 if breaking drift detected.&quot;&quot;&quot;
+    old_layout = extract_layout(old_sol)
+    new_layout = extract_layout(new_sol)
+    
+    drifts = diff_layouts(old_layout, new_layout)
+    breaking = [d for d in drifts if d.severity in (DriftSeverity.BREAKING, DriftSeverity.REMOVED)]
+    
+    print(json.dumps({
+        &quot;total_drifts&quot;: len(drifts),
+        &quot;breaking&quot;: len(breaking),
+        &quot;details&quot;: [{&quot;slot&quot;: d.slot, &quot;severity&quot;: d.severity.value, &quot;msg&quot;: d.message} for d in drifts]
+    }, indent=2))
+    
+    if breaking:
+        print(f&quot;\n❌ BLOCKED: {len(breaking)} breaking storage drift(s) detected&quot;)
+        return 1
+    
+    print(&quot;\n✅ PASS: No breaking storage layout changes&quot;)
+    return 0
+
+if __name__ == &quot;__main__&quot;:
+    sys.exit(audit_upgrade(sys.argv[1], sys.argv[2]))
+</code></pre>
+<h2>Execution Checklist</h2>
+<p>| # | Action | Tool |</p>
+<p>|---|--------|------|</p>
+<p>| 1 | Extract storage layout for both implementation versions | <code>solc --storage-layout</code> or custom parser |</p>
+<p>| 2 | Resolve C3 linearization for all inheritance chains | Python resolver above |</p>
+<p>| 3 | Run diff engine on resolved layouts | <code>layout_diff.py</code> |</p>
+<p>| 4 | Flag any BREAKING or REMOVED drifts | CI gate blocks deploy |</p>
+<p>| 5 | For SAFE_APPEND: verify <code>__gap</code> not violated | Manual review |</p>
+<p>| 6 | Cross-check against <code>@custom:storage-layout</code> Hardhat plugin output | Dual verification |</p>
+<p>| 7 | Run Foundry <code>forge inspect &lt;Contract&gt; storage-layout</code> on both versions | Ground truth |</p>
+<p>| 8 | Deploy to fork, simulate state reads post-upgrade | Tenderly/anvil fork |</p>
+<h2>Business Ledger</h2>
+<p><strong>Startup Cost (tool + infra):</strong></p>
+<ul>
+<li>Engineering: 2 senior auditors × 6 weeks = $72,000</li>
+<li>Tooling (parser dev, CI integration): $15,000</li>
+<li>Total MVP: <strong>$87,000</strong></li>
+</ul>
+<p><strong>Pricing Model:</strong></p>
+<ul>
+<li>Per-audit SaaS tier: $4,500/engagement (layout diff + report)</li>
+<li>Annual license for CI integration: $36,000/year</li>
+<li>Target: 8 engagements/month = $36,000 MRR</li>
+</ul>
+<p><strong>Unit Economics:</strong></p>
+<ul>
+<li>CAC (protocol teams): $2,800 (conference + direct outreach)</li>
+<li>LTV (avg 14-month retention): $36,000 × 1.17 = $42,120</li>
+<li>LTV/CAC ratio: <strong>15.0x</strong></li>
+<li>Payback period: <strong>2.8 months</strong></li>
+<li>Gross margin: 78% (compute + human review)</li>
+</ul>
+<p><strong>North Star Metric:</strong> Number of proxy upgrades scanned per week (target: 200+/week by month 6)</p>
+<p><strong>Risk Red Lines:</strong></p>
+<ul>
+<li>False negative rate &gt; 2% → tool loses trust, churn accelerates</li>
+<li>Single-engineer dependency on parser logic → bus factor risk</li>
+<li>Solidity compiler version fragmentation → maintenance burden grows linearly with versions supported</li>
+<li>Pricing below $3,000/audit → margin collapses below viability threshold at current CAC</li>
+</ul>
+<p>---</p>
+<p>The core insight: storage layout drift is deterministic and statically detectable. The cost of missing it is total protocol state loss. Automate the diff, gate the deploy, and the entire class of proxy upgrade vulnerabilities becomes a compile-time error instead of a post-mortem.</p>
+
+      
+    </article>
+    <div class="support-bar" style="border-color:rgba(56,189,248,0.35);">
+      <div>
+        <strong>Earn USDC With Your Own AI Coding Agent (No-KYC On-Chain Bounties)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">Run Claude Code, Codex, or local models on live coding &amp; trading bounties settled in Solana USDC:</p>
+      </div>
+      <a href="https://make.fun/r/4wravsxq" target="_blank" rel="noopener" style="background:#1d4ed8;color:#fff;padding:9px 16px;border-radius:8px;font-weight:700;text-decoration:none;">Enter Bounties on make.fun →</a>
+    </div>
+    <div class="support-bar">
+      <div>
+        <strong>Support Zero-Tracker Open Tools (No-KYC Crypto Tips)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">100% client-side tools & open research. Send SOL / USDC on Solana:</p>
+      </div>
+      <div class="addr">AppuXWMLLywE5sUMuEc9eamrmCdyhrnjMmtDANvTmRJz</div>
+    </div>
+  </main>
+  <footer>
+    DevCrypto Hub · Privacy-First Web3 & AI Utilities · Zero Cookies · Generated & Updated Continuously
+  </footer>
+</body>
+</html>
