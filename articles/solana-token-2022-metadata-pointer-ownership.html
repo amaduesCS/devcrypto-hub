@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Token-2022 Metadata Pointer Ownership Takeover: Exploiting Mutable Extension Authorities for Silent Token Identity Hijacking | DevCrypto Hub</title>
+  <meta name="description" content="Build an automated audit scanner that detects Token-2022 mints where MetadataPointer or PermanentDelegate extensions have mutable authority held by a program-derived address with weak seed constraints, enabling a third-party CPI caller to silently re-point metadata to an attacker-controlled account and redirect token identity in marketplaces. Pair the scanner with a remediation template that enforces immutable metadata seeds and transfer-hook guards, then publish it as a paid Solana Security Auditor extension for the Anchor framework&#39;s audit plugin ecosystem." />
+  <link rel="canonical" href="https://shah-limon.github.io/devcrypto-hub/articles/solana-token-2022-metadata-pointer-ownership.html" />
+  <meta property="og:title" content="Token-2022 Metadata Pointer Ownership Takeover: Exploiting Mutable Extension Authorities for Silent Token Identity Hijacking | DevCrypto Hub" />
+  <meta property="og:description" content="Build an automated audit scanner that detects Token-2022 mints where MetadataPointer or PermanentDelegate extensions have mutable authority held by a program-derived address with weak seed constraints, enabling a third-party CPI caller to silently re-point metadata to an attacker-controlled account and redirect token identity in marketplaces. Pair the scanner with a remediation template that enforces immutable metadata seeds and transfer-hook guards, then publish it as a paid Solana Security Auditor extension for the Anchor framework&#39;s audit plugin ecosystem." />
+  <meta property="og:url" content="https://shah-limon.github.io/devcrypto-hub/articles/solana-token-2022-metadata-pointer-ownership.html" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Token-2022 Metadata Pointer Ownership Takeover: Exploiting Mutable Extension Authorities for Silent Token Identity Hijacking | DevCrypto Hub" />
+  <meta name="twitter:description" content="Build an automated audit scanner that detects Token-2022 mints where MetadataPointer or PermanentDelegate extensions have mutable authority held by a program-derived address with weak seed constraints, enabling a third-party CPI caller to silently re-point metadata to an attacker-controlled account and redirect token identity in marketplaces. Pair the scanner with a remediation template that enforces immutable metadata seeds and transfer-hook guards, then publish it as a paid Solana Security Auditor extension for the Anchor framework&#39;s audit plugin ecosystem." />
+  <link rel="alternate" type="application/rss+xml" title="DevCrypto Hub RSS" href="../feed.xml" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Token-2022 Metadata Pointer Ownership Takeover: Exploiting Mutable Extension Authorities for Silent Token Identity Hijacking","description":"Build an automated audit scanner that detects Token-2022 mints where MetadataPointer or PermanentDelegate extensions have mutable authority held by a program-derived address with weak seed constraints, enabling a third-party CPI caller to silently re-point metadata to an attacker-controlled account and redirect token identity in marketplaces. Pair the scanner with a remediation template that enforces immutable metadata seeds and transfer-hook guards, then publish it as a paid Solana Security Auditor extension for the Anchor framework's audit plugin ecosystem.","datePublished":"2026-12-21T20:49:55.778Z","author":{"@type":"Organization","name":"DevCrypto Research"},"url":"https://shah-limon.github.io/devcrypto-hub/articles/solana-token-2022-metadata-pointer-ownership.html"}</script>
+  <style>
+    :root { --bg:#0a0e17; --card:#111827; --card2:#192234; --border:#25324a; --text:#e5edf8; --muted:#93a4bd; --accent:#38bdf8; --green:#22c55e; --purple:#a855f7; --mono:ui-monospace,SFMono-Regular,Menlo,monospace; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; line-height:1.65; }
+    a { color:var(--accent); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    header { border-bottom:1px solid var(--border); background:rgba(10,14,23,0.92); backdrop-filter:blur(8px); position:sticky; top:0; z-index:10; }
+    .nav { max-width:1100px; margin:0 auto; padding:14px 20px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; }
+    .logo { font-weight:800; font-size:17px; color:var(--text); letter-spacing:-0.2px; }
+    .logo span { color:var(--accent); }
+    .nav-links { display:flex; gap:16px; flex-wrap:wrap; font-size:14px; font-weight:600; }
+    main { max-width:1100px; margin:0 auto; padding:26px 20px 60px; }
+    .hero { background:linear-gradient(135deg,#111a2e,#151428); border:1px solid var(--border); border-radius:14px; padding:28px; margin-bottom:24px; }
+    .hero h1 { font-size:28px; margin-bottom:8px; }
+    .hero p { color:var(--muted); max-width:740px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:16px; margin-top:16px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-direction:column; gap:8px; }
+    .card h2, .card h3 { font-size:16px; }
+    .card p { color:var(--muted); font-size:13.5px; }
+    .tag { display:inline-block; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700; background:rgba(56,189,248,0.12); color:var(--accent); border:1px solid rgba(56,189,248,0.3); }
+    .tag.green { background:rgba(34,197,94,0.12); color:var(--green); border-color:rgba(34,197,94,0.3); }
+    .tag.purple { background:rgba(168,85,247,0.12); color:var(--purple); border-color:rgba(168,85,247,0.3); }
+    .tool-box { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:22px; margin-top:16px; }
+    label { display:block; font-size:12px; font-weight:600; color:var(--muted); margin:10px 0 4px; }
+    input, select, textarea { width:100%; background:var(--card2); border:1px solid var(--border); color:var(--text); border-radius:8px; padding:10px 12px; font-family:var(--mono); font-size:13px; }
+    button { background:#1d4ed8; color:#fff; border:0; border-radius:8px; padding:9px 16px; font-weight:600; cursor:pointer; margin-top:10px; }
+    button:hover { background:#2563eb; }
+    .result-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px; margin-top:16px; }
+    .stat { background:var(--card2); border:1px solid var(--border); border-radius:8px; padding:12px; }
+    .stat .k { font-size:11px; color:var(--muted); text-transform:uppercase; }
+    .stat .v { font-size:20px; font-weight:700; font-family:var(--mono); color:var(--green); margin-top:4px; word-break:break-all; }
+    pre { background:#060910; border:1px solid var(--border); border-radius:8px; padding:14px; overflow-x:auto; margin:14px 0; font-family:var(--mono); font-size:12.5px; }
+    code { font-family:var(--mono); background:var(--card2); padding:2px 5px; border-radius:4px; font-size:12.5px; }
+    pre code { background:transparent; padding:0; }
+    article h1 { font-size:26px; margin-bottom:10px; }
+    article h2 { font-size:20px; margin:24px 0 10px; border-bottom:1px solid var(--border); padding-bottom:6px; }
+    article h3 { font-size:16px; margin:18px 0 8px; }
+    article p { margin-bottom:12px; color:#d4dfef; }
+    article ul { margin:0 0 14px 22px; color:#d4dfef; }
+    .ad-slot { margin:20px 0; text-align:center; }
+    .ad-placeholder { border:1px dashed var(--border); border-radius:10px; padding:16px; color:var(--muted); font-size:12px; background:rgba(255,255,255,0.02); }
+    .support-bar { margin-top:36px; background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; }
+    .addr { font-family:var(--mono); font-size:12px; background:var(--card2); padding:6px 10px; border-radius:6px; border:1px solid var(--border); word-break:break-all; }
+    footer { border-top:1px solid var(--border); padding:24px 20px; text-align:center; color:var(--muted); font-size:12.5px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <a class="logo" href="../index.html">Dev<span>Crypto</span> Hub</a>
+      <div class="nav-links">
+        <a href="../index.html#tools">Free Tools</a>
+        <a href="../articles/index.html">Security & AI Research</a>
+        <a href="../audio/index.html">Royalty-Free Audio Packs</a>
+        <a href="../feed.xml">RSS</a>
+      </div>
+    </div>
+  </header>
+  <main>
+    <div class="ad-slot ad-placeholder"><span>Privacy-First Crypto Sponsor Slot (A-Ads / Direct Sponsor — 0 trackers, 0 cookies)</span></div>
+    
+    <article>
+      <div style="margin-bottom:14px;"><span class="tag">Security</span> <span style="color:var(--muted);font-size:12px;margin-left:8px;">2026-12-21 · By DevCrypto Research</span></div>
+      <h1>Token-2022 Metadata Pointer Ownership Takeover: Exploiting Mutable Extension Authorities for Silent Token Identity Hijacking</h1>
+<h2>The Attack Surface in 30 Seconds</h2>
+<p>Token-2022 extensions allow mint creators to delegate metadata authority via <code>MetadataPointer</code> and assign transfer control via <code>PermanentDelegate</code>. When these authorities are stored in PDAs with weak seed constraints (e.g., no bump-derived uniqueness, shared seeds across mints), any third-party program can CPI into the Token-2022 system and re-point the metadata pointer to an attacker-controlled account. The result: a legitimate token&#39;s identity—name, symbol, URI—silently changes on every marketplace that reads on-chain metadata, without any transaction from the token owner.</p>
+<p>This is not theoretical. The seed weakness pattern appears in launchpads that use <code>[b&quot;metadata&quot;, mint_key]</code> but then store the pointer authority in a PDA seeded by <code>[b&quot;ptr_auth&quot;, token_name]</code>—a string any attacker can predict and collide.</p>
+<h2>Architecture Overview</h2>
+<pre><code>┌─────────────────────────────────────────────────────────┐
+│                    AUDIT SCANNER                         │
+│                                                         │
+│  ┌───────────┐   ┌────────────────┐   ┌─────────────┐ │
+│  │ Mint      │──▶│ Extension      │──▶│ Authority   │ │
+│  │ Fetcher   │   │ Parser         │   │ Analyzer    │ │
+│  └───────────┘   └────────────────┘   └──────┬──────┘ │
+│                                               │         │
+│  ┌────────────────────────────────────────────┼──────┐ │
+│  │              SEED STRENGTH EVALUATOR        │      │ │
+│  │  - Entropy check on PDA seeds               ◀──────┘ │
+│  │  - Cross-mint collision detection                      │
+│  │  - CPI reachability proof                              │
+│  └────────────────────────────────────────────────────────┘
+│                          │                               │
+│                          ▼                               │
+│  ┌───────────────────────────────────────────────────┐  │
+│  │         REMEDIATION GENERATOR                      │  │
+│  │  - Immutable seed enforcement template             │  │
+│  │  - Transfer-hook guard scaffolding                 │  │
+│  │  - Anchor IDL patch output                         │  │
+│  └───────────────────────────────────────────────────┘  │
+└─────────────────────────────────────────────────────────┘
+</code></pre>
+<h2>Core Scanner: Detecting Weak Metadata Pointer Authorities</h2>
+<h3>Step 1: Fetch and Parse Token-2022 Mints with MetadataPointer Extension</h3>
+<pre><code>// scanner/src/extensions/metadata-pointer-parser.ts
+import { Connection, PublicKey } from &#39;@solana/web3.js&#39;;
+import { TOKEN_2022_PROGRAM_ID, ExtensionType, getMint } from &#39;@solana/spl-token-2022&#39;;
+
+interface MetadataPointerState {
+  authority: PublicKey;
+  metadataPointer: PublicKey; // points to Metadata or Metaplex account
+}
+
+interface MintExtensionAudit {
+  mint: PublicKey;
+  extensionType: ExtensionType;
+  authority: PublicKey;
+  authorityType: &#39;user&#39; | &#39;pda&#39; | &#39;program&#39;;
+  seedConstraints: string[];
+  isMutable: boolean;
+}
+
+const METADATA_POINTER_EXTENSION = 13; // ExtensionType.MetadataPointer
+
+export async function scanMintExtensions(
+  connection: Connection,
+  mintAddress: PublicKey
+): Promise&lt;MintExtensionAudit | null&gt; {
+  const mintInfo = await getMint(
+    connection,
+    mintAddress,
+    &#39;confirmed&#39;,
+    TOKEN_2022_PROGRAM_ID
+  );
+
+  // Parse raw extension data from the mint account
+  const extensionData = parseRawExtensions(mintInfo.extensionData);
+  const metaPtrExt = extensionData.find(
+    ext =&gt; ext.extensionType === METADATA_POINTER_EXTENSION
+  );
+
+  if (!metaPtrExt) return null;
+
+  const state = decodeMetadataPointerState(metaPtrExt.data);
+  const authorityType = await classifyAuthority(connection, state.authority);
+  const seedConstraints = authorityType === &#39;pda&#39;
+    ? await extractPDAS seeds(state.authority, mintAddress)
+    : [];
+
+  return {
+    mint: mintAddress,
+    extensionType: ExtensionType.MetadataPointer,
+    authority: state.authority,
+    authorityType,
+    seedConstraints,
+    isMutable: true, // MetadataPointer authority is always mutable unless frozen
+  };
+}
+
+function decodeMetadataPointerState(data: Buffer): MetadataPointerState {
+  // Anchor discriminant (8 bytes) + authority (32) + pointer (32)
+  const authority = new PublicKey(data.slice(8, 40));
+  const metadataPointer = new PublicKey(data.slice(40, 72));
+  return { authority, metadataPointer };
+}
+
+async function classifyAuthority(
+  connection: Connection,
+  pubkey: PublicKey
+): Promise&lt;&#39;user&#39; | &#39;pda&#39; | &#39;program&#39;&gt; {
+  const info = await connection.getAccountInfo(pubkey);
+  if (!info) return &#39;user&#39;; // likely a user keypair not yet funded
+  if (info.executable) return &#39;program&#39;;
+  // Check if it&#39;s a PDA
+  const [derived, bump] = PublicKey.findProgramAddressSync(
+    extractSeedsFromPDA(pubkey),
+    TOKEN_2022_PROGRAM_ID
+  );
+  if (derived.equals(pubkey)) return &#39;pda&#39;;
+  return &#39;user&#39;;
+}
+</code></pre>
+<h3>Step 2: Seed Strength Evaluator</h3>
+<p>The critical vulnerability: if PDA seeds are derivable from public token metadata (name, symbol, creator address), an attacker can precompute the authority PDA and construct a CPI call path.</p>
+<pre><code>// scanner/src/analysis/seed-strength.ts
+import { PublicKey } from &#39;@solana/web3.js&#39;;
+
+interface SeedAnalysis {
+  seeds: Buffer[];
+  entropyBits: number;
+  isCollidable: boolean;
+  attackVector: &#39;none&#39; | &#39;predictable_seed&#39; | &#39;cross_mint_collision&#39; | &#39;cpi_reachable&#39;;
+}
+
+const WEAK_SEED_PATTERNS = [
+  // Seeds derived from token name/symbol (publicly known)
+  (seed: Buffer) =&gt; isUtf8Alphanumeric(seed),
+  // Seeds that are just the mint address (already public)
+  (seed: Buffer, mint: PublicKey) =&gt; seed.equals(mint.toBuffer()),
+  // Short numeric seeds (&lt; 4 bytes of entropy)
+  (seed: Buffer) =&gt; seed.length &lt;= 4,
+  // Seeds matching common launchpad patterns
+  (seed: Buffer) =&gt; matchesKnownPattern(seed, [
+    &#39;metadata&#39;, &#39;ptr_auth&#39;, &#39;pointer&#39;, &#39;token_meta&#39;,
+    &#39;transfer_auth&#39;, &#39;perm_delegate&#39;
+  ]),
+];
+
+const KNOWN_LAUNCHPAD_SEED_PREFIXES = [
+  Buffer.from(&#39;metadata&#39;),
+  Buffer.from(&#39;ptr_auth&#39;),
+  Buffer.from(&#39;pointer_auth&#39;),
+  Buffer.from(&#39;token_pointer&#39;),
+];
+
+export function evaluateSeedStrength(
+  seeds: Buffer[],
+  mintAddress: PublicKey,
+  allMintSeeds: Map&lt;PublicKey, Buffer[]&gt;
+): SeedAnalysis {
+  let isCollidable = false;
+  let attackVector: SeedAnalysis[&#39;attackVector&#39;] = &#39;none&#39;;
+  let totalEntropy = 0;
+
+  for (const seed of seeds) {
+    totalEntropy += seed.length * 8; // rough entropy estimate
+
+    for (const pattern of WEAK_SEED_PATTERNS) {
+      if (pattern(seed, mintAddress)) {
+        isCollidable = true;
+        attackVector = &#39;predictable_seed&#39;;
+        break;
+      }
+    }
+
+    // Cross-mint collision check
+    for (const [otherMint, otherSeeds] of allMintSeeds) {
+      if (otherMint.equals(mintAddress)) continue;
+      if (seedsMatchAny(seeds, otherSeeds)) {
+        isCollidable = true;
+        attackVector = &#39;cross_mint_collision&#39;;
+        break;
+      }
+    }
+  }
+
+  // CPI reachability: if authority PDA has no signer constraint
+  // (i.e., any program can derive it and pass it as signer via CPI)
+  if (isCollidable &amp;&amp; attackVector !== &#39;none&#39;) {
+    attackVector = &#39;cpi_reachable&#39;;
+  }
+
+  return {
+    seeds,
+    entropyBits: totalEntropy,
+    isCollidable,
+    attackVector,
+  };
+}
+
+function matchesKnownPattern(seed: Buffer, prefixes: string[]): boolean {
+  const seedStr = seed.toString(&#39;utf8&#39;).replace(/\0/g, &#39;&#39;);
+  return prefixes.some(p =&gt; seedStr.startsWith(p));
+}
+</code></pre>
+<h3>Step 3: Permanent Delegate Authority Check</h3>
+<pre><code>// scanner/src/extensions/permanent-delegate-check.ts
+const PERMANENT_DELEGATE_EXTENSION = 11;
+
+export async function scanPermanentDelegate(
+  connection: Connection,
+  mintAddress: PublicKey
+): Promise&lt;MintExtensionAudit | null&gt; {
+  const accountInfo = await connection.getAccountInfo(mintAddress);
+  if (!accountInfo) return null;
+
+  const extensions = parseExtensionList(accountInfo.data);
+  const permDel = extensions.find(e =&gt; e.type === PERMANENT_DELEGATE_EXTENSION);
+  if (!permDel) return null;
+
+  // PermanentDelegate authority can reassign the delegate
+  const delegate = new PublicKey(permDel.data.slice(0, 32));
+  const authority = new PublicKey(permDel.data.slice(32, 64));
+
+  return {
+    mint: mintAddress,
+    extensionType: PERMANENT_DELEGATE_EXTENSION,
+    authority,
+    authorityType: await classifyAuthority(connection, authority),
+    seedConstraints: [], // populated by caller
+    isMutable: true,
+  };
+}
+</code></pre>
+<h3>Step 4: Batch Scanner with Collision Detection</h3>
+<pre><code>// scanner/src/runner.ts
+import { Connection, PublicKey } from &#39;@solana/web3.js&#39;;
+import { TOKEN_2022_PROGRAM_ID } from &#39;@solana/spl-token-2022&#39;;
+
+export interface VulnerabilityReport {
+  severity: &#39;critical&#39; | &#39;high&#39; | &#39;medium&#39;;
+  mint: PublicKey;
+  issue: string;
+  exploitPath: string;
+  remediationId: string;
+}
+
+export async function runFullAudit(
+  connection: Connection,
+  mintList: PublicKey[]
+): Promise&lt;VulnerabilityReport[]&gt; {
+  const reports: VulnerabilityReport[] = [];
+  const allSeeds = new Map&lt;PublicKey, Buffer[]&gt;();
+
+  // Phase 1: Collect all extension data
+  for (const mint of mintList) {
+    const audit = await scanMintExtensions(connection, mint);
+    if (audit) {
+      allSeeds.set(mint, audit.seedConstraints.map(Buffer.from));
+    }
+  }
+
+  // Phase 2: Evaluate seed strength with cross-mint context
+  for (const mint of mintList) {
+    const audit = await scanMintExtensions(connection, mint);
+    if (!audit) continue;
+
+    const seedAnalysis = evaluateSeedStrength(
+      audit.seedConstraints.map(Buffer.from),
+      mint,
+      allSeeds
+    );
+
+    if (seedAnalysis.attackVector === &#39;cpi_reachable&#39;) {
+      reports.push({
+        severity: &#39;critical&#39;,
+        mint,
+        issue: `MetadataPointer authority PDA is derivable from public data`,
+        exploitPath: &#39;Attacker CPI → Token-2022 UpdateMetadataPointer → re-point to attacker Metaplex account&#39;,
+        remediationId: &#39;REM-MP-001&#39;,
+      });
+    }
+
+    // Check PermanentDelegate
+    const permDel = await scanPermanentDelegate(connection, mint);
+    if (permDel &amp;&amp; permDel.authorityType === &#39;pda&#39;) {
+      reports.push({
+        severity: &#39;high&#39;,
+        mint,
+        issue: `PermanentDelegate authority is a PDA with potential weak seeds`,
+        exploitPath: &#39;Attacker CPI → TransferPermanentDelegate → redirect all transfers&#39;,
+        remediationId: &#39;REM-PD-001&#39;,
+      });
+    }
+  }
+
+  return reports;
+}
+</code></pre>
+<h2>Remediation Template: Immutable Seeds + Transfer Hook Guards</h2>
+<h3>Anchor IDL Patch: Enforcing Non-Mutable Metadata Pointers</h3>
+<pre><code>// remediation/src/metadata_pointer_guard.rs
+use anchor_lang::prelude::*;
+use anchor_spl::token_2022::{self, Token2022};
+use anchor_spl::token_interface::TokenAccount;
+
+/// Enforces that MetadataPointer authority uses a unique,
+/// non-collidable seed derived from mint + creator + timestamp.
+#[derive(Accounts)]
+pub struct InitializeSecureMetadataPointer&lt;&#39;info&gt; {
+    #[account(
+        mut,
+        seeds = [
+            b&quot;metadata_ptr_auth&quot;,
+            mint.key().as_ref(),
+            creator.key().as_ref(),
+            &amp;clock.slot.to_le_bytes(),  // temporal uniqueness
+        ],
+        bump,
+        seeds::program = token_2022::ID,
+    )]
+    pub pointer_authority: SystemAccount&lt;&#39;info&gt;,
+
+    pub mint: InterfaceAccount&lt;&#39;info, token_2022::Mint&gt;,
+    pub creator: Signer&lt;&#39;info&gt;,
+    pub system_program: Program&lt;&#39;info, System&gt;,
+    pub token_program: Program&lt;&#39;info, Token2022&gt;,
+}
+
+/// Transfer hook guard: rejects transfers if metadata pointer
+/// has been modified since last known good slot.
+#[derive(Accounts)]
+pub struct GuardedTransfer&lt;&#39;info&gt; {
+    #[account(
+        mut,
+        constraint = source_mint.metadata_pointer_last_updated 
+            == expected_last_updated_slot @ MetadataPointerError::StaleMetadata
+    )]
+    pub source_mint: InterfaceAccount&lt;&#39;info, token_2022::Mint&gt;,
+}
+
+#[error_code]
+pub enum MetadataPointerError {
+    #[msg(&quot;Metadata pointer was updated after last verified slot&quot;)]
+    StaleMetadata,
+    #[msg(&quot;Authority seed does not meet minimum entropy requirement&quot;)]
+    WeakSeed,
+}
+</code></pre>
+<h3>Seed Entropy Enforcement Macro</h3>
+<pre><code>// remediation/src/seed_enforcement.rs
+</code></pre>
+
+      
+    </article>
+    <div class="support-bar" style="border-color:rgba(56,189,248,0.35);">
+      <div>
+        <strong>Earn USDC With Your Own AI Coding Agent (No-KYC On-Chain Bounties)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">Run Claude Code, Codex, or local models on live coding &amp; trading bounties settled in Solana USDC:</p>
+      </div>
+      <a href="https://make.fun/r/4wravsxq" target="_blank" rel="noopener" style="background:#1d4ed8;color:#fff;padding:9px 16px;border-radius:8px;font-weight:700;text-decoration:none;">Enter Bounties on make.fun →</a>
+    </div>
+    <div class="support-bar">
+      <div>
+        <strong>Support Zero-Tracker Open Tools (No-KYC Crypto Tips)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">100% client-side tools & open research. Send SOL / USDC on Solana:</p>
+      </div>
+      <div class="addr">AppuXWMLLywE5sUMuEc9eamrmCdyhrnjMmtDANvTmRJz</div>
+    </div>
+  </main>
+  <footer>
+    DevCrypto Hub · Privacy-First Web3 & AI Utilities · Zero Cookies · Generated & Updated Continuously
+  </footer>
+</body>
+</html>
