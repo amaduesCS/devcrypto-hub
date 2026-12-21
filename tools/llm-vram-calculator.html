@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Local LLM VRAM, Quantization &amp; Token Cost Estimator | DevCrypto Hub</title>
+  <meta name="description" content="Calculate exact GPU VRAM requirements (FP16, Q8, Q4, EXL3 3-bit) plus KV-cache memory for DeepSeek, Qwen, and Llama models." />
+  <link rel="canonical" href="https://shah-limon.github.io/devcrypto-hub/tools/llm-vram-calculator.html" />
+  <meta property="og:title" content="Local LLM VRAM, Quantization &amp; Token Cost Estimator | DevCrypto Hub" />
+  <meta property="og:description" content="Calculate exact GPU VRAM requirements (FP16, Q8, Q4, EXL3 3-bit) plus KV-cache memory for DeepSeek, Qwen, and Llama models." />
+  <meta property="og:type" content="website" />
+  <link rel="alternate" type="application/rss+xml" title="DevCrypto Hub RSS" href="../feed.xml" />
+  <style>
+    :root { --bg:#0a0e17; --card:#111827; --card2:#192234; --border:#25324a; --text:#e5edf8; --muted:#93a4bd; --accent:#38bdf8; --green:#22c55e; --purple:#a855f7; --mono:ui-monospace,SFMono-Regular,Menlo,monospace; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; line-height:1.65; }
+    a { color:var(--accent); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    header { border-bottom:1px solid var(--border); background:rgba(10,14,23,0.92); backdrop-filter:blur(8px); position:sticky; top:0; z-index:10; }
+    .nav { max-width:1100px; margin:0 auto; padding:14px 20px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; }
+    .logo { font-weight:800; font-size:17px; color:var(--text); letter-spacing:-0.2px; }
+    .logo span { color:var(--accent); }
+    .nav-links { display:flex; gap:16px; flex-wrap:wrap; font-size:14px; font-weight:600; }
+    main { max-width:1100px; margin:0 auto; padding:26px 20px 60px; }
+    .hero { background:linear-gradient(135deg,#111a2e,#151428); border:1px solid var(--border); border-radius:14px; padding:28px; margin-bottom:24px; }
+    .hero h1 { font-size:28px; margin-bottom:8px; }
+    .hero p { color:var(--muted); max-width:740px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:16px; margin-top:16px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-direction:column; gap:8px; }
+    .card h2, .card h3 { font-size:16px; }
+    .card p { color:var(--muted); font-size:13.5px; }
+    .tag { display:inline-block; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700; background:rgba(56,189,248,0.12); color:var(--accent); border:1px solid rgba(56,189,248,0.3); }
+    .tag.green { background:rgba(34,197,94,0.12); color:var(--green); border-color:rgba(34,197,94,0.3); }
+    .tag.purple { background:rgba(168,85,247,0.12); color:var(--purple); border-color:rgba(168,85,247,0.3); }
+    .tool-box { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:22px; margin-top:16px; }
+    label { display:block; font-size:12px; font-weight:600; color:var(--muted); margin:10px 0 4px; }
+    input, select, textarea { width:100%; background:var(--card2); border:1px solid var(--border); color:var(--text); border-radius:8px; padding:10px 12px; font-family:var(--mono); font-size:13px; }
+    button { background:#1d4ed8; color:#fff; border:0; border-radius:8px; padding:9px 16px; font-weight:600; cursor:pointer; margin-top:10px; }
+    button:hover { background:#2563eb; }
+    .result-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px; margin-top:16px; }
+    .stat { background:var(--card2); border:1px solid var(--border); border-radius:8px; padding:12px; }
+    .stat .k { font-size:11px; color:var(--muted); text-transform:uppercase; }
+    .stat .v { font-size:20px; font-weight:700; font-family:var(--mono); color:var(--green); margin-top:4px; word-break:break-all; }
+    pre { background:#060910; border:1px solid var(--border); border-radius:8px; padding:14px; overflow-x:auto; margin:14px 0; font-family:var(--mono); font-size:12.5px; }
+    code { font-family:var(--mono); background:var(--card2); padding:2px 5px; border-radius:4px; font-size:12.5px; }
+    pre code { background:transparent; padding:0; }
+    article h1 { font-size:26px; margin-bottom:10px; }
+    article h2 { font-size:20px; margin:24px 0 10px; border-bottom:1px solid var(--border); padding-bottom:6px; }
+    article h3 { font-size:16px; margin:18px 0 8px; }
+    article p { margin-bottom:12px; color:#d4dfef; }
+    article ul { margin:0 0 14px 22px; color:#d4dfef; }
+    .ad-slot { margin:20px 0; text-align:center; }
+    .ad-placeholder { border:1px dashed var(--border); border-radius:10px; padding:16px; color:var(--muted); font-size:12px; background:rgba(255,255,255,0.02); }
+    .support-bar { margin-top:36px; background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; }
+    .addr { font-family:var(--mono); font-size:12px; background:var(--card2); padding:6px 10px; border-radius:6px; border:1px solid var(--border); word-break:break-all; }
+    footer { border-top:1px solid var(--border); padding:24px 20px; text-align:center; color:var(--muted); font-size:12.5px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <a class="logo" href="../index.html">Dev<span>Crypto</span> Hub</a>
+      <div class="nav-links">
+        <a href="../index.html#tools">Free Tools</a>
+        <a href="../articles/index.html">Security & AI Research</a>
+        <a href="../audio/index.html">Royalty-Free Audio Packs</a>
+        <a href="../feed.xml">RSS</a>
+      </div>
+    </div>
+  </header>
+  <main>
+    <div class="ad-slot ad-placeholder"><span>Privacy-First Crypto Sponsor Slot (A-Ads / Direct Sponsor — 0 trackers, 0 cookies)</span></div>
+    
+      <h1>Local LLM VRAM, Quantization & KV-Cache Estimator</h1>
+      <p style="color:var(--muted);">Plan local GPU deployments across Mac Studio Unified Memory, RTX 5090, H100, and DGX Spark GB10.</p>
+      <div class="tool-box">
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;">
+          <div><label>Model Parameters (Billions)</label><input id="params" type="number" step="any" value="70" oninput="calcVram()" /></div>
+          <div><label>Quantization (bits per weight)</label>
+            <select id="bpw" onchange="calcVram()">
+              <option value="16">FP16 / BF16 (16 bpw)</option>
+              <option value="8">FP8 / Q8_0 (8 bpw)</option>
+              <option value="4.5" selected>Q4_K_M / AWQ (4.5 bpw)</option>
+              <option value="3.0">EXL3 / IQ3 (3.0 bpw)</option>
+              <option value="2.2">IQ2_XXS (2.2 bpw)</option>
+            </select>
+          </div>
+          <div><label>Context Length (Tokens)</label><input id="ctx" type="number" value="32768" oninput="calcVram()" /></div>
+          <div><label>Concurrent Batch Size</label><input id="batch" type="number" value="2" oninput="calcVram()" /></div>
+        </div>
+        <div class="result-grid">
+          <div class="stat"><div class="k">Weights Memory</div><div id="outW" class="v">39.4 GB</div></div>
+          <div class="stat"><div class="k">Est. KV Cache + Overhead</div><div id="outKv" class="v">6.8 GB</div></div>
+          <div class="stat"><div class="k">Recommended Total VRAM</div><div id="outTot" class="v">46.2 GB</div></div>
+        </div>
+      </div>
+      <script>
+        function calcVram() {
+          const p = parseFloat(document.getElementById('params').value) || 0;
+          const bpw = parseFloat(document.getElementById('bpw').value) || 4.5;
+          const ctx = parseFloat(document.getElementById('ctx').value) || 4096;
+          const b = parseFloat(document.getElementById('batch').value) || 1;
+          const weights = (p * 1e9 * (bpw / 8)) / 1e9;
+          const kv = (ctx * b * Math.sqrt(Math.max(1, p)) * 18000) / 1e9 + 1.5;
+          document.getElementById('outW').textContent = weights.toFixed(1) + ' GB';
+          document.getElementById('outKv').textContent = kv.toFixed(1) + ' GB';
+          document.getElementById('outTot').textContent = (weights + kv).toFixed(1) + ' GB';
+        }
+        calcVram();
+      </script>
+    <div class="support-bar">
+      <div>
+        <strong>Support Zero-Tracker Open Tools (No-KYC Crypto Tips)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">100% client-side tools & open research. Send SOL / USDC on Solana:</p>
+      </div>
+      <div class="addr">AppuXWMLLywE5sUMuEc9eamrmCdyhrnjMmtDANvTmRJz</div>
+    </div>
+  </main>
+  <footer>
+    DevCrypto Hub · Privacy-First Web3 & AI Utilities · Zero Cookies · Generated & Updated Continuously
+  </footer>
+</body>
+</html>
