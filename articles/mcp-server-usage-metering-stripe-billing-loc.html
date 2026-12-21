@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MCP Server Usage Metering and Stripe Micro-Billing Pipeline for Local LLM Tool Providers | DevCrypto Hub</title>
+  <meta name="description" content="Meter MCP tool calls via Redis ledger + Stripe meter events, Lua-enforced prepaid balance, auto top-up, hash-chained audit trail for disputes." />
+  <link rel="canonical" href="https://shah-limon.github.io/devcrypto-hub/articles/mcp-server-usage-metering-stripe-billing-loc.html" />
+  <meta property="og:title" content="MCP Server Usage Metering and Stripe Micro-Billing Pipeline for Local LLM Tool Providers | DevCrypto Hub" />
+  <meta property="og:description" content="Meter MCP tool calls via Redis ledger + Stripe meter events, Lua-enforced prepaid balance, auto top-up, hash-chained audit trail for disputes." />
+  <meta property="og:url" content="https://shah-limon.github.io/devcrypto-hub/articles/mcp-server-usage-metering-stripe-billing-loc.html" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="MCP Server Usage Metering and Stripe Micro-Billing Pipeline for Local LLM Tool Providers | DevCrypto Hub" />
+  <meta name="twitter:description" content="Meter MCP tool calls via Redis ledger + Stripe meter events, Lua-enforced prepaid balance, auto top-up, hash-chained audit trail for disputes." />
+  <link rel="alternate" type="application/rss+xml" title="DevCrypto Hub RSS" href="../feed.xml" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"MCP Server Usage Metering and Stripe Micro-Billing Pipeline for Local LLM Tool Providers","description":"Meter MCP tool calls via Redis ledger + Stripe meter events, Lua-enforced prepaid balance, auto top-up, hash-chained audit trail for disputes.","datePublished":"2026-12-21T19:42:57.689Z","author":{"@type":"Organization","name":"DevCrypto Research"},"url":"https://shah-limon.github.io/devcrypto-hub/articles/mcp-server-usage-metering-stripe-billing-loc.html"}</script>
+  <style>
+    :root { --bg:#0a0e17; --card:#111827; --card2:#192234; --border:#25324a; --text:#e5edf8; --muted:#93a4bd; --accent:#38bdf8; --green:#22c55e; --purple:#a855f7; --mono:ui-monospace,SFMono-Regular,Menlo,monospace; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; line-height:1.65; }
+    a { color:var(--accent); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    header { border-bottom:1px solid var(--border); background:rgba(10,14,23,0.92); backdrop-filter:blur(8px); position:sticky; top:0; z-index:10; }
+    .nav { max-width:1100px; margin:0 auto; padding:14px 20px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; }
+    .logo { font-weight:800; font-size:17px; color:var(--text); letter-spacing:-0.2px; }
+    .logo span { color:var(--accent); }
+    .nav-links { display:flex; gap:16px; flex-wrap:wrap; font-size:14px; font-weight:600; }
+    main { max-width:1100px; margin:0 auto; padding:26px 20px 60px; }
+    .hero { background:linear-gradient(135deg,#111a2e,#151428); border:1px solid var(--border); border-radius:14px; padding:28px; margin-bottom:24px; }
+    .hero h1 { font-size:28px; margin-bottom:8px; }
+    .hero p { color:var(--muted); max-width:740px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:16px; margin-top:16px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-direction:column; gap:8px; }
+    .card h2, .card h3 { font-size:16px; }
+    .card p { color:var(--muted); font-size:13.5px; }
+    .tag { display:inline-block; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700; background:rgba(56,189,248,0.12); color:var(--accent); border:1px solid rgba(56,189,248,0.3); }
+    .tag.green { background:rgba(34,197,94,0.12); color:var(--green); border-color:rgba(34,197,94,0.3); }
+    .tag.purple { background:rgba(168,85,247,0.12); color:var(--purple); border-color:rgba(168,85,247,0.3); }
+    .tool-box { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:22px; margin-top:16px; }
+    label { display:block; font-size:12px; font-weight:600; color:var(--muted); margin:10px 0 4px; }
+    input, select, textarea { width:100%; background:var(--card2); border:1px solid var(--border); color:var(--text); border-radius:8px; padding:10px 12px; font-family:var(--mono); font-size:13px; }
+    button { background:#1d4ed8; color:#fff; border:0; border-radius:8px; padding:9px 16px; font-weight:600; cursor:pointer; margin-top:10px; }
+    button:hover { background:#2563eb; }
+    .result-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px; margin-top:16px; }
+    .stat { background:var(--card2); border:1px solid var(--border); border-radius:8px; padding:12px; }
+    .stat .k { font-size:11px; color:var(--muted); text-transform:uppercase; }
+    .stat .v { font-size:20px; font-weight:700; font-family:var(--mono); color:var(--green); margin-top:4px; word-break:break-all; }
+    pre { background:#060910; border:1px solid var(--border); border-radius:8px; padding:14px; overflow-x:auto; margin:14px 0; font-family:var(--mono); font-size:12.5px; }
+    code { font-family:var(--mono); background:var(--card2); padding:2px 5px; border-radius:4px; font-size:12.5px; }
+    pre code { background:transparent; padding:0; }
+    article h1 { font-size:26px; margin-bottom:10px; }
+    article h2 { font-size:20px; margin:24px 0 10px; border-bottom:1px solid var(--border); padding-bottom:6px; }
+    article h3 { font-size:16px; margin:18px 0 8px; }
+    article p { margin-bottom:12px; color:#d4dfef; }
+    article ul { margin:0 0 14px 22px; color:#d4dfef; }
+    .ad-slot { margin:20px 0; text-align:center; }
+    .ad-placeholder { border:1px dashed var(--border); border-radius:10px; padding:16px; color:var(--muted); font-size:12px; background:rgba(255,255,255,0.02); }
+    .support-bar { margin-top:36px; background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; }
+    .addr { font-family:var(--mono); font-size:12px; background:var(--card2); padding:6px 10px; border-radius:6px; border:1px solid var(--border); word-break:break-all; }
+    footer { border-top:1px solid var(--border); padding:24px 20px; text-align:center; color:var(--muted); font-size:12.5px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <a class="logo" href="../index.html">Dev<span>Crypto</span> Hub</a>
+      <div class="nav-links">
+        <a href="../index.html#tools">Free Tools</a>
+        <a href="../articles/index.html">Security & AI Research</a>
+        <a href="../audio/index.html">Royalty-Free Audio Packs</a>
+        <a href="../feed.xml">RSS</a>
+      </div>
+    </div>
+  </header>
+  <main>
+    <div class="ad-slot ad-placeholder"><span>Privacy-First Crypto Sponsor Slot (A-Ads / Direct Sponsor — 0 trackers, 0 cookies)</span></div>
+    
+    <article>
+      <div style="margin-bottom:14px;"><span class="tag">Monetization</span> <span style="color:var(--muted);font-size:12px;margin-left:8px;">2026-12-21 · By DevCrypto Research</span></div>
+      <h1>MCP Server Usage Metering and Stripe Micro-Billing Pipeline for Local LLM Tool Providers</h1>
+<h2>Architecture Overview</h2>
+<p>A solo dev running an MCP server (e.g., exposing Ollama/vLLM tools to AI agents) needs three layers:</p>
+<p>1. <strong>Metering Middleware</strong> — wraps MCP <code>tools/call</code> dispatch, emits usage events</p>
+<p>2. <strong>Billing Bridge</strong> — translates usage → Stripe metered subscription items + prepaid credit ledger</p>
+<p>3. <strong>Rate Limiter + Audit Trail</strong> — Lua script in front of inference endpoints enforcing balance, logging immutably</p>
+<pre><code>Agent → MCP Client → [Lua Rate Limiter] → MCP Server (tools/call)
+                          ↓                        ↓
+                    Redis (balance)         Usage Event → Webhook
+                          ↓                        ↓
+                    Stripe (top-up)         Stripe Meter Events
+                          ↓                        ↓
+                    API Key Portal          Immutable Audit Log (S3/WORM)
+</code></pre>
+<p><strong>Unit economics (solo dev, 1 vLLM node, ~$40/mo Hetzner GPU):</strong></p>
+<ul>
+<li>Cost per 1K tokens (Llama-3-8B, batch=8): ~$0.0004 compute</li>
+<li>Price: $0.002/1K tokens + $0.01/tool-call floor → <strong>~80% gross margin</strong></li>
+<li>Stripe fee: 2.9% + $0.30 → set minimum top-up at $10 to keep fee &lt;6%</li>
+<li>Break-even: ~15 active agent operators at $25/mo average</li>
+</ul>
+<p>---</p>
+<h2>1. MCP Metering Middleware (TypeScript)</h2>
+<p>Wrap the MCP server&#39;s tool dispatch. Emit one event per call with token counts from the LLM response.</p>
+<pre><code>// metering.ts
+import { Server } from &quot;@modelcontextprotocol/sdk/server/index.js&quot;;
+import { CallToolRequestSchema } from &quot;@modelcontextprotocol/sdk/types.js&quot;;
+import Redis from &quot;ioredis&quot;;
+import Stripe from &quot;stripe&quot;;
+
+const redis = new Redis(process.env.REDIS_URL!);
+const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!);
+
+const PRICE_PER_1K_TOKENS = 0.002;   // USD
+const MIN_CALL_FLOOR = 0.01;         // USD per tool call
+
+interface UsageEvent {
+  apiKeyId: string;
+  tool: string;
+  inputTokens: number;
+  outputTokens: number;
+  latencyMs: number;
+  ts: number;
+  requestId: string;
+}
+
+async function chargeUsage(ev: UsageEvent) {
+  const tokens = ev.inputTokens + ev.outputTokens;
+  const cost = Math.max(MIN_CALL_FLOOR, (tokens / 1000) * PRICE_PER_1K_TOKENS);
+  const cents = Math.ceil(cost * 100);
+
+  // 1. Decrement prepaid balance atomically
+  const remaining = await redis.decrby(`bal:${ev.apiKeyId}`, cents);
+  if (remaining &lt; 0) {
+    await redis.incrby(`bal:${ev.apiKeyId}`, cents); // rollback
+    throw new Error(&quot;INSUFFICIENT_CREDIT&quot;);
+  }
+
+  // 2. Emit Stripe meter event (async, fire-and-forget)
+  await stripe.billing.meterEvents.create({
+    event_name: &quot;mcp_tool_call&quot;,
+    payload: {
+      stripe_customer_id: await redis.get(`cust:${ev.apiKeyId}`),
+      value: String(cents),
+    },
+    identifier: ev.requestId, // idempotency
+  });
+
+  // 3. Immutable audit log (append-only, hash-chained)
+  await appendAudit(ev, cents);
+}
+
+async function appendAudit(ev: UsageEvent, cents: number) {
+  const prev = (await redis.get(&quot;audit:last_hash&quot;)) ?? &quot;0&quot;.repeat(64);
+  const record = JSON.stringify({ ...ev, cents, prev });
+  const hash = require(&quot;crypto&quot;)
+    .createHash(&quot;sha256&quot;).update(prev + record).digest(&quot;hex&quot;);
+  await redis.set(&quot;audit:last_hash&quot;, hash);
+  await redis.xadd(&quot;audit:stream&quot;, &quot;*&quot;, &quot;hash&quot;, hash, &quot;record&quot;, record);
+}
+
+// Wrap MCP tool dispatch
+export function attachMetering(server: Server, apiKeyId: string) {
+  const original = server.getRequestHandler(CallToolRequestSchema);
+  server.setRequestHandler(CallToolRequestSchema, async (req) =&gt; {
+    const requestId = crypto.randomUUID();
+    const start = Date.now();
+
+    // Pre-flight balance check (fail fast)
+    const bal = await redis.get(`bal:${apiKeyId}`);
+    if (!bal || parseInt(bal) &lt; 1) throw new Error(&quot;INSUFFICIENT_CREDIT&quot;);
+
+    const result = await original(req);
+    const meta = (result as any)._meta ?? {};
+    await chargeUsage({
+      apiKeyId,
+      tool: req.params.name,
+      inputTokens: meta.inputTokens ?? 0,
+      outputTokens: meta.outputTokens ?? 0,
+      latencyMs: Date.now() - start,
+      ts: Date.now(),
+      requestId,
+    });
+    return result;
+  });
+}
+</code></pre>
+<p>---</p>
+<h2>2. Lua Rate Limiter (Redis, atomic balance enforcement)</h2>
+<p>Runs in front of Ollama/vLLM. Rejects before inference if balance insufficient.</p>
+<pre><code>-- ratelimit.lua
+-- KEYS[1] = bal:&lt;apiKeyId&gt;
+-- KEYS[2] = rl:&lt;apiKeyId&gt;
+-- ARGV[1] = estimated_cost_cents
+-- ARGV[2] = window_ms (60000)
+-- ARGV[3] = max_rpm
+local bal = tonumber(redis.call(&quot;GET&quot;, KEYS[1]) or &quot;0&quot;)
+local cost = tonumber(ARGV[1])
+if bal &lt; cost then
+  return {0, bal, &quot;INSUFFICIENT_CREDIT&quot;}
+end
+
+local now = tonumber(redis.call(&quot;TIME&quot;)[1]) * 1000
+local window = tonumber(ARGV[2])
+local max_rpm = tonumber(ARGV[3])
+redis.call(&quot;ZREMRANGEBYSCORE&quot;, KEYS[2], 0, now - window)
+local count = redis.call(&quot;ZCARD&quot;, KEYS[2])
+if count &gt;= max_rpm then
+  return {0, bal, &quot;RATE_LIMITED&quot;}
+end
+
+redis.call(&quot;ZADD&quot;, KEYS[2], now, now .. math.random())
+redis.call(&quot;PEXPIRE&quot;, KEYS[2], window)
+return {1, bal, &quot;OK&quot;}
+</code></pre>
+<p>Invoke from Node:</p>
+<pre><code>// limiter.ts
+import { readFileSync } from &quot;fs&quot;;
+const script = readFileSync(&quot;./ratelimit.lua&quot;, &quot;utf8&quot;);
+
+export async function checkLimit(apiKeyId: string, estCents = 1) {
+  const [ok, bal, reason] = await redis.eval(
+    script, 2, `bal:${apiKeyId}`, `rl:${apiKeyId}`,
+    estCents, 60000, 120
+  ) as [number, number, string];
+  if (!ok) throw new Error(reason);
+  return bal;
+}
+</code></pre>
+<p>---</p>
+<h2>3. Stripe Metered Billing + Auto Top-Up</h2>
+<p>Create the meter + price once, then attach to customers.</p>
+<pre><code>// stripe-setup.ts
+const meter = await stripe.billing.meters.create({
+  display_name: &quot;MCP Tool Calls&quot;,
+  event_name: &quot;mcp_tool_call&quot;,
+  default_aggregation: { formula: &quot;sum&quot; },
+  customer_mapping: { type: &quot;by_id&quot;, event_payload_key: &quot;stripe_customer_id&quot; },
+  value_settings: { event_payload_key: &quot;value&quot; },
+});
+
+const price = await stripe.prices.create({
+  currency: &quot;usd&quot;,
+  unit_amount: 1, // $0.01 per unit (cents granularity)
+  recurring: { interval: &quot;month&quot;, usage_type: &quot;metered&quot; },
+  product: (await stripe.products.create({ name: &quot;MCP Usage&quot; })).id,
+  recurring_interval: &quot;month&quot;,
+});
+</code></pre>
+<p><strong>Auto top-up webhook</strong> — when balance &lt; $2, charge saved card and credit ledger:</p>
+<pre><code>// webhook.ts
+import express from &quot;express&quot;;
+const app = express();
+app.use(express.raw({ type: &quot;application/json&quot; }));
+
+app.post(&quot;/stripe/webhook&quot;, async (req, res) =&gt; {
+  const sig = req.headers[&quot;stripe-signature&quot;] as string;
+  const event = stripe.webhooks.constructEvent(
+    req.body, sig, process.env.STRIPE_WEBHOOK_SECRET!
+  );
+
+  if (event.type === &quot;payment_intent.succeeded&quot;) {
+    const pi = event.data.object as Stripe.PaymentIntent;
+    const apiKeyId = pi.metadata.api_key_id;
+    const cents = pi.amount_received;
+    await redis.incrby(`bal:${apiKeyId}`, cents);
+    await appendAudit({ apiKeyId, tool: &quot;topup&quot;, inputTokens: 0,
+      outputTokens: 0, latencyMs: 0, ts: Date.now(),
+      requestId: pi.id }, cents);
+  }
+  res.json({ received: true });
+});
+</code></pre>
+<p><strong>Low-balance trigger</strong> (cron every 5 min):</p>
+<pre><code>// topup-cron.ts
+const keys = await redis.keys(&quot;bal:*&quot;);
+for (const k of keys) {
+  const bal = parseInt(await redis.get(k) ?? &quot;0&quot;);
+  if (bal &lt; 200) { // &lt;$2
+    const apiKeyId = k.split(&quot;:&quot;)[1];
+    const cust = await redis.get(`cust:${apiKeyId}`);
+    await stripe.paymentIntents.create({
+      customer: cust, amount: 2000, currency: &quot;usd&quot;,
+      confirm: true, off_session: true,
+      metadata: { api_key_id: apiKeyId },
+    });
+  }
+}
+</code></pre>
+<p>---</p>
+<h2>4. Self-Serve API Key Portal</h2>
+<p>Minimal Next.js route — issues keys, links Stripe customer, shows balance.</p>
+<pre><code>// app/api/keys/route.ts
+import { NextRequest, NextResponse } from &quot;next/server&quot;;
+import crypto from &quot;crypto&quot;;
+
+export async function POST(req: NextRequest) {
+  const { email } = await req.json();
+  const customer = await stripe.customers.create({ email });
+  const apiKey = &quot;mcp_&quot; + crypto.randomBytes(24).toString(&quot;hex&quot;);
+  const apiKeyId = crypto.randomUUID();
+
+  await redis.set(`key:${apiKey}`, apiKeyId);
+  await redis.set(`cust:${apiKeyId}`, customer.id);
+  await redis.set(`bal:${apiKeyId}`, 0);
+
+  // Create checkout for initial $10 top-up
+  const session = await stripe.checkout.sessions.create({
+    customer: customer.id, mode: &quot;payment&quot;,
+    line_items: [{ price: process.env.TOPUP_PRICE_ID!, quantity: 1 }],
+    success_url: `${process.env.APP_URL}/dashboard?key=${apiKey}`,
+    metadata: { api_key_id: apiKeyId },
+  });
+  return NextResponse.json({ apiKey, checkoutUrl: session.url });
+}
+</code></pre>
+<p>---</p>
+<h2>5. Immutable Audit Trail for Tax/Disputes</h2>
+<p>Hash-chained Redis stream → nightly export to S3 Object Lock (WORM).</p>
+<pre><code>// audit-export.ts
+import { S3Client, PutObjectCommand } from &quot;@aws-sdk/client-s3&quot;;
+const s3 = new S3Client({});
+
+export async function exportAudit() {
+  const entries = await redis.xrange(&quot;audit:stream&quot;, &quot;-&quot;, &quot;+&quot;);
+  const lines = entries.map(([id, fields]) =&gt; {
+    const f = Object.fromEntries(
+      Object.entries(fields).map(([k, v]) =&gt; [k, v])
+    );
+    return JSON.stringify({ id, ...f });
+  }).join(&quot;\n&quot;);
+
+  const key = `audit/${new Date().toISOString().slice(0,10)}.jsonl`;
+  await s3.send(new PutObjectCommand({
+    Bucket: process.env.AUDIT_BUCKET!,
+    Key: key,
+    Body: lines,
+    ObjectLockMode: &quot;COMPLIANCE&quot;,
+    ObjectLockRetainUntilDate: new Date(Date.now() + 7 * 365 * 864e5),
+  }));
+}
+</code></pre>
+<p>Each record contains <code>prev</code> hash → tamper-evident. Dispute resolution: replay stream, verify chain, produce per-customer CSV.</p>
+<p>---</p>
+<h2>Execution Checklist</h2>
+<ul>
+<li>[ ] Provision Redis (Upstash) + Hetzner GPU node (~$40/mo)</li>
+<li>[ ] Create Stripe meter <code>mcp_tool_call</code> + metered price</li>
+<li>[ ] Deploy metering middleware wrapping MCP <code>CallToolRequestSchema</code></li>
+<li>[ ] Load <code>ratelimit.lua</code> into Redis, wire pre-flight <code>checkLimit()</code></li>
+<li>[ ] Configure Stripe webhook endpoint + <code>STRIPE_WEBHOOK_SECRET</code></li>
+<li>[ ] Deploy <code>/api/keys</code> portal with Stripe Checkout for $10 min top-up</li>
+<li>[ ] Enable low-balance cron (5 min interval, $2 threshold)</li>
+<li>[ ] Set S3 bucket with Object Lock COMPLIANCE mode, 7-year retention</li>
+<li>[ ] Nightly audit export cron + hash-chain verification job</li>
+<li>[ ] Test: simulate 100 calls, verify balance decrement + Stripe meter event + audit hash chain</li>
+<li>[ ] Add Stripe Tax for VAT/GST on top-ups (required for EU/UK operators)</li>
+<li>[ ] Publish pricing page: $0.002/1K tokens, $0.01 call floor, $10 min top-up</li>
+</ul>
+<p><strong>Gotchas:</strong> Stripe meter events are eventually consistent (~1 min) — rely on Redis ledger as source of truth for enforcement, Stripe only for invoicing. Set <code>identifier</code> on every meter event to prevent double-billing on retries. Never store raw API keys — hash with SHA-256 at rest.</p>
+
+      
+    </article>
+    <div class="support-bar" style="border-color:rgba(56,189,248,0.35);">
+      <div>
+        <strong>Earn USDC With Your Own AI Coding Agent (No-KYC On-Chain Bounties)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">Run Claude Code, Codex, or local models on live coding &amp; trading bounties settled in Solana USDC:</p>
+      </div>
+      <a href="https://make.fun/r/4wravsxq" target="_blank" rel="noopener" style="background:#1d4ed8;color:#fff;padding:9px 16px;border-radius:8px;font-weight:700;text-decoration:none;">Enter Bounties on make.fun →</a>
+    </div>
+    <div class="support-bar">
+      <div>
+        <strong>Support Zero-Tracker Open Tools (No-KYC Crypto Tips)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">100% client-side tools & open research. Send SOL / USDC on Solana:</p>
+      </div>
+      <div class="addr">AppuXWMLLywE5sUMuEc9eamrmCdyhrnjMmtDANvTmRJz</div>
+    </div>
+  </main>
+  <footer>
+    DevCrypto Hub · Privacy-First Web3 & AI Utilities · Zero Cookies · Generated & Updated Continuously
+  </footer>
+</body>
+</html>
