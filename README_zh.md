@@ -4,9 +4,9 @@
 
 在线站点：**https://shah-limon.github.io/devcrypto-hub/** ｜ RSS：**https://shah-limon.github.io/devcrypto-hub/feed.xml** ｜ AI 索引：**https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **416 款免费开发/链上/AI 计算器**、**554 篇实战安全与无 KYC 变现蓝图**，以及 **20 套免版权游戏音乐与音效包**。
+> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **417 款免费开发/链上/AI 计算器**、**554 篇实战安全与无 KYC 变现蓝图**，以及 **20 套免版权游戏音乐与音效包**。
 
-## 免费在线工具（已上线 416 款）
+## 免费在线工具（已上线 417 款）
 | 工具名称 | 分类 | 在线直达 |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -308,6 +308,7 @@
 | **ERC-7201 Named Storage Slot Collision & Gap Calculator** | `Security` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/evm-storage-slot-erc7201-named-storage-colli.html) |
 | **EVM Storage Slot Collision & Packing Audit Tool** | `Security` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/evm-storage-slot-encoding-pattern-audit.html) |
 | **EVM Storage Slot & Calldata Decoder** | `DevTools` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/evm-storage-slot-decoding-calldata-input-par.html) |
+| **EVM Storage Slot Collision & Layout Audit Checker** | `Security` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/evm-storage-slot-collision-upgradeable-proxy.html) |
 | **EVM Proxy Storage Slot Collision Auditor** | `EVM` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/evm-storage-slot-collision-proxy-upgradeable-z2u.html) |
 | **EVM Storage Slot Collision Detector for Upgradeable Proxy Contracts** | `Security` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/evm-storage-slot-collision-proxy-upgradeable-myb.html) |
 | **EVM Storage Slot Collision Detector for Proxy Upgrades** | `EVM` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/evm-storage-slot-collision-proxy-upgrade-aud.html) |
