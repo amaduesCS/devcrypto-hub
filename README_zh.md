@@ -4,7 +4,7 @@
 
 在线站点：**https://shah-limon.github.io/devcrypto-hub/** ｜ RSS：**https://shah-limon.github.io/devcrypto-hub/feed.xml** ｜ AI 索引：**https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **46 款免费开发/链上/AI 计算器**、**45 篇实战安全与无 KYC 变现蓝图**，以及 **7 套免版权游戏音乐与音效包**。
+> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **46 款免费开发/链上/AI 计算器**、**46 篇实战安全与无 KYC 变现蓝图**，以及 **7 套免版权游戏音乐与音效包**。
 
 ## 免费在线工具（已上线 46 款）
 | 工具名称 | 分类 | 在线直达 |
@@ -56,7 +56,7 @@
 | **AI Agent API Cost Calculator & Comparison (OpenAI, Anthropic, Gemini)** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/ai-agent-cost-simulator.html) |
 | **AI Agent Memory Graph Visualizer** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/agent-memory-visualizer.html) |
 
-## 深度安全研究与 AI 自动化变现蓝图（已发布 45 篇）
+## 深度安全研究与 AI 自动化变现蓝图（已发布 46 篇）
 - **[x402 Pay-Per-Request AI APIs: Complete No-KYC Monetization Blueprint on Base & Solana](https://shah-limon.github.io/devcrypto-hub/articles/x402-micropayment-api-monetization-blueprint.html)** (`Monetization`) — Build no-KYC x402 AI APIs on Base/Solana: middleware code, 95% margin math, replay protection, and a 10-step launch checklist.
 - **[Dual-Rail x402 Facilitator: Monetizing Solana SPL + EVM ERC-20 Micropayment Settlement](https://shah-limon.github.io/devcrypto-hub/articles/x402-facilitator-solana-evm-dual-rail-blueprint.html)** (`Monetization`) — Self-hosted x402 facilitator settling Solana SPL + EVM ERC-3009 micropayments with 0.5–2% take-rate, nonce replay protection, and signed webhook receipts.
 - **[x402 402-Response Payment Verification: Replay, Idempotency, and Settlement-Race Audit Kit](https://shah-limon.github.io/devcrypto-hub/articles/x402-402-payment-verification-replay-and-ide.html)** (`Monetization`) — Build a zero-KYC passive product that audits x402 paid-HTTP implementations for the failure modes most teams miss: unsigned 402 challenges, nonce reuse across retries, TOCTOU between on-chain settlement confirmation and resource release, and facilitator callback spoofing that lets an agent claim payment without a matching on-chain transfer. Ship it as a static analyzer plus a Foundry/Anchor conformance harness and per-chain reference verifier, sold as a reproducible repo with paid-upgrade incident signatures rather than a subscription.
