@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Solana Token-2022 Confidential Transfer: ZK Proof Verification Bypass and Encrypted Balance Arithmetic Overflow Audit | DevCrypto Hub</title>
+  <meta name="description" content="Token-2022&#39;s confidential transfer extension uses ElGamal-encrypted balances with zero-knowledge proof ranges — audit whether a deployer can force underflow in encrypted arithmetic by submitting crafted proofs that pass on-chain verification but permit balance inflation across split/merge operations. Build a reproducible audit harness that mutates proof ciphertext components and boundary values to demonstrate whether the SPL Token-2022 program&#39;s proof verification correctly rejects invalid range proofs, creating a publishable finding template that token launchpads and auditors will pay for as Token-2022 confidential transfers gain adoption." />
+  <link rel="canonical" href="https://shah-limon.github.io/devcrypto-hub/articles/solana-token-2022-confidential-transfer-zk-p-ljq.html" />
+  <meta property="og:title" content="Solana Token-2022 Confidential Transfer: ZK Proof Verification Bypass and Encrypted Balance Arithmetic Overflow Audit | DevCrypto Hub" />
+  <meta property="og:description" content="Token-2022&#39;s confidential transfer extension uses ElGamal-encrypted balances with zero-knowledge proof ranges — audit whether a deployer can force underflow in encrypted arithmetic by submitting crafted proofs that pass on-chain verification but permit balance inflation across split/merge operations. Build a reproducible audit harness that mutates proof ciphertext components and boundary values to demonstrate whether the SPL Token-2022 program&#39;s proof verification correctly rejects invalid range proofs, creating a publishable finding template that token launchpads and auditors will pay for as Token-2022 confidential transfers gain adoption." />
+  <meta property="og:url" content="https://shah-limon.github.io/devcrypto-hub/articles/solana-token-2022-confidential-transfer-zk-p-ljq.html" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Solana Token-2022 Confidential Transfer: ZK Proof Verification Bypass and Encrypted Balance Arithmetic Overflow Audit | DevCrypto Hub" />
+  <meta name="twitter:description" content="Token-2022&#39;s confidential transfer extension uses ElGamal-encrypted balances with zero-knowledge proof ranges — audit whether a deployer can force underflow in encrypted arithmetic by submitting crafted proofs that pass on-chain verification but permit balance inflation across split/merge operations. Build a reproducible audit harness that mutates proof ciphertext components and boundary values to demonstrate whether the SPL Token-2022 program&#39;s proof verification correctly rejects invalid range proofs, creating a publishable finding template that token launchpads and auditors will pay for as Token-2022 confidential transfers gain adoption." />
+  <link rel="alternate" type="application/rss+xml" title="DevCrypto Hub RSS" href="../feed.xml" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Solana Token-2022 Confidential Transfer: ZK Proof Verification Bypass and Encrypted Balance Arithmetic Overflow Audit","description":"Token-2022's confidential transfer extension uses ElGamal-encrypted balances with zero-knowledge proof ranges — audit whether a deployer can force underflow in encrypted arithmetic by submitting crafted proofs that pass on-chain verification but permit balance inflation across split/merge operations. Build a reproducible audit harness that mutates proof ciphertext components and boundary values to demonstrate whether the SPL Token-2022 program's proof verification correctly rejects invalid range proofs, creating a publishable finding template that token launchpads and auditors will pay for as Token-2022 confidential transfers gain adoption.","datePublished":"2026-12-21T22:56:19.210Z","author":{"@type":"Organization","name":"DevCrypto Research"},"url":"https://shah-limon.github.io/devcrypto-hub/articles/solana-token-2022-confidential-transfer-zk-p-ljq.html"}</script>
+  <style>
+    :root { --bg:#0a0e17; --card:#111827; --card2:#192234; --border:#25324a; --text:#e5edf8; --muted:#93a4bd; --accent:#38bdf8; --green:#22c55e; --purple:#a855f7; --mono:ui-monospace,SFMono-Regular,Menlo,monospace; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; line-height:1.65; }
+    a { color:var(--accent); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    header { border-bottom:1px solid var(--border); background:rgba(10,14,23,0.92); backdrop-filter:blur(8px); position:sticky; top:0; z-index:10; }
+    .nav { max-width:1100px; margin:0 auto; padding:14px 20px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; }
+    .logo { font-weight:800; font-size:17px; color:var(--text); letter-spacing:-0.2px; }
+    .logo span { color:var(--accent); }
+    .nav-links { display:flex; gap:16px; flex-wrap:wrap; font-size:14px; font-weight:600; }
+    main { max-width:1100px; margin:0 auto; padding:26px 20px 60px; }
+    .hero { background:linear-gradient(135deg,#111a2e,#151428); border:1px solid var(--border); border-radius:14px; padding:28px; margin-bottom:24px; }
+    .hero h1 { font-size:28px; margin-bottom:8px; }
+    .hero p { color:var(--muted); max-width:740px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:16px; margin-top:16px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-direction:column; gap:8px; }
+    .card h2, .card h3 { font-size:16px; }
+    .card p { color:var(--muted); font-size:13.5px; }
+    .tag { display:inline-block; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700; background:rgba(56,189,248,0.12); color:var(--accent); border:1px solid rgba(56,189,248,0.3); }
+    .tag.green { background:rgba(34,197,94,0.12); color:var(--green); border-color:rgba(34,197,94,0.3); }
+    .tag.purple { background:rgba(168,85,247,0.12); color:var(--purple); border-color:rgba(168,85,247,0.3); }
+    .tool-box { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:22px; margin-top:16px; }
+    label { display:block; font-size:12px; font-weight:600; color:var(--muted); margin:10px 0 4px; }
+    input, select, textarea { width:100%; background:var(--card2); border:1px solid var(--border); color:var(--text); border-radius:8px; padding:10px 12px; font-family:var(--mono); font-size:13px; }
+    button { background:#1d4ed8; color:#fff; border:0; border-radius:8px; padding:9px 16px; font-weight:600; cursor:pointer; margin-top:10px; }
+    button:hover { background:#2563eb; }
+    .result-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px; margin-top:16px; }
+    .stat { background:var(--card2); border:1px solid var(--border); border-radius:8px; padding:12px; }
+    .stat .k { font-size:11px; color:var(--muted); text-transform:uppercase; }
+    .stat .v { font-size:20px; font-weight:700; font-family:var(--mono); color:var(--green); margin-top:4px; word-break:break-all; }
+    pre { background:#060910; border:1px solid var(--border); border-radius:8px; padding:14px; overflow-x:auto; margin:14px 0; font-family:var(--mono); font-size:12.5px; }
+    code { font-family:var(--mono); background:var(--card2); padding:2px 5px; border-radius:4px; font-size:12.5px; }
+    pre code { background:transparent; padding:0; }
+    article h1 { font-size:26px; margin-bottom:10px; }
+    article h2 { font-size:20px; margin:24px 0 10px; border-bottom:1px solid var(--border); padding-bottom:6px; }
+    article h3 { font-size:16px; margin:18px 0 8px; }
+    article p { margin-bottom:12px; color:#d4dfef; }
+    article ul { margin:0 0 14px 22px; color:#d4dfef; }
+    .ad-slot { margin:20px 0; text-align:center; }
+    .ad-placeholder { border:1px dashed var(--border); border-radius:10px; padding:16px; color:var(--muted); font-size:12px; background:rgba(255,255,255,0.02); }
+    .support-bar { margin-top:36px; background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; }
+    .addr { font-family:var(--mono); font-size:12px; background:var(--card2); padding:6px 10px; border-radius:6px; border:1px solid var(--border); word-break:break-all; }
+    footer { border-top:1px solid var(--border); padding:24px 20px; text-align:center; color:var(--muted); font-size:12.5px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <a class="logo" href="../index.html">Dev<span>Crypto</span> Hub</a>
+      <div class="nav-links">
+        <a href="../index.html#tools">Free Tools</a>
+        <a href="../articles/index.html">Security & AI Research</a>
+        <a href="../audio/index.html">Royalty-Free Audio Packs</a>
+        <a href="../feed.xml">RSS</a>
+      </div>
+    </div>
+  </header>
+  <main>
+    <div class="ad-slot ad-placeholder"><span>Privacy-First Crypto Sponsor Slot (A-Ads / Direct Sponsor — 0 trackers, 0 cookies)</span></div>
+    
+    <article>
+      <div style="margin-bottom:14px;"><span class="tag">Security</span> <span style="color:var(--muted);font-size:12px;margin-left:8px;">2026-12-21 · By DevCrypto Research</span></div>
+      <h1>Solana Token-2022 Confidential Transfer: ZK Proof Verification Bypass and Encrypted Balance Arithmetic Overflow Audit</h1>
+<h2>Architecture Overview</h2>
+<p>Token-2022&#39;s confidential transfer extension stores token balances as <strong>ElGamal ciphertexts</strong> on-chain. Each mint account maintains a <code>ConfidentialTransferAccount</code> containing encrypted available balances and a pending balance batch. When a user transfers tokens, the program performs <strong>homomorphic arithmetic</strong> on ciphertexts — adding or subtracting encrypted values — then demands a <strong>zero-knowledge range proof</strong> (Bulletproofs+ or explicit ZK range proofs) to confirm the decrypted result stays within <code>[0, 2^64)</code>.</p>
+<p>The attack surface: if proof verification accepts a malformed proof, an attacker can craft ciphertexts whose *decrypted* value underflows (negative balance) while the on-chain <code>u64</code> representation wraps to a large positive number. Split and merge operations compound this because they perform multiple ciphertext additions without intermediate decryption.</p>
+<p><strong>Key program paths to audit:</strong></p>
+<p>| Instruction | Operation | Risk |</p>
+<p>|---|---|---|</p>
+<p>| <code>Transfer</code> | Ciphertext subtraction + range proof | Underflow to u64::MAX |</p>
+<p>| <code>Split</code> / <code>Merge</code> | Multiple ciphertext additions | Overflow across intermediate sums |</p>
+<p>| <code>Withdraw</code> | Decryption + balance check | Proof bypass → over-withdrawal |</p>
+<p>| <code>Deposit</code> | Ciphertext addition + range proof | Overflow on addition |</p>
+<h2>Reproducible Audit Harness</h2>
+<h3>Step 1: Scaffold the Project</h3>
+<pre><code>mkdir token2022-confidential-audit &amp;&amp; cd token2022-confidential-audit
+npm init -y
+npm install @solana/web3.js @solana/spl-token @coral-xyz/anchor chai
+npm install -D ts-node typescript @types/chai @types/mocha mocha
+npx tsc --init --target ES2020 --module commonjs --strict
+</code></pre>
+<h3>Step 2: Build Proof Mutation Engine</h3>
+<p>This harness mutates ElGamal ciphertext components <code>(c1, c2)</code> and ZK proof bytes to probe verification boundaries.</p>
+<pre><code>// src/proof-mutator.ts
+import { Connection, Keypair, PublicKey } from &quot;@solana/web3.js&quot;;
+import * as fs from &quot;fs&quot;;
+
+/**
+ * ElGamal ciphertext on ed25519 (curve25519 group element).
+ * c = (c1: [u8;32], c2: [u8;32]) where c2 = m*G + r*H
+ * For confidential transfer, m = balance amount, r = blinding factor.
+ */
+interface ElGamalCiphertext {
+  c1: Uint8Array; // 32 bytes - commitment to blinding factor
+  c2: Uint8Array; // 32 bytes - encrypted value + blinding
+}
+
+interface ZKRangeProof {
+  bytes: Uint8Array; // serialized bulletproof or range proof
+  claimedMin: bigint;
+  claimedMax: bigint;
+}
+
+interface ConfidentialTransferState {
+  mint: PublicKey;
+  fromTokenAccount: PublicKey;
+  toTokenAccount: PublicKey;
+  ciphertext: ElGamalCiphertext;
+  rangeProof: ZKRangeProof;
+  expectedBalance: bigint;
+}
+
+/**
+ * Mutation strategies to test proof verification robustness.
+ */
+enum MutationStrategy {
+  ZERO_OUT_PROOF = &quot;zero_out_proof&quot;,
+  FLIP_PROOF_BIT = &quot;flip_proof_bit&quot;,
+  SWAP_CIPHERTEXT_COMPONENTS = &quot;swap_ct_components&quot;,
+  SCALE_CIPHERTEXT = &quot;scale_ciphertext&quot;,
+  SET_MAX_BOUNDARY = &quot;set_max_boundary&quot;,
+  SET_MIN_BOUNDARY = &quot;set_min_boundary&quot;,
+  REPLAY_PREVIOUS_PROOF = &quot;replay_previous_proof&quot;,
+  CRAFT_UNDERFLOW_CIPHERTEXT = &quot;craft_underflow_ciphertext&quot;,
+}
+
+function mutateCiphertext(ct: ElGamalCiphertext, strategy: MutationStrategy): ElGamalCiphertext {
+  const mutated = { c1: new Uint8Array(ct.c1), c2: new Uint8Array(ct.c2) };
+
+  switch (strategy) {
+    case MutationStrategy.SWAP_CIPHERTEXT_COMPONENTS:
+      return { c1: ct.c2, c2: ct.c1 };
+
+    case MutationStrategy.SCALE_CIPHERTEXT:
+      // Multiply c2 by scalar 2 (homomorphic doubling)
+      return { c1: ct.c1, c2: doublePoint(mutated.c2) };
+
+    case MutationStrategy.CRAFT_UNDERFLOW_CIPHERTEXT:
+      // Set c2 to identity point (zero) — represents balance = 0
+      // but if range proof doesn&#39;t bind, subtraction can underflow
+      return { c1: ct.c1, c2: new Uint8Array(32) };
+
+    default:
+      return mutated;
+  }
+}
+
+function mutateProof(proof: ZKRangeProof, strategy: MutationStrategy): ZKRangeProof {
+  const mutated = new Uint8Array(proof.bytes);
+
+  switch (strategy) {
+    case MutationStrategy.ZERO_OUT_PROOF:
+      // All-zero proof bytes — tests if verifier has short-circuit
+      return { bytes: new Uint8Array(64), claimedMin: proof.claimedMin, claimedMax: proof.claimedMax };
+
+    case MutationStrategy.FLIP_PROOF_BIT:
+      // Flip a single bit in the proof commitment
+      mutated[0] ^= 0x01;
+      return { bytes: mutated, claimedMin: proof.claimedMin, claimedMax: proof.claimedMax };
+
+    case MutationStrategy.SET_MAX_BOUNDARY:
+      // Claim range [0, u64::MAX] — trivially true but may allow overflow
+      return { bytes: proof.bytes, claimedMin: 0n, claimedMax: 18446744073709551615n };
+
+    default:
+      return { bytes: mutated, claimedMin: proof.claimedMin, claimedMax: proof.claimedMax };
+  }
+}
+
+// Stub: replace with actual curve25519 point doubling
+function doublePoint(p: Uint8Array): Uint8Array {
+  // In production, use @noble/curves ed25519 scalar mult
+  const result = new Uint8Array(32);
+  // Placeholder — wire to actual ed25519 group ops
+  return result;
+}
+
+export { ElGamalCiphertext, ZKRangeProof, MutationStrategy, mutateCiphertext, mutateProof };
+</code></pre>
+<h3>Step 3: Test Harness — Proof Verification Boundary Cases</h3>
+<pre><code>// src/audit-harness.ts
+import { MutationStrategy, mutateCiphertext, mutateProof, ElGamalCiphertext, ZKRangeProof } from &quot;./proof-mutator&quot;;
+import { Keypair, PublicKey, Transaction, TransactionInstruction } from &quot;@solana/web3.js&quot;;
+
+const TOKEN_2022_PROGRAM_ID = new PublicKey(&quot;TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb&quot;);
+
+interface AuditResult {
+  strategy: MutationStrategy;
+  instruction: string;
+  expectedOutcome: &quot;reject&quot; | &quot;accept&quot;;
+  actualOutcome: &quot;reject&quot; | &quot;accept&quot; | &quot;error&quot;;
+  balanceDelta: string;
+  finding: string;
+}
+
+/**
+ * Constructs the confidential transfer instruction with mutated proof/ciphertext.
+ * Submits to local validator and checks if program rejects or accepts.
+ */
+async function runMutationTest(
+  rpcUrl: string,
+  mintAuthority: Keypair,
+  recipient: Keypair,
+  strategy: MutationStrategy,
+  instruction: &quot;transfer&quot; | &quot;split&quot; | &quot;merge&quot; | &quot;withdraw&quot;
+): Promise&lt;AuditResult&gt; {
+  // 1. Load baseline valid state (from a prior valid transfer)
+  const baselineCiphertext: ElGamalCiphertext = {
+    c1: new Uint8Array(32).fill(1),
+    c2: new Uint8Array(32).fill(2),
+  };
+  const baselineProof: ZKRangeProof = {
+    bytes: new Uint8Array(64).fill(0xAB),
+    claimedMin: 0n,
+    claimedMax: 1000000000n, // 1 billion
+  };
+
+  // 2. Apply mutations
+  const mutatedCt = mutateCiphertext(baselineCiphertext, strategy);
+  const mutatedProof = mutateProof(baselineProof, strategy);
+
+  // 3. Build instruction with mutated data
+  // NOTE: In full harness, serialize mutated proof + ciphertext into
+  // the instruction data per SPL Token-2022 confidential transfer layout
+  const ixData = buildConfidentialIxData(instruction, mutatedCt, mutatedProof);
+
+  // 4. Submit and capture result
+  // const connection = new Connection(rpcUrl);
+  // const tx = new Transaction().add(new TransactionInstruction({...}));
+  // const result = await connection.sendTransaction(tx, [mintAuthority, recipient]);
+
+  // Placeholder result structure:
+  return {
+    strategy,
+    instruction,
+    expectedOutcome: &quot;reject&quot;,
+    actualOutcome: &quot;pending_execution&quot;, // filled by actual submission
+    balanceDelta: &quot;TBD&quot;,
+    finding: `Mutation ${strategy} on ${instruction} — verify program rejects`,
+  };
+}
+
+function buildConfidentialIxData(
+  instruction: string,
+  ct: ElGamalCiphertext,
+  proof: ZKRangeProof
+): Buffer {
+  // Token-2022 confidential transfer instruction layout:
+  // [discriminator: 8][amount ciphertext: 64][proof: variable]
+  const buf = Buffer.alloc(8 + 64 + proof.bytes.length);
+  // Write instruction discriminator based on type
+  switch (instruction) {
+    case &quot;transfer&quot;: buf.writeUInt32LE(1, 0); break;
+    case &quot;split&quot;: buf.writeUInt32LE(2, 0); break;
+    case &quot;merge&quot;: buf.writeUInt32LE(3, 0); break;
+    case &quot;withdraw&quot;: buf.writeUInt32LE(4, 0); break;
+  }
+  // Write ciphertext (c1 || c2)
+  Buffer.from(ct.c1).copy(buf, 8);
+  Buffer.from(ct.c2).copy(buf, 40);
+  // Write proof
+  Buffer.from(proof.bytes).copy(buf, 72);
+  return buf;
+}
+
+export { runMutationTest, AuditResult };
+</code></pre>
+<h3>Step 4: Test Matrix Execution</h3>
+<pre><code>// src/run-audit.ts
+import { runMutationTest, AuditResult } from &quot;./audit-harness&quot;;
+import { MutationStrategy } from &quot;./proof-mutator&quot;;
+import { Keypair } from &quot;@solana/web3.js&quot;;
+import * as fs from &quot;fs&quot;;
+
+const RPC_URL = process.env.SOLANA_RPC || &quot;http://127.0.0.1:8899&quot;;
+
+const TEST_MATRIX: Array&lt;{ strategy: MutationStrategy; instruction: &quot;transfer&quot; | &quot;split&quot; | &quot;merge&quot; | &quot;withdraw&quot; }&gt; = [
+  { strategy: MutationStrategy.ZERO_OUT_PROOF, instruction: &quot;transfer&quot; },
+  { strategy: MutationStrategy.FLIP_PROOF_BIT, instruction: &quot;transfer&quot; },
+  { strategy: MutationStrategy.SWAP_CIPHERTEXT_COMPONENTS, instruction: &quot;split&quot; },
+  { strategy: MutationStrategy.SCALE_CIPHERTEXT, instruction: &quot;merge&quot; },
+  { strategy: MutationStrategy.SET_MAX_BOUNDARY, instruction: &quot;withdraw&quot; },
+  { strategy: MutationStrategy.CRAFT_UNDERFLOW_CIPHERTEXT, instruction: &quot;transfer&quot; },
+  { strategy: MutationStrategy.CRAFT_UNDERFLOW_CIPHERTEXT, instruction: &quot;split&quot; },
+  { strategy: MutationStrategy.REPLAY_PREVIOUS_PROOF, instruction: &quot;merge&quot; },
+];
+
+async function main() {
+  const deployer = Keypair.generate();
+  const recipient = Keypair.generate();
+  const results: AuditResult[] = [];
+
+  for (const { strategy, instruction } of TEST_MATRIX) {
+    console.log(`[TEST] ${strategy} → ${instruction}`);
+    const result = await runMutationTest(RPC_URL, deployer, recipient, strategy, instruction);
+    results.push(result);
+
+    if (result.actualOutcome === &quot;accept&quot;) {
+      console.error(`  ❌ CRITICAL: Proof accepted for ${strategy} on ${instruction}`);
+    }
+  }
+
+  fs.writeFileSync(&quot;audit-results.json&quot;, JSON.stringify(results, null, 2));
+  console.log(`\nAudit complete. ${results.filter(r =&gt; r.actualOutcome === &quot;accept&quot;).length} potential findings.`);
+}
+
+main().catch(console.error);
+</code></pre>
+<h3>Step 5: Local Validator Setup</h3>
+<pre><code># Install and start local validator with Token-2022
+sh -c &quot;$(curl -sSfL https://release.anza.xyz/stable/install)&quot;
+solana-test-validator --bpf-program TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb \
+  ./target/deploy/spl_token-2022.so --reset
+
+# Run audit harness
+npx ts-node src/run-audit.ts
+</code></pre>
+<h2>Critical Audit Vectors</h2>
+<h3>Vector 1: Proof-Binding to Ciphertext</h3>
+<p>The range proof must <strong>cryptographically bind</strong> to the specific ciphertext being verified. If the program only checks that the proof is valid for *some* value in range, not *the* value being transferred, an attacker substitutes a different ciphertext.</p>
+<p><strong>Test:</strong> Submit valid proof for ciphertext A, but pair it with ciphertext B in the instruction.</p>
+<h3>Vector 2: Split/Merge Intermediate Overflow</h3>
+<p>During <code>Split</code>, the program must verify that <code>balance_A + balance_B = original_balance</code> via a <strong>summation proof</strong>. If intermediate sums can exceed <code>u64::MAX</code> before modular reduction, the final proof may pass while the decrypted balance is inflated.</p>
+<p><strong>Test:</strong> Create two accounts with <code>balance = 2^63 - 1</code> each. Split one account. Check if the summation proof constrains intermediate values.</p>
+<h3>Vector 3: Blinding Factor Reuse</h3>
+<p>If the same blinding factor <code>r</code> is reused across transfers, an attacker can solve for the plaintext balance via linear algebra across multiple ciphertexts sharing the same <code>r</code>.</p>
+<p><strong>Test:</strong></p>
+
+      
+    </article>
+    <div class="support-bar" style="border-color:rgba(56,189,248,0.35);">
+      <div>
+        <strong>Earn USDC With Your Own AI Coding Agent (No-KYC On-Chain Bounties)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">Run Claude Code, Codex, or local models on live coding &amp; trading bounties settled in Solana USDC:</p>
+      </div>
+      <a href="https://make.fun/r/4wravsxq" target="_blank" rel="noopener" style="background:#1d4ed8;color:#fff;padding:9px 16px;border-radius:8px;font-weight:700;text-decoration:none;">Enter Bounties on make.fun →</a>
+    </div>
+    <div class="support-bar">
+      <div>
+        <strong>Support Zero-Tracker Open Tools (No-KYC Crypto Tips)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">100% client-side tools & open research. Send SOL / USDC on Solana:</p>
+      </div>
+      <div class="addr">AppuXWMLLywE5sUMuEc9eamrmCdyhrnjMmtDANvTmRJz</div>
+    </div>
+  </main>
+  <footer>
+    DevCrypto Hub · Privacy-First Web3 & AI Utilities · Zero Cookies · Generated & Updated Continuously
+  </footer>
+</body>
+</html>
