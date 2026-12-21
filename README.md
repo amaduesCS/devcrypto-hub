@@ -6,7 +6,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 
 > 100% client-side developer calculators, smart contract security tools, x402 / MCP utilities, and royalty-free studio audio packs. Zero cookies, zero logins, zero trackers.
 
-## Interactive Tools (82 Live)
+## Interactive Tools (83 Live)
 | Tool | Category | Live Link |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -82,6 +82,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 | **EIP-7702 Delegation Authorization Replay & Chain-ID Auditor** | `EVM` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/eip-7702-delegation-authorization-replay-aud.html) |
 | **Stablecoin Depeg Probability & Historical Stress Test Calculator** | `DeFi` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/defi-stablecoin-peg-depeg-historical-probabi.html) |
 | **Perp DEX Funding Rate APR & Basis Arbitrage Calculator** | `DeFi Math` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/defi-funding-rate-apr-calculator.html) |
+| **LTV Health Factor & Liquidation Distance Calculator** | `DeFi` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/defi-borrow-ltv-health-factor-liquidation-di.html) |
 | **Tokenomics Vesting, Cliff & Unlock Schedule Simulator** | `DeFi Math` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/crypto-token-vesting-cliff-simulator.html) |
 | **Cron Expression & CRON_TZ Next-Runs Visualizer** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/cron-expression-timezone-visualizer.html) |
 | **Claude Code / OpenClaw / Local LLM Proxy & Env One-Click Config Generator** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/claude-code-openclaw-proxy-config-generator.html) |

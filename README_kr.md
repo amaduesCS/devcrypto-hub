@@ -4,9 +4,9 @@
 
 라이브 사이트: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah-limon.github.io/devcrypto-hub/feed.xml** | AI 인덱스: **https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% 브라우저 로컬 실행 · 로그인/쿠키 없음. **82개 개발자 유틸리티**, **82개 보안·AI 수익화 가이드**, **8개 로열티 프리 오디오 팩** 무료 제공.
+> 100% 브라우저 로컬 실행 · 로그인/쿠키 없음. **83개 개발자 유틸리티**, **82개 보안·AI 수익화 가이드**, **8개 로열티 프리 오디오 팩** 무료 제공.
 
-## 무료 온라인 도구 (82개 라이브)
+## 무료 온라인 도구 (83개 라이브)
 - **[Solana Lamports, SOL & Priority Fee Calculator](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html)** (`Solana`) — Convert SOL to Lamports, estimate Solana compute unit priority fees in micro-lamports, and calculate USD cost instantly.
 - **[EVM Wei / Gwei / ETH & Gas Cost Calculator](https://shah-limon.github.io/devcrypto-hub/tools/evm-gas-calculator.html)** (`EVM / Solidity`) — Convert Wei, Gwei, and ETH accurately and estimate EIP-1559 Ethereum, Base, and Arbitrum transaction gas costs.
 - **[DeFi Impermanent Loss & APY/APR Compounding Calculator](https://shah-limon.github.io/devcrypto-hub/tools/defi-il-calculator.html)** (`DeFi Math`) — Simulate Uniswap v2/v3 / Raydium 50-50 liquidity pool impermanent loss vs HODL and compute exact daily compounding APY.
@@ -80,6 +80,7 @@
 - **[EIP-7702 Delegation Authorization Replay & Chain-ID Auditor](https://shah-limon.github.io/devcrypto-hub/tools/eip-7702-delegation-authorization-replay-aud.html)** (`EVM`) — Audit EIP-7702 delegation authorizations client-side for chain-ID binding, nonce reuse, signature malleability, and cross-chain replay risk before broadcasting a type-4 transaction.
 - **[Stablecoin Depeg Probability & Historical Stress Test Calculator](https://shah-limon.github.io/devcrypto-hub/tools/defi-stablecoin-peg-depeg-historical-probabi.html)** (`DeFi`) — Calculate stablecoin depeg probability using historical deviation data, peg deviation history, and Monte Carlo simulation directly in your browser — no backend needed.
 - **[Perp DEX Funding Rate APR & Basis Arbitrage Calculator](https://shah-limon.github.io/devcrypto-hub/tools/defi-funding-rate-apr-calculator.html)** (`DeFi Math`) — Convert 1h/8h perpetual funding rates into annualized APR, delta-neutral hedge yield, and maker/taker fee breakeven.
+- **[LTV Health Factor & Liquidation Distance Calculator](https://shah-limon.github.io/devcrypto-hub/tools/defi-borrow-ltv-health-factor-liquidation-di.html)** (`DeFi`) — Calculate your borrowing health factor, liquidation price, and safe debt ceiling in real-time across Aave, Compound, and MakerDAO using live pool parameters and a built-in price simulator.
 - **[Tokenomics Vesting, Cliff & Unlock Schedule Simulator](https://shah-limon.github.io/devcrypto-hub/tools/crypto-token-vesting-cliff-simulator.html)** (`DeFi Math`) — Model linear/monthly token vesting schedules, cliff unlocks, circulating supply inflation, and FDV dilution.
 - **[Cron Expression & CRON_TZ Next-Runs Visualizer](https://shah-limon.github.io/devcrypto-hub/tools/cron-expression-timezone-visualizer.html)** (`DevTools`) — Parse 5-field cron schedules with IANA timezones, explain in plain English, and preview the next 10 run timestamps.
 - **[Claude Code / OpenClaw / Local LLM Proxy & Env One-Click Config Generator](https://shah-limon.github.io/devcrypto-hub/tools/claude-code-openclaw-proxy-config-generator.html)** (`AI Agents`) — Generate ready-to-paste macOS/Linux/Windows shell scripts, NO_PROXY bypass rules, and local MLX/vLLM/OpenRouter configs for Claude Code, OpenClaw, and Pi.
