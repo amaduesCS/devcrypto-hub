@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Solana SVM Account Data Resize and CPI Realloc Use-After-Free Audit | DevCrypto Hub</title>
+  <meta name="description" content="Audit Solana CPI realloc/assign UAF with a proptest+ProgramTest fuzz harness that interleaves CPI mutation between read and write to catch stale-pointer, truncation, and discriminator bugs." />
+  <link rel="canonical" href="https://shah-limon.github.io/devcrypto-hub/articles/solana-svm-account-data-resize-cpi-realloc-u.html" />
+  <meta property="og:title" content="Solana SVM Account Data Resize and CPI Realloc Use-After-Free Audit | DevCrypto Hub" />
+  <meta property="og:description" content="Audit Solana CPI realloc/assign UAF with a proptest+ProgramTest fuzz harness that interleaves CPI mutation between read and write to catch stale-pointer, truncation, and discriminator bugs." />
+  <meta property="og:url" content="https://shah-limon.github.io/devcrypto-hub/articles/solana-svm-account-data-resize-cpi-realloc-u.html" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Solana SVM Account Data Resize and CPI Realloc Use-After-Free Audit | DevCrypto Hub" />
+  <meta name="twitter:description" content="Audit Solana CPI realloc/assign UAF with a proptest+ProgramTest fuzz harness that interleaves CPI mutation between read and write to catch stale-pointer, truncation, and discriminator bugs." />
+  <link rel="alternate" type="application/rss+xml" title="DevCrypto Hub RSS" href="../feed.xml" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Solana SVM Account Data Resize and CPI Realloc Use-After-Free Audit","description":"Audit Solana CPI realloc/assign UAF with a proptest+ProgramTest fuzz harness that interleaves CPI mutation between read and write to catch stale-pointer, truncation, and discriminator bugs.","datePublished":"2026-12-21T23:26:59.635Z","author":{"@type":"Organization","name":"DevCrypto Research"},"url":"https://shah-limon.github.io/devcrypto-hub/articles/solana-svm-account-data-resize-cpi-realloc-u.html"}</script>
+  <style>
+    :root { --bg:#0a0e17; --card:#111827; --card2:#192234; --border:#25324a; --text:#e5edf8; --muted:#93a4bd; --accent:#38bdf8; --green:#22c55e; --purple:#a855f7; --mono:ui-monospace,SFMono-Regular,Menlo,monospace; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; line-height:1.65; }
+    a { color:var(--accent); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    header { border-bottom:1px solid var(--border); background:rgba(10,14,23,0.92); backdrop-filter:blur(8px); position:sticky; top:0; z-index:10; }
+    .nav { max-width:1100px; margin:0 auto; padding:14px 20px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; }
+    .logo { font-weight:800; font-size:17px; color:var(--text); letter-spacing:-0.2px; }
+    .logo span { color:var(--accent); }
+    .nav-links { display:flex; gap:16px; flex-wrap:wrap; font-size:14px; font-weight:600; }
+    main { max-width:1100px; margin:0 auto; padding:26px 20px 60px; }
+    .hero { background:linear-gradient(135deg,#111a2e,#151428); border:1px solid var(--border); border-radius:14px; padding:28px; margin-bottom:24px; }
+    .hero h1 { font-size:28px; margin-bottom:8px; }
+    .hero p { color:var(--muted); max-width:740px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:16px; margin-top:16px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-direction:column; gap:8px; }
+    .card h2, .card h3 { font-size:16px; }
+    .card p { color:var(--muted); font-size:13.5px; }
+    .tag { display:inline-block; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700; background:rgba(56,189,248,0.12); color:var(--accent); border:1px solid rgba(56,189,248,0.3); }
+    .tag.green { background:rgba(34,197,94,0.12); color:var(--green); border-color:rgba(34,197,94,0.3); }
+    .tag.purple { background:rgba(168,85,247,0.12); color:var(--purple); border-color:rgba(168,85,247,0.3); }
+    .tool-box { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:22px; margin-top:16px; }
+    label { display:block; font-size:12px; font-weight:600; color:var(--muted); margin:10px 0 4px; }
+    input, select, textarea { width:100%; background:var(--card2); border:1px solid var(--border); color:var(--text); border-radius:8px; padding:10px 12px; font-family:var(--mono); font-size:13px; }
+    button { background:#1d4ed8; color:#fff; border:0; border-radius:8px; padding:9px 16px; font-weight:600; cursor:pointer; margin-top:10px; }
+    button:hover { background:#2563eb; }
+    .result-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px; margin-top:16px; }
+    .stat { background:var(--card2); border:1px solid var(--border); border-radius:8px; padding:12px; }
+    .stat .k { font-size:11px; color:var(--muted); text-transform:uppercase; }
+    .stat .v { font-size:20px; font-weight:700; font-family:var(--mono); color:var(--green); margin-top:4px; word-break:break-all; }
+    pre { background:#060910; border:1px solid var(--border); border-radius:8px; padding:14px; overflow-x:auto; margin:14px 0; font-family:var(--mono); font-size:12.5px; }
+    code { font-family:var(--mono); background:var(--card2); padding:2px 5px; border-radius:4px; font-size:12.5px; }
+    pre code { background:transparent; padding:0; }
+    article h1 { font-size:26px; margin-bottom:10px; }
+    article h2 { font-size:20px; margin:24px 0 10px; border-bottom:1px solid var(--border); padding-bottom:6px; }
+    article h3 { font-size:16px; margin:18px 0 8px; }
+    article p { margin-bottom:12px; color:#d4dfef; }
+    article ul { margin:0 0 14px 22px; color:#d4dfef; }
+    .ad-slot { margin:20px 0; text-align:center; }
+    .ad-placeholder { border:1px dashed var(--border); border-radius:10px; padding:16px; color:var(--muted); font-size:12px; background:rgba(255,255,255,0.02); }
+    .support-bar { margin-top:36px; background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; }
+    .addr { font-family:var(--mono); font-size:12px; background:var(--card2); padding:6px 10px; border-radius:6px; border:1px solid var(--border); word-break:break-all; }
+    footer { border-top:1px solid var(--border); padding:24px 20px; text-align:center; color:var(--muted); font-size:12.5px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <a class="logo" href="../index.html">Dev<span>Crypto</span> Hub</a>
+      <div class="nav-links">
+        <a href="../index.html#tools">Free Tools</a>
+        <a href="../articles/index.html">Security & AI Research</a>
+        <a href="../audio/index.html">Royalty-Free Audio Packs</a>
+        <a href="../feed.xml">RSS</a>
+      </div>
+    </div>
+  </header>
+  <main>
+    <div class="ad-slot ad-placeholder"><span>Privacy-First Crypto Sponsor Slot (A-Ads / Direct Sponsor — 0 trackers, 0 cookies)</span></div>
+    
+    <article>
+      <div style="margin-bottom:14px;"><span class="tag">Solana</span> <span style="color:var(--muted);font-size:12px;margin-left:8px;">2026-12-21 · By DevCrypto Research</span></div>
+      <h1>Solana SVM Account Data Resize and CPI Realloc Use-After-Free Audit</h1>
+<p>Cross-Program Invocation (CPI) that mutates an account&#39;s <code>data</code> length or owner mid-instruction is one of the most under-audited classes of Solana bugs. When a callee calls <code>realloc</code> or <code>assign</code> on an account the caller has already deserialized (or holds a <code>&amp;mut</code> slice into), the caller&#39;s <code>AccountInfo::try_borrow_mut_data</code> borrow is silently invalidated — the underlying <code>Vec&lt;u8&gt;</code> may reallocate, <code>realloc</code> may zero-extend or truncate, and the discriminator byte at offset 0 can be overwritten by the callee. The caller then writes through a stale pointer, or reads a struct whose layout no longer matches the account&#39;s actual bytes. This guide builds a Foundry-style fuzz harness (using <code>solana-program-test</code> + <code>proptest</code> + <code>Trident</code>-style invariants) that interleaves CPI realloc/assign between read and write of the same account, and surfaces UAF, silent truncation, and discriminator-mismatch bugs.</p>
+<h2>1. Threat Model &amp; Root Cause</h2>
+<p>Solana&#39;s runtime gives each account a <code>RefCell&lt;&amp;mut [u8]&gt;</code> inside <code>AccountInfo</code>. <code>try_borrow_mut_data()</code> returns a <code>RefMut&lt;&amp;mut [u8]&gt;</code>. If a CPI callee invokes <code>realloc</code> (via <code>AccountInfo::realloc</code>) or <code>assign</code> on that same account:</p>
+<ul>
+<li><strong>Realloc</strong>: <code>AccountInfo::realloc</code> calls <code>resize</code> on the underlying <code>Rc&lt;RefCell&lt;&amp;mut [u8]&gt;&gt;</code>, which may reallocate the heap buffer. Any previously held <code>RefMut</code> now points to freed memory → <strong>use-after-free</strong> on subsequent writes. The runtime does not panic; it writes into freed heap.</li>
+<li><strong>Truncate</strong>: If <code>new_len &lt; old_len</code>, the tail of a deserialized struct (e.g., a <code>u64</code> amount at offset 40) is silently dropped. Subsequent <code>serialize</code> writes only the truncated prefix → <strong>silent truncation</strong>.</li>
+<li><strong>Assign</strong>: Changing owner does not resize, but changes which program can write. A caller that assumes it still owns the account can write to an account now owned by a system program → <strong>type confusion</strong> when another program later reads it with a different layout.</li>
+<li><strong>Discriminator mismatch</strong>: Anchor&#39;s 8-byte discriminator at offset 0 can be overwritten by a callee that treats the account as raw bytes. The caller&#39;s <code>AccountDeserialize::try_deserialize</code> was already done, but the on-disk bytes now have a different discriminator → next instruction deserializes into the wrong type.</li>
+</ul>
+<p>The classic vulnerable pattern:</p>
+<pre><code>// VULNERABLE: caller holds deserialized struct, CPI mutates account, caller writes back
+pub fn vulnerable_handler(ctx: Context&lt;Vuln&gt;, amount: u64) -&gt; Result&lt;()&gt; {
+    let mut state = MyState::try_deserialize(&amp;mut &amp;ctx.accounts.vault.data.borrow()[..])?;
+    // CPI callee may realloc/assign vault
+    invoke(&amp;cpi_ix, &amp;[ctx.accounts.vault.to_account_info(), ...])?;
+    state.amount = state.amount.checked_add(amount).unwrap();
+    // STALE WRITE: vault.data may have been reallocated/truncated
+    state.try_serialize(&amp;mut &amp;mut ctx.accounts.vault.data.borrow_mut()[..])?;
+    Ok(())
+}
+</code></pre>
+<h2>2. Harness Architecture</h2>
+<p>We use three layers:</p>
+<p>1. <strong><code>solana-program-test</code></strong> for a real SVM with CPI support and <code>realloc</code>/<code>assign</code> syscalls.</p>
+<p>2. <strong><code>proptest</code></strong> to fuzz the interleaving order (read → CPI realloc → write, read → CPI assign → write, etc.).</p>
+<p>3. <strong>Invariant checkers</strong> that assert: (a) no write occurs after a realloc that changed the pointer, (b) discriminator at offset 0 is unchanged, (c) struct length matches account length, (d) owner is unchanged.</p>
+<h3>2.1 Cargo setup</h3>
+<pre><code>[dev-dependencies]
+solana-program-test = &quot;1.18&quot;
+solana-sdk = &quot;1.18&quot;
+proptest = &quot;1.4&quot;
+tokio = { version = &quot;1&quot;, features = [&quot;macros&quot;, &quot;rt-multi-thread&quot;] }
+</code></pre>
+<h3>2.2 CPI callee that reallocs/assigns</h3>
+<pre><code>// programs/cpi_mutator/src/lib.rs
+use solana_program::{account_info::AccountInfo, entrypoint::ProgramResult, pubkey::Pubkey};
+
+pub fn process_realloc(accounts: &amp;[AccountInfo], new_len: usize) -&gt; ProgramResult {
+    let acc = &amp;accounts[0];
+    acc.realloc(new_len, false)?; // false = don&#39;t zero-init (exposes stale bytes)
+    Ok(())
+}
+
+pub fn process_assign(accounts: &amp;[AccountInfo], new_owner: Pubkey) -&gt; ProgramResult {
+    let acc = &amp;accounts[0];
+    acc.assign(&amp;new_owner);
+    Ok(())
+}
+</code></pre>
+<h3>2.3 Fuzz harness with interleaving</h3>
+<pre><code>// tests/fuzz_realloc_uaf.rs
+use proptest::prelude::*;
+use solana_program_test::*;
+use solana_sdk::{instruction::Instruction, pubkey::Pubkey, signature::Signer};
+use std::cell::RefCell;
+
+#[derive(Debug, Clone)]
+enum CpiOp { Realloc(usize), Assign(Pubkey), None }
+
+proptest! {
+    #![proptest_config(ProptestConfig::with_cases(256))]
+    #[test]
+    fn fuzz_cpi_realloc_between_read_write(
+        new_len in 0usize..512,
+        op in prop_oneof![
+            Just(CpiOp::Realloc(new_len)),
+            Just(CpiOp::Assign(Pubkey::new_unique())),
+            Just(CpiOp::None),
+        ],
+    ) {
+        let rt = tokio::runtime::Runtime::new().unwrap();
+        rt.block_on(async {
+            let mut pt = ProgramTest::new(&quot;vuln_program&quot;, VULN_ID, processor!(vuln_program::process));
+            pt.add_program(&quot;cpi_mutator&quot;, MUTATOR_ID, processor!(cpi_mutator::process));
+            let (mut banks_client, payer, recent_blockhash) = pt.start().await;
+
+            // Seed vault with MyState { discriminator, amount: 100 }
+            let vault = Pubkey::new_unique();
+            let mut initial = vec![0u8; 64];
+            initial[0..8].copy_from_slice(&amp;MY_STATE_DISCRIMINATOR);
+            initial[8..16].copy_from_slice(&amp;100u64.to_le_bytes());
+            // ... create account with initial data ...
+
+            let ix = build_vuln_ix(VULN_ID, vault, op.clone());
+            let tx = Transaction::new_signed_with_payer(
+                &amp;[ix], Some(&amp;payer.pubkey()), &amp;[&amp;payer], recent_blockhash,
+            );
+            let res = banks_client.process_transaction(tx).await;
+
+            // INVARIANT 1: transaction must not silently succeed with corrupted state
+            if let Ok(_) = res {
+                let acct = banks_client.get_account(vault).await.unwrap().unwrap();
+                // INVARIANT 2: discriminator preserved
+                prop_assert_eq!(&amp;acct.data[0..8], &amp;MY_STATE_DISCRIMINATOR);
+                // INVARIANT 3: length matches struct size (16 bytes)
+                prop_assert_eq!(acct.data.len(), 16);
+                // INVARIANT 4: owner unchanged
+                prop_assert_eq!(acct.owner, VULN_ID);
+            }
+            Ok(())
+        }).unwrap();
+    }
+}
+</code></pre>
+<h3>2.4 Detecting stale-pointer writes</h3>
+<p>The runtime won&#39;t panic on UAF, so we instrument the vulnerable program with a guard:</p>
+<pre><code>// In vuln_program, wrap the write in a pointer-identity check
+let ptr_before = ctx.accounts.vault.data.borrow().as_ptr() as usize;
+invoke(&amp;cpi_ix, &amp;[ctx.accounts.vault.to_account_info()])?;
+let ptr_after = ctx.accounts.vault.data.borrow().as_ptr() as usize;
+if ptr_before != ptr_after {
+    msg!(&quot;STALE POINTER: before={:#x} after={:#x}&quot;, ptr_before, ptr_after);
+    // In audit mode, return error to fail the fuzz case
+    return Err(ProgramError::InvalidAccountData);
+}
+</code></pre>
+<h3>2.5 Truncation detector</h3>
+<pre><code>let expected_len = MyState::LEN; // 16
+let actual_len = ctx.accounts.vault.data.borrow().len();
+if actual_len &lt; expected_len {
+    msg!(&quot;TRUNCATION: expected {} got {}&quot;, expected_len, actual_len);
+    return Err(ProgramError::AccountDataTooSmall);
+}
+</code></pre>
+<h2>3. Execution Checklist</h2>
+<p>1. <strong>Enumerate all CPI targets</strong> in the program — any <code>invoke</code> / <code>invoke_signed</code> that receives an account the caller later writes.</p>
+<p>2. <strong>Flag accounts passed to CPI</strong> that are also deserialized before the CPI and serialized after.</p>
+<p>3. <strong>Instrument pointer identity</strong> (<code>as_ptr()</code>) before/after every CPI on shared accounts.</p>
+<p>4. <strong>Assert discriminator</strong> at offset 0 is unchanged after CPI.</p>
+<p>5. <strong>Assert length</strong> matches <code>T::LEN</code> after CPI; reject if truncated.</p>
+<p>6. <strong>Assert owner</strong> unchanged if the caller assumes ownership.</p>
+<p>7. <strong>Run proptest</strong> with <code>new_len</code> spanning <code>0..=2*T::LEN</code> to hit truncate, exact, and grow cases.</p>
+<p>8. <strong>Run with <code>RUST_BACKTRACE=1</code></strong> and <code>solana-program-test</code> logs to catch silent <code>realloc</code> zero-fill.</p>
+<p>9. <strong>Add a <code>#[cfg(test)]</code> invariant</strong> that fails the tx if <code>ptr_before != ptr_after</code> — this converts silent UAF into a test failure.</p>
+<p>10. <strong>Fuzz <code>assign</code> to a system program</strong> to catch type-confusion where a later instruction deserializes with wrong layout.</p>
+<h2>4. Business Ledger</h2>
+<p>| Item | Value |</p>
+<p>|---|---|</p>
+<p>| <strong>Startup cost</strong> | $0 (open-source tooling: <code>solana-program-test</code>, <code>proptest</code>, <code>Trident</code>). Optional: 1 auditor-week @ $8k for triage. |</p>
+<p>| <strong>Pricing / yield model</strong> | Per-engagement audit: $15k–$40k fixed, or retainer $6k/mo for continuous fuzzing in CI. Yield: 1 critical UAF bug = $50k–$500k protocol loss avoided. |</p>
+<p>| <strong>CAC</strong> | ~$2k (content + conference + X outreach) per qualified Solana protocol lead. |</p>
+<p>| <strong>LTV</strong> | $60k–$120k over 18 months (audit + retainer + re-audit after upgrade). |</p>
+<p>| <strong>Conversion math</strong> | 100 leads → 12 calls → 4 audits → 2 retainers. CAC/LTV ≈ 1:30. |</p>
+<p>| <strong>Payback period</strong> | 1 audit engagement (~3 weeks). |</p>
+<p>| <strong>North Star metric</strong> | # of UAF/truncation/discriminator bugs surfaced per 1k fuzz cases (target ≥ 0.5). |</p>
+<p>| <strong>Risk red lines</strong> | (1) Never ship a harness that only tests happy-path <code>realloc</code> growth — must include truncate + assign. (2) Never accept &quot;no bug found&quot; without ≥256 proptest cases and pointer-identity instrumentation. (3) Refuse engagements where the protocol cannot provide a reproducible <code>ProgramTest</code> harness. |</p>
+<h2>5. Remediation Pattern</h2>
+<pre><code>// SAFE: re-borrow after CPI, re-deserialize, validate length/discriminator/owner
+invoke(&amp;cpi_ix, &amp;[ctx.accounts.vault.to_account_info()])?;
+let data = ctx.accounts.vault.data.borrow();
+if data.len() &lt; MyState::LEN { return Err(ProgramError::AccountDataTooSmall); }
+if &amp;data[0..8] != &amp;MY_STATE_DISCRIMINATOR { return Err(ProgramError::InvalidAccountData); }
+let mut state = MyState::try_deserialize(&amp;mut &amp;data[..])?;
+drop(data);
+state.amount = state.amount.checked_add(amount).ok_or(ProgramError::Overflow)?;
+state.try_serialize(&amp;mut &amp;mut ctx.accounts.vault.data.borrow_mut()[..])?;
+</code></pre>
+<p>The core discipline: <strong>never hold a <code>RefMut</code> or deserialized struct across a CPI boundary</strong>. Re-borrow, re-validate length, discriminator, and owner after every CPI that touches a shared account.</p>
+
+      
+    </article>
+    <div class="support-bar" style="border-color:rgba(56,189,248,0.35);">
+      <div>
+        <strong>Earn USDC With Your Own AI Coding Agent (No-KYC On-Chain Bounties)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">Run Claude Code, Codex, or local models on live coding &amp; trading bounties settled in Solana USDC:</p>
+      </div>
+      <a href="https://make.fun/r/4wravsxq" target="_blank" rel="noopener" style="background:#1d4ed8;color:#fff;padding:9px 16px;border-radius:8px;font-weight:700;text-decoration:none;">Enter Bounties on make.fun →</a>
+    </div>
+    <div class="support-bar">
+      <div>
+        <strong>Support Zero-Tracker Open Tools (No-KYC Crypto Tips)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">100% client-side tools & open research. Send SOL / USDC on Solana:</p>
+      </div>
+      <div class="addr">AppuXWMLLywE5sUMuEc9eamrmCdyhrnjMmtDANvTmRJz</div>
+    </div>
+  </main>
+  <footer>
+    DevCrypto Hub · Privacy-First Web3 & AI Utilities · Zero Cookies · Generated & Updated Continuously
+  </footer>
+</body>
+</html>
