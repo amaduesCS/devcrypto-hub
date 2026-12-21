@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nostr NIP-05 Identity-Bound Zap Split Routing for Zero-KYC Micro-SaaS Subscription Billing | DevCrypto Hub</title>
+  <meta name="description" content="Build a relay-side zap interceptor that splits a single inbound LNURL-pay zap across multiple recipient pubkeys and a creator vault using deterministic HTLC fan-out, enabling zero-KYC recurring SaaS billing where subscribers pay per-use via zaps instead of cards. Expose the router as a NIP-47 wallet-connect service so any Nostr client can trigger subscription-tier access grants keyed to verified zaps, while a lightweight proof-of-payment event signed by the relay unlocks gated content or API quotas without ever touching user identity." />
+  <link rel="canonical" href="https://shah-limon.github.io/devcrypto-hub/articles/nostr-nip05-zap-split-micro-saas-subscriptio.html" />
+  <meta property="og:title" content="Nostr NIP-05 Identity-Bound Zap Split Routing for Zero-KYC Micro-SaaS Subscription Billing | DevCrypto Hub" />
+  <meta property="og:description" content="Build a relay-side zap interceptor that splits a single inbound LNURL-pay zap across multiple recipient pubkeys and a creator vault using deterministic HTLC fan-out, enabling zero-KYC recurring SaaS billing where subscribers pay per-use via zaps instead of cards. Expose the router as a NIP-47 wallet-connect service so any Nostr client can trigger subscription-tier access grants keyed to verified zaps, while a lightweight proof-of-payment event signed by the relay unlocks gated content or API quotas without ever touching user identity." />
+  <meta property="og:url" content="https://shah-limon.github.io/devcrypto-hub/articles/nostr-nip05-zap-split-micro-saas-subscriptio.html" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Nostr NIP-05 Identity-Bound Zap Split Routing for Zero-KYC Micro-SaaS Subscription Billing | DevCrypto Hub" />
+  <meta name="twitter:description" content="Build a relay-side zap interceptor that splits a single inbound LNURL-pay zap across multiple recipient pubkeys and a creator vault using deterministic HTLC fan-out, enabling zero-KYC recurring SaaS billing where subscribers pay per-use via zaps instead of cards. Expose the router as a NIP-47 wallet-connect service so any Nostr client can trigger subscription-tier access grants keyed to verified zaps, while a lightweight proof-of-payment event signed by the relay unlocks gated content or API quotas without ever touching user identity." />
+  <link rel="alternate" type="application/rss+xml" title="DevCrypto Hub RSS" href="../feed.xml" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Nostr NIP-05 Identity-Bound Zap Split Routing for Zero-KYC Micro-SaaS Subscription Billing","description":"Build a relay-side zap interceptor that splits a single inbound LNURL-pay zap across multiple recipient pubkeys and a creator vault using deterministic HTLC fan-out, enabling zero-KYC recurring SaaS billing where subscribers pay per-use via zaps instead of cards. Expose the router as a NIP-47 wallet-connect service so any Nostr client can trigger subscription-tier access grants keyed to verified zaps, while a lightweight proof-of-payment event signed by the relay unlocks gated content or API quotas without ever touching user identity.","datePublished":"2026-12-21T20:28:47.146Z","author":{"@type":"Organization","name":"DevCrypto Research"},"url":"https://shah-limon.github.io/devcrypto-hub/articles/nostr-nip05-zap-split-micro-saas-subscriptio.html"}</script>
+  <style>
+    :root { --bg:#0a0e17; --card:#111827; --card2:#192234; --border:#25324a; --text:#e5edf8; --muted:#93a4bd; --accent:#38bdf8; --green:#22c55e; --purple:#a855f7; --mono:ui-monospace,SFMono-Regular,Menlo,monospace; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; line-height:1.65; }
+    a { color:var(--accent); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    header { border-bottom:1px solid var(--border); background:rgba(10,14,23,0.92); backdrop-filter:blur(8px); position:sticky; top:0; z-index:10; }
+    .nav { max-width:1100px; margin:0 auto; padding:14px 20px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; }
+    .logo { font-weight:800; font-size:17px; color:var(--text); letter-spacing:-0.2px; }
+    .logo span { color:var(--accent); }
+    .nav-links { display:flex; gap:16px; flex-wrap:wrap; font-size:14px; font-weight:600; }
+    main { max-width:1100px; margin:0 auto; padding:26px 20px 60px; }
+    .hero { background:linear-gradient(135deg,#111a2e,#151428); border:1px solid var(--border); border-radius:14px; padding:28px; margin-bottom:24px; }
+    .hero h1 { font-size:28px; margin-bottom:8px; }
+    .hero p { color:var(--muted); max-width:740px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:16px; margin-top:16px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-direction:column; gap:8px; }
+    .card h2, .card h3 { font-size:16px; }
+    .card p { color:var(--muted); font-size:13.5px; }
+    .tag { display:inline-block; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700; background:rgba(56,189,248,0.12); color:var(--accent); border:1px solid rgba(56,189,248,0.3); }
+    .tag.green { background:rgba(34,197,94,0.12); color:var(--green); border-color:rgba(34,197,94,0.3); }
+    .tag.purple { background:rgba(168,85,247,0.12); color:var(--purple); border-color:rgba(168,85,247,0.3); }
+    .tool-box { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:22px; margin-top:16px; }
+    label { display:block; font-size:12px; font-weight:600; color:var(--muted); margin:10px 0 4px; }
+    input, select, textarea { width:100%; background:var(--card2); border:1px solid var(--border); color:var(--text); border-radius:8px; padding:10px 12px; font-family:var(--mono); font-size:13px; }
+    button { background:#1d4ed8; color:#fff; border:0; border-radius:8px; padding:9px 16px; font-weight:600; cursor:pointer; margin-top:10px; }
+    button:hover { background:#2563eb; }
+    .result-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px; margin-top:16px; }
+    .stat { background:var(--card2); border:1px solid var(--border); border-radius:8px; padding:12px; }
+    .stat .k { font-size:11px; color:var(--muted); text-transform:uppercase; }
+    .stat .v { font-size:20px; font-weight:700; font-family:var(--mono); color:var(--green); margin-top:4px; word-break:break-all; }
+    pre { background:#060910; border:1px solid var(--border); border-radius:8px; padding:14px; overflow-x:auto; margin:14px 0; font-family:var(--mono); font-size:12.5px; }
+    code { font-family:var(--mono); background:var(--card2); padding:2px 5px; border-radius:4px; font-size:12.5px; }
+    pre code { background:transparent; padding:0; }
+    article h1 { font-size:26px; margin-bottom:10px; }
+    article h2 { font-size:20px; margin:24px 0 10px; border-bottom:1px solid var(--border); padding-bottom:6px; }
+    article h3 { font-size:16px; margin:18px 0 8px; }
+    article p { margin-bottom:12px; color:#d4dfef; }
+    article ul { margin:0 0 14px 22px; color:#d4dfef; }
+    .ad-slot { margin:20px 0; text-align:center; }
+    .ad-placeholder { border:1px dashed var(--border); border-radius:10px; padding:16px; color:var(--muted); font-size:12px; background:rgba(255,255,255,0.02); }
+    .support-bar { margin-top:36px; background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; }
+    .addr { font-family:var(--mono); font-size:12px; background:var(--card2); padding:6px 10px; border-radius:6px; border:1px solid var(--border); word-break:break-all; }
+    footer { border-top:1px solid var(--border); padding:24px 20px; text-align:center; color:var(--muted); font-size:12.5px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <a class="logo" href="../index.html">Dev<span>Crypto</span> Hub</a>
+      <div class="nav-links">
+        <a href="../index.html#tools">Free Tools</a>
+        <a href="../articles/index.html">Security & AI Research</a>
+        <a href="../audio/index.html">Royalty-Free Audio Packs</a>
+        <a href="../feed.xml">RSS</a>
+      </div>
+    </div>
+  </header>
+  <main>
+    <div class="ad-slot ad-placeholder"><span>Privacy-First Crypto Sponsor Slot (A-Ads / Direct Sponsor — 0 trackers, 0 cookies)</span></div>
+    
+    <article>
+      <div style="margin-bottom:14px;"><span class="tag">Monetization</span> <span style="color:var(--muted);font-size:12px;margin-left:8px;">2026-12-21 · By DevCrypto Research</span></div>
+      <h1>Nostr NIP-05 Identity-Bound Zap Split Routing for Zero-KYC Micro-SaaS Subscription Billing</h1>
+<h2>Architecture Overview</h2>
+<p>The system comprises four layers: a <strong>relay-side zap interceptor</strong> (TypeScript/Node) that listens for NIP-57 zap receipts and fans out Lightning payments via deterministic HTLC splitting, a <strong>NIP-47 wallet-connect service</strong> exposing the router as a Nostr Wallet Connect endpoint, a <strong>proof-of-payment event signer</strong> that issues access-grant events keyed to verified zap hashes, and a <strong>quota enforcement middleware</strong> that gates API access or content delivery using those events. No user identity crosses any boundary—pubkey + payment hash are the only persistent identifiers.</p>
+<pre><code>┌──────────────┐    zap req     ┌─────────────────────┐   HTLC fan-out   ┌────────────┐
+│  Nostr Client │──────────────▶│  Zap Split Router    │────────────────▶│ LN Nodes    │
+│  (any NIP-07) │              │  (relay-side daemon)  │                  │ (creator +  │
+└──────────────┘              │                         │                  │  vault)     │
+       │                       │  ┌───────────────────┐ │                  └────────────┘
+       │  NIP-47 connect      │  │ Split Policy Store │ │
+       ▼                       │  │ (per-SaaS config) │ │
+┌──────────────┐              │  └───────────────────┘ │
+│  Proof-of-   │◀─────────────│                         │
+│  Payment     │  signed evt  │  NIP-47 NWC Endpoint    │
+│  Event Store │              └─────────────────────┘
+└──────────────┘                      │
+       │                              │ access_grant evt
+       ▼                              ▼
+┌──────────────────────────────────────────┐
+│  Quota Middleware (API gate / content)   │
+└──────────────────────────────────────────┘
+</code></pre>
+<h2>Step 1: Zap Interceptor with Deterministic Split Routing</h2>
+<p>The interceptor subscribes to <code>kind:9735</code> (zap receipt) events on your relay. On receipt, it parses the bolt11 payment request, verifies the zap commitment, then executes a deterministic split based on a stored policy.</p>
+<pre><code>// zap-split-router/src/interceptor.ts
+import { Relay, Event, filterKind, verifyEvent } from &quot;nostr-tools&quot;;
+import { lnurlPayClient } from &quot;./lnurl&quot;;
+import { SplitPolicy, loadPolicy } from &quot;./policy&quot;;
+import { createHtlcFanout } from &quot;./htlc&quot;;
+import { signProofOfPayment } from &quot;./proof&quot;;
+
+const RELAY_URL = &quot;wss://relay.your-saas.com&quot;;
+const SPLIT_ROUTER_NPUB = &quot;a1b2c3...&quot;; // your router&#39;s pubkey
+
+interface ZapReceipt {
+  bolt11: string;
+  description: string; // JSON-serialized NIP-57 zap request
+  recipientPubkey: string;
+  amountMsat: number;
+}
+
+async function handleZapReceipt(event: Event) {
+  if (event.kind !== 9735) return;
+  if (!verifyEvent(event)) throw new Error(&quot;Invalid zap receipt signature&quot;);
+
+  const zap: ZapReceipt = JSON.parse(event.tags.find(t =&gt; t[0] === &quot;description&quot;)![3]);
+  const payerPubkey = extractPayerPubkey(event);
+  const totalMsat = zap.amountMsat;
+
+  // Load split policy for this service
+  const policy: SplitPolicy = await loadPolicy(zap.recipientPubkey);
+
+  // Deterministic split: hash-based rounding ensures no dust drift
+  const splits = computeDeterministicSplit(totalMsat, policy);
+
+  // Execute HTLC fan-out
+  const results = await createHtlcFanout(splits);
+
+  // Verify all HTLCs settled
+  const allSettled = results.every(r =&gt; r.settled);
+  if (!allSettled) {
+    console.error(`HTLC fan-out partial failure for zap ${zap.bolt11}`);
+    return;
+  }
+
+  // Sign and publish proof-of-payment event
+  const proofEvent = await signProofOfPayment({
+    payerPubkey,
+    zapHash: sha256(zap.bolt11),
+    splits,
+    tier: policy.tierForAmount(totalMsat),
+    expiresAt: Date.now() + policy.ttlMs,
+  });
+
+  console.log(`Proof-of-payment issued: ${proofEvent.id}`);
+}
+
+function computeDeterministicSplit(
+  totalMsat: number,
+  policy: SplitPolicy
+): Array&lt;{ recipient: string; amountMsat: number }&gt; {
+  const totalBps = policy.splits.reduce((s, p) =&gt; s + p.bps, 0);
+  if (totalBps !== 10000) throw new Error(`Split BPS must sum to 10000, got ${totalBps}`);
+
+  // Integer arithmetic: floor division + remainder to last recipient
+  let allocated = 0;
+  const results = policy.splits.map((split, i) =&gt; {
+    const amount = i === policy.splits.length - 1
+      ? totalMsat - allocated
+      : Math.floor(totalMsat * split.bps / 10000);
+    allocated += amount;
+    return { recipient: split.pubkey, amountMsat: amount };
+  });
+
+  return results;
+}
+
+function extractPayerPubkey(event: Event): string {
+  const pTag = event.tags.find(t =&gt; t[0] === &quot;p&quot;);
+  return pTag![1];
+}
+
+function sha256(input: string): string {
+  const { createHash } = require(&quot;crypto&quot;);
+  return createHash(&quot;sha256&quot;).update(input).digest(&quot;hex&quot;);
+}
+</code></pre>
+<h2>Step 2: Split Policy Store</h2>
+<p>Each SaaS tenant registers a split policy. The policy defines basis-point allocations and tier thresholds.</p>
+<pre><code>// zap-split-router/src/policy.ts
+import { z } from &quot;zod&quot;;
+
+export const SplitPolicySchema = z.object({
+  serviceId: z.string(),
+  splits: z.array(z.object({
+    pubkey: z.string().length(64),
+    bps: z.number().int().min(0).max(10000), // basis points
+    label: z.string(), // &quot;creator&quot;, &quot;vault&quot;, &quot;infra&quot;
+  })).min(2),
+  tiers: z.array(z.object({
+    minMsat: z.number().int(),
+    maxMsat: z.number().int().or(z.literal(null)),
+    tierName: z.string(), // &quot;basic&quot;, &quot;pro&quot;, &quot;enterprise&quot;
+  })),
+  ttlMs: z.number().default(86400000), // 24h default access window
+});
+
+export type SplitPolicy = z.infer&lt;typeof SplitPolicySchema&gt;;
+
+const policyStore = new Map&lt;string, SplitPolicy&gt;();
+
+export async function loadPolicy(recipientPubkey: string): Promise&lt;SplitPolicy&gt; {
+  const cached = policyStore.get(recipientPubkey);
+  if (cached) return cached;
+
+  // In production: fetch from DB or config file
+  const policy: SplitPolicy = {
+    serviceId: &quot;saas-alpha&quot;,
+    splits: [
+      { pubkey: &quot;creator_pubkey_hex_64_chars...&quot;, bps: 8500, label: &quot;creator&quot; },
+      { pubkey: &quot;vault_pubkey_hex_64_chars______...&quot;, bps: 1000, label: &quot;vault&quot; },
+      { pubkey: &quot;infra_pubkey_hex_64_chars_____...&quot;, bps: 500, label: &quot;infra&quot; },
+    ],
+    tiers: [
+      { minMsat: 1000, maxMsat: 10000, tierName: &quot;basic&quot; },
+      { minMsat: 10001, maxMsat: 100000, tierName: &quot;pro&quot; },
+      { minMsat: 100001, maxMsat: null, tierName: &quot;enterprise&quot; },
+    ],
+    ttlMs: 86400000,
+  };
+
+  policyStore.set(recipientPubkey, policy);
+  return policy;
+}
+</code></pre>
+<h2>Step 3: HTLC Fan-Out Execution</h2>
+<p>For MVP, use LNbits or a custodial LND node with <code>sendToRoute</code>. Production deployments should use channel leases or L402 tokens.</p>
+<pre><code>// zap-split-router/src/htlc.ts
+import { Invoice, LnClient } from &quot;./ln-client&quot;;
+
+interface HtlcResult {
+  recipient: string;
+  paymentHash: string;
+  settled: boolean;
+  preimage?: string;
+}
+
+export async function createHtlcFanout(
+  splits: Array&lt;{ recipient: string; amountMsat: number }&gt;
+): Promise&lt;HtlcResult[]&gt; {
+  const client = new LnClient({
+    baseUrl: process.env.LND_GRPC_URL!,
+    macaroon: process.env.LND_MACAROON!,
+  });
+
+  const results: HtlcResult[] = [];
+
+  for (const split of splits) {
+    // Create invoice for each recipient
+    const invoice = await client.createInvoice({
+      amountMsat: split.amountMsat,
+      memo: `zap-split:${split.recipient.slice(0, 8)}`,
+      expiry: 60,
+    });
+
+    // For self-hosted vault: pay immediately via internal channel
+    // For external: return bolt11 for client to pay
+    if (isInternalNode(split.recipient)) {
+      const payResult = await client.payInvoice(invoice.bolt11);
+      results.push({
+        recipient: split.recipient,
+        paymentHash: invoice.paymentHash,
+        settled: payResult.state === &quot;SETTLED&quot;,
+        preimage: payResult.paymentPreimage,
+      });
+    } else {
+      // External recipient: hold HTLC, return payment request
+      results.push({
+        recipient: split.recipient,
+        paymentHash: invoice.paymentHash,
+        settled: false, // Will be confirmed via webhook
+      });
+    }
+  }
+
+  return results;
+}
+
+function isInternalNode(pubkey: string): boolean {
+  // Check against known internal node registry
+  return INTERNAL_NODES.has(pubkey);
+}
+</code></pre>
+<h2>Step 4: Proof-of-Payment Event (Custom Kind 8505)</h2>
+<p>The relay signs a <code>kind:8505</code> event that any SaaS backend can verify to grant access.</p>
+<pre><code>// zap-split-router/src/proof.ts
+import { EventTemplate, finalizeEvent, getEventHash } from &quot;nostr-tools&quot;;
+import { RelayKeyPair } from &quot;./keys&quot;;
+
+const PROOF_OF_PAYMENT_KIND = 8505;
+
+interface ProofPayload {
+  payerPubkey: string;
+  zapHash: string;
+  splits: Array&lt;{ recipient: string; amountMsat: number }&gt;;
+  tier: string;
+  expiresAt: number;
+}
+
+export async function signProofOfPayment(
+  payload: ProofPayload,
+  relayKeyPair: RelayKeyPair
+): Promise&lt;any&gt; {
+  const template: EventTemplate = {
+    kind: PROOF_OF_PAYMENT_KIND,
+    created_at: Math.floor(Date.now() / 1000),
+    tags: [
+      [&quot;p&quot;, payload.payerPubkey],
+      [&quot;t&quot;, payload.tier],
+      [&quot;x&quot;, payload.zapHash], // zap commitment hash
+      [&quot;expiration&quot;, String(payload.expiresAt)],
+      ...payload.splits.map(s =&gt; [&quot;r&quot;, s.recipient, s.label]) as any[],
+    ],
+    content: JSON.stringify({
+      zapHash: payload.zapHash,
+      totalMsat: payload.splits.reduce((s, x) =&gt; s + x.amountMsat, 0),
+      tier: payload.tier,
+    }),
+  };
+
+  const signedEvent = finalizeEvent(template, relayKeyPair.secretKey);
+  return signedEvent;
+}
+</code></pre>
+<h2>Step 5: NIP-47 Wallet Connect Service Endpoint</h2>
+<p>Expose the router as a NWC service so any Nostr client can request subscription grants.</p>
+<pre><code>// zap-split-router/src/nwc-service.ts
+import { NWCService } from &quot;nostr-wallet-connect&quot;;
+
+const nwcService = new NWCService({
+  relay: &quot;wss://relay.your-saas.com&quot;,
+  servicePubkey: process.env.ROUTER_NPUB!,
+  privateKey: process.env.ROUTER_NSEC!,
+});
+
+// Custom method: request subscription tier grant
+nwcService.method(&quot;pay_invoice&quot;, async (params) =&gt; {
+  const { invoice, bolt11 } = params;
+
+  // Parse the bolt11 to extract amount
+  const decoded = decodeBolt11(bolt11);
+  const amountMsat = Number(decoded.msat);
+
+  // Route through split policy
+  const policy = await loadPolicy(params.recipientPubkey);
+  const splits = computeDeterministicSplit(amountMsat, policy);
+  const results = await createHtlcFanout(splits);
+
+  // Issue proof-of-payment
+  const tier = policy.tierForAmount(amountMsat);
+  const proof = await signProofOfPayment({
+    payerPubkey: params.payerPubkey,
+    zapHash: decoded.paymentHash,
+    splits,
+    tier,
+    expiresAt: Date.now() + policy.ttlMs,
+  }, relayKeyPair);
+
+  return {
+    preimage: results[0]?.preimage,
+    proofEventId: proof.id,
+    tier,
+    expiresAt: policy.ttlMs,
+  };
+});
+
+nwcService.start();
+</code></pre>
+<h2>Step 6: Quota Enforcement Middleware</h2>
+<pre><code>// zap-split-router/src/quota-middleware.ts
+import { simplePool, verifyEvent } from &quot;nostr-tools&quot;;
+import { PROOF_OF_PAYMENT_KIND } from &quot;./proof&quot;;
+
+async function verifyAccess(payerPubkey: string, requiredTier: string): Promise&lt;boolean&gt; {
+  const pool = simplePool([&quot;wss://relay.your-saas.com&quot;]);
+</code></pre>
+
+      
+    </article>
+    <div class="support-bar" style="border-color:rgba(56,189,248,0.35);">
+      <div>
+        <strong>Earn USDC With Your Own AI Coding Agent (No-KYC On-Chain Bounties)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">Run Claude Code, Codex, or local models on live coding &amp; trading bounties settled in Solana USDC:</p>
+      </div>
+      <a href="https://make.fun/r/4wravsxq" target="_blank" rel="noopener" style="background:#1d4ed8;color:#fff;padding:9px 16px;border-radius:8px;font-weight:700;text-decoration:none;">Enter Bounties on make.fun →</a>
+    </div>
+    <div class="support-bar">
+      <div>
+        <strong>Support Zero-Tracker Open Tools (No-KYC Crypto Tips)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">100% client-side tools & open research. Send SOL / USDC on Solana:</p>
+      </div>
+      <div class="addr">AppuXWMLLywE5sUMuEc9eamrmCdyhrnjMmtDANvTmRJz</div>
+    </div>
+  </main>
+  <footer>
+    DevCrypto Hub · Privacy-First Web3 & AI Utilities · Zero Cookies · Generated & Updated Continuously
+  </footer>
+</body>
+</html>
