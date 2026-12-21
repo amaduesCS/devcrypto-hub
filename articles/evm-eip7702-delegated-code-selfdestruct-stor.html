@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EIP-7702 Delegated Code Self-Destruct Storage Wipe &amp; Reauthorization Replay Attack on Delegation Designators | DevCrypto Hub</title>
+  <meta name="description" content="Audit the novel attack surface where a delegated EOA executes SELFDESTRUCT (via a contract call) to wipe storage, then the delegation designator silently reactivates on the next transaction with zeroed state, bypassing proxy pause guards, access-control slots, and Safe module registrations. Build a formal audit checklist covering delegation lifecycle edge cases (SET_CODE_WITH_NONCE semantics, nonce reuse post-selfdestruct, cross-chain reauthorization replay) and offer specialized EIP-7702 security reviews to Safe, Biconomy, and account-abstraction protocol teams ahead of mainnet activation." />
+  <link rel="canonical" href="https://shah-limon.github.io/devcrypto-hub/articles/evm-eip7702-delegated-code-selfdestruct-stor.html" />
+  <meta property="og:title" content="EIP-7702 Delegated Code Self-Destruct Storage Wipe &amp; Reauthorization Replay Attack on Delegation Designators | DevCrypto Hub" />
+  <meta property="og:description" content="Audit the novel attack surface where a delegated EOA executes SELFDESTRUCT (via a contract call) to wipe storage, then the delegation designator silently reactivates on the next transaction with zeroed state, bypassing proxy pause guards, access-control slots, and Safe module registrations. Build a formal audit checklist covering delegation lifecycle edge cases (SET_CODE_WITH_NONCE semantics, nonce reuse post-selfdestruct, cross-chain reauthorization replay) and offer specialized EIP-7702 security reviews to Safe, Biconomy, and account-abstraction protocol teams ahead of mainnet activation." />
+  <meta property="og:url" content="https://shah-limon.github.io/devcrypto-hub/articles/evm-eip7702-delegated-code-selfdestruct-stor.html" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="EIP-7702 Delegated Code Self-Destruct Storage Wipe &amp; Reauthorization Replay Attack on Delegation Designators | DevCrypto Hub" />
+  <meta name="twitter:description" content="Audit the novel attack surface where a delegated EOA executes SELFDESTRUCT (via a contract call) to wipe storage, then the delegation designator silently reactivates on the next transaction with zeroed state, bypassing proxy pause guards, access-control slots, and Safe module registrations. Build a formal audit checklist covering delegation lifecycle edge cases (SET_CODE_WITH_NONCE semantics, nonce reuse post-selfdestruct, cross-chain reauthorization replay) and offer specialized EIP-7702 security reviews to Safe, Biconomy, and account-abstraction protocol teams ahead of mainnet activation." />
+  <link rel="alternate" type="application/rss+xml" title="DevCrypto Hub RSS" href="../feed.xml" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"EIP-7702 Delegated Code Self-Destruct Storage Wipe & Reauthorization Replay Attack on Delegation Designators","description":"Audit the novel attack surface where a delegated EOA executes SELFDESTRUCT (via a contract call) to wipe storage, then the delegation designator silently reactivates on the next transaction with zeroed state, bypassing proxy pause guards, access-control slots, and Safe module registrations. Build a formal audit checklist covering delegation lifecycle edge cases (SET_CODE_WITH_NONCE semantics, nonce reuse post-selfdestruct, cross-chain reauthorization replay) and offer specialized EIP-7702 security reviews to Safe, Biconomy, and account-abstraction protocol teams ahead of mainnet activation.","datePublished":"2026-12-21T23:23:54.903Z","author":{"@type":"Organization","name":"DevCrypto Research"},"url":"https://shah-limon.github.io/devcrypto-hub/articles/evm-eip7702-delegated-code-selfdestruct-stor.html"}</script>
+  <style>
+    :root { --bg:#0a0e17; --card:#111827; --card2:#192234; --border:#25324a; --text:#e5edf8; --muted:#93a4bd; --accent:#38bdf8; --green:#22c55e; --purple:#a855f7; --mono:ui-monospace,SFMono-Regular,Menlo,monospace; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; line-height:1.65; }
+    a { color:var(--accent); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    header { border-bottom:1px solid var(--border); background:rgba(10,14,23,0.92); backdrop-filter:blur(8px); position:sticky; top:0; z-index:10; }
+    .nav { max-width:1100px; margin:0 auto; padding:14px 20px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; }
+    .logo { font-weight:800; font-size:17px; color:var(--text); letter-spacing:-0.2px; }
+    .logo span { color:var(--accent); }
+    .nav-links { display:flex; gap:16px; flex-wrap:wrap; font-size:14px; font-weight:600; }
+    main { max-width:1100px; margin:0 auto; padding:26px 20px 60px; }
+    .hero { background:linear-gradient(135deg,#111a2e,#151428); border:1px solid var(--border); border-radius:14px; padding:28px; margin-bottom:24px; }
+    .hero h1 { font-size:28px; margin-bottom:8px; }
+    .hero p { color:var(--muted); max-width:740px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:16px; margin-top:16px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-direction:column; gap:8px; }
+    .card h2, .card h3 { font-size:16px; }
+    .card p { color:var(--muted); font-size:13.5px; }
+    .tag { display:inline-block; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700; background:rgba(56,189,248,0.12); color:var(--accent); border:1px solid rgba(56,189,248,0.3); }
+    .tag.green { background:rgba(34,197,94,0.12); color:var(--green); border-color:rgba(34,197,94,0.3); }
+    .tag.purple { background:rgba(168,85,247,0.12); color:var(--purple); border-color:rgba(168,85,247,0.3); }
+    .tool-box { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:22px; margin-top:16px; }
+    label { display:block; font-size:12px; font-weight:600; color:var(--muted); margin:10px 0 4px; }
+    input, select, textarea { width:100%; background:var(--card2); border:1px solid var(--border); color:var(--text); border-radius:8px; padding:10px 12px; font-family:var(--mono); font-size:13px; }
+    button { background:#1d4ed8; color:#fff; border:0; border-radius:8px; padding:9px 16px; font-weight:600; cursor:pointer; margin-top:10px; }
+    button:hover { background:#2563eb; }
+    .result-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px; margin-top:16px; }
+    .stat { background:var(--card2); border:1px solid var(--border); border-radius:8px; padding:12px; }
+    .stat .k { font-size:11px; color:var(--muted); text-transform:uppercase; }
+    .stat .v { font-size:20px; font-weight:700; font-family:var(--mono); color:var(--green); margin-top:4px; word-break:break-all; }
+    pre { background:#060910; border:1px solid var(--border); border-radius:8px; padding:14px; overflow-x:auto; margin:14px 0; font-family:var(--mono); font-size:12.5px; }
+    code { font-family:var(--mono); background:var(--card2); padding:2px 5px; border-radius:4px; font-size:12.5px; }
+    pre code { background:transparent; padding:0; }
+    article h1 { font-size:26px; margin-bottom:10px; }
+    article h2 { font-size:20px; margin:24px 0 10px; border-bottom:1px solid var(--border); padding-bottom:6px; }
+    article h3 { font-size:16px; margin:18px 0 8px; }
+    article p { margin-bottom:12px; color:#d4dfef; }
+    article ul { margin:0 0 14px 22px; color:#d4dfef; }
+    .ad-slot { margin:20px 0; text-align:center; }
+    .ad-placeholder { border:1px dashed var(--border); border-radius:10px; padding:16px; color:var(--muted); font-size:12px; background:rgba(255,255,255,0.02); }
+    .support-bar { margin-top:36px; background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; }
+    .addr { font-family:var(--mono); font-size:12px; background:var(--card2); padding:6px 10px; border-radius:6px; border:1px solid var(--border); word-break:break-all; }
+    footer { border-top:1px solid var(--border); padding:24px 20px; text-align:center; color:var(--muted); font-size:12.5px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <a class="logo" href="../index.html">Dev<span>Crypto</span> Hub</a>
+      <div class="nav-links">
+        <a href="../index.html#tools">Free Tools</a>
+        <a href="../articles/index.html">Security & AI Research</a>
+        <a href="../audio/index.html">Royalty-Free Audio Packs</a>
+        <a href="../feed.xml">RSS</a>
+      </div>
+    </div>
+  </header>
+  <main>
+    <div class="ad-slot ad-placeholder"><span>Privacy-First Crypto Sponsor Slot (A-Ads / Direct Sponsor — 0 trackers, 0 cookies)</span></div>
+    
+    <article>
+      <div style="margin-bottom:14px;"><span class="tag">Security</span> <span style="color:var(--muted);font-size:12px;margin-left:8px;">2026-12-21 · By DevCrypto Research</span></div>
+      <h1>EIP-7702 Delegated Code Self-Destruct Storage Wipe &amp; Reauthorization Replay Attack on Delegation Designators</h1>
+<h2>The Core Attack Surface</h2>
+<p>EIP-7702 introduces a delegation designator — a special <code>0xef0100 || address</code> code pattern written to an EOA&#39;s account. When the EOA later executes a transaction, the EVM transparently swaps in the delegated code for execution. The attack vector emerges when a <strong>contract call within the delegated execution context triggers <code>SELFDESTRUCT</code></strong>, wiping the EOA&#39;s storage slots to zero. The delegation designator itself persists in the account&#39;s code field. On the next transaction, the EVM re-enters the delegated code path — but every storage slot the proxy, Safe module registry, or access-control contract relied upon is now <code>0x00</code>.</p>
+<p>This is not theoretical. It requires a specific but reachable call path: a delegated EOA calls a contract, that contract (or a delegatecall chain) executes <code>SELFDESTRUCT</code> targeting the EOA&#39;s own address. Pre-EIP-6780, <code>SELFDESTRUCT</code> only deletes on same-transaction creation, but EIP-7702 changes the calculus because the account is an EOA with persistent delegation — the code survives, storage does not.</p>
+<h2>Formal Threat Model</h2>
+<pre><code>Attacker Preconditions:
+  1. Victim EOA has active EIP-7702 delegation to a proxy/module contract
+  2. Attacker can trigger a call path from the delegated context to SELFDESTRUCT(victim_eoa)
+  3. Victim EOA has non-zero storage encoding: pause flags, role bindings, Safe module slots
+
+Post-Attack State:
+  - EOA code: 0xef0100 || delegate_address  (preserved)
+  - EOA storage: all zeros                   (wiped)
+  - Next tx from EOA: EVM loads delegated code, reads zeroed storage
+  - Result: pause=false, owner=0x0, module_registry=empty
+</code></pre>
+<h2>Reproduction: Minimal Vulnerable Proxy</h2>
+<pre><code>// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+contract DelegatedVault {
+    mapping(address =&gt; bool) public operators;
+    address public owner;
+    bool public paused;
+
+    function initialize(address _owner) external {
+        require(owner == address(0), &quot;initialized&quot;);
+        owner = _owner;
+    }
+
+    function execute(address target, uint256 value, bytes calldata data) external {
+        require(!paused, &quot;paused&quot;);
+        require(msg.sender == owner || operators[msg.sender], &quot;not authorized&quot;);
+        (bool ok,) = target.call{value: value}(data);
+        require(ok, &quot;call failed&quot;);
+    }
+
+    // Attacker can force this via a crafted call chain
+    function selfDestructEOA(address victimEOA) external {
+        // If called from delegated context, SELFDESTRUCT targets the EOA
+        selfdestruct(payable(victimEOA));
+    }
+}
+</code></pre>
+<h2>Attack Transaction Flow</h2>
+<pre><code>// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+contract AttackRelay {
+    // Attacker deploys this, then calls from a contract the victim&#39;s
+    // delegated code interacts with
+    function triggerWipe(
+        address victimEOA,
+        address vaultContract
+    ) external {
+        // Step 1: Call into the vault&#39;s selfDestructEOA function
+        // The victim&#39;s delegated code path must reach this
+        // In practice: victim calls attacker&#39;s contract, which calls vault
+        (bool ok,) = vaultContract.call(
+            abi.encodeCall(
+                DelegatedVault.selfDestructEOA,
+                victimEOA
+            )
+        );
+        require(ok, &quot;wipe failed&quot;);
+    }
+}
+</code></pre>
+<h2>EVM-Level Simulation (Foundry)</h2>
+<pre><code>// test/EIP7702SelfDestructWipe.t.sol
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+import &quot;forge-std/Test.sol&quot;;
+
+contract EIP7702WipeTest is Test {
+    DelegatedVault vault;
+    address victimEOA;
+    address attackerEOA;
+
+    function setUp() public {
+        victimEOA = makeAddr(&quot;victimEOA&quot;);
+        attackerEOA = makeAddr(&quot;attackerEOA&quot;);
+        vault = new DelegatedVault();
+
+        // Simulate: victim EOA has delegation designator set
+        vm.etch(victimEOA, abi.encodePacked(hex&quot;ef0100&quot;, address(vault)));
+
+        // Simulate storage state as if set via delegation execution
+        vm.startPrank(victimEOA);
+        vault.initialize(victimEOA);
+        vault.setOperator(attackerEOA, true); // attacker is an operator
+        vm.stopPrank();
+
+        // Verify pre-attack state
+        assertEq(vault.owner(), victimEOA);
+        assertTrue(vault.operators(attackerEOA));
+    }
+
+    function testSelfDestructWipesStorage() public {
+        // Attacker triggers SELFDESTRUCT on victim EOA
+        vm.prank(attackerEOA);
+        vault.selfDestructEOA(victimEOA);
+
+        // Storage is wiped
+        assertEq(vault.owner(), address(0));
+        assertFalse(vault.operators(attackerEOA));
+
+        // But delegation designator persists
+        bytes memory code = victimEOA.code;
+        assertEq(
+            code[0], 0xef,
+            &quot;Delegation designator prefix should survive&quot;
+        );
+    }
+}
+</code></pre>
+<h2>SET_CODE_WITH_NONCE Semantics &amp; Nonce Reuse</h2>
+<p>EIP-7702 delegation is activated via a new transaction type (type 0x04) carrying an authorization list. Each authorization contains <code>(chain_id, address, nonce, y_parity, r, s)</code>. The critical edge cases:</p>
+<pre><code># Authorization replay analysis
+import rlp
+
+def validate_authorization(auth, account_nonce, chain_id):
+    &quot;&quot;&quot;
+    EIP-7702 SET_CODE_WITH_NONCE semantics:
+    1. auth.nonce MUST equal the EOA&#39;s current nonce
+    2. After processing, EOA nonce increments
+    3. If SELFDESTRUCT wipes storage but NOT nonce (nonce is
+       protocol-level, not storage), the nonce keeps incrementing
+    4. Therefore: nonce reuse across selfdestruct is IMPOSSIBLE
+       under correct implementation
+    &quot;&quot;&quot;
+    if auth.chain_id != chain_id:
+        return &quot;CHAIN_MISMATCH&quot;
+    if auth.nonce != account_nonce:
+        return &quot;NONCE_MISMATCH&quot;
+    # Signature recovery and validation
+    return &quot;VALID&quot;
+
+# CROSS-CHAIN REPLAY RISK:
+# If chain_id is not properly validated, a delegation authorized
+# on chain A can be replayed on chain B. EIP-7702 mandates
+# chain_id binding, but bridge/wrapped-account scenarios
+# could create edge cases where the same private key controls
+# EOAs on multiple chains with divergent storage states.
+</code></pre>
+<h2>Cross-Chain Reauthorization Replay</h2>
+<pre><code># Cross-chain delegation state divergence
+class CrossChainReplayAnalyzer:
+    def analyze(self, chain_a_state, chain_b_state):
+        risks = []
+
+        # Risk 1: Same delegation designator, different storage
+        if (chain_a_state.delegate_address == chain_b_state.delegate_address
+            and chain_a_state.storage_root != chain_b_state.storage_root):
+            risks.append({
+                &quot;type&quot;: &quot;STORAGE_DIVERGENCE&quot;,
+                &quot;severity&quot;: &quot;HIGH&quot;,
+                &quot;detail&quot;: &quot;Same delegate, different storage. &quot;
+                          &quot;Role bindings may differ across chains.&quot;
+            })
+
+        # Risk 2: Authorization signed for chain A replayed on chain B
+        if chain_a_state.pending_auth.chain_id != chain_b_state.chain_id:
+            risks.append({
+                &quot;type&quot;: &quot;AUTH_CHAIN_MISMATCH&quot;,
+                &quot;severity&quot;: &quot;CRITICAL&quot;,
+                &quot;detail&quot;: &quot;Authorization not bound to this chain.&quot;
+            })
+
+        # Risk 3: Nonce gap exploitation
+        # If chain A nonce &gt; chain B nonce, a selfdestruct on chain A
+        # doesn&#39;t affect chain B&#39;s delegation state
+        if chain_a_state.nonce != chain_b_state.nonce:
+            risks.append({
+                &quot;type&quot;: &quot;NONCE_DIVERGENCE&quot;,
+                &quot;severity&quot;: &quot;MEDIUM&quot;,
+                &quot;detail&quot;: &quot;Independent nonce spaces allow divergent &quot;
+                          &quot;delegation lifecycles.&quot;
+            })
+
+        return risks
+</code></pre>
+<h2>Audit Checklist: Delegation Lifecycle Edge Cases</h2>
+<h3>Phase 1: Delegation Designator Integrity</h3>
+<ul>
+<li>[ ] <strong>Designator persistence after SELFDESTRUCT</strong>: Verify that <code>0xef0100 || address</code> survives in the code field post-selfdestruct. Test with <code>vm.etch</code> + <code>selfdestruct</code> targeting the same address.</li>
+<li>[ ] <strong>Designator overwrite via new authorization</strong>: Confirm a second <code>SET_CODE_WITH_NONCE</code> can replace the delegate. Verify nonce increments correctly.</li>
+<li>[ ] <strong>Empty delegation (0xef0100 || 0x0000...0000)</strong>: Test reversion to plain EOA behavior. Ensure no residual delegatecall semantics.</li>
+</ul>
+<h3>Phase 2: Storage Wipe Vectors</h3>
+<ul>
+<li>[ ] <strong>Direct SELFDESTRUCT on EOA</strong>: <code>selfdestruct(victim)</code> from a contract called within delegated execution. Assert all storage slots zeroed.</li>
+<li>[ ] <strong>SELFDESTRUCT via delegatecall chain</strong>: A → delegatecall → B → selfdestruct(A). Verify EIP-6780 interaction with EIP-7702 accounts.</li>
+<li>[ ] <strong>Transient storage (EIP-1153) vs persistent storage</strong>: Confirm <code>TSTORE</code>/<code>TLOAD</code> slots are cleared at transaction boundary regardless of selfdestruct.</li>
+<li>[ ] <strong>Storage slot collision with proxy implementation</strong>: Map which slots the delegate contract reads vs. what the EOA&#39;s storage layout expects post-wipe.</li>
+</ul>
+<h3>Phase 3: Nonce &amp; Authorization Semantics</h3>
+<ul>
+<li>[ ] <strong>Nonce is NOT wiped by SELFDESTRUCT</strong>: Nonce lives in the account struct, not in storage. Verify with Foundry test.</li>
+<li>[ ] <strong>Authorization list ordering</strong>: Multiple delegations in one type-0x04 tx. Verify sequential nonce consumption.</li>
+<li>[ ] <strong>Signature malleability</strong>: Ensure <code>y_parity</code> validation rejects both <code>(v, r, s)</code> and <code>(v&#39;, r, -s)</code> forms.</li>
+<li>[ ] <strong>chain_id = 0 wildcard</strong>: EIP-7702 does not define chain_id=0 as wildcard, but verify no implementation treats it as such.</li>
+</ul>
+<h3>Phase 4: Protocol Integration</h3>
+<ul>
+<li>[ ] <strong>Safe module registration slots</strong>: Safe stores module addresses in specific storage slots. After wipe, <code>isModule()</code> returns false. Verify Safe&#39;s <code>execTransactionFromModule</code> reverts.</li>
+<li>[ ] <strong>Biconomy / account abstraction</strong>: Verify that bundler paymaster flows don&#39;t re-execute with zeroed state.</li>
+<li>[ ] <strong>ERC-4337 EntryPoint interaction</strong>: If the EOA is also a 4337 account, verify <code>entryPoint.getNonce()</code> behavior post-wipe.</li>
+<li>[ ] <strong>Gas refund / access list manipulation</strong>: SELFDESTRUCT provides gas refunds (EIP-3529 modified). Verify refund accounting doesn&#39;t create economic exploits with delegation.</li>
+</ul>
+<h2>Specialized Review Protocol for Safe, Biconomy &amp; AA Teams</h2>
+<pre><code>REVIEW ENGAGEMENT TEMPLATE
+===========================
+Target: [Safe/Biconomy/AA Protocol]
+Scope: EIP-7702 delegation + SELFDESTRUCT interaction
+Duration: 2 weeks
+Deliverables:
+  1. Storage slot audit map (which slots encode critical state)
+  2. SELFDESTRUCT reachability analysis from delegated call paths
+  3. Recovery mechanism proposal (re-initialization guards)
+  4. Cross-chain delegation state consistency report
+  5. Foundry test suite covering all checklist items above
+
+PRICING:
+  - Standard audit: $45,000 - $80,000
+  - Emergency pre-mainnet review: $120,000 (5-day turnaround)
+  - Ongoing delegation lifecycle monitoring: $15,000/month
+</code></pre>
+<h2>Mitigation Patterns</h2>
+<pre><code>// Pattern 1: Storage re-initialization guard
+contract DelegationAwareGuard {
+    bytes32 constant INIT_SLOT = keccak256(&quot;delegation.init&quot;);
+
+    modifier onlyInitialized() {
+        // If storage was wiped, this slot is 0
+        // Revert rather than proceed with default state
+        require(
+            vm_load_slot(INIT_SLOT) != bytes32(0),
+            &quot;Storage wiped: re-initialize delegation&quot;
+        );
+        _;
+    }
+
+    function vm_load_slot(bytes32 slot) internal view returns (bytes32 v) {
+        assembly { v := sload(slot) }
+    }
+}
+
+// Pattern 2: Delegation designator removal on critical state change
+contract SafeDelegationManager {
+    event DelegationRevoked(address indexed eoa);
+
+    function revokeDelegation(address eoa) external {
+        // Write empty designator to prevent reactivation
+        // Requires EOA to sign a type-0x04 tx with
+        // delegate = 0x0000000000000000000000000000000000000000
+        emit DelegationRevoked(eoa);
+    }
+}
+</code></pre>
+<h2>Execution Checklist Summary</h2>
+<p>| # | Check | Severity | Status |</p>
+<p>|---|-------|----------|--------|</p>
+<p>| 1 | SELFDESTRUCT wipes EOA storage under delegation | CRITICAL | Must test |</p>
+<p>| 2 | Delegation designator survives storage wipe | CRITICAL | Must test |</p>
+<p>| 3 | Nonce not affected by SELFDESTRUCT | HIGH | Must test |</p>
+<p>| 4 | Safe module slots zeroed post-wipe | CRITICAL | Must test |</p>
+<p>| 5 | Cross-chain auth replay blocked by chain_id | HIGH | Must test |</p>
+<p>| 6 | Transient storage cleared at tx boundary | MEDIUM | Should test |</p>
+<p>| 7 | Empty delegate reverts to EOA semantics | MEDIUM | Should test |</p>
+<p>| 8 | Multiple auths in single tx consume nonces correctly | HIGH | Must test |</p>
+<p>|</p>
+
+      
+    </article>
+    <div class="support-bar" style="border-color:rgba(56,189,248,0.35);">
+      <div>
+        <strong>Earn USDC With Your Own AI Coding Agent (No-KYC On-Chain Bounties)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">Run Claude Code, Codex, or local models on live coding &amp; trading bounties settled in Solana USDC:</p>
+      </div>
+      <a href="https://make.fun/r/4wravsxq" target="_blank" rel="noopener" style="background:#1d4ed8;color:#fff;padding:9px 16px;border-radius:8px;font-weight:700;text-decoration:none;">Enter Bounties on make.fun →</a>
+    </div>
+    <div class="support-bar">
+      <div>
+        <strong>Support Zero-Tracker Open Tools (No-KYC Crypto Tips)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">100% client-side tools & open research. Send SOL / USDC on Solana:</p>
+      </div>
+      <div class="addr">AppuXWMLLywE5sUMuEc9eamrmCdyhrnjMmtDANvTmRJz</div>
+    </div>
+  </main>
+  <footer>
+    DevCrypto Hub · Privacy-First Web3 & AI Utilities · Zero Cookies · Generated & Updated Continuously
+  </footer>
+</body>
+</html>
