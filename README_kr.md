@@ -4,9 +4,9 @@
 
 라이브 사이트: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah-limon.github.io/devcrypto-hub/feed.xml** | AI 인덱스: **https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% 브라우저 로컬 실행 · 로그인/쿠키 없음. **125개 개발자 유틸리티**, **125개 보안·AI 수익화 가이드**, **9개 로열티 프리 오디오 팩** 무료 제공.
+> 100% 브라우저 로컬 실행 · 로그인/쿠키 없음. **126개 개발자 유틸리티**, **125개 보안·AI 수익화 가이드**, **9개 로열티 프리 오디오 팩** 무료 제공.
 
-## 무료 온라인 도구 (125개 라이브)
+## 무료 온라인 도구 (126개 라이브)
 - **[Solana Lamports, SOL & Priority Fee Calculator](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html)** (`Solana`) — Convert SOL to Lamports, estimate Solana compute unit priority fees in micro-lamports, and calculate USD cost instantly.
 - **[EVM Wei / Gwei / ETH & Gas Cost Calculator](https://shah-limon.github.io/devcrypto-hub/tools/evm-gas-calculator.html)** (`EVM / Solidity`) — Convert Wei, Gwei, and ETH accurately and estimate EIP-1559 Ethereum, Base, and Arbitrum transaction gas costs.
 - **[DeFi Impermanent Loss & APY/APR Compounding Calculator](https://shah-limon.github.io/devcrypto-hub/tools/defi-il-calculator.html)** (`DeFi Math`) — Simulate Uniswap v2/v3 / Raydium 50-50 liquidity pool impermanent loss vs HODL and compute exact daily compounding APY.
@@ -24,6 +24,7 @@
 - **[x402 HTTP 402 Payment Flow Simulator](https://shah-limon.github.io/devcrypto-hub/tools/x402-http-402-payment-flow-simulator-interac.html)** (`AI Agents`) — Simulate x402 payment negotiation between an AI agent and a paid API endpoint step-by-step, visualizing header exchanges, payment proofs, and settlement outcomes in the browser.
 - **[x402 HTTP 402 Agent Billing Quote Verifier](https://shah-limon.github.io/devcrypto-hub/tools/x402-http-402-agent-billing-quote-verifier.html)** (`AI Agents`) — Verify x402 payment-required headers, decode 402 payment quotes, and validate per-call pricing, token amounts, recipient addresses, and expiry before an AI agent pays.
 - **[x402 402 Payment-Required Header Validator](https://shah-limon.github.io/devcrypto-hub/tools/x402-402-payment-required-response-header-va.html)** (`DevTools`) — Validate x402 HTTP 402 responses client-side: check Payment-Required header structure, scheme, network, asset, amount, payTo, and nonce fields for spec compliance and common agent-billing bugs.
+- **[VPS Price/Performance Calculator - Compare VPS Deals by $/GB RAM](https://shah-limon.github.io/devcrypto-hub/tools/vps-price-compare.html)** (`DevTools`) — Input VPS specs (CPU/RAM/Storage/Bandwidth/Price) to calculate cost-efficiency scores and rank deals
 - **[VPS Cost-per-Token Calculator for AI Workloads](https://shah-limon.github.io/devcrypto-hub/tools/vps-cost-comparator.html)** (`DevTools`) — Compare VPS providers by calculating effective cost per 1M tokens processed for your AI fleet
 - **[VPS Cost Calculator for AI Fleets](https://shah-limon.github.io/devcrypto-hub/tools/vps-cost-calculator.html)** (`DevTools`) — Compare VPS offers and estimate monthly cost for deploying AI agent fleets.
 - **[Solidity Storage Slot & ERC-7201 Namespace Calculator](https://shah-limon.github.io/devcrypto-hub/tools/solidity-storage-slot-calculator.html)** (`EVM / Security`) — Compute EVM storage packing layout, mapping slot formulas, and ERC-7201 upgradeable proxy namespace alignment.

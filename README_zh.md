@@ -4,9 +4,9 @@
 
 在线站点：**https://shah-limon.github.io/devcrypto-hub/** ｜ RSS：**https://shah-limon.github.io/devcrypto-hub/feed.xml** ｜ AI 索引：**https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **125 款免费开发/链上/AI 计算器**、**125 篇实战安全与无 KYC 变现蓝图**，以及 **9 套免版权游戏音乐与音效包**。
+> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **126 款免费开发/链上/AI 计算器**、**125 篇实战安全与无 KYC 变现蓝图**，以及 **9 套免版权游戏音乐与音效包**。
 
-## 免费在线工具（已上线 125 款）
+## 免费在线工具（已上线 126 款）
 | 工具名称 | 分类 | 在线直达 |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -26,6 +26,7 @@
 | **x402 HTTP 402 Payment Flow Simulator** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/x402-http-402-payment-flow-simulator-interac.html) |
 | **x402 HTTP 402 Agent Billing Quote Verifier** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/x402-http-402-agent-billing-quote-verifier.html) |
 | **x402 402 Payment-Required Header Validator** | `DevTools` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/x402-402-payment-required-response-header-va.html) |
+| **VPS Price/Performance Calculator - Compare VPS Deals by $/GB RAM** | `DevTools` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/vps-price-compare.html) |
 | **VPS Cost-per-Token Calculator for AI Workloads** | `DevTools` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/vps-cost-comparator.html) |
 | **VPS Cost Calculator for AI Fleets** | `DevTools` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/vps-cost-calculator.html) |
 | **Solidity Storage Slot & ERC-7201 Namespace Calculator** | `EVM / Security` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solidity-storage-slot-calculator.html) |
