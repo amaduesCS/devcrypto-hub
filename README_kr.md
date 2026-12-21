@@ -4,9 +4,9 @@
 
 라이브 사이트: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah-limon.github.io/devcrypto-hub/feed.xml** | AI 인덱스: **https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% 브라우저 로컬 실행 · 로그인/쿠키 없음. **387개 개발자 유틸리티**, **499개 보안·AI 수익화 가이드**, **19개 로열티 프리 오디오 팩** 무료 제공.
+> 100% 브라우저 로컬 실행 · 로그인/쿠키 없음. **388개 개발자 유틸리티**, **499개 보안·AI 수익화 가이드**, **19개 로열티 프리 오디오 팩** 무료 제공.
 
-## 무료 온라인 도구 (387개 라이브)
+## 무료 온라인 도구 (388개 라이브)
 - **[Solana Lamports, SOL & Priority Fee Calculator](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html)** (`Solana`) — Convert SOL to Lamports, estimate Solana compute unit priority fees in micro-lamports, and calculate USD cost instantly.
 - **[EVM Wei / Gwei / ETH & Gas Cost Calculator](https://shah-limon.github.io/devcrypto-hub/tools/evm-gas-calculator.html)** (`EVM / Solidity`) — Convert Wei, Gwei, and ETH accurately and estimate EIP-1559 Ethereum, Base, and Arbitrum transaction gas costs.
 - **[DeFi Impermanent Loss & APY/APR Compounding Calculator](https://shah-limon.github.io/devcrypto-hub/tools/defi-il-calculator.html)** (`DeFi Math`) — Simulate Uniswap v2/v3 / Raydium 50-50 liquidity pool impermanent loss vs HODL and compute exact daily compounding APY.
@@ -154,6 +154,7 @@
 - **[Client-Side Regex PII Scrubber & Log Redactor](https://shah-limon.github.io/devcrypto-hub/tools/regex-pii-scrubber-log-redactor-browser.html)** (`DevTools`) — Redact emails, IPs, API keys, JWTs, and custom regex patterns from logs and text entirely in your browser with no upload.
 - **[Zero-Upload Regex Live Debugger & Capture Group Inspector](https://shah-limon.github.io/devcrypto-hub/tools/regex-live-debugger-cheat-sheet.html)** (`DevTools`) — Test JavaScript regular expressions with flags, highlight matches, inspect capture groups, and generate code snippets.
 - **[Go Regex Deadlock & Fatal Error Detector](https://shah-limon.github.io/devcrypto-hub/tools/regex-deadlock-goroutine-fatal-error-detecto.html)** (`DevTools`) — Client-side tool that parses Go source code to detect regex compilation errors, potential deadlocks in goroutine/channel patterns, and unhandled fatal errors before runtime.
+- **[Regex Backreference Catastrophic Backtracking (ReDoS) Audit](https://shah-limon.github.io/devcrypto-hub/tools/regex-backreference-catastrophic-backtrackin.html)** (`Security`) — Detect explosive quantifier nesting, overlapping alternation, and backreference-driven catastrophic backtracking in JavaScript regex patterns with live step-count probing.
 - **[Quantum Readiness Risk Checker for Chains](https://shah-limon.github.io/devcrypto-hub/tools/quantum-chain-risk-checker.html)** (`Security`) — Input a chain name to see its quantum exposure status, key exposure timeline, and proposed post-quantum migration scheme from DefiLlama data
 - **[Prompt Injection Attack Surface Tester & Scorer (Free)](https://shah-limon.github.io/devcrypto-hub/tools/prompt-injection-surface-tester.html)** (`AI Agents`) — Test your AI agent's system prompt against 20+ categorized prompt injection attacks instantly. Get a security score and hardening recommendations—free, no signup, runs in your browser.
 - **[Perpetual Funding Rate PnL & Profit Balancer Calculator](https://shah-limon.github.io/devcrypto-hub/tools/perps-funding-rate-pnl-calculator-profit-bal.html)** (`DeFi`) — Calculate accumulated funding rate PnL across multiple periods for any perp position size, simulate compound funding scenarios, and preview the profit-balancer mechanism used by GMX and similar protocols.

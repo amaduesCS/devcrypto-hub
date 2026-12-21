@@ -6,7 +6,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 
 > 100% client-side developer calculators, smart contract security tools, x402 / MCP utilities, and royalty-free studio audio packs. Zero cookies, zero logins, zero trackers.
 
-## Interactive Tools (387 Live)
+## Interactive Tools (388 Live)
 | Tool | Category | Live Link |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -156,6 +156,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 | **Client-Side Regex PII Scrubber & Log Redactor** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/regex-pii-scrubber-log-redactor-browser.html) |
 | **Zero-Upload Regex Live Debugger & Capture Group Inspector** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/regex-live-debugger-cheat-sheet.html) |
 | **Go Regex Deadlock & Fatal Error Detector** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/regex-deadlock-goroutine-fatal-error-detecto.html) |
+| **Regex Backreference Catastrophic Backtracking (ReDoS) Audit** | `Security` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/regex-backreference-catastrophic-backtrackin.html) |
 | **Quantum Readiness Risk Checker for Chains** | `Security` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/quantum-chain-risk-checker.html) |
 | **Prompt Injection Attack Surface Tester & Scorer (Free)** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/prompt-injection-surface-tester.html) |
 | **Perpetual Funding Rate PnL & Profit Balancer Calculator** | `DeFi` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/perps-funding-rate-pnl-calculator-profit-bal.html) |
