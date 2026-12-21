@@ -4,9 +4,9 @@
 
 라이브 사이트: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah-limon.github.io/devcrypto-hub/feed.xml** | AI 인덱스: **https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% 브라우저 로컬 실행 · 로그인/쿠키 없음. **67개 개발자 유틸리티**, **68개 보안·AI 수익화 가이드**, **7개 로열티 프리 오디오 팩** 무료 제공.
+> 100% 브라우저 로컬 실행 · 로그인/쿠키 없음. **68개 개발자 유틸리티**, **68개 보안·AI 수익화 가이드**, **7개 로열티 프리 오디오 팩** 무료 제공.
 
-## 무료 온라인 도구 (67개 라이브)
+## 무료 온라인 도구 (68개 라이브)
 - **[Solana Lamports, SOL & Priority Fee Calculator](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html)** (`Solana`) — Convert SOL to Lamports, estimate Solana compute unit priority fees in micro-lamports, and calculate USD cost instantly.
 - **[EVM Wei / Gwei / ETH & Gas Cost Calculator](https://shah-limon.github.io/devcrypto-hub/tools/evm-gas-calculator.html)** (`EVM / Solidity`) — Convert Wei, Gwei, and ETH accurately and estimate EIP-1559 Ethereum, Base, and Arbitrum transaction gas costs.
 - **[DeFi Impermanent Loss & APY/APR Compounding Calculator](https://shah-limon.github.io/devcrypto-hub/tools/defi-il-calculator.html)** (`DeFi Math`) — Simulate Uniswap v2/v3 / Raydium 50-50 liquidity pool impermanent loss vs HODL and compute exact daily compounding APY.
@@ -72,6 +72,7 @@
 - **[Cron Expression & CRON_TZ Next-Runs Visualizer](https://shah-limon.github.io/devcrypto-hub/tools/cron-expression-timezone-visualizer.html)** (`DevTools`) — Parse 5-field cron schedules with IANA timezones, explain in plain English, and preview the next 10 run timestamps.
 - **[Claude Code / OpenClaw / Local LLM Proxy & Env One-Click Config Generator](https://shah-limon.github.io/devcrypto-hub/tools/claude-code-openclaw-proxy-config-generator.html)** (`AI Agents`) — Generate ready-to-paste macOS/Linux/Windows shell scripts, NO_PROXY bypass rules, and local MLX/vLLM/OpenRouter configs for Claude Code, OpenClaw, and Pi.
 - **[Anchor IDL to TypeScript Client Generator](https://shah-limon.github.io/devcrypto-hub/tools/anchor-idl-to-typescript-client-generator.html)** (`Solana`) — Drag-and-drop an Anchor IDL JSON to instantly generate typed TypeScript client code for accounts, instructions, and events.
+- **[AI Agent Guardrail Policy Builder](https://shah-limon.github.io/devcrypto-hub/tools/ai-agent-guardrail-policy-builder.html)** (`AI Agents`) — Configure guardrail policies for AI agents and export as YAML/JSON for popular frameworks like LangChain, CrewAI, and AutoGen.
 - **[AI Agent API Cost Calculator & Comparison (OpenAI, Anthropic, Gemini)](https://shah-limon.github.io/devcrypto-hub/tools/ai-agent-cost-simulator.html)** (`AI Agents`) — Calculate and compare LLM API costs across OpenAI GPT-4, Claude, Gemini for your AI agent use case with real-time pricing updates.
 - **[AI Agent Memory Graph Visualizer](https://shah-limon.github.io/devcrypto-hub/tools/agent-memory-visualizer.html)** (`AI Agents`) — Paste agent conversation logs and visualize the knowledge graph it builds over time
 
