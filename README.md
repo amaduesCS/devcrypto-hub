@@ -6,7 +6,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 
 > 100% client-side developer calculators, smart contract security tools, x402 / MCP utilities, and royalty-free studio audio packs. Zero cookies, zero logins, zero trackers.
 
-## Interactive Tools (276 Live)
+## Interactive Tools (277 Live)
 | Tool | Category | Live Link |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -202,6 +202,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 | **EVM Storage Slot Layout Calculator** | `EVM` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/evm-storage-slot-struct-array-mapping-layout.html) |
 | **EVM Storage Slot & Scarb Computation Debugger** | `EVM` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/evm-storage-slot-scarb-mapping-computation-d.html) |
 | **EVM Storage Slot Packing Optimizer** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/evm-storage-slot-packing-optimizer-visualize.html) |
+| **EVM Storage Slot Mapping & Packing Calculator** | `EVM` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/evm-storage-slot-mapping-packing-calculator.html) |
 | **EVM Storage Slot & Mapping Layout Calculator** | `EVM` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/evm-storage-slot-mapping-layout-visualizer.html) |
 | **EVM Storage Slot & Mapping Key Calculator** | `EVM` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/evm-storage-slot-mapping-keccak256-computed-.html) |
 | **EVM Storage Slot & Mapping Array Struct Byte Offset Calculator** | `EVM` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/evm-storage-slot-mapping-array-struct-byte-o.html) |
