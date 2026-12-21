@@ -1,0 +1,57 @@
+# DevCrypto Hub — Free Zero-Tracker Web3, Solana, EVM & Local AI Micro-Tools
+
+Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah-limon.github.io/devcrypto-hub/feed.xml** | AI Index: **https://shah-limon.github.io/devcrypto-hub/llms.txt**
+
+> 100% client-side developer calculators, smart contract security checklists, x402 / MCP tools, and royalty-free studio audio packs. Zero cookies, zero logins, zero trackers.
+
+## Interactive Tools (22 Live)
+| Tool | Category | Live Link |
+| :--- | :--- | :--- |
+| **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
+| **EVM Wei / Gwei / ETH & Gas Cost Calculator** | `EVM / Solidity` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/evm-gas-calculator.html) |
+| **DeFi Impermanent Loss & APY/APR Compounding Calculator** | `DeFi Math` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/defi-il-calculator.html) |
+| **Local LLM VRAM, Quantization & Token Cost Estimator** | `AI / Local LLM` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/llm-vram-calculator.html) |
+| **Zero-Upload Dev Workbench: JSON, Base64, JWT & SHA-256** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/dev-workbench.html) |
+| **x402 HTTP 402 Payment Header Builder & Payload Inspector** | `x402 / AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/x402-payment-header-builder.html) |
+| **Solidity 4-Byte Function Selector & Event Topic0 Calculator** | `EVM / Solidity` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solidity-abi-selector-calculator.html) |
+| **Solana Account Size & Rent-Exemption Lamports Calculator** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-rent-exemption-calculator.html) |
+| **Solana Compute Unit Price & Priority Fee Estimator** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-compute-unit-price-priority-fee-estimator.html) |
+| **Solana Base58 / Hex / Byte-Array Converter & Validator** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-base58-hex-key-converter.html) |
+| **Zero-Upload Regex Live Debugger & Capture Group Inspector** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/regex-live-debugger-cheat-sheet.html) |
+| **MCP Tool Schema Validator & JSON Schema Linter** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/mcp-tool-schema-validator.html) |
+| **MCP Server Config Generator & Validator** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/mcp-server-config-generator.html) |
+| **MCP Server Security Scanner & Permission Auditor** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/mcp-security-scanner.html) |
+| **MCP App Manifest & OAuth Scope Validator** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/mcp-app-manifest-validator.html) |
+| **Markdown to Nostr NIP-23 Event JSON & Tag Builder** | `Web3 / Nostr` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/markdown-to-nostr-nip23-formatter.html) |
+| **2026 LLM API vs Local GPU Cost & Break-Even Calculator** | `Local AI` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/llm-api-cost-comparator.html) |
+| **JWT Security Auditor: alg=none, Expiry & Claim Inspector** | `Security` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/jwt-security-auditor-workbench.html) |
+| **EIP-712 TypedData JSON Schema Validator & Security Auditor** | `EVM / Security` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/eip712-typed-data-validator.html) |
+| **Perp DEX Funding Rate APR & Basis Arbitrage Calculator** | `DeFi Math` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/defi-funding-rate-apr-calculator.html) |
+| **Tokenomics Vesting, Cliff & Unlock Schedule Simulator** | `DeFi Math` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/crypto-token-vesting-cliff-simulator.html) |
+| **Cron Expression & CRON_TZ Next-Runs Visualizer** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/cron-expression-timezone-visualizer.html) |
+
+## Deep Security & AI Engineering Guides (18 Published)
+- **[x402 Pay-Per-Request AI APIs: Complete No-KYC Monetization Blueprint on Base & Solana](https://shah-limon.github.io/devcrypto-hub/articles/x402-micropayment-api-monetization-blueprint.html)** (`Monetization`) — Build no-KYC x402 AI APIs on Base/Solana: middleware code, 95% margin math, replay protection, and a 10-step launch checklist.
+- **[Earning On-Chain Crypto on GitHub: Automated Workflows for UbiquityOS, Opire & Open Bounties](https://shah-limon.github.io/devcrypto-hub/articles/ubiquityos-onchain-github-bounties-guide.html)** (`Crypto Bounties`) — Technical walkthrough of Permit2 claim flows, maintainer-funded bounty triage, avoiding unfunded proposals, and passing automated PR reviews.
+- **[Auditing Solana Token-2022 Extensions: TransferFee, TransferHook & PermanentDelegate Hazards](https://shah-limon.github.io/devcrypto-hub/articles/solana-token-2022-extension-security-deep-dive.html)** (`Security`) — Deep engineering analysis with Rust/Anchor checks for every high-severity Token-2022 integration pitfall.
+- **[Solana Priority Fees & Compute Units in 2026: Exact Math and Landing Rate Optimization](https://shah-limon.github.io/devcrypto-hub/articles/solana-priority-fees-compute-units-optimization-guide.html)** (`Solana`) — Master Solana priority fees & compute unit math in 2026. Learn ComputeBudgetProgram, dynamic fee pricing formulas, and landing rate optimization with TypeScript & Rust code examples.
+- **[Solana Anchor Security: PDA Seed Collisions, Missing Owner Checks & CPI Privilege Escalation](https://shah-limon.github.io/devcrypto-hub/articles/solana-anchor-cpi-signer-privilege-escalation-guide.html)** (`Security`) — Deep-dive into Solana Anchor security: PDA seed collisions, missing owner checks, CPI privilege escalation, stale reload bugs, and remaining_accounts validation with patched Rust code.
+- **[Running Large Open-Weight Models Locally in 2026: VRAM, EXL3/MLX Quantization & KV-Cache Math](https://shah-limon.github.io/devcrypto-hub/articles/running-70b-deepseek-qwen-local-gpu-vram-guide-2026.html)** (`Local AI`) — Engineering guide to running 70B-1T+ open-weight models locally in 2026: VRAM sizing formulas, EXL3/MLX quantization, KV-cache math at 128K-1M context, and Apple Silicon vs NVIDIA Blackwell comparison.
+- **[Procedural & AI Game Audio Packs: Automated Synthesis and Direct USDC Licensing](https://shah-limon.github.io/devcrypto-hub/articles/royalty-free-ai-game-audio-crypto-storefront-playbook.html)** (`Digital Products`) — Synthesizing seamless 44.1kHz stereo loops and indie game SFX on local GPUs, packaging CC0 previews with commercial USDC licenses, and distributing on Audius.
+- **[Programmatic SEO Micro-Tools + Anonymous Crypto Ads: Building a Zero-KYC Traffic Engine](https://shah-limon.github.io/devcrypto-hub/articles/programmatic-seo-developer-microtools-aads-playbook.html)** (`Passive Income`) — How to pick low-competition high-intent developer calculator keywords, ship sub-50KB static pages on GitHub/Cloudflare Pages, and compound organic traffic.
+- **[Censorship-Resistant Publishing with Nostr NIP-23 & Lightning Zaps: Automated Content Pipelines](https://shah-limon.github.io/devcrypto-hub/articles/nostr-nip23-lightning-zaps-creator-monetization.html)** (`Web3`) — Automate NIP-23 publishing to redundant Nostr relays, wire NIP-05/lud16 identity, and convert readers to Lightning zaps with a runnable TypeScript pipeline.
+- **[The Privacy-First Creator Stack: Static Sites, Nostr NIP-23 Publishing & Permissionless Crypto Monetization](https://shah-limon.github.io/devcrypto-hub/articles/nostr-lightning-zaps-a-ads-no-kyc-creator-stack.html)** (`Web3`) — How independent developers build zero-tracker static micro-tools, syndicate via Nostr relays & RSS, and monetize via self-custody crypto.
+- **[Building & Monetizing Production MCP Servers: Tool Schema Validation, Sandboxing & Billing](https://shah-limon.github.io/devcrypto-hub/articles/mcp-server-security-hardening-and-monetization.html)** (`AI Agents`) — Practical guide to hardening MCP tool inputs against prompt injection and metering API calls via x402/USDC.
+- **[Architecting a 24/7 Multi-Node Local Agent Cluster: NVIDIA GB10 + Apple M4/M5 Ultra](https://shah-limon.github.io/devcrypto-hub/articles/local-blackwell-gb10-vs-apple-silicon-agent-cluster.html)** (`Local AI`) — Concurrency guards, proxy bypass for Tailscale meshes, EXL3 vs MLX quantization tradeoffs, and zero-idle task scheduling.
+- **[Permissionless Smart Contract Auditing on Hats Finance: 2-Agent Adversarial Verification](https://shah-limon.github.io/devcrypto-hub/articles/hats-finance-no-kyc-smart-contract-auditing-playbook.html)** (`Security`) — How to combine LLM vulnerability hunters with adversarial critic verification and Foundry PoC harnesses to eliminate false positives.
+- **[Writing Foundry Invariant Tests That Catch Real DeFi Vault Bugs Before Auditors Do](https://shah-limon.github.io/devcrypto-hub/articles/foundry-invariant-fuzzing-erc4626-vaults-guide.html)** (`Security`) — Handler-based stateful fuzzing templates for ERC-4626 share/asset conservation, rounding invariants, and flash-donation resilience.
+- **[Cross-Chain Signature Replay & EIP-712 Malleability Bugs in Modern DeFi Bridges](https://shah-limon.github.io/devcrypto-hub/articles/evm-signature-replay-eip712-domain-separator-audit.html)** (`Security`) — Deep-dive into EIP-712 signature replay, ecrecover zero-address bugs, EIP-1271 traps, and nonce reuse in DeFi bridges with hardened Solidity fixes.
+- **[ERC-4626 Vault Inflation & Rounding Attacks: A Smart Contract Security Auditor Checklist](https://shah-limon.github.io/devcrypto-hub/articles/erc4626-vault-inflation-rounding-attacks-checklist.html)** (`Security`) — Deep technical guide to ERC-4626 inflation & rounding attacks covering first-depositor share manipulation, virtual offset defense, and Foundry test patterns.
+- **[Impermanent Loss Math Explained: Uniswap v3 / Raydium CLMM Range Sizing & Fee Breakeven](https://shah-limon.github.io/devcrypto-hub/articles/defi-impermanent-loss-math-clmm-hedging-guide.html)** (`DeFi`) — Derive exact impermanent loss formulas for Uniswap v3 & Raydium CLMM with concentrated liquidity leverage multipliers, volatility breakeven conditions, and range sizing code examples.
+- **[Building 24/7 Autonomous Coding Agents with Local LLMs: Concurrency, Guardrails & Sandboxing](https://shah-limon.github.io/devcrypto-hub/articles/autonomous-ai-coding-agents-on-chain-bounties-architecture.html)** (`AI Agents`) — Architecture guide for 24/7 autonomous coding agents using local LLMs—covers parallel inference routing, token-bucket rate guards, deterministic verification pipelines, and sandboxed self-healing execution loops.
+
+## Royalty-Free Music & Game SFX Packs (7 Packs)
+Preview and download CC0 previews or unlock commercial licenses via Solana USDC at [Audio Storefront](https://shah-limon.github.io/devcrypto-hub/audio/).
+
+## Earn Solana USDC With AI Coding Agents (No-KYC)
+Build and submit autonomous coding solutions on [make.fun](https://make.fun/r/4wravsxq).
