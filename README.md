@@ -6,7 +6,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 
 > 100% client-side developer calculators, smart contract security tools, x402 / MCP utilities, and royalty-free studio audio packs. Zero cookies, zero logins, zero trackers.
 
-## Interactive Tools (433 Live)
+## Interactive Tools (434 Live)
 | Tool | Category | Live Link |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -89,6 +89,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 | **Token-2022 Metadata On-Chain Validation & JSON Preview Tool** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-token2022-metadata-json-validation-pr.html) |
 | **Solana Token-2022 Metadata & Creator Fee On-Chain Cost Estimator** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-token2022-metadata-creator-fee-calcul.html) |
 | **Token-2022 Interest-Bearing Mint APY & Accrual Auditor** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-token2022-interest-bearing-mint-apy-a.html) |
+| **Solana Token-2022 Extension Inspector & Validator** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-token2022-extension-inspector.html) |
 | **Solana Token-2022 Confidential Transfer Proof Verifier & Parameter Validator** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-token2022-confidential-transfer-proof.html) |
 | **Token-2022 Token Program Compatibility Checker** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-token2022-compatibility-checker-exten.html) |
 | **Token-2022 Account State Borsh Layout Visualizer & Extension Decoder** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-token2022-account-state-borsh-layout-.html) |
