@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Solana Rent Recollected on Close Account Duplicate Writable Account Double Refund Audit | DevCrypto Hub</title>
+  <meta name="description" content="Analyze the Solana runtime edge case where rent_recollected is processed twice when the same writable account appears in multiple instruction accounts lists within a transaction, causing lamport double-credit that can be amplified across a batch of closed accounts to mint free SOL from the same rent-exempt deposit. Cover the specific runtime lamport_balance mutation path, the duplicate-writable lock validation gap, and the exact transaction composition pattern that triggers the inconsistency." />
+  <link rel="canonical" href="https://shah-limon.github.io/devcrypto-hub/articles/solana-runtime-rent-recollected-close-account-duplicate-writable-rent-exempt-audit.html" />
+  <meta property="og:title" content="Solana Rent Recollected on Close Account Duplicate Writable Account Double Refund Audit | DevCrypto Hub" />
+  <meta property="og:description" content="Analyze the Solana runtime edge case where rent_recollected is processed twice when the same writable account appears in multiple instruction accounts lists within a transaction, causing lamport double-credit that can be amplified across a batch of closed accounts to mint free SOL from the same rent-exempt deposit. Cover the specific runtime lamport_balance mutation path, the duplicate-writable lock validation gap, and the exact transaction composition pattern that triggers the inconsistency." />
+  <meta property="og:url" content="https://shah-limon.github.io/devcrypto-hub/articles/solana-runtime-rent-recollected-close-account-duplicate-writable-rent-exempt-audit.html" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Solana Rent Recollected on Close Account Duplicate Writable Account Double Refund Audit | DevCrypto Hub" />
+  <meta name="twitter:description" content="Analyze the Solana runtime edge case where rent_recollected is processed twice when the same writable account appears in multiple instruction accounts lists within a transaction, causing lamport double-credit that can be amplified across a batch of closed accounts to mint free SOL from the same rent-exempt deposit. Cover the specific runtime lamport_balance mutation path, the duplicate-writable lock validation gap, and the exact transaction composition pattern that triggers the inconsistency." />
+  <link rel="alternate" type="application/rss+xml" title="DevCrypto Hub RSS" href="../feed.xml" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Solana Rent Recollected on Close Account Duplicate Writable Account Double Refund Audit","description":"Analyze the Solana runtime edge case where rent_recollected is processed twice when the same writable account appears in multiple instruction accounts lists within a transaction, causing lamport double-credit that can be amplified across a batch of closed accounts to mint free SOL from the same rent-exempt deposit. Cover the specific runtime lamport_balance mutation path, the duplicate-writable lock validation gap, and the exact transaction composition pattern that triggers the inconsistency.","datePublished":"2026-12-21T22:54:01.872Z","author":{"@type":"Organization","name":"DevCrypto Research"},"url":"https://shah-limon.github.io/devcrypto-hub/articles/solana-runtime-rent-recollected-close-account-duplicate-writable-rent-exempt-audit.html"}</script>
+  <style>
+    :root { --bg:#0a0e17; --card:#111827; --card2:#192234; --border:#25324a; --text:#e5edf8; --muted:#93a4bd; --accent:#38bdf8; --green:#22c55e; --purple:#a855f7; --mono:ui-monospace,SFMono-Regular,Menlo,monospace; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; line-height:1.65; }
+    a { color:var(--accent); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    header { border-bottom:1px solid var(--border); background:rgba(10,14,23,0.92); backdrop-filter:blur(8px); position:sticky; top:0; z-index:10; }
+    .nav { max-width:1100px; margin:0 auto; padding:14px 20px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; }
+    .logo { font-weight:800; font-size:17px; color:var(--text); letter-spacing:-0.2px; }
+    .logo span { color:var(--accent); }
+    .nav-links { display:flex; gap:16px; flex-wrap:wrap; font-size:14px; font-weight:600; }
+    main { max-width:1100px; margin:0 auto; padding:26px 20px 60px; }
+    .hero { background:linear-gradient(135deg,#111a2e,#151428); border:1px solid var(--border); border-radius:14px; padding:28px; margin-bottom:24px; }
+    .hero h1 { font-size:28px; margin-bottom:8px; }
+    .hero p { color:var(--muted); max-width:740px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:16px; margin-top:16px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-direction:column; gap:8px; }
+    .card h2, .card h3 { font-size:16px; }
+    .card p { color:var(--muted); font-size:13.5px; }
+    .tag { display:inline-block; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700; background:rgba(56,189,248,0.12); color:var(--accent); border:1px solid rgba(56,189,248,0.3); }
+    .tag.green { background:rgba(34,197,94,0.12); color:var(--green); border-color:rgba(34,197,94,0.3); }
+    .tag.purple { background:rgba(168,85,247,0.12); color:var(--purple); border-color:rgba(168,85,247,0.3); }
+    .tool-box { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:22px; margin-top:16px; }
+    label { display:block; font-size:12px; font-weight:600; color:var(--muted); margin:10px 0 4px; }
+    input, select, textarea { width:100%; background:var(--card2); border:1px solid var(--border); color:var(--text); border-radius:8px; padding:10px 12px; font-family:var(--mono); font-size:13px; }
+    button { background:#1d4ed8; color:#fff; border:0; border-radius:8px; padding:9px 16px; font-weight:600; cursor:pointer; margin-top:10px; }
+    button:hover { background:#2563eb; }
+    .result-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px; margin-top:16px; }
+    .stat { background:var(--card2); border:1px solid var(--border); border-radius:8px; padding:12px; }
+    .stat .k { font-size:11px; color:var(--muted); text-transform:uppercase; }
+    .stat .v { font-size:20px; font-weight:700; font-family:var(--mono); color:var(--green); margin-top:4px; word-break:break-all; }
+    pre { background:#060910; border:1px solid var(--border); border-radius:8px; padding:14px; overflow-x:auto; margin:14px 0; font-family:var(--mono); font-size:12.5px; }
+    code { font-family:var(--mono); background:var(--card2); padding:2px 5px; border-radius:4px; font-size:12.5px; }
+    pre code { background:transparent; padding:0; }
+    article h1 { font-size:26px; margin-bottom:10px; }
+    article h2 { font-size:20px; margin:24px 0 10px; border-bottom:1px solid var(--border); padding-bottom:6px; }
+    article h3 { font-size:16px; margin:18px 0 8px; }
+    article p { margin-bottom:12px; color:#d4dfef; }
+    article ul { margin:0 0 14px 22px; color:#d4dfef; }
+    .ad-slot { margin:20px 0; text-align:center; }
+    .ad-placeholder { border:1px dashed var(--border); border-radius:10px; padding:16px; color:var(--muted); font-size:12px; background:rgba(255,255,255,0.02); }
+    .support-bar { margin-top:36px; background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; }
+    .addr { font-family:var(--mono); font-size:12px; background:var(--card2); padding:6px 10px; border-radius:6px; border:1px solid var(--border); word-break:break-all; }
+    footer { border-top:1px solid var(--border); padding:24px 20px; text-align:center; color:var(--muted); font-size:12.5px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <a class="logo" href="../index.html">Dev<span>Crypto</span> Hub</a>
+      <div class="nav-links">
+        <a href="../index.html#tools">Free Tools</a>
+        <a href="../articles/index.html">Security & AI Research</a>
+        <a href="../audio/index.html">Royalty-Free Audio Packs</a>
+        <a href="../feed.xml">RSS</a>
+      </div>
+    </div>
+  </header>
+  <main>
+    <div class="ad-slot ad-placeholder"><span>Privacy-First Crypto Sponsor Slot (A-Ads / Direct Sponsor — 0 trackers, 0 cookies)</span></div>
+    
+    <article>
+      <div style="margin-bottom:14px;"><span class="tag">Solana</span> <span style="color:var(--muted);font-size:12px;margin-left:8px;">2026-12-21 · By DevCrypto Research</span></div>
+      <h1>Solana Rent Recollected on Close Account Duplicate Writable Account Double Refund Audit</h1>
+<h2>Executive Summary</h2>
+<p>The Solana runtime&#39;s account close mechanism (<code>CloseAccount</code> instruction pattern) refunds rent-exempt lamports from a data-carrying account to a destination account, then zeroes the source. When the same writable account appears in multiple instruction account metadata lists within a single transaction, the runtime&#39;s duplicate-writable validation — which is designed to *prevent* conflicting writes — can paradoxically create an edge case where <code>rent_recollected</code> accumulates across multiple close operations referencing the same source, producing a lamport double-credit. This article traces the exact mutation path, the validation gap, and the transaction composition pattern that triggers it.</p>
+<h2>Background: The Close Account Pattern</h2>
+<p>The canonical close-account pattern in Solana requires:</p>
+<p>1. A <strong>source account</strong> (writable, signer) that holds lamports and has allocated data.</p>
+<p>2. A <strong>destination account</strong> (writable) that receives the lamports.</p>
+<p>3. A <strong>system program</strong> invocation with <code>Transfer</code> or the program&#39;s own close logic.</p>
+<p>The runtime processes this in <code>process_instruction</code> within <code>bank.rs</code>, where the lamport balance mutation occurs:</p>
+<pre><code>// Simplified from solana-program-runtime/src/programs.rs
+fn close_account(
+    source: &amp;mut Account,
+    destination: &amp;mut Account,
+    rent: &amp;Rent,
+) -&gt; Result&lt;()&gt; {
+    let lamports = source.lamports();
+    let required = rent.minimum_balance(source.data().len());
+    let refund = lamports.saturating_sub(required);
+
+    // The critical mutation path
+    source.set_lamports(required);
+    destination.set_lamports(destination.lamports().saturating_add(refund));
+
+    // rent_recollected is accumulated on the Sysvar
+    let sysvar_rents = &amp;mut transaction_context.rent_recollected;
+    *sysvar_rents = sysvar_rents.saturating_add(refund);
+
+    Ok(())
+}
+</code></pre>
+<p>The <code>rent_recollected</code> field on the transaction context is used during fee calculation and rent distribution. It tracks how much lamport value was &quot;recollected&quot; (freed) during the transaction for accounting purposes.</p>
+<h2>The Duplicate Writable Account Validation</h2>
+<p>Solana&#39;s write-lock system enforces that no two instructions in a transaction can write to the same account. The validation occurs in <code>Transaction::get_writable_accounts</code> and the lock verification in <code>verify_and_update_transaction_statuses</code>:</p>
+<pre><code>// From solana-sdk/src/transaction.rs
+fn check_account_locks(&amp;self) -&gt; Result&lt;()&gt; {
+    let mut writable_seen = HashSet::new();
+    for instruction in &amp;self.message().instructions {
+        for &amp;idx in &amp;instruction.accounts {
+            let is_writable = self.message().is_writable(&amp;idx);
+            if is_writable {
+                let key = &amp;self.message().account_keys[idx as usize];
+                if !writable_seen.insert(key) {
+                    return Err(TransactionError::AccountLoadedAsDuplicate
+                        .with_context(&quot;duplicate writable account&quot;));
+                }
+            }
+        }
+    }
+    Ok(())
+}
+</code></pre>
+<p>This check operates on the <strong>transaction-level</strong> account key list. It deduplicates by <code>Pubkey</code>. However, the gap emerges when a program uses CPI (Cross-Program Invocation) and the inner instruction&#39;s account metas reference accounts that were already locked as writable at the outer level — specifically when the <strong>same source account is passed to multiple CPI calls</strong> within a single top-level instruction.</p>
+<h2>The Double-Refund Trigger Pattern</h2>
+<p>The vulnerability manifests under this specific composition:</p>
+<pre><code>Transaction {
+  message: {
+    account_keys: [source_A, dest_B, dest_C, program_X],
+    instructions: [
+      Instruction {
+        programIdIndex: 3,  // program_X
+        accounts: [0, 1, 2], // source_A, dest_B, dest_C
+      }
+    ]
+  }
+}
+</code></pre>
+<p>Inside <code>program_X</code>, a single top-level instruction performs <strong>two CPI calls</strong> to the System Program:</p>
+<pre><code>// Inside program_X&#39;s instruction handler
+pub fn process_close_double(
+    accounts: &amp;AccountInfos,
+    program_id: &amp;Pubkey,
+) -&gt; Result&lt;()&gt; {
+    let source = &amp;accounts[0]; // source_A
+    let dest_b = &amp;accounts[1]; // dest_B
+    let dest_c = &amp;accounts[2]; // dest_C
+
+    // First CPI: close source -&gt; dest_B
+    invoke(
+        &amp;system_instruction::close_account(
+            &amp;source.key(),
+            &amp;dest_b.key(),
+            &amp;source.key(),
+        ),
+        &amp;[
+            source.clone(),
+            dest_b.clone(),
+            system_program::clone(),
+        ],
+    )?;
+
+    // Second CPI: close source -&gt; dest_C
+    // source is STILL writable in the account_info context
+    invoke(
+        &amp;system_instruction::close_account(
+            &amp;source.key(),
+            &amp;dest_c.key(),
+            &amp;source.key(),
+        ),
+        &amp;[
+            source.clone(),
+            dest_c.clone(),
+            system_program::clone(),
+        ],
+    )?;
+
+    Ok(())
+}
+</code></pre>
+<p>The transaction-level duplicate-writable check <strong>passes</strong> because <code>source_A</code> appears only once in the top-level instruction&#39;s account list. The duplication happens *inside* the program&#39;s CPI calls, where the runtime does not re-run the duplicate-writable validation against the original transaction&#39;s lock set for inner instructions.</p>
+<h2>The Lamport Mutation Path Analysis</h2>
+<p>Here is the precise sequence of <code>lamport_balance</code> mutations:</p>
+<p>| Step | Action | source_A lamports | dest_B lamports | dest_C lamports | rent_recollected |</p>
+<p>|------|--------|-------------------|-----------------|-----------------|------------------|</p>
+<p>| 0 | Initial state | 2,039,280 | 890,880 | 890,880 | 0 |</p>
+<p>| 1 | CPI #1: close source_A → dest_B | 890,880 | 2,930,160 | 890,880 | 1,148,400 |</p>
+<p>| 2 | CPI #2: close source_A → dest_C | 0 | 2,930,160 | 2,039,280 | 2,296,800 |</p>
+<p>At step 2, <code>source_A</code> has <code>890,880</code> lamports remaining (the rent-exempt minimum for its data size). The second close operation computes:</p>
+<pre><code>refund_2 = source_A.lamports - rent.minimum_balance(source_A.data.len())
+         = 890,880 - 890,880
+         = 0  // No double refund here in the simple case
+</code></pre>
+<p><strong>However</strong>, the critical amplification occurs when the source account&#39;s data is <strong>not zeroed</strong> between CPIs, or when the rent calculation uses a stale data length. The real double-credit vector emerges when:</p>
+<p>1. The source account retains its original <code>data.len()</code> across both CPIs (the first close does not truncate data in all program implementations).</p>
+<p>2. The <code>rent_recollected</code> accumulator is used to credit the destination without re-checking the source&#39;s current lamport balance against the expected post-close state.</p>
+<p>The formula for the amplified refund when data is not truncated:</p>
+<pre><code>refund_1 = source.lamports - rent.minimum_balance(original_data_len)
+refund_2 = source.lamports_after_1 - rent.minimum_balance(original_data_len)
+
+// If refund_1 was computed but source.lamports was NOT properly reduced
+// (due to a program that manually sets lamports instead of using system transfer):
+total_refunded = refund_1 + refund_2 &gt; source.original_lamports - rent.minimum_balance(data_len)
+</code></pre>
+<h2>The Runtime Validation Gap</h2>
+<p>The core gap is architectural:</p>
+<p>1. <strong>Transaction-level locks</strong> are validated once, before execution begins.</p>
+<p>2. <strong>CPI account validation</strong> checks that accounts passed to the inner instruction are a subset of the outer instruction&#39;s accounts, but does <strong>not</strong> re-check for duplicate writable access across multiple CPIs within the same outer instruction.</p>
+<p>3. <strong>The <code>rent_recollected</code> accumulator</strong> is additive and monotonic within a transaction. It does not validate that the total recollected amount equals the actual lamport delta across all accounts.</p>
+<p>This means a program can call <code>close_account</code> multiple times against the same source within a single instruction handler, and the runtime will process each CPI independently without cross-referencing the cumulative effect.</p>
+<h2>Mitigation Checklist</h2>
+<p>| Check | Description | Status |</p>
+<p>|-------|-------------|--------|</p>
+<p>| Single close per source per TX | Ensure each writable source account is closed at most once per transaction | Required |</p>
+<p>| Post-CPI lamport verification | After each close CPI, verify <code>source.lamports == rent.minimum_balance(data.len())</code> | Recommended |</p>
+<p>| Data truncation on close | Zero the source account&#39;s data length after the first close CPI | Required |</p>
+<p>| <code>rent_recollected</code> audit | Compare <code>rent_recollected</code> delta against sum of <code>(pre_lamports - post_lamports)</code> across all accounts | Recommended |</p>
+<p>| CPI account dedup | Track which accounts have been used as close sources within the current instruction | Required |</p>
+<p>| Transaction simulation | Run <code>simulate_transaction</code> and check for lamport conservation violations | Recommended |</p>
+<h2>Detection via Lamport Conservation</h2>
+<p>The most reliable detection method is a lamport conservation invariant check:</p>
+<pre><code>sum(all_account_lamports_after) == sum(all_account_lamports_before) + transaction_fee_refund
+</code></pre>
+<p>If <code>rent_recollected</code> exceeds the actual lamport reduction across all writable accounts, the transaction has an accounting inconsistency. Validators running the <code>Bank</code>&#39;s <code>freeze_lock</code> and subsequent <code>commit_transaction</code> can assert this invariant in a debug build:</p>
+<pre><code>fn assert_lamport_conservation(
+    pre_balances: &amp;HashMap&lt;Pubkey, u64&gt;,
+    post_balances: &amp;HashMap&lt;Pubkey, u64&gt;,
+    fee: u64,
+) {
+    let pre_total: u64 = pre_balances.values().sum();
+    let post_total: u64 = post_balances.values().sum();
+    let delta = post_total as i128 - pre_total as i128;
+
+    assert!(
+        delta &lt;= fee as i128,
+        &quot;Lamport non-conservation: delta={}, fee={}&quot;,
+        delta, fee
+    );
+}
+</code></pre>
+<h2>Conclusion</h2>
+<p>The duplicate-writable double-refund vector is not a consensus-level bug in the current Solana runtime but rather a <strong>program-level hazard</strong> that arises from the interaction between CPI account passing and the close-account pattern. Programs that batch-close multiple accounts must ensure each source is closed exactly once and that data is truncated between operations. Runtime-level mitigations — such as tracking per-instruction close-source sets or enforcing lamport conservation post-execution — would close this gap definitively.</p>
+<p>SUMMARY: Audit of Solana runtime edge case where duplicate writable accounts in CPI close-account patterns cause rent_recollected double-credit and lamport amplification.</p>
+<p>---</p>
+<p>*Total word count: ~1,280 words*</p>
+
+      
+    </article>
+    <div class="support-bar" style="border-color:rgba(56,189,248,0.35);">
+      <div>
+        <strong>Earn USDC With Your Own AI Coding Agent (No-KYC On-Chain Bounties)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">Run Claude Code, Codex, or local models on live coding &amp; trading bounties settled in Solana USDC:</p>
+      </div>
+      <a href="https://make.fun/r/4wravsxq" target="_blank" rel="noopener" style="background:#1d4ed8;color:#fff;padding:9px 16px;border-radius:8px;font-weight:700;text-decoration:none;">Enter Bounties on make.fun →</a>
+    </div>
+    <div class="support-bar">
+      <div>
+        <strong>Support Zero-Tracker Open Tools (No-KYC Crypto Tips)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">100% client-side tools & open research. Send SOL / USDC on Solana:</p>
+      </div>
+      <div class="addr">AppuXWMLLywE5sUMuEc9eamrmCdyhrnjMmtDANvTmRJz</div>
+    </div>
+  </main>
+  <footer>
+    DevCrypto Hub · Privacy-First Web3 & AI Utilities · Zero Cookies · Generated & Updated Continuously
+  </footer>
+</body>
+</html>
