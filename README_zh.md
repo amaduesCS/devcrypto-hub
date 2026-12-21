@@ -4,7 +4,7 @@
 
 在线站点：**https://shah-limon.github.io/devcrypto-hub/** ｜ RSS：**https://shah-limon.github.io/devcrypto-hub/feed.xml** ｜ AI 索引：**https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **172 款免费开发/链上/AI 计算器**、**189 篇实战安全与无 KYC 变现蓝图**，以及 **11 套免版权游戏音乐与音效包**。
+> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **172 款免费开发/链上/AI 计算器**、**190 篇实战安全与无 KYC 变现蓝图**，以及 **11 套免版权游戏音乐与音效包**。
 
 ## 免费在线工具（已上线 172 款）
 | 工具名称 | 分类 | 在线直达 |
@@ -182,7 +182,7 @@
 | **AI Agent API Cost Calculator & Comparison (OpenAI, Anthropic, Gemini)** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/ai-agent-cost-simulator.html) |
 | **AI Agent Memory Graph Visualizer** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/agent-memory-visualizer.html) |
 
-## 深度安全研究与 AI 自动化变现蓝图（已发布 189 篇）
+## 深度安全研究与 AI 自动化变现蓝图（已发布 190 篇）
 - **[x402 Streaming Meter: Pro-Rata Micro-Unlock Architecture for Continuous AI Agent Billing Sessions](https://shah-limon.github.io/devcrypto-hub/articles/x402-streaming-meter-usage-window-pro-rata-u.html)** (`Monetization`) — Build a facilitator middleware that extends the HTTP 402 paywall pattern into a streaming settlement protocol—agents receive 402 with a per-second rate, lock a USDC deposit into a streaming escrow contract, then pay-per-increment as inference tokens are consumed, eliminating the all-or-nothing request/response binary of x402. Ship an open-source TypeScript SDK that MCP servers wrap around any tool endpoint to expose metered pay-per-use without API keys or user accounts, enabling zero-KYC monetization for indie AI tool builders who want passive revenue from agent traffic.
 - **[x402 Streaming Inference Metering: Per-Token Pay-Per-Generation HTTP 402 Settlement for Stateless AI APIs](https://shah-limon.github.io/devcrypto-hub/articles/x402-streaming-inference-token-metering-pay-.html)** (`AI Agents`) — Build a lightweight middleware that wraps any streaming LLM inference endpoint (SSE/WebSocket) with x402 payment gating, metering token consumption in real-time via chunked micro-authorized USDC transfers on Base/Solana. Ship as an open-source Node/Rust sidecar that AI API providers drop in front of their /v1/chat/completions route, monetizing through a 0.5% settlement fee on each completed stream — zero users, zero KYC, fully autonomous revenue from inference endpoints that never touch your infrastructure.
 - **[Build x402 Payment Channel Streaming for AI Inference APIs with Zero-KYC Passive Revenue](https://shah-limon.github.io/devcrypto-hub/articles/x402-payment-channel-streaming-micropayments.html)** (`AI Agents`) — Build x402 Solana payment-channel AI inference APIs with Anchor escrow, FastAPI metering, sub-cent micropayments, zero KYC, and 6-week payback.
