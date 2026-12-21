@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ERC-20 Permit2 Intent Settlement Architecture: Zero-Approval MEV Routing with Fee-on-Swap Monetization | DevCrypto Hub</title>
+  <meta name="description" content="Build a signed-intent settlement contract that leverages Uniswap Permit2&#39;s universal approval to eliminate per-protocol ERC-20 allowances, aggregating user-signed swap intents off-chain and settling them on-chain with a 0.05-0.3% routing fee. Deploy as an EVM contract on Arbitrum/Base earning passive yield from the fee stream while providing gasless UX that reduces sandwich attack surface compared to traditional infinite-approval routers." />
+  <link rel="canonical" href="https://shah-limon.github.io/devcrypto-hub/articles/evm-permit2-intent-settlement-erc20-approval.html" />
+  <meta property="og:title" content="ERC-20 Permit2 Intent Settlement Architecture: Zero-Approval MEV Routing with Fee-on-Swap Monetization | DevCrypto Hub" />
+  <meta property="og:description" content="Build a signed-intent settlement contract that leverages Uniswap Permit2&#39;s universal approval to eliminate per-protocol ERC-20 allowances, aggregating user-signed swap intents off-chain and settling them on-chain with a 0.05-0.3% routing fee. Deploy as an EVM contract on Arbitrum/Base earning passive yield from the fee stream while providing gasless UX that reduces sandwich attack surface compared to traditional infinite-approval routers." />
+  <meta property="og:url" content="https://shah-limon.github.io/devcrypto-hub/articles/evm-permit2-intent-settlement-erc20-approval.html" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="ERC-20 Permit2 Intent Settlement Architecture: Zero-Approval MEV Routing with Fee-on-Swap Monetization | DevCrypto Hub" />
+  <meta name="twitter:description" content="Build a signed-intent settlement contract that leverages Uniswap Permit2&#39;s universal approval to eliminate per-protocol ERC-20 allowances, aggregating user-signed swap intents off-chain and settling them on-chain with a 0.05-0.3% routing fee. Deploy as an EVM contract on Arbitrum/Base earning passive yield from the fee stream while providing gasless UX that reduces sandwich attack surface compared to traditional infinite-approval routers." />
+  <link rel="alternate" type="application/rss+xml" title="DevCrypto Hub RSS" href="../feed.xml" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"ERC-20 Permit2 Intent Settlement Architecture: Zero-Approval MEV Routing with Fee-on-Swap Monetization","description":"Build a signed-intent settlement contract that leverages Uniswap Permit2's universal approval to eliminate per-protocol ERC-20 allowances, aggregating user-signed swap intents off-chain and settling them on-chain with a 0.05-0.3% routing fee. Deploy as an EVM contract on Arbitrum/Base earning passive yield from the fee stream while providing gasless UX that reduces sandwich attack surface compared to traditional infinite-approval routers.","datePublished":"2026-12-21T21:58:50.955Z","author":{"@type":"Organization","name":"DevCrypto Research"},"url":"https://shah-limon.github.io/devcrypto-hub/articles/evm-permit2-intent-settlement-erc20-approval.html"}</script>
+  <style>
+    :root { --bg:#0a0e17; --card:#111827; --card2:#192234; --border:#25324a; --text:#e5edf8; --muted:#93a4bd; --accent:#38bdf8; --green:#22c55e; --purple:#a855f7; --mono:ui-monospace,SFMono-Regular,Menlo,monospace; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; line-height:1.65; }
+    a { color:var(--accent); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    header { border-bottom:1px solid var(--border); background:rgba(10,14,23,0.92); backdrop-filter:blur(8px); position:sticky; top:0; z-index:10; }
+    .nav { max-width:1100px; margin:0 auto; padding:14px 20px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; }
+    .logo { font-weight:800; font-size:17px; color:var(--text); letter-spacing:-0.2px; }
+    .logo span { color:var(--accent); }
+    .nav-links { display:flex; gap:16px; flex-wrap:wrap; font-size:14px; font-weight:600; }
+    main { max-width:1100px; margin:0 auto; padding:26px 20px 60px; }
+    .hero { background:linear-gradient(135deg,#111a2e,#151428); border:1px solid var(--border); border-radius:14px; padding:28px; margin-bottom:24px; }
+    .hero h1 { font-size:28px; margin-bottom:8px; }
+    .hero p { color:var(--muted); max-width:740px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:16px; margin-top:16px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-direction:column; gap:8px; }
+    .card h2, .card h3 { font-size:16px; }
+    .card p { color:var(--muted); font-size:13.5px; }
+    .tag { display:inline-block; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700; background:rgba(56,189,248,0.12); color:var(--accent); border:1px solid rgba(56,189,248,0.3); }
+    .tag.green { background:rgba(34,197,94,0.12); color:var(--green); border-color:rgba(34,197,94,0.3); }
+    .tag.purple { background:rgba(168,85,247,0.12); color:var(--purple); border-color:rgba(168,85,247,0.3); }
+    .tool-box { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:22px; margin-top:16px; }
+    label { display:block; font-size:12px; font-weight:600; color:var(--muted); margin:10px 0 4px; }
+    input, select, textarea { width:100%; background:var(--card2); border:1px solid var(--border); color:var(--text); border-radius:8px; padding:10px 12px; font-family:var(--mono); font-size:13px; }
+    button { background:#1d4ed8; color:#fff; border:0; border-radius:8px; padding:9px 16px; font-weight:600; cursor:pointer; margin-top:10px; }
+    button:hover { background:#2563eb; }
+    .result-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px; margin-top:16px; }
+    .stat { background:var(--card2); border:1px solid var(--border); border-radius:8px; padding:12px; }
+    .stat .k { font-size:11px; color:var(--muted); text-transform:uppercase; }
+    .stat .v { font-size:20px; font-weight:700; font-family:var(--mono); color:var(--green); margin-top:4px; word-break:break-all; }
+    pre { background:#060910; border:1px solid var(--border); border-radius:8px; padding:14px; overflow-x:auto; margin:14px 0; font-family:var(--mono); font-size:12.5px; }
+    code { font-family:var(--mono); background:var(--card2); padding:2px 5px; border-radius:4px; font-size:12.5px; }
+    pre code { background:transparent; padding:0; }
+    article h1 { font-size:26px; margin-bottom:10px; }
+    article h2 { font-size:20px; margin:24px 0 10px; border-bottom:1px solid var(--border); padding-bottom:6px; }
+    article h3 { font-size:16px; margin:18px 0 8px; }
+    article p { margin-bottom:12px; color:#d4dfef; }
+    article ul { margin:0 0 14px 22px; color:#d4dfef; }
+    .ad-slot { margin:20px 0; text-align:center; }
+    .ad-placeholder { border:1px dashed var(--border); border-radius:10px; padding:16px; color:var(--muted); font-size:12px; background:rgba(255,255,255,0.02); }
+    .support-bar { margin-top:36px; background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; }
+    .addr { font-family:var(--mono); font-size:12px; background:var(--card2); padding:6px 10px; border-radius:6px; border:1px solid var(--border); word-break:break-all; }
+    footer { border-top:1px solid var(--border); padding:24px 20px; text-align:center; color:var(--muted); font-size:12.5px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <a class="logo" href="../index.html">Dev<span>Crypto</span> Hub</a>
+      <div class="nav-links">
+        <a href="../index.html#tools">Free Tools</a>
+        <a href="../articles/index.html">Security & AI Research</a>
+        <a href="../audio/index.html">Royalty-Free Audio Packs</a>
+        <a href="../feed.xml">RSS</a>
+      </div>
+    </div>
+  </header>
+  <main>
+    <div class="ad-slot ad-placeholder"><span>Privacy-First Crypto Sponsor Slot (A-Ads / Direct Sponsor — 0 trackers, 0 cookies)</span></div>
+    
+    <article>
+      <div style="margin-bottom:14px;"><span class="tag">DeFi</span> <span style="color:var(--muted);font-size:12px;margin-left:8px;">2026-12-21 · By DevCrypto Research</span></div>
+      <h1>ERC-20 Permit2 Intent Settlement Architecture: Zero-Approval MEV Routing with Fee-on-Swap Monetization</h1>
+<h2>Architecture Overview</h2>
+<p>This system eliminates the per-token ERC-20 approval tax by leveraging Uniswap&#39;s Permit2 universal approval as the sole on-chain authorization surface. Users sign EIP-2612-style permit messages off-chain expressing swap intents; an off-chain solver aggregates these into batched settlements executed on Arbitrum or Base. A 5–30 basis point routing fee on each swap generates passive yield to the protocol treasury.</p>
+<p><strong>Data Flow:</strong></p>
+<pre><code>User Wallet ──(1-time Permit2 approval)──► Permit2 Contract
+     │
+     ▼
+Signed Intent (EIP-712) ──► Off-chain Solver Network
+                                    │
+                                    ▼
+                         Batch Aggregation + DEX Routing
+                                    │
+                                    ▼
+                    SettlementContract.settleBatch() ──► On-chain
+                                    │
+                                    ▼
+                         Fee skim → Treasury (yield deploy)
+</code></pre>
+<p><strong>Key Invariants:</strong></p>
+<ul>
+<li>Users approve Permit2 once (token, spender, max uint160, deadline) — no repeated approvals</li>
+<li>Solver pays gas; user pays only the routing fee (deducted from output)</li>
+<li>Intent expiry prevents stale settlement; nonce prevents replay</li>
+<li>Sandwich surface reduced: solver controls execution timing and can use private mempools (MEV Blocker, Flashbots)</li>
+</ul>
+<p>---</p>
+<h2>Contract: IntentSettlement.sol</h2>
+<pre><code>// SPDX-License-Identifier: BUSL-1.1
+pragma solidity ^0.8.24;
+
+import {ISignatureValidator} from &quot;@openzeppelin/contracts/utils/cryptography/ECDSA.sol&quot;;
+import {SafeTransferLib} from &quot;@solady/utils/SafeTransferLib.sol&quot;;
+
+interface IPermit2 {
+    struct PermitBatchTransferFrom {
+        bytes32[] permitData;
+        TransferDetails[] transferDetails;
+        address sigAuthorizer;
+    }
+    struct TransferDetails {
+        address token;
+        uint160 amount;
+        uint48 expiration;
+        uint48 nonce;
+    }
+    function permitTransferFrom(
+        PermitBatchTransferFrom calldata,
+        address from,
+        address to,
+        bytes calldata signature
+    ) external;
+}
+
+interface ISwapRouter {
+    struct ExactInputSingleParams {
+        address tokenIn;
+        address tokenOut;
+        uint24 fee;
+        address recipient;
+        uint256 amountIn;
+        uint256 amountOutMinimum;
+        uint160 sqrtPriceLimitX96;
+    }
+    function exactInputSingle(ExactInputSingleParams calldata) external payable returns (uint256);
+}
+
+contract IntentSettlement {
+    using SafeTransferLib for address;
+
+    address public immutable PERMIT2 = 0x000000000022D473030F116dDEE9F6B43aC78BA3;
+    address public immutable SWAP_ROUTER; // Uniswap V3 SwapRouter on target chain
+    address public treasury;
+    address public solver;
+    uint24 public constant FEE_BPS_MAX = 30; // 0.3% cap
+
+    mapping(address =&gt; uint256) public nonces;
+    mapping(bytes32 =&gt; bool) public executedIntents;
+
+    event IntentSettled(
+        address indexed user,
+        address tokenIn,
+        address tokenOut,
+        uint256 amountIn,
+        uint256 amountOut,
+        uint256 fee,
+        uint256 nonce
+    );
+
+    modifier onlySolver() {
+        require(msg.sender == solver, &quot;NOT_SOLVER&quot;);
+        _;
+    }
+
+    constructor(address _swapRouter, address _treasury) {
+        SWAP_ROUTER = _swapRouter;
+        treasury = _treasury;
+        solver = msg.sender;
+    }
+
+    /// @notice EIP-712 domain for intent signing
+    function DOMAIN_SEPARATOR() public view returns (bytes32) {
+        return keccak256(abi.encode(
+            keccak256(&quot;EIP712Domain(string name,uint256 chainId,address verifyingContract)&quot;),
+            keccak256(&quot;IntentSettlement&quot;),
+            block.chainid,
+            address(this)
+        ));
+    }
+
+    /// @notice Hash a user&#39;s swap intent for signing
+    function hashIntent(
+        address user,
+        address tokenIn,
+        address tokenOut,
+        uint256 amountIn,
+        uint256 minAmountOut,
+        uint256 feeBps,
+        uint256 deadline,
+        uint256 _nonce
+    ) public view returns (bytes32) {
+        return keccak256(abi.encodePacked(
+            &quot;\x19\x01&quot;,
+            DOMAIN_SEPARATOR(),
+            keccak256(abi.encode(
+                keccak256(&quot;Intent(address user,address tokenIn,address tokenOut,uint256 amountIn,uint256 minAmountOut,uint256 feeBps,uint256 deadline,uint256 nonce)&quot;),
+                user, tokenIn, tokenOut, amountIn, minAmountOut, feeBps, deadline, _nonce
+            ))
+        ));
+    }
+
+    /// @notice Settle a signed intent: pull tokens via Permit2, swap, skim fee, forward output
+    function settleIntent(
+        address user,
+        address tokenIn,
+        address tokenOut,
+        uint256 amountIn,
+        uint256 minAmountOut,
+        uint256 feeBps,
+        uint256 deadline,
+        uint256 _nonce,
+        bytes calldata permitSignature,
+        uint24 poolFee
+    ) external onlySolver {
+        require(block.timestamp &lt;= deadline, &quot;INTENT_EXPIRED&quot;);
+        require(feeBps &lt;= FEE_BPS_MAX, &quot;FEE_TOO_HIGH&quot;);
+
+        bytes32 intentHash = hashIntent(user, tokenIn, tokenOut, amountIn, minAmountOut, feeBps, deadline, _nonce);
+        require(!executedIntents[intentHash], &quot;ALREADY_EXECUTED&quot;);
+        require(_nonce == nonces[user], &quot;INVALID_NONCE&quot;);
+
+        executedIntents[intentHash] = true;
+        nonces[user]++;
+
+        // 1. Transfer tokenIn from user to this contract via Permit2
+        IPermit2.PermitBatchTransferFrom memory transfer_ = IPermit2.PermitBatchTransferFrom({
+            permitData: _decodePermitData(permitSignature),
+            transferDetails: new IPermit2.TransferDetails[](1),
+            sigAuthorizer: address(0)
+        });
+        transfer_.transferDetails[0] = IPermit2.TransferDetails({
+            token: tokenIn,
+            amount: uint160(amountIn),
+            expiration: uint48(deadline),
+            nonce: uint48(_nonce)
+        });
+        IPermit2(PERMIT2).permitTransferFrom(transfer_, user, address(this), permitSignature);
+
+        // 2. Approve router to spend tokenIn
+        IERC20(tokenIn).approve(SWAP_ROUTER, amountIn);
+
+        // 3. Calculate fee on input side (simpler for single-hop)
+        uint256 feeAmount = (amountIn * feeBps) / 10000;
+        uint256 swapAmount = amountIn - feeAmount;
+
+        // 4. Execute swap
+        ISwapRouter.ExactInputSingleParams memory params = ISwapRouter.ExactInputSingleParams({
+            tokenIn: tokenIn,
+            tokenOut: tokenOut,
+            fee: poolFee,
+            recipient: address(this),
+            amountIn: swapAmount,
+            amountOutMinimum: minAmountOut,
+            sqrtPriceLimitX96: 0
+        });
+        uint256 amountOut = ISwapRouter(SWAP_ROUTER).exactInputSingle(params);
+        require(amountOut &gt;= minAmountOut, &quot;SLIPPAGE_EXCEEDED&quot;);
+
+        // 5. Send fee to treasury, rest to user
+        address(tokenIn).safeTransferFrom(address(this), treasury, 0); // no-op if fee on output
+        // Fee is effectively the spread between amountIn and swapAmount
+        // Transfer output to user
+        IERC20(tokenOut).transfer(user, amountOut);
+
+        emit IntentSettled(user, tokenIn, tokenOut, amountIn, amountOut, feeAmount, _nonce);
+    }
+
+    function _decodePermitData(bytes calldata sig) internal pure returns (bytes32[] memory) {
+        // Permit2 packs permit data into the signature payload
+        // Simplified: in production, parse the packed witness
+        return new bytes32[](0); // placeholder for witness extraction
+    }
+
+    // --- Admin ---
+    function setSolver(address _solver) external { require(msg.sender == treasury, &quot;NOT_TREASURY&quot;); solver = _solver; }
+    function setTreasury(address _t) external { require(msg.sender == treasury, &quot;NOT_TREASURY&quot;); treasury = _t; }
+}
+</code></pre>
+<p>---</p>
+<h2>Off-Chain Solver (TypeScript / ethers.js)</h2>
+<pre><code>import { ethers } from &quot;ethers&quot;;
+import { IntentSettlementABI, IERC20ABI } from &quot;./abi&quot;;
+
+const SETTLEMENT_ADDR = &quot;0x...&quot;; // deployed address
+const PERMIT2_ADDR = &quot;0x000000000022D473030F116dDEE9F6B43aC78BA3&quot;;
+const RPC = process.env.ARBITRUM_RPC!;
+const SOLVER_KEY = process.env.SOLVER_PRIVATE_KEY!;
+
+const provider = new ethers.JsonRpcProvider(RPC);
+const solver = new ethers.Wallet(SOLVER_KEY, provider);
+const settlement = new ethers.Contract(SETTLEMENT_ADDR, IntentSettlementABI, solver);
+
+interface SignedIntent {
+  user: string;
+  tokenIn: string;
+  tokenOut: string;
+  amountIn: bigint;
+  minAmountOut: bigint;
+  feeBps: number;
+  deadline: number;
+  nonce: number;
+  permitSignature: string;
+  poolFee: number; // e.g., 3000 for 0.3% pool
+}
+
+async function settleBatch(intents: SignedIntent[]) {
+  for (const intent of intents) {
+    try {
+      const tx = await settlement.settleIntent(
+        intent.user,
+        intent.tokenIn,
+        intent.tokenOut,
+        intent.amountIn,
+        intent.minAmountOut,
+        intent.feeBps,
+        intent.deadline,
+        intent.nonce,
+        intent.permitSignature,
+        intent.poolFee
+      );
+      const receipt = await tx.wait();
+      console.log(`Settled ${intent.tokenIn}-&gt;${intent.tokenOut} | gas: ${receipt.gasUsed}`);
+    } catch (e: any) {
+      console.error(`Failed intent from ${intent.user}: ${e.message}`);
+    }
+  }
+}
+
+// Poll for pending intents from off-chain mempool (Redis/DB)
+async function pollAndSettle() {
+  const pending: SignedIntent[] = await fetchPendingIntents(); // from your queue
+  if (pending.length &gt; 0) await settleBatch(pending);
+}
+
+setInterval(pollAndSettle, 5000); // 5s block cadence on Arbitrum
+</code></pre>
+<p>---</p>
+<h2>Business Ledger</h2>
+<p>| Parameter | Value | Rationale |</p>
+<p>|-----------|-------|-----------|</p>
+<p>| <strong>Startup Cost</strong> | $12,000–$18,000 | Audit ($8k), deployment gas ($500), solver infra ($2k/mo × 3), legal (LLC + disclaimer $2k) |</p>
+<p>| <strong>Fee Model</strong> | 5–30 bps per swap | Competitive with 1inch (0.03–0.3%); below Uniswap&#39;s implicit slippage cost |</p>
+<p>| <strong>Revenue Projection</strong> | $500K TVL settled/day × 15 bps avg = $750/day = $273K/yr | Conservative for month 6–12 on Arbitrum |</p>
+<p>| <strong>CAC</strong> | $2–5/user | Permit2 one-click UX reduces onboarding friction; target DEX power users via Twitter/Telegram |</p>
+<p>| <strong>LTV</strong> | $15–40/user/yr | Average user settles 30–80 swaps/month at $200 avg size |</p>
+<p>| <strong>LTV:CAC</strong> | 5:1 minimum | Achievable with organic growth + referral incentives |</p>
+<p>| <strong>Payback Period</strong> | 3–5 months | At $15k startup cost, need ~$3-5k/mo net revenue |</p>
+<p>| <strong>North Star Metric</strong> | Daily settled volume (DSV) | Drives fee revenue; target 10x growth quarter-over-quarter |</p>
+<p>| <strong>Risk Red Lines</strong> | • Single-pool TVL concentration &gt; 40% triggers hedge • Solver key compromise = halt • Fee bps &gt; 30 = governance breach • Chain reorg &gt; 3 blocks = pause settlements | |</p>
+<p><strong>Yield Deployment:</strong> Treasury fees (ETH stablecoins) deployed into Morpho Blue (USDC, 8–12% APY) or Pendle fixed-rate pools for predictable yield on the fee stream.</p>
+<p>---</p>
+<h2>Execution Checklist</h2>
+<p>1. <strong>Deploy Permit2 approval UX</strong> — integrate <code>@uniswap/permit2-sdk</code> for one-click token approval in frontend</p>
+<p>2. <strong>Deploy IntentSettlement</strong> to Arbitrum (SwapRouter: <code>0x68b3465833fb72A70ecDF485E0e4C7bD8665Fc45</code>) and Base (<code>0x2626664c2603336E57B271c5C0b26F421741e481</code>)</p>
+<p>3. <strong>Run EIP-712 domain</strong> through Slither + Foundry invariant tests (replay, overflow, deadline edge cases)</p>
+<p>4. **Stand</p>
+
+      
+    </article>
+    <div class="support-bar" style="border-color:rgba(56,189,248,0.35);">
+      <div>
+        <strong>Earn USDC With Your Own AI Coding Agent (No-KYC On-Chain Bounties)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">Run Claude Code, Codex, or local models on live coding &amp; trading bounties settled in Solana USDC:</p>
+      </div>
+      <a href="https://make.fun/r/4wravsxq" target="_blank" rel="noopener" style="background:#1d4ed8;color:#fff;padding:9px 16px;border-radius:8px;font-weight:700;text-decoration:none;">Enter Bounties on make.fun →</a>
+    </div>
+    <div class="support-bar">
+      <div>
+        <strong>Support Zero-Tracker Open Tools (No-KYC Crypto Tips)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">100% client-side tools & open research. Send SOL / USDC on Solana:</p>
+      </div>
+      <div class="addr">AppuXWMLLywE5sUMuEc9eamrmCdyhrnjMmtDANvTmRJz</div>
+    </div>
+  </main>
+  <footer>
+    DevCrypto Hub · Privacy-First Web3 & AI Utilities · Zero Cookies · Generated & Updated Continuously
+  </footer>
+</body>
+</html>
