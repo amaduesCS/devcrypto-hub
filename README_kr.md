@@ -4,9 +4,9 @@
 
 라이브 사이트: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah-limon.github.io/devcrypto-hub/feed.xml** | AI 인덱스: **https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% 브라우저 로컬 실행 · 로그인/쿠키 없음. **307개 개발자 유틸리티**, **368개 보안·AI 수익화 가이드**, **15개 로열티 프리 오디오 팩** 무료 제공.
+> 100% 브라우저 로컬 실행 · 로그인/쿠키 없음. **308개 개발자 유틸리티**, **368개 보안·AI 수익화 가이드**, **15개 로열티 프리 오디오 팩** 무료 제공.
 
-## 무료 온라인 도구 (307개 라이브)
+## 무료 온라인 도구 (308개 라이브)
 - **[Solana Lamports, SOL & Priority Fee Calculator](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html)** (`Solana`) — Convert SOL to Lamports, estimate Solana compute unit priority fees in micro-lamports, and calculate USD cost instantly.
 - **[EVM Wei / Gwei / ETH & Gas Cost Calculator](https://shah-limon.github.io/devcrypto-hub/tools/evm-gas-calculator.html)** (`EVM / Solidity`) — Convert Wei, Gwei, and ETH accurately and estimate EIP-1559 Ethereum, Base, and Arbitrum transaction gas costs.
 - **[DeFi Impermanent Loss & APY/APR Compounding Calculator](https://shah-limon.github.io/devcrypto-hub/tools/defi-il-calculator.html)** (`DeFi Math`) — Simulate Uniswap v2/v3 / Raydium 50-50 liquidity pool impermanent loss vs HODL and compute exact daily compounding APY.
@@ -274,6 +274,7 @@
 - **[EIP-7702 Delegation Authorization Replay & Chain-ID Audit Calculator](https://shah-limon.github.io/devcrypto-hub/tools/eip7702-delegation-authorization-replay-audi-j7f.html)** (`EVM`) — Client-side calculator that derives EIP-7702 delegation authorization hashes, detects cross-chain replay exposure, and validates nonce/chain-id/authority consistency for delegated EOAs.
 - **[EIP-7702 Delegation Authorization Introspection & Signature Audit Tool](https://shah-limon.github.io/devcrypto-hub/tools/eip7702-delegation-authorization-introspecti.html)** (`EVM`) — Decode, validate, and audit EIP-7702 set-code transactions and delegation authorizations entirely client-side, checking chain ID, nonce, authority recovery, and delegated bytecode targets against known authorization tuple rules.
 - **[EIP-7702 Authorization Tuple Replay & Nonce Verifier](https://shah-limon.github.io/devcrypto-hub/tools/eip7702-delegation-authorization-code-replay.html)** (`EVM`) — Client-side verifier for EIP-7702 authorization tuples that detects nonce reuse, chain-ID mismatches, and delegation replay risk before submission.
+- **[EIP-7702 Delegation Authority Risk Analyzer](https://shah-limon.github.io/devcrypto-hub/tools/eip7702-delegation-authority-risk-simulator.html)** (`EVM`) — Enter your wallet address and pending delegation to visualize exactly which contracts can move your funds, estimate maximum irreversible loss, and validate safe delegation targets before signing EIP-7702 authorization tuples.
 - **[EIP-7702 Delegated EOA Codehash & Authorization Simulator](https://shah-limon.github.io/devcrypto-hub/tools/eip7702-delegated-eoa-codehash-verification-.html)** (`EVM`) — Simulate EIP-7702 authorization tuples locally to verify delegated EOA codehash, chain ID scoping, nonce, and signature validity before broadcasting.
 - **[EIP-712 TypedData JSON Schema Validator & Security Auditor](https://shah-limon.github.io/devcrypto-hub/tools/eip712-typed-data-validator.html)** (`EVM / Security`) — Lint EIP-712 signTypedData_v4 payloads for missing chainId, verifyingContract, nonce, and deadline replay hazards.
 - **[EIP-712 Domain Separator Collision Risk Analyzer](https://shah-limon.github.io/devcrypto-hub/tools/eip712-signature-replay-domain-separator-ris.html)** (`Security`) — Interactive tool that computes EIP-712 domain separator hashes across common parameter mismatches and visualizes replay attack surfaces across chains and contracts.
