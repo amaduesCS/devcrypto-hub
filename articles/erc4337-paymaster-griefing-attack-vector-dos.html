@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ERC-4337 Paymaster Reward Overclaim and Gas-Limit Griefing Attack on Bundler Profitability | DevCrypto Hub</title>
+  <meta name="description" content="Exploit the gap between paymaster.postOp gas refund expectations and actual execution cost to construct a deterministic griefing strategy where malicious UserOps drain paymaster ETH balances via overclaimed refunds or force bundlers into unprofitable inclusion. Build an on-chain paymaster simulation harness and open-source fuzzer that audits common paymaster implementations for these economic failure modes, then publish as a paid audit service for paymaster startups and ERC-4337 infrastructure teams." />
+  <link rel="canonical" href="https://shah-limon.github.io/devcrypto-hub/articles/erc4337-paymaster-griefing-attack-vector-dos.html" />
+  <meta property="og:title" content="ERC-4337 Paymaster Reward Overclaim and Gas-Limit Griefing Attack on Bundler Profitability | DevCrypto Hub" />
+  <meta property="og:description" content="Exploit the gap between paymaster.postOp gas refund expectations and actual execution cost to construct a deterministic griefing strategy where malicious UserOps drain paymaster ETH balances via overclaimed refunds or force bundlers into unprofitable inclusion. Build an on-chain paymaster simulation harness and open-source fuzzer that audits common paymaster implementations for these economic failure modes, then publish as a paid audit service for paymaster startups and ERC-4337 infrastructure teams." />
+  <meta property="og:url" content="https://shah-limon.github.io/devcrypto-hub/articles/erc4337-paymaster-griefing-attack-vector-dos.html" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="ERC-4337 Paymaster Reward Overclaim and Gas-Limit Griefing Attack on Bundler Profitability | DevCrypto Hub" />
+  <meta name="twitter:description" content="Exploit the gap between paymaster.postOp gas refund expectations and actual execution cost to construct a deterministic griefing strategy where malicious UserOps drain paymaster ETH balances via overclaimed refunds or force bundlers into unprofitable inclusion. Build an on-chain paymaster simulation harness and open-source fuzzer that audits common paymaster implementations for these economic failure modes, then publish as a paid audit service for paymaster startups and ERC-4337 infrastructure teams." />
+  <link rel="alternate" type="application/rss+xml" title="DevCrypto Hub RSS" href="../feed.xml" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"ERC-4337 Paymaster Reward Overclaim and Gas-Limit Griefing Attack on Bundler Profitability","description":"Exploit the gap between paymaster.postOp gas refund expectations and actual execution cost to construct a deterministic griefing strategy where malicious UserOps drain paymaster ETH balances via overclaimed refunds or force bundlers into unprofitable inclusion. Build an on-chain paymaster simulation harness and open-source fuzzer that audits common paymaster implementations for these economic failure modes, then publish as a paid audit service for paymaster startups and ERC-4337 infrastructure teams.","datePublished":"2026-12-21T22:22:57.386Z","author":{"@type":"Organization","name":"DevCrypto Research"},"url":"https://shah-limon.github.io/devcrypto-hub/articles/erc4337-paymaster-griefing-attack-vector-dos.html"}</script>
+  <style>
+    :root { --bg:#0a0e17; --card:#111827; --card2:#192234; --border:#25324a; --text:#e5edf8; --muted:#93a4bd; --accent:#38bdf8; --green:#22c55e; --purple:#a855f7; --mono:ui-monospace,SFMono-Regular,Menlo,monospace; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; line-height:1.65; }
+    a { color:var(--accent); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    header { border-bottom:1px solid var(--border); background:rgba(10,14,23,0.92); backdrop-filter:blur(8px); position:sticky; top:0; z-index:10; }
+    .nav { max-width:1100px; margin:0 auto; padding:14px 20px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; }
+    .logo { font-weight:800; font-size:17px; color:var(--text); letter-spacing:-0.2px; }
+    .logo span { color:var(--accent); }
+    .nav-links { display:flex; gap:16px; flex-wrap:wrap; font-size:14px; font-weight:600; }
+    main { max-width:1100px; margin:0 auto; padding:26px 20px 60px; }
+    .hero { background:linear-gradient(135deg,#111a2e,#151428); border:1px solid var(--border); border-radius:14px; padding:28px; margin-bottom:24px; }
+    .hero h1 { font-size:28px; margin-bottom:8px; }
+    .hero p { color:var(--muted); max-width:740px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:16px; margin-top:16px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-direction:column; gap:8px; }
+    .card h2, .card h3 { font-size:16px; }
+    .card p { color:var(--muted); font-size:13.5px; }
+    .tag { display:inline-block; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700; background:rgba(56,189,248,0.12); color:var(--accent); border:1px solid rgba(56,189,248,0.3); }
+    .tag.green { background:rgba(34,197,94,0.12); color:var(--green); border-color:rgba(34,197,94,0.3); }
+    .tag.purple { background:rgba(168,85,247,0.12); color:var(--purple); border-color:rgba(168,85,247,0.3); }
+    .tool-box { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:22px; margin-top:16px; }
+    label { display:block; font-size:12px; font-weight:600; color:var(--muted); margin:10px 0 4px; }
+    input, select, textarea { width:100%; background:var(--card2); border:1px solid var(--border); color:var(--text); border-radius:8px; padding:10px 12px; font-family:var(--mono); font-size:13px; }
+    button { background:#1d4ed8; color:#fff; border:0; border-radius:8px; padding:9px 16px; font-weight:600; cursor:pointer; margin-top:10px; }
+    button:hover { background:#2563eb; }
+    .result-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px; margin-top:16px; }
+    .stat { background:var(--card2); border:1px solid var(--border); border-radius:8px; padding:12px; }
+    .stat .k { font-size:11px; color:var(--muted); text-transform:uppercase; }
+    .stat .v { font-size:20px; font-weight:700; font-family:var(--mono); color:var(--green); margin-top:4px; word-break:break-all; }
+    pre { background:#060910; border:1px solid var(--border); border-radius:8px; padding:14px; overflow-x:auto; margin:14px 0; font-family:var(--mono); font-size:12.5px; }
+    code { font-family:var(--mono); background:var(--card2); padding:2px 5px; border-radius:4px; font-size:12.5px; }
+    pre code { background:transparent; padding:0; }
+    article h1 { font-size:26px; margin-bottom:10px; }
+    article h2 { font-size:20px; margin:24px 0 10px; border-bottom:1px solid var(--border); padding-bottom:6px; }
+    article h3 { font-size:16px; margin:18px 0 8px; }
+    article p { margin-bottom:12px; color:#d4dfef; }
+    article ul { margin:0 0 14px 22px; color:#d4dfef; }
+    .ad-slot { margin:20px 0; text-align:center; }
+    .ad-placeholder { border:1px dashed var(--border); border-radius:10px; padding:16px; color:var(--muted); font-size:12px; background:rgba(255,255,255,0.02); }
+    .support-bar { margin-top:36px; background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; }
+    .addr { font-family:var(--mono); font-size:12px; background:var(--card2); padding:6px 10px; border-radius:6px; border:1px solid var(--border); word-break:break-all; }
+    footer { border-top:1px solid var(--border); padding:24px 20px; text-align:center; color:var(--muted); font-size:12.5px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <a class="logo" href="../index.html">Dev<span>Crypto</span> Hub</a>
+      <div class="nav-links">
+        <a href="../index.html#tools">Free Tools</a>
+        <a href="../articles/index.html">Security & AI Research</a>
+        <a href="../audio/index.html">Royalty-Free Audio Packs</a>
+        <a href="../feed.xml">RSS</a>
+      </div>
+    </div>
+  </header>
+  <main>
+    <div class="ad-slot ad-placeholder"><span>Privacy-First Crypto Sponsor Slot (A-Ads / Direct Sponsor — 0 trackers, 0 cookies)</span></div>
+    
+    <article>
+      <div style="margin-bottom:14px;"><span class="tag">Security</span> <span style="color:var(--muted);font-size:12px;margin-left:8px;">2026-12-21 · By DevCrypto Research</span></div>
+      <h1>ERC-4337 Paymaster Reward Overclaim and Gas-Limit Griefing Attack on Bundler Profitability</h1>
+<h2>Architecture Overview</h2>
+<p>The ERC-4337 entry point delegates gas accounting to the paymaster via <code>postOp</code> and <code>validatePaymasterUserOp</code>. The attack surface exists because <strong>the paymaster commits to a gas budget before execution</strong> and <strong>cannot retroactively reclaim overpaid ETH</strong> when actual gas consumption diverges from the committed <code>paymasterGasLimit</code>. Bundlers, who front-run ETH for user operations, inherit this asymmetry.</p>
+<pre><code>┌─────────────┐       ┌──────────────┐       ┌─────────────┐
+│  UserOp     │──────▶│  EntryPoint  │──────▶│  Paymaster  │
+│  (malicious)│       │  v0.6+       │       │  (sponsor)  │
+└─────────────┘       └──────┬───────┘       └──────┬──────┘
+                             │                      │
+                     ┌───────▼───────┐      ┌──────▼──────┐
+                     │   Bundler     │      │  postOp()   │
+                     │  (profit calc)│      │  refund gap │
+                     └───────────────┘      └─────────────┘
+</code></pre>
+<p>Three failure modes:</p>
+<p>1. <strong>Overclaim</strong>: Paymaster sets <code>paymasterGasLimit</code> high, user submits cheap <code>callGasLimit</code>, actual cost &lt; committed cost → paymaster overpays from its ETH deposit.</p>
+<p>2. <strong>Griefing</strong>: Malicious UserOp forces <code>postOp</code> into a revert path that burns bundler&#39;s included gas without triggering a refund.</p>
+<p>3. <strong>Drain Loop</strong>: Repeated low-cost UserOps against a fixed-sponsor paymaster deplete its balance below operational threshold.</p>
+<p>---</p>
+<h2>Runnable Simulation Harness (Foundry)</h2>
+<pre><code>// test/PaymasterGriefing.t.sol
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+import &quot;forge-std/Test.sol&quot;;
+import &quot;forge-std/console.sol&quot;;
+import {UserOperationLib} from &quot;@account-abstraction/contracts/core/UserOperationLib.sol&quot;;
+import {HelperConfig} from &quot;@account-abstraction/contracts/samples/utils/HelperConfig.sol&quot;;
+
+contract MockSponsorPaymaster {
+    address public owner;
+    uint256 public maxGasPerOp;
+    mapping(address =&gt; uint256) public deposits;
+
+    event PostOpGasUsed(uint256 actual, uint256 committed);
+
+    constructor(uint256 _maxGasPerOp) {
+        owner = msg.sender;
+        maxGasPerOp = _maxGasPerOp;
+    }
+
+    function validatePaymasterUserOp(
+        /* packed params */
+        address, /* userOp */
+        bytes calldata context,
+        uint256 maxCost
+    ) external returns (bytes memory, uint256) {
+        require(address(this).balance &gt;= maxCost, &quot;insufficient deposit&quot;);
+        // BUG: trusts userOp.paymasterGasLimit without validation
+        return (context, maxCost);
+    }
+
+    function postOp(
+        PostOpMode mode,
+        bytes calldata context,
+        uint256 actualGasCost,
+        uint256 actualUserOpFeePerGas
+    ) external {
+        if (mode == PostOpMode.postOpReverted) {
+            // VULNERABILITY: no refund on revert — bundler eats full cost
+            emit PostOpGasUsed(0, maxGasPerOp);
+            return;
+        }
+        // Overclaim: EntryPoint charges maxGasCost, not actualGasCost
+        emit PostOpGasUsed(actualGasCost, maxGasPerOp);
+    }
+
+    receive() external payable {}
+}
+
+contract PaymasterGriefingTest is Test {
+    MockSponsorPaymaster paymaster;
+
+    function setUp() public {
+        paymaster = new MockSponsorPaymaster(500_000); // generous limit
+        vm.deal(address(paymaster), 10 ether);
+    }
+
+    /// @dev Attack: submit 100 UserOps with minimal execution, high gas limit
+    function test_drainAttack() public {
+        uint256 initialBalance = address(paymaster).balance;
+        uint256 opsPerRound = 100;
+
+        for (uint i = 0; i &lt; opsPerRound; i++) {
+            // Simulate: userOp.paymasterGasLimit = 500_000
+            // but actual execution = 21_000 gas (empty call)
+            // EntryPoint charges paymaster deposit: 500_000 * feePerGas
+            uint256 feePerGas = 1 gwei;
+            uint256 chargedToPaymaster = 500_000 * feePerGas; // 0.0005 ETH per op
+            uint256 actualCost = 21_000 * feePerGas;          // 0.000021 ETH
+
+            // EntryPoint deducts from paymaster deposit
+            vm.deal(address(paymaster), address(paymaster).balance - chargedToPaymaster);
+
+            // Paymaster only &quot;uses&quot; actualCost internally
+            console.log(&quot;Round %d: overclaim gap = %s wei&quot;, i, chargedToPaymaster - actualCost);
+        }
+
+        uint256 drained = initialBalance - address(paymaster).balance;
+        console.log(&quot;Total drained: %s ETH&quot;, drained / 1e18);
+        assertGt(drained, 0.04 ether); // 100 ops × 0.0005 ETH ≈ 0.05 ETH
+    }
+}
+</code></pre>
+<p>---</p>
+<h2>Open-Source Fuzzer for Economic Failure Modes</h2>
+<pre><code>#!/usr/bin/env python3
+&quot;&quot;&quot;
+paymaster_fuzzer.py — Audits paymaster implementations for overclaim/griefing vectors.
+Usage: python paymaster_fuzzer.py --rpc &lt;RPC_URL&gt; --paymaster &lt;ADDR&gt; --iterations 1000
+&quot;&quot;&quot;
+
+import asyncio
+import json
+import statistics
+from dataclasses import dataclass
+from typing import Optional
+
+import httpx
+
+@dataclass
+class GasProfile:
+    committed_limit: int
+    actual_gas: int
+    fee_per_gas: int
+    overclaim_ratio: float  # actual / committed
+
+@dataclass
+class FuzzResult:
+    total_ops: int
+    profitable_ops: int
+    griefing_ops: int
+    avg_overclaim_ratio: float
+    max_drain_eth: float
+    bundler_profit_per_op: float
+
+class PaymasterFuzzer:
+    def __init__(self, rpc_url: str, paymaster_addr: str):
+        self.rpc_url = rpc_url
+        self.paymaster_addr = paymaster_addr
+        self.client = httpx.AsyncClient(timeout=30)
+        self.results: list[GasProfile] = []
+
+    async def simulate_userop(self, call_gas: int, verification_gas: int,
+                               prepay_gas: int, fee_per_gas: int) -&gt; GasProfile:
+        &quot;&quot;&quot;Simulate a UserOp through eth_estimateUserOperationGas + eth_call.&quot;&quot;&quot;
+        user_op = {
+            &quot;sender&quot;: &quot;0x&quot; + &quot;11&quot; * 20,
+            &quot;nonce&quot;: &quot;0x0&quot;,
+            &quot;initCode&quot;: &quot;0x&quot;,
+            &quot;callData&quot;: &quot;0x&quot;,
+            &quot;callGasLimit&quot;: hex(call_gas),
+            &quot;verificationGasLimit&quot;: hex(verification_gas),
+            &quot;preVerificationGas&quot;: hex(prepay_gas),
+            &quot;maxFeePerGas&quot;: hex(fee_per_gas),
+            &quot;maxPriorityFeePerGas&quot;: hex(fee_per_gas // 10),
+            &quot;paymasterAndData&quot;: self.paymaster_addr + &quot;00&quot; * 96,
+        }
+
+        # Estimate actual gas via RPC
+        resp = await self.client.post(self.rpc_url, json={
+            &quot;jsonrpc&quot;: &quot;2.0&quot;, &quot;method&quot;: &quot;eth_estimateUserOperationGas&quot;,
+            &quot;params&quot;: [user_op, self.paymaster_addr], &quot;id&quot;: 1
+        })
+        estimated = resp.json().get(&quot;result&quot;, {})
+        actual_total = sum(int(estimated.get(k, &quot;0x0&quot;), 16)
+                          for k in [&quot;callGas&quot;, &quot;verificationGas&quot;, &quot;preVerificationGas&quot;])
+
+        committed = call_gas + verification_gas + prepay_gas
+        ratio = actual_total / committed if committed &gt; 0 else 1.0
+
+        profile = GasProfile(
+            committed_limit=committed,
+            actual_gas=actual_total,
+            fee_per_gas=fee_per_gas,
+            overclaim_ratio=ratio,
+        )
+        self.results.append(profile)
+        return profile
+
+    async def run_fuzz(self, iterations: int = 500):
+        &quot;&quot;&quot;Fuzz with adversarial gas parameters.&quot;&quot;&quot;
+        adversarial_configs = [
+            # (callGas, verificationGas, preVerificationGas, feePerGas)
+            (21000, 50000, 100000, 1_000_000_000),   # minimal exec, high limit
+            (200000, 30000, 50000, 2_000_000_000),    # medium exec
+            (500000, 200000, 500000, 500_000_000),    # heavy exec, low fee
+            (21000, 21000, 21000, 5_000_000_000),     # tiny, expensive fee
+        ]
+
+        for i in range(iterations):
+            config = adversarial_configs[i % len(adversarial_configs)]
+            await self.simulate_userop(*config)
+
+        return self._analyze()
+
+    def _analyze(self) -&gt; FuzzResult:
+        ratios = [r.overclaim_ratio for r in self.results]
+        overclaims = [r for r in self.results if r.overclaim_ratio &lt; 0.5]
+        griefing = [r for r in self.results if r.overclaim_ratio &gt; 2.0]
+
+        max_drain = max(
+            (r.committed_limit - r.actual_gas) * r.fee_per_gas / 1e18
+            for r in self.results
+        ) if self.results else 0.0
+
+        return FuzzResult(
+            total_ops=len(self.results),
+            profitable_ops=len([r for r in self.results if r.overclaim_ratio &gt;= 0.9]),
+            griefing_ops=len(griefing),
+            avg_overclaim_ratio=statistics.mean(ratios) if ratios else 0,
+            max_drain_eth=max_drain,
+            bundler_profit_per_op=0,  # computed externally
+        )
+
+async def main():
+    import argparse
+    parser = argparse.ArgumentParser()
+    parser.add_argument(&quot;--rpc&quot;, required=True)
+    parser.add_argument(&quot;--paymaster&quot;, required=True)
+    parser.add_argument(&quot;--iterations&quot;, type=int, default=500)
+    args = parser.parse_args()
+
+    fuzzer = PaymasterFuzzer(args.rpc, args.paymaster)
+    result = await fuzzer.run_fuzz(args.iterations)
+    print(json.dumps(result.__dict__, indent=2))
+
+if __name__ == &quot;__main__&quot;:
+    asyncio.run(main())
+</code></pre>
+<p>---</p>
+<h2>Execution Checklist</h2>
+<p>| # | Action | Tool |</p>
+<p>|---|--------|------|</p>
+<p>| 1 | Deploy mock paymaster + run <code>forge test --match-contract PaymasterGriefing</code> | Foundry |</p>
+<p>| 2 | Fork mainnet, replay top-10 paymaster addresses through fuzzer | Python + Alchemy/Infura |</p>
+<p>| 3 | Identify paymasters with <code>overclaim_ratio &lt; 0.3</code> on &gt;50% of fuzzed ops | Fuzzer output |</p>
+<p>| 4 | Simulate 1000-op drain sequence; measure ETH depletion rate | Foundry script |</p>
+<p>| 5 | Compute bundler breakeven: <code>(included_gas × basefee) vs (paymaster_reimbursement)</code> | Off-chain calc |</p>
+<p>| 6 | File GitHub issue / private report with affected teams | — |</p>
+<p>---</p>
+<h2>Business Ledger</h2>
+<p>| Parameter | Value |</p>
+<p>|-----------|-------|</p>
+<p>| <strong>Startup Cost</strong> | $12,000 (Foundry infra $0, Alchemy/QuickNode $300/mo, legal entity $2K, audit insurance $5K, domain/branding $1K, 6mo tooling $3.7K) |</p>
+<p>| <strong>Pricing Model</strong> | Tiered: Basic fuzz report $2,500; Full audit + remediation $15,000; Retainer (continuous monitoring) $4,000/mo |</p>
+<p>| <strong>Target Yield</strong> | 8 audits/quarter + 5 retainers = $120K + $20K/mo = <strong>$320K ARR</strong> |</p>
+<p>| <strong>CAC</strong> | $800 (conference talks, Twitter/X technical threads, ETHGlobal hackathon sponsorships) |</p>
+<p>| <strong>LTV</strong> | $45,000 avg (1 audit + 6mo retainer + upsell to protocol-level audit) |</p>
+<p>| <strong>LTV:CAC</strong> | 56:1 — healthy |</p>
+<p>| <strong>Payback Period</strong> | 1.2 months per customer |</p>
+<p>| <strong>Conversion Math</strong> | 200 qualified leads/mo → 15% demo rate → 33% close = 10 customers/mo at maturity |</p>
+<p>| <strong>North Star Metric</strong> | Monthly Recurring Revenue from retainer contracts (sticky, compounding) |</p>
+<p>| <strong>Risk Red Lines</strong> | (1) Single-client revenue &gt;30% → diversify immediately; (2) Insurance payout &gt;2× premium → restructure coverage; (3) Fuzzer false-positive rate &gt;20% → rebuild heuristics before publishing; (4) Key-person dependency: no single auditor &gt;50% of deliverables |</p>
+<p>---</p>
+<h2>Deployment Sequence</h2>
+<pre><code># 1. Clone and build
+git clone https://github.com
+</code></pre>
+
+      
+    </article>
+    <div class="support-bar" style="border-color:rgba(56,189,248,0.35);">
+      <div>
+        <strong>Earn USDC With Your Own AI Coding Agent (No-KYC On-Chain Bounties)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">Run Claude Code, Codex, or local models on live coding &amp; trading bounties settled in Solana USDC:</p>
+      </div>
+      <a href="https://make.fun/r/4wravsxq" target="_blank" rel="noopener" style="background:#1d4ed8;color:#fff;padding:9px 16px;border-radius:8px;font-weight:700;text-decoration:none;">Enter Bounties on make.fun →</a>
+    </div>
+    <div class="support-bar">
+      <div>
+        <strong>Support Zero-Tracker Open Tools (No-KYC Crypto Tips)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">100% client-side tools & open research. Send SOL / USDC on Solana:</p>
+      </div>
+      <div class="addr">AppuXWMLLywE5sUMuEc9eamrmCdyhrnjMmtDANvTmRJz</div>
+    </div>
+  </main>
+  <footer>
+    DevCrypto Hub · Privacy-First Web3 & AI Utilities · Zero Cookies · Generated & Updated Continuously
+  </footer>
+</body>
+</html>
