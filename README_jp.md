@@ -4,9 +4,9 @@
 
 ライブサイト: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah-limon.github.io/devcrypto-hub/feed.xml** | AIインデックス: **https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% ブラウザ完結・登録不要・Cookieゼロ。**456 個の開発者ツール**、**604 本のセキュリティ・AI収益化ガイド**、**21 セットのロイヤリティフリー音源**を無料公開中。
+> 100% ブラウザ完結・登録不要・Cookieゼロ。**457 個の開発者ツール**、**604 本のセキュリティ・AI収益化ガイド**、**22 セットのロイヤリティフリー音源**を無料公開中。
 
-## インタラクティブツール一覧 (456)
+## インタラクティブツール一覧 (457)
 - **[Solana Lamports, SOL & Priority Fee Calculator](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html)** (`Solana`) — Convert SOL to Lamports, estimate Solana compute unit priority fees in micro-lamports, and calculate USD cost instantly.
 - **[EVM Wei / Gwei / ETH & Gas Cost Calculator](https://shah-limon.github.io/devcrypto-hub/tools/evm-gas-calculator.html)** (`EVM / Solidity`) — Convert Wei, Gwei, and ETH accurately and estimate EIP-1559 Ethereum, Base, and Arbitrum transaction gas costs.
 - **[DeFi Impermanent Loss & APY/APR Compounding Calculator](https://shah-limon.github.io/devcrypto-hub/tools/defi-il-calculator.html)** (`DeFi Math`) — Simulate Uniswap v2/v3 / Raydium 50-50 liquidity pool impermanent loss vs HODL and compute exact daily compounding APY.
@@ -137,6 +137,7 @@
 - **[Solana Rent-Exempt Minimum Balance Calculator (Token Account Creation)](https://shah-limon.github.io/devcrypto-hub/tools/solana-rent-exempt-minimum-balance-calculato.html)** (`Solana`) — Calculate the exact lamport rent-exempt minimum balance required to create a Solana token account or program-owned account under current network rent parameters, including Token-2022 extension overhead.
 - **[Solana Rent-Exempt Lamport Calculator](https://shah-limon.github.io/devcrypto-hub/tools/solana-rent-exempt-lamport-calculator-accoun.html)** (`Solana`) — Instantly calculate the exact SOL lamports required to create or close a Solana account (rent-exempt minimum balance) for any account size, including Token-2022 and Anchor program data accounts.
 - **[Solana Regex Greedy Alternation Catastrophic Backtracking Audit](https://shah-limon.github.io/devcrypto-hub/tools/solana-regex-greedy-alternation-catastrophic.html)** (`Security`) — Audit regex patterns for catastrophic backtracking from greedy alternation and quantify worst-case step count against input length to prevent ReDoS in Solana validators and off-chain services.
+- **[Solana Priority Fee Sandwich Breakeven Calculator](https://shah-limon.github.io/devcrypto-hub/tools/solana-priority-fee-trilemma-sandwich-cost-b.html)** (`DeFi`) — Compute whether a Solana sandwich attack is profitable after Jito tip, priority fee, compute-unit price, and AMM fee drag, with exact breakeven thresholds.
 - **[Solana Post-Quantum Anchor Migration Validator — Check TxV2 & Off-Curve ATA Compatibility](https://shah-limon.github.io/devcrypto-hub/tools/solana-post-quantum-anchor-migration-validator.html)** (`Solana`) — Paste your Anchor IDL JSON or Cargo.toml to instantly validate post-quantum signature readiness, TxV2 compatibility, and off-curve ATA usage for Solana programs.
 - **[Solana MEV Priority Fee & Jito Tip Breakeven Calculator](https://shah-limon.github.io/devcrypto-hub/tools/solana-mev-priority-fee-tip-breakeven-calcul.html)** (`DeFi`) — Calculate the minimum outbound swap size and priority fee/tip budget needed for a Solana arbitrage or sandwich trade to break even after compute fees, Jito bundle tip, and AMM slippage.
 - **[Solana Jito Bundle Tip Floor & Priority Fee Simulator](https://shah-limon.github.io/devcrypto-hub/tools/solana-jito-bundle-tip-floor-priority-fee-si.html)** (`Solana`) — Model landing probability and net MEV profit for a Solana Jito bundle by sweeping tip floors, priority fees, and compute-unit budgets against live-style percentile ladders.

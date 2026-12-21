@@ -4,9 +4,9 @@
 
 在线站点：**https://shah-limon.github.io/devcrypto-hub/** ｜ RSS：**https://shah-limon.github.io/devcrypto-hub/feed.xml** ｜ AI 索引：**https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **456 款免费开发/链上/AI 计算器**、**604 篇实战安全与无 KYC 变现蓝图**，以及 **21 套免版权游戏音乐与音效包**。
+> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **457 款免费开发/链上/AI 计算器**、**604 篇实战安全与无 KYC 变现蓝图**，以及 **22 套免版权游戏音乐与音效包**。
 
-## 免费在线工具（已上线 456 款）
+## 免费在线工具（已上线 457 款）
 | 工具名称 | 分类 | 在线直达 |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -139,6 +139,7 @@
 | **Solana Rent-Exempt Minimum Balance Calculator (Token Account Creation)** | `Solana` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-rent-exempt-minimum-balance-calculato.html) |
 | **Solana Rent-Exempt Lamport Calculator** | `Solana` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-rent-exempt-lamport-calculator-accoun.html) |
 | **Solana Regex Greedy Alternation Catastrophic Backtracking Audit** | `Security` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-regex-greedy-alternation-catastrophic.html) |
+| **Solana Priority Fee Sandwich Breakeven Calculator** | `DeFi` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-priority-fee-trilemma-sandwich-cost-b.html) |
 | **Solana Post-Quantum Anchor Migration Validator — Check TxV2 & Off-Curve ATA Compatibility** | `Solana` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-post-quantum-anchor-migration-validator.html) |
 | **Solana MEV Priority Fee & Jito Tip Breakeven Calculator** | `DeFi` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-mev-priority-fee-tip-breakeven-calcul.html) |
 | **Solana Jito Bundle Tip Floor & Priority Fee Simulator** | `Solana` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-jito-bundle-tip-floor-priority-fee-si.html) |
@@ -493,7 +494,7 @@
 - **[x402 HTTP 402 Payment-Gated Tool Endpoints: Per-Call Micropayment Billing for Autonomous AI Agents](https://shah-limon.github.io/devcrypto-hub/articles/x402-http-402-payment-required-agent-billing.html)** (`AI Agents`) — Build zero-KYC x402 HTTP 402 micropayment endpoints for AI agents with replay-proof USDC verification, server-side metering, and a $180/mo revenue stack.
 - **[x402 HTTP 402 Payment Mandate Replay and AI Agent Billing Budget-Drain Audit](https://shah-limon.github.io/devcrypto-hub/articles/x402-http-402-payment-mandate-replay-ai-agen.html)** (`AI Agents`) — Audit x402 mandate replay, nonce binding, and budget-drain defenses for AI agents with Solidity settlement guard and zero-KYC checklist.
 
-## 免版权 AI 工作室音频与游戏音效包（21 套）
+## 免版权 AI 工作室音频与游戏音效包（22 套）
 在线试听 CC0 音频或通过 Solana USDC 解锁商业授权：[音频商店 →](https://shah-limon.github.io/devcrypto-hub/audio/)
 
 ## 用 AI 编程 Agent 赚取 Solana USDC（0 KYC 链上悬赏）

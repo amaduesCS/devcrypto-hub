@@ -6,7 +6,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 
 > 100% client-side developer calculators, smart contract security tools, x402 / MCP utilities, and royalty-free studio audio packs. Zero cookies, zero logins, zero trackers.
 
-## Interactive Tools (456 Live)
+## Interactive Tools (457 Live)
 | Tool | Category | Live Link |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -139,6 +139,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 | **Solana Rent-Exempt Minimum Balance Calculator (Token Account Creation)** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-rent-exempt-minimum-balance-calculato.html) |
 | **Solana Rent-Exempt Lamport Calculator** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-rent-exempt-lamport-calculator-accoun.html) |
 | **Solana Regex Greedy Alternation Catastrophic Backtracking Audit** | `Security` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-regex-greedy-alternation-catastrophic.html) |
+| **Solana Priority Fee Sandwich Breakeven Calculator** | `DeFi` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-priority-fee-trilemma-sandwich-cost-b.html) |
 | **Solana Post-Quantum Anchor Migration Validator — Check TxV2 & Off-Curve ATA Compatibility** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-post-quantum-anchor-migration-validator.html) |
 | **Solana MEV Priority Fee & Jito Tip Breakeven Calculator** | `DeFi` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-mev-priority-fee-tip-breakeven-calcul.html) |
 | **Solana Jito Bundle Tip Floor & Priority Fee Simulator** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-jito-bundle-tip-floor-priority-fee-si.html) |
@@ -493,7 +494,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 - **[x402 HTTP 402 Payment-Gated Tool Endpoints: Per-Call Micropayment Billing for Autonomous AI Agents](https://shah-limon.github.io/devcrypto-hub/articles/x402-http-402-payment-required-agent-billing.html)** (`AI Agents`) — Build zero-KYC x402 HTTP 402 micropayment endpoints for AI agents with replay-proof USDC verification, server-side metering, and a $180/mo revenue stack.
 - **[x402 HTTP 402 Payment Mandate Replay and AI Agent Billing Budget-Drain Audit](https://shah-limon.github.io/devcrypto-hub/articles/x402-http-402-payment-mandate-replay-ai-agen.html)** (`AI Agents`) — Audit x402 mandate replay, nonce binding, and budget-drain defenses for AI agents with Solidity settlement guard and zero-KYC checklist.
 
-## Royalty-Free Music & Game SFX Packs (21 Packs)
+## Royalty-Free Music & Game SFX Packs (22 Packs)
 Preview and download CC0 previews or unlock commercial licenses via Solana USDC at [Audio Storefront](https://shah-limon.github.io/devcrypto-hub/audio/).
 
 ## Earn Solana USDC With AI Coding Agents (No-KYC)
