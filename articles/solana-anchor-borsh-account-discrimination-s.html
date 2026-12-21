@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Borsh Account Discriminator Bypass: When Anchor&#39;s 8-Byte Header Check Fails Under CPI Cross-Program Deserialization | DevCrypto Hub</title>
+  <meta name="description" content="Anchor&#39;s `#[account]` macro auto-inserts an 8-byte discriminator (sha256(&quot;account:&lt;TypeName&gt;&quot;)[..8]) into every account to prevent type-spoofing, but this check is only enforced during direct instruction entry — when accounts are passed through CPI, the callee re-deserializes via Borsh and can accept any PDA layout matching the byte length, letting an attacker substitute a structurally-compatible but semantically-different account. Build a systematic audit checklist that maps every `CpiContext` call-site, verifies whether the target program re-validates discriminators or relies solely on seed-derived PDA address uniqueness, and flags cases where a malicious or compromised intermediary program can exploit the gap to drain vaults or bypass access control." />
+  <link rel="canonical" href="https://shah-limon.github.io/devcrypto-hub/articles/solana-anchor-borsh-account-discrimination-s.html" />
+  <meta property="og:title" content="Borsh Account Discriminator Bypass: When Anchor&#39;s 8-Byte Header Check Fails Under CPI Cross-Program Deserialization | DevCrypto Hub" />
+  <meta property="og:description" content="Anchor&#39;s `#[account]` macro auto-inserts an 8-byte discriminator (sha256(&quot;account:&lt;TypeName&gt;&quot;)[..8]) into every account to prevent type-spoofing, but this check is only enforced during direct instruction entry — when accounts are passed through CPI, the callee re-deserializes via Borsh and can accept any PDA layout matching the byte length, letting an attacker substitute a structurally-compatible but semantically-different account. Build a systematic audit checklist that maps every `CpiContext` call-site, verifies whether the target program re-validates discriminators or relies solely on seed-derived PDA address uniqueness, and flags cases where a malicious or compromised intermediary program can exploit the gap to drain vaults or bypass access control." />
+  <meta property="og:url" content="https://shah-limon.github.io/devcrypto-hub/articles/solana-anchor-borsh-account-discrimination-s.html" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Borsh Account Discriminator Bypass: When Anchor&#39;s 8-Byte Header Check Fails Under CPI Cross-Program Deserialization | DevCrypto Hub" />
+  <meta name="twitter:description" content="Anchor&#39;s `#[account]` macro auto-inserts an 8-byte discriminator (sha256(&quot;account:&lt;TypeName&gt;&quot;)[..8]) into every account to prevent type-spoofing, but this check is only enforced during direct instruction entry — when accounts are passed through CPI, the callee re-deserializes via Borsh and can accept any PDA layout matching the byte length, letting an attacker substitute a structurally-compatible but semantically-different account. Build a systematic audit checklist that maps every `CpiContext` call-site, verifies whether the target program re-validates discriminators or relies solely on seed-derived PDA address uniqueness, and flags cases where a malicious or compromised intermediary program can exploit the gap to drain vaults or bypass access control." />
+  <link rel="alternate" type="application/rss+xml" title="DevCrypto Hub RSS" href="../feed.xml" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Borsh Account Discriminator Bypass: When Anchor's 8-Byte Header Check Fails Under CPI Cross-Program Deserialization","description":"Anchor's `#[account]` macro auto-inserts an 8-byte discriminator (sha256(\"account:<TypeName>\")[..8]) into every account to prevent type-spoofing, but this check is only enforced during direct instruction entry — when accounts are passed through CPI, the callee re-deserializes via Borsh and can accept any PDA layout matching the byte length, letting an attacker substitute a structurally-compatible but semantically-different account. Build a systematic audit checklist that maps every `CpiContext` call-site, verifies whether the target program re-validates discriminators or relies solely on seed-derived PDA address uniqueness, and flags cases where a malicious or compromised intermediary program can exploit the gap to drain vaults or bypass access control.","datePublished":"2026-12-21T21:49:02.272Z","author":{"@type":"Organization","name":"DevCrypto Research"},"url":"https://shah-limon.github.io/devcrypto-hub/articles/solana-anchor-borsh-account-discrimination-s.html"}</script>
+  <style>
+    :root { --bg:#0a0e17; --card:#111827; --card2:#192234; --border:#25324a; --text:#e5edf8; --muted:#93a4bd; --accent:#38bdf8; --green:#22c55e; --purple:#a855f7; --mono:ui-monospace,SFMono-Regular,Menlo,monospace; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; line-height:1.65; }
+    a { color:var(--accent); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    header { border-bottom:1px solid var(--border); background:rgba(10,14,23,0.92); backdrop-filter:blur(8px); position:sticky; top:0; z-index:10; }
+    .nav { max-width:1100px; margin:0 auto; padding:14px 20px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; }
+    .logo { font-weight:800; font-size:17px; color:var(--text); letter-spacing:-0.2px; }
+    .logo span { color:var(--accent); }
+    .nav-links { display:flex; gap:16px; flex-wrap:wrap; font-size:14px; font-weight:600; }
+    main { max-width:1100px; margin:0 auto; padding:26px 20px 60px; }
+    .hero { background:linear-gradient(135deg,#111a2e,#151428); border:1px solid var(--border); border-radius:14px; padding:28px; margin-bottom:24px; }
+    .hero h1 { font-size:28px; margin-bottom:8px; }
+    .hero p { color:var(--muted); max-width:740px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:16px; margin-top:16px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-direction:column; gap:8px; }
+    .card h2, .card h3 { font-size:16px; }
+    .card p { color:var(--muted); font-size:13.5px; }
+    .tag { display:inline-block; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700; background:rgba(56,189,248,0.12); color:var(--accent); border:1px solid rgba(56,189,248,0.3); }
+    .tag.green { background:rgba(34,197,94,0.12); color:var(--green); border-color:rgba(34,197,94,0.3); }
+    .tag.purple { background:rgba(168,85,247,0.12); color:var(--purple); border-color:rgba(168,85,247,0.3); }
+    .tool-box { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:22px; margin-top:16px; }
+    label { display:block; font-size:12px; font-weight:600; color:var(--muted); margin:10px 0 4px; }
+    input, select, textarea { width:100%; background:var(--card2); border:1px solid var(--border); color:var(--text); border-radius:8px; padding:10px 12px; font-family:var(--mono); font-size:13px; }
+    button { background:#1d4ed8; color:#fff; border:0; border-radius:8px; padding:9px 16px; font-weight:600; cursor:pointer; margin-top:10px; }
+    button:hover { background:#2563eb; }
+    .result-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px; margin-top:16px; }
+    .stat { background:var(--card2); border:1px solid var(--border); border-radius:8px; padding:12px; }
+    .stat .k { font-size:11px; color:var(--muted); text-transform:uppercase; }
+    .stat .v { font-size:20px; font-weight:700; font-family:var(--mono); color:var(--green); margin-top:4px; word-break:break-all; }
+    pre { background:#060910; border:1px solid var(--border); border-radius:8px; padding:14px; overflow-x:auto; margin:14px 0; font-family:var(--mono); font-size:12.5px; }
+    code { font-family:var(--mono); background:var(--card2); padding:2px 5px; border-radius:4px; font-size:12.5px; }
+    pre code { background:transparent; padding:0; }
+    article h1 { font-size:26px; margin-bottom:10px; }
+    article h2 { font-size:20px; margin:24px 0 10px; border-bottom:1px solid var(--border); padding-bottom:6px; }
+    article h3 { font-size:16px; margin:18px 0 8px; }
+    article p { margin-bottom:12px; color:#d4dfef; }
+    article ul { margin:0 0 14px 22px; color:#d4dfef; }
+    .ad-slot { margin:20px 0; text-align:center; }
+    .ad-placeholder { border:1px dashed var(--border); border-radius:10px; padding:16px; color:var(--muted); font-size:12px; background:rgba(255,255,255,0.02); }
+    .support-bar { margin-top:36px; background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; }
+    .addr { font-family:var(--mono); font-size:12px; background:var(--card2); padding:6px 10px; border-radius:6px; border:1px solid var(--border); word-break:break-all; }
+    footer { border-top:1px solid var(--border); padding:24px 20px; text-align:center; color:var(--muted); font-size:12.5px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <a class="logo" href="../index.html">Dev<span>Crypto</span> Hub</a>
+      <div class="nav-links">
+        <a href="../index.html#tools">Free Tools</a>
+        <a href="../articles/index.html">Security & AI Research</a>
+        <a href="../audio/index.html">Royalty-Free Audio Packs</a>
+        <a href="../feed.xml">RSS</a>
+      </div>
+    </div>
+  </header>
+  <main>
+    <div class="ad-slot ad-placeholder"><span>Privacy-First Crypto Sponsor Slot (A-Ads / Direct Sponsor — 0 trackers, 0 cookies)</span></div>
+    
+    <article>
+      <div style="margin-bottom:14px;"><span class="tag">Security</span> <span style="color:var(--muted);font-size:12px;margin-left:8px;">2026-12-21 · By DevCrypto Research</span></div>
+      <h1>Borsh Account Discriminator Bypass: When Anchor&#39;s 8-Byte Header Check Fails Under CPI Cross-Program Deserialization</h1>
+<h2>The Core Problem</h2>
+<p>Anchor&#39;s <code>#[account]</code> macro prepends an 8-byte discriminator — <code>sha256(&quot;account:&lt;TypeName&gt;&quot;)[..8]</code> — to every serialized account. On direct instruction entry, the Anchor framework deserializes accounts, checks this discriminator, and rejects mismatches. This prevents type-spoofing: an attacker cannot pass a <code>UserVault</code> account where the program expects a <code>Config</code> account.</p>
+<p><strong>But this guarantee collapses under CPI.</strong> When Program A invokes Program B via <code>Cpi::cpi::some_instruction(cpi_ctx)</code>, the callee (Program B) re-deserializes accounts from raw byte slices. If Program B is a custom program (not using Anchor&#39;s auto-generated IDL deserializer) or if it uses <code>anchor_lang::prelude::*</code> but the account is passed as a raw <code>AccountInfo</code> that gets manually deserialized via <code>borsh::try_from_slice</code>, the discriminator check is skipped. The callee only validates that the byte length matches the expected struct layout.</p>
+<p>An attacker who controls the intermediary CPI path can substitute any PDA whose serialized length matches, even if the semantic type is completely different.</p>
+<h2>Architecture: Where the Bypass Lives</h2>
+<pre><code>┌─────────────────────────────────────────────────────────┐
+│  Program A (Anchor)                                      │
+│  instruction: transfer_funds                             │
+│    accounts:                                             │
+│      - user_token_account (discriminator checked ✓)      │
+│      - vault (discriminator checked ✓)                   │
+│      - intermediary_pda (discriminator checked ✓)        │
+│                                                          │
+│  Builds CpiContext for Program B                         │
+│    passes: vault_raw, intermediary_pda_raw               │
+│    ⚠️  Raw AccountInfo forwarded without re-check        │
+└──────────────────────┬──────────────────────────────────┘
+                       │ CPI
+                       ▼
+┌─────────────────────────────────────────────────────────┐
+│  Program B (Custom / Non-Anchor or manual deser)         │
+│  instruction: execute_withdrawal                         │
+│    deserializes vault via borsh::try_from_slice          │
+│    ❌ No discriminator check                             │
+│    ✅ Byte length matches VaultLayout (200 bytes)        │
+│    → Accepts ANY 200-byte account as a Vault             │
+└─────────────────────────────────────────────────────────┘
+</code></pre>
+<h2>Reproducing the Vulnerability</h2>
+<h3>Step 1: The Target Program (Program B) — Manual Deserialization</h3>
+<pre><code>use anchor_lang::prelude::*;
+use borsh::BorshDeserialize;
+
+declare_id!(&quot;TargetPrgr1s...&quot;);
+
+#[program]
+mod target_program {
+    use super::*;
+
+    pub fn execute_withdrawal(ctx: Context&lt;Withdrawal&gt;, amount: u64) -&gt; Result&lt;()&gt; {
+        // ⚠️ VULNERABLE: Manual Borsh deserialization skips discriminator
+        let vault: VaultData = VaultData::try_from_slice(&amp;ctx.accounts.vault.try_borrow_data()?)
+            .map_err(|_| ErrorCode::DeserializationFailed)?;
+
+        // No check that vault.key() == expected_pda
+        // No discriminator validation
+        require!(vault.amount &gt;= amount, ErrorCode::InsufficientFunds);
+
+        // Drain the vault
+        let mut vault_data = ctx.accounts.vault.try_borrow_mut_data()?;
+        let mut updated_vault: VaultData = VaultData::try_from_slice(&amp;vault_data)?;
+        updated_vault.amount -= amount;
+        vault_data.serialize(&amp;mut &amp;updated_vault[..])?;
+
+        Ok(())
+    }
+}
+
+#[derive(BorshSerialize, BorshDeserialize)]
+pub struct VaultData {
+    pub authority: Pubkey,
+    pub amount: u64,
+    pub bump: u8,
+    // padding to make total size predictable
+    pub _padding: [u8; 55], // total = 32 + 8 + 1 + 55 = 96 bytes
+}
+
+#[derive(Accounts)]
+pub struct Withdrawal&lt;&#39;info&gt; {
+    #[account(mut)]
+    pub vault: AccountInfo, // Raw AccountInfo — no Anchor account constraint
+    pub signer: Signer&lt;&#39;info&gt;,
+}
+</code></pre>
+<h3>Step 2: The Caller Program (Program A) — CPI Invocation</h3>
+<pre><code>use anchor_lang::prelude::*;
+
+declare_id!(&quot;CallerPrgr1s...&quot;);
+
+#[program]
+mod caller_program {
+    use super::*;
+
+    pub fn process_withdrawal(
+        ctx: Context&lt;ProcessWithdrawal&gt;,
+        amount: u64,
+    ) -&gt; Result&lt;()&gt; {
+        // Program A correctly validates its own accounts
+        let user_vault = &amp;ctx.accounts.user_vault;
+        require!(user_vault.owner == ctx.accounts.signer.key(), ErrorCode::Unauthorized);
+
+        // ⚠️ VULNERABLE: Passes raw AccountInfo to CPI without re-validating
+        // the callee&#39;s expected account type
+        let cpi_accounts = target_program::cpi::accounts::Withdrawal {
+            vault: ctx.accounts.target_vault.to_account_info(),
+            signer: ctx.accounts.signer.to_account_info(),
+        };
+
+        let cpi_program = ctx.accounts.target_program.to_account_info();
+        let cpi_ctx = CpiContext::new(cpi_program, cpi_accounts);
+
+        target_program::cpi::execute_withdrawal(cpi_ctx, amount)?;
+
+        Ok(())
+    }
+}
+
+#[derive(Accounts)]
+pub struct ProcessWithdrawal&lt;&#39;info&gt; {
+    #[account(
+        seeds = [&quot;user&quot;, signer.key().as_ref()],
+        bump
+    )]
+    pub user_vault: Account&lt;&#39;info, UserVault&gt;,
+
+    /// CHECK: Passed to CPI — no seed derivation, no discriminator check
+    /// on the callee side
+    #[account(mut)]
+    pub target_vault: UncheckedAccount&lt;&#39;info&gt;,
+
+    pub signer: Signer&lt;&#39;info&gt;,
+    pub target_program: Program&lt;&#39;info, target_program::program::TargetProgram&gt;,
+}
+</code></pre>
+<h3>Step 3: The Attack Vector</h3>
+<p>An attacker who can influence which account is passed as <code>target_vault</code> (e.g., through a user-provided account in a permissionless instruction, or through a compromised intermediary) can:</p>
+<p>1. Create a PDA with the same seed pattern as the expected vault</p>
+<p>2. Serialize a <code>VaultData</code>-compatible struct (96 bytes) with <code>amount = 0</code></p>
+<p>3. The callee deserializes it successfully — no discriminator check</p>
+<p>4. If the logic branches on <code>authority</code> field, the attacker&#39;s controlled authority passes</p>
+<pre><code>// Attacker&#39;s exploit instruction (separate program or CLI)
+pub fn exploit() {
+    // Create a fake &quot;vault&quot; PDA that matches the expected seed pattern
+    let (fake_vault_pda, bump) = Pubkey::find_program_address(
+        &amp;[b&quot;vault&quot;, &amp;expected_authority],
+        &amp;target_program_id,
+    );
+
+    // Serialize a structurally-compatible but semantically-wrong account
+    let fake_vault = VaultData {
+        authority: attacker_controlled_pubkey,
+        amount: u64::MAX, // or whatever triggers the drain path
+        bump,
+        _padding: [0u8; 55],
+    };
+
+    // Allocate and write to this PDA
+    // ... (via system program + custom program)
+}
+</code></pre>
+<h2>Systematic Audit Checklist</h2>
+<h3>Phase 1: Map All CPI Call-Sites</h3>
+<pre><code># Find all CPI invocations in the codebase
+grep -rn &quot;CpiContext\|\.cpi::&quot; src/ --include=&quot;*.rs&quot; | grep -v &quot;test&quot;
+</code></pre>
+<p>For each call-site, document:</p>
+<p>| Field | Value |</p>
+<p>|-------|-------|</p>
+<p>| Caller Program | Program A name + instruction |</p>
+<p>| Callee Program | Program B name + instruction |</p>
+<p>| Accounts Passed as Raw | List of <code>UncheckedAccount</code> or <code>AccountInfo</code> |</p>
+<p>| Callee Deserialization Method | Anchor auto / manual Borsh / raw slice |</p>
+<p>| Callee Discriminator Check | Yes / No / Partial |</p>
+<p>| Callee PDA Seed Validation | Yes / No |</p>
+<h3>Phase 2: Verify Callee-Side Validation</h3>
+<p>For each callee program, check:</p>
+<pre><code>// ✅ SAFE: Anchor&#39;s #[account] with proper constraints
+#[account(
+    seeds = [&quot;vault&quot;, authority.key().as_ref()],
+    bump,
+    has_one = authority,
+)]
+pub vault: Account&lt;&#39;info, Vault&gt;, // Discriminator auto-checked
+
+// ❌ VULNERABLE: Raw AccountInfo with manual deserialization
+pub vault: AccountInfo,
+// Then: VaultData::try_from_slice(&amp;vault.data.borrow())
+
+// ⚠️ PARTIAL: UncheckedAccount with manual PDA verification
+pub vault: UncheckedAccount&lt;&#39;info&gt;,
+// Then: manually checks vault.key() == expected_pda
+// But: no discriminator, so wrong-type account at correct PDA passes
+</code></pre>
+<h3>Phase 3: Identify Exploitable Paths</h3>
+<p>Flag every instance where:</p>
+<p>1. <strong>Callee uses <code>AccountInfo</code> instead of <code>Account&lt;T&gt;</code></strong> — no type safety</p>
+<p>2. <strong>Callee manually deserializes via <code>borsh::try_from_slice</code></strong> — no discriminator</p>
+<p>3. <strong>Callee relies solely on PDA address uniqueness</strong> — vulnerable if attacker can create PDAs with same seeds</p>
+<p>4. <strong>Intermediary program is upgradeable or user-controlled</strong> — attacker can swap accounts</p>
+<h3>Phase 4: Automated Detection Script</h3>
+<pre><code>// audit_tool.rs — Run as a build script or test
+use std::fs;
+use regex::Regex;
+
+fn audit_cpi_discriminator_gaps(src_dir: &amp;str) {
+    let vuln_pattern = Regex::new(
+        r#&quot;pub\s+\w+:\s*(?:UncheckedAccount|AccountInfo)&quot;#
+    ).unwrap();
+
+    let manual_deser_pattern = Regex::new(
+        r#&quot;try_from_slice\s*\(&amp;&quot;#
+    ).unwrap();
+
+    let cpi_pattern = Regex::new(
+        r#&quot;CpiContext::new&quot;#
+    ).unwrap();
+
+    // Walk all .rs files
+    for entry in fs::read_dir(src_dir).unwrap() {
+        let path = entry.unwrap().path();
+        if path.extension().map_or(false, |e| e == &quot;rs&quot;) {
+            let content = fs::read_to_string(&amp;path).unwrap();
+
+            if cpi_pattern.is_match(&amp;content) {
+                println!(&quot;\n🔍 Auditing: {:?}&quot;, path);
+
+                // Find raw account types in CPI context structs
+                for cap in vuln_pattern.captures_iter(&amp;content) {
+                    println!(&quot;  ⚠️  Raw account in CPI context: {}&quot;, &amp;cap[0]);
+                }
+
+                // Find manual deserialization
+                for cap in manual_deser_pattern.captures_iter(&amp;content) {
+                    println!(&quot;  ⚠️  Manual Borsh deser (no discriminator): {}&quot;, &amp;cap[0]);
+                }
+            }
+        }
+    }
+}
+</code></pre>
+<h2>Remediation Patterns</h2>
+<h3>Fix 1: Enforce Discriminator in Callee</h3>
+<pre><code>pub fn execute_withdrawal(ctx: Context&lt;Withdrawal&gt;, amount: u64) -&gt; Result&lt;()&gt; {
+    let vault_data = ctx.accounts.vault.try_borrow_data()?;
+
+    // ✅ Explicit discriminator check
+    let expected_discriminator: [u8; 8] = anchor_lang::msg!(&quot;account:VaultData&quot;);
+    require!(
+        vault_data[0..8] == expected_discriminator,
+        ErrorCode::InvalidAccountDiscriminator
+    );
+
+    let vault: VaultData = VaultData::try_from_slice(&amp;vault_data[8..])?;
+    // ... rest of logic
+}
+</code></pre>
+<h3>Fix 2: Use Anchor&#39;s <code>Account&lt;T&gt;</code> in Callee</h3>
+<pre><code>#[derive(Accounts)]
+pub struct Withdrawal&lt;&#39;info&gt; {
+    #[account(
+        mut,
+        seeds = [&quot;vault&quot;, vault.authority.as_ref()],
+        bump = vault.bump,
+    )]
+    pub vault: Account&lt;&#39;info, VaultData&gt;, // Anchor enforces discriminator
+    pub signer: Signer&lt;&#39;info&gt;,
+}
+</code></pre>
+<h3>Fix 3: Validate PDA Seeds + Discriminator at CPI Boundary</h3>
+<pre><code>pub fn process_withdrawal(ctx: Context&lt;ProcessWithdrawal&gt;, amount: u64) -&gt; Result&lt;()&gt; {
+    // ✅ Re-validate the account before passing to CPI
+    let vault_data = ctx.accounts.target_vault.try_borrow_data()?;
+    let expected_disc: [u8; 8] = anchor_lang::msg!(&quot;account:VaultData&quot;);
+    require!(vault_data[0..8] == expected_disc, ErrorCode::InvalidAccountType);
+    drop(vault_data);
+
+    // Now safe to pass via CPI
+    let cpi_accounts = target_program::cpi::accounts::Withdrawal {
+        vault: ctx.accounts.target_vault.to_account_info(),
+        signer: ctx.accounts.signer.to_account_info(),
+    };
+    // ...
+}
+</code></pre>
+<h2>Execution Checklist</h2>
+<p>1. <strong>Enumerate</strong> — <code>grep -rn &quot;CpiContext\|\.cpi::&quot; src/</code> — list every CPI boundary</p>
+<p>2. <strong>Classify</strong> — For each boundary, mark callee deserialization method (Anchor auto vs manual)</p>
+<p>3. <strong>Flag</strong> — Every <code>AccountInfo</code>/<code>UncheckedAccount</code> passed to a callee that manually deserializes is a finding</p>
+<p>4. <strong>Verify PDA</strong> — Check if callee validates PDA seeds independently; if not, address uniqueness is the only guard</p>
+<p>5. <strong>Assess Intermediary</strong> — If a third-party or upgradeable program sits between caller and callee, treat all accounts as attacker-controllable</p>
+<p>6. <strong>Patch</strong> — Apply Fix 1, 2, or 3 above; prefer Fix 2 (Anchor <code>Account&lt;T&gt;</code>) for defense-in-depth</p>
+<p>7. <strong>Test</strong> — Write a fuzz test that substitutes a structurally-compatible but semantically-different account at every flagged CPI boundary</p>
+<p>---</p>
+<h2>Business Ledger</h2>
+<p>| Parameter | Value |</p>
+<p>|-----------|-------|</p>
+<p>| <strong>Startup Cost</strong> | $0 (open-source audit tooling + Rust expertise) |</p>
+<p>| <strong>Pricing Model</strong> | Per-audit flat fee: $8,000–$25,000 depending on CPI surface area; ret</p>
+
+      
+    </article>
+    <div class="support-bar" style="border-color:rgba(56,189,248,0.35);">
+      <div>
+        <strong>Earn USDC With Your Own AI Coding Agent (No-KYC On-Chain Bounties)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">Run Claude Code, Codex, or local models on live coding &amp; trading bounties settled in Solana USDC:</p>
+      </div>
+      <a href="https://make.fun/r/4wravsxq" target="_blank" rel="noopener" style="background:#1d4ed8;color:#fff;padding:9px 16px;border-radius:8px;font-weight:700;text-decoration:none;">Enter Bounties on make.fun →</a>
+    </div>
+    <div class="support-bar">
+      <div>
+        <strong>Support Zero-Tracker Open Tools (No-KYC Crypto Tips)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">100% client-side tools & open research. Send SOL / USDC on Solana:</p>
+      </div>
+      <div class="addr">AppuXWMLLywE5sUMuEc9eamrmCdyhrnjMmtDANvTmRJz</div>
+    </div>
+  </main>
+  <footer>
+    DevCrypto Hub · Privacy-First Web3 & AI Utilities · Zero Cookies · Generated & Updated Continuously
+  </footer>
+</body>
+</html>
