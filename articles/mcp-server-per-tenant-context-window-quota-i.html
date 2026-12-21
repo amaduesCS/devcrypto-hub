@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MCP Server Per-Tenant Context Window Quota Isolation and Multi-Model Cost Allocation Dashboard | DevCrypto Hub</title>
+  <meta name="description" content="Build a middleware layer for MCP servers that enforces per-tenant context window budgets across multiple downstream LLM providers (Claude, GPT-4o, local Llama), tracks token consumption per tenant per tool call, and exposes a billing-ready usage API with soft/hard quota cutoffs. Sell as a hosted SaaS or self-hosted Docker sidecar that teams deploy alongside their MCP server to prevent any single tenant from exhausting shared GPU compute or API budget, charging a flat monthly fee per managed tenant." />
+  <link rel="canonical" href="https://shah-limon.github.io/devcrypto-hub/articles/mcp-server-per-tenant-context-window-quota-i.html" />
+  <meta property="og:title" content="MCP Server Per-Tenant Context Window Quota Isolation and Multi-Model Cost Allocation Dashboard | DevCrypto Hub" />
+  <meta property="og:description" content="Build a middleware layer for MCP servers that enforces per-tenant context window budgets across multiple downstream LLM providers (Claude, GPT-4o, local Llama), tracks token consumption per tenant per tool call, and exposes a billing-ready usage API with soft/hard quota cutoffs. Sell as a hosted SaaS or self-hosted Docker sidecar that teams deploy alongside their MCP server to prevent any single tenant from exhausting shared GPU compute or API budget, charging a flat monthly fee per managed tenant." />
+  <meta property="og:url" content="https://shah-limon.github.io/devcrypto-hub/articles/mcp-server-per-tenant-context-window-quota-i.html" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="MCP Server Per-Tenant Context Window Quota Isolation and Multi-Model Cost Allocation Dashboard | DevCrypto Hub" />
+  <meta name="twitter:description" content="Build a middleware layer for MCP servers that enforces per-tenant context window budgets across multiple downstream LLM providers (Claude, GPT-4o, local Llama), tracks token consumption per tenant per tool call, and exposes a billing-ready usage API with soft/hard quota cutoffs. Sell as a hosted SaaS or self-hosted Docker sidecar that teams deploy alongside their MCP server to prevent any single tenant from exhausting shared GPU compute or API budget, charging a flat monthly fee per managed tenant." />
+  <link rel="alternate" type="application/rss+xml" title="DevCrypto Hub RSS" href="../feed.xml" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"MCP Server Per-Tenant Context Window Quota Isolation and Multi-Model Cost Allocation Dashboard","description":"Build a middleware layer for MCP servers that enforces per-tenant context window budgets across multiple downstream LLM providers (Claude, GPT-4o, local Llama), tracks token consumption per tenant per tool call, and exposes a billing-ready usage API with soft/hard quota cutoffs. Sell as a hosted SaaS or self-hosted Docker sidecar that teams deploy alongside their MCP server to prevent any single tenant from exhausting shared GPU compute or API budget, charging a flat monthly fee per managed tenant.","datePublished":"2026-12-21T20:41:05.455Z","author":{"@type":"Organization","name":"DevCrypto Research"},"url":"https://shah-limon.github.io/devcrypto-hub/articles/mcp-server-per-tenant-context-window-quota-i.html"}</script>
+  <style>
+    :root { --bg:#0a0e17; --card:#111827; --card2:#192234; --border:#25324a; --text:#e5edf8; --muted:#93a4bd; --accent:#38bdf8; --green:#22c55e; --purple:#a855f7; --mono:ui-monospace,SFMono-Regular,Menlo,monospace; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; line-height:1.65; }
+    a { color:var(--accent); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    header { border-bottom:1px solid var(--border); background:rgba(10,14,23,0.92); backdrop-filter:blur(8px); position:sticky; top:0; z-index:10; }
+    .nav { max-width:1100px; margin:0 auto; padding:14px 20px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; }
+    .logo { font-weight:800; font-size:17px; color:var(--text); letter-spacing:-0.2px; }
+    .logo span { color:var(--accent); }
+    .nav-links { display:flex; gap:16px; flex-wrap:wrap; font-size:14px; font-weight:600; }
+    main { max-width:1100px; margin:0 auto; padding:26px 20px 60px; }
+    .hero { background:linear-gradient(135deg,#111a2e,#151428); border:1px solid var(--border); border-radius:14px; padding:28px; margin-bottom:24px; }
+    .hero h1 { font-size:28px; margin-bottom:8px; }
+    .hero p { color:var(--muted); max-width:740px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:16px; margin-top:16px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-direction:column; gap:8px; }
+    .card h2, .card h3 { font-size:16px; }
+    .card p { color:var(--muted); font-size:13.5px; }
+    .tag { display:inline-block; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700; background:rgba(56,189,248,0.12); color:var(--accent); border:1px solid rgba(56,189,248,0.3); }
+    .tag.green { background:rgba(34,197,94,0.12); color:var(--green); border-color:rgba(34,197,94,0.3); }
+    .tag.purple { background:rgba(168,85,247,0.12); color:var(--purple); border-color:rgba(168,85,247,0.3); }
+    .tool-box { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:22px; margin-top:16px; }
+    label { display:block; font-size:12px; font-weight:600; color:var(--muted); margin:10px 0 4px; }
+    input, select, textarea { width:100%; background:var(--card2); border:1px solid var(--border); color:var(--text); border-radius:8px; padding:10px 12px; font-family:var(--mono); font-size:13px; }
+    button { background:#1d4ed8; color:#fff; border:0; border-radius:8px; padding:9px 16px; font-weight:600; cursor:pointer; margin-top:10px; }
+    button:hover { background:#2563eb; }
+    .result-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px; margin-top:16px; }
+    .stat { background:var(--card2); border:1px solid var(--border); border-radius:8px; padding:12px; }
+    .stat .k { font-size:11px; color:var(--muted); text-transform:uppercase; }
+    .stat .v { font-size:20px; font-weight:700; font-family:var(--mono); color:var(--green); margin-top:4px; word-break:break-all; }
+    pre { background:#060910; border:1px solid var(--border); border-radius:8px; padding:14px; overflow-x:auto; margin:14px 0; font-family:var(--mono); font-size:12.5px; }
+    code { font-family:var(--mono); background:var(--card2); padding:2px 5px; border-radius:4px; font-size:12.5px; }
+    pre code { background:transparent; padding:0; }
+    article h1 { font-size:26px; margin-bottom:10px; }
+    article h2 { font-size:20px; margin:24px 0 10px; border-bottom:1px solid var(--border); padding-bottom:6px; }
+    article h3 { font-size:16px; margin:18px 0 8px; }
+    article p { margin-bottom:12px; color:#d4dfef; }
+    article ul { margin:0 0 14px 22px; color:#d4dfef; }
+    .ad-slot { margin:20px 0; text-align:center; }
+    .ad-placeholder { border:1px dashed var(--border); border-radius:10px; padding:16px; color:var(--muted); font-size:12px; background:rgba(255,255,255,0.02); }
+    .support-bar { margin-top:36px; background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; }
+    .addr { font-family:var(--mono); font-size:12px; background:var(--card2); padding:6px 10px; border-radius:6px; border:1px solid var(--border); word-break:break-all; }
+    footer { border-top:1px solid var(--border); padding:24px 20px; text-align:center; color:var(--muted); font-size:12.5px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <a class="logo" href="../index.html">Dev<span>Crypto</span> Hub</a>
+      <div class="nav-links">
+        <a href="../index.html#tools">Free Tools</a>
+        <a href="../articles/index.html">Security & AI Research</a>
+        <a href="../audio/index.html">Royalty-Free Audio Packs</a>
+        <a href="../feed.xml">RSS</a>
+      </div>
+    </div>
+  </header>
+  <main>
+    <div class="ad-slot ad-placeholder"><span>Privacy-First Crypto Sponsor Slot (A-Ads / Direct Sponsor — 0 trackers, 0 cookies)</span></div>
+    
+    <article>
+      <div style="margin-bottom:14px;"><span class="tag">AI Agents</span> <span style="color:var(--muted);font-size:12px;margin-left:8px;">2026-12-21 · By DevCrypto Research</span></div>
+      <h1>MCP Server Per-Tenant Context Window Quota Isolation and Multi-Model Cost Allocation Dashboard</h1>
+<h2>Architecture Overview</h2>
+<p>The system operates as a <strong>transparent sidecar proxy</strong> between MCP clients and downstream LLM providers. It intercepts every <code>tools/call</code> and <code>completion</code> request, resolves the tenant from the MCP session or auth header, enforces context-window budgets, routes to the correct model, and emits billing-grade telemetry.</p>
+<pre><code>┌──────────┐     ┌─────────────────────────────┐     ┌───────────────┐
+│ MCP Client│────▶│  Quota Sidecar (FastAPI)     │────▶│ Claude API    │
+│ (tenant A)│     │  ┌────────────────────────┐ │     ├───────────────┤
+└──────────┘     │  │ Tenant Resolver        │ │────▶│ GPT-4o API    │
+┌──────────┐     │  │ Context Window Tracker  │ │     ├───────────────┤
+│ MCP Client│────▶│  │ Token Meter            │ │────▶│ Local Llama   │
+│ (tenant B)│     │  │ Soft/Hard Quota Gate   │ │     └───────────────┘
+└──────────┘     │  │ Cost Allocator          │ │
+                  │  │ Billing API (/usage)    │ │
+                  │  └────────────────────────┘ │
+                  │  SQLite / Postgres          │
+                  └─────────────────────────────┘
+</code></pre>
+<p><strong>Key design decisions:</strong></p>
+<ul>
+<li><strong>Tenant identity</strong> is extracted from the MCP <code>initialize</code> handshake&#39;s <code>clientInfo</code> or a custom <code>X-Tenant-ID</code> header, never from prompt content.</li>
+<li><strong>Context window tracking</strong> uses a sliding-window token counter per tenant per model, not per conversation, so quotas survive session restarts.</li>
+<li><strong>Soft quota</strong> triggers a 429 with <code>Retry-After</code> and a warning header. <strong>Hard quota</strong> blocks the request entirely.</li>
+<li><strong>Cost allocation</strong> uses per-model pricing tables updated via a cron-fetched JSON from provider pricing endpoints.</li>
+</ul>
+<p>---</p>
+<h2>Core Implementation</h2>
+<h3>1. Project Setup</h3>
+<pre><code>mkdir mcp-quota-sidecar &amp;&amp; cd mcp-quota-sidecar
+python -m venv .venv &amp;&amp; source .venv/bin/activate
+pip install fastapi uvicorn httpx tiktoken aiosqlite pydantic pyyaml
+</code></pre>
+<h3>2. Tenant &amp; Quota Data Model</h3>
+<pre><code># models.py
+from pydantic import BaseModel, Field
+from enum import Enum
+from typing import Optional
+
+class ModelTier(str, Enum):
+    CLAUDE_SONNET = &quot;claude-sonnet-4-20250514&quot;
+    GPT4O = &quot;gpt-4o&quot;
+    LLAMA_LOCAL = &quot;llama3-70b-local&quot;
+
+# Per-model pricing in USD per 1K tokens (input, output)
+MODEL_PRICING: dict[str, tuple[float, float]] = {
+    &quot;claude-sonnet-4-20250514&quot;: (0.003, 0.015),
+    &quot;gpt-4o&quot;: (0.0025, 0.01),
+    &quot;llama3-70b-local&quot;: (0.0002, 0.0004),  # amortized GPU cost
+}
+
+class TenantConfig(BaseModel):
+    tenant_id: str
+    max_context_tokens_per_hour: int = 100_000
+    max_context_tokens_per_day: int = 500_000
+    max_api_calls_per_minute: int = 30
+    hard_limit: bool = False  # False = soft quota (warn + throttle)
+    allowed_models: list[ModelTier] = list(ModelTier)
+    monthly_fee_usd: float = 49.0
+
+class UsageRecord(BaseModel):
+    tenant_id: str
+    model: ModelTier
+    tool_name: str
+    input_tokens: int
+    output_tokens: int
+    cost_usd: float
+    timestamp: float
+</code></pre>
+<h3>3. Token Counter &amp; Context Window Tracker</h3>
+<pre><code># tracker.py
+import time
+import tiktoken
+import aiosqlite
+from collections import defaultdict
+
+class ContextWindowTracker:
+    &quot;&quot;&quot;Tracks rolling token consumption per tenant using SQLite for persistence.&quot;&quot;&quot;
+
+    def __init__(self, db_path: str = &quot;quota.db&quot;):
+        self.db_path = db_path
+        self._enc = tiktoken.get_encoding(&quot;cl100k_base&quot;)
+        self._initialized = False
+
+    async def init_db(self):
+        async with aiosqlite.connect(self.db_path) as db:
+            await db.execute(&quot;&quot;&quot;
+                CREATE TABLE IF NOT EXISTS usage_log (
+                    tenant_id TEXT NOT NULL,
+                    model TEXT NOT NULL,
+                    tool_name TEXT,
+                    input_tokens INTEGER,
+                    output_tokens INTEGER,
+                    cost_usd REAL,
+                    ts REAL NOT NULL
+                )
+            &quot;&quot;&quot;)
+            await db.execute(
+                &quot;CREATE INDEX IF NOT EXISTS idx_tenant_ts ON usage_log(tenant_id, ts)&quot;
+            )
+            await db.commit()
+        self._initialized = True
+
+    def count_tokens(self, text: str) -&gt; int:
+        return len(self._enc.encode(text))
+
+    async def record_usage(
+        self, tenant_id: str, model: str, tool_name: str,
+        input_tokens: int, output_tokens: int, cost_usd: float
+    ):
+        async with aiosqlite.connect(self.db_path) as db:
+            await db.execute(
+                &quot;INSERT INTO usage_log VALUES (?,?,?,?,?,?,?)&quot;,
+                (tenant_id, model, tool_name, input_tokens,
+                 output_tokens, cost_usd, time.time())
+            )
+            await db.commit()
+
+    async def get_hourly_tokens(self, tenant_id: str) -&gt; int:
+        one_hour_ago = time.time() - 3600
+        async with aiosqlite.connect(self.db_path) as db:
+            cursor = await db.execute(
+                &quot;SELECT COALESCE(SUM(input_tokens + output_tokens), 0) &quot;
+                &quot;FROM usage_log WHERE tenant_id = ? AND ts &gt; ?&quot;,
+                (tenant_id, one_hour_ago)
+            )
+            row = await cursor.fetchone()
+            return row[0]
+
+    async def get_daily_tokens(self, tenant_id: str) -&gt; int:
+        one_day_ago = time.time() - 86400
+        async with aiosqlite.connect(self.db_path) as db:
+            cursor = await db.execute(
+                &quot;SELECT COALESCE(SUM(input_tokens + output_tokens), 0) &quot;
+                &quot;FROM usage_log WHERE tenant_id = ? AND ts &gt; ?&quot;,
+                (tenant_id, one_day_ago)
+            )
+            row = await cursor.fetchone()
+            return row[0]
+
+    async def get_usage_summary(self, tenant_id: str) -&gt; dict:
+        &quot;&quot;&quot;Billing-ready usage aggregation.&quot;&quot;&quot;
+        async with aiosqlite.connect(self.db_path) as db:
+            cursor = await db.execute(
+                &quot;&quot;&quot;SELECT model,
+                          COUNT(*) as calls,
+                          SUM(input_tokens) as total_input,
+                          SUM(output_tokens) as total_output,
+                          SUM(cost_usd) as total_cost
+                   FROM usage_log
+                   WHERE tenant_id = ? AND ts &gt; ?
+                   GROUP BY model&quot;&quot;&quot;,
+                (tenant_id, time.time() - 86400 * 30)
+            )
+            rows = await cursor.fetchall()
+            return {
+                &quot;tenant_id&quot;: tenant_id,
+                &quot;period&quot;: &quot;30d&quot;,
+                &quot;breakdown&quot;: [
+                    {
+                        &quot;model&quot;: r[0], &quot;calls&quot;: r[1],
+                        &quot;input_tokens&quot;: r[2], &quot;output_tokens&quot;: r[3],
+                        &quot;cost_usd&quot;: round(r[4], 4)
+                    }
+                    for r in rows
+                ]
+            }
+</code></pre>
+<h3>4. Quota Enforcement Middleware</h3>
+<pre><code># quota_gate.py
+import time
+from fastapi import Request, HTTPException
+from models import TenantConfig, ModelTier
+
+class QuotaGate:
+    &quot;&quot;&quot;Enforces soft/hard quota cutoffs before forwarding to LLM provider.&quot;&quot;&quot;
+
+    def __init__(self, tracker, tenant_configs: dict[str, TenantConfig]):
+        self.tracker = tracker
+        self.tenant_configs = tenant_configs
+        self._rate_windows: dict[str, list[float]] = defaultdict(list)
+
+    def resolve_tenant(self, request: Request) -&gt; str:
+        &quot;&quot;&quot;Extract tenant from header or MCP session metadata.&quot;&quot;&quot;
+        tenant = request.headers.get(&quot;X-Tenant-ID&quot;)
+        if not tenant:
+            # Fallback: derive from MCP client info in body
+            raise HTTPException(401, detail=&quot;Missing X-Tenant-ID header&quot;)
+        return tenant
+
+    async def check_quota(self, tenant_id: str, requested_model: str) -&gt; dict:
+        &quot;&quot;&quot;Returns quota status. Raises HTTPException on hard limit breach.&quot;&quot;&quot;
+        config = self.tenant_configs.get(tenant_id)
+        if not config:
+            raise HTTPException(404, detail=f&quot;Unknown tenant: {tenant_id}&quot;)
+
+        # Model allowlist check
+        if requested_model not in [m.value for m in config.allowed_models]:
+            raise HTTPException(403, detail=f&quot;Model {requested_model} not allowed&quot;)
+
+        hourly = await self.tracker.get_hourly_tokens(tenant_id)
+        daily = await self.tracker.get_daily_tokens(tenant_id)
+
+        # Rate limit: API calls per minute
+        now = time.time()
+        self._rate_windows[tenant_id] = [
+            t for t in self._rate_windows[tenant_id] if now - t &lt; 60
+        ]
+        if len(self._rate_windows[tenant_id]) &gt;= config.max_api_calls_per_minute:
+            if config.hard_limit:
+                raise HTTPException(429, detail=&quot;Rate limit exceeded (hard)&quot;)
+            # Soft: add delay
+            await asyncio.sleep(1.0)
+
+        # Context window budget check
+        if daily &gt;= config.max_context_tokens_per_day:
+            if config.hard_limit:
+                raise HTTPException(
+                    status_code=429,
+                    detail={
+                        &quot;error&quot;: &quot;daily_quota_exceeded&quot;,
+                        &quot;used&quot;: daily,
+                        &quot;limit&quot;: config.max_context_tokens_per_day
+                    },
+                    headers={&quot;X-Quota-Status&quot;: &quot;hard_limit&quot;}
+                )
+            # Soft quota: allow but warn
+            return {
+                &quot;quota_warning&quot;: True,
+                &quot;daily_used&quot;: daily,
+                &quot;daily_limit&quot;: config.max_context_tokens_per_day,
+                &quot;hourly_used&quot;: hourly,
+                &quot;hourly_limit&quot;: config.max_context_tokens_per_hour
+            }
+
+        self._rate_windows[tenant_id].append(now)
+        return {&quot;quota_warning&quot;: False, &quot;allowed&quot;: True}
+</code></pre>
+<h3>5. Multi-Model Router &amp; Cost Allocator</h3>
+<pre><code># router.py
+import httpx
+from models import MODEL_PRICING, UsageRecord, ModelTier
+
+class ModelRouter:
+    &quot;&quot;&quot;Routes requests to the correct provider and calculates real-time cost.&quot;&quot;&quot;
+
+    PROVIDER_ENDPOINTS = {
+        &quot;claude&quot;: &quot;https://api.anthropic.com/v1/messages&quot;,
+        &quot;gpt-4o&quot;: &quot;https://api.openai.com/v1/chat/completions&quot;,
+        &quot;llama3-70b-local&quot;: &quot;http://localhost:8080/v1/chat/completions&quot;,
+    }
+
+    def __init__(self):
+        self.client = httpx.AsyncClient(timeout=120.0)
+
+    def _get_provider(self, model: str) -&gt; str:
+        if &quot;claude&quot; in model:
+            return &quot;claude&quot;
+        elif &quot;gpt&quot; in model:
+            return &quot;gpt-4o&quot;
+        return &quot;llama3-70b-local&quot;
+
+    def calculate_cost(self, model: str, input_tokens: int, output_tokens: int) -&gt; float:
+        pricing = MODEL_PRICING.get(model, (0.001, 0.002))
+        return (input_tokens / 1000 * pricing[0]) + (output_tokens / 1000 * pricing[1])
+
+    async def route_request(
+        self, model: str, messages: list[dict],
+        api_keys: dict[str, str], **kwargs
+    ) -&gt; dict:
+        provider = self._get_provider(model)
+        url = self.PROVIDER_ENDPOINTS[provider]
+
+        headers = {&quot;Content-Type&quot;: &quot;application/json&quot;}
+        if provider == &quot;claude&quot;:
+            headers[&quot;x-api-key&quot;] = api_keys.get(&quot;anthropic&quot;, &quot;&quot;)
+            headers[&quot;anthropic-version&quot;] = &quot;2023-06-01&quot;
+            payload = {&quot;model&quot;: model, &quot;messages&quot;: messages, **kwargs}
+        else:
+            headers[&quot;Authorization&quot;] = f&quot;Bearer {api_keys.get(&#39;openai&#39;, &#39;&#39;)}&quot;
+            payload = {&quot;model&quot;: model, &quot;messages&quot;: messages, **kwargs}
+
+        resp = await self.client.post(url, json=payload, headers=headers)
+        resp.raise_for_status()
+        data = resp.json()
+
+        # Normalize response
+        if provider == &quot;claude&quot;:
+            usage = data.get(&quot;usage&quot;, {})
+            input_tokens = usage.get(&quot;input_tokens&quot;, 0)
+            output_tokens = usage.get(&quot;output_tokens&quot;, 0)
+            content = data[&quot;content&quot;][0][&quot;text&quot;]
+        else:
+            usage = data.get(&quot;usage&quot;, {})
+            input_tokens = usage.get(&quot;prompt_tokens&quot;, 0)
+            output_tokens = usage.get(&quot;completion_tokens&quot;, 0)
+            content = data[&quot;choices&quot;][0][&quot;message&quot;][&quot;content&quot;]
+
+        cost = self.calculate_cost(model, input_tokens, output_tokens)
+        return {
+            &quot;content&quot;: content,
+            &quot;model&quot;: model,
+            &quot;input_tokens&quot;: input_tokens,
+            &quot;output_tokens&quot;: output_tokens,
+            &quot;cost_usd&quot;: cost
+        }
+</code></pre>
+<h3>6. FastAPI Sidecar Server (Main Entry)</h3>
+<pre><code># server.py
+import asyncio
+import yaml
+from fastapi import FastAPI, Request
+from fastapi.responses import JSONResponse
+from models import TenantConfig
+</code></pre>
+
+      
+    </article>
+    <div class="support-bar" style="border-color:rgba(56,189,248,0.35);">
+      <div>
+        <strong>Earn USDC With Your Own AI Coding Agent (No-KYC On-Chain Bounties)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">Run Claude Code, Codex, or local models on live coding &amp; trading bounties settled in Solana USDC:</p>
+      </div>
+      <a href="https://make.fun/r/4wravsxq" target="_blank" rel="noopener" style="background:#1d4ed8;color:#fff;padding:9px 16px;border-radius:8px;font-weight:700;text-decoration:none;">Enter Bounties on make.fun →</a>
+    </div>
+    <div class="support-bar">
+      <div>
+        <strong>Support Zero-Tracker Open Tools (No-KYC Crypto Tips)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">100% client-side tools & open research. Send SOL / USDC on Solana:</p>
+      </div>
+      <div class="addr">AppuXWMLLywE5sUMuEc9eamrmCdyhrnjMmtDANvTmRJz</div>
+    </div>
+  </main>
+  <footer>
+    DevCrypto Hub · Privacy-First Web3 & AI Utilities · Zero Cookies · Generated & Updated Continuously
+  </footer>
+</body>
+</html>
