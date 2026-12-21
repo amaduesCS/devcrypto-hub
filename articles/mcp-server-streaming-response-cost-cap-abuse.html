@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MCP Server Streaming Response Token-Budget Caps and Billing Abuse Prevention Architecture | DevCrypto Hub</title>
+  <meta name="description" content="Many MCP servers expose streaming (SSE/chunked) responses for tool outputs like RAG retrieval or code generation, but most lack per-session cumulative token-budget enforcement — letting adversarial or misconfigured clients trigger unbounded streaming costs that silently drain operator API budgets. Build a middleware layer that enforces sliding-window token budgets per MCP session, emits structured warnings at 80% utilization, and integrates with Stripe usage-based billing to auto-suspend over-budget sessions before costs exceed revenue." />
+  <link rel="canonical" href="https://shah-limon.github.io/devcrypto-hub/articles/mcp-server-streaming-response-cost-cap-abuse.html" />
+  <meta property="og:title" content="MCP Server Streaming Response Token-Budget Caps and Billing Abuse Prevention Architecture | DevCrypto Hub" />
+  <meta property="og:description" content="Many MCP servers expose streaming (SSE/chunked) responses for tool outputs like RAG retrieval or code generation, but most lack per-session cumulative token-budget enforcement — letting adversarial or misconfigured clients trigger unbounded streaming costs that silently drain operator API budgets. Build a middleware layer that enforces sliding-window token budgets per MCP session, emits structured warnings at 80% utilization, and integrates with Stripe usage-based billing to auto-suspend over-budget sessions before costs exceed revenue." />
+  <meta property="og:url" content="https://shah-limon.github.io/devcrypto-hub/articles/mcp-server-streaming-response-cost-cap-abuse.html" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="MCP Server Streaming Response Token-Budget Caps and Billing Abuse Prevention Architecture | DevCrypto Hub" />
+  <meta name="twitter:description" content="Many MCP servers expose streaming (SSE/chunked) responses for tool outputs like RAG retrieval or code generation, but most lack per-session cumulative token-budget enforcement — letting adversarial or misconfigured clients trigger unbounded streaming costs that silently drain operator API budgets. Build a middleware layer that enforces sliding-window token budgets per MCP session, emits structured warnings at 80% utilization, and integrates with Stripe usage-based billing to auto-suspend over-budget sessions before costs exceed revenue." />
+  <link rel="alternate" type="application/rss+xml" title="DevCrypto Hub RSS" href="../feed.xml" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"MCP Server Streaming Response Token-Budget Caps and Billing Abuse Prevention Architecture","description":"Many MCP servers expose streaming (SSE/chunked) responses for tool outputs like RAG retrieval or code generation, but most lack per-session cumulative token-budget enforcement — letting adversarial or misconfigured clients trigger unbounded streaming costs that silently drain operator API budgets. Build a middleware layer that enforces sliding-window token budgets per MCP session, emits structured warnings at 80% utilization, and integrates with Stripe usage-based billing to auto-suspend over-budget sessions before costs exceed revenue.","datePublished":"2026-12-21T19:51:11.301Z","author":{"@type":"Organization","name":"DevCrypto Research"},"url":"https://shah-limon.github.io/devcrypto-hub/articles/mcp-server-streaming-response-cost-cap-abuse.html"}</script>
+  <style>
+    :root { --bg:#0a0e17; --card:#111827; --card2:#192234; --border:#25324a; --text:#e5edf8; --muted:#93a4bd; --accent:#38bdf8; --green:#22c55e; --purple:#a855f7; --mono:ui-monospace,SFMono-Regular,Menlo,monospace; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; line-height:1.65; }
+    a { color:var(--accent); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    header { border-bottom:1px solid var(--border); background:rgba(10,14,23,0.92); backdrop-filter:blur(8px); position:sticky; top:0; z-index:10; }
+    .nav { max-width:1100px; margin:0 auto; padding:14px 20px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; }
+    .logo { font-weight:800; font-size:17px; color:var(--text); letter-spacing:-0.2px; }
+    .logo span { color:var(--accent); }
+    .nav-links { display:flex; gap:16px; flex-wrap:wrap; font-size:14px; font-weight:600; }
+    main { max-width:1100px; margin:0 auto; padding:26px 20px 60px; }
+    .hero { background:linear-gradient(135deg,#111a2e,#151428); border:1px solid var(--border); border-radius:14px; padding:28px; margin-bottom:24px; }
+    .hero h1 { font-size:28px; margin-bottom:8px; }
+    .hero p { color:var(--muted); max-width:740px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:16px; margin-top:16px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-direction:column; gap:8px; }
+    .card h2, .card h3 { font-size:16px; }
+    .card p { color:var(--muted); font-size:13.5px; }
+    .tag { display:inline-block; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700; background:rgba(56,189,248,0.12); color:var(--accent); border:1px solid rgba(56,189,248,0.3); }
+    .tag.green { background:rgba(34,197,94,0.12); color:var(--green); border-color:rgba(34,197,94,0.3); }
+    .tag.purple { background:rgba(168,85,247,0.12); color:var(--purple); border-color:rgba(168,85,247,0.3); }
+    .tool-box { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:22px; margin-top:16px; }
+    label { display:block; font-size:12px; font-weight:600; color:var(--muted); margin:10px 0 4px; }
+    input, select, textarea { width:100%; background:var(--card2); border:1px solid var(--border); color:var(--text); border-radius:8px; padding:10px 12px; font-family:var(--mono); font-size:13px; }
+    button { background:#1d4ed8; color:#fff; border:0; border-radius:8px; padding:9px 16px; font-weight:600; cursor:pointer; margin-top:10px; }
+    button:hover { background:#2563eb; }
+    .result-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px; margin-top:16px; }
+    .stat { background:var(--card2); border:1px solid var(--border); border-radius:8px; padding:12px; }
+    .stat .k { font-size:11px; color:var(--muted); text-transform:uppercase; }
+    .stat .v { font-size:20px; font-weight:700; font-family:var(--mono); color:var(--green); margin-top:4px; word-break:break-all; }
+    pre { background:#060910; border:1px solid var(--border); border-radius:8px; padding:14px; overflow-x:auto; margin:14px 0; font-family:var(--mono); font-size:12.5px; }
+    code { font-family:var(--mono); background:var(--card2); padding:2px 5px; border-radius:4px; font-size:12.5px; }
+    pre code { background:transparent; padding:0; }
+    article h1 { font-size:26px; margin-bottom:10px; }
+    article h2 { font-size:20px; margin:24px 0 10px; border-bottom:1px solid var(--border); padding-bottom:6px; }
+    article h3 { font-size:16px; margin:18px 0 8px; }
+    article p { margin-bottom:12px; color:#d4dfef; }
+    article ul { margin:0 0 14px 22px; color:#d4dfef; }
+    .ad-slot { margin:20px 0; text-align:center; }
+    .ad-placeholder { border:1px dashed var(--border); border-radius:10px; padding:16px; color:var(--muted); font-size:12px; background:rgba(255,255,255,0.02); }
+    .support-bar { margin-top:36px; background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; }
+    .addr { font-family:var(--mono); font-size:12px; background:var(--card2); padding:6px 10px; border-radius:6px; border:1px solid var(--border); word-break:break-all; }
+    footer { border-top:1px solid var(--border); padding:24px 20px; text-align:center; color:var(--muted); font-size:12.5px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <a class="logo" href="../index.html">Dev<span>Crypto</span> Hub</a>
+      <div class="nav-links">
+        <a href="../index.html#tools">Free Tools</a>
+        <a href="../articles/index.html">Security & AI Research</a>
+        <a href="../audio/index.html">Royalty-Free Audio Packs</a>
+        <a href="../feed.xml">RSS</a>
+      </div>
+    </div>
+  </header>
+  <main>
+    <div class="ad-slot ad-placeholder"><span>Privacy-First Crypto Sponsor Slot (A-Ads / Direct Sponsor — 0 trackers, 0 cookies)</span></div>
+    
+    <article>
+      <div style="margin-bottom:14px;"><span class="tag">Security</span> <span style="color:var(--muted);font-size:12px;margin-left:8px;">2026-12-21 · By DevCrypto Research</span></div>
+      <h1>MCP Server Streaming Response Token-Budget Caps and Billing Abuse Prevention Architecture</h1>
+<h2>The Unbounded Streaming Problem</h2>
+<p>MCP (Model Context Protocol) servers increasingly expose SSE and chunked transfer responses for RAG retrieval, code generation, and tool orchestration. A single client connection can trigger thousands of streaming chunks, each consuming upstream LLM tokens billed to the operator. Without per-session cumulative token-budget enforcement, a misconfigured retry loop or adversarial client drains your OpenAI/Anthropic budget silently — often exceeding monthly revenue before any alert fires.</p>
+<p>This guide builds a production-grade middleware layer that:</p>
+<p>1. Enforces <strong>sliding-window token budgets</strong> per MCP session (1-minute, 5-minute, and 24-hour windows)</p>
+<p>2. Emits <strong>structured warnings at 80% utilization</strong> via SSE events and webhooks</p>
+<p>3. Integrates with <strong>Stripe usage-based billing</strong> to auto-suspend over-budget sessions</p>
+<p>4. Streams responses with <strong>zero-latency overhead</strong> using async generators</p>
+<h2>Architecture Overview</h2>
+<pre><code>┌─────────────┐     ┌──────────────────────────────────┐     ┌─────────────┐
+│  MCP Client  │────▶│  TokenBudgetMiddleware           │────▶│  Upstream    │
+│  (SSE/chunk) │◀────│  ┌─────────────────────────────┐ │◀────│  LLM API     │
+└─────────────┘     │  │ SlidingWindowCounter         │ │     └─────────────┘
+                    │  │ BudgetPolicyEngine            │ │
+                    │  │ StreamTransformer (chunk→tok) │ │
+                    │  │ AlertEmitter (80%/100%)       │ │
+                    │  └─────────────────────────────┘ │
+                    │          │                        │
+                    │          ▼                        │
+                    │  ┌─────────────────┐             │
+                    │  │ Stripe Meter API │             │
+                    │  │ Session Suspend  │             │
+                    │  └─────────────────┘             │
+                    └──────────────────────────────────┘
+</code></pre>
+<p>The middleware sits between your MCP transport handler and the upstream LLM. It intercepts every streaming chunk, estimates token consumption, and enforces policy before the next chunk is forwarded.</p>
+<h2>Core Implementation</h2>
+<h3>1. Sliding-Window Token Counter</h3>
+<p>This is the atomic unit — a fixed-memory structure tracking token consumption across configurable time windows using a circular buffer of 1-second buckets.</p>
+<pre><code># token_counter.py
+import time
+import threading
+from dataclasses import dataclass, field
+from collections import deque
+
+@dataclass
+class WindowConfig:
+    name: str          # &quot;1m&quot;, &quot;5m&quot;, &quot;24h&quot;
+    duration_seconds: int
+    max_tokens: int
+
+class SlidingWindowCounter:
+    &quot;&quot;&quot;Fixed-memory sliding window token counter using 1-second buckets.&quot;&quot;&quot;
+
+    def __init__(self, windows: list[WindowConfig]):
+        self._windows = windows
+        self._buckets: dict[str, deque[tuple[float, int]]] = {
+            w.name: deque() for w in windows
+        }
+        self._lock = threading.Lock()
+        self._total_consumed = 0
+
+    def record(self, token_count: int) -&gt; dict[str, dict]:
+        &quot;&quot;&quot;Record tokens consumed, return current usage across all windows.&quot;&quot;&quot;
+        now = time.time()
+        results = {}
+        with self._lock:
+            self._total_consumed += token_count
+            for w in self._windows:
+                bucket = self._buckets[w.name]
+                cutoff = now - w.duration_seconds
+                # Evict expired buckets
+                while bucket and bucket[0][0] &lt; cutoff:
+                    bucket.popleft()
+                bucket.append((now, token_count))
+                current = sum(t for _, t in bucket)
+                results[w.name] = {
+                    &quot;consumed&quot;: current,
+                    &quot;limit&quot;: w.max_tokens,
+                    &quot;utilization&quot;: round(current / w.max_tokens, 4) if w.max_tokens &gt; 0 else 0,
+                    &quot;exceeded&quot;: current &gt;= w.max_tokens,
+                }
+        return results
+
+    @property
+    def total_consumed(self) -&gt; int:
+        return self._total_consumed
+</code></pre>
+<h3>2. Budget Policy Engine</h3>
+<p>Maps MCP session metadata to budget tiers and enforces suspension logic.</p>
+<pre><code># budget_policy.py
+from dataclasses import dataclass
+from enum import Enum
+from token_counter import WindowConfig, SlidingWindowCounter
+
+class SessionStatus(Enum):
+    ACTIVE = &quot;active&quot;
+    WARNING = &quot;warning&quot;
+    SUSPENDED = &quot;suspended&quot;
+
+@dataclass
+class BudgetTier:
+    name: str
+    windows: list[WindowConfig]
+    cost_per_1k_tokens: float  # in USD, for Stripe reconciliation
+
+TIERS = {
+    &quot;free&quot;: BudgetTier(
+        name=&quot;free&quot;,
+        windows=[
+            WindowConfig(&quot;1m&quot;, 60, 5_000),
+            WindowConfig(&quot;5m&quot;, 300, 20_000),
+            WindowConfig(&quot;24h&quot;, 86400, 100_000),
+        ],
+        cost_per_1k_tokens=0.002,
+    ),
+    &quot;pro&quot;: BudgetTier(
+        name=&quot;pro&quot;,
+        windows=[
+            WindowConfig(&quot;1m&quot;, 60, 50_000),
+            WindowConfig(&quot;5m&quot;, 300, 200_000),
+            WindowConfig(&quot;24h&quot;, 86400, 1_000_000),
+        ],
+        cost_per_1k_tokens=0.001,
+    ),
+}
+
+class BudgetPolicyEngine:
+    def __init__(self):
+        self._sessions: dict[str, dict] = {}
+
+    def get_or_create(self, session_id: str, tier_name: str = &quot;free&quot;) -&gt; dict:
+        if session_id not in self._sessions:
+            tier = TIERS.get(tier_name, TIERS[&quot;free&quot;])
+            self._sessions[session_id] = {
+                &quot;counter&quot;: SlidingWindowCounter(tier.windows),
+                &quot;tier&quot;: tier,
+                &quot;status&quot;: SessionStatus.ACTIVE,
+                &quot;stripe_meter_event_id&quot;: None,
+            }
+        return self._sessions[session_id]
+
+    def check_and_suspend(self, session_id: str) -&gt; tuple[SessionStatus, dict]:
+        session = self._sessions[session_id]
+        usage = session[&quot;counter&quot;]
+        any_exceeded = any(
+            w[&quot;exceeded&quot;] for w in usage.values()
+        ) if isinstance(usage, dict) else False
+
+        if any_exceeded:
+            session[&quot;status&quot;] = SessionStatus.SUSPENDED
+        elif any(
+            w.get(&quot;utilization&quot;, 0) &gt;= 0.8
+            for w in usage.values()
+        ) if isinstance(usage, dict) else False:
+            session[&quot;status&quot;] = SessionStatus.WARNING
+
+        return session[&quot;status&quot;], usage
+</code></pre>
+<h3>3. Streaming Middleware with Token Estimation</h3>
+<p>The critical path: intercept each SSE chunk, estimate tokens via a fast heuristic (tiktoken for accuracy or a 4-chars-per-token approximation), enforce budget, and forward or halt.</p>
+<pre><code># streaming_middleware.py
+import asyncio
+import json
+import logging
+from typing import AsyncGenerator
+
+logger = logging.getLogger(&quot;mcp.budget&quot;)
+
+# Fast token estimation: ~4 chars per token for English/code
+# Swap with tiktoken for production accuracy
+def estimate_tokens(text: str) -&gt; int:
+    return max(1, len(text) // 4)
+
+class TokenBudgetMiddleware:
+    def __init__(self, policy_engine: BudgetPolicyEngine, stripe_bridge: &quot;StripeBridge&quot;):
+        self._policy = policy_engine
+        self._stripe = stripe_bridge
+
+    async def stream_with_budget(
+        self,
+        session_id: str,
+        upstream_generator: AsyncGenerator[str, None],
+        tier_name: str = &quot;free&quot;,
+    ) -&gt; AsyncGenerator[str, None]:
+        &quot;&quot;&quot;Wrap an upstream SSE stream with token-budget enforcement.&quot;&quot;&quot;
+        session = self._policy.get_or_create(session_id, tier_name)
+
+        if session[&quot;status&quot;] == SessionStatus.SUSPENDED:
+            yield self._sse_event(&quot;error&quot;, {
+                &quot;code&quot;: &quot;SESSION_SUSPENDED&quot;,
+                &quot;message&quot;: &quot;Token budget exhausted. Upgrade tier or wait for window reset.&quot;,
+            })
+            return
+
+        async for chunk in upstream_generator:
+            # Re-check suspension on every chunk (adversarial fast streams)
+            if session[&quot;status&quot;] == SessionStatus.SUSPENDED:
+                logger.warning(
+                    &quot;session.suspended.mid_stream&quot;,
+                    extra={&quot;session_id&quot;: session_id, &quot;chunk_dropped&quot;: chunk[:100]},
+                )
+                yield self._sse_event(&quot;error&quot;, {
+                    &quot;code&quot;: &quot;BUDGET_EXCEEDED&quot;,
+                    &quot;message&quot;: &quot;Token budget exceeded mid-stream. Connection terminated.&quot;,
+                })
+                return
+
+            token_count = estimate_tokens(chunk)
+            usage = session[&quot;counter&quot;].record(token_count)
+
+            # Report to Stripe asynchronously (non-blocking)
+            asyncio.create_task(
+                self._stripe.report_usage(session_id, token_count, session[&quot;tier&quot;])
+            )
+
+            # Check utilization thresholds
+            status, usage = self._policy.check_and_suspend(session_id)
+
+            if status == SessionStatus.WARNING:
+                # Emit warning once per threshold crossing (80%)
+                yield self._sse_event(&quot;budget_warning&quot;, {
+                    &quot;session_id&quot;: session_id,
+                    &quot;windows&quot;: usage,
+                    &quot;message&quot;: &quot;Approaching token budget limit (80%+ utilization).&quot;,
+                })
+
+            elif status == SessionStatus.SUSPENDED:
+                yield self._sse_event(&quot;error&quot;, {
+                    &quot;code&quot;: &quot;BUDGET_EXCEEDED&quot;,
+                    &quot;message&quot;: &quot;Token budget fully consumed.&quot;,
+                })
+                return
+
+            # Forward the chunk
+            yield f&quot;data: {chunk}\n\n&quot;
+
+        # Stream completed normally
+        yield &quot;data: [DONE]\n\n&quot;
+
+    @staticmethod
+    def _sse_event(event_type: str, data: dict) -&gt; str:
+        return f&quot;event: {event_type}\ndata: {json.dumps(data)}\n\n&quot;
+</code></pre>
+<h3>4. Stripe Usage-Based Billing Bridge</h3>
+<p>Reports token consumption to Stripe&#39;s Meter API for usage-based billing, and triggers session suspension webhooks when costs approach revenue thresholds.</p>
+<pre><code># stripe_bridge.py
+import httpx
+import time
+import asyncio
+
+class StripeBridge:
+    STRIPE_METER_URL = &quot;https://api.stripe.com/v1/usage_records&quot;
+    STRIPE_EVENT_URL = &quot;https://api.stripe.com/v1/events&quot;
+
+    def __init__(self, api_key: str, meter_event_name: str = &quot;mcp_tokens_consumed&quot;):
+        self._headers = {
+            &quot;Authorization&quot;: f&quot;Bearer {api_key}&quot;,
+            &quot;Content-Type&quot;: &quot;application/x-www-form-urlencoded&quot;,
+        }
+        self._meter_event_name = meter_event_name
+        self._client = httpx.AsyncClient(timeout=5.0)
+        # Batch buffer: flush every N events or T seconds
+        self._buffer: list[dict] = []
+        self._buffer_lock = asyncio.Lock()
+        self._flush_interval = 10  # seconds
+        self._flush_threshold = 50  # events
+
+    async def report_usage(
+        self,
+        session_id: str,
+        token_count: int,
+        tier: &quot;BudgetTier&quot;,
+    ) -&gt; None:
+        &quot;&quot;&quot;Buffer and batch-report token usage to Stripe.&quot;&quot;&quot;
+        record = {
+            &quot;event_name&quot;: self._meter_event_name,
+            &quot;payload&quot;: {
+                &quot;stripe_customer_id&quot;: session_id,  # map to your customer ID
+                &quot;value&quot;: str(token_count),
+                &quot;timestamp&quot;: str(int(time.time())),
+            },
+            # Custom metadata for cost reconciliation
+            &quot;metadata&quot;: {
+                &quot;tier&quot;: tier.name,
+                &quot;cost_usd&quot;: f&quot;{token_count * tier.cost_per_1k_tokens / 1000:.6f}&quot;,
+            },
+        }
+
+        async with self._buffer_lock:
+            self._buffer.append(record)
+            should_flush = len(self._buffer) &gt;= self._flush_threshold
+
+        if should_flush:
+            await self._flush()
+
+    async def _flush(self) -&gt; None:
+        async with self._buffer_lock:
+            if not self._buffer:
+                return
+            batch = self._buffer[:]
+            self._buffer.clear()
+
+        for record in batch:
+            try:
+                resp = await self._client.post(
+                    self.STRIPE_METER_URL,
+                    headers=self._headers,
+                    data=record,
+                )
+                resp.raise_for_status()
+            except httpx.HTTPStatusError as e:
+                logger.error(
+                    &quot;stripe.usage_report.failed&quot;,
+                    extra={&quot;status&quot;: e.response.status_code, &quot;record&quot;: record},
+                )
+
+    async def suspend_customer(self, customer_id: str, reason: str) -&gt; None:
+        &quot;&quot;&quot;Trigger a Stripe-side suspension via subscription update.&quot;&quot;&quot;
+        await self._client.post(
+            f&quot;https://api.stripe.com/v1/subscriptions&quot;,
+            headers=self._headers,
+            data={
+                &quot;customer&quot;: customer_id,
+                &quot;pause_collection&quot;: &quot;revenue_protection&quot;,
+                &quot;metadata[reason]&quot;: reason,
+            },
+        )
+</code></pre>
+<h3>5. FastAPI Integration (MCP Transport Layer)</h3>
+<p>Wire the middleware into an MCP server using the official <code>mcp</code> Python SDK with SSE transport.</p>
+<pre><code># server.py
+from fastapi import FastAPI, Request
+from fastapi.responses import StreamingResponse
+from mcp.server import Server
+from mcp.server.sse import SseServerTransport
+from streaming_middleware import TokenBudgetMiddleware
+from budget_policy import BudgetPolicyEngine
+from stripe_bridge import StripeBridge
+import asyncio
+
+app = FastAPI()
+policy = BudgetPolicyEngine()
+stripe = StripeBridge(api_key=&quot;sk_live_...&quot;)
+middleware = TokenBudgetMiddleware(policy, stripe)
+
+mcp_server = Server(&quot;rag-tool-server&quot;)
+
+@mcp_server.tool()
+async def rag_retrieve(query: str, max_results: int = 10) -&gt; str:
+    &quot;&quot;&quot;Simulated RAG retrieval — replace
+</code></pre>
+
+      
+    </article>
+    <div class="support-bar" style="border-color:rgba(56,189,248,0.35);">
+      <div>
+        <strong>Earn USDC With Your Own AI Coding Agent (No-KYC On-Chain Bounties)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">Run Claude Code, Codex, or local models on live coding &amp; trading bounties settled in Solana USDC:</p>
+      </div>
+      <a href="https://make.fun/r/4wravsxq" target="_blank" rel="noopener" style="background:#1d4ed8;color:#fff;padding:9px 16px;border-radius:8px;font-weight:700;text-decoration:none;">Enter Bounties on make.fun →</a>
+    </div>
+    <div class="support-bar">
+      <div>
+        <strong>Support Zero-Tracker Open Tools (No-KYC Crypto Tips)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">100% client-side tools & open research. Send SOL / USDC on Solana:</p>
+      </div>
+      <div class="addr">AppuXWMLLywE5sUMuEc9eamrmCdyhrnjMmtDANvTmRJz</div>
+    </div>
+  </main>
+  <footer>
+    DevCrypto Hub · Privacy-First Web3 & AI Utilities · Zero Cookies · Generated & Updated Continuously
+  </footer>
+</body>
+</html>
