@@ -4,9 +4,9 @@
 
 라이브 사이트: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah-limon.github.io/devcrypto-hub/feed.xml** | AI 인덱스: **https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% 브라우저 로컬 실행 · 로그인/쿠키 없음. **50개 개발자 유틸리티**, **46개 보안·AI 수익화 가이드**, **7개 로열티 프리 오디오 팩** 무료 제공.
+> 100% 브라우저 로컬 실행 · 로그인/쿠키 없음. **51개 개발자 유틸리티**, **46개 보안·AI 수익화 가이드**, **7개 로열티 프리 오디오 팩** 무료 제공.
 
-## 무료 온라인 도구 (50개 라이브)
+## 무료 온라인 도구 (51개 라이브)
 - **[Solana Lamports, SOL & Priority Fee Calculator](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html)** (`Solana`) — Convert SOL to Lamports, estimate Solana compute unit priority fees in micro-lamports, and calculate USD cost instantly.
 - **[EVM Wei / Gwei / ETH & Gas Cost Calculator](https://shah-limon.github.io/devcrypto-hub/tools/evm-gas-calculator.html)** (`EVM / Solidity`) — Convert Wei, Gwei, and ETH accurately and estimate EIP-1559 Ethereum, Base, and Arbitrum transaction gas costs.
 - **[DeFi Impermanent Loss & APY/APR Compounding Calculator](https://shah-limon.github.io/devcrypto-hub/tools/defi-il-calculator.html)** (`DeFi Math`) — Simulate Uniswap v2/v3 / Raydium 50-50 liquidity pool impermanent loss vs HODL and compute exact daily compounding APY.
@@ -31,6 +31,7 @@
 - **[Quantum Readiness Risk Checker for Chains](https://shah-limon.github.io/devcrypto-hub/tools/quantum-chain-risk-checker.html)** (`Security`) — Input a chain name to see its quantum exposure status, key exposure timeline, and proposed post-quantum migration scheme from DefiLlama data
 - **[Prompt Injection Attack Surface Tester & Scorer (Free)](https://shah-limon.github.io/devcrypto-hub/tools/prompt-injection-surface-tester.html)** (`AI Agents`) — Test your AI agent's system prompt against 20+ categorized prompt injection attacks instantly. Get a security score and hardening recommendations—free, no signup, runs in your browser.
 - **[Perpetual Funding Rate PnL & Profit Balancer Calculator](https://shah-limon.github.io/devcrypto-hub/tools/perps-funding-rate-pnl-calculator-profit-bal.html)** (`DeFi`) — Calculate accumulated funding rate PnL across multiple periods for any perp position size, simulate compound funding scenarios, and preview the profit-balancer mechanism used by GMX and similar protocols.
+- **[Perpetual Funding Rate PnL Calculator & Liquidation Distance Estimator](https://shah-limon.github.io/devcrypto-hub/tools/perp-funding-rate-calculator-liquidation-dis.html)** (`DeFi`) — Calculate cumulative perp funding rate payments, breakeven holding duration, and liquidation distance with cross-margin or isolated-margin logic directly in your browser.
 - **[Nostr NIP-44 DM Key Rotation & Conversation Migration Auditor](https://shah-limon.github.io/devcrypto-hub/tools/nostr-nip44-encrypted-dm-key-rotation-migrat.html)** (`Security`) — Client-side auditor that validates NIP-44 v2 encrypted DM payloads, checks key rotation continuity, and detects message replay or nonce reuse across rotated Nostr identities without any backend.
 - **[Nostr NIP-05 DNS Verification Validator](https://shah-limon.github.io/devcrypto-hub/tools/nostr-nip05-dns-verification-validator.html)** (`DevTools`) — Instantly validate, debug, and generate NIP-05 DNS identifier records (`.well-known/nostr.json`) for your Nostr public key with live fetch verification.
 - **[MCP Tool Schema Validator & JSON Schema Linter](https://shah-limon.github.io/devcrypto-hub/tools/mcp-tool-schema-validator.html)** (`AI Agents`) — Validate MCP tool definitions against JSON Schema, catch unsafe input patterns, and generate hardened schemas in your browser.
