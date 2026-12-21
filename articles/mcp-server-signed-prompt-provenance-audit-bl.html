@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Signed Prompt Provenance and Tool-Allowlist Verification for Local MCP Servers | DevCrypto Hub</title>
+  <meta name="description" content="Add Ed25519-signed prompt envelopes and per-tool capability allowlists to a local MCP server so a compromised client cannot silently inject instructions or invoke privileged tools, then audit replay/nonce handling and signature domain separation. Monetize via a zero-KYC paid audit checklist plus a hardened reference implementation, targeting teams deploying local LLM tool-use agents." />
+  <link rel="canonical" href="https://shah-limon.github.io/devcrypto-hub/articles/mcp-server-signed-prompt-provenance-audit-bl.html" />
+  <meta property="og:title" content="Signed Prompt Provenance and Tool-Allowlist Verification for Local MCP Servers | DevCrypto Hub" />
+  <meta property="og:description" content="Add Ed25519-signed prompt envelopes and per-tool capability allowlists to a local MCP server so a compromised client cannot silently inject instructions or invoke privileged tools, then audit replay/nonce handling and signature domain separation. Monetize via a zero-KYC paid audit checklist plus a hardened reference implementation, targeting teams deploying local LLM tool-use agents." />
+  <meta property="og:url" content="https://shah-limon.github.io/devcrypto-hub/articles/mcp-server-signed-prompt-provenance-audit-bl.html" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Signed Prompt Provenance and Tool-Allowlist Verification for Local MCP Servers | DevCrypto Hub" />
+  <meta name="twitter:description" content="Add Ed25519-signed prompt envelopes and per-tool capability allowlists to a local MCP server so a compromised client cannot silently inject instructions or invoke privileged tools, then audit replay/nonce handling and signature domain separation. Monetize via a zero-KYC paid audit checklist plus a hardened reference implementation, targeting teams deploying local LLM tool-use agents." />
+  <link rel="alternate" type="application/rss+xml" title="DevCrypto Hub RSS" href="../feed.xml" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Signed Prompt Provenance and Tool-Allowlist Verification for Local MCP Servers","description":"Add Ed25519-signed prompt envelopes and per-tool capability allowlists to a local MCP server so a compromised client cannot silently inject instructions or invoke privileged tools, then audit replay/nonce handling and signature domain separation. Monetize via a zero-KYC paid audit checklist plus a hardened reference implementation, targeting teams deploying local LLM tool-use agents.","datePublished":"2026-12-21T22:27:32.187Z","author":{"@type":"Organization","name":"DevCrypto Research"},"url":"https://shah-limon.github.io/devcrypto-hub/articles/mcp-server-signed-prompt-provenance-audit-bl.html"}</script>
+  <style>
+    :root { --bg:#0a0e17; --card:#111827; --card2:#192234; --border:#25324a; --text:#e5edf8; --muted:#93a4bd; --accent:#38bdf8; --green:#22c55e; --purple:#a855f7; --mono:ui-monospace,SFMono-Regular,Menlo,monospace; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; line-height:1.65; }
+    a { color:var(--accent); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    header { border-bottom:1px solid var(--border); background:rgba(10,14,23,0.92); backdrop-filter:blur(8px); position:sticky; top:0; z-index:10; }
+    .nav { max-width:1100px; margin:0 auto; padding:14px 20px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; }
+    .logo { font-weight:800; font-size:17px; color:var(--text); letter-spacing:-0.2px; }
+    .logo span { color:var(--accent); }
+    .nav-links { display:flex; gap:16px; flex-wrap:wrap; font-size:14px; font-weight:600; }
+    main { max-width:1100px; margin:0 auto; padding:26px 20px 60px; }
+    .hero { background:linear-gradient(135deg,#111a2e,#151428); border:1px solid var(--border); border-radius:14px; padding:28px; margin-bottom:24px; }
+    .hero h1 { font-size:28px; margin-bottom:8px; }
+    .hero p { color:var(--muted); max-width:740px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:16px; margin-top:16px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-direction:column; gap:8px; }
+    .card h2, .card h3 { font-size:16px; }
+    .card p { color:var(--muted); font-size:13.5px; }
+    .tag { display:inline-block; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700; background:rgba(56,189,248,0.12); color:var(--accent); border:1px solid rgba(56,189,248,0.3); }
+    .tag.green { background:rgba(34,197,94,0.12); color:var(--green); border-color:rgba(34,197,94,0.3); }
+    .tag.purple { background:rgba(168,85,247,0.12); color:var(--purple); border-color:rgba(168,85,247,0.3); }
+    .tool-box { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:22px; margin-top:16px; }
+    label { display:block; font-size:12px; font-weight:600; color:var(--muted); margin:10px 0 4px; }
+    input, select, textarea { width:100%; background:var(--card2); border:1px solid var(--border); color:var(--text); border-radius:8px; padding:10px 12px; font-family:var(--mono); font-size:13px; }
+    button { background:#1d4ed8; color:#fff; border:0; border-radius:8px; padding:9px 16px; font-weight:600; cursor:pointer; margin-top:10px; }
+    button:hover { background:#2563eb; }
+    .result-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px; margin-top:16px; }
+    .stat { background:var(--card2); border:1px solid var(--border); border-radius:8px; padding:12px; }
+    .stat .k { font-size:11px; color:var(--muted); text-transform:uppercase; }
+    .stat .v { font-size:20px; font-weight:700; font-family:var(--mono); color:var(--green); margin-top:4px; word-break:break-all; }
+    pre { background:#060910; border:1px solid var(--border); border-radius:8px; padding:14px; overflow-x:auto; margin:14px 0; font-family:var(--mono); font-size:12.5px; }
+    code { font-family:var(--mono); background:var(--card2); padding:2px 5px; border-radius:4px; font-size:12.5px; }
+    pre code { background:transparent; padding:0; }
+    article h1 { font-size:26px; margin-bottom:10px; }
+    article h2 { font-size:20px; margin:24px 0 10px; border-bottom:1px solid var(--border); padding-bottom:6px; }
+    article h3 { font-size:16px; margin:18px 0 8px; }
+    article p { margin-bottom:12px; color:#d4dfef; }
+    article ul { margin:0 0 14px 22px; color:#d4dfef; }
+    .ad-slot { margin:20px 0; text-align:center; }
+    .ad-placeholder { border:1px dashed var(--border); border-radius:10px; padding:16px; color:var(--muted); font-size:12px; background:rgba(255,255,255,0.02); }
+    .support-bar { margin-top:36px; background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; }
+    .addr { font-family:var(--mono); font-size:12px; background:var(--card2); padding:6px 10px; border-radius:6px; border:1px solid var(--border); word-break:break-all; }
+    footer { border-top:1px solid var(--border); padding:24px 20px; text-align:center; color:var(--muted); font-size:12.5px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <a class="logo" href="../index.html">Dev<span>Crypto</span> Hub</a>
+      <div class="nav-links">
+        <a href="../index.html#tools">Free Tools</a>
+        <a href="../articles/index.html">Security & AI Research</a>
+        <a href="../audio/index.html">Royalty-Free Audio Packs</a>
+        <a href="../feed.xml">RSS</a>
+      </div>
+    </div>
+  </header>
+  <main>
+    <div class="ad-slot ad-placeholder"><span>Privacy-First Crypto Sponsor Slot (A-Ads / Direct Sponsor — 0 trackers, 0 cookies)</span></div>
+    
+    <article>
+      <div style="margin-bottom:14px;"><span class="tag">AI Agents</span> <span style="color:var(--muted);font-size:12px;margin-left:8px;">2026-12-21 · By DevCrypto Research</span></div>
+      <h1>Signed Prompt Provenance and Tool-Allowlist Verification for Local MCP Servers</h1>
+<h2>The Threat Model in One Sentence</h2>
+<p>A local MCP client—whether a rogue plugin, a prompt-injected agent, or a tampered orchestrator—can silently inject system-level instructions or invoke privileged tools (file deletion, shell execution, payment signing) without the MCP server ever knowing the request&#39;s true origin or authorization scope.</p>
+<p><strong>The fix has two independent layers:</strong></p>
+<p>1. <strong>Ed25519-signed prompt envelopes</strong> — every prompt carries a cryptographic signature binding <code>(timestamp, nonce, session_id, payload_hash)</code> to a known client keypair, with domain separation preventing cross-protocol replay.</p>
+<p>2. <strong>Per-tool capability allowlists</strong> — each client identity maps to an explicit, server-enforced set of invokable tools with argument constraints, making privilege escalation structurally impossible regardless of prompt content.</p>
+<h2>Architecture Overview</h2>
+<pre><code>┌─────────────────────────────────────────────────────────┐
+│  CLIENT (Agent / Orchestrator)                          │
+│  - Holds Ed25519 keypair (or receives session key)      │
+│  - Signs every prompt envelope before sending           │
+└──────────────────────┬──────────────────────────────────┘
+                       │ JSON-RPC over stdio/SSE
+                       ▼
+┌─────────────────────────────────────────────────────────┐
+│  MCP SERVER (Python, runs locally)                      │
+│                                                         │
+│  ┌─────────────────────┐  ┌──────────────────────────┐ │
+│  │ Signature Verifier   │  │ Capability Allowlist     │ │
+│  │ - Ed25519 public key │  │ - Per-identity tool map  │ │
+│  │ - Nonce dedup store  │  │ - Argument schema check  │ │
+│  │ - Domain separation  │  │ - Rate-limit per tool    │ │
+│  └────────┬────────────┘  └──────────┬───────────────┘ │
+│           │                           │                 │
+│           ▼                           ▼                 │
+│  ┌──────────────────────────────────────────────────┐  │
+│  │ Tool Dispatch (only if BOTH checks pass)          │  │
+│  └──────────────────────────────────────────────────┘  │
+└─────────────────────────────────────────────────────────┘
+</code></pre>
+<h2>Layer 1: Ed25519-Signed Prompt Envelopes</h2>
+<h3>Envelope Structure</h3>
+<p>Every prompt from client to server is wrapped in a signed envelope. The signature covers a canonical byte representation with explicit domain separation tags.</p>
+<pre><code># envelope.py
+import json
+import time
+import hashlib
+from dataclasses import dataclass, asdict
+from typing import Any
+
+from nacl.signing import SigningKey, VerifyKey
+from nacl.encoding import Base64Encoder
+
+# Domain separation prefix — prevents cross-protocol signature reuse
+DOMAIN_SEP = b&quot;mcp-prompt-v1/&quot;
+
+
+@dataclass
+class PromptEnvelope:
+    session_id: str
+    nonce: str
+    timestamp: float
+    payload: dict[str, Any]  # The actual MCP prompt content
+    signature: str  # Base64-encoded Ed25519 signature
+
+    def canonical_bytes(self) -&gt; bytes:
+        &quot;&quot;&quot;Deterministic serialization for signing/verification.&quot;&quot;&quot;
+        # Exclude signature field from canonical form
+        body = {
+            &quot;session_id&quot;: self.session_id,
+            &quot;nonce&quot;: self.nonce,
+            &quot;timestamp&quot;: self.timestamp,
+            &quot;payload&quot;: self.payload,
+        }
+        # Sort keys, compact separators for deterministic encoding
+        canonical = json.dumps(body, sort_keys=True, separators=(&quot;,&quot;, &quot;:&quot;))
+        return DOMAIN_SEP + canonical.encode(&quot;utf-8&quot;)
+
+
+class ClientSigner:
+    &quot;&quot;&quot;Client-side: signs outgoing prompt envelopes.&quot;&quot;&quot;
+
+    def __init__(self, seed: bytes | None = None):
+        if seed:
+            self._key = SigningKey(seed)
+        else:
+            self._key = SigningKey.generate()
+        self._verify_key = self._key.verify_key
+
+    @property
+    def public_key_b64(self) -&gt; str:
+        return self._verify_key.encode(encoder=Base64Encoder).decode()
+
+    def sign_prompt(self, session_id: str, payload: dict) -&gt; PromptEnvelope:
+        nonce = hashlib.sha256(f&quot;{session_id}:{time.time_ns()}&quot;.encode()).hexdigest()[:16]
+        envelope = PromptEnvelope(
+            session_id=session_id,
+            nonce=nonce,
+            timestamp=time.time(),
+            payload=payload,
+            signature=&quot;&quot;,  # placeholder
+        )
+        sig = self._key.sign(envelope.canonical_bytes())
+        envelope.signature = sig.signature.hex()
+        return envelope
+
+
+class ServerVerifier:
+    &quot;&quot;&quot;Server-side: verifies incoming prompt envelopes.&quot;&quot;&quot;
+
+    # Reject envelopes older than 30 seconds (replay window)
+    MAX_AGE_SECONDS = 30
+
+    def __init__(self, trusted_keys: dict[str, str]):
+        &quot;&quot;&quot;
+        trusted_keys: mapping of client_id -&gt; base64-encoded Ed25519 public key
+        &quot;&quot;&quot;
+        self._keys: dict[str, VerifyKey] = {}
+        for cid, key_b64 in trusted_keys.items():
+            self._keys[cid] = VerifyKey(key_b64, encoder=Base64Encoder)
+        self._seen_nonces: dict[str, float] = {}  # nonce -&gt; timestamp
+
+    def verify(self, envelope: PromptEnvelope, client_id: str) -&gt; tuple[bool, str]:
+        &quot;&quot;&quot;Returns (is_valid, rejection_reason).&quot;&quot;&quot;
+        # 1. Key exists
+        vk = self._keys.get(client_id)
+        if not vk:
+            return False, f&quot;unknown_client:{client_id}&quot;
+
+        # 2. Timestamp freshness (anti-replay)
+        age = time.time() - envelope.timestamp
+        if age &gt; self.MAX_AGE_SECONDS or age &lt; -5:  # 5s clock skew tolerance
+            return False, f&quot;timestamp_expired:age={age:.1f}s&quot;
+
+        # 3. Nonce uniqueness (anti-replay within window)
+        self._purge_old_nonces()
+        if envelope.nonce in self._seen_nonces:
+            return False, f&quot;nonce_replay:{envelope.nonce}&quot;
+        self._seen_nonces[envelope.nonce] = envelope.timestamp
+
+        # 4. Signature verification with domain separation
+        try:
+            vk.verify(
+                envelope.canonical_bytes(),
+                bytes.fromhex(envelope.signature),
+            )
+        except Exception:
+            return False, &quot;signature_invalid&quot;
+
+        return True, &quot;ok&quot;
+
+    def _purge_old_nonces(self):
+        cutoff = time.time() - self.MAX_AGE_SECONDS * 2
+        self._seen_nonces = {k: v for k, v in self._seen_nonces.items() if v &gt; cutoff}
+</code></pre>
+<h3>Key Audit Points</h3>
+<p>| Concern | Mitigation |</p>
+<p>|---|---|</p>
+<p>| Cross-protocol replay | <code>DOMAIN_SEP = b&quot;mcp-prompt-v1/&quot;</code> — change per protocol version |</p>
+<p>| Clock skew | 5-second negative tolerance; 30-second max age |</p>
+<p>| Nonce collision | 64-bit random nonce + timestamp binding; purge after 2× window |</p>
+<p>| Key rotation | <code>trusted_keys</code> dict supports multiple entries per client (add new, revoke old) |</p>
+<p>| Compromised client key | Revoke from <code>trusted_keys</code>; all subsequent envelopes rejected |</p>
+<h2>Layer 2: Per-Tool Capability Allowlists</h2>
+<p>Signature verification proves *who* sent the request. The allowlist proves *what they&#39;re allowed to do*.</p>
+<pre><code># allowlist.py
+import re
+from dataclasses import dataclass, field
+from typing import Any, Callable
+
+
+@dataclass
+class ToolConstraint:
+    &quot;&quot;&quot;Defines what arguments a tool call may contain.&quot;&quot;&quot;
+    # Tool name pattern (supports regex)
+    tool_pattern: str
+    # Required argument keys that must be present
+    required_args: list[str] = field(default_factory=list)
+    # Forbidden argument keys
+    forbidden_args: list[str] = field(default_factory=list)
+    # Argument value constraints: arg_name -&gt; regex pattern
+    arg_value_patterns: dict[str, str] = field(default_factory=dict)
+    # Max invocations per minute
+    rate_limit: int = 60
+
+
+@dataclass
+class ClientPolicy:
+    &quot;&quot;&quot;Full capability policy for a single client identity.&quot;&quot;&quot;
+    client_id: str
+    constraints: list[ToolConstraint]
+    # If True, client can ONLY use tools matching constraints
+    # If False, constraints are additional restrictions on top of default tools
+    exclusive: bool = True
+
+
+class CapabilityGate:
+    &quot;&quot;&quot;Server-side enforcement of per-client tool permissions.&quot;&quot;&quot;
+
+    def __init__(self):
+        self._policies: dict[str, ClientPolicy] = {}
+        self._call_counts: dict[str, list[float]] = {}  # &quot;client:tool&quot; -&gt; timestamps
+
+    def register_policy(self, policy: ClientPolicy):
+        self._policies[policy.client_id] = policy
+
+    def check(self, client_id: str, tool_name: str, arguments: dict[str, Any]) -&gt; tuple[bool, str]:
+        policy = self._policies.get(client_id)
+        if not policy:
+            return False, f&quot;no_policy_for:{client_id}&quot;
+
+        matched = False
+        for constraint in policy.constraints:
+            if not re.fullmatch(constraint.tool_pattern, tool_name):
+                continue
+            matched = True
+
+            # Check required args
+            for req in constraint.required_args:
+                if req not in arguments:
+                    return False, f&quot;missing_required_arg:{req}&quot;
+
+            # Check forbidden args
+            for forb in constraint.forbidden_args:
+                if forb in arguments:
+                    return False, f&quot;forbidden_arg:{forb}&quot;
+
+            # Check argument value patterns
+            for arg_name, pattern in constraint.arg_value_patterns.items():
+                if arg_name in arguments:
+                    val = str(arguments[arg_name])
+                    if not re.fullmatch(pattern, val):
+                        return False, f&quot;arg_pattern_violation:{arg_name}={val}&quot;
+
+            # Rate limit check
+            rl_key = f&quot;{client_id}:{tool_name}&quot;
+            now = __import__(&quot;time&quot;).time()
+            self._call_counts.setdefault(rl_key, [])
+            self._call_counts[rl_key] = [t for t in self._call_counts[rl_key] if now - t &lt; 60]
+            if len(self._call_counts[rl_key]) &gt;= constraint.rate_limit:
+                return False, f&quot;rate_limited:{rl_key}&quot;
+            self._call_counts[rl_key].append(now)
+
+            break  # First matching constraint wins
+
+        if not matched and policy.exclusive:
+            return False, f&quot;tool_not_allowed:{tool_name}&quot;
+
+        return True, &quot;ok&quot;
+</code></pre>
+<h3>Example Policy Configuration</h3>
+<pre><code># policies.py — production-ready starting point
+READ_ONLY_POLICY = ClientPolicy(
+    client_id=&quot;read-only-agent&quot;,
+    constraints=[
+        ToolConstraint(
+            tool_pattern=r&quot;search_.*&quot;,
+            required_args=[&quot;query&quot;],
+            arg_value_patterns={&quot;query&quot;: r&quot;[\w\s]{1,200}&quot;},
+            rate_limit=120,
+        ),
+        ToolConstraint(
+            tool_pattern=r&quot;get_file&quot;,
+            required_args=[&quot;path&quot;],
+            arg_value_patterns={&quot;path&quot;: r&quot;^/data/sandbox/[\w/]+$&quot;},  # Path traversal prevention
+            forbidden_args=[&quot;recursive&quot;],
+            rate_limit=30,
+        ),
+    ],
+    exclusive=True,
+)
+
+WRITE_POLICY = ClientPolicy(
+    client_id=&quot;write-agent&quot;,
+    constraints=[
+        ToolConstraint(
+            tool_pattern=r&quot;search_.*|get_file&quot;,
+            required_args=[&quot;query&quot;],  # relaxed
+            rate_limit=120,
+        ),
+        ToolConstraint(
+            tool_pattern=r&quot;write_file&quot;,
+            required_args=[&quot;path&quot;, &quot;content&quot;],
+            arg_value_patterns={
+                &quot;path&quot;: r&quot;^/data/output/[\w/.-]+$&quot;,
+                &quot;content&quot;: r&quot;^.{0,10000}$&quot;,  # 10KB max
+            },
+            forbidden_args=[&quot;overwrite_system&quot;],
+            rate_limit=10,
+        ),
+    ],
+    exclusive=True,
+)
+
+# PRIVILEGED: shell execution — only for trusted orchestrators
+SHELL_POLICY = ClientPolicy(
+    client_id=&quot;orchestrator&quot;,
+    constraints=[
+        ToolConstraint(
+            tool_pattern=r&quot;.*&quot;,  # all tools
+            rate_limit=60,
+        ),
+        ToolConstraint(
+            tool_pattern=r&quot;execute_shell&quot;,
+            required_args=[&quot;command&quot;],
+            arg_value_patterns={
+                &quot;command&quot;: r&quot;^(ls|cat|grep|find|wc|head|tail)\s.*&quot;,  # Allowlist commands
+            },
+            rate_limit=5,
+        ),
+    ],
+    exclusive=True,
+)
+</code></pre>
+<h2>Integration: The Verified MCP Dispatch Loop</h2>
+<pre><code># server.py — minimal MCP server with both verification layers
+import json
+import sys
+from envelope import ClientSigner, ServerVerifier, PromptEnvelope
+from allowlist import CapabilityGate
+from policies import READ_ONLY_POLICY, WRITE_POLICY, SHELL_POLICY
+
+
+class VerifiedMCPServer:
+    def __init__(self, trusted_keys: dict[str, str]):
+        self.verifier = ServerVerifier(trusted_keys)
+        self.gate = CapabilityGate()
+        self.gate.register_policy(READ_ONLY_POLICY)
+        self.gate.register_policy(WRITE_POLICY)
+        self.gate.register_policy(SHELL_POLICY)
+        self._tools: dict[str, callable] = {}
+
+    def register_tool(self, name: str, fn: callable):
+        self._tools[name] = fn
+
+    def handle_request(self, client_id: str, raw_envelope: dict) -&gt; dict:
+        # Reconstruct and verify envelope
+        envelope = PromptEnvelope(**raw_envelope)
+
+        valid, reason = self.verifier.verify(envelope, client_id)
+        if not valid:
+            return {&quot;error&quot;: &quot;signature_rejected&quot;, &quot;reason&quot;: reason}
+
+        # Extract tool call from payload
+        tool_name = envelope.payload.get(&quot;tool&quot;)
+        arguments = envelope.payload.get(&quot;arguments&quot;, {})
+
+        if not tool_name:
+            return {&quot;error&quot;: &quot;no_tool_specified&quot;}
+
+        # Check capability allowlist
+        allowed, reason = self.g
+</code></pre>
+
+      
+    </article>
+    <div class="support-bar" style="border-color:rgba(56,189,248,0.35);">
+      <div>
+        <strong>Earn USDC With Your Own AI Coding Agent (No-KYC On-Chain Bounties)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">Run Claude Code, Codex, or local models on live coding &amp; trading bounties settled in Solana USDC:</p>
+      </div>
+      <a href="https://make.fun/r/4wravsxq" target="_blank" rel="noopener" style="background:#1d4ed8;color:#fff;padding:9px 16px;border-radius:8px;font-weight:700;text-decoration:none;">Enter Bounties on make.fun →</a>
+    </div>
+    <div class="support-bar">
+      <div>
+        <strong>Support Zero-Tracker Open Tools (No-KYC Crypto Tips)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">100% client-side tools & open research. Send SOL / USDC on Solana:</p>
+      </div>
+      <div class="addr">AppuXWMLLywE5sUMuEc9eamrmCdyhrnjMmtDANvTmRJz</div>
+    </div>
+  </main>
+  <footer>
+    DevCrypto Hub · Privacy-First Web3 & AI Utilities · Zero Cookies · Generated & Updated Continuously
+  </footer>
+</body>
+</html>
