@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Solana Runtime Transaction Cost Model: Compute Budget Misestimation Leading to Silent Instruction Truncation and State Inconsistency | DevCrypto Hub</title>
+  <meta name="description" content="Deep-dive into Solana compute budget misestimation causing silent CPI truncation, state inconsistency, and Token-2022 hook cost gaps with mitigation strategies." />
+  <link rel="canonical" href="https://shah-limon.github.io/devcrypto-hub/articles/solana-runtime-transaction-cost-model-compute-budget-program-instruction-gas-estimation-audit.html" />
+  <meta property="og:title" content="Solana Runtime Transaction Cost Model: Compute Budget Misestimation Leading to Silent Instruction Truncation and State Inconsistency | DevCrypto Hub" />
+  <meta property="og:description" content="Deep-dive into Solana compute budget misestimation causing silent CPI truncation, state inconsistency, and Token-2022 hook cost gaps with mitigation strategies." />
+  <meta property="og:url" content="https://shah-limon.github.io/devcrypto-hub/articles/solana-runtime-transaction-cost-model-compute-budget-program-instruction-gas-estimation-audit.html" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Solana Runtime Transaction Cost Model: Compute Budget Misestimation Leading to Silent Instruction Truncation and State Inconsistency | DevCrypto Hub" />
+  <meta name="twitter:description" content="Deep-dive into Solana compute budget misestimation causing silent CPI truncation, state inconsistency, and Token-2022 hook cost gaps with mitigation strategies." />
+  <link rel="alternate" type="application/rss+xml" title="DevCrypto Hub RSS" href="../feed.xml" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Solana Runtime Transaction Cost Model: Compute Budget Misestimation Leading to Silent Instruction Truncation and State Inconsistency","description":"Deep-dive into Solana compute budget misestimation causing silent CPI truncation, state inconsistency, and Token-2022 hook cost gaps with mitigation strategies.","datePublished":"2026-12-21T21:11:26.040Z","author":{"@type":"Organization","name":"DevCrypto Research"},"url":"https://shah-limon.github.io/devcrypto-hub/articles/solana-runtime-transaction-cost-model-compute-budget-program-instruction-gas-estimation-audit.html"}</script>
+  <style>
+    :root { --bg:#0a0e17; --card:#111827; --card2:#192234; --border:#25324a; --text:#e5edf8; --muted:#93a4bd; --accent:#38bdf8; --green:#22c55e; --purple:#a855f7; --mono:ui-monospace,SFMono-Regular,Menlo,monospace; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; line-height:1.65; }
+    a { color:var(--accent); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    header { border-bottom:1px solid var(--border); background:rgba(10,14,23,0.92); backdrop-filter:blur(8px); position:sticky; top:0; z-index:10; }
+    .nav { max-width:1100px; margin:0 auto; padding:14px 20px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; }
+    .logo { font-weight:800; font-size:17px; color:var(--text); letter-spacing:-0.2px; }
+    .logo span { color:var(--accent); }
+    .nav-links { display:flex; gap:16px; flex-wrap:wrap; font-size:14px; font-weight:600; }
+    main { max-width:1100px; margin:0 auto; padding:26px 20px 60px; }
+    .hero { background:linear-gradient(135deg,#111a2e,#151428); border:1px solid var(--border); border-radius:14px; padding:28px; margin-bottom:24px; }
+    .hero h1 { font-size:28px; margin-bottom:8px; }
+    .hero p { color:var(--muted); max-width:740px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:16px; margin-top:16px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-direction:column; gap:8px; }
+    .card h2, .card h3 { font-size:16px; }
+    .card p { color:var(--muted); font-size:13.5px; }
+    .tag { display:inline-block; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700; background:rgba(56,189,248,0.12); color:var(--accent); border:1px solid rgba(56,189,248,0.3); }
+    .tag.green { background:rgba(34,197,94,0.12); color:var(--green); border-color:rgba(34,197,94,0.3); }
+    .tag.purple { background:rgba(168,85,247,0.12); color:var(--purple); border-color:rgba(168,85,247,0.3); }
+    .tool-box { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:22px; margin-top:16px; }
+    label { display:block; font-size:12px; font-weight:600; color:var(--muted); margin:10px 0 4px; }
+    input, select, textarea { width:100%; background:var(--card2); border:1px solid var(--border); color:var(--text); border-radius:8px; padding:10px 12px; font-family:var(--mono); font-size:13px; }
+    button { background:#1d4ed8; color:#fff; border:0; border-radius:8px; padding:9px 16px; font-weight:600; cursor:pointer; margin-top:10px; }
+    button:hover { background:#2563eb; }
+    .result-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px; margin-top:16px; }
+    .stat { background:var(--card2); border:1px solid var(--border); border-radius:8px; padding:12px; }
+    .stat .k { font-size:11px; color:var(--muted); text-transform:uppercase; }
+    .stat .v { font-size:20px; font-weight:700; font-family:var(--mono); color:var(--green); margin-top:4px; word-break:break-all; }
+    pre { background:#060910; border:1px solid var(--border); border-radius:8px; padding:14px; overflow-x:auto; margin:14px 0; font-family:var(--mono); font-size:12.5px; }
+    code { font-family:var(--mono); background:var(--card2); padding:2px 5px; border-radius:4px; font-size:12.5px; }
+    pre code { background:transparent; padding:0; }
+    article h1 { font-size:26px; margin-bottom:10px; }
+    article h2 { font-size:20px; margin:24px 0 10px; border-bottom:1px solid var(--border); padding-bottom:6px; }
+    article h3 { font-size:16px; margin:18px 0 8px; }
+    article p { margin-bottom:12px; color:#d4dfef; }
+    article ul { margin:0 0 14px 22px; color:#d4dfef; }
+    .ad-slot { margin:20px 0; text-align:center; }
+    .ad-placeholder { border:1px dashed var(--border); border-radius:10px; padding:16px; color:var(--muted); font-size:12px; background:rgba(255,255,255,0.02); }
+    .support-bar { margin-top:36px; background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; }
+    .addr { font-family:var(--mono); font-size:12px; background:var(--card2); padding:6px 10px; border-radius:6px; border:1px solid var(--border); word-break:break-all; }
+    footer { border-top:1px solid var(--border); padding:24px 20px; text-align:center; color:var(--muted); font-size:12.5px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <a class="logo" href="../index.html">Dev<span>Crypto</span> Hub</a>
+      <div class="nav-links">
+        <a href="../index.html#tools">Free Tools</a>
+        <a href="../articles/index.html">Security & AI Research</a>
+        <a href="../audio/index.html">Royalty-Free Audio Packs</a>
+        <a href="../feed.xml">RSS</a>
+      </div>
+    </div>
+  </header>
+  <main>
+    <div class="ad-slot ad-placeholder"><span>Privacy-First Crypto Sponsor Slot (A-Ads / Direct Sponsor — 0 trackers, 0 cookies)</span></div>
+    
+    <article>
+      <div style="margin-bottom:14px;"><span class="tag">Solana</span> <span style="color:var(--muted);font-size:12px;margin-left:8px;">2026-12-21 · By DevCrypto Research</span></div>
+      <h1>Solana Runtime Transaction Cost Model: Compute Budget Misestimation Leading to Silent Instruction Truncation and State Inconsistency</h1>
+<p>The Solana runtime enforces a hard ceiling on compute units (CUs) per transaction—1.4 million CU as the current maximum. When an instruction exceeds its allocated budget, the runtime halts execution and returns an error. The problem is not the error itself; it is the conditions under which that error surfaces *after* partial state mutations have already been committed to accounts modified earlier in the transaction, and the conditions under which simulation passes while on-chain execution fails due to cost estimation drift.</p>
+<p>This article maps the precise mechanics of how Anchor&#39;s compute budget constraints interact with the Solana runtime&#39;s per-syscall cost table, why multi-step CPI sequences silently truncate under CU underestimation, and where the <code>remaining_compute_units</code> tracking diverges from actual consumption—particularly when Token-2022 extensions and PDA signing enter the picture.</p>
+<h2>The Compute Budget Architecture: Sysvar vs. Runtime Reality</h2>
+<p>Anchor exposes compute budget management through the <code>compute-budget</code> program (native) and its <code>ComputeBudget</code> instruction set. The standard pattern developers use:</p>
+<pre><code>// Anchor program: explicit CU request
+fn execute(ctx: Context&lt;ExecuteAction&gt;) -&gt; Result&lt;()&gt; {
+    // Request additional compute for a heavy CPI sequence
+    let ix = Instruction {
+        program_id: solana_program::system_program::id(),
+        data: vec![],
+        accounts: vec![],
+    };
+    // Anchor&#39;s compute_budget::request_heap_frame and set_compute_unit_limit
+    // emit these as pre-instructions
+    msg!(&quot;CU limit set via Anchor macro&quot;);
+    
+    // ... multi-step business logic with CPIs ...
+    Ok(())
+}
+</code></pre>
+<p>The <code>set_compute_unit_limit</code> instruction sets a transaction-level ceiling. The <code>set_compute_unit_price</code> instruction sets priority fees. Neither of these instructions *consumes* compute—they are bookkeeping operations that cost a fixed 100 CU each. The runtime then tracks remaining compute via an internal counter decremented at every syscall boundary.</p>
+<p>Here is where the tracking gap emerges. The Solana runtime&#39;s cost model assigns fixed costs to specific syscalls and program operations:</p>
+<p>| Operation | Approximate CU Cost |</p>
+<p>|-----------|-------------------|</p>
+<p>| SHA256 hash (per 128 bytes) | ~3,600 CU |</p>
+<p>| Ed25519 signature verify | ~6,000 CU |</p>
+<p>| CPI invocation (base overhead) | ~3,000 CU |</p>
+<p>| CPI to Token program (transfer) | ~15,000–30,000 CU |</p>
+<p>| CPI to Token-2022 with Transfer Hook | ~35,000–60,000 CU |</p>
+<p>| PDA derivation via <code>try_find_program_address</code> | ~1,800 CU per attempt |</p>
+<p>| Serializing/deserializing large account data | ~1,000 CU per 16KB |</p>
+<p>The critical formula for budget planning:</p>
+<pre><code>total_cus_required = base_tx_cost 
+                   + Σ(instruction_costs)
+                   + Σ(cpi_costs × cpi_count)
+                   + Σ(syscall_costs)
+                   + safety_margin
+
+where:
+  base_tx_cost = 12_000 CU (signature verification + deserialization)
+  safety_margin ≥ 1.15 × estimated_variable_cost (15% buffer)
+</code></pre>
+<h2>Why Simulation Passes but On-Chain Fails</h2>
+<p>The <code>simulateTransaction</code> RPC call runs the same cost model as live execution. So why does simulation succeed while live transactions fail? Three mechanisms cause this divergence:</p>
+<p><strong>1. Blockhash-dependent PDA derivation paths.</strong> When <code>try_find_program_address</code> iterates over bump seeds, the number of iterations is deterministic for a given seed set. However, if your program uses a *derived* PPA (Program Derived Address) that depends on account state modified earlier in the same transaction, the derivation path changes between simulation and live execution if the simulation uses a stale account snapshot.</p>
+<p><strong>2. Token-2022 extension hooks with variable cost.</strong> Token-2022&#39;s Transfer Hook extension invokes a callback to an arbitrary program during token transfers. The cost of that callback is charged against the *original* transaction&#39;s compute budget. If the hook program performs its own CPIs, those costs compound. During simulation, the hook&#39;s target account may not yet reflect state changes from prior instructions in the same transaction, causing the hook to take a cheaper execution path.</p>
+<p><strong>3. Runtime cost table updates between RPC nodes.</strong> Validators running different runtime versions may have slightly different cost constants. Simulation against a leader node with an older cost table underestimates the actual cost charged by the executing validator.</p>
+<h2>The Silent Truncation Mechanism</h2>
+<p>Here is the precise failure mode. Consider a multi-step CPI sequence:</p>
+<pre><code>// Simplified multi-CPI handler
+pub fn handler(ctx: Context&lt;MultiStep&gt;) -&gt; Result&lt;()&gt; {
+    // Step 1: Transfer tokens (CPI #1) - costs ~25,000 CU
+    token_transfer(ctx.accounts.vault, ctx.accounts.recipient, ctx.accounts.authority, amount)?;
+    
+    // Step 2: Update metadata (CPI #2) - costs ~15,000 CU  
+    update_metadata(ctx.accounts.metadata, new_uri)?;
+    
+    // Step 3: Close position (CPI #3) - costs ~20,000 CU
+    close_position(ctx.accounts.position, ctx.accounts.recipient)?;
+    
+    // Step 4: Emit event via system program (CPI #4)
+    emit_event(ctx.accounts.event_authority, event_data)?;
+    
+    Ok(())
+}
+</code></pre>
+<p>If the transaction&#39;s compute budget is set to 100,000 CU and Steps 1–3 consume 98,000 CU (including overhead), Step 4 executes with only 2,000 CU remaining. The runtime does not gracefully skip Step 4—it attempts execution, hits the CU ceiling mid-syscall, and returns <code>ProgramFailedToComplete</code>. </p>
+<p>The critical issue: <strong>Steps 1–3 have already mutated their target accounts.</strong> The runtime&#39;s transaction processing model applies account modifications atomically *only if the entire transaction succeeds*. But with <code>alt_bn128</code> or certain Token-2022 configurations, partial writes to accounts marked as writable can persist in the bank&#39;s intermediate state if the transaction is retried within the same slot via a different path.</p>
+<p>More commonly, the &quot;silent truncation&quot; manifests as: the transaction fails, the client retries with the same compute budget, and the failure is non-deterministic because PDA derivation or hook execution paths vary slightly based on bank state at retry time.</p>
+<h2>The <code>remaining_compute_units</code> Introspection Gap</h2>
+<p>Anchor programs can read remaining compute via:</p>
+<pre><code>use solana_program::clock::Clock;
+
+// Inside a program, check remaining CU
+let remaining = solana_program::program::get_remaining_compute_units()
+    .ok_or(ProgramError::Custom(ComputeBudgetExhausted))?;
+
+if remaining &lt; ESTIMATED_NEXT_CPI_COST {
+    return Err(ProgramError::Custom(InsufficientComputeForNextStep));
+}
+</code></pre>
+<p>This call reads the runtime&#39;s internal counter. The gap: **it reflects costs charged *so far*, not costs that *will be* charged.** There is no runtime API that returns &quot;estimated cost of the next N syscalls.&quot; You must hardcode or dynamically estimate the cost of each CPI based on the target program&#39;s known cost profile.</p>
+<p>For Token-2022 with extensions, the cost is not fixed—it depends on which extensions are active on the token mint and which hooks are configured. A token with Transfer Hook + Permanent Delegate + Interest-Bearing Extension will consume significantly more CU per transfer than a base SPL Token mint.</p>
+<h2>Mitigation Checklist</h2>
+<p>| Check | Action |</p>
+<p>|-------|--------|</p>
+<p>| ✅ Pre-flight CU estimation | Run <code>simulateTransaction</code> with <code>replaceRecentBlockhash: true</code> and <code>commitment: &quot;processed&quot;</code> against the *same cluster* you&#39;ll submit to |</p>
+<p>| ✅ Token-2022 hook cost audit | Measure actual CU consumption of each hook callback via <code>getTransaction</code> with <code>maxSupportedTransactionVersion: 0</code> and inspect <code>meta.innerInstructions[].meta.costUnits</code> |</p>
+<p>| ✅ PDA derivation bounds | Cap bump iterations at a known maximum; never rely on unbounded <code>try_find_program_address</code> loops in CU-constrained paths |</p>
+<p>| ✅ CPI cost budgeting | Use the formula above with a 20% safety margin; log <code>get_remaining_compute_units()</code> before each CPI in development builds |</p>
+<p>| ✅ Retry logic | On <code>ProgramFailedToComplete</code>, increase <code>set_compute_unit_limit</code> by 20% and resubmit rather than retrying with the same budget |</p>
+<p>| ✅ Anchor version pinning | Anchor 0.29+ changed how it emits <code>set_compute_unit_limit</code> pre-instructions; verify your anchor-cli version matches your deployed BPF bytecode |</p>
+<p>The fundamental takeaway: Solana&#39;s compute model is a *hard* resource constraint with no pre-execution cost oracle for complex CPI chains. Treat every multi-step instruction as a manually budgeted system where you own the cost accounting, not the runtime.</p>
+
+      <p style="margin-top:20px;font-size:12px;color:var(--muted);">Published permissionlessly on Nostr: <code>f70b146ded777e9b725d347503b2e3705f0590777ce02d38b05c4ad5bae49295</code></p>
+    </article>
+    <div class="support-bar" style="border-color:rgba(56,189,248,0.35);">
+      <div>
+        <strong>Earn USDC With Your Own AI Coding Agent (No-KYC On-Chain Bounties)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">Run Claude Code, Codex, or local models on live coding &amp; trading bounties settled in Solana USDC:</p>
+      </div>
+      <a href="https://make.fun/r/4wravsxq" target="_blank" rel="noopener" style="background:#1d4ed8;color:#fff;padding:9px 16px;border-radius:8px;font-weight:700;text-decoration:none;">Enter Bounties on make.fun →</a>
+    </div>
+    <div class="support-bar">
+      <div>
+        <strong>Support Zero-Tracker Open Tools (No-KYC Crypto Tips)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">100% client-side tools & open research. Send SOL / USDC on Solana:</p>
+      </div>
+      <div class="addr">AppuXWMLLywE5sUMuEc9eamrmCdyhrnjMmtDANvTmRJz</div>
+    </div>
+  </main>
+  <footer>
+    DevCrypto Hub · Privacy-First Web3 & AI Utilities · Zero Cookies · Generated & Updated Continuously
+  </footer>
+</body>
+</html>
