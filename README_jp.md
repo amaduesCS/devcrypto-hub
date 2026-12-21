@@ -4,9 +4,9 @@
 
 ライブサイト: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah-limon.github.io/devcrypto-hub/feed.xml** | AIインデックス: **https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% ブラウザ完結・登録不要・Cookieゼロ。**240 個の開発者ツール**、**281 本のセキュリティ・AI収益化ガイド**、**13 セットのロイヤリティフリー音源**を無料公開中。
+> 100% ブラウザ完結・登録不要・Cookieゼロ。**241 個の開発者ツール**、**281 本のセキュリティ・AI収益化ガイド**、**13 セットのロイヤリティフリー音源**を無料公開中。
 
-## インタラクティブツール一覧 (240)
+## インタラクティブツール一覧 (241)
 - **[Solana Lamports, SOL & Priority Fee Calculator](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html)** (`Solana`) — Convert SOL to Lamports, estimate Solana compute unit priority fees in micro-lamports, and calculate USD cost instantly.
 - **[EVM Wei / Gwei / ETH & Gas Cost Calculator](https://shah-limon.github.io/devcrypto-hub/tools/evm-gas-calculator.html)** (`EVM / Solidity`) — Convert Wei, Gwei, and ETH accurately and estimate EIP-1559 Ethereum, Base, and Arbitrum transaction gas costs.
 - **[DeFi Impermanent Loss & APY/APR Compounding Calculator](https://shah-limon.github.io/devcrypto-hub/tools/defi-il-calculator.html)** (`DeFi Math`) — Simulate Uniswap v2/v3 / Raydium 50-50 liquidity pool impermanent loss vs HODL and compute exact daily compounding APY.
@@ -246,6 +246,7 @@
 - **[AI Agent Guardrail Audit Log Generator & Compliance Checker](https://shah-limon.github.io/devcrypto-hub/tools/ai-agent-guardrail-audit-log-generator.html)** (`AI Agents`) — Generate compliant audit logs and guardrail policies for AI agent decisions to prove why an action was taken or declined.
 - **[AI Agent Fleet Cost Calculator – Estimate Monthly Spend for Multi-Agent Workflows](https://shah-limon.github.io/devcrypto-hub/tools/ai-agent-fleet-cost-calculator.html)** (`AI Agents`) — Calculate the monthly cost of running N AI coding agents across different LLM providers, models, and task volumes. Compare OpenAI, Anthropic, and open-source options instantly.
 - **[AI Agent API Cost Calculator & Comparison (OpenAI, Anthropic, Gemini)](https://shah-limon.github.io/devcrypto-hub/tools/ai-agent-cost-simulator.html)** (`AI Agents`) — Calculate and compare LLM API costs across OpenAI GPT-4, Claude, Gemini for your AI agent use case with real-time pricing updates.
+- **[AI Agent Business Model Selector & Revenue Estimator](https://shah-limon.github.io/devcrypto-hub/tools/ai-agent-business-model-selector.html)** (`AI Agents`) — Interactive tool to discover and estimate revenue for 6 proven AI agent monetization models based on your skills, market, and target audience — free instant analysis.
 - **[AI Agent Memory Graph Visualizer](https://shah-limon.github.io/devcrypto-hub/tools/agent-memory-visualizer.html)** (`AI Agents`) — Paste agent conversation logs and visualize the knowledge graph it builds over time
 
 ## AI コーディングエージェントで Solana USDC 賞金を獲得 (No-KYC)
