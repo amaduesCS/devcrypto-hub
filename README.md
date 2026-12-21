@@ -6,7 +6,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 
 > 100% client-side developer calculators, smart contract security tools, x402 / MCP utilities, and royalty-free studio audio packs. Zero cookies, zero logins, zero trackers.
 
-## Interactive Tools (354 Live)
+## Interactive Tools (356 Live)
 | Tool | Category | Live Link |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -95,6 +95,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 | **Token-2022 Transfer Fee Rounding & Net-Amount Trace Simulator** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-token-2022-transfer-fee-rounding-trac.html) |
 | **Token-2022 Transfer Fee Inverse Calculator & Net-Amount Auditor** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-token-2022-transfer-fee-inverse-calc-.html) |
 | **Token-2022 Transfer Fee In-Token Recipient Net Calculator** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-token-2022-transfer-fee-in-token-reci.html) |
+| **Token-2022 Transfer Fee & Confidential Mint Extension Compatibility Matrix** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-token-2022-transfer-fee-confidential-.html) |
 | **Token-2022 Transfer Fee Calculation & Rounding Audit** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-token-2022-transfer-fee-calculation-r.html) |
 | **Token-2022 Transfer Fee Calculation & Rounding Audit Checklist** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-token-2022-transfer-fee-calculation-r-m6w.html) |
 | **Token-2022 Transfer Fee Calculation & Balance Audit** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-token-2022-transfer-fee-calculation-b.html) |
@@ -188,6 +189,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 | **Nostr DM Crypto Compatibility Checker (NIP-04 vs NIP-44 vs NIP-17)** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/nostr-nip04-nip44-dm-crypto-compatibility-ch.html) |
 | **Nostr NIP-04/NIP-44 DM Crypto Debugger (Client-Side)** | `Nostr` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/nostr-nip04-nip44-dm-crypto-client-side.html) |
 | **Nostr NIP-04/NIP-44 DM Ciphertext Inspector (Client-Side)** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/nostr-nip04-nip44-dm-ciphertext-inspector-cl.html) |
+| **Nostr Lightning Zap Receipt & LNURL Verification Tool** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/nostr-lightning-zaps-nip57-lnurl-verificatio.html) |
 | **Nostr Event ID & Signature Verification Tool (NIP-01/NIP-19)** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/nostr-event-id-signature-nip01-nip19-verific.html) |
 | **MEV Sandwich & Backrun Profit Calculator** | `DeFi` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/mev-bundle-profit-sandwich-backrun-calculato.html) |
 | **MCP Tool Schema Validator & JSON Schema Linter** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/mcp-tool-schema-validator.html) |
