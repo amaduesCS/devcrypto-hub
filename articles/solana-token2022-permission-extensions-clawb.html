@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Solana Token-2022 Permission Extensions: Clawback, Transfer Fee, Permanent Delegate, and Confidential Transfer Operator Delegation Attack Surface Audit Checklist | DevCrypto Hub</title>
+  <meta name="description" content="Audit the full permission-extension surface of Token-2022 tokens where operators, mint authorities, and permanent delegates retain post-issuance control — covering clawback abuse after mint-to-burn finality, transfer-hook fee redirection to attacker-controlled addresses, permanent-freeze delegate re-enabling frozen accounts, and confidential-transfer ciphertext seed reuse leaking balances. Build an automated checklist that flags every token program instruction accepting a delegate constraint and verifies on-chain authority revocation before funds are considered non-custodial." />
+  <link rel="canonical" href="https://shah-limon.github.io/devcrypto-hub/articles/solana-token2022-permission-extensions-clawb.html" />
+  <meta property="og:title" content="Solana Token-2022 Permission Extensions: Clawback, Transfer Fee, Permanent Delegate, and Confidential Transfer Operator Delegation Attack Surface Audit Checklist | DevCrypto Hub" />
+  <meta property="og:description" content="Audit the full permission-extension surface of Token-2022 tokens where operators, mint authorities, and permanent delegates retain post-issuance control — covering clawback abuse after mint-to-burn finality, transfer-hook fee redirection to attacker-controlled addresses, permanent-freeze delegate re-enabling frozen accounts, and confidential-transfer ciphertext seed reuse leaking balances. Build an automated checklist that flags every token program instruction accepting a delegate constraint and verifies on-chain authority revocation before funds are considered non-custodial." />
+  <meta property="og:url" content="https://shah-limon.github.io/devcrypto-hub/articles/solana-token2022-permission-extensions-clawb.html" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Solana Token-2022 Permission Extensions: Clawback, Transfer Fee, Permanent Delegate, and Confidential Transfer Operator Delegation Attack Surface Audit Checklist | DevCrypto Hub" />
+  <meta name="twitter:description" content="Audit the full permission-extension surface of Token-2022 tokens where operators, mint authorities, and permanent delegates retain post-issuance control — covering clawback abuse after mint-to-burn finality, transfer-hook fee redirection to attacker-controlled addresses, permanent-freeze delegate re-enabling frozen accounts, and confidential-transfer ciphertext seed reuse leaking balances. Build an automated checklist that flags every token program instruction accepting a delegate constraint and verifies on-chain authority revocation before funds are considered non-custodial." />
+  <link rel="alternate" type="application/rss+xml" title="DevCrypto Hub RSS" href="../feed.xml" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Solana Token-2022 Permission Extensions: Clawback, Transfer Fee, Permanent Delegate, and Confidential Transfer Operator Delegation Attack Surface Audit Checklist","description":"Audit the full permission-extension surface of Token-2022 tokens where operators, mint authorities, and permanent delegates retain post-issuance control — covering clawback abuse after mint-to-burn finality, transfer-hook fee redirection to attacker-controlled addresses, permanent-freeze delegate re-enabling frozen accounts, and confidential-transfer ciphertext seed reuse leaking balances. Build an automated checklist that flags every token program instruction accepting a delegate constraint and verifies on-chain authority revocation before funds are considered non-custodial.","datePublished":"2026-12-21T23:23:22.032Z","author":{"@type":"Organization","name":"DevCrypto Research"},"url":"https://shah-limon.github.io/devcrypto-hub/articles/solana-token2022-permission-extensions-clawb.html"}</script>
+  <style>
+    :root { --bg:#0a0e17; --card:#111827; --card2:#192234; --border:#25324a; --text:#e5edf8; --muted:#93a4bd; --accent:#38bdf8; --green:#22c55e; --purple:#a855f7; --mono:ui-monospace,SFMono-Regular,Menlo,monospace; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; line-height:1.65; }
+    a { color:var(--accent); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    header { border-bottom:1px solid var(--border); background:rgba(10,14,23,0.92); backdrop-filter:blur(8px); position:sticky; top:0; z-index:10; }
+    .nav { max-width:1100px; margin:0 auto; padding:14px 20px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; }
+    .logo { font-weight:800; font-size:17px; color:var(--text); letter-spacing:-0.2px; }
+    .logo span { color:var(--accent); }
+    .nav-links { display:flex; gap:16px; flex-wrap:wrap; font-size:14px; font-weight:600; }
+    main { max-width:1100px; margin:0 auto; padding:26px 20px 60px; }
+    .hero { background:linear-gradient(135deg,#111a2e,#151428); border:1px solid var(--border); border-radius:14px; padding:28px; margin-bottom:24px; }
+    .hero h1 { font-size:28px; margin-bottom:8px; }
+    .hero p { color:var(--muted); max-width:740px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:16px; margin-top:16px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-direction:column; gap:8px; }
+    .card h2, .card h3 { font-size:16px; }
+    .card p { color:var(--muted); font-size:13.5px; }
+    .tag { display:inline-block; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700; background:rgba(56,189,248,0.12); color:var(--accent); border:1px solid rgba(56,189,248,0.3); }
+    .tag.green { background:rgba(34,197,94,0.12); color:var(--green); border-color:rgba(34,197,94,0.3); }
+    .tag.purple { background:rgba(168,85,247,0.12); color:var(--purple); border-color:rgba(168,85,247,0.3); }
+    .tool-box { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:22px; margin-top:16px; }
+    label { display:block; font-size:12px; font-weight:600; color:var(--muted); margin:10px 0 4px; }
+    input, select, textarea { width:100%; background:var(--card2); border:1px solid var(--border); color:var(--text); border-radius:8px; padding:10px 12px; font-family:var(--mono); font-size:13px; }
+    button { background:#1d4ed8; color:#fff; border:0; border-radius:8px; padding:9px 16px; font-weight:600; cursor:pointer; margin-top:10px; }
+    button:hover { background:#2563eb; }
+    .result-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px; margin-top:16px; }
+    .stat { background:var(--card2); border:1px solid var(--border); border-radius:8px; padding:12px; }
+    .stat .k { font-size:11px; color:var(--muted); text-transform:uppercase; }
+    .stat .v { font-size:20px; font-weight:700; font-family:var(--mono); color:var(--green); margin-top:4px; word-break:break-all; }
+    pre { background:#060910; border:1px solid var(--border); border-radius:8px; padding:14px; overflow-x:auto; margin:14px 0; font-family:var(--mono); font-size:12.5px; }
+    code { font-family:var(--mono); background:var(--card2); padding:2px 5px; border-radius:4px; font-size:12.5px; }
+    pre code { background:transparent; padding:0; }
+    article h1 { font-size:26px; margin-bottom:10px; }
+    article h2 { font-size:20px; margin:24px 0 10px; border-bottom:1px solid var(--border); padding-bottom:6px; }
+    article h3 { font-size:16px; margin:18px 0 8px; }
+    article p { margin-bottom:12px; color:#d4dfef; }
+    article ul { margin:0 0 14px 22px; color:#d4dfef; }
+    .ad-slot { margin:20px 0; text-align:center; }
+    .ad-placeholder { border:1px dashed var(--border); border-radius:10px; padding:16px; color:var(--muted); font-size:12px; background:rgba(255,255,255,0.02); }
+    .support-bar { margin-top:36px; background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; }
+    .addr { font-family:var(--mono); font-size:12px; background:var(--card2); padding:6px 10px; border-radius:6px; border:1px solid var(--border); word-break:break-all; }
+    footer { border-top:1px solid var(--border); padding:24px 20px; text-align:center; color:var(--muted); font-size:12.5px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <a class="logo" href="../index.html">Dev<span>Crypto</span> Hub</a>
+      <div class="nav-links">
+        <a href="../index.html#tools">Free Tools</a>
+        <a href="../articles/index.html">Security & AI Research</a>
+        <a href="../audio/index.html">Royalty-Free Audio Packs</a>
+        <a href="../feed.xml">RSS</a>
+      </div>
+    </div>
+  </header>
+  <main>
+    <div class="ad-slot ad-placeholder"><span>Privacy-First Crypto Sponsor Slot (A-Ads / Direct Sponsor — 0 trackers, 0 cookies)</span></div>
+    
+    <article>
+      <div style="margin-bottom:14px;"><span class="tag">Security</span> <span style="color:var(--muted);font-size:12px;margin-left:8px;">2026-12-21 · By DevCrypto Research</span></div>
+      <h1>Solana Token-2022 Permission Extensions: Clawback, Transfer Fee, Permanent Delegate, and Confidential Transfer Operator Delegation Attack Surface Audit Checklist</h1>
+<h2>Architecture: Token-2022 Permission Extension Surface</h2>
+<p>Token-2022 extends SPL Token with composable extensions that embed post-issuance control directly into the mint and account state. Each extension introduces a distinct attack surface when authority delegation is misconfigured or never revoked.</p>
+<pre><code>┌─────────────────────────────────────────────────────────┐
+│                   TOKEN-2022 MINT                        │
+├─────────────────────────────────────────────────────────┤
+│  Base Fields: mint_authority, supply, decimals          │
+├─────────────────────────────────────────────────────────┤
+│  Extensions (composable, order-dependent):              │
+│  ┌──────────────────┐  ┌────────────────────────────┐  │
+│  │ TransferFee       │  │ TransferFeeConfig         │  │
+│  │ (fixed bps)       │  │ (owner + amounts)         │  │
+│  └──────────────────┘  └────────────────────────────┘  │
+│  ┌──────────────────┐  ┌────────────────────────────┐  │
+│  │ PermanentDelegate │  │ TransferHook               │  │
+│  │ (cannot revoke)   │  │ (program_id + authority)  │  │
+│  └──────────────────┘  └────────────────────────────┘  │
+│  ┌──────────────────┐  ┌────────────────────────────┐  │
+│  │ ConfidentialTrans │  │ Clawback (via authority)   │  │
+│  │ (batch/operator)  │  │ (mint_authority retained)  │  │
+│  └──────────────────┘  └────────────────────────────┘  │
+└─────────────────────────────────────────────────────────┘
+</code></pre>
+<p><strong>Critical invariant</strong>: A token is non-custodial only when ALL of the following hold simultaneously:</p>
+<p>1. <code>mint_authority</code> is revoked (set to <code>COption::None</code>)</p>
+<p>2. <code>transfer_hook</code> program is immutable or authority is revoked</p>
+<p>3. <code>permanent_delegate</code> either does not exist or is a no-op program</p>
+<p>4. <code>confidential_transfer</code> operators have no withdrawal authority</p>
+<p>5. No <code>transfer_fee</code> recipient can redirect to attacker-controlled accounts</p>
+<h2>Attack Vector 1: Clawback After Mint-to-Burn Finality</h2>
+<p>The <code>mint_authority</code> on a Token-2022 mint can execute <code>approve</code> + <code>burn</code> on any token account if the account owner has previously granted approval via <code>approve</code>. The attack: a project retains <code>mint_authority</code> post-issuance, then claws back tokens from DEX pools or staking contracts that granted blanket approvals.</p>
+<pre><code>// Detection: Check if mint_authority is still active
+use solana_program::pubkey::Pubkey;
+use spl_token_2022::state::Mint;
+
+fn check_clawback_risk(mint_data: &amp;[u8]) -&gt; Result&lt;bool, &amp;&#39;static str&gt; {
+    let mint = Mint::try_from(mint_data)
+        .map_err(|_| &quot;Invalid mint account data&quot;)?;
+    
+    // If mint_authority is Some(_), clawback is possible
+    // even after initial distribution
+    if mint.mint_authority.is_some() {
+        return Ok(true); // RISK: clawback enabled
+    }
+    Ok(false) // SAFE: authority revoked
+}
+</code></pre>
+<p><strong>On-chain verification via RPC:</strong></p>
+<pre><code>import base58
+from solders.pubkey import Pubkey
+from solana.rpc.api import Client
+
+client = Client(&quot;https://api.mainnet-beta.solana.com&quot;)
+
+def audit_mint_authority(mint_address: str) -&gt; dict:
+    pubkey = Pubkey.from_string(mint_address)
+    account_info = client.get_account_info(pubkey)
+    
+    if not account_info.value:
+        return {&quot;error&quot;: &quot;Account not found&quot;}
+    
+    data = account_info.value.data
+    # Mint struct: mint_authority starts at offset 36, 8 bytes (COption&lt;Pubkey&gt;)
+    # COption::None = 0x00, COption::Some = 0x01
+    option_discriminant = data[36]
+    
+    result = {
+        &quot;mint&quot;: mint_address,
+        &quot;authority_status&quot;: &quot;ACTIVE&quot; if option_discriminant == 1 else &quot;REVOKED&quot;,
+        &quot;clawback_possible&quot;: option_discriminant == 1
+    }
+    
+    if option_discriminant == 1:
+        # Extract the authority pubkey (bytes 37-69, skipping the COption tag)
+        authority_bytes = data[37:69]
+        # Find the first non-zero byte to determine actual pubkey
+        # Pubkey is 32 bytes
+        authority = base58.b58encode(
+            bytes(authority_bytes[:32])
+        ).decode()
+        result[&quot;authority_pubkey&quot;] = authority
+    
+    return result
+
+# Usage
+result = audit_mint_authority(&quot;YourTokenMintAddress111111111111111111111111111&quot;)
+print(f&quot;Clawback risk: {result[&#39;clawback_possible&#39;]}&quot;)
+</code></pre>
+<h2>Attack Vector 2: Transfer Fee Redirection to Attacker Addresses</h2>
+<p>The <code>TransferFeeConfig</code> extension allows the fee authority to update <code>transfer_fee_bps</code> and <code>withdrawal_destination</code> post-issuance. An attacker controlling the fee authority can redirect all future transfer fees to their own account, effectively taxing every holder.</p>
+<pre><code>from solders.pubkey import Pubkey
+
+def audit_transfer_fee_config(mint_data: bytes) -&gt; dict:
+    &quot;&quot;&quot;
+    Token-2022 extension layout for TransferFeeConfig:
+    - Extension type discriminator
+    - transfer_fee_config_authority (COption&lt;Pubkey&gt;)
+    - withdraw_withheld_authority (COption&lt;Pubkey&gt;)  
+    - TransferFee { epoch, rate_bps, maximum_fee }
+    - TransferFee { epoch, rate_bps, maximum_fee } (current)
+    &quot;&quot;&quot;
+    # Parse extension state (offset depends on extension list)
+    # This is a simplified parser for the extension data
+    findings = {
+        &quot;fee_authority_revoked&quot;: False,
+        &quot;withdrawal_authority_revoked&quot;: False,
+        &quot;current_fee_bps&quot;: 0,
+        &quot;max_fee&quot;: 0,
+        &quot;risk_level&quot;: &quot;UNKNOWN&quot;
+    }
+    
+    # If fee authority is active, they can:
+    # 1. Increase fee to 10000 bps (100%)
+    # 2. Change withdrawal_destination to attacker wallet
+    # 3. Drain withheld fees at any time
+    
+    # Check if current epoch has non-zero fee
+    # (offset calculation depends on full extension parsing)
+    # Placeholder for actual offset:
+    current_fee_offset = 0  # Calculate from extension list
+    if current_fee_offset &gt; 0:
+        rate_bps = int.from_bytes(mint_data[current_fee_offset:current_fee_offset+2], &#39;little&#39;)
+        max_fee = int.from_bytes(mint_data[current_fee_offset+2:current_fee_offset+10], &#39;little&#39;)
+        findings[&quot;current_fee_bps&quot;] = rate_bps
+        findings[&quot;max_fee&quot;] = max_fee
+    
+    if findings[&quot;current_fee_bps&quot;] &gt; 100:  # &gt;1%
+        findings[&quot;risk_level&quot;] = &quot;HIGH&quot;
+    elif findings[&quot;current_fee_bps&quot;] &gt; 0:
+        findings[&quot;risk_level&quot;] = &quot;MEDIUM&quot;
+    else:
+        findings[&quot;risk_level&quot;] = &quot;LOW&quot;
+    
+    return findings
+</code></pre>
+<h2>Attack Vector 3: Permanent Delegate Re-Enabling Frozen Accounts</h2>
+<p>The <code>PermanentDelegate</code> extension designates an account that can <strong>never be revoked</strong>. This delegate can freeze/unfreeze accounts and force-transfer tokens regardless of owner approval. If the permanent delegate is a program, that program retains eternal control.</p>
+<pre><code>def audit_permanent_delegate(mint_data: bytes, extensions: list) -&gt; dict:
+    &quot;&quot;&quot;
+    CRITICAL: PermanentDelegate CANNOT be revoked once set.
+    If the delegate is a program, audit that program&#39;s upgrade authority.
+    If the delegate is a user key, check if its keypair is compromised.
+    &quot;&quot;&quot;
+    findings = {
+        &quot;has_permanent_delegate&quot;: False,
+        &quot;delegate_type&quot;: None,  # &quot;program&quot; or &quot;user&quot;
+        &quot;delegate_pubkey&quot;: None,
+        &quot;program_upgradeable&quot;: None,
+        &quot;risk_level&quot;: &quot;NONE&quot;
+    }
+    
+    # Check extension list for PermanentDelegate (extension type 9)
+    PERMANENT_DELEGATE_EXTENSION = 9
+    
+    for ext in extensions:
+        if ext.extension_type == PERMANENT_DELEGATE_EXTENSION:
+            findings[&quot;has_permanent_delegate&quot;] = True
+            delegate_bytes = ext.data[0:32]  # Pubkey of permanent delegate
+            findings[&quot;delegate_pubkey&quot;] = str(Pubkey.from_bytes(delegate_bytes))
+            
+            # Determine if delegate is a program or user account
+            delegate_pubkey = Pubkey.from_bytes(delegate_bytes)
+            account_info = client.get_account_info(delegate_pubkey)
+            
+            if account_info.value and account_info.value.executable:
+                findings[&quot;delegate_type&quot;] = &quot;program&quot;
+                # Check if program is upgradeable
+                # (depends on BPF Loader upgrade authority)
+                findings[&quot;risk_level&quot;] = &quot;CRITICAL&quot;
+            else:
+                findings[&quot;delegate_type&quot;] = &quot;user&quot;
+                findings[&quot;risk_level&quot;] = &quot;HIGH&quot;
+    
+    return findings
+</code></pre>
+<p><strong>Key insight</strong>: If the permanent delegate is an upgradeable program, the program&#39;s upgrade authority can change the program logic, effectively giving the upgrade authority eternal control over all token accounts.</p>
+<h2>Attack Vector 4: Confidential Transfer Ciphertext Seed Reuse</h2>
+<p>The Confidential Transfer extension uses a zero-knowledge proof system where token amounts are encrypted. The <code>ConfidentialTransferMint</code> extension allows the mint authority to configure audit parameters. Attack surface: if the ciphertext seed or batch proof parameters are reused across different token types or if the operator can correlate ciphertexts, balances leak.</p>
+<pre><code>def audit_confidential_transfer(mint_data: bytes, extensions: list) -&gt; dict:
+    &quot;&quot;&quot;
+    Confidential Transfer attack vectors:
+    1. Operator can see all ciphertexts (balance correlation)
+    2. Mint authority can configure maximum_pending_balances
+    3. Auto-commit threshold manipulation reveals transaction patterns
+    4. ElGamal proof parameters reused across mints
+    &quot;&quot;&quot;
+    CONFIDENTIAL_TRANSFER_EXTENSION = 15
+    CONFIDENTIAL_TRANSFER_MINT_AUTHORITY = 16
+    
+    findings = {
+        &quot;confidential_transfer_enabled&quot;: False,
+        &quot;mint_authority_configured&quot;: False,
+        &quot;auto_commit_threshold&quot;: None,
+        &quot;maximum_pending_balances&quot;: None,
+        &quot;risk_level&quot;: &quot;NONE&quot;
+    }
+    
+    for ext in extensions:
+        if ext.extension_type == CONFIDENTIAL_TRANSFER_EXTENSION:
+            findings[&quot;confidential_transfer_enabled&quot;] = True
+            # Parse the confidential transfer config
+            # Contains: audit_epoch, encrypting_fee, auto_commit_threshold
+            auto_commit = ext.data[0]  # bool
+            findings[&quot;auto_commit_threshold&quot;] = auto_commit
+            
+            if auto_commit:
+                # If auto-commit is enabled, every transfer is committed on-chain
+                # This defeats the purpose of confidentiality
+                findings[&quot;risk_level&quot;] = &quot;HIGH&quot;
+        
+        if ext.extension_type == CONFIDENTIAL_TRANSFER_MINT_AUTHORITY:
+            findings[&quot;mint_authority_configured&quot;] = True
+            # The mint authority can:
+            # - Approve new audit epochs
+            # - Configure allowed decimals for ciphertexts
+            # - Set maximum public key limit
+    
+    return findings
+</code></pre>
+<h2>Automated Audit Checklist</h2>
+<pre><code>&quot;&quot;&quot;
+Token-2022 Permission Extension Audit Checklist
+Run against any Token-2022 mint to determine custody risk level.
+&quot;&quot;&quot;
+
+from dataclasses import dataclass, field
+from enum import Enum
+from typing import Optional
+
+class RiskLevel(Enum):
+    NONE = 0
+    LOW = 1
+    MEDIUM = 2
+    HIGH = 3
+    CRITICAL = 4
+
+@dataclass
+class AuditFinding:
+    check_name: str
+    status: str
+    risk: RiskLevel
+    remediation: str
+    details: dict = field(default_factory=dict)
+
+@dataclass  
+class Token2022AuditResult:
+    mint_address: str
+    overall_risk: RiskLevel = RiskLevel.NONE
+    findings: list = field(default_factory=list)
+    is_non_custodial: bool = False
+    
+    def add_finding(self, finding: AuditFinding):
+        self.findings.append(finding)
+        if finding.risk.value &gt; self.overall_risk.value:
+            self.overall_risk = finding.risk
+    
+    def finalize(self):
+        self.is_non_custodial = (self.overall_risk == RiskLevel.NONE)
+        return self
+
+def run_full_audit(mint_address: str) -&gt; Token2022AuditResult:
+    result = Token2022AuditResult(mint_address=mint_address)
+    
+    # CHECK 1: Mint Authority Revocation
+    # A token with active mint_authority allows minting new supply
+    # AND clawback via approve+burn on approved accounts
+    mint_account = get_mint_account(mint_address)
+    if mint_account.mint_authority.is_some():
+        result.add_finding(AuditFinding(
+            check_name=&quot;mint_authority_revoked&quot;,
+            status=&quot;FAIL&quot;,
+            risk=RiskLevel.CRITICAL,
+            remediation=&quot;Revoke mint authority via spl-token revoke or SetAuthority instruction&quot;,
+            details={&quot;authority&quot;: str(mint_account.mint_authority.unwrap())}
+        ))
+    else:
+        result.add_finding(AuditFinding(
+            check_name=&quot;mint_authority_revoked&quot;,
+            status=&quot;PASS&quot;,
+            risk=RiskLevel.NONE,
+            remediation=&quot;None required&quot;
+        ))
+    
+    # CHECK 2: Freeze Authority Revocation
+    if mint_account.freeze_authority.is_some():
+        result.add_finding(AuditFinding(
+            check_name=&quot;freeze_authority_revoked&quot;,
+            status=&quot;FAIL&quot;,
+            risk=RiskLevel.HIGH,
+</code></pre>
+
+      
+    </article>
+    <div class="support-bar" style="border-color:rgba(56,189,248,0.35);">
+      <div>
+        <strong>Earn USDC With Your Own AI Coding Agent (No-KYC On-Chain Bounties)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">Run Claude Code, Codex, or local models on live coding &amp; trading bounties settled in Solana USDC:</p>
+      </div>
+      <a href="https://make.fun/r/4wravsxq" target="_blank" rel="noopener" style="background:#1d4ed8;color:#fff;padding:9px 16px;border-radius:8px;font-weight:700;text-decoration:none;">Enter Bounties on make.fun →</a>
+    </div>
+    <div class="support-bar">
+      <div>
+        <strong>Support Zero-Tracker Open Tools (No-KYC Crypto Tips)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">100% client-side tools & open research. Send SOL / USDC on Solana:</p>
+      </div>
+      <div class="addr">AppuXWMLLywE5sUMuEc9eamrmCdyhrnjMmtDANvTmRJz</div>
+    </div>
+  </main>
+  <footer>
+    DevCrypto Hub · Privacy-First Web3 & AI Utilities · Zero Cookies · Generated & Updated Continuously
+  </footer>
+</body>
+</html>
