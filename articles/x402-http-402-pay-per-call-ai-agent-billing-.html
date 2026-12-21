@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>x402 HTTP 402 Pay-Per-Call Billing: Payment-Header Replay, Nonce Reuse &amp; Agent Budget-Exhaustion Audit | DevCrypto Hub</title>
+  <meta name="description" content="x402&#39;s stateless 402 flow lets an AI agent pay per HTTP request, but naive merchant integrations accept a signed payment header more than once and never bind the payment to a single request body or endpoint. Build an audit harness that replays captured X-PAYMENT headers against the merchant, checks nonce/expiry scoping across concurrent agent workers, and demonstrates budget-exhaustion griefing where a rogue agent forces repeated charges or free-rides on idempotent retries." />
+  <link rel="canonical" href="https://shah-limon.github.io/devcrypto-hub/articles/x402-http-402-pay-per-call-ai-agent-billing-.html" />
+  <meta property="og:title" content="x402 HTTP 402 Pay-Per-Call Billing: Payment-Header Replay, Nonce Reuse &amp; Agent Budget-Exhaustion Audit | DevCrypto Hub" />
+  <meta property="og:description" content="x402&#39;s stateless 402 flow lets an AI agent pay per HTTP request, but naive merchant integrations accept a signed payment header more than once and never bind the payment to a single request body or endpoint. Build an audit harness that replays captured X-PAYMENT headers against the merchant, checks nonce/expiry scoping across concurrent agent workers, and demonstrates budget-exhaustion griefing where a rogue agent forces repeated charges or free-rides on idempotent retries." />
+  <meta property="og:url" content="https://shah-limon.github.io/devcrypto-hub/articles/x402-http-402-pay-per-call-ai-agent-billing-.html" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="x402 HTTP 402 Pay-Per-Call Billing: Payment-Header Replay, Nonce Reuse &amp; Agent Budget-Exhaustion Audit | DevCrypto Hub" />
+  <meta name="twitter:description" content="x402&#39;s stateless 402 flow lets an AI agent pay per HTTP request, but naive merchant integrations accept a signed payment header more than once and never bind the payment to a single request body or endpoint. Build an audit harness that replays captured X-PAYMENT headers against the merchant, checks nonce/expiry scoping across concurrent agent workers, and demonstrates budget-exhaustion griefing where a rogue agent forces repeated charges or free-rides on idempotent retries." />
+  <link rel="alternate" type="application/rss+xml" title="DevCrypto Hub RSS" href="../feed.xml" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"x402 HTTP 402 Pay-Per-Call Billing: Payment-Header Replay, Nonce Reuse & Agent Budget-Exhaustion Audit","description":"x402's stateless 402 flow lets an AI agent pay per HTTP request, but naive merchant integrations accept a signed payment header more than once and never bind the payment to a single request body or endpoint. Build an audit harness that replays captured X-PAYMENT headers against the merchant, checks nonce/expiry scoping across concurrent agent workers, and demonstrates budget-exhaustion griefing where a rogue agent forces repeated charges or free-rides on idempotent retries.","datePublished":"2026-12-21T23:00:56.526Z","author":{"@type":"Organization","name":"DevCrypto Research"},"url":"https://shah-limon.github.io/devcrypto-hub/articles/x402-http-402-pay-per-call-ai-agent-billing-.html"}</script>
+  <style>
+    :root { --bg:#0a0e17; --card:#111827; --card2:#192234; --border:#25324a; --text:#e5edf8; --muted:#93a4bd; --accent:#38bdf8; --green:#22c55e; --purple:#a855f7; --mono:ui-monospace,SFMono-Regular,Menlo,monospace; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; line-height:1.65; }
+    a { color:var(--accent); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    header { border-bottom:1px solid var(--border); background:rgba(10,14,23,0.92); backdrop-filter:blur(8px); position:sticky; top:0; z-index:10; }
+    .nav { max-width:1100px; margin:0 auto; padding:14px 20px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; }
+    .logo { font-weight:800; font-size:17px; color:var(--text); letter-spacing:-0.2px; }
+    .logo span { color:var(--accent); }
+    .nav-links { display:flex; gap:16px; flex-wrap:wrap; font-size:14px; font-weight:600; }
+    main { max-width:1100px; margin:0 auto; padding:26px 20px 60px; }
+    .hero { background:linear-gradient(135deg,#111a2e,#151428); border:1px solid var(--border); border-radius:14px; padding:28px; margin-bottom:24px; }
+    .hero h1 { font-size:28px; margin-bottom:8px; }
+    .hero p { color:var(--muted); max-width:740px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:16px; margin-top:16px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-direction:column; gap:8px; }
+    .card h2, .card h3 { font-size:16px; }
+    .card p { color:var(--muted); font-size:13.5px; }
+    .tag { display:inline-block; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700; background:rgba(56,189,248,0.12); color:var(--accent); border:1px solid rgba(56,189,248,0.3); }
+    .tag.green { background:rgba(34,197,94,0.12); color:var(--green); border-color:rgba(34,197,94,0.3); }
+    .tag.purple { background:rgba(168,85,247,0.12); color:var(--purple); border-color:rgba(168,85,247,0.3); }
+    .tool-box { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:22px; margin-top:16px; }
+    label { display:block; font-size:12px; font-weight:600; color:var(--muted); margin:10px 0 4px; }
+    input, select, textarea { width:100%; background:var(--card2); border:1px solid var(--border); color:var(--text); border-radius:8px; padding:10px 12px; font-family:var(--mono); font-size:13px; }
+    button { background:#1d4ed8; color:#fff; border:0; border-radius:8px; padding:9px 16px; font-weight:600; cursor:pointer; margin-top:10px; }
+    button:hover { background:#2563eb; }
+    .result-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px; margin-top:16px; }
+    .stat { background:var(--card2); border:1px solid var(--border); border-radius:8px; padding:12px; }
+    .stat .k { font-size:11px; color:var(--muted); text-transform:uppercase; }
+    .stat .v { font-size:20px; font-weight:700; font-family:var(--mono); color:var(--green); margin-top:4px; word-break:break-all; }
+    pre { background:#060910; border:1px solid var(--border); border-radius:8px; padding:14px; overflow-x:auto; margin:14px 0; font-family:var(--mono); font-size:12.5px; }
+    code { font-family:var(--mono); background:var(--card2); padding:2px 5px; border-radius:4px; font-size:12.5px; }
+    pre code { background:transparent; padding:0; }
+    article h1 { font-size:26px; margin-bottom:10px; }
+    article h2 { font-size:20px; margin:24px 0 10px; border-bottom:1px solid var(--border); padding-bottom:6px; }
+    article h3 { font-size:16px; margin:18px 0 8px; }
+    article p { margin-bottom:12px; color:#d4dfef; }
+    article ul { margin:0 0 14px 22px; color:#d4dfef; }
+    .ad-slot { margin:20px 0; text-align:center; }
+    .ad-placeholder { border:1px dashed var(--border); border-radius:10px; padding:16px; color:var(--muted); font-size:12px; background:rgba(255,255,255,0.02); }
+    .support-bar { margin-top:36px; background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; }
+    .addr { font-family:var(--mono); font-size:12px; background:var(--card2); padding:6px 10px; border-radius:6px; border:1px solid var(--border); word-break:break-all; }
+    footer { border-top:1px solid var(--border); padding:24px 20px; text-align:center; color:var(--muted); font-size:12.5px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <a class="logo" href="../index.html">Dev<span>Crypto</span> Hub</a>
+      <div class="nav-links">
+        <a href="../index.html#tools">Free Tools</a>
+        <a href="../articles/index.html">Security & AI Research</a>
+        <a href="../audio/index.html">Royalty-Free Audio Packs</a>
+        <a href="../feed.xml">RSS</a>
+      </div>
+    </div>
+  </header>
+  <main>
+    <div class="ad-slot ad-placeholder"><span>Privacy-First Crypto Sponsor Slot (A-Ads / Direct Sponsor — 0 trackers, 0 cookies)</span></div>
+    
+    <article>
+      <div style="margin-bottom:14px;"><span class="tag">AI Agents</span> <span style="color:var(--muted);font-size:12px;margin-left:8px;">2026-12-21 · By DevCrypto Research</span></div>
+      <h1>x402 HTTP 402 Pay-Per-Call Billing: Payment-Header Replay, Nonce Reuse &amp; Agent Budget-Exhaustion Audit</h1>
+<p>x402 turns HTTP 402 into a payment rail: a client gets <code>402 Payment Required</code>, signs a payment payload (typically an EIP-3009 <code>transferWithAuthorization</code> or a signed permit), retries with <code>X-PAYMENT</code>, and the merchant verifies + settles. The failure mode is subtle and expensive: <strong>the payment header is a bearer token with no inherent binding to the request</strong>. Naive merchants verify the signature, settle, and return 200 — without checking nonce freshness, without binding the header to <code>(method, path, body-hash)</code>, and without atomic single-use tracking. The result: replay = free rides, concurrency = double-spend, and a rogue agent can grief a victim&#39;s budget by forcing settlement of stale headers.</p>
+<p>This guide builds a runnable audit harness that exercises all three.</p>
+<p>---</p>
+<h2>1. Threat Model &amp; Architecture</h2>
+<pre><code>┌─────────────┐  1. GET /resource → 402 + nonce seed
+│  AI Agent   │──────────────────────────────────────┐
+│  (victim)   │  2. sign EIP-3009, retry X-PAYMENT   │
+└─────────────┘──────────────────────────────────────┤
+                                                     ▼
+┌─────────────┐  3. replay captured header N times  ┌──────────────────┐
+│ Rogue Agent │─────────────────────────────────────▶│  Merchant Edge   │
+│  (attacker) │  4. concurrent workers, same nonce   │  verify → settle │
+└─────────────┘                                      │  → serve         │
+                                                     └────────┬─────────┘
+                                                              ▼
+                                                    ┌──────────────────┐
+                                                    │ Nonce Ledger     │
+                                                    │ (Redis / SQLite) │
+                                                    └──────────────────┘
+</code></pre>
+<p><strong>Three invariants a correct merchant must enforce:</strong></p>
+<p>| Invariant | Check | Failure if missing |</p>
+<p>|---|---|---|</p>
+<p>| <strong>Single-use nonce</strong> | <code>SETNX nonce:&lt;sig&gt;</code> with TTL ≥ auth validity | Replay = free ride |</p>
+<p>| <strong>Request binding</strong> | <code>sha256(method‖path‖body)</code> in signed <code>extra</code> or server-side map | Cross-endpoint replay |</p>
+<p>| <strong>Atomic settle</strong> | <code>SETNX</code> *before* RPC settle; rollback on failure | Concurrent double-charge |</p>
+<p>---</p>
+<h2>2. Minimal Vulnerable Merchant (for the harness)</h2>
+<pre><code># vuln_merchant.py — intentionally naive
+from fastapi import FastAPI, Request, Response
+from eth_account import Account
+from eth_account.messages import encode_typed_data
+
+app = FastAPI()
+SEEN = set()  # BUG: in-memory, non-atomic, never checked
+
+@app.get(&quot;/api/quote&quot;)
+async def quote(request: Request):
+    if &quot;X-PAYMENT&quot; not in request.headers:
+        return Response(status_code=402, headers={
+            &quot;X-PAYMENT-REQUIRED&quot;: &#39;{&quot;scheme&quot;:&quot;exact&quot;,&quot;network&quot;:&quot;base&quot;,&quot;maxAmountRequired&quot;:&quot;10000&quot;,&quot;asset&quot;:&quot;0xUSDC&quot;,&quot;payTo&quot;:&quot;0xMERCHANT&quot;,&quot;nonce&quot;:&quot;abc123&quot;}&#39;
+        })
+    # BUG: verifies signature only, never marks used, never binds body
+    payload = decode_header(request.headers[&quot;X-PAYMENT&quot;])
+    assert verify_eip3009(payload)          # signature valid
+    settle(payload)                          # charges payer
+    return {&quot;price&quot;: 42.0}
+</code></pre>
+<p>---</p>
+<h2>3. The Audit Harness</h2>
+<h3>3.1 Capture a legitimate payment header</h3>
+<pre><code># capture.py
+import httpx, json
+from eth_account import Account
+from eth_account.messages import encode_typed_data
+
+acct = Account.from_key(&quot;0x&quot; + &quot;11&quot; * 32)  # test key
+BASE = &quot;http://localhost:8000&quot;
+
+r = httpx.get(f&quot;{BASE}/api/quote&quot;)
+req_hdr = json.loads(r.headers[&quot;X-PAYMENT-REQUIRED&quot;])
+
+typed = {
+    &quot;types&quot;: {
+        &quot;EIP712Domain&quot;: [{&quot;name&quot;:&quot;name&quot;,&quot;type&quot;:&quot;string&quot;},{&quot;name&quot;:&quot;version&quot;,&quot;type&quot;:&quot;string&quot;},
+                         {&quot;name&quot;:&quot;chainId&quot;,&quot;type&quot;:&quot;uint256&quot;},{&quot;name&quot;:&quot;verifyingContract&quot;,&quot;type&quot;:&quot;address&quot;}],
+        &quot;TransferWithAuthorization&quot;: [
+            {&quot;name&quot;:&quot;from&quot;,&quot;type&quot;:&quot;address&quot;},{&quot;name&quot;:&quot;to&quot;,&quot;type&quot;:&quot;address&quot;},
+            {&quot;name&quot;:&quot;value&quot;,&quot;type&quot;:&quot;uint256&quot;},{&quot;name&quot;:&quot;validAfter&quot;,&quot;type&quot;:&quot;uint256&quot;},
+            {&quot;name&quot;:&quot;validBefore&quot;,&quot;type&quot;:&quot;uint256&quot;},{&quot;name&quot;:&quot;nonce&quot;,&quot;type&quot;:&quot;bytes32&quot;}],
+    },
+    &quot;primaryType&quot;: &quot;TransferWithAuthorization&quot;,
+    &quot;domain&quot;: {&quot;name&quot;:&quot;USD Coin&quot;,&quot;version&quot;:&quot;2&quot;,&quot;chainId&quot;:8453,
+               &quot;verifyingContract&quot;:&quot;0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913&quot;},
+    &quot;message&quot;: {
+        &quot;from&quot;: acct.address, &quot;to&quot;: req_hdr[&quot;payTo&quot;],
+        &quot;value&quot;: int(req_hdr[&quot;maxAmountRequired&quot;]),
+        &quot;validAfter&quot;: 0, &quot;validBefore&quot;: 2**256 - 1,
+        &quot;nonce&quot;: &quot;0x&quot; + req_hdr[&quot;nonce&quot;].ljust(64, &quot;0&quot;),
+    },
+}
+sig = acct.sign_message(encode_typed_data(full_message=typed))
+header = json.dumps({&quot;x402Version&quot;:1, &quot;scheme&quot;:&quot;exact&quot;,&quot;network&quot;:&quot;base&quot;,
+                     &quot;payload&quot;:{&quot;signature&quot;:&quot;0x&quot;+sig.signature.hex(),
+                                &quot;authorization&quot;:typed[&quot;message&quot;]}})
+
+open(&quot;captured_header.json&quot;,&quot;w&quot;).write(header)
+print(&quot;captured:&quot;, header[:120], &quot;...&quot;)
+</code></pre>
+<h3>3.2 Replay test — sequential</h3>
+<pre><code># replay_seq.py
+import httpx, json
+hdr = open(&quot;captured_header.json&quot;).read()
+BASE = &quot;http://localhost:8000&quot;
+
+results = []
+for i in range(5):
+    r = httpx.get(f&quot;{BASE}/api/quote&quot;, headers={&quot;X-PAYMENT&quot;: hdr})
+    results.append(r.status_code)
+
+print(&quot;statuses:&quot;, results)
+# Vulnerable merchant → [200,200,200,200,200]  (5 charges for 1 payment)
+# Correct merchant    → [200,402,402,402,402]
+</code></pre>
+<h3>3.3 Concurrency test — nonce race</h3>
+<pre><code># replay_concurrent.py
+import asyncio, httpx, json
+hdr = open(&quot;captured_header.json&quot;).read()
+
+async def hit(client, i):
+    r = await client.get(&quot;http://localhost:8000/api/quote&quot;,
+                         headers={&quot;X-PAYMENT&quot;: hdr})
+    return i, r.status_code
+
+async def main():
+    async with httpx.AsyncClient(timeout=10) as c:
+        res = await asyncio.gather(*[hit(c, i) for i in range(20)])
+    ok = sum(1 for _, s in res if s == 200)
+    print(f&quot;20 concurrent workers → {ok} succeeded (expect 1)&quot;)
+
+asyncio.run(main())
+</code></pre>
+<p>A merchant using <code>SELECT ... WHERE nonce=$1</code> then <code>INSERT</code> (no unique constraint) will let 3–8 workers through. A merchant using <code>INSERT ... ON CONFLICT DO NOTHING RETURNING</code> or Redis <code>SET NX</code> gets exactly 1.</p>
+<h3>3.4 Cross-endpoint binding test</h3>
+<pre><code># cross_endpoint.py
+import httpx
+hdr = open(&quot;captured_header.json&quot;).read()
+# Header was signed for /api/quote; try it on /api/expensive
+r = httpx.post(&quot;http://localhost:8000/api/expensive&quot;,
+               headers={&quot;X-PAYMENT&quot;: hdr}, json={&quot;tokens&quot;: 100000})
+print(r.status_code, r.text[:200])
+# Vulnerable → 200 (paid 0.01 for a 10.00 call)
+</code></pre>
+<h3>3.5 Budget-exhaustion griefing</h3>
+<pre><code># grief.py — rogue agent burns victim&#39;s budget
+import httpx, json, time
+hdr = open(&quot;captured_header.json&quot;).read()
+# If merchant has no per-nonce cap and no expiry check, replay
+# a *stale* header repeatedly across endpoints to force settlement
+# of an authorization the victim already considers spent.
+for _ in range(50):
+    httpx.get(&quot;http://localhost:8000/api/quote&quot;, headers={&quot;X-PAYMENT&quot;: hdr})
+    time.sleep(0.05)
+</code></pre>
+<p>The griefing vector: victim signs one authorization, merchant settles it 50×, victim&#39;s on-chain USDC balance drains. Worse — if the merchant *doesn&#39;t* check <code>validBefore</code>, an attacker who captures a header from a public log can replay it weeks later.</p>
+<p>---</p>
+<h2>4. Hardened Merchant Reference</h2>
+<pre><code># hardened_merchant.py
+import hashlib, time, redis
+from fastapi import FastAPI, Request, Response
+from eth_account import Account
+from eth_account.messages import encode_typed_data
+
+app = FastAPI()
+rds = redis.Redis()
+
+def body_hash(req: Request, body: bytes) -&gt; str:
+    return hashlib.sha256(req.method.encode() + req.url.path.encode() + body).hexdigest()
+
+def verify_and_claim(header: dict, req: Request, body: bytes) -&gt; tuple[bool, str]:
+    auth = header[&quot;payload&quot;][&quot;authorization&quot;]
+    nonce = auth[&quot;nonce&quot;]
+    # 1. expiry
+    if int(auth[&quot;validBefore&quot;]) &lt; time.time():
+        return False, &quot;expired&quot;
+    # 2. request binding — nonce must encode body hash
+    expected = hashlib.sha256(body_hash(req, body).encode()).hexdigest()[:32]
+    if auth[&quot;nonce&quot;][2:34] != expected:
+        return False, &quot;body_mismatch&quot;
+    # 3. atomic single-use claim (SET NX EX)
+    ttl = int(auth[&quot;validBefore&quot;]) - int(time.time()) + 60
+    if not rds.set(f&quot;x402:nonce:{nonce}&quot;, &quot;1&quot;, nx=True, ex=max(ttl, 60)):
+        return False, &quot;replayed&quot;
+    # 4. signature
+    typed = build_typed_data(auth)
+    signer = Account.recover_message(encode_typed_data(full_message=typed),
+                                     signature=header[&quot;payload&quot;][&quot;signature&quot;])
+    if signer.lower() != auth[&quot;from&quot;].lower():
+        rds.delete(f&quot;x402:nonce:{nonce}&quot;)  # rollback
+        return False, &quot;bad_sig&quot;
+    return True, &quot;ok&quot;
+
+@app.post(&quot;/api/quote&quot;)
+async def quote(request: Request):
+    body = await request.body()
+    if &quot;X-PAYMENT&quot; not in request.headers:
+        return Response(status_code=402, headers={&quot;X-PAYMENT-REQUIRED&quot;: build_402(body)})
+    ok, reason = verify_and_claim(json.loads(request.headers[&quot;X-PAYMENT&quot;]), request, body)
+    if not ok:
+        return Response(status_code=402, headers={&quot;X-402-Reason&quot;: reason})
+    settle(json.loads(request.headers[&quot;X-PAYMENT&quot;]))
+    return {&quot;price&quot;: 42.0}
+</code></pre>
+<p><strong>Key fixes:</strong></p>
+<ul>
+<li><code>SET NX EX</code> on nonce *before* RPC settle → atomic across workers.</li>
+<li>Nonce embeds <code>sha256(method‖path‖body)</code> → cross-endpoint replay fails.</li>
+<li><code>validBefore</code> enforced → stale headers rejected.</li>
+<li>Rollback on signature failure → no phantom locks.</li>
+</ul>
+<p>---</p>
+<h2>5. Execution Checklist</h2>
+<ul>
+<li>[ ] Capture a valid <code>X-PAYMENT</code> via <code>capture.py</code></li>
+<li>[ ] Run <code>replay_seq.py</code> → expect <code>[200,402,402,402,402]</code> on hardened</li>
+<li>[ ] Run <code>replay_concurrent.py</code> (20 workers) → expect exactly 1 × 200</li>
+<li>[ ] Run <code>cross_endpoint.py</code> → expect 402 <code>body_mismatch</code></li>
+<li>[ ] Run <code>grief.py</code> → confirm victim balance unchanged after 1st settle</li>
+<li>[ ] Verify Redis <code>x402:nonce:*</code> TTLs match <code>validBefore</code></li>
+<li>[ ] Load-test with <code>wrk -c 100</code> on same header → confirm 1 settle</li>
+<li>[ ] Add per-payer rate limit (e.g. 100 req/min) to cap griefing blast radius</li>
+<li>[ ] Log <code>(nonce, body_hash, payer, settle_tx)</code> for reconciliation</li>
+</ul>
+<p>---</p>
+<h2>6. Business Ledger</h2>
+<p><strong>Startup cost (audit harness + hardened merchant MVP):</strong></p>
+<ul>
+<li>Engineering: 2 devs × 3 weeks × $8k = <strong>$48,000</strong></li>
+<li>Infra (Redis + RPC node + edge): <strong>$400/mo</strong></li>
+<li>Security review (external): <strong>$12,000</strong></li>
+<li>Total build: <strong>~$60k</strong> one-time</li>
+</ul>
+<p><strong>Pricing / yield model:</strong></p>
+<ul>
+<li>Merchant SaaS: <strong>0.5% of settled volume</strong> + $99/mo base</li>
+<li>Audit-as-a-service: <strong>$2,500/engagement</strong> (fixed)</li>
+<li>Target: 200 merchants × $99 + $50k volume × 0.5% = <strong>$19,800 + $250/mo</strong> → $240k ARR at 200 merchants</li>
+</ul>
+<p><strong>CAC / LTV:</strong></p>
+<ul>
+<li>CAC (content + outbound + demo): <strong>$1,200</strong></li>
+<li>LTV (24-month retention, $99 + 0.5% of $5k/mo): <strong>$2,376 + $600 = $2,976</strong></li>
+<li>LTV:CAC = <strong>2.5:1</strong> (acceptable; push to 3:1 with annual plans)</li>
+</ul>
+<p><strong>Payback period:</strong> 12 months blended (build cost amortized over 200 merchants)</p>
+<p><strong>North Star metric:</strong> <strong>Replay-block rate</strong> — % of replayed/concurrent headers correctly rejected (target ≥ 99.9%). Secondary: <strong>settle-to-serve ratio</strong> (settlements ÷ 200 responses, target 1.00).</p>
+<p><strong>Risk red lines:</strong></p>
+<ul>
+<li>Any merchant with settle-to-serve ratio &gt; 1.05 → churn risk, escalate</li>
+<li>Nonce TTL &lt; <code>validBefore</code> → replay window, block release</li>
+<li>No <code>SET NX</code> → double-spend liability, block release</li>
+<li>Single-region Redis without persistence → nonce loss on failover, require AOF</li>
+</ul>
+<p>---</p>
+<h2>7. Closing Note</h2>
+<p>The x402 spec is intentionally minimal — it defines *how* to pay, not</p>
+
+      
+    </article>
+    <div class="support-bar" style="border-color:rgba(56,189,248,0.35);">
+      <div>
+        <strong>Earn USDC With Your Own AI Coding Agent (No-KYC On-Chain Bounties)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">Run Claude Code, Codex, or local models on live coding &amp; trading bounties settled in Solana USDC:</p>
+      </div>
+      <a href="https://make.fun/r/4wravsxq" target="_blank" rel="noopener" style="background:#1d4ed8;color:#fff;padding:9px 16px;border-radius:8px;font-weight:700;text-decoration:none;">Enter Bounties on make.fun →</a>
+    </div>
+    <div class="support-bar">
+      <div>
+        <strong>Support Zero-Tracker Open Tools (No-KYC Crypto Tips)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">100% client-side tools & open research. Send SOL / USDC on Solana:</p>
+      </div>
+      <div class="addr">AppuXWMLLywE5sUMuEc9eamrmCdyhrnjMmtDANvTmRJz</div>
+    </div>
+  </main>
+  <footer>
+    DevCrypto Hub · Privacy-First Web3 & AI Utilities · Zero Cookies · Generated & Updated Continuously
+  </footer>
+</body>
+</html>
