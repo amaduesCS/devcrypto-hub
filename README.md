@@ -6,7 +6,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 
 > 100% client-side developer calculators, smart contract security tools, x402 / MCP utilities, and royalty-free studio audio packs. Zero cookies, zero logins, zero trackers.
 
-## Interactive Tools (453 Live)
+## Interactive Tools (454 Live)
 | Tool | Category | Live Link |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -121,6 +121,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 | **Token-2022 Extension Compatibility Matrix Checker** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-token-2022-extension-compatibility-ma.html) |
 | **Solana Token-2022 Extension Compatibility Matrix Checker** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-token-2022-extension-compatibility-ma-905.html) |
 | **Token-2022 Extension Compatibility Checker** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-token-2022-extension-compatibility-ch.html) |
+| **Token-2022 Extension Compatibility Checker** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-token-2022-extension-compatibility-ch-oab.html) |
 | **Solana Token-2022 Extension Inspector — Decode Transfer Hooks, Permanent Delegate & Confidential Transfer Byte Layout** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-token-2022-extension-byte-layout-inspecto.html) |
 | **Token-2022 Confidential Transfer Proof Verifier & Ciphertext Commitment Checker** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-token-2022-confidential-transfer-proo.html) |
 | **Solana Token-2022 Confidential Transfer Proof Context Validator** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-token-2022-confidential-transfer-proo-wgo.html) |
