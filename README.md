@@ -6,7 +6,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 
 > 100% client-side developer calculators, smart contract security tools, x402 / MCP utilities, and royalty-free studio audio packs. Zero cookies, zero logins, zero trackers.
 
-## Interactive Tools (132 Live)
+## Interactive Tools (133 Live)
 | Tool | Category | Live Link |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -97,6 +97,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 | **EVM Trace Opcode Gas Cost Analyzer** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/evm-trace-opcode-gas-cost-analyzer-browser.html) |
 | **EVM Storage Slot Variable Calculator & Packing Collision Detector** | `EVM` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/evm-storage-slot-variables-calculation-patte.html) |
 | **EVM Storage Slot Packing Optimizer** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/evm-storage-slot-packing-optimizer-visualize.html) |
+| **EVM Storage Slot & Mapping Layout Calculator** | `EVM` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/evm-storage-slot-mapping-layout-visualizer.html) |
 | **EVM Storage Slot Layout & Upgrade Safety Visualizer** | `Security` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/evm-storage-slot-layout-visualizer-upgrade-s.html) |
 | **EVM Storage Slot Layout Calculator (Solidity Inheritance)** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/evm-storage-slot-layout-calculator-solidity-.html) |
 | **EVM Storage Slot Calculator & Solidity Layout Mapper** | `EVM` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/evm-storage-slot-calculator-solidity-layout-.html) |
