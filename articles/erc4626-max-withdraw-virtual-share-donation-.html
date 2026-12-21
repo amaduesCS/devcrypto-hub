@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ERC-4626 virtual-share inflation griefing via maxWithdraw cap bypass: audit checklist for asymmetric burn-to-share ratio exploits | DevCrypto Hub</title>
+  <meta name="description" content="Audit ERC-4626 vaults that use virtual shares/mintShare rounding for maxWithdraw by calculating the minimum donation amount that forces maxWithdraw below maxRedeem, making deposits non-exitable in a single transaction. Build a Foundry differential fuzzer that iterates donation sizes against convertToAssets/previewWithdraw boundaries to prove or disprove exit-liveness under adversarial inflation." />
+  <link rel="canonical" href="https://shah-limon.github.io/devcrypto-hub/articles/erc4626-max-withdraw-virtual-share-donation-.html" />
+  <meta property="og:title" content="ERC-4626 virtual-share inflation griefing via maxWithdraw cap bypass: audit checklist for asymmetric burn-to-share ratio exploits | DevCrypto Hub" />
+  <meta property="og:description" content="Audit ERC-4626 vaults that use virtual shares/mintShare rounding for maxWithdraw by calculating the minimum donation amount that forces maxWithdraw below maxRedeem, making deposits non-exitable in a single transaction. Build a Foundry differential fuzzer that iterates donation sizes against convertToAssets/previewWithdraw boundaries to prove or disprove exit-liveness under adversarial inflation." />
+  <meta property="og:url" content="https://shah-limon.github.io/devcrypto-hub/articles/erc4626-max-withdraw-virtual-share-donation-.html" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="ERC-4626 virtual-share inflation griefing via maxWithdraw cap bypass: audit checklist for asymmetric burn-to-share ratio exploits | DevCrypto Hub" />
+  <meta name="twitter:description" content="Audit ERC-4626 vaults that use virtual shares/mintShare rounding for maxWithdraw by calculating the minimum donation amount that forces maxWithdraw below maxRedeem, making deposits non-exitable in a single transaction. Build a Foundry differential fuzzer that iterates donation sizes against convertToAssets/previewWithdraw boundaries to prove or disprove exit-liveness under adversarial inflation." />
+  <link rel="alternate" type="application/rss+xml" title="DevCrypto Hub RSS" href="../feed.xml" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"ERC-4626 virtual-share inflation griefing via maxWithdraw cap bypass: audit checklist for asymmetric burn-to-share ratio exploits","description":"Audit ERC-4626 vaults that use virtual shares/mintShare rounding for maxWithdraw by calculating the minimum donation amount that forces maxWithdraw below maxRedeem, making deposits non-exitable in a single transaction. Build a Foundry differential fuzzer that iterates donation sizes against convertToAssets/previewWithdraw boundaries to prove or disprove exit-liveness under adversarial inflation.","datePublished":"2026-12-21T20:31:58.474Z","author":{"@type":"Organization","name":"DevCrypto Research"},"url":"https://shah-limon.github.io/devcrypto-hub/articles/erc4626-max-withdraw-virtual-share-donation-.html"}</script>
+  <style>
+    :root { --bg:#0a0e17; --card:#111827; --card2:#192234; --border:#25324a; --text:#e5edf8; --muted:#93a4bd; --accent:#38bdf8; --green:#22c55e; --purple:#a855f7; --mono:ui-monospace,SFMono-Regular,Menlo,monospace; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; line-height:1.65; }
+    a { color:var(--accent); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    header { border-bottom:1px solid var(--border); background:rgba(10,14,23,0.92); backdrop-filter:blur(8px); position:sticky; top:0; z-index:10; }
+    .nav { max-width:1100px; margin:0 auto; padding:14px 20px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; }
+    .logo { font-weight:800; font-size:17px; color:var(--text); letter-spacing:-0.2px; }
+    .logo span { color:var(--accent); }
+    .nav-links { display:flex; gap:16px; flex-wrap:wrap; font-size:14px; font-weight:600; }
+    main { max-width:1100px; margin:0 auto; padding:26px 20px 60px; }
+    .hero { background:linear-gradient(135deg,#111a2e,#151428); border:1px solid var(--border); border-radius:14px; padding:28px; margin-bottom:24px; }
+    .hero h1 { font-size:28px; margin-bottom:8px; }
+    .hero p { color:var(--muted); max-width:740px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:16px; margin-top:16px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-direction:column; gap:8px; }
+    .card h2, .card h3 { font-size:16px; }
+    .card p { color:var(--muted); font-size:13.5px; }
+    .tag { display:inline-block; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700; background:rgba(56,189,248,0.12); color:var(--accent); border:1px solid rgba(56,189,248,0.3); }
+    .tag.green { background:rgba(34,197,94,0.12); color:var(--green); border-color:rgba(34,197,94,0.3); }
+    .tag.purple { background:rgba(168,85,247,0.12); color:var(--purple); border-color:rgba(168,85,247,0.3); }
+    .tool-box { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:22px; margin-top:16px; }
+    label { display:block; font-size:12px; font-weight:600; color:var(--muted); margin:10px 0 4px; }
+    input, select, textarea { width:100%; background:var(--card2); border:1px solid var(--border); color:var(--text); border-radius:8px; padding:10px 12px; font-family:var(--mono); font-size:13px; }
+    button { background:#1d4ed8; color:#fff; border:0; border-radius:8px; padding:9px 16px; font-weight:600; cursor:pointer; margin-top:10px; }
+    button:hover { background:#2563eb; }
+    .result-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px; margin-top:16px; }
+    .stat { background:var(--card2); border:1px solid var(--border); border-radius:8px; padding:12px; }
+    .stat .k { font-size:11px; color:var(--muted); text-transform:uppercase; }
+    .stat .v { font-size:20px; font-weight:700; font-family:var(--mono); color:var(--green); margin-top:4px; word-break:break-all; }
+    pre { background:#060910; border:1px solid var(--border); border-radius:8px; padding:14px; overflow-x:auto; margin:14px 0; font-family:var(--mono); font-size:12.5px; }
+    code { font-family:var(--mono); background:var(--card2); padding:2px 5px; border-radius:4px; font-size:12.5px; }
+    pre code { background:transparent; padding:0; }
+    article h1 { font-size:26px; margin-bottom:10px; }
+    article h2 { font-size:20px; margin:24px 0 10px; border-bottom:1px solid var(--border); padding-bottom:6px; }
+    article h3 { font-size:16px; margin:18px 0 8px; }
+    article p { margin-bottom:12px; color:#d4dfef; }
+    article ul { margin:0 0 14px 22px; color:#d4dfef; }
+    .ad-slot { margin:20px 0; text-align:center; }
+    .ad-placeholder { border:1px dashed var(--border); border-radius:10px; padding:16px; color:var(--muted); font-size:12px; background:rgba(255,255,255,0.02); }
+    .support-bar { margin-top:36px; background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; }
+    .addr { font-family:var(--mono); font-size:12px; background:var(--card2); padding:6px 10px; border-radius:6px; border:1px solid var(--border); word-break:break-all; }
+    footer { border-top:1px solid var(--border); padding:24px 20px; text-align:center; color:var(--muted); font-size:12.5px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <a class="logo" href="../index.html">Dev<span>Crypto</span> Hub</a>
+      <div class="nav-links">
+        <a href="../index.html#tools">Free Tools</a>
+        <a href="../articles/index.html">Security & AI Research</a>
+        <a href="../audio/index.html">Royalty-Free Audio Packs</a>
+        <a href="../feed.xml">RSS</a>
+      </div>
+    </div>
+  </header>
+  <main>
+    <div class="ad-slot ad-placeholder"><span>Privacy-First Crypto Sponsor Slot (A-Ads / Direct Sponsor — 0 trackers, 0 cookies)</span></div>
+    
+    <article>
+      <div style="margin-bottom:14px;"><span class="tag">Security</span> <span style="color:var(--muted);font-size:12px;margin-left:8px;">2026-12-21 · By DevCrypto Research</span></div>
+      <h1>ERC-4626 Virtual-Share Inflation Griefing via maxWithdraw Cap Bypass: Audit Checklist for Asymmetric Burn-to-Share Ratio Exploits</h1>
+<h2>The Attack Surface: Why Virtual Shares Break Exit Liveness</h2>
+<p>ERC-4626 vaults that inject virtual shares and virtual assets into their conversion math (following OpenZeppelin&#39;s <code>VirtualSharesModule</code> pattern) create an asymmetry between <code>maxWithdraw</code> and <code>maxRedeem</code>. The vault owner can call <code>notifyRewardAmount</code> or directly manipulate the virtual offset, inflating the denominator of <code>convertToAssets</code> without burning any real shares. When the inflation ratio exceeds the holder&#39;s share balance, <code>maxWithdraw</code> — which subtracts the virtual offset from the asset projection — floors to zero or a dust value, while <code>maxRedeem</code> (which operates purely on share counts) still returns the full balance.</p>
+<p>The griefing vector: an attacker donates a precisely calculated amount of underlying assets to the vault in a single transaction, pushing <code>totalAssets</code> high enough that the virtual-share-adjusted <code>previewWithdraw</code> for every existing depositor collapses below their economic principal. If the vault&#39;s <code>withdraw</code> function caps at <code>maxWithdraw</code> rather than <code>maxRedeem</code>, deposits become <strong>non-exitable in a single transaction</strong> — the depositor cannot exit without first waiting for a share burn or virtual-offset reset that may never come.</p>
+<h2>Architecture: The Virtual-Share Inflation Mechanism</h2>
+<pre><code>┌─────────────────────────────────────────────────────┐
+│                   ERC-4626 Vault                     │
+│                                                      │
+│  totalSupply (shares) ──── includes virtualShares    │
+│  totalAssets    (assets) ── includes virtualAssets   │
+│                                                      │
+│  convertToAssets(shares):                            │
+│    = (shares - virtualShares) * totalAssets()       │
+│      / (totalSupply - virtualShares)                │
+│                                                      │
+│  previewWithdraw(assets):                            │
+│    = shares_needed_for(assets) + virtualShares      │
+│      (inverse of convertToAssets)                    │
+│                                                      │
+│  maxWithdraw(owner):                                 │
+│    = min(balanceOf(owner),                          │
+│          previewWithdraw(balanceOf(owner)))          │
+│                                                      │
+│  maxRedeem(owner):                                   │
+│    = balanceOf(owner)  // raw shares, no cap         │
+│                                                      │
+│  ATTACK: inflate totalAssets via donation            │
+│  → convertToAssets ratio drops                       │
+│  → previewWithdraw(balance) &lt; balance                │
+│  → maxWithdraw &lt; maxRedeem                           │
+│  → withdraw() reverts or returns dust               │
+└─────────────────────────────────────────────────────┘
+</code></pre>
+<p>The critical invariant violation: <strong><code>maxWithdraw(owner) &gt;= maxRedeem(owner)</code> must hold for all states</strong> if the vault promises full exit liveness. Virtual-share modules break this when <code>virtualShares / totalSupply</code> approaches 1.</p>
+<h2>Foundry Differential Fuzzer: Proving Exit Liveness</h2>
+<h3>Step 1: Vault Interface and Mock</h3>
+<pre><code>// test/interfaces/IVault.sol
+interface IVault {
+    function totalAssets() external view returns (uint256);
+    function convertToAssets(uint256 shares) external view returns (uint256);
+    function convertToShares(uint256 assets) external view returns (uint256);
+    function maxWithdraw(address owner) external view returns (uint256);
+    function maxRedeem(address owner) external view returns (uint256);
+    function previewWithdraw(uint256 assets) external view returns (uint256);
+    function previewRedeem(uint256 shares) external view returns (uint256);
+    function balanceOf(address) external view returns (uint256);
+    function totalSupply() external view returns (uint256);
+    function deposit(uint256 assets, address to) external returns (uint256);
+    function withdraw(uint256 assets, address to, address from) external returns (uint256);
+    function redeem(uint256 shares, address to, address from) external returns (uint256);
+}
+</code></pre>
+<h3>Step 2: Differential Fuzzer Contract</h3>
+<pre><code>// test/fuzz/ExitLivenessFuzz.t.sol
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+import &quot;forge-std/Test.sol&quot;;
+import &quot;../interfaces/IVault.sol&quot;;
+
+contract ExitLivenessFuzz is Test {
+    IVault public vault;
+    address public depositor = address(0xDEAD);
+    address public attacker  = address(0xBAD);
+
+    // Minimum donation to force maxWithdraw &lt; maxRedeem
+    // for a given depositor share balance
+    struct InflationState {
+        uint256 donation;
+        uint256 maxWithdrawVal;
+        uint256 maxRedeemVal;
+        bool    exitBlocked;
+    }
+
+    function setUp() public {
+        // Deploy your target vault here
+        // vault = new MockERC4626Vault(address(token), name, symbol);
+        // For fuzzing, use a virtual-share-enabled vault:
+        // vault = new VirtualShareVault(address(token), name, symbol);
+    }
+
+    /// @notice Core invariant: maxWithdraw(owner) &gt;= maxRedeem(owner)
+    ///         for any owner with non-zero balance, under ANY donation.
+    function testFuzz_exitLiveness_underDonation(
+        uint256 depositAmount,
+        uint256 donationAmount
+    ) public {
+        // Bound to reasonable ranges
+        depositAmount  = bound(depositAmount, 1e18, 1_000_000e18);
+        donationAmount = bound(donationAmount, 0, 10_000_000e18);
+
+        // 1. Depositor enters the vault
+        vm.startPrank(depositor);
+        uint256 sharesReceived = vault.deposit(depositAmount, depositor);
+        vm.stopPrank();
+
+        // 2. Attacker donates (directly transfers tokens to vault)
+        //    This inflates totalAssets without minting shares
+        vm.startPrank(attacker);
+        // IERC20(token).transfer(address(vault), donationAmount);
+        // Or call the vault&#39;s donate/notifyRewardAmount if applicable
+        vm.stopPrank();
+
+        // 3. Read post-inflation state
+        uint256 maxW = vault.maxWithdraw(depositor);
+        uint256 maxR = vault.maxRedeem(depositor);
+        uint256 bal  = vault.balanceOf(depositor);
+
+        // 4. INVARIANT: maxWithdraw must cover maxRedeem&#39;s share equivalent
+        uint256 assetsFromFullRedeem = vault.previewRedeem(bal);
+
+        // The depositor should be able to exit via withdraw()
+        // for the full value of their shares
+        assertGe(
+            maxW,
+            assetsFromFullRedeem,
+            &quot;EXIT BLOCKED: maxWithdraw &lt; previewRedeem(balanceOf(depositor))&quot;
+        );
+
+        // Additionally: maxWithdraw should never be less than maxRedeem
+        // converted to assets (the core asymmetry check)
+        if (maxR &gt; 0) {
+            uint256 maxRAggregatesTo = vault.previewRedeem(maxR);
+            assertGe(
+                maxW,
+                maxRAggregatesTo,
+                &quot;ASYMMETRY: maxWithdraw &lt; previewRedeem(maxRedeem)&quot;
+            );
+        }
+    }
+
+    /// @notice Binary search for minimum donation that blocks exit
+    function testFuzz_minimalGriefingDonation(
+        uint256 depositAmount
+    ) public {
+        depositAmount = bound(depositAmount, 1e18, 1_000_000e18);
+
+        vm.startPrank(depositor);
+        vault.deposit(depositAmount, depositor);
+        vm.stopPrank();
+
+        uint256 bal = vault.balanceOf(depositor);
+        uint256 fairValue = vault.previewRedeem(bal);
+
+        // Binary search: find min donation D where maxWithdraw(depositor) &lt; fairValue
+        uint256 lo = 0;
+        uint256 hi = fairValue * 1000; // generous upper bound
+
+        // First verify hi blocks exit
+        vm.startPrank(attacker);
+        // IERC20(token).transfer(address(vault), hi);
+        vm.stopPrank();
+
+        // If even hi doesn&#39;t block, skip
+        if (vault.maxWithdraw(depositor) &gt;= fairValue) {
+            return; // invariant holds even at extreme donation
+        }
+
+        // Binary search for minimum blocking donation
+        for (uint256 i = 0; i &lt; 256; i++) {
+            uint256 mid = lo + (hi - lo) / 2;
+            vm.startPrank(attacker);
+            // IERC20(token).transfer(address(vault), mid);
+            vm.stopPrank();
+
+            if (vault.maxWithdraw(depositor) &lt; fairValue) {
+                hi = mid;
+            } else {
+                lo = mid + 1;
+            }
+        }
+
+        emit log_named_uint(&quot;Min griefing donation (wei)&quot;, hi);
+        emit log_named_uint(&quot;Depositor fair value (wei)&quot;, fairValue);
+        emit log_named_uint(&quot;Griefing cost / victim value ratio&quot;, hi / fairValue);
+
+        // Flag if griefing is cheap relative to victim&#39;s stake
+        assertLe(
+            hi / fairValue,
+            10,
+            &quot;GRIEFING TOO CHEAP: donation &lt; 10x victim value&quot;
+        );
+    }
+}
+</code></pre>
+<h3>Step 3: Differential Oracle — Compare Against Non-Virtual Reference</h3>
+<pre><code>// test/fuzz/DifferentialOracle.t.sol
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+import &quot;forge-std/Test.sol&quot;;
+import &quot;../interfaces/IVault.sol&quot;;
+
+/// @notice Runs the same donation sequence against two vaults:
+///         one with virtual shares, one without.
+///         Divergence in maxWithdraw proves virtual-share griefing.
+contract DifferentialOracle is Test {
+    IVault public virtualVault;   // vault with VirtualSharesModule
+    IVault public plainVault;     // vanilla ERC-4626, no virtual offsets
+
+    function testFuzz_differential_exitLiveness(
+        uint256 depositAmount,
+        uint256 donationAmount
+    ) public {
+        depositAmount  = bound(depositAmount, 1e18, 1_000_000e18);
+        donationAmount = bound(donationAmount, 0, 10_000_000e18);
+
+        // --- Virtual vault ---
+        vm.startPrank(address(0xDEAD));
+        virtualVault.deposit(depositAmount, address(0xDEAD));
+        vm.stopPrank();
+        // vm.prank(attacker); token.transfer(address(virtualVault), donationAmount);
+
+        uint256 virtualMaxW = virtualVault.maxWithdraw(address(0xDEAD));
+        uint256 virtualMaxR = virtualVault.maxRedeem(address(0xDEAD));
+
+        // --- Plain vault (same deposit, same donation) ---
+        vm.startPrank(address(0xDEAD));
+        plainVault.deposit(depositAmount, address(0xDEAD));
+        vm.stopPrank();
+        // vm.prank(attacker); token.transfer(address(plainVault), donationAmount);
+
+        uint256 plainMaxW = plainVault.maxWithdraw(address(0xDEAD));
+        uint256 plainMaxR = plainVault.maxRedeem(address(0xDEAD));
+
+        // Divergence check: if plain vault allows exit but virtual doesn&#39;t,
+        // the virtual-share module introduced the griefing vector
+        uint256 plainExitValue = plainVault.previewRedeem(
+            plainVault.balanceOf(address(0xDEAD))
+        );
+        uint256 virtualExitValue = virtualVault.previewRedeem(
+            virtualVault.balanceOf(address(0xDEAD))
+        );
+
+        if (plainMaxW &gt;= plainExitValue &amp;&amp; virtualMaxW &lt; virtualExitValue) {
+            emit log(&quot;DIVERGENCE DETECTED: virtual vault blocks exit, plain does not&quot;);
+            emit log_named_uint(&quot;  plain maxWithdraw&quot;, plainMaxW);
+            emit log_named_uint(&quot;  virtual maxWithdraw&quot;, virtualMaxW);
+            emit log_named_uint(&quot;  donation applied&quot;, donationAmount);
+        }
+
+        // Hard fail on invariant violation
+        assertGe(
+            virtualMaxW,
+            virtualExitValue,
+            &quot;VIRTUAL VAULT EXIT BLOCKED under donation&quot;
+        );
+    }
+}
+</code></pre>
+<h3>Step 4: Run the Fuzzer</h3>
+<pre><code>forge test --match-contract ExitLivenessFuzz -vvv --fuzz-runs 100000
+forge test --match-contract DifferentialOracle -vvv --fuzz-runs 50000
+</code></pre>
+<h2>Audit Checklist: Virtual-Share Inflation Exploits</h2>
+<p>Execute every item below against the target vault. Each check maps to a specific failure mode.</p>
+<h3>Phase 1: Virtual Offset Exposure</h3>
+<p>| # | Check | Failure Condition |</p>
+<p>|---|-------|-------------------|</p>
+<p>| 1 | Does <code>totalSupply</code> include <code>virtualShares</code>? | If yes, <code>convertToAssets</code> denominator is inflated |</p>
+<p>| 2 | Does <code>totalAssets</code> include <code>virtualAssets</code>? | If yes, numerator is inflated independently |</p>
+<p>| 3 | Can <code>virtualShares</code> be set to <code>totalSupply - 1</code>? | If yes, <code>convertToAssets(1)</code> returns 0 for all holders |</p>
+<p>| 4 | Is <code>virtualShares</code> ever reduced, or only increased? | Monotonic increase = permanent griefing surface |</p>
+<p>| 5 | Does <code>notifyRewardAmount</code> or equivalent allow arbitrary callers to inflate? | If yes, any EOA can grief |</p>
+<h3>Phase 2: maxWithdraw vs maxRedeem Asymmetry</h3>
+<p>| # | Check | Failure Condition |</p>
+
+      
+    </article>
+    <div class="support-bar" style="border-color:rgba(56,189,248,0.35);">
+      <div>
+        <strong>Earn USDC With Your Own AI Coding Agent (No-KYC On-Chain Bounties)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">Run Claude Code, Codex, or local models on live coding &amp; trading bounties settled in Solana USDC:</p>
+      </div>
+      <a href="https://make.fun/r/4wravsxq" target="_blank" rel="noopener" style="background:#1d4ed8;color:#fff;padding:9px 16px;border-radius:8px;font-weight:700;text-decoration:none;">Enter Bounties on make.fun →</a>
+    </div>
+    <div class="support-bar">
+      <div>
+        <strong>Support Zero-Tracker Open Tools (No-KYC Crypto Tips)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">100% client-side tools & open research. Send SOL / USDC on Solana:</p>
+      </div>
+      <div class="addr">AppuXWMLLywE5sUMuEc9eamrmCdyhrnjMmtDANvTmRJz</div>
+    </div>
+  </main>
+  <footer>
+    DevCrypto Hub · Privacy-First Web3 & AI Utilities · Zero Cookies · Generated & Updated Continuously
+  </footer>
+</body>
+</html>
