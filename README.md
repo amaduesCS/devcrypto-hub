@@ -6,7 +6,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 
 > 100% client-side developer calculators, smart contract security tools, x402 / MCP utilities, and royalty-free studio audio packs. Zero cookies, zero logins, zero trackers.
 
-## Interactive Tools (420 Live)
+## Interactive Tools (421 Live)
 | Tool | Category | Live Link |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -389,6 +389,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 | **DX Clock - Terminal World Clock for Ham Radio Operators** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/dx-clock.html) |
 | **Token Vesting Cliff & Linear Unlock Schedule Calculator** | `DeFi` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/defi-token-vesting-cliff-schedule-calculator.html) |
 | **Stablecoin Depeg Probability & Historical Stress Test Calculator** | `DeFi` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/defi-stablecoin-peg-depeg-historical-probabi.html) |
+| **Perpetual Funding Rate PnL Calculator** | `DeFi` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/defi-perpetual-funding-rate-pnl-profit-calcu.html) |
 | **Perpetual Funding Rate PnL & Net Yield Calculator** | `DeFi` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/defi-perpetual-funding-rate-pnl-calculator.html) |
 | **Perpetual Funding Rate PnL & Breakeven Calculator** | `DeFi` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/defi-perpetual-funding-rate-pnl-breakeven-li.html) |
 | **Perpetual Funding Rate PnL Calculator** | `DeFi` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/defi-perp-funding-rate-pnl-calculator.html) |
