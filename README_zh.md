@@ -268,7 +268,7 @@
 | **MCP Server Transport & Tool Schema Validator** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/mcp-server-stdio-sse-transport-tool-schema-v.html) |
 | **MCP Server Transport & Token Budget Audit** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/mcp-server-stdio-sse-transport-token-budget-.html) |
 | **MCP Server Transport & JSON-RPC Error Handling Audit Checklist** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/mcp-server-stdio-sse-transport-json-rpc-erro.html) |
-| **MCP Server Local LLM Tool Schema Token Budget Audit** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/mcp-server-local-llm-tool-schema-token-budge.html) |
+| **MCP Server Local LLM Tool Schema Token Budget & Context Window Audit** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/mcp-server-local-llm-tool-schema-token-budge.html) |
 | **MCP Server Local LLM Tool Schema & Context Budget Auditor** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/mcp-server-local-llm-tool-schema-context-bud.html) |
 | **MCP Server JSON-RPC Tool Schema Validator & Dry-Run Harness** | `DevTools` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/mcp-server-local-llm-jsonrpc-tool-schema-val.html) |
 | **MCP Server Tool Schema & JSON-RPC Validation Audit** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/mcp-server-llm-tool-schema-jsonrpc-validatio.html) |
