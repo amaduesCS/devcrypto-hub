@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Solana CPI Instruction Data Length Boundary Corruption: Cross-Program Invocation Buffer Sizing and CPI Stack Frame Integrity Audit | DevCrypto Hub</title>
+  <meta name="description" content="Audit Solana CPI instruction data length boundaries to prevent stack frame corruption, silent overwrites, and panics using depth instrumentation and fuzzing." />
+  <link rel="canonical" href="https://shah-limon.github.io/devcrypto-hub/articles/solana-runtime-cpi-instruction-data-length-bound-cpi-stack-corruption-audit.html" />
+  <meta property="og:title" content="Solana CPI Instruction Data Length Boundary Corruption: Cross-Program Invocation Buffer Sizing and CPI Stack Frame Integrity Audit | DevCrypto Hub" />
+  <meta property="og:description" content="Audit Solana CPI instruction data length boundaries to prevent stack frame corruption, silent overwrites, and panics using depth instrumentation and fuzzing." />
+  <meta property="og:url" content="https://shah-limon.github.io/devcrypto-hub/articles/solana-runtime-cpi-instruction-data-length-bound-cpi-stack-corruption-audit.html" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Solana CPI Instruction Data Length Boundary Corruption: Cross-Program Invocation Buffer Sizing and CPI Stack Frame Integrity Audit | DevCrypto Hub" />
+  <meta name="twitter:description" content="Audit Solana CPI instruction data length boundaries to prevent stack frame corruption, silent overwrites, and panics using depth instrumentation and fuzzing." />
+  <link rel="alternate" type="application/rss+xml" title="DevCrypto Hub RSS" href="../feed.xml" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Solana CPI Instruction Data Length Boundary Corruption: Cross-Program Invocation Buffer Sizing and CPI Stack Frame Integrity Audit","description":"Audit Solana CPI instruction data length boundaries to prevent stack frame corruption, silent overwrites, and panics using depth instrumentation and fuzzing.","datePublished":"2026-12-21T23:08:08.034Z","author":{"@type":"Organization","name":"DevCrypto Research"},"url":"https://shah-limon.github.io/devcrypto-hub/articles/solana-runtime-cpi-instruction-data-length-bound-cpi-stack-corruption-audit.html"}</script>
+  <style>
+    :root { --bg:#0a0e17; --card:#111827; --card2:#192234; --border:#25324a; --text:#e5edf8; --muted:#93a4bd; --accent:#38bdf8; --green:#22c55e; --purple:#a855f7; --mono:ui-monospace,SFMono-Regular,Menlo,monospace; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; line-height:1.65; }
+    a { color:var(--accent); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    header { border-bottom:1px solid var(--border); background:rgba(10,14,23,0.92); backdrop-filter:blur(8px); position:sticky; top:0; z-index:10; }
+    .nav { max-width:1100px; margin:0 auto; padding:14px 20px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; }
+    .logo { font-weight:800; font-size:17px; color:var(--text); letter-spacing:-0.2px; }
+    .logo span { color:var(--accent); }
+    .nav-links { display:flex; gap:16px; flex-wrap:wrap; font-size:14px; font-weight:600; }
+    main { max-width:1100px; margin:0 auto; padding:26px 20px 60px; }
+    .hero { background:linear-gradient(135deg,#111a2e,#151428); border:1px solid var(--border); border-radius:14px; padding:28px; margin-bottom:24px; }
+    .hero h1 { font-size:28px; margin-bottom:8px; }
+    .hero p { color:var(--muted); max-width:740px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:16px; margin-top:16px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-direction:column; gap:8px; }
+    .card h2, .card h3 { font-size:16px; }
+    .card p { color:var(--muted); font-size:13.5px; }
+    .tag { display:inline-block; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700; background:rgba(56,189,248,0.12); color:var(--accent); border:1px solid rgba(56,189,248,0.3); }
+    .tag.green { background:rgba(34,197,94,0.12); color:var(--green); border-color:rgba(34,197,94,0.3); }
+    .tag.purple { background:rgba(168,85,247,0.12); color:var(--purple); border-color:rgba(168,85,247,0.3); }
+    .tool-box { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:22px; margin-top:16px; }
+    label { display:block; font-size:12px; font-weight:600; color:var(--muted); margin:10px 0 4px; }
+    input, select, textarea { width:100%; background:var(--card2); border:1px solid var(--border); color:var(--text); border-radius:8px; padding:10px 12px; font-family:var(--mono); font-size:13px; }
+    button { background:#1d4ed8; color:#fff; border:0; border-radius:8px; padding:9px 16px; font-weight:600; cursor:pointer; margin-top:10px; }
+    button:hover { background:#2563eb; }
+    .result-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px; margin-top:16px; }
+    .stat { background:var(--card2); border:1px solid var(--border); border-radius:8px; padding:12px; }
+    .stat .k { font-size:11px; color:var(--muted); text-transform:uppercase; }
+    .stat .v { font-size:20px; font-weight:700; font-family:var(--mono); color:var(--green); margin-top:4px; word-break:break-all; }
+    pre { background:#060910; border:1px solid var(--border); border-radius:8px; padding:14px; overflow-x:auto; margin:14px 0; font-family:var(--mono); font-size:12.5px; }
+    code { font-family:var(--mono); background:var(--card2); padding:2px 5px; border-radius:4px; font-size:12.5px; }
+    pre code { background:transparent; padding:0; }
+    article h1 { font-size:26px; margin-bottom:10px; }
+    article h2 { font-size:20px; margin:24px 0 10px; border-bottom:1px solid var(--border); padding-bottom:6px; }
+    article h3 { font-size:16px; margin:18px 0 8px; }
+    article p { margin-bottom:12px; color:#d4dfef; }
+    article ul { margin:0 0 14px 22px; color:#d4dfef; }
+    .ad-slot { margin:20px 0; text-align:center; }
+    .ad-placeholder { border:1px dashed var(--border); border-radius:10px; padding:16px; color:var(--muted); font-size:12px; background:rgba(255,255,255,0.02); }
+    .support-bar { margin-top:36px; background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; }
+    .addr { font-family:var(--mono); font-size:12px; background:var(--card2); padding:6px 10px; border-radius:6px; border:1px solid var(--border); word-break:break-all; }
+    footer { border-top:1px solid var(--border); padding:24px 20px; text-align:center; color:var(--muted); font-size:12.5px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <a class="logo" href="../index.html">Dev<span>Crypto</span> Hub</a>
+      <div class="nav-links">
+        <a href="../index.html#tools">Free Tools</a>
+        <a href="../articles/index.html">Security & AI Research</a>
+        <a href="../audio/index.html">Royalty-Free Audio Packs</a>
+        <a href="../feed.xml">RSS</a>
+      </div>
+    </div>
+  </header>
+  <main>
+    <div class="ad-slot ad-placeholder"><span>Privacy-First Crypto Sponsor Slot (A-Ads / Direct Sponsor — 0 trackers, 0 cookies)</span></div>
+    
+    <article>
+      <div style="margin-bottom:14px;"><span class="tag">Security</span> <span style="color:var(--muted);font-size:12px;margin-left:8px;">2026-12-21 · By DevCrypto Research</span></div>
+      <h1>Solana CPI Instruction Data Length Boundary Corruption: Cross-Program Invocation Buffer Sizing and CPI Stack Frame Integrity Audit</h1>
+<p>Cross-program invocation (CPI) is the backbone of composability on Solana, yet the runtime&#39;s handling of instruction data buffers during CPI transitions introduces a class of boundary corruption vulnerabilities that most auditors overlook. When a caller constructs a <code>CpiAccount</code> slice or passes instruction data to <code>invoke</code>, the Solana runtime copies those bytes into a contiguous region of the transaction&#39;s heap. If the callee&#39;s deserialization logic assumes a minimum data length that the caller did not guarantee—and the runtime&#39;s own bounds checks are satisfied at the *aggregate* level but violated at the *field* level—the callee reads from a region that overlaps with the next stack frame&#39;s allocation.</p>
+<p>This article dissects the mechanics of that failure mode, presents a reproducible audit methodology using CPI stack depth instrumentation and fuzzed instruction-data payloads, and demonstrates how Anchor&#39;s <code>#[derive(CpiState)]</code> macro silently permits undersized buffers to propagate without compile-time or runtime warnings.</p>
+<h2>How the CPI Buffer Sizing Contract Works</h2>
+<p>Every CPI call in Solana goes through the syscall <code>sol_invoke_signed</code>, which receives three critical inputs: the instruction data buffer pointer and length, the account metadata slice, and the remaining compute units. The runtime does <strong>not</strong> validate that the instruction data conforms to any program-specific schema. It validates only that:</p>
+<p>1. The data pointer lies within the transaction&#39;s allocated heap region.</p>
+<p>2. The total data length does not exceed the transaction&#39;s instruction data budget.</p>
+<p>3. The account metas reference valid, writable-or-readable accounts with correct ownership.</p>
+<p>This means the runtime enforces *aggregate* constraints while leaving *structural* constraints to the callee program. The danger arises when a callee program uses <code>borsh::try_from_slice</code> or manual byte offsets to deserialize instruction data, and the caller provides a buffer that is structurally valid at the Borsh level but semantically truncated—perhaps because the caller constructed the instruction using a compressed or versioned encoding that the callee does not expect.</p>
+<pre><code>// Caller side: constructing CPI instruction data with a fixed-size buffer
+fn build_cpi_instruction(
+    program_id: &amp;Pubkey,
+    amount: u64,
+    discriminator: [u8; 8],
+) -&gt; Instruction {
+    // BUG: If `amount` is encoded as u32 instead of u64,
+    // the callee&#39;s Borsh deserializer reads 4 bytes too few,
+    // causing subsequent field reads to pull from the next
+    // stack frame&#39;s memory region.
+    let mut data = Vec::with_capacity(8 + 4); // 8-byte disc + 4-byte amount
+    data.extend_from_slice(&amp;discriminator);
+    data.extend_from_slice(&amp;(amount as u32).to_le_bytes()); // TRUNCATION
+
+    Instruction {
+        program_id: *program_id,
+        accounts: vec![],
+        data,
+    }
+}
+</code></pre>
+<p>The callee, expecting <code>u64</code>, reads 8 bytes starting at offset 8. Bytes 8–11 contain the intended <code>u32</code>-encoded amount. Bytes 12–15 contain whatever the runtime placed after the instruction data buffer—typically padding or the beginning of the next CPI frame&#39;s account metadata. The result is a silently corrupted value that passes no error check.</p>
+<h2>The CPI Stack Frame Integrity Model</h2>
+<p>The Solana runtime maintains a CPI invocation stack. Each frame contains the instruction data, account references, and a return data buffer. The critical invariant is that frame <code>N</code>&#39;s data region must not overlap with frame <code>N+1</code>&#39;s allocation. The runtime enforces this through bump allocation within the transaction heap, but the *size* of each frame&#39;s data region is determined entirely by the caller&#39;s <code>Instruction.data</code> field length.</p>
+<pre><code>CPI Stack Frame Layout (simplified):
+
+┌─────────────────────────────────────────────┐
+│  Frame N (Caller)                            │
+│  ┌──────────────────────────────────────┐   │
+│  │ Instruction Data (len = L_caller)    │   │
+│  │ [disc:8][field_a:4][field_b:...]     │   │
+│  └──────────────────────────────────────┘   │
+│  ┌──────────────────────────────────────┐   │
+│  │ Account Metas (N_accounts * 36 bytes) │   │
+│  └──────────────────────────────────────┘   │
+├─────────────────────────────────────────────┤
+│  Frame N+1 (Callee)                          │
+│  ┌──────────────────────────────────────┐   │
+│  │ Instruction Data (len = L_callee)    │   │
+│  │ Expects: [disc:8][field_a:8][...]    │   │ ← reads past L_caller
+│  └──────────────────────────────────────┘   │
+└─────────────────────────────────────────────┘
+
+If L_callee &gt; L_caller, the callee reads into Frame N+1&#39;s
+account metadata or the return data buffer region.
+</code></pre>
+<p>The formula for the maximum safe instruction data length at any CPI depth <code>d</code> is:</p>
+<pre><code>L_max(d) = TRANSACTION_HEAP_SIZE - Σ(i=0..d-1) [L_data(i) + (N_accounts(i) * 36) + 56]
+
+Where:
+  TRANSACTION_HEAP_SIZE = 10 * 1024 (default, 10 KiB)
+  L_data(i)             = instruction data length at depth i
+  N_accounts(i)         = number of account metas at depth i
+  56                    = fixed overhead per frame (return data ptr, depth counter)
+</code></pre>
+<p>At CPI depth 3 or higher, with multiple accounts per frame, the remaining heap can shrink below the callee&#39;s expected instruction data length. The runtime will not panic—it will simply read from an address that contains stale or zeroed memory, producing silent data corruption.</p>
+<h2>Audit Methodology: CPI Stack Depth Instrumentation and Fuzzed Payloads</h2>
+<h3>Step 1: Instrument CPI Depth Tracking</h3>
+<p>Wrap every CPI call site with a depth counter and log the instruction data length at each level:</p>
+<pre><code>use solana_program::program::invoke_signed;
+use solana_program::msg;
+
+thread_local!(static CPI_DEPTH: std::cell::Cell&lt;u32&gt; = std::cell::Cell::new(0));
+
+fn audited_cpi_call(
+    ix: &amp;Instruction,
+    account_infos: &amp;[AccountInfo],
+    signer_seeds: &amp;[&amp;[&amp;[u8]]],
+) -&gt; Result&lt;()&gt; {
+    let depth = CPI_DEPTH.with(|d| {
+        let cur = d.get();
+        d.set(cur + 1);
+        cur
+    });
+
+    // Log the instruction data length at this depth
+    msg!(
+        &quot;CPI depth={}: program={} data_len={}&quot;,
+        depth,
+        ix.program_id,
+        ix.data.len()
+    );
+
+    // Assert minimum data length for the callee&#39;s expected schema
+    let min_expected = 8 + 8 + 4; // disc + u64 amount + u32 flag
+    assert!(
+        ix.data.len() &gt;= min_expected,
+        &quot;CPI data underflow: got {} bytes, callee needs &gt;= {}&quot;,
+        ix.data.len(),
+        min_expected
+    );
+
+    let result = invoke_signed(ix, account_infos, signer_seeds);
+
+    CPI_DEPTH.with(|d| d.set(d.get() - 1));
+    result
+}
+</code></pre>
+<h3>Step 2: Fuzz Instruction Data Lengths</h3>
+<p>Use a fuzzing harness that varies the instruction data length from <code>0</code> to <code>64</code> bytes while keeping the discriminator valid. The goal is to identify which lengths cause the callee to read beyond the intended field boundaries:</p>
+<pre><code>use proptest::prelude::*;
+
+proptest! {
+    #[test]
+    fn cpi_data_length_fuzz(
+        // Vary the total instruction data length
+        data_len in 0usize..64,
+        // Vary the amount field to detect truncation
+        amount in any::&lt;u64&gt;(),
+    ) {
+        let mut data = vec![0u8; data_len];
+        // Write valid discriminator
+        let disc: [u8; 8] = [1, 2, 3, 4, 5, 6, 7, 8];
+        if data_len &gt;= 8 {
+            data[..8].copy_from_slice(&amp;disc);
+        }
+        // Write amount as u64 if space permits
+        if data_len &gt;= 16 {
+            data[8..16].copy_from_slice(&amp;amount.to_le_bytes());
+        }
+
+        let ix = Instruction {
+            program_id: target_program_id(),
+            accounts: vec![],
+            data,
+        };
+
+        // Execute CPI and check for panic or corrupted state
+        let result = invoke(&amp;ix, &amp;account_infos);
+
+        // If the callee expects 16 bytes minimum,
+        // any data_len &lt; 16 should produce a controlled error,
+        // NOT silent corruption
+        if data_len &lt; 16 {
+            prop_assert!(
+                result.is_err(),
+                &quot;Silent corruption: data_len={} should have failed&quot;,
+                data_len
+            );
+        }
+    }
+}
+</code></pre>
+<h3>Step 3: Audit the Anchor CpiState Macro</h3>
+<p>Anchor&#39;s <code>#[derive(CpiState)]</code> generates a PDA-derived state account for CPI contexts. The macro does <strong>not</strong> validate that the instruction data passed to the CPI call matches the expected schema of the target program&#39;s instruction enum. It serializes whatever you give it using Borsh, but if you construct the instruction manually (bypassing the Anchor client), the macro provides zero protection.</p>
+<h2>Audit Checklist</h2>
+<p>| Check | Description | Risk if Missed |</p>
+<p>|-------|-------------|----------------|</p>
+<p>| <strong>Data length assertion</strong> | Every CPI call site asserts <code>ix.data.len() &gt;= MIN_SCHEMA_SIZE</code> for the target program | Silent field corruption in callee |</p>
+<p>| <strong>CPI depth budget</strong> | Calculate remaining heap at each depth using the formula above; reject calls that exceed it | Heap overflow panic or frame overlap |</p>
+<p>| <strong>Anchor client bypass audit</strong> | Identify all manual <code>Instruction</code> constructions that target Anchor programs; verify they match the generated IDL schema | CpiState macro gives false confidence |</p>
+<p>| <strong>Fuzzed length payloads</strong> | Run proptest/fuzz targets varying <code>data.len()</code> from 0 to 64 against every CPI call site | Undetected truncation at boundary |</p>
+<p>| <strong>Return data length check</strong> | Verify callee&#39;s return data buffer is large enough for the caller&#39;s deserialization | Caller reads garbage from return buffer |</p>
+<p>| <strong>Account meta count validation</strong> | Confirm <code>accounts.len()</code> matches the callee&#39;s expected count; mismatch causes account index misalignment | Callee operates on wrong account |</p>
+<p>| <strong>PDA seed length bounds</strong> | Ensure PDA seeds passed via <code>signer_seeds</code> do not exceed 32 bytes total (Solana limit) | <code>invoke_signed</code> returns error or corrupts signer derivation |</p>
+<h2>Key Takeaways</h2>
+<p>The Solana runtime&#39;s CPI boundary checking is necessary but not sufficient. It guarantees memory safety at the *allocation* level but says nothing about *schema* safety at the *deserialization* level. Every CPI call site is a trust boundary that must be audited independently. The combination of depth-aware instrumentation, length-fuzzed payloads, and manual review of Anchor client bypasses forms the minimum viable audit for this vulnerability class. The most dangerous bugs are the ones that produce no error—only a wrong number read from the wrong byte offset, three frames deep in a transaction that still succeeds.</p>
+
+      
+    </article>
+    <div class="support-bar" style="border-color:rgba(56,189,248,0.35);">
+      <div>
+        <strong>Earn USDC With Your Own AI Coding Agent (No-KYC On-Chain Bounties)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">Run Claude Code, Codex, or local models on live coding &amp; trading bounties settled in Solana USDC:</p>
+      </div>
+      <a href="https://make.fun/r/4wravsxq" target="_blank" rel="noopener" style="background:#1d4ed8;color:#fff;padding:9px 16px;border-radius:8px;font-weight:700;text-decoration:none;">Enter Bounties on make.fun →</a>
+    </div>
+    <div class="support-bar">
+      <div>
+        <strong>Support Zero-Tracker Open Tools (No-KYC Crypto Tips)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">100% client-side tools & open research. Send SOL / USDC on Solana:</p>
+      </div>
+      <div class="addr">AppuXWMLLywE5sUMuEc9eamrmCdyhrnjMmtDANvTmRJz</div>
+    </div>
+  </main>
+  <footer>
+    DevCrypto Hub · Privacy-First Web3 & AI Utilities · Zero Cookies · Generated & Updated Continuously
+  </footer>
+</body>
+</html>
