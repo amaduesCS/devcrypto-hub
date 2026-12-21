@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Solana Priority Fee Auction Bid Optimization: Building a Profitable Jito Bundle Strategy with Compute Unit Bidding and Latency Arbitrage | DevCrypto Hub</title>
+  <meta name="description" content="Build a MEV searcher that dynamically calculates optimal Jito tip amounts by modeling real-time priority fee dynamics across Solana slots, using historical bundle inclusion rates to identify profitable bid thresholds below the 50th percentile congestion. Implement a two-tier strategy: one tier captures atomic arbitrage across DEX pairs (Orca/Raydium) while a second tier liquidates undercollateralized positions on Solend/Marginfi, both sharing a unified compute-unit budget allocator that maximizes net P&amp;L after tips and transaction fees." />
+  <link rel="canonical" href="https://shah-limon.github.io/devcrypto-hub/articles/defi-mev-priority-fee-auction-bid-strategy-s.html" />
+  <meta property="og:title" content="Solana Priority Fee Auction Bid Optimization: Building a Profitable Jito Bundle Strategy with Compute Unit Bidding and Latency Arbitrage | DevCrypto Hub" />
+  <meta property="og:description" content="Build a MEV searcher that dynamically calculates optimal Jito tip amounts by modeling real-time priority fee dynamics across Solana slots, using historical bundle inclusion rates to identify profitable bid thresholds below the 50th percentile congestion. Implement a two-tier strategy: one tier captures atomic arbitrage across DEX pairs (Orca/Raydium) while a second tier liquidates undercollateralized positions on Solend/Marginfi, both sharing a unified compute-unit budget allocator that maximizes net P&amp;L after tips and transaction fees." />
+  <meta property="og:url" content="https://shah-limon.github.io/devcrypto-hub/articles/defi-mev-priority-fee-auction-bid-strategy-s.html" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Solana Priority Fee Auction Bid Optimization: Building a Profitable Jito Bundle Strategy with Compute Unit Bidding and Latency Arbitrage | DevCrypto Hub" />
+  <meta name="twitter:description" content="Build a MEV searcher that dynamically calculates optimal Jito tip amounts by modeling real-time priority fee dynamics across Solana slots, using historical bundle inclusion rates to identify profitable bid thresholds below the 50th percentile congestion. Implement a two-tier strategy: one tier captures atomic arbitrage across DEX pairs (Orca/Raydium) while a second tier liquidates undercollateralized positions on Solend/Marginfi, both sharing a unified compute-unit budget allocator that maximizes net P&amp;L after tips and transaction fees." />
+  <link rel="alternate" type="application/rss+xml" title="DevCrypto Hub RSS" href="../feed.xml" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Solana Priority Fee Auction Bid Optimization: Building a Profitable Jito Bundle Strategy with Compute Unit Bidding and Latency Arbitrage","description":"Build a MEV searcher that dynamically calculates optimal Jito tip amounts by modeling real-time priority fee dynamics across Solana slots, using historical bundle inclusion rates to identify profitable bid thresholds below the 50th percentile congestion. Implement a two-tier strategy: one tier captures atomic arbitrage across DEX pairs (Orca/Raydium) while a second tier liquidates undercollateralized positions on Solend/Marginfi, both sharing a unified compute-unit budget allocator that maximizes net P&L after tips and transaction fees.","datePublished":"2026-12-21T21:00:59.644Z","author":{"@type":"Organization","name":"DevCrypto Research"},"url":"https://shah-limon.github.io/devcrypto-hub/articles/defi-mev-priority-fee-auction-bid-strategy-s.html"}</script>
+  <style>
+    :root { --bg:#0a0e17; --card:#111827; --card2:#192234; --border:#25324a; --text:#e5edf8; --muted:#93a4bd; --accent:#38bdf8; --green:#22c55e; --purple:#a855f7; --mono:ui-monospace,SFMono-Regular,Menlo,monospace; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; line-height:1.65; }
+    a { color:var(--accent); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    header { border-bottom:1px solid var(--border); background:rgba(10,14,23,0.92); backdrop-filter:blur(8px); position:sticky; top:0; z-index:10; }
+    .nav { max-width:1100px; margin:0 auto; padding:14px 20px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; }
+    .logo { font-weight:800; font-size:17px; color:var(--text); letter-spacing:-0.2px; }
+    .logo span { color:var(--accent); }
+    .nav-links { display:flex; gap:16px; flex-wrap:wrap; font-size:14px; font-weight:600; }
+    main { max-width:1100px; margin:0 auto; padding:26px 20px 60px; }
+    .hero { background:linear-gradient(135deg,#111a2e,#151428); border:1px solid var(--border); border-radius:14px; padding:28px; margin-bottom:24px; }
+    .hero h1 { font-size:28px; margin-bottom:8px; }
+    .hero p { color:var(--muted); max-width:740px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:16px; margin-top:16px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-direction:column; gap:8px; }
+    .card h2, .card h3 { font-size:16px; }
+    .card p { color:var(--muted); font-size:13.5px; }
+    .tag { display:inline-block; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700; background:rgba(56,189,248,0.12); color:var(--accent); border:1px solid rgba(56,189,248,0.3); }
+    .tag.green { background:rgba(34,197,94,0.12); color:var(--green); border-color:rgba(34,197,94,0.3); }
+    .tag.purple { background:rgba(168,85,247,0.12); color:var(--purple); border-color:rgba(168,85,247,0.3); }
+    .tool-box { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:22px; margin-top:16px; }
+    label { display:block; font-size:12px; font-weight:600; color:var(--muted); margin:10px 0 4px; }
+    input, select, textarea { width:100%; background:var(--card2); border:1px solid var(--border); color:var(--text); border-radius:8px; padding:10px 12px; font-family:var(--mono); font-size:13px; }
+    button { background:#1d4ed8; color:#fff; border:0; border-radius:8px; padding:9px 16px; font-weight:600; cursor:pointer; margin-top:10px; }
+    button:hover { background:#2563eb; }
+    .result-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px; margin-top:16px; }
+    .stat { background:var(--card2); border:1px solid var(--border); border-radius:8px; padding:12px; }
+    .stat .k { font-size:11px; color:var(--muted); text-transform:uppercase; }
+    .stat .v { font-size:20px; font-weight:700; font-family:var(--mono); color:var(--green); margin-top:4px; word-break:break-all; }
+    pre { background:#060910; border:1px solid var(--border); border-radius:8px; padding:14px; overflow-x:auto; margin:14px 0; font-family:var(--mono); font-size:12.5px; }
+    code { font-family:var(--mono); background:var(--card2); padding:2px 5px; border-radius:4px; font-size:12.5px; }
+    pre code { background:transparent; padding:0; }
+    article h1 { font-size:26px; margin-bottom:10px; }
+    article h2 { font-size:20px; margin:24px 0 10px; border-bottom:1px solid var(--border); padding-bottom:6px; }
+    article h3 { font-size:16px; margin:18px 0 8px; }
+    article p { margin-bottom:12px; color:#d4dfef; }
+    article ul { margin:0 0 14px 22px; color:#d4dfef; }
+    .ad-slot { margin:20px 0; text-align:center; }
+    .ad-placeholder { border:1px dashed var(--border); border-radius:10px; padding:16px; color:var(--muted); font-size:12px; background:rgba(255,255,255,0.02); }
+    .support-bar { margin-top:36px; background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; }
+    .addr { font-family:var(--mono); font-size:12px; background:var(--card2); padding:6px 10px; border-radius:6px; border:1px solid var(--border); word-break:break-all; }
+    footer { border-top:1px solid var(--border); padding:24px 20px; text-align:center; color:var(--muted); font-size:12.5px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <a class="logo" href="../index.html">Dev<span>Crypto</span> Hub</a>
+      <div class="nav-links">
+        <a href="../index.html#tools">Free Tools</a>
+        <a href="../articles/index.html">Security & AI Research</a>
+        <a href="../audio/index.html">Royalty-Free Audio Packs</a>
+        <a href="../feed.xml">RSS</a>
+      </div>
+    </div>
+  </header>
+  <main>
+    <div class="ad-slot ad-placeholder"><span>Privacy-First Crypto Sponsor Slot (A-Ads / Direct Sponsor — 0 trackers, 0 cookies)</span></div>
+    
+    <article>
+      <div style="margin-bottom:14px;"><span class="tag">Monetization</span> <span style="color:var(--muted);font-size:12px;margin-left:8px;">2026-12-21 · By DevCrypto Research</span></div>
+      <h1>Solana Priority Fee Auction Bid Optimization: Building a Profitable Jito Bundle Strategy with Compute Unit Bidding and Latency Arbitrage</h1>
+<h2>Architecture Overview</h2>
+<p>The system decomposes into five layers: <strong>Slot Monitor</strong> (WebSocket subscription to <code>getSlot</code> + <code>getSignaturesForAddress</code>), <strong>Opportunity Scanner</strong> (parallel DEX pool state diffing and lending protocol health factor polling), <strong>Bid Engine</strong> (historical percentile modeling of Jito tip distributions to find profitable thresholds), <strong>CU Budget Allocator</strong> (dynamic compute-unit ceiling per transaction based on net P&amp;L), and <strong>Bundle Assembler</strong> (atomic ordering + Jito ShredStream submission).</p>
+<pre><code>┌─────────────┐    ┌──────────────────┐    ┌─────────────┐
+│ Slot Monitor │───▶│ Opportunity Scan │───▶│  Bid Engine │
+└─────────────┘    └──────────────────┘    └─────────────┘
+                                               │
+┌─────────────┐    ┌──────────────────┐       │
+│ Bundle Exec │◀───│  CU Allocator    │◀──────┘
+└─────────────┘    └──────────────────┘
+</code></pre>
+<h2>Layer 1: Slot Monitor &amp; Historical Tip Ingestion</h2>
+<p>Pull Jito&#39;s tip account balances and historical bundle inclusion data to build a percentile model.</p>
+<pre><code>import httpx
+import asyncio
+import numpy as np
+from dataclasses import dataclass
+from solana.rpc.async_api import AsyncClient
+
+JITO_TIP_ACCOUNT = &quot;96gYZGLnJYVFmbjzopPSU6QiEV5fGqZNyN9nmNhvrZU5&quot;
+JITO_BUNDLE_ENDPOINT = &quot;https://mainnet.block-engine.jito.wtf/api/v1/bundles&quot;
+
+@dataclass
+class TipDistribution:
+    p25: float
+    p50: float
+    p75: float
+    p95: float
+    sample_size: int
+
+class TipAnalyzer:
+    def __init__(self, rpc_url: str = &quot;https://mainnet.helius-rpc.com/?api-key=YOUR_KEY&quot;):
+        self.client = AsyncClient(rpc_url)
+        self.tip_history: list[int] = []
+
+    async def fetch_recent_tip_accounts(self) -&gt; list[int]:
+        &quot;&quot;&quot;Query recent transactions that included Jito tips to extract tip amounts.&quot;&quot;&quot;
+        resp = await self.client.get_signatures_for_address(
+            JITO_TIP_ACCOUNT,
+            limit=1000,
+        )
+        tips = []
+        for sig_info in resp.value:
+            tx_detail = await self.client.get_transaction(
+                sig_info.signature,
+                encoding=&quot;json&quot;,
+                max_supported_transaction_version=0
+            )
+            if tx_detail.value and tx_detail.value.meta:
+                for pre_bal, post_bal in zip(
+                    tx_detail.value.transaction.message.account_keys,
+                    tx_detail.value.meta.pre_balances
+                ):
+                    if str(pre_bal) == JITO_TIP_ACCOUNT:
+                        # Extract tip delta from post balance
+                        pass
+        return tips
+
+    async def fetch_bundle_stats(self) -&gt; TipDistribution:
+        &quot;&quot;&quot;Use Jito&#39;s REST API for recent bundle inclusion rates.&quot;&quot;&quot;
+        async with httpx.AsyncClient() as http:
+            # Jito exposes tip floor data via their dashboard API
+            resp = await http.get(
+                &quot;https://bundles.jito.wtf/api/v1/bundles?limit=500&quot;,
+                headers={&quot;Content-Type&quot;: &quot;application/json&quot;}
+            )
+            data = resp.json()
+            tips = [b[&quot;tip_lamports&quot;] for b in data if b.get(&quot;tip_lamports&quot;)]
+            arr = np.array(tips)
+            return TipDistribution(
+                p25=float(np.percentile(arr, 25)),
+                p50=float(np.percentile(arr, 50)),
+                p75=float(np.percentile(arr, 75)),
+                p95=float(np.percentile(arr, 95)),
+                sample_size=len(arr)
+            )
+</code></pre>
+<h2>Layer 2: Dual-Strategy Opportunity Scanner</h2>
+<h3>Tier 1 — Atomic DEX Arbitrage (Orca ↔ Raydium)</h3>
+<pre><code>from decimal import Decimal
+import solders.pubkey as pk
+
+WHIRLPOOL_PROGRAM = pk.Pubkey.from_string(&quot;whirLbMiicVdio4qvUfM5KAg6Ct8VwpYzGff3uctyCc&quot;)
+RAYDIUM_AMM_V4 = pk.Pubkey.from_string(&quot;675kPX9MHTjS2zt1qfr1NYHuzeLXfQM9H24wFSUt1Mp8&quot;)
+
+@dataclass
+class ArbOpportunity:
+    token_in: str
+    token_out: str
+    expected_profit_lamports: int
+    route: list[str]  # pool addresses
+    estimated_cu: int
+
+class DexArbScanner:
+    def __init__(self, client: AsyncClient):
+        self.client = client
+        self.orca_pools: dict[str, dict] = {}
+        self.raydium_pools: dict[str, dict] = {}
+
+    async def scan_pair(self, token_a: str, token_b: str) -&gt; ArbOpportunity | None:
+        &quot;&quot;&quot;Compare reserves across Orca whirlpool and Raydium AMM for same pair.&quot;&quot;&quot;
+        orca_state = await self._get_orca_reserves(token_a, token_b)
+        ray_state = await self._get_raydium_reserves(token_a, token_b)
+
+        if not orca_state or not ray_state:
+            return None
+
+        # Buy on Orca (cheaper), sell on Raydium (higher price)
+        amount_in = 1_000_000_000  # 1 SOL in lamports
+        out_orca = self._calc_output(orca_state[&quot;reserve_a&quot;], orca_state[&quot;reserve_b&quot;], amount_in)
+        out_ray = self._calc_output(ray_state[&quot;reserve_a&quot;], ray_state[&quot;reserve_b&quot;], out_orca)
+
+        profit = out_ray - amount_in
+        if profit &lt; 50_000:  # minimum 50k lamports gross
+            return None
+
+        return ArbOpportunity(
+            token_in=token_a,
+            token_out=token_b,
+            expected_profit_lamports=profit,
+            route=[orca_state[&quot;pool&quot;], ray_state[&quot;pool&quot;]],
+            estimated_cu=120_000  # two swaps + token accounts
+        )
+
+    def _calc_output(self, reserve_in: int, reserve_out: int, amount_in: int) -&gt; int:
+        fee = amount_in * 997 / 1000  # 0.3% fee
+        return int(reserve_out * fee / (reserve_in + fee))
+</code></pre>
+<h3>Tier 2 — Lending Protocol Liquidations (Solend/Marginfi)</h3>
+<pre><code>@dataclass
+class LiqOpportunity:
+    protocol: str  # &quot;solend&quot; | &quot;marginfi&quot;
+    position: str
+    collateral_token: str
+    debt_token: str
+    health_factor: float
+    expected_revenue_lamports: int
+    estimated_cu: int
+
+class LiquidationScanner:
+    SOLEND_LENDING_PROGRAM = pk.Pubkey.from_string(&quot;So1endDq2YkqthiGSa8RWu5NBSvhvPkhJZoVi7LDB3k&quot;)
+    MARGINFI_PROGRAM = pk.Pubkey.from_string(&quot;MFv2hWf31Z9kbCa1snEPYctwafyhdvnV7Ft7tAPS7Ub8&quot;)
+
+    def __init__(self, client: AsyncClient):
+        self.client = client
+
+    async def scan_solend_positions(self) -&gt; list[LiqOpportunity]:
+        &quot;&quot;&quot;Poll Solend obligation accounts for health_factor &lt; 0.95.&quot;&quot;&quot;
+        # Subscribe to obligation account updates
+        resp = await self.client.get_program_accounts(
+            self.SOLEND_LENDING_PROGRAM,
+            encoding=&quot;base64&quot;,
+            data_size=8146  # Obligation account size
+        )
+        opportunities = []
+        for acc in resp.value:
+            obligation = self._decode_solend_obligation(acc)
+            if obligation[&quot;health_factor&quot;] &lt; 0.95:
+                # Calculate liquidation bonus revenue (5-10% typical)
+                debt_value = obligation[&quot;total_debt_usd&quot;]
+                bonus = debt_value * 0.05  # 5% liquidation penalty
+                opportunities.append(LiqOpportunity(
+                    protocol=&quot;solend&quot;,
+                    position=str(acc.pubkey),
+                    collateral_token=obligation[&quot;primary_collateral&quot;],
+                    debt_token=obligation[&quot;primary_debt&quot;],
+                    health_factor=obligation[&quot;health_factor&quot;],
+                    expected_revenue_lamports=int(bonus * 1e9),
+                    estimated_cu=80_000
+                ))
+        return sorted(opportunities, key=lambda x: x.expected_revenue_lamports, reverse=True)
+</code></pre>
+<h2>Layer 3: Dynamic Bid Engine</h2>
+<p>The core insight: bid <strong>below the 50th percentile</strong> of Jito tips when congestion is low, because most bundles in low-congestion slots succeed with median tips. Only escalate to p75+ during slot contention spikes.</p>
+<pre><code>class BidEngine:
+    def __init__(self, tip_analyzer: TipAnalyzer):
+        self.tip_analyzer = tip_analyzer
+        self.congestion_ema = 0.0  # exponential moving average of slot utilization
+
+    async def calculate_bid(self, opportunity: ArbOpportunity | LiqOpportunity,
+                            current_slot_utilization: float) -&gt; int:
+        &quot;&quot;&quot;
+        Returns optimal tip in lamports.
+        Strategy: bid at p25-p50 during low congestion, p75 during high.
+        Net P&amp;L must remain positive after tip + base fee + CU fees.
+        &quot;&quot;&quot;
+        dist = await self.tip_analyzer.fetch_bundle_stats()
+
+        # Update congestion EMA
+        alpha = 0.3
+        self.congestion_ema = alpha * current_slot_utilization + (1 - alpha) * self.congestion_ema
+
+        # Determine bid tier
+        if self.congestion_ema &lt; 0.4:
+            base_tip = dist.p25
+        elif self.congestion_ema &lt; 0.7:
+            base_tip = dist.p50
+        else:
+            base_tip = dist.p75
+
+        # Calculate maximum tolerable tip (net P&amp;L breakeven)
+        base_fee = 5000  # 5000 lamports base tx fee
+        cu_price = self._get_recent_cu_price()  # lamports per CU
+        max_cu_fee = opportunity.estimated_cu * cu_price
+        max_tip = opportunity.expected_profit_lamports - base_fee - max_cu_fee - 10_000  # 10k safety
+
+        final_tip = min(int(base_tip), max(int(max_tip), 0))
+
+        # Kill switch: don&#39;t bid if net P&amp;L is negative
+        if final_tip &lt;= 0:
+            return -1  # signal to skip
+
+        return final_tip
+
+    def _get_recent_cu_price(self) -&gt; float:
+        &quot;&quot;&quot;Recent median CU price from cluster (typically 1000-5000 microLamports/CU).&quot;&quot;&quot;
+        return 2000  # placeholder — pull from getRecentPrioritizationFees
+</code></pre>
+<h2>Layer 4: Unified CU Budget Allocator</h2>
+<pre><code>@dataclass
+class BudgetAllocation:
+    max_cu: int
+    price_per_cu: int  # in microLamports
+    total_cost_lamports: int
+
+class CUBudgetAllocator:
+    def __init__(self):
+        self.budget_per_slot = 1_400_000  # Solana block CU limit is ~48M, but per-tx max is 1.4M
+
+    def allocate(self, opportunity: ArbOpportunity | LiqOpportunity,
+                 bid_lamports: int, cu_price_micro: int) -&gt; BudgetAllocation | None:
+        &quot;&quot;&quot;
+        Determine if opportunity fits within profitable CU envelope.
+        Maximize net P&amp;L = gross_profit - tip - base_fee - cu_fees.
+        &quot;&quot;&quot;
+        base_fee = 5000
+        cu_cost = (opportunity.estimated_cu * cu_price_micro) / 1_000_000  # microLamports to lamports
+        total_cost = bid_lamports + base_fee + int(cu_cost)
+        net_pnl = opportunity.expected_profit_lamports - total_cost
+
+        if net_pnl &lt; 10_000:  # require minimum 10k lamports profit
+            return None
+
+        # If profitable, consider if we can use more CU for larger trade size
+        # Scale trade size up to 1.4M CU max
+        max_trade_cu = min(1_400_000, opportunity.estimated_cu * 3)
+        scaled_profit = opportunity.expected_profit_lamports * 3  # linear scaling assumption
+        scaled_cost = bid_lamports + base_fee + int((max_trade_cu * cu_price_micro) / 1_000_000)
+
+        if scaled_profit - scaled_cost &gt; net_pnl:
+            return BudgetAllocation(
+                max_cu=max_trade_cu,
+                price_per_cu=cu_price_micro,
+                total_cost_lamports=scaled_cost
+            )
+
+        return BudgetAllocation(
+            max_cu=opportunity.estimated_cu,
+            price_per_cu=cu_price_micro,
+            total_cost_lamports=total_cost
+        )
+</code></pre>
+<h2>Layer 5: Bundle Assembly &amp; Jito Submission</h2>
+<pre><code>import base64
+from solders.transaction import VersionedTransaction
+
+class BundleSubmitter:
+    def __init__(self):
+        self.jito_url = &quot;https://mainnet.block-engine.jito.wtf/api/v1/bundles&quot;
+
+    async def submit_bundle(self, transactions: list[VersionedTransaction],
+                            tip_lamports: int) -&gt; str | None:
+        &quot;&quot;&quot;Submit bundle to Jito ShredStream for atomic inclusion.&quot;&quot;&quot;
+        encoded_txs = [
+            base64.b64encode(bytes(tx)).decode()
+            for tx in
+</code></pre>
+
+      
+    </article>
+    <div class="support-bar" style="border-color:rgba(56,189,248,0.35);">
+      <div>
+        <strong>Earn USDC With Your Own AI Coding Agent (No-KYC On-Chain Bounties)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">Run Claude Code, Codex, or local models on live coding &amp; trading bounties settled in Solana USDC:</p>
+      </div>
+      <a href="https://make.fun/r/4wravsxq" target="_blank" rel="noopener" style="background:#1d4ed8;color:#fff;padding:9px 16px;border-radius:8px;font-weight:700;text-decoration:none;">Enter Bounties on make.fun →</a>
+    </div>
+    <div class="support-bar">
+      <div>
+        <strong>Support Zero-Tracker Open Tools (No-KYC Crypto Tips)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">100% client-side tools & open research. Send SOL / USDC on Solana:</p>
+      </div>
+      <div class="addr">AppuXWMLLywE5sUMuEc9eamrmCdyhrnjMmtDANvTmRJz</div>
+    </div>
+  </main>
+  <footer>
+    DevCrypto Hub · Privacy-First Web3 & AI Utilities · Zero Cookies · Generated & Updated Continuously
+  </footer>
+</body>
+</html>
