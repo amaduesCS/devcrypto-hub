@@ -39,7 +39,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 | **Tokenomics Vesting, Cliff & Unlock Schedule Simulator** | `DeFi Math` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/crypto-token-vesting-cliff-simulator.html) |
 | **Cron Expression & CRON_TZ Next-Runs Visualizer** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/cron-expression-timezone-visualizer.html) |
 
-## Deep Security & AI Engineering Guides (31 Published)
+## Deep Security & AI Engineering Guides (32 Published)
 - **[x402 Pay-Per-Request AI APIs: Complete No-KYC Monetization Blueprint on Base & Solana](https://shah-limon.github.io/devcrypto-hub/articles/x402-micropayment-api-monetization-blueprint.html)** (`Monetization`) — Build no-KYC x402 AI APIs on Base/Solana: middleware code, 95% margin math, replay protection, and a 10-step launch checklist.
 - **[Dual-Rail x402 Facilitator: Monetizing Solana SPL + EVM ERC-20 Micropayment Settlement](https://shah-limon.github.io/devcrypto-hub/articles/x402-facilitator-solana-evm-dual-rail-blueprint.html)** (`Monetization`) — Self-hosted x402 facilitator settling Solana SPL + EVM ERC-3009 micropayments with 0.5–2% take-rate, nonce replay protection, and signed webhook receipts.
 - **[Earning On-Chain Crypto on GitHub: Automated Workflows for UbiquityOS, Opire & Open Bounties](https://shah-limon.github.io/devcrypto-hub/articles/ubiquityos-onchain-github-bounties-guide.html)** (`Crypto Bounties`) — Technical walkthrough of Permit2 claim flows, maintainer-funded bounty triage, avoiding unfunded proposals, and passing automated PR reviews.
