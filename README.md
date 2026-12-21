@@ -6,7 +6,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 
 > 100% client-side developer calculators, smart contract security tools, x402 / MCP utilities, and royalty-free studio audio packs. Zero cookies, zero logins, zero trackers.
 
-## Interactive Tools (260 Live)
+## Interactive Tools (261 Live)
 | Tool | Category | Live Link |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -31,6 +31,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 | **x402 HTTP 402 Payment-Required Header Parser & Agent Cost Audit** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/x402-http-402-payment-required-header-parser-4p9.html) |
 | **x402 HTTP 402 Payment-Required Header & Quote Negotiator** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/x402-http-402-payment-required-header-negoti.html) |
 | **x402 HTTP 402 Payment Negotiation Validator** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/x402-http-402-payment-required-header-negoti-zuy.html) |
+| **x402 HTTP 402 Payment Required Header & AI Agent Billing Negotiation Auditor** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/x402-http-402-payment-required-header-negoti-yx0.html) |
 | **x402 HTTP 402 Payment Required Challenge Builder & Price Tag Auditor** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/x402-http-402-payment-required-header-challe.html) |
 | **x402 HTTP 402 Payment-Required Header & Payment-Signature Builder** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/x402-http-402-payment-required-header-builde.html) |
 | **x402 HTTP 402 Payment-Required Header Builder & Verifier** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/x402-http-402-payment-required-header-builde-lc3.html) |
