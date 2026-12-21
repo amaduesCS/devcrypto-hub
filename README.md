@@ -6,7 +6,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 
 > 100% client-side developer calculators, smart contract security tools, x402 / MCP utilities, and royalty-free studio audio packs. Zero cookies, zero logins, zero trackers.
 
-## Interactive Tools (463 Live)
+## Interactive Tools (464 Live)
 | Tool | Category | Live Link |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -319,6 +319,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 | **Foundry Calldata ABI Encoding & Function Selector Collision Auditor** | `EVM` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/foundry-calldata-abi-encoding-selector-colli.html) |
 | **Foundry ABI Encode/Decode Calldata Visual Inspector** | `Security` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/foundry-abi-encode-decode-calldata-visual-in.html) |
 | **EVM Trace Opcode Gas Cost Analyzer** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/evm-trace-opcode-gas-cost-analyzer-browser.html) |
+| **EVM Trace Decoder & 4byte Selector Parser** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/evm-trace-decoder-selector4-input-data-parse.html) |
 | **EVM Storage Slot Variable Calculator & Packing Collision Detector** | `EVM` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/evm-storage-slot-variables-calculation-patte.html) |
 | **EVM Storage Slot & Variable Layout Calculator** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/evm-storage-slot-variable-layout-calculator-.html) |
 | **EVM Storage Slot & Struct Layout Simulator** | `EVM` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/evm-storage-slot-struct-layout-simulator.html) |

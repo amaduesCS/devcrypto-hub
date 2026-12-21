@@ -4,9 +4,9 @@
 
 在线站点：**https://shah-limon.github.io/devcrypto-hub/** ｜ RSS：**https://shah-limon.github.io/devcrypto-hub/feed.xml** ｜ AI 索引：**https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **463 款免费开发/链上/AI 计算器**、**615 篇实战安全与无 KYC 变现蓝图**，以及 **22 套免版权游戏音乐与音效包**。
+> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **464 款免费开发/链上/AI 计算器**、**615 篇实战安全与无 KYC 变现蓝图**，以及 **22 套免版权游戏音乐与音效包**。
 
-## 免费在线工具（已上线 463 款）
+## 免费在线工具（已上线 464 款）
 | 工具名称 | 分类 | 在线直达 |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -319,6 +319,7 @@
 | **Foundry Calldata ABI Encoding & Function Selector Collision Auditor** | `EVM` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/foundry-calldata-abi-encoding-selector-colli.html) |
 | **Foundry ABI Encode/Decode Calldata Visual Inspector** | `Security` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/foundry-abi-encode-decode-calldata-visual-in.html) |
 | **EVM Trace Opcode Gas Cost Analyzer** | `DevTools` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/evm-trace-opcode-gas-cost-analyzer-browser.html) |
+| **EVM Trace Decoder & 4byte Selector Parser** | `DevTools` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/evm-trace-decoder-selector4-input-data-parse.html) |
 | **EVM Storage Slot Variable Calculator & Packing Collision Detector** | `EVM` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/evm-storage-slot-variables-calculation-patte.html) |
 | **EVM Storage Slot & Variable Layout Calculator** | `DevTools` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/evm-storage-slot-variable-layout-calculator-.html) |
 | **EVM Storage Slot & Struct Layout Simulator** | `EVM` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/evm-storage-slot-struct-layout-simulator.html) |
