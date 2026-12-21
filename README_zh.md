@@ -4,9 +4,9 @@
 
 在线站点：**https://shah-limon.github.io/devcrypto-hub/** ｜ RSS：**https://shah-limon.github.io/devcrypto-hub/feed.xml** ｜ AI 索引：**https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **157 款免费开发/链上/AI 计算器**、**166 篇实战安全与无 KYC 变现蓝图**，以及 **10 套免版权游戏音乐与音效包**。
+> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **159 款免费开发/链上/AI 计算器**、**166 篇实战安全与无 KYC 变现蓝图**，以及 **10 套免版权游戏音乐与音效包**。
 
-## 免费在线工具（已上线 157 款）
+## 免费在线工具（已上线 159 款）
 | 工具名称 | 分类 | 在线直达 |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -131,6 +131,7 @@
 | **EVM Calldata & Function Selector Decoder (Offline, Client-Side)** | `EVM` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/evm-calldata-selector-calldata-decoder-offli.html) |
 | **EVM Calldata & Blob Gas Cost Calculator (EIP-4844 + Compressed Tx)** | `DevTools` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/evm-calldata-cost-gas-price-calculator-compr.html) |
 | **EVM Calldata & 4-Byte Selector Decoder** | `EVM` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/evm-calldata-4byte-selector-decoder.html) |
+| **ERC-8004 On-Chain Agent Identity Registry & DID Resolver Validator** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/erc8004-onchain-agent-identity-did-resolver-.html) |
 | **ERC-4626 Vault Inflation Attack Profit Calculator** | `DeFi` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/erc4626-inflation-attack-profit-calculator-f.html) |
 | **ERC-4337 Paymaster Gas Sponsorship & Billing Engine** | `EVM` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/erc4337-paymaster-gas-sponsorship-billing-engine.html) |
 | **ERC-7702 Delegation Scope & Permission Auditor** | `EVM` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/erc-7702-delegation-scope-permission-auditor.html) |
@@ -153,6 +154,7 @@
 | **LTV Health Factor & Liquidation Distance Calculator** | `DeFi` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/defi-borrow-ltv-health-factor-liquidation-di.html) |
 | **Tokenomics Vesting, Cliff & Unlock Schedule Simulator** | `DeFi Math` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/crypto-token-vesting-cliff-simulator.html) |
 | **Cron Expression & CRON_TZ Next-Runs Visualizer** | `DevTools` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/cron-expression-timezone-visualizer.html) |
+| **Code Tx - AI代码变更事务预览器** | `DevTools` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/code-tx-preview.html) |
 | **CLMM Liquidity Range IL & Fee Yield Calculator** | `DeFi` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/clmm-liquidity-range-il-fee-yield-calculator.html) |
 | **Claude Code / OpenClaw / Local LLM Proxy & Env One-Click Config Generator** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/claude-code-openclaw-proxy-config-generator.html) |
 | **Bitcoin PSBT Multisig Step-by-Step Construction & Co-Signer Flow Visualizer** | `DevTools` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/bitcoin-psbt-multisig-construction-co-signer.html) |
