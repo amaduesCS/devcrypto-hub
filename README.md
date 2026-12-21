@@ -6,7 +6,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 
 > 100% client-side developer calculators, smart contract security tools, x402 / MCP utilities, and royalty-free studio audio packs. Zero cookies, zero logins, zero trackers.
 
-## Interactive Tools (253 Live)
+## Interactive Tools (254 Live)
 | Tool | Category | Live Link |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -158,6 +158,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 | **MCP App Manifest Auditor & Permission Risk Scanner** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/mcp-app-manifest-auditor.html) |
 | **MCP App Live Demo Security Auditor & Manifest Hardener** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/mcp-app-live-demo-security-auditor.html) |
 | **Markdown to Nostr NIP-23 Event JSON & Tag Builder** | `Web3 / Nostr` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/markdown-to-nostr-nip23-formatter.html) |
+| **Local LLM VRAM & KV Cache Budget Calculator** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/local-llm-vram-kv-cache-quantization-memory-.html) |
 | **LLM Token Cost Comparator - Compare API Pricing** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/llm-token-cost-compare.html) |
 | **LLM Model Capability Comparison Matrix** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/llm-model-compare.html) |
 | **LLM API Cost Estimator - Estimate Monthly AI Fleet Spend** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/llm-cost-estimator.html) |
