@@ -4,9 +4,9 @@
 
 라이브 사이트: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah-limon.github.io/devcrypto-hub/feed.xml** | AI 인덱스: **https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% 브라우저 로컬 실행 · 로그인/쿠키 없음. **430개 개발자 유틸리티**, **575개 보안·AI 수익화 가이드**, **21개 로열티 프리 오디오 팩** 무료 제공.
+> 100% 브라우저 로컬 실행 · 로그인/쿠키 없음. **431개 개발자 유틸리티**, **575개 보안·AI 수익화 가이드**, **21개 로열티 프리 오디오 팩** 무료 제공.
 
-## 무료 온라인 도구 (430개 라이브)
+## 무료 온라인 도구 (431개 라이브)
 - **[Solana Lamports, SOL & Priority Fee Calculator](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html)** (`Solana`) — Convert SOL to Lamports, estimate Solana compute unit priority fees in micro-lamports, and calculate USD cost instantly.
 - **[EVM Wei / Gwei / ETH & Gas Cost Calculator](https://shah-limon.github.io/devcrypto-hub/tools/evm-gas-calculator.html)** (`EVM / Solidity`) — Convert Wei, Gwei, and ETH accurately and estimate EIP-1559 Ethereum, Base, and Arbitrum transaction gas costs.
 - **[DeFi Impermanent Loss & APY/APR Compounding Calculator](https://shah-limon.github.io/devcrypto-hub/tools/defi-il-calculator.html)** (`DeFi Math`) — Simulate Uniswap v2/v3 / Raydium 50-50 liquidity pool impermanent loss vs HODL and compute exact daily compounding APY.
@@ -155,6 +155,7 @@
 - **[Solana Account Rent-Exempt Balance & Storage Cost Calculator](https://shah-limon.github.io/devcrypto-hub/tools/solana-account-rent-exempt-balance-calculato.html)** (`Solana`) — Calculate the exact lamport balance a Solana account must hold to stay rent-exempt for any data size, and audit your program's close/refund logic for rent-drain and force-close risks.
 - **[Solana Account Data Size & Discriminator Realloc Audit Calculator](https://shah-limon.github.io/devcrypto-hub/tools/solana-account-data-size-discriminator-reall.html)** (`Solana`) — Compute Solana account byte layouts, Borsh discriminator offsets, padding, and realloc delta to catch unsafe resize and deserialization bugs client-side.
 - **[Solana Account Data Realloc Length Overflow/Underflow Audit Tool](https://shah-limon.github.io/devcrypto-hub/tools/solana-account-data-len-realloc-overflow-und.html)** (`Solana`) — Check Solana account realloc length arithmetic for overflow, underflow, and max-size violations before deployment.
+- **[Skill Dependency Supply Chain Risk Checker](https://shah-limon.github.io/devcrypto-hub/tools/skill-supply-chain-checker.html)** (`Security`) — Paste a skills.sh or npm package name to check known malicious versions and risk score
 - **[Regex to TypeScript/Zod Runtime Validator Generator](https://shah-limon.github.io/devcrypto-hub/tools/regex-to-typescript-zod-runtime-type-validat.html)** (`DevTools`) — Paste any regex pattern and instantly generate TypeScript type guards, Zod schemas, or runtime validator functions with named capture group extraction and inline comments.
 - **[Regex ReDoS Catastrophic Backtracking Tester](https://shah-limon.github.io/devcrypto-hub/tools/regex-redos-catastrophic-backtracking-tester.html)** (`DevTools`) — Test any JavaScript regex for catastrophic backtracking with adversarial input generators and per-pattern step counts, entirely in your browser.
 - **[Regex ReDoS Catastrophic Backtracking Fuzzer (Client-Side)](https://shah-limon.github.io/devcrypto-hub/tools/regex-redos-catastrophic-backtracking-fuzzer.html)** (`DevTools`) — Detect catastrophic backtracking and ReDoS-prone regular expressions in your browser by fuzzing suspect patterns against adversarial inputs with step-count and timeout measurement.
