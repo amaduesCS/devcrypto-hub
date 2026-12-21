@@ -6,7 +6,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 
 > 100% client-side developer calculators, smart contract security tools, x402 / MCP utilities, and royalty-free studio audio packs. Zero cookies, zero logins, zero trackers.
 
-## Interactive Tools (411 Live)
+## Interactive Tools (412 Live)
 | Tool | Category | Live Link |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -302,6 +302,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 | **EVM Storage Slot Layout & Packed Struct Gas Cost Optimizer** | `EVM` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/evm-storage-slot-layout-optimizer-packed-str.html) |
 | **EVM Storage Slot Layout Calculator (Solidity Inheritance)** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/evm-storage-slot-layout-calculator-solidity-.html) |
 | **EVM Storage Slot Layout Analyzer (Foundry JSON)** | `EVM` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/evm-storage-slot-layout-analyzer-foundry-jso.html) |
+| **ERC-7201 Named Storage Slot Collision & Gap Calculator** | `Security` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/evm-storage-slot-erc7201-named-storage-colli.html) |
 | **EVM Storage Slot Collision & Packing Audit Tool** | `Security` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/evm-storage-slot-encoding-pattern-audit.html) |
 | **EVM Storage Slot & Calldata Decoder** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/evm-storage-slot-decoding-calldata-input-par.html) |
 | **EVM Proxy Storage Slot Collision Auditor** | `EVM` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/evm-storage-slot-collision-proxy-upgradeable-z2u.html) |
