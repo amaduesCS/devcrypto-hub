@@ -4,9 +4,9 @@
 
 ライブサイト: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah-limon.github.io/devcrypto-hub/feed.xml** | AIインデックス: **https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% ブラウザ完結・登録不要・Cookieゼロ。**304 個の開発者ツール**、**367 本のセキュリティ・AI収益化ガイド**、**15 セットのロイヤリティフリー音源**を無料公開中。
+> 100% ブラウザ完結・登録不要・Cookieゼロ。**305 個の開発者ツール**、**367 本のセキュリティ・AI収益化ガイド**、**15 セットのロイヤリティフリー音源**を無料公開中。
 
-## インタラクティブツール一覧 (304)
+## インタラクティブツール一覧 (305)
 - **[Solana Lamports, SOL & Priority Fee Calculator](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html)** (`Solana`) — Convert SOL to Lamports, estimate Solana compute unit priority fees in micro-lamports, and calculate USD cost instantly.
 - **[EVM Wei / Gwei / ETH & Gas Cost Calculator](https://shah-limon.github.io/devcrypto-hub/tools/evm-gas-calculator.html)** (`EVM / Solidity`) — Convert Wei, Gwei, and ETH accurately and estimate EIP-1559 Ethereum, Base, and Arbitrum transaction gas costs.
 - **[DeFi Impermanent Loss & APY/APR Compounding Calculator](https://shah-limon.github.io/devcrypto-hub/tools/defi-il-calculator.html)** (`DeFi Math`) — Simulate Uniswap v2/v3 / Raydium 50-50 liquidity pool impermanent loss vs HODL and compute exact daily compounding APY.
@@ -133,6 +133,7 @@
 - **[Perpetual Funding Rate P&L Calculator (APR, Cost, Breakeven)](https://shah-limon.github.io/devcrypto-hub/tools/perpetual-funding-rate-profit-loss-calculato.html)** (`DeFi`) — Calculate perpetual futures funding rate payments, effective APR, net P&L, and breakeven duration across multiple funding intervals with live interactive charts for BTC/ETH/SOL perps.
 - **[Perpetual Funding Rate Prediction Calculator](https://shah-limon.github.io/devcrypto-hub/tools/perpetual-funding-rate-prediction-calc.html)** (`DeFi`) — Predict next funding rate payments and calculate cumulative funding costs for perpetual futures positions across crypto exchanges using interest rate and premium formulas.
 - **[Perpetual Funding Rate PnL & APY Decay Calculator](https://shah-limon.github.io/devcrypto-hub/tools/perpetual-funding-rate-pnl-calculator-apy-de.html)** (`DeFi`) — Calculate cumulative funding rate payments, effective APY, and hedge breakeven for perpetual futures positions across time horizons with variable funding rate decay modeling.
+- **[Perpetual Funding Rate & OI Interest Calculator](https://shah-limon.github.io/devcrypto-hub/tools/perpetual-funding-rate-calculator-oi-impact-.html)** (`DeFi`) — Calculate real-time perpetual funding rate payments, predicted APR from open interest imbalances, and funding cost projections for leveraged long/short positions across CEX and DEX protocols.
 - **[Perpetual Funding Rate APR & PnL Estimator](https://shah-limon.github.io/devcrypto-hub/tools/perpetual-funding-rate-apr-converter-pnl-est.html)** (`DeFi`) — Convert 8h funding rates to annualized APR, estimate position PnL with leverage, and simulate cumulative funding costs across multiple payment intervals for any perp DeFi position.
 - **[Perpetual Funding Rate PnL Cost Estimator](https://shah-limon.github.io/devcrypto-hub/tools/perp-funding-rate-pnl-cost-estimator.html)** (`DeFi`) — Calculate cumulative funding rate payments, estimated APY impact, and breakeven hold time for perpetual futures positions across exchanges using real funding rate formulas.
 - **[Perpetual Funding Rate PnL Calculator — Multi-Period Cost Simulator](https://shah-limon.github.io/devcrypto-hub/tools/perp-funding-rate-pnl-calculator-multi-perio.html)** (`DeFi`) — Calculate cumulative funding rate payments and effective APR on perpetual futures positions across multiple funding intervals with interactive PnL timeline visualization.
