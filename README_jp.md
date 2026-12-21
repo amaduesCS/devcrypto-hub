@@ -4,9 +4,9 @@
 
 ライブサイト: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah-limon.github.io/devcrypto-hub/feed.xml** | AIインデックス: **https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% ブラウザ完結・登録不要・Cookieゼロ。**450 個の開発者ツール**、**598 本のセキュリティ・AI収益化ガイド**、**21 セットのロイヤリティフリー音源**を無料公開中。
+> 100% ブラウザ完結・登録不要・Cookieゼロ。**451 個の開発者ツール**、**598 本のセキュリティ・AI収益化ガイド**、**21 セットのロイヤリティフリー音源**を無料公開中。
 
-## インタラクティブツール一覧 (450)
+## インタラクティブツール一覧 (451)
 - **[Solana Lamports, SOL & Priority Fee Calculator](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html)** (`Solana`) — Convert SOL to Lamports, estimate Solana compute unit priority fees in micro-lamports, and calculate USD cost instantly.
 - **[EVM Wei / Gwei / ETH & Gas Cost Calculator](https://shah-limon.github.io/devcrypto-hub/tools/evm-gas-calculator.html)** (`EVM / Solidity`) — Convert Wei, Gwei, and ETH accurately and estimate EIP-1559 Ethereum, Base, and Arbitrum transaction gas costs.
 - **[DeFi Impermanent Loss & APY/APR Compounding Calculator](https://shah-limon.github.io/devcrypto-hub/tools/defi-il-calculator.html)** (`DeFi Math`) — Simulate Uniswap v2/v3 / Raydium 50-50 liquidity pool impermanent loss vs HODL and compute exact daily compounding APY.
@@ -292,6 +292,7 @@
 - **[GCP Region Price Lookup by Account Region](https://shah-limon.github.io/devcrypto-hub/tools/gcp-region-price-lookup.html)** (`DevTools`) — Quick lookup of GCP VPS pricing differences by account billing region
 - **[Foundry Test Selector Differential Fuzz Regression Generator](https://shah-limon.github.io/devcrypto-hub/tools/foundry-test-selector-differential-fuzz-regr.html)** (`Security`) — Generate Foundry differential fuzz regression tests from failing calldata, selectors, and pre/post-state snapshots to reproduce contract bugs deterministically.
 - **[Foundry Storage Layout Upgrade Slot Collision Checker](https://shah-limon.github.io/devcrypto-hub/tools/foundry-storage-layout-upgrade-slot-collisio.html)** (`Security`) — Compare two Solidity contract storage layouts from forge inspect output to detect slot collisions, shifted offsets, and packed-variable overwrites before upgrading a proxy.
+- **[Foundry Storage Layout Upgrade Slot Collision Audit Tool](https://shah-limon.github.io/devcrypto-hub/tools/foundry-storage-layout-upgrade-slot-collisio-nt3.html)** (`EVM`) — Compare two Foundry storage layout JSON exports to detect slot collisions, type changes, and unsafe proxy upgrade storage shifts.
 - **[Foundry Storage Layout Upgrade Collision Diff Auditor](https://shah-limon.github.io/devcrypto-hub/tools/foundry-storage-layout-upgrade-collision-dif.html)** (`Security`) — Compare two forge inspect storageLayout JSON outputs to detect slot, offset, packing, and type collisions before upgrading a UUPS or transparent proxy contract.
 - **[Foundry Storage Layout Upgrade Collision Checker](https://shah-limon.github.io/devcrypto-hub/tools/foundry-storage-layout-upgrade-collision-che.html)** (`Security`) — Paste two OpenZeppelin/Foundry storage layout JSON dumps to detect slot collisions, type mismatches, and packing changes before upgrading a proxy contract.
 - **[Foundry Storage Layout Upgrade Collision & Gap Audit Tool](https://shah-limon.github.io/devcrypto-hub/tools/foundry-storage-layout-upgrade-collision-aud.html)** (`EVM`) — Compare two Solidity storage layouts from forge inspect to detect slot collisions, type mismatches, packing changes, and missing storage gaps before upgrading a proxy.
