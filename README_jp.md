@@ -4,9 +4,9 @@
 
 ライブサイト: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah-limon.github.io/devcrypto-hub/feed.xml** | AIインデックス: **https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% ブラウザ完結・登録不要・Cookieゼロ。**71 個の開発者ツール**、**72 本のセキュリティ・AI収益化ガイド**、**7 セットのロイヤリティフリー音源**を無料公開中。
+> 100% ブラウザ完結・登録不要・Cookieゼロ。**72 個の開発者ツール**、**72 本のセキュリティ・AI収益化ガイド**、**7 セットのロイヤリティフリー音源**を無料公開中。
 
-## インタラクティブツール一覧 (71)
+## インタラクティブツール一覧 (72)
 - **[Solana Lamports, SOL & Priority Fee Calculator](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html)** (`Solana`) — Convert SOL to Lamports, estimate Solana compute unit priority fees in micro-lamports, and calculate USD cost instantly.
 - **[EVM Wei / Gwei / ETH & Gas Cost Calculator](https://shah-limon.github.io/devcrypto-hub/tools/evm-gas-calculator.html)** (`EVM / Solidity`) — Convert Wei, Gwei, and ETH accurately and estimate EIP-1559 Ethereum, Base, and Arbitrum transaction gas costs.
 - **[DeFi Impermanent Loss & APY/APR Compounding Calculator](https://shah-limon.github.io/devcrypto-hub/tools/defi-il-calculator.html)** (`DeFi Math`) — Simulate Uniswap v2/v3 / Raydium 50-50 liquidity pool impermanent loss vs HODL and compute exact daily compounding APY.
@@ -55,6 +55,7 @@
 - **[2026 LLM API vs Local GPU Cost & Break-Even Calculator](https://shah-limon.github.io/devcrypto-hub/tools/llm-api-cost-comparator.html)** (`Local AI`) — Compare monthly token spend across hosted LLM APIs vs self-hosting DeepSeek/Qwen on Mac Studio or NVIDIA GB10.
 - **[JWT Security Auditor: alg=none, Expiry & Claim Inspector](https://shah-limon.github.io/devcrypto-hub/tools/jwt-security-auditor-workbench.html)** (`Security`) — Inspect JSON Web Tokens offline and flag weak algorithms (HS256/none), missing exp/aud/iss claims, and sensitive payload leaks.
 - **[JSON to TypeScript Interface & Zod Schema Generator](https://shah-limon.github.io/devcrypto-hub/tools/json-schema-typescript-converter.html)** (`DevTools`) — Paste any JSON API response to generate strict TypeScript interfaces and Zod validation schemas instantly offline.
+- **[Foundry Gas Snapshot Regression Diff Analyzer](https://shah-limon.github.io/devcrypto-hub/tools/foundry-gas-snapshot-regression-diff-analyze.html)** (`DevTools`) — Paste two Foundry gas snapshot outputs to instantly visualize per-function gas cost regressions, flag >5% bloat, and compute total suite overhead delta with a shareable report.
 - **[EVM Trace Opcode Gas Cost Analyzer](https://shah-limon.github.io/devcrypto-hub/tools/evm-trace-opcode-gas-cost-analyzer-browser.html)** (`DevTools`) — Paste any EVM geth trace to instantly break down gas spent per opcode category, find hotspots, and optimize contract execution costs — entirely in-browser.
 - **[EVM Storage Slot Collision & Upgrade Layout Auditor](https://shah-limon.github.io/devcrypto-hub/tools/evm-slot-storage-layout-collision-auditor.html)** (`Security`) — Paste Solidity contract storage to visualize slot-by-slot layout across parent/child upgrade contracts and instantly detect variable collisions, padding gaps, and ordering mismatches that cause silent data corruption.
 - **[EVM Gas Cost Calculator & ERC-20 Operation Budget Optimizer](https://shah-limon.github.io/devcrypto-hub/tools/evm-erc20-gas-cost-calculator-optimization.html)** (`DevTools`) — Free browser-based calculator that estimates exact EVM gas costs for every ERC-20 operation (transfer, approve, transferFrom, permit) and shows L1 data blob costs post-Dencun, helping developers budget and optimize transaction spending.
