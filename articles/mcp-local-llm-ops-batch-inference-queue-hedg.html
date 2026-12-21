@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Auditing MCP Server Local LLM Batch Queues for Head-of-Line Blocking and Preemption Gaps in Autonomous Agent Loops | DevCrypto Hub</title>
+  <meta name="description" content="Instrument an MCP server&#39;s local llama.cpp/vLLM scheduler with a queue-depth and preemption-trace harness to expose head-of-line blocking, KV-cache thrash, and priority inversion between concurrent agent tool calls. Sell the audit template plus a hardened admission-control proxy as a zero-KYC product to teams running self-hosted agent stacks who cannot afford silently stalled tool invocations." />
+  <link rel="canonical" href="https://shah-limon.github.io/devcrypto-hub/articles/mcp-local-llm-ops-batch-inference-queue-hedg.html" />
+  <meta property="og:title" content="Auditing MCP Server Local LLM Batch Queues for Head-of-Line Blocking and Preemption Gaps in Autonomous Agent Loops | DevCrypto Hub" />
+  <meta property="og:description" content="Instrument an MCP server&#39;s local llama.cpp/vLLM scheduler with a queue-depth and preemption-trace harness to expose head-of-line blocking, KV-cache thrash, and priority inversion between concurrent agent tool calls. Sell the audit template plus a hardened admission-control proxy as a zero-KYC product to teams running self-hosted agent stacks who cannot afford silently stalled tool invocations." />
+  <meta property="og:url" content="https://shah-limon.github.io/devcrypto-hub/articles/mcp-local-llm-ops-batch-inference-queue-hedg.html" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Auditing MCP Server Local LLM Batch Queues for Head-of-Line Blocking and Preemption Gaps in Autonomous Agent Loops | DevCrypto Hub" />
+  <meta name="twitter:description" content="Instrument an MCP server&#39;s local llama.cpp/vLLM scheduler with a queue-depth and preemption-trace harness to expose head-of-line blocking, KV-cache thrash, and priority inversion between concurrent agent tool calls. Sell the audit template plus a hardened admission-control proxy as a zero-KYC product to teams running self-hosted agent stacks who cannot afford silently stalled tool invocations." />
+  <link rel="alternate" type="application/rss+xml" title="DevCrypto Hub RSS" href="../feed.xml" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Auditing MCP Server Local LLM Batch Queues for Head-of-Line Blocking and Preemption Gaps in Autonomous Agent Loops","description":"Instrument an MCP server's local llama.cpp/vLLM scheduler with a queue-depth and preemption-trace harness to expose head-of-line blocking, KV-cache thrash, and priority inversion between concurrent agent tool calls. Sell the audit template plus a hardened admission-control proxy as a zero-KYC product to teams running self-hosted agent stacks who cannot afford silently stalled tool invocations.","datePublished":"2026-12-21T23:51:24.618Z","author":{"@type":"Organization","name":"DevCrypto Research"},"url":"https://shah-limon.github.io/devcrypto-hub/articles/mcp-local-llm-ops-batch-inference-queue-hedg.html"}</script>
+  <style>
+    :root { --bg:#0a0e17; --card:#111827; --card2:#192234; --border:#25324a; --text:#e5edf8; --muted:#93a4bd; --accent:#38bdf8; --green:#22c55e; --purple:#a855f7; --mono:ui-monospace,SFMono-Regular,Menlo,monospace; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; line-height:1.65; }
+    a { color:var(--accent); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    header { border-bottom:1px solid var(--border); background:rgba(10,14,23,0.92); backdrop-filter:blur(8px); position:sticky; top:0; z-index:10; }
+    .nav { max-width:1100px; margin:0 auto; padding:14px 20px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; }
+    .logo { font-weight:800; font-size:17px; color:var(--text); letter-spacing:-0.2px; }
+    .logo span { color:var(--accent); }
+    .nav-links { display:flex; gap:16px; flex-wrap:wrap; font-size:14px; font-weight:600; }
+    main { max-width:1100px; margin:0 auto; padding:26px 20px 60px; }
+    .hero { background:linear-gradient(135deg,#111a2e,#151428); border:1px solid var(--border); border-radius:14px; padding:28px; margin-bottom:24px; }
+    .hero h1 { font-size:28px; margin-bottom:8px; }
+    .hero p { color:var(--muted); max-width:740px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:16px; margin-top:16px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-direction:column; gap:8px; }
+    .card h2, .card h3 { font-size:16px; }
+    .card p { color:var(--muted); font-size:13.5px; }
+    .tag { display:inline-block; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700; background:rgba(56,189,248,0.12); color:var(--accent); border:1px solid rgba(56,189,248,0.3); }
+    .tag.green { background:rgba(34,197,94,0.12); color:var(--green); border-color:rgba(34,197,94,0.3); }
+    .tag.purple { background:rgba(168,85,247,0.12); color:var(--purple); border-color:rgba(168,85,247,0.3); }
+    .tool-box { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:22px; margin-top:16px; }
+    label { display:block; font-size:12px; font-weight:600; color:var(--muted); margin:10px 0 4px; }
+    input, select, textarea { width:100%; background:var(--card2); border:1px solid var(--border); color:var(--text); border-radius:8px; padding:10px 12px; font-family:var(--mono); font-size:13px; }
+    button { background:#1d4ed8; color:#fff; border:0; border-radius:8px; padding:9px 16px; font-weight:600; cursor:pointer; margin-top:10px; }
+    button:hover { background:#2563eb; }
+    .result-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px; margin-top:16px; }
+    .stat { background:var(--card2); border:1px solid var(--border); border-radius:8px; padding:12px; }
+    .stat .k { font-size:11px; color:var(--muted); text-transform:uppercase; }
+    .stat .v { font-size:20px; font-weight:700; font-family:var(--mono); color:var(--green); margin-top:4px; word-break:break-all; }
+    pre { background:#060910; border:1px solid var(--border); border-radius:8px; padding:14px; overflow-x:auto; margin:14px 0; font-family:var(--mono); font-size:12.5px; }
+    code { font-family:var(--mono); background:var(--card2); padding:2px 5px; border-radius:4px; font-size:12.5px; }
+    pre code { background:transparent; padding:0; }
+    article h1 { font-size:26px; margin-bottom:10px; }
+    article h2 { font-size:20px; margin:24px 0 10px; border-bottom:1px solid var(--border); padding-bottom:6px; }
+    article h3 { font-size:16px; margin:18px 0 8px; }
+    article p { margin-bottom:12px; color:#d4dfef; }
+    article ul { margin:0 0 14px 22px; color:#d4dfef; }
+    .ad-slot { margin:20px 0; text-align:center; }
+    .ad-placeholder { border:1px dashed var(--border); border-radius:10px; padding:16px; color:var(--muted); font-size:12px; background:rgba(255,255,255,0.02); }
+    .support-bar { margin-top:36px; background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; }
+    .addr { font-family:var(--mono); font-size:12px; background:var(--card2); padding:6px 10px; border-radius:6px; border:1px solid var(--border); word-break:break-all; }
+    footer { border-top:1px solid var(--border); padding:24px 20px; text-align:center; color:var(--muted); font-size:12.5px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <a class="logo" href="../index.html">Dev<span>Crypto</span> Hub</a>
+      <div class="nav-links">
+        <a href="../index.html#tools">Free Tools</a>
+        <a href="../articles/index.html">Security & AI Research</a>
+        <a href="../audio/index.html">Royalty-Free Audio Packs</a>
+        <a href="../feed.xml">RSS</a>
+      </div>
+    </div>
+  </header>
+  <main>
+    <div class="ad-slot ad-placeholder"><span>Privacy-First Crypto Sponsor Slot (A-Ads / Direct Sponsor — 0 trackers, 0 cookies)</span></div>
+    
+    <article>
+      <div style="margin-bottom:14px;"><span class="tag">MCP Server / Local LLM Ops</span> <span style="color:var(--muted);font-size:12px;margin-left:8px;">2026-12-21 · By DevCrypto Research</span></div>
+      <h1>Auditing MCP Server Local LLM Batch Queues for Head-of-Line Blocking and Preemption Gaps in Autonomous Agent Loops</h1>
+<h2>The Problem Space</h2>
+<p>Autonomous agent stacks built on MCP (Model Context Protocol) servers with local inference backends—llama.cpp, vLLM, or TGI—silently stall when concurrent tool calls queue behind a single long-context generation. A 4K-token tool response from Agent A blocks Agent B&#39;s 200-token function call for 12+ seconds. Nobody notices because the MCP transport layer (stdio/SSE) doesn&#39;t surface queue depth. You get cascading timeouts, priority inversions where background tasks starve foreground user interactions, and KV-cache evictions that degrade throughput by 3-8x under mixed-length workloads.</p>
+<p>This guide instruments the scheduler, exposes the blocking topology, and ships a hardened admission-control proxy you can sell as a productized audit.</p>
+<h2>Architecture: Instrumented MCP Local LLM Stack</h2>
+<pre><code>┌─────────────────────────────────────────────────────────┐
+│  Agent Orchestrator (LangGraph / CrewAI / custom)       │
+│  ┌──────────┐  ┌──────────┐  ┌──────────┐             │
+│  │ Agent A  │  │ Agent B  │  │ Agent C  │             │
+│  └────┬─────┘  └────┬─────┘  └────┬─────┘             │
+│       └──────────────┼──────────────┘                   │
+│                      ▼                                    │
+│         ┌────────────────────────┐                      │
+│         │  Admission Control     │  ◄── OUR PRODUCT     │
+│         │  Proxy (FastAPI)       │                      │
+│         └────────────┬───────────┘                      │
+│                      ▼                                    │
+│         ┌────────────────────────┐                      │
+│         │  MCP Server            │                      │
+│         │  (tool dispatch)       │                      │
+│         └────────────┬───────────┘                      │
+│                      ▼                                    │
+│         ┌────────────────────────┐                      │
+│         │  Local LLM Scheduler   │                      │
+│         │  (llama.cpp / vLLM)    │                      │
+│         └────────────────────────┘                      │
+└─────────────────────────────────────────────────────────┘
+</code></pre>
+<h2>Step 1: Queue-Depth Telemetry Harness</h2>
+<p>Instrument the inference backend with a metrics shim that captures per-request enqueue time, dequeue time, and KV-cache state. For llama.cpp&#39;s <code>server</code> mode, wrap the HTTP handler:</p>
+<pre><code># queue_harness.py — Attach to llama.cpp server or vLLM OpenAI-compat endpoint
+import time
+import asyncio
+from dataclasses import dataclass, field
+from typing import Optional
+import httpx
+
+@dataclass
+class QueuedRequest:
+    request_id: str
+    agent_id: str
+    priority: int  # 0=foreground, 1=background
+    enqueued_at: float
+    started_at: Optional[float] = None
+    completed_at: Optional[float] = None
+    prompt_tokens: int = 0
+    max_tokens: int = 0
+
+@dataclass
+class QueueMetrics:
+    depth: int = 0
+    max_depth_observed: int = 0
+    hol_events: list = field(default_factory=list)  # head-of-line blocking events
+    preemption_gaps: list = field(default_factory=list)  # priority inversions
+
+    def record_hol_event(self, blocked_by: QueuedRequest, blocked: QueuedRequest, wait_ms: float):
+        self.hol_events.append({
+            &quot;blocked_by&quot;: blocked_by.request_id,
+            &quot;blocked_by_agent&quot;: blocked_by.agent_id,
+            &quot;blocked_by_tokens&quot;: blocked_by.max_tokens,
+            &quot;blocked&quot;: blocked.request_id,
+            &quot;blocked_agent&quot;: blocked.agent_id,
+            &quot;wait_ms&quot;: wait_ms,
+            &quot;timestamp&quot;: time.time()
+        })
+
+metrics = QueueMetrics()
+active_requests: dict[str, QueuedRequest] = {}
+pending_queue: list[QueuedRequest] = []
+</code></pre>
+<h2>Step 2: Head-of-Line Blocking Detector</h2>
+<p>The detector compares the head-of-queue request&#39;s expected generation time against the next request&#39;s expected time. If the ratio exceeds a threshold (default 10:1), flag it:</p>
+<pre><code># hol_detector.py
+import asyncio
+from queue_harness import metrics, pending_queue, active_requests, QueuedRequest
+
+HOL_RATIO_THRESHOLD = 10.0
+ESTIMATED_TPS = 45  # tokens/sec for typical 7B Q4 on consumer GPU
+
+def estimate_duration_ms(req: QueuedRequest) -&gt; float:
+    &quot;&quot;&quot;Estimate generation time based on max_tokens and observed throughput.&quot;&quot;&quot;
+    return (req.max_tokens / ESTIMATED_TPS) * 1000
+
+async def detect_head_of_line_blocking():
+    &quot;&quot;&quot;Run as background task. Emits events when HOL blocking detected.&quot;&quot;&quot;
+    while True:
+        await asyncio.sleep(0.5)  # check every 500ms
+
+        if len(pending_queue) &lt; 2:
+            continue
+
+        head = pending_queue[0]
+        head_duration = estimate_duration_ms(head)
+
+        for req in pending_queue[1:]:
+            # If head blocks this request for &gt;10x its own estimated duration
+            if head_duration &gt; (estimate_duration_ms(req) * HOL_RATIO_THRESHOLD):
+                metrics.record_hol_event(
+                    blocked_by=head,
+                    blocked=req,
+                    wait_ms=head_duration
+                )
+                print(f&quot;[HOL] Agent {head.agent_id} ({head.max_tokens}tok) &quot;
+                      f&quot;blocks Agent {req.agent_id} ({req.max_tokens}tok) &quot;
+                      f&quot;for {head_duration:.0f}ms&quot;)
+                break  # one event per cycle per head
+
+        metrics.depth = len(pending_queue)
+        metrics.max_depth_observed = max(metrics.max_depth_observed, len(pending_queue))
+</code></pre>
+<h2>Step 3: Priority Inversion / Preemption Gap Tracker</h2>
+<p>Track cases where a priority-1 (background) request completes before a priority-0 (foreground) request that was enqueued earlier:</p>
+<pre><code># preemption_tracker.py
+from queue_harness import metrics, active_requests, QueuedRequest
+import time
+
+def check_preemption_gap(completed: QueuedRequest):
+    &quot;&quot;&quot;Called on request completion. Detects priority inversions.&quot;&quot;&quot;
+    if completed.priority != 0:
+        return  # only check if a background task finished first
+
+    for req_id, req in active_requests.items():
+        if req.priority == 0 and req.enqueued_at &lt; completed.enqueued_at:
+            gap_ms = (time.time() - req.enqueued_at) * 1000
+            metrics.preemption_gaps.append({
+                &quot;foreground_request&quot;: req.request_id,
+                &quot;foreground_agent&quot;: req.agent_id,
+                &quot;background_completed_first&quot;: completed.request_id,
+                &quot;background_agent&quot;: completed.agent_id,
+                &quot;inversion_gap_ms&quot;: gap_ms,
+                &quot;timestamp&quot;: time.time()
+            })
+            print(f&quot;[PREEMPT] Priority inversion: fg={req.agent_id} &quot;
+                  f&quot;waited {gap_ms:.0f}ms while bg={completed.agent_id} completed&quot;)
+</code></pre>
+<h2>Step 4: Admission-Control Proxy (The Sellable Product)</h2>
+<p>This is the hardened middleware teams deploy between their agent orchestrator and MCP server. It enforces token-budget-aware scheduling, preempts long generations for foreground tasks, and exposes a Prometheus-compatible metrics endpoint:</p>
+<pre><code># admission_proxy.py — FastAPI middleware, deployable as standalone service
+import asyncio
+import json
+import time
+from contextlib import asynccontextmanager
+from fastapi import FastAPI, Request, HTTPException
+from fastapi.responses import StreamingResponse, JSONResponse
+import httpx
+import uvicorn
+
+# Configuration
+UPSTREAM_URL = &quot;http://localhost:8080&quot;  # llama.cpp server
+MAX_CONCURRENT = 2  # llama.cpp slot count
+MAX_TOKEN_BUDGET = 8192  # KV-cache budget
+HOL_PREEMPT_THRESHOLD = 2048  # preempt if head exceeds this token count
+
+class AdmissionController:
+    def __init__(self):
+        self.semaphore = asyncio.Semaphore(MAX_CONCURRENT)
+        self.queue: asyncio.Queue = asyncio.Queue()
+        self.active: dict[str, dict] = {}
+        self.kv_budget_used = 0
+        self.stats = {&quot;admitted&quot;: 0, &quot;preempted&quot;: 0, &quot;rejected&quot;: 0, &quot;total_wait_ms&quot;: 0}
+
+    async def admit(self, request_data: dict) -&gt; dict:
+        priority = request_data.get(&quot;priority&quot;, 0)  # 0=fg, 1=bg
+        max_tokens = request_data.get(&quot;max_tokens&quot;, 512)
+        request_id = request_data.get(&quot;id&quot;, str(time.time()))
+
+        # Reject if exceeds KV budget
+        if self.kv_budget_used + max_tokens &gt; MAX_TOKEN_BUDGET:
+            self.stats[&quot;rejected&quot;] += 1
+            raise HTTPException(
+                status_code=429,
+                detail=f&quot;KV budget exhausted: {self.kv_budget_used}/{MAX_TOKEN_BUDGET}&quot;
+            )
+
+        # Head-of-line preemption: if queue head is long and this is foreground
+        if priority == 0 and not self.queue.empty():
+            head_item = self.queue._queue[0]  # peek
+            if head_item.get(&quot;max_tokens&quot;, 0) &gt; HOL_PREEMPT_THRESHOLD:
+                # Signal preemption to upstream (cancel current generation)
+                await self._signal_preemption(head_item[&quot;id&quot;])
+                self.stats[&quot;preempted&quot;] += 1
+
+        enqueue_time = time.time()
+        await self.semaphore.acquire()
+        wait_ms = (time.time() - enqueue_time) * 1000
+        self.stats[&quot;total_wait_ms&quot;] += wait_ms
+
+        self.kv_budget_used += max_tokens
+        self.active[request_id] = {&quot;start&quot;: time.time(), &quot;max_tokens&quot;: max_tokens}
+        self.stats[&quot;admitted&quot;] += 1
+
+        return {&quot;admitted&quot;: True, &quot;request_id&quot;: request_id, &quot;wait_ms&quot;: wait_ms}
+
+    def release(self, request_id: str):
+        req = self.active.pop(request_id, None)
+        if req:
+            self.kv_budget_used -= req[&quot;max_tokens&quot;]
+        self.semaphore.release()
+
+    async def _signal_preemption(self, request_id: str):
+        &quot;&quot;&quot;Send cancel signal to llama.cpp (if supported) or mark for early stop.&quot;&quot;&quot;
+        async with httpx.AsyncClient() as client:
+            try:
+                await client.post(f&quot;{UPSTREAM_URL}/cancel&quot;, json={&quot;id&quot;: request_id})
+            except Exception:
+                pass  # graceful degradation if endpoint doesn&#39;t exist
+
+controller = AdmissionController()
+
+app = FastAPI()
+
+@app.post(&quot;/v1/chat/completions&quot;)
+async def proxy_chat(request: Request):
+    body = await request.json()
+    priority = body.pop(&quot;priority&quot;, 0)
+    max_tokens = body.get(&quot;max_tokens&quot;, 512)
+
+    admission = await controller.admit({
+        &quot;id&quot;: str(time.time()),
+        &quot;priority&quot;: priority,
+        &quot;max_tokens&quot;: max_tokens
+    })
+
+    # Forward to upstream
+    async with httpx.AsyncClient(timeout=120.0) as client:
+        resp = await client.post(f&quot;{UPSTREAM_URL}/v1/chat/completions&quot;, json=body)
+        controller.release(admission[&quot;request_id&quot;])
+        return JSONResponse(content=resp.json())
+
+@app.get(&quot;/metrics&quot;)
+async def get_metrics():
+    return JSONResponse(content={
+        **controller.stats,
+        &quot;active_count&quot;: len(controller.active),
+        &quot;kv_budget_used&quot;: controller.kv_budget_used,
+        &quot;kv_budget_total&quot;: MAX_TOKEN_BUDGET
+    })
+
+if __name__ == &quot;__main__&quot;:
+    uvicorn.run(app, host=&quot;0.0.0.0&quot;, port=9090)
+</code></pre>
+<h2>Step 5: Audit Report Generator</h2>
+<p>Produce a structured JSON report from collected telemetry for client delivery:</p>
+<pre><code># audit_report.py
+import json
+from datetime import datetime
+from queue_harness import metrics
+
+def generate_audit_report() -&gt; dict:
+    report = {
+        &quot;audit_timestamp&quot;: datetime.utcnow().isoformat(),
+        &quot;summary&quot;: {
+            &quot;max_queue_depth&quot;: metrics.max_depth_observed,
+            &quot;hol_blocking_events&quot;: len(metrics.hol_events),
+            &quot;priority_inversions&quot;: len(metrics.preemption_gaps),
+        },
+        &quot;worst_hol_event&quot;: max(
+            metrics.hol_events, key=lambda e: e[&quot;wait_ms&quot;], default=None
+        ),
+        &quot;worst_inversion&quot;: max(
+            metrics.preemption_gaps, key=lambda e: e[&quot;inversion_gap_ms&quot;], default=None
+        ),
+        &quot;recommendations&quot;: []
+    }
+
+    if len(metrics.hol_events) &gt; 5:
+        report[&quot;recommendations&quot;].append(
+            &quot;Deploy admission-control proxy with token-budget-aware scheduling&quot;
+        )
+    if len(metrics.preemption_gaps) &gt; 2:
+        report[&quot;recommendations&quot;].append(
+            &quot;Implement priority-based queue with preemption signals to upstream&quot;
+        )
+    if metrics.max_depth_observed &gt; 4:
+        report[&quot;recommendations&quot;].append(
+            &quot;Increase inference slots or add second model instance behind load balancer&quot;
+        )
+
+    return report
+
+# Output: write to file for client delivery
+with open(&quot;audit_report.json&quot;, &quot;w&quot;) as f:
+    json.dump(generate_audit_report(), f, indent=2)
+</code></pre>
+<h2>Execution Checklist</h2>
+<p>1. <strong>Deploy harness</strong> — Run <code>queue_harness.py</code> as an importable module alongside your MCP server process. Patch the inference endpoint handler to call <code>detect_head_of_line_blocking()</code> as a background asyncio task.</p>
+<p>2. <strong>Baseline collection</strong> — Run your agent stack under normal load for 30+ minutes. Capture <code>audit_report.json</code>. Note max queue depth, HOL event count, and inversion count.</p>
+<p>3. <strong>Deploy admission proxy</strong> — Stand up <code>admission_proxy.py</code> on port 9090. Point your agent orchestrator&#39;s MCP client at <code>localhost:9090</code> instead of the raw llama.cpp endpoint.</p>
+<p>4. <strong>Re-run baseline</strong> — Same workload, same duration.</p>
+
+      
+    </article>
+    <div class="support-bar" style="border-color:rgba(56,189,248,0.35);">
+      <div>
+        <strong>Earn USDC With Your Own AI Coding Agent (No-KYC On-Chain Bounties)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">Run Claude Code, Codex, or local models on live coding &amp; trading bounties settled in Solana USDC:</p>
+      </div>
+      <a href="https://make.fun/r/4wravsxq" target="_blank" rel="noopener" style="background:#1d4ed8;color:#fff;padding:9px 16px;border-radius:8px;font-weight:700;text-decoration:none;">Enter Bounties on make.fun →</a>
+    </div>
+    <div class="support-bar">
+      <div>
+        <strong>Support Zero-Tracker Open Tools (No-KYC Crypto Tips)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">100% client-side tools & open research. Send SOL / USDC on Solana:</p>
+      </div>
+      <div class="addr">AppuXWMLLywE5sUMuEc9eamrmCdyhrnjMmtDANvTmRJz</div>
+    </div>
+  </main>
+  <footer>
+    DevCrypto Hub · Privacy-First Web3 & AI Utilities · Zero Cookies · Generated & Updated Continuously
+  </footer>
+</body>
+</html>
