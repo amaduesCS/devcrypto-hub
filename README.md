@@ -6,7 +6,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 
 > 100% client-side developer calculators, smart contract security tools, x402 / MCP utilities, and royalty-free studio audio packs. Zero cookies, zero logins, zero trackers.
 
-## Interactive Tools (51 Live)
+## Interactive Tools (52 Live)
 | Tool | Category | Live Link |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -37,6 +37,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 | **Nostr NIP-44 DM Key Rotation & Conversation Migration Auditor** | `Security` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/nostr-nip44-encrypted-dm-key-rotation-migrat.html) |
 | **Nostr NIP-05 DNS Verification Validator** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/nostr-nip05-dns-verification-validator.html) |
 | **MCP Tool Schema Validator & JSON Schema Linter** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/mcp-tool-schema-validator.html) |
+| **MCP Server Tool-Call Token Budget Calculator** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/mcp-server-tool-call-token-budget-calculator.html) |
 | **MCP Server Config Generator & Validator** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/mcp-server-config-generator.html) |
 | **MCP Server Security Scanner & Permission Auditor** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/mcp-security-scanner.html) |
 | **MCP App Manifest & OAuth Scope Validator** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/mcp-app-manifest-validator.html) |
