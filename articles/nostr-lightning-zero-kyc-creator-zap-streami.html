@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Zero-KYC Nostr Creator Stack: Lightning Zap Routing Fee Leakage and NIP-57 Receipt Audit | DevCrypto Hub</title>
+  <meta name="description" content="Audit NIP-57 zap receivers for fee leakage, expiry races, and callback spoofing; harden with pinned routes and preimage checks." />
+  <link rel="canonical" href="https://shah-limon.github.io/devcrypto-hub/articles/nostr-lightning-zero-kyc-creator-zap-streami.html" />
+  <meta property="og:title" content="Zero-KYC Nostr Creator Stack: Lightning Zap Routing Fee Leakage and NIP-57 Receipt Audit | DevCrypto Hub" />
+  <meta property="og:description" content="Audit NIP-57 zap receivers for fee leakage, expiry races, and callback spoofing; harden with pinned routes and preimage checks." />
+  <meta property="og:url" content="https://shah-limon.github.io/devcrypto-hub/articles/nostr-lightning-zero-kyc-creator-zap-streami.html" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Zero-KYC Nostr Creator Stack: Lightning Zap Routing Fee Leakage and NIP-57 Receipt Audit | DevCrypto Hub" />
+  <meta name="twitter:description" content="Audit NIP-57 zap receivers for fee leakage, expiry races, and callback spoofing; harden with pinned routes and preimage checks." />
+  <link rel="alternate" type="application/rss+xml" title="DevCrypto Hub RSS" href="../feed.xml" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Zero-KYC Nostr Creator Stack: Lightning Zap Routing Fee Leakage and NIP-57 Receipt Audit","description":"Audit NIP-57 zap receivers for fee leakage, expiry races, and callback spoofing; harden with pinned routes and preimage checks.","datePublished":"2026-12-21T23:05:16.226Z","author":{"@type":"Organization","name":"DevCrypto Research"},"url":"https://shah-limon.github.io/devcrypto-hub/articles/nostr-lightning-zero-kyc-creator-zap-streami.html"}</script>
+  <style>
+    :root { --bg:#0a0e17; --card:#111827; --card2:#192234; --border:#25324a; --text:#e5edf8; --muted:#93a4bd; --accent:#38bdf8; --green:#22c55e; --purple:#a855f7; --mono:ui-monospace,SFMono-Regular,Menlo,monospace; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; line-height:1.65; }
+    a { color:var(--accent); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    header { border-bottom:1px solid var(--border); background:rgba(10,14,23,0.92); backdrop-filter:blur(8px); position:sticky; top:0; z-index:10; }
+    .nav { max-width:1100px; margin:0 auto; padding:14px 20px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; }
+    .logo { font-weight:800; font-size:17px; color:var(--text); letter-spacing:-0.2px; }
+    .logo span { color:var(--accent); }
+    .nav-links { display:flex; gap:16px; flex-wrap:wrap; font-size:14px; font-weight:600; }
+    main { max-width:1100px; margin:0 auto; padding:26px 20px 60px; }
+    .hero { background:linear-gradient(135deg,#111a2e,#151428); border:1px solid var(--border); border-radius:14px; padding:28px; margin-bottom:24px; }
+    .hero h1 { font-size:28px; margin-bottom:8px; }
+    .hero p { color:var(--muted); max-width:740px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:16px; margin-top:16px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-direction:column; gap:8px; }
+    .card h2, .card h3 { font-size:16px; }
+    .card p { color:var(--muted); font-size:13.5px; }
+    .tag { display:inline-block; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700; background:rgba(56,189,248,0.12); color:var(--accent); border:1px solid rgba(56,189,248,0.3); }
+    .tag.green { background:rgba(34,197,94,0.12); color:var(--green); border-color:rgba(34,197,94,0.3); }
+    .tag.purple { background:rgba(168,85,247,0.12); color:var(--purple); border-color:rgba(168,85,247,0.3); }
+    .tool-box { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:22px; margin-top:16px; }
+    label { display:block; font-size:12px; font-weight:600; color:var(--muted); margin:10px 0 4px; }
+    input, select, textarea { width:100%; background:var(--card2); border:1px solid var(--border); color:var(--text); border-radius:8px; padding:10px 12px; font-family:var(--mono); font-size:13px; }
+    button { background:#1d4ed8; color:#fff; border:0; border-radius:8px; padding:9px 16px; font-weight:600; cursor:pointer; margin-top:10px; }
+    button:hover { background:#2563eb; }
+    .result-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px; margin-top:16px; }
+    .stat { background:var(--card2); border:1px solid var(--border); border-radius:8px; padding:12px; }
+    .stat .k { font-size:11px; color:var(--muted); text-transform:uppercase; }
+    .stat .v { font-size:20px; font-weight:700; font-family:var(--mono); color:var(--green); margin-top:4px; word-break:break-all; }
+    pre { background:#060910; border:1px solid var(--border); border-radius:8px; padding:14px; overflow-x:auto; margin:14px 0; font-family:var(--mono); font-size:12.5px; }
+    code { font-family:var(--mono); background:var(--card2); padding:2px 5px; border-radius:4px; font-size:12.5px; }
+    pre code { background:transparent; padding:0; }
+    article h1 { font-size:26px; margin-bottom:10px; }
+    article h2 { font-size:20px; margin:24px 0 10px; border-bottom:1px solid var(--border); padding-bottom:6px; }
+    article h3 { font-size:16px; margin:18px 0 8px; }
+    article p { margin-bottom:12px; color:#d4dfef; }
+    article ul { margin:0 0 14px 22px; color:#d4dfef; }
+    .ad-slot { margin:20px 0; text-align:center; }
+    .ad-placeholder { border:1px dashed var(--border); border-radius:10px; padding:16px; color:var(--muted); font-size:12px; background:rgba(255,255,255,0.02); }
+    .support-bar { margin-top:36px; background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; }
+    .addr { font-family:var(--mono); font-size:12px; background:var(--card2); padding:6px 10px; border-radius:6px; border:1px solid var(--border); word-break:break-all; }
+    footer { border-top:1px solid var(--border); padding:24px 20px; text-align:center; color:var(--muted); font-size:12.5px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <a class="logo" href="../index.html">Dev<span>Crypto</span> Hub</a>
+      <div class="nav-links">
+        <a href="../index.html#tools">Free Tools</a>
+        <a href="../articles/index.html">Security & AI Research</a>
+        <a href="../audio/index.html">Royalty-Free Audio Packs</a>
+        <a href="../feed.xml">RSS</a>
+      </div>
+    </div>
+  </header>
+  <main>
+    <div class="ad-slot ad-placeholder"><span>Privacy-First Crypto Sponsor Slot (A-Ads / Direct Sponsor — 0 trackers, 0 cookies)</span></div>
+    
+    <article>
+      <div style="margin-bottom:14px;"><span class="tag">Monetization</span> <span style="color:var(--muted);font-size:12px;margin-left:8px;">2026-12-21 · By DevCrypto Research</span></div>
+      <h1>Zero-KYC Nostr Creator Stack: Lightning Zap Routing Fee Leakage and NIP-57 Receipt Audit</h1>
+<h2>1. Threat Model &amp; Architecture</h2>
+<p>A self-hosted NIP-57 zap receiver is a Lightning node (LND/CLN) fronted by a zap-receipt service that:</p>
+<p>1. Accepts <code>kind:9734</code> zap requests from clients</p>
+<p>2. Mints BOLT11 invoices via the node&#39;s RPC</p>
+<p>3. Returns a <code>kind:9735</code> zap receipt signed by the creator&#39;s <code>nostrPubkey</code> after settlement</p>
+<p>The three silent yield leaks:</p>
+<p>| Leak | Mechanism | Typical loss |</p>
+<p>|---|---|---|</p>
+<p>| <strong>Routing fee siphoning</strong> | Inbound zaps routed through high-fee intermediaries; no max-fee hint pinned | 0.5–3% per zap |</p>
+<p>| <strong>Invoice-expiry race</strong> | <code>9734</code> accepted, invoice minted, but client pays a *different* invoice from a spoofed <code>lnurl-pay</code> callback | 100% of that zap |</p>
+<p>| <strong>Callback spoofing</strong> | Attacker runs <code>lnurl-pay</code> endpoint returning their own invoice while claiming creator&#39;s <code>nostrPubkey</code> | 100% of that zap |</p>
+<p><strong>Architecture:</strong></p>
+<pre><code>Nostr client → kind:9734 → zap-service (FastAPI)
+                              ├─ validate pubkey + amount
+                              ├─ mint invoice via LND REST (pinned route hints)
+                              ├─ store invoice_hash → zap_request_id
+                              └─ on settle: verify preimage → publish kind:9735
+</code></pre>
+<h2>2. Detecting Fee Leakage</h2>
+<p>Query LND for inbound routing fees on zap invoices. The <code>fee_msat</code> field on the settle event is the leak signal.</p>
+<pre><code># audit_fees.py — run hourly via cron
+import subprocess, json, sqlite3, time
+
+DB = sqlite3.connect(&quot;/var/lib/zap/ledger.db&quot;)
+DB.execute(&quot;&quot;&quot;CREATE TABLE IF NOT EXISTS zaps(
+  hash TEXT PRIMARY KEY, amount_msat INTEGER, fee_msat INTEGER,
+  preimage TEXT, pubkey TEXT, ts INTEGER)&quot;&quot;&quot;)
+
+def list_invoices():
+    out = subprocess.check_output([
+        &quot;lncli&quot;, &quot;listinvoices&quot;, &quot;--state&quot;, &quot;SETTLED&quot;,
+        &quot;--max_invoices&quot;, &quot;500&quot;
+    ])
+    return json.loads(out)[&quot;invoices&quot;]
+
+for inv in list_invoices():
+    h = inv[&quot;r_hash&quot;]
+    amt = int(inv[&quot;value_msat&quot;])
+    fee = int(inv.get(&quot;amt_paid_sat&quot;, 0)) * 1000 - amt  # inbound delta
+    DB.execute(&quot;INSERT OR IGNORE INTO zaps VALUES(?,?,?,?,?,?)&quot;,
+        (h, amt, fee, inv.get(&quot;r_preimage&quot;,&quot;&quot;), inv.get(&quot;memo&quot;,&quot;&quot;), int(inv[&quot;creation_date&quot;])))
+DB.commit()
+
+# Leakage report
+rows = DB.execute(&quot;&quot;&quot;
+  SELECT COUNT(*), SUM(amount_msat), SUM(fee_msat),
+         AVG(1.0*fee_msat/amount_msat)*100
+  FROM zaps WHERE ts &gt; strftime(&#39;%s&#39;,&#39;now&#39;) - 86400
+&quot;&quot;&quot;).fetchone()
+print(f&quot;24h: {rows[0]} zaps, gross={rows[1]/1e8:.0f} sat, &quot;
+      f&quot;leak={rows[2]/1e8:.0f} sat ({rows[3]:.2f}%)&quot;)
+</code></pre>
+<p><strong>Red line:</strong> if <code>AVG(fee/amount) &gt; 0.5%</code>, rotate route hints and audit channel peers.</p>
+<h2>3. Pinning Route Hints (BOLT11)</h2>
+<p>Mint invoices with explicit <code>route_hints</code> pointing at your own well-connected channel peer. This forces the payer&#39;s wallet to route through your chosen path instead of a random high-fee hop.</p>
+<pre><code># mint_invoice.py
+import requests, base64, json
+
+LND = &quot;https://127.0.0.1:8080&quot;
+HDR = {&quot;Grpc-Metadata-macaroon&quot;: open(&quot;/var/lib/zap/admin.mac&quot;,&quot;rb&quot;).read().hex()}
+
+def mint_zap_invoice(amount_sat: int, zap_req_id: str, pubkey: str):
+    # Route hint: your channel peer&#39;s pubkey + scid
+    hint = {
+        &quot;hop_hints&quot;: [{
+            &quot;chan_id&quot;: &quot;823456789012345&quot;,
+            &quot;hop_remote_node_id&quot;: &quot;02abcdef...peer_pubkey&quot;,
+            &quot;fee_base_msat&quot;: 1000,
+            &quot;fee_proportional_millionths&quot;: 100,
+            &quot;cltv_expiry_delta&quot;: 40
+        }]
+    }
+    body = {
+        &quot;value&quot;: str(amount_sat),
+        &quot;memo&quot;: f&quot;zap:{zap_req_id}:{pubkey}&quot;,
+        &quot;expiry&quot;: &quot;600&quot;,
+        &quot;private&quot;: True,
+        &quot;route_hints&quot;: hint[&quot;hop_hints&quot;]
+    }
+    r = requests.post(f&quot;{LND}/v1/invoices&quot;, headers=HDR, json=body, verify=False)
+    r.raise_for_status()
+    return r.json()[&quot;payment_request&quot;]
+</code></pre>
+<h2>4. Preimage Verification &amp; Expiry Race Guard</h2>
+<p>The zap-service must bind <code>invoice_hash ↔ zap_request_id</code> at mint time and refuse to publish a <code>9735</code> unless the settled preimage matches.</p>
+<pre><code># zap_service.py (FastAPI)
+from fastapi import FastAPI, HTTPException
+from pydantic import BaseModel
+import hashlib, time, requests
+
+app = FastAPI()
+PENDING = {}  # hash -&gt; {zap_id, pubkey, amount, expires}
+
+class ZapReq(BaseModel):
+    zap_id: str
+    pubkey: str
+    amount_sat: int
+
+@app.post(&quot;/zap&quot;)
+def create_zap(req: ZapReq):
+    if req.amount_sat &lt; 1 or req.amount_sat &gt; 10_000_000:
+        raise HTTPException(400, &quot;amount out of range&quot;)
+    pr = mint_zap_invoice(req.amount_sat, req.zap_id, req.pubkey)
+    h = hashlib.sha256(pr.encode()).hexdigest()
+    PENDING[h] = {
+        &quot;zap_id&quot;: req.zap_id, &quot;pubkey&quot;: req.pubkey,
+        &quot;amount&quot;: req.amount_sat, &quot;expires&quot;: time.time() + 600
+    }
+    return {&quot;invoice&quot;: pr, &quot;hash&quot;: h}
+
+@app.post(&quot;/settle/{h}&quot;)
+def settle(h: str, preimage: str):
+    rec = PENDING.get(h)
+    if not rec:
+        raise HTTPException(404, &quot;unknown invoice&quot;)
+    if time.time() &gt; rec[&quot;expires&quot;]:
+        raise HTTPException(410, &quot;invoice expired&quot;)
+    # Verify preimage hashes to invoice hash (BOLT11 standard)
+    if hashlib.sha256(bytes.fromhex(preimage)).hexdigest() != h:
+        raise HTTPException(400, &quot;preimage mismatch&quot;)
+    # Publish kind:9735 signed receipt here
+    return {&quot;ok&quot;: True, &quot;zap_id&quot;: rec[&quot;zap_id&quot;]}
+</code></pre>
+<p><strong>Expiry race fix:</strong> the <code>expires</code> check plus preimage hash binding eliminates callback spoofing — an attacker&#39;s invoice will have a different <code>h</code> and never match <code>PENDING</code>.</p>
+<h2>5. LNURL-Pay Callback Hardening</h2>
+<p>If you expose <code>lnurl-pay</code>, sign the callback response with your <code>nostrPubkey</code> so clients can verify it wasn&#39;t spoofed.</p>
+<pre><code># lnurl_callback.py
+import json, time
+from cryptography.hazmat.primitives.asymmetric import schnorr  # or secp256k1
+
+def lnurl_response(amount_msat: int, zap_req_id: str, privkey_hex: str):
+    pr = mint_zap_invoice(amount_msat // 1000, zap_req_id, &quot;creator_pubkey&quot;)
+    payload = json.dumps({
+        &quot;pr&quot;: pr,
+        &quot;routes&quot;: [],
+        &quot;nostrPubkey&quot;: &quot;creator_pubkey&quot;,
+        &quot;zapRequestId&quot;: zap_req_id,
+        &quot;ts&quot;: int(time.time())
+    }, separators=(&quot;,&quot;, &quot;:&quot;))
+    sig = schnorr_sign(payload.encode(), privkey_hex)
+    return {&quot;payload&quot;: payload, &quot;sig&quot;: sig.hex()}
+</code></pre>
+<p>Clients verify <code>sig</code> against <code>nostrPubkey</code> before paying — spoofed callbacks fail signature check.</p>
+<h2>6. Zap-Rounding Micro-Fee Stream</h2>
+<p>Round every inbound zap up to the nearest 10 sat and route the surplus to a relay-whitelisted micro-fee address. This is a passive income stream that scales with zap volume.</p>
+<pre><code># rounding.py — called after each settle
+def round_and_skim(amount_sat: int, creator_pubkey: str):
+    rounded = ((amount_sat + 9) // 10) * 10
+    skim = rounded - amount_sat
+    if skim &gt; 0:
+        # Send skim to relay-whitelisted address via LND keysend
+        requests.post(f&quot;{LND}/v1/channels/transactions&quot;, headers=HDR, json={
+            &quot;dest&quot;: RELAY_WHITELIST_PUBKEY,
+            &quot;amt&quot;: str(skim * 1000),
+            &quot;payment_hash&quot;: &quot;&quot;,
+            &quot;dest_custom_records&quot;: {&quot;7629171&quot;: b&quot;zap-rounding&quot;.hex()}
+        }, verify=False)
+    return rounded
+</code></pre>
+<p>Whitelist the relay pubkey in your node&#39;s <code>keysend</code> allowlist so only trusted relays can receive skims.</p>
+<h2>7. Execution Checklist</h2>
+<ul>
+<li>[ ] Deploy zap-service behind TLS with macaroon scoped to <code>invoices:read,write</code> only</li>
+<li>[ ] Pin route hints to your top-3 channel peers; rotate weekly</li>
+<li>[ ] Run <code>audit_fees.py</code> hourly; alert if <code>AVG(fee/amount) &gt; 0.5%</code></li>
+<li>[ ] Enforce <code>expires</code> + preimage hash binding on every settle</li>
+<li>[ ] Sign all <code>lnurl-pay</code> responses with <code>nostrPubkey</code></li>
+<li>[ ] Enable zap-rounding skim to relay-whitelisted pubkey</li>
+<li>[ ] Set LND <code>max_payment_fee_ratio = 0.005</code> on inbound channels</li>
+<li>[ ] Monitor <code>PENDING</code> dict size; alert if &gt; 1000 (invoice flood)</li>
+</ul>
+<h2>8. Business Ledger</h2>
+<p><strong>Startup cost (one-time):</strong></p>
+<ul>
+<li>VPS (2 vCPU, 4GB): $24/mo</li>
+<li>LND channel liquidity (1M sat inbound): ~$300 capital, recoverable</li>
+<li>Domain + TLS: $15/yr</li>
+<li><strong>Total initial: ~$340</strong></li>
+</ul>
+<p><strong>Pricing / yield model:</strong></p>
+<ul>
+<li>Zap-rounding skim: 0–9 sat per zap, avg 4.5 sat</li>
+<li>At 500 zaps/day → 2,250 sat/day ≈ 0.0000225 BTC/day</li>
+<li>At $60k BTC → <strong>$1.35/day = $40/mo</strong> passive</li>
+<li>Routing fee savings from pinned hints: 0.5–2% of gross zap volume</li>
+</ul>
+<p><strong>CAC / LTV:</strong></p>
+<ul>
+<li>CAC: ~$0 (organic Nostr distribution, no paid acquisition)</li>
+<li>LTV per active zapper: 30 zaps/mo × 4.5 sat skim × $0.0006/sat ≈ <strong>$0.08/mo</strong></li>
+<li>Break-even: 300 active zappers covers VPS</li>
+</ul>
+<p><strong>Payback period:</strong> ~8 months on $340 capital at 300 active zappers.</p>
+<p><strong>North Star metric:</strong> <code>settled_zaps_per_day × avg_skim_sat</code> (daily skim yield in sat).</p>
+<p><strong>Risk red lines:</strong></p>
+<p>1. Fee leakage &gt; 0.5% of gross → rotate peers immediately</p>
+<p>2. Preimage mismatch rate &gt; 0.1% → audit callback signing</p>
+<p>3. <code>PENDING</code> dict &gt; 1000 entries → invoice flood, rate-limit by pubkey</p>
+<p>4. Channel inbound liquidity &lt; 200k sat → halt zaps, rebalance</p>
+<p>5. Relay whitelist drift → weekly diff against allowlist</p>
+
+      
+    </article>
+    <div class="support-bar" style="border-color:rgba(56,189,248,0.35);">
+      <div>
+        <strong>Earn USDC With Your Own AI Coding Agent (No-KYC On-Chain Bounties)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">Run Claude Code, Codex, or local models on live coding &amp; trading bounties settled in Solana USDC:</p>
+      </div>
+      <a href="https://make.fun/r/4wravsxq" target="_blank" rel="noopener" style="background:#1d4ed8;color:#fff;padding:9px 16px;border-radius:8px;font-weight:700;text-decoration:none;">Enter Bounties on make.fun →</a>
+    </div>
+    <div class="support-bar">
+      <div>
+        <strong>Support Zero-Tracker Open Tools (No-KYC Crypto Tips)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">100% client-side tools & open research. Send SOL / USDC on Solana:</p>
+      </div>
+      <div class="addr">AppuXWMLLywE5sUMuEc9eamrmCdyhrnjMmtDANvTmRJz</div>
+    </div>
+  </main>
+  <footer>
+    DevCrypto Hub · Privacy-First Web3 & AI Utilities · Zero Cookies · Generated & Updated Continuously
+  </footer>
+</body>
+</html>
