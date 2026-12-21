@@ -4,9 +4,9 @@
 
 在线站点：**https://shah-limon.github.io/devcrypto-hub/** ｜ RSS：**https://shah-limon.github.io/devcrypto-hub/feed.xml** ｜ AI 索引：**https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **284 款免费开发/链上/AI 计算器**、**345 篇实战安全与无 KYC 变现蓝图**，以及 **15 套免版权游戏音乐与音效包**。
+> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **285 款免费开发/链上/AI 计算器**、**345 篇实战安全与无 KYC 变现蓝图**，以及 **15 套免版权游戏音乐与音效包**。
 
-## 免费在线工具（已上线 284 款）
+## 免费在线工具（已上线 285 款）
 | 工具名称 | 分类 | 在线直达 |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -186,6 +186,7 @@
 | **JWT Security Auditor: alg=none, Expiry & Claim Inspector** | `Security` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/jwt-security-auditor-workbench.html) |
 | **JSON to TypeScript Interface & Zod Schema Generator** | `DevTools` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/json-schema-typescript-converter.html) |
 | **GCP Region Price Lookup by Account Region** | `DevTools` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/gcp-region-price-lookup.html) |
+| **Foundry Test Selector Differential Fuzz Regression Generator** | `Security` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/foundry-test-selector-differential-fuzz-regr.html) |
 | **Foundry Storage Layout Upgrade Slot Collision Checker** | `Security` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/foundry-storage-layout-upgrade-slot-collisio.html) |
 | **Foundry Storage Layout Upgrade Collision Diff Auditor** | `Security` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/foundry-storage-layout-upgrade-collision-dif.html) |
 | **Foundry Storage Layout Upgrade Collision Checker** | `Security` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/foundry-storage-layout-upgrade-collision-che.html) |
