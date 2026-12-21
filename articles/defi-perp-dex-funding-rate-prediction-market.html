@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hedged Yield Harvesting via On-Chain Funding Rate Prediction Markets Using GTR and Supply-Demand Imbalance Signals | DevCrypto Hub</title>
+  <meta name="description" content="Build a passive yield engine that tokenizes funding rate predictions as on-chain binary options settled against oracle funding rate feeds (e.g., Pyth/Chainlink perp prices), letting liquidity providers earn premium decay while taking a hedged delta-neutral base position on major perps. Implement a Python backtest harness that scores historical funding rate autocorrelation across Binance/DYDX/Hyperliquid to parameterize Kelly-fraction sizing for the prediction LP side, then deploy as a Chainlink Automation-triggered rebalancing contract on Arbitrum with MEV-protected order routing to prevent adverse selection at settlement boundaries." />
+  <link rel="canonical" href="https://shah-limon.github.io/devcrypto-hub/articles/defi-perp-dex-funding-rate-prediction-market.html" />
+  <meta property="og:title" content="Hedged Yield Harvesting via On-Chain Funding Rate Prediction Markets Using GTR and Supply-Demand Imbalance Signals | DevCrypto Hub" />
+  <meta property="og:description" content="Build a passive yield engine that tokenizes funding rate predictions as on-chain binary options settled against oracle funding rate feeds (e.g., Pyth/Chainlink perp prices), letting liquidity providers earn premium decay while taking a hedged delta-neutral base position on major perps. Implement a Python backtest harness that scores historical funding rate autocorrelation across Binance/DYDX/Hyperliquid to parameterize Kelly-fraction sizing for the prediction LP side, then deploy as a Chainlink Automation-triggered rebalancing contract on Arbitrum with MEV-protected order routing to prevent adverse selection at settlement boundaries." />
+  <meta property="og:url" content="https://shah-limon.github.io/devcrypto-hub/articles/defi-perp-dex-funding-rate-prediction-market.html" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Hedged Yield Harvesting via On-Chain Funding Rate Prediction Markets Using GTR and Supply-Demand Imbalance Signals | DevCrypto Hub" />
+  <meta name="twitter:description" content="Build a passive yield engine that tokenizes funding rate predictions as on-chain binary options settled against oracle funding rate feeds (e.g., Pyth/Chainlink perp prices), letting liquidity providers earn premium decay while taking a hedged delta-neutral base position on major perps. Implement a Python backtest harness that scores historical funding rate autocorrelation across Binance/DYDX/Hyperliquid to parameterize Kelly-fraction sizing for the prediction LP side, then deploy as a Chainlink Automation-triggered rebalancing contract on Arbitrum with MEV-protected order routing to prevent adverse selection at settlement boundaries." />
+  <link rel="alternate" type="application/rss+xml" title="DevCrypto Hub RSS" href="../feed.xml" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Hedged Yield Harvesting via On-Chain Funding Rate Prediction Markets Using GTR and Supply-Demand Imbalance Signals","description":"Build a passive yield engine that tokenizes funding rate predictions as on-chain binary options settled against oracle funding rate feeds (e.g., Pyth/Chainlink perp prices), letting liquidity providers earn premium decay while taking a hedged delta-neutral base position on major perps. Implement a Python backtest harness that scores historical funding rate autocorrelation across Binance/DYDX/Hyperliquid to parameterize Kelly-fraction sizing for the prediction LP side, then deploy as a Chainlink Automation-triggered rebalancing contract on Arbitrum with MEV-protected order routing to prevent adverse selection at settlement boundaries.","datePublished":"2026-12-21T21:02:57.752Z","author":{"@type":"Organization","name":"DevCrypto Research"},"url":"https://shah-limon.github.io/devcrypto-hub/articles/defi-perp-dex-funding-rate-prediction-market.html"}</script>
+  <style>
+    :root { --bg:#0a0e17; --card:#111827; --card2:#192234; --border:#25324a; --text:#e5edf8; --muted:#93a4bd; --accent:#38bdf8; --green:#22c55e; --purple:#a855f7; --mono:ui-monospace,SFMono-Regular,Menlo,monospace; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; line-height:1.65; }
+    a { color:var(--accent); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    header { border-bottom:1px solid var(--border); background:rgba(10,14,23,0.92); backdrop-filter:blur(8px); position:sticky; top:0; z-index:10; }
+    .nav { max-width:1100px; margin:0 auto; padding:14px 20px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; }
+    .logo { font-weight:800; font-size:17px; color:var(--text); letter-spacing:-0.2px; }
+    .logo span { color:var(--accent); }
+    .nav-links { display:flex; gap:16px; flex-wrap:wrap; font-size:14px; font-weight:600; }
+    main { max-width:1100px; margin:0 auto; padding:26px 20px 60px; }
+    .hero { background:linear-gradient(135deg,#111a2e,#151428); border:1px solid var(--border); border-radius:14px; padding:28px; margin-bottom:24px; }
+    .hero h1 { font-size:28px; margin-bottom:8px; }
+    .hero p { color:var(--muted); max-width:740px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:16px; margin-top:16px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-direction:column; gap:8px; }
+    .card h2, .card h3 { font-size:16px; }
+    .card p { color:var(--muted); font-size:13.5px; }
+    .tag { display:inline-block; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700; background:rgba(56,189,248,0.12); color:var(--accent); border:1px solid rgba(56,189,248,0.3); }
+    .tag.green { background:rgba(34,197,94,0.12); color:var(--green); border-color:rgba(34,197,94,0.3); }
+    .tag.purple { background:rgba(168,85,247,0.12); color:var(--purple); border-color:rgba(168,85,247,0.3); }
+    .tool-box { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:22px; margin-top:16px; }
+    label { display:block; font-size:12px; font-weight:600; color:var(--muted); margin:10px 0 4px; }
+    input, select, textarea { width:100%; background:var(--card2); border:1px solid var(--border); color:var(--text); border-radius:8px; padding:10px 12px; font-family:var(--mono); font-size:13px; }
+    button { background:#1d4ed8; color:#fff; border:0; border-radius:8px; padding:9px 16px; font-weight:600; cursor:pointer; margin-top:10px; }
+    button:hover { background:#2563eb; }
+    .result-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px; margin-top:16px; }
+    .stat { background:var(--card2); border:1px solid var(--border); border-radius:8px; padding:12px; }
+    .stat .k { font-size:11px; color:var(--muted); text-transform:uppercase; }
+    .stat .v { font-size:20px; font-weight:700; font-family:var(--mono); color:var(--green); margin-top:4px; word-break:break-all; }
+    pre { background:#060910; border:1px solid var(--border); border-radius:8px; padding:14px; overflow-x:auto; margin:14px 0; font-family:var(--mono); font-size:12.5px; }
+    code { font-family:var(--mono); background:var(--card2); padding:2px 5px; border-radius:4px; font-size:12.5px; }
+    pre code { background:transparent; padding:0; }
+    article h1 { font-size:26px; margin-bottom:10px; }
+    article h2 { font-size:20px; margin:24px 0 10px; border-bottom:1px solid var(--border); padding-bottom:6px; }
+    article h3 { font-size:16px; margin:18px 0 8px; }
+    article p { margin-bottom:12px; color:#d4dfef; }
+    article ul { margin:0 0 14px 22px; color:#d4dfef; }
+    .ad-slot { margin:20px 0; text-align:center; }
+    .ad-placeholder { border:1px dashed var(--border); border-radius:10px; padding:16px; color:var(--muted); font-size:12px; background:rgba(255,255,255,0.02); }
+    .support-bar { margin-top:36px; background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; }
+    .addr { font-family:var(--mono); font-size:12px; background:var(--card2); padding:6px 10px; border-radius:6px; border:1px solid var(--border); word-break:break-all; }
+    footer { border-top:1px solid var(--border); padding:24px 20px; text-align:center; color:var(--muted); font-size:12.5px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <a class="logo" href="../index.html">Dev<span>Crypto</span> Hub</a>
+      <div class="nav-links">
+        <a href="../index.html#tools">Free Tools</a>
+        <a href="../articles/index.html">Security & AI Research</a>
+        <a href="../audio/index.html">Royalty-Free Audio Packs</a>
+        <a href="../feed.xml">RSS</a>
+      </div>
+    </div>
+  </header>
+  <main>
+    <div class="ad-slot ad-placeholder"><span>Privacy-First Crypto Sponsor Slot (A-Ads / Direct Sponsor — 0 trackers, 0 cookies)</span></div>
+    
+    <article>
+      <div style="margin-bottom:14px;"><span class="tag">DeFi</span> <span style="color:var(--muted);font-size:12px;margin-left:8px;">2026-12-21 · By DevCrypto Research</span></div>
+      <h1>Hedged Yield Harvesting via On-Chain Funding Rate Prediction Markets Using GTR and Supply-Demand Imbalance Signals</h1>
+<h2>Architecture Overview</h2>
+<p>The system operates as a three-layer stack: (1) a <strong>signal layer</strong> that ingests historical funding rates across Binance, dYdX v3, and Hyperliquid, computes Generalized Tautological Regression (GTR) coefficients and supply-demand imbalance scores to forecast next-period funding directionality; (2) a <strong>pricing layer</strong> that converts model confidence into binary option premiums using Kelly-fraction sizing, then deploys those premiums as on-chain prediction market LP positions; (3) an <strong>execution layer</strong> running on Arbitrum with Chainlink Automation triggers, Pyth oracle reads for settlement, and MEV-protected routing via Flashbots-style private mempools or Arbitrum&#39;s sequencer-level ordering guarantees.</p>
+<pre><code>┌─────────────────────────────────────────────────────────┐
+│                    SIGNAL LAYER                           │
+│  Funding Rate Ingestion → GTR Fitting → Imbalance Score │
+│  (Python/Polars)          (statsmodels)   (custom)      │
+└──────────────────────┬──────────────────────────────────┘
+                       │ Kelly-fraction params
+┌──────────────────────▼──────────────────────────────────┐
+│                   PRICING LAYER                          │
+│  Binary Option Premium Model  │  LP Pool Allocation     │
+│  (premium decay curve)        │  (delta-neutral hedge)  │
+└──────────────────────┬──────────────────────────────────┘
+                       │ On-chain deployment
+┌──────────────────────▼──────────────────────────────────┐
+│                 EXECUTION LAYER (Arbitrum)               │
+│  Chainlink Automation │ Pyth Oracle │ MEV-Protected Tx  │
+│  Rebalancing Contract  │ Settlement  │ Order Router      │
+└─────────────────────────────────────────────────────────┘
+</code></pre>
+<h2>Signal Layer: Funding Rate Backtest Harness</h2>
+<p>The following Python harness ingests 8-hour funding rate history, fits GTR to extract regime-conditional autocorrelation, and computes a supply-demand imbalance signal from open interest changes and taker flow. This produces the Kelly-fraction parameter that sizes LP positions.</p>
+<pre><code>import polars as pl
+import numpy as np
+from statsmodels.regression.linear_model import OLS
+from statsmodels.tsa.stattools import acf
+from dataclasses import dataclass
+
+@dataclass
+class FundingSignal:
+    exchange: str
+    autocorr_lag1: float
+    gtr_coefficient: float
+    imbalance_score: float  # [-1, 1]
+    kelly_fraction: float   # [0, 1]
+
+def load_funding_rates(exchange: str, symbol: str = &quot;BTC-PERP&quot;) -&gt; pl.DataFrame:
+    &quot;&quot;&quot;Load 8h funding rates. Replace with exchange-specific API calls.&quot;&quot;&quot;
+    # Binance example: https://fapi.binance.com/fapi/v1/fundingRate
+    # dYdX: query-indexer.dydx.trade/v4/historicalFundingRates
+    # Hyperliquid: POST api.hyperliquid.xyz/info {&quot;type&quot;: &quot;fundingHistory&quot;}
+    if exchange == &quot;binance&quot;:
+        url = f&quot;https://fapi.binance.com/fapi/v1/fundingRate?symbol={symbol}&amp;limit=1000&quot;
+        import requests
+        resp = requests.get(url).json()
+        df = pl.DataFrame({
+            &quot;timestamp&quot;: [int(r[&quot;fundingTime&quot;]) for r in resp],
+            &quot;rate&quot;: [float(r[&quot;fundingRate&quot;]) for r in resp]
+        })
+    elif exchange == &quot;hyperliquid&quot;:
+        import requests
+        resp = requests.post(
+            &quot;https://api.hyperliquid.xyz/info&quot;,
+            json={&quot;type&quot;: &quot;fundingHistory&quot;, &quot;coin&quot;: symbol.replace(&quot;-PERP&quot;, &quot;&quot;), &quot;startTime&quot;: 0}
+        ).json()
+        df = pl.DataFrame({
+            &quot;timestamp&quot;: [int(r[&quot;time&quot;]) for r in resp],
+            &quot;rate&quot;: [float(r[&quot;fundingRate&quot;]) for r in resp]
+        })
+    else:  # dydx
+        import requests
+        resp = requests.get(
+            f&quot;https://api.dydx.xyz/v4/historicalFundingRates?market={symbol}&amp;limit=1000&quot;
+        ).json()
+        df = pl.DataFrame({
+            &quot;timestamp&quot;: [int(r[&quot;effectiveAtTimestamp&quot;]) for r in resp[&quot;fundingRates&quot;]],
+            &quot;rate&quot;: [float(r[&quot;rate&quot;]) for r in resp[&quot;fundingRates&quot;]]
+        })
+    return df.sort(&quot;timestamp&quot;)
+
+def compute_gtr_autocorrelation(rates: np.ndarray, regime_bins: int = 5) -&gt; float:
+    &quot;&quot;&quot;
+    Generalized Tautological Regression: regress funding rate on lagged rate
+    within volatility-regime bins to capture conditional autocorrelation.
+    Returns weighted average regime-conditional AR(1) coefficient.
+    &quot;&quot;&quot;
+    vol = np.abs(rates)
+    regime_edges = np.percentile(vol, np.linspace(0, 100, regime_bins + 1))
+    weighted_coeff = 0.0
+    total_weight = 0.0
+
+    for i in range(regime_bins):
+        mask = (vol &gt;= regime_edges[i]) &amp; (vol &lt; regime_edges[i + 1])
+        if mask.sum() &lt; 30:
+            continue
+        subset = rates[mask]
+        lagged = subset[:-1]
+        current = subset[1:]
+        model = OLS(current, np.column_stack([np.ones(len(lagged)), lagged])).fit()
+        coeff = model.params[1]
+        weight = mask.sum()
+        weighted_coeff += coeff * weight
+        total_weight += weight
+
+    return weighted_coeff / total_weight if total_weight &gt; 0 else 0.0
+
+def compute_imbalance_score(open_interest: np.ndarray, taker_buy_vol: np.ndarray) -&gt; float:
+    &quot;&quot;&quot;
+    Supply-demand imbalance: normalized difference between OI growth rate
+    and taker buy pressure. Positive = long-heavy (funding likely positive).
+    &quot;&quot;&quot;
+    oi_change = np.diff(open_interest) / open_interest[:-1]
+    taker_ratio = np.mean(taker_buy_vol) / (np.sum(taker_buy_vol) + 1e-8)
+    # Normalize to [-1, 1]
+    imbalance = np.tanh(3 * (oi_change.mean() * 10 + (taker_ratio - 0.5) * 2))
+    return float(np.clip(imbalance, -1, 1))
+
+def kelly_fraction_from_signal(autocorr: float, imbalance: float, 
+                                win_rate_est: float = 0.55, 
+                                payout_ratio: float = 1.8) -&gt; float:
+    &quot;&quot;&quot;
+    Kelly criterion for binary prediction market sizing.
+    f* = (p * b - q) / b where p=win probability, b=payout ratio, q=1-p
+    Adjusted by signal strength (autocorr * imbalance confidence).
+    &quot;&quot;&quot;
+    signal_strength = abs(autocorr) * abs(imbalance)
+    adjusted_p = win_rate_est + 0.1 * signal_strength * np.sign(autocorr * imbalance)
+    adjusted_p = np.clip(adjusted_p, 0.3, 0.8)  # Conservative bounds
+    q = 1 - adjusted_p
+    f_star = (adjusted_p * payout_ratio - q) / payout_ratio
+    return float(np.clip(f_star * 0.5, 0, 0.25))  # Half-Kelly, capped at 25%
+
+def generate_signal(exchange: str) -&gt; FundingSignal:
+    df = load_funding_rates(exchange)
+    rates = df[&quot;rate&quot;].to_numpy()
+    autocorr = compute_gtr_autocorrelation(rates)
+    # Simulated OI/taker data — replace with actual exchange endpoints
+    oi = np.cumsum(np.random.randn(len(rates)) * 1e6) + 1e9
+    taker_buy = np.random.rand(len(rates)) * 5e7
+    imbalance = compute_imbalance_score(oi, taker_buy)
+    kelly = kelly_fraction_from_signal(autocorr, imbalance)
+    return FundingSignal(
+        exchange=exchange,
+        autocorr_lag1=autocorr,
+        gtr_coefficient=autocorr,
+        imbalance_score=imbalance,
+        kelly_fraction=kelly
+    )
+
+# Run across exchanges
+for exch in [&quot;binance&quot;, &quot;dydx&quot;, &quot;hyperliquid&quot;]:
+    sig = generate_signal(exch)
+    print(f&quot;[{sig.exchange}] AR1={sig.autocorr_lag1:.4f} &quot;
+          f&quot;Imbal={sig.imbalance_score:.3f} Kelly={sig.kelly_fraction:.3f}&quot;)
+</code></pre>
+<h2>On-Chain Prediction Market: Binary Option LP Contract</h2>
+<p>The core Solidity contract accepts LP deposits, mints prediction market shares (binary options settled via Pyth funding rate feeds), and earns premium decay from traders buying YES/NO tokens at mispriced odds.</p>
+<pre><code>// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+import {IPyth} from &quot;@pythnetwork/pyth-sdk-solidity/Pyth.sol&quot;;
+
+contract FundingRatePredictionMarket {
+    struct Market {
+        uint256 id;
+        uint256 fundingEpoch;       // Timestamp of the funding period
+        int256 predictedRate;       // Model&#39;s predicted funding rate (scaled 1e18)
+        int256 settledRate;         // Actual rate from oracle
+        bool settled;
+        uint256 yesPool;
+        uint256 noPool;
+        uint256 totalDeposits;
+    }
+
+    IPyth public pyth;
+    address public owner;
+    address public automationNode;
+    uint256 public marketDuration = 8 hours;
+    uint256 public lpFeeBps = 30; // 0.3% premium collection
+
+    mapping(uint256 =&gt; Market) public markets;
+    mapping(address =&gt; mapping(uint256 =&gt; uint256)) public lpShares; // LP deposits per market
+    mapping(address =&gt; mapping(uint256 =&gt; uint256)) public positionShares; // YES/NO positions
+
+    event MarketCreated(uint256 indexed marketId, uint256 epoch);
+    event MarketSettled(uint256 indexed marketId, int256 settledRate);
+    event LPMinted(address indexed lp, uint256 indexed marketId, uint256 shares);
+    event PositionOpened(address indexed trader, uint256 indexed marketId, bool isYes, uint256 amount);
+
+    constructor(address _pyth) {
+        pyth = IPyth(_pyth);
+        owner = msg.sender;
+    }
+
+    /// @notice Create a new prediction market for the next funding period
+    function createMarket(uint256 fundingEpoch, int256 predictedRate) external {
+        require(msg.sender == automationNode || msg.sender == owner, &quot;Not authorized&quot;);
+        uint256 marketId = block.timestamp;
+        markets[marketId] = Market({
+            id: marketId,
+            fundingEpoch: fundingEpoch,
+            predictedRate: predictedRate,
+            settledRate: 0,
+            settled: false,
+            yesPool: 0,
+            noPool: 0,
+            totalDeposits: 0
+        });
+        emit MarketCreated(marketId, fundingEpoch);
+    }
+
+    /// @notice LP deposits ETH, receives LP shares earning premium decay
+    function depositAsLP() external payable {
+        uint256 activeMarket = _getActiveMarket();
+        require(activeMarket != 0, &quot;No active market&quot;);
+        Market storage mkt = markets[activeMarket];
+
+        uint256 shares = msg.value; // 1:1 initially, then proportional
+        lpShares[msg.sender][activeMarket] += shares;
+        mkt.totalDeposits += msg.value;
+
+        emit LPMinted(msg.sender, activeMarket, shares);
+    }
+
+    /// @notice Trader buys YES or NO position
+    function openPosition(bool isYes) external payable {
+        uint256 activeMarket = _getActiveMarket();
+        require(activeMarket != 0, &quot;No active market&quot;);
+        Market storage mkt = markets[activeMarket];
+
+        if (isYes) {
+            mkt.yesPool += msg.value;
+        } else {
+            mkt.noPool += msg.value;
+        }
+        mkt.totalDeposits += msg.value;
+        positionShares[msg.sender][activeMarket] += msg.value;
+
+        emit PositionOpened(msg.sender, activeMarket, isYes, msg.value);
+    }
+
+    /// @notice Settle market using Pyth oracle funding rate data
+    function settleMarket(uint256 marketId, bytes calldata pythUpdateData) external {
+        Market storage mkt = markets[marketId];
+        require(!mkt.settled, &quot;Already settled&quot;);
+        require(block.timestamp &gt;= mkt.fundingEpoch + marketDuration, &quot;Too early&quot;);
+
+        // Parse Pyth price update for funding rate
+        int256 fundingRate = _parseFundingRateFromPyth(marketId, pythUpdateData);
+        mkt.settledRate = fundingRate;
+        mkt.settled = true;
+
+        emit MarketSettled(marketId, fundingRate);
+        _distributeWinnings(marketId);
+    }
+
+    /// @notice LP claims earnings after settlement
+    function claimLPEarnings(uint256 marketId) external {
+        Market storage mkt = markets[marketId];
+        require(mkt.settled, &quot;Market not settled&quot;);
+
+        uint256 lpDeposit = lpShares[msg.sender][marketId];
+        require(lpDeposit &gt; 0, &quot;No LP position&quot;);
+
+        // LP earns fee portion regardless of outcome (premium decay)
+        uint256 feeRevenue = (mkt.yesPool + mkt.noPool) * lpFeeBps / 10000;
+        uint256 lpProportional = (feeRevenue * lpDeposit) / mkt.totalDeposits;
+
+        lpShares[msg.sender][marketId] = 0;
+        payable(msg.sender).transfer(lpDeposit + lpProportional);
+    }
+</code></pre>
+
+      
+    </article>
+    <div class="support-bar" style="border-color:rgba(56,189,248,0.35);">
+      <div>
+        <strong>Earn USDC With Your Own AI Coding Agent (No-KYC On-Chain Bounties)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">Run Claude Code, Codex, or local models on live coding &amp; trading bounties settled in Solana USDC:</p>
+      </div>
+      <a href="https://make.fun/r/4wravsxq" target="_blank" rel="noopener" style="background:#1d4ed8;color:#fff;padding:9px 16px;border-radius:8px;font-weight:700;text-decoration:none;">Enter Bounties on make.fun →</a>
+    </div>
+    <div class="support-bar">
+      <div>
+        <strong>Support Zero-Tracker Open Tools (No-KYC Crypto Tips)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">100% client-side tools & open research. Send SOL / USDC on Solana:</p>
+      </div>
+      <div class="addr">AppuXWMLLywE5sUMuEc9eamrmCdyhrnjMmtDANvTmRJz</div>
+    </div>
+  </main>
+  <footer>
+    DevCrypto Hub · Privacy-First Web3 & AI Utilities · Zero Cookies · Generated & Updated Continuously
+  </footer>
+</body>
+</html>
