@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Token-2022 Confidential Transfer Proof Context Binding and Balance Ciphertext Audit | DevCrypto Hub</title>
+  <meta name="description" content="Audit Token-2022 confidential transfer flows for missing proof-context binding between the transfer instruction, pending balance commitment, and auditor ciphertext, where a mismatched context lets a malicious proof verify against a stale or attacker-chosen commitment. Build a differential test harness that submits ElGamal proof-context variants (source, destination, and authority pubkeys, plus pending/available balance commitments) to catch verifier-bypass paths before mainnet deployment." />
+  <link rel="canonical" href="https://shah-limon.github.io/devcrypto-hub/articles/solana-token-2022-confidential-transfer-bala.html" />
+  <meta property="og:title" content="Token-2022 Confidential Transfer Proof Context Binding and Balance Ciphertext Audit | DevCrypto Hub" />
+  <meta property="og:description" content="Audit Token-2022 confidential transfer flows for missing proof-context binding between the transfer instruction, pending balance commitment, and auditor ciphertext, where a mismatched context lets a malicious proof verify against a stale or attacker-chosen commitment. Build a differential test harness that submits ElGamal proof-context variants (source, destination, and authority pubkeys, plus pending/available balance commitments) to catch verifier-bypass paths before mainnet deployment." />
+  <meta property="og:url" content="https://shah-limon.github.io/devcrypto-hub/articles/solana-token-2022-confidential-transfer-bala.html" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Token-2022 Confidential Transfer Proof Context Binding and Balance Ciphertext Audit | DevCrypto Hub" />
+  <meta name="twitter:description" content="Audit Token-2022 confidential transfer flows for missing proof-context binding between the transfer instruction, pending balance commitment, and auditor ciphertext, where a mismatched context lets a malicious proof verify against a stale or attacker-chosen commitment. Build a differential test harness that submits ElGamal proof-context variants (source, destination, and authority pubkeys, plus pending/available balance commitments) to catch verifier-bypass paths before mainnet deployment." />
+  <link rel="alternate" type="application/rss+xml" title="DevCrypto Hub RSS" href="../feed.xml" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Token-2022 Confidential Transfer Proof Context Binding and Balance Ciphertext Audit","description":"Audit Token-2022 confidential transfer flows for missing proof-context binding between the transfer instruction, pending balance commitment, and auditor ciphertext, where a mismatched context lets a malicious proof verify against a stale or attacker-chosen commitment. Build a differential test harness that submits ElGamal proof-context variants (source, destination, and authority pubkeys, plus pending/available balance commitments) to catch verifier-bypass paths before mainnet deployment.","datePublished":"2026-12-21T23:51:38.900Z","author":{"@type":"Organization","name":"DevCrypto Research"},"url":"https://shah-limon.github.io/devcrypto-hub/articles/solana-token-2022-confidential-transfer-bala.html"}</script>
+  <style>
+    :root { --bg:#0a0e17; --card:#111827; --card2:#192234; --border:#25324a; --text:#e5edf8; --muted:#93a4bd; --accent:#38bdf8; --green:#22c55e; --purple:#a855f7; --mono:ui-monospace,SFMono-Regular,Menlo,monospace; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; line-height:1.65; }
+    a { color:var(--accent); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    header { border-bottom:1px solid var(--border); background:rgba(10,14,23,0.92); backdrop-filter:blur(8px); position:sticky; top:0; z-index:10; }
+    .nav { max-width:1100px; margin:0 auto; padding:14px 20px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; }
+    .logo { font-weight:800; font-size:17px; color:var(--text); letter-spacing:-0.2px; }
+    .logo span { color:var(--accent); }
+    .nav-links { display:flex; gap:16px; flex-wrap:wrap; font-size:14px; font-weight:600; }
+    main { max-width:1100px; margin:0 auto; padding:26px 20px 60px; }
+    .hero { background:linear-gradient(135deg,#111a2e,#151428); border:1px solid var(--border); border-radius:14px; padding:28px; margin-bottom:24px; }
+    .hero h1 { font-size:28px; margin-bottom:8px; }
+    .hero p { color:var(--muted); max-width:740px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:16px; margin-top:16px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-direction:column; gap:8px; }
+    .card h2, .card h3 { font-size:16px; }
+    .card p { color:var(--muted); font-size:13.5px; }
+    .tag { display:inline-block; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700; background:rgba(56,189,248,0.12); color:var(--accent); border:1px solid rgba(56,189,248,0.3); }
+    .tag.green { background:rgba(34,197,94,0.12); color:var(--green); border-color:rgba(34,197,94,0.3); }
+    .tag.purple { background:rgba(168,85,247,0.12); color:var(--purple); border-color:rgba(168,85,247,0.3); }
+    .tool-box { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:22px; margin-top:16px; }
+    label { display:block; font-size:12px; font-weight:600; color:var(--muted); margin:10px 0 4px; }
+    input, select, textarea { width:100%; background:var(--card2); border:1px solid var(--border); color:var(--text); border-radius:8px; padding:10px 12px; font-family:var(--mono); font-size:13px; }
+    button { background:#1d4ed8; color:#fff; border:0; border-radius:8px; padding:9px 16px; font-weight:600; cursor:pointer; margin-top:10px; }
+    button:hover { background:#2563eb; }
+    .result-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px; margin-top:16px; }
+    .stat { background:var(--card2); border:1px solid var(--border); border-radius:8px; padding:12px; }
+    .stat .k { font-size:11px; color:var(--muted); text-transform:uppercase; }
+    .stat .v { font-size:20px; font-weight:700; font-family:var(--mono); color:var(--green); margin-top:4px; word-break:break-all; }
+    pre { background:#060910; border:1px solid var(--border); border-radius:8px; padding:14px; overflow-x:auto; margin:14px 0; font-family:var(--mono); font-size:12.5px; }
+    code { font-family:var(--mono); background:var(--card2); padding:2px 5px; border-radius:4px; font-size:12.5px; }
+    pre code { background:transparent; padding:0; }
+    article h1 { font-size:26px; margin-bottom:10px; }
+    article h2 { font-size:20px; margin:24px 0 10px; border-bottom:1px solid var(--border); padding-bottom:6px; }
+    article h3 { font-size:16px; margin:18px 0 8px; }
+    article p { margin-bottom:12px; color:#d4dfef; }
+    article ul { margin:0 0 14px 22px; color:#d4dfef; }
+    .ad-slot { margin:20px 0; text-align:center; }
+    .ad-placeholder { border:1px dashed var(--border); border-radius:10px; padding:16px; color:var(--muted); font-size:12px; background:rgba(255,255,255,0.02); }
+    .support-bar { margin-top:36px; background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; }
+    .addr { font-family:var(--mono); font-size:12px; background:var(--card2); padding:6px 10px; border-radius:6px; border:1px solid var(--border); word-break:break-all; }
+    footer { border-top:1px solid var(--border); padding:24px 20px; text-align:center; color:var(--muted); font-size:12.5px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <a class="logo" href="../index.html">Dev<span>Crypto</span> Hub</a>
+      <div class="nav-links">
+        <a href="../index.html#tools">Free Tools</a>
+        <a href="../articles/index.html">Security & AI Research</a>
+        <a href="../audio/index.html">Royalty-Free Audio Packs</a>
+        <a href="../feed.xml">RSS</a>
+      </div>
+    </div>
+  </header>
+  <main>
+    <div class="ad-slot ad-placeholder"><span>Privacy-First Crypto Sponsor Slot (A-Ads / Direct Sponsor — 0 trackers, 0 cookies)</span></div>
+    
+    <article>
+      <div style="margin-bottom:14px;"><span class="tag">Security</span> <span style="color:var(--muted);font-size:12px;margin-left:8px;">2026-12-21 · By DevCrypto Research</span></div>
+      <h1>Token-2022 Confidential Transfer Proof Context Binding and Balance Ciphertext Audit</h1>
+<h2>The Problem Space</h2>
+<p>Token-2022&#39;s confidential transfer extension uses ZK proofs (Bulletproofs or ZK Transfer Syntax) to validate transfers without revealing amounts. The critical security boundary is <strong>proof-context binding</strong>: the ZK proof must cryptographically commit to the exact source account, destination account, token mint, authority public keys, and the pending/available balance ciphertexts it operates on. Without this binding, an attacker can replay a valid proof against a different instruction context—swapping source/destination pubkeys, targeting a stale balance commitment, or verifying against an attacker-chosen ciphertext—bypassing balance validation entirely.</p>
+<p>The audit surface decomposes into three layers:</p>
+<p>1. <strong>Instruction-level context</strong>: The transfer instruction&#39;s account metas (source, destination, mint, owner/authority) must be hashed into the proof&#39;s public inputs or verified against the proof&#39;s commitment set.</p>
+<p>2. <strong>Ciphertext-level context</strong>: The ElGamal-encrypted balance commitments (pending balance for source/destination) must be bound to the specific accounts they modify. A proof valid for <code>source_A → dest_B</code> must not verify when the instruction routes <code>source_A → dest_C</code>.</p>
+<p>3. <strong>State-level freshness</strong>: The balance ciphertexts must correspond to the current on-chain state, not a snapshot from a prior transaction. Stale commitments allow double-spend or amount manipulation.</p>
+<h2>Architecture: Where Binding Can Break</h2>
+<pre><code>┌─────────────────────────────────────────────────────────┐
+│  Transfer Instruction                                     │
+│  ┌──────────┐  ┌──────────┐  ┌────────┐  ┌──────────┐ │
+│  │Source Acct│  │Dest Acct │  │Mint    │  │Authority │ │
+│  │pubkey    │  │pubkey    │  │pubkey  │  │pubkey    │ │
+│  └────┬─────┘  └────┬─────┘  └───┬────┘  └────┬─────┘ │
+│       │              │            │              │       │
+│       ▼              ▼            ▼              ▼       │
+│  ┌──────────────────────────────────────────────────┐   │
+│  │  Context Hash = hash(source‖dest‖mint‖authority   │   │
+│  │                    ‖source_balance_ct‖dest_ct)     │   │
+│  └──────────────────────┬───────────────────────────┘   │
+│                         │                                │
+│                    ┌────▼────┐                            │
+│                    │ ZK Ver  │ ← proof must include      │
+│                    │ ifier   │   context in public inputs │
+│                    └─────────┘                            │
+└─────────────────────────────────────────────────────────┘
+</code></pre>
+<p><strong>Failure modes the harness must catch:</strong></p>
+<ul>
+<li><strong>Context swap</strong>: Proof generated for <code>(src=A, dst=B)</code> verifies against instruction with <code>(src=A, dst=C)</code>.</li>
+<li><strong>Ciphertext substitution</strong>: Proof&#39;s balance commitment references a different ciphertext than what&#39;s in the account data.</li>
+<li><strong>Stale replay</strong>: Proof valid for balance <code>C1</code> verifies after balance has been updated to <code>C2</code>.</li>
+<li><strong>Authority bypass</strong>: Proof generated with authority <code>P1</code> verifies when instruction uses authority <code>P2</code>.</li>
+</ul>
+<h2>Differential Test Harness</h2>
+<p>The harness generates proof-context variants by mutating one dimension at a time, then asserts the verifier <strong>rejects</strong> each mutated variant while <strong>accepting</strong> the canonical case.</p>
+<pre><code>&quot;&quot;&quot;
+confidential_transfer_context_audit.py
+Differential test harness for Token-2022 proof-context binding.
+Requires: solana-py, anchor, pytest
+&quot;&quot;&quot;
+
+import hashlib
+import struct
+from dataclasses import dataclass, field
+from typing import Optional
+from solders.pubkey import Pubkey
+from solders.keypair import Keypair
+
+
+@dataclass(frozen=True)
+class ProofContext:
+    &quot;&quot;&quot;Immutable context that a ZK proof must bind to.&quot;&quot;&quot;
+    source_pubkey: Pubkey
+    dest_pubkey: Pubkey
+    mint_pubkey: Pubkey
+    authority_pubkey: Pubkey
+    source_balance_ct: bytes  # ElGamal ciphertext (compressed)
+    dest_balance_ct: bytes    # ElGamal ciphertext (compressed)
+    amount_commitment: bytes  # ZK amount commitment
+
+    def context_hash(self) -&gt; bytes:
+        &quot;&quot;&quot;Deterministic hash of all binding dimensions.&quot;&quot;&quot;
+        h = hashlib.sha256()
+        h.update(self.source_pubkey.to_bytes())
+        h.update(self.dest_pubkey.to_bytes())
+        h.update(self.mint_pubkey.to_bytes())
+        h.update(self.authority_pubkey.to_bytes())
+        h.update(self.source_balance_ct)
+        h.update(self.dest_balance_ct)
+        h.update(self.amount_commitment)
+        return h.digest()
+
+
+@dataclass
+class ProofVariant:
+    &quot;&quot;&quot;A proof-context variant for differential testing.&quot;&quot;&quot;
+    name: str
+    context: ProofContext
+    should_verify: bool  # True = canonical, False = must-reject
+    mutation_field: Optional[str] = None
+
+
+def generate_elgamal_ct(amount: int, blinding: bytes) -&gt; bytes:
+    &quot;&quot;&quot;Deterministic mock ElGamal ciphertext for testing.
+    In production, this calls the token-2022 crate&#39;s encrypt().&quot;&quot;&quot;
+    h = hashlib.sha256()
+    h.update(struct.pack(&quot;&gt;q&quot;, amount))
+    h.update(blinding)
+    return h.digest()[:64]  # 64-byte mock ciphertext
+
+
+def build_canonical_context(
+    source: Pubkey,
+    dest: Pubkey,
+    mint: Pubkey,
+    authority: Pubkey,
+    source_ct: bytes,
+    dest_ct: bytes,
+    amount_commit: bytes,
+) -&gt; ProofContext:
+    return ProofContext(
+        source_pubkey=source,
+        dest_pubkey=dest,
+        mint_pubkey=mint,
+        authority_pubkey=authority,
+        source_balance_ct=source_ct,
+        dest_balance_ct=dest_ct,
+        amount_commitment=amount_commit,
+    )
+
+
+def generate_mutated_variants(canonical: ProofContext) -&gt; list[ProofVariant]:
+    &quot;&quot;&quot;Generate one variant per mutable dimension.
+    Each variant changes exactly one field to simulate a binding gap.&quot;&quot;&quot;
+    variants = [
+        ProofVariant(
+            name=&quot;canonical&quot;,
+            context=canonical,
+            should_verify=True,
+        )
+    ]
+
+    # Mutation 1: Swap destination
+    alt_dest = Pubkey.new_unique()
+    variants.append(ProofVariant(
+        name=&quot;dest_swap&quot;,
+        context=ProofContext(
+            source_pubkey=canonical.source_pubkey,
+            dest_pubkey=alt_dest,  # MUTATED
+            mint_pubkey=canonical.mint_pubkey,
+            authority_pubkey=canonical.authority_pubkey,
+            source_balance_ct=canonical.source_balance_ct,
+            dest_balance_ct=canonical.dest_balance_ct,
+            amount_commitment=canonical.amount_commitment,
+        ),
+        should_verify=False,
+        mutation_field=&quot;dest_pubkey&quot;,
+    ))
+
+    # Mutation 2: Swap source
+    alt_source = Pubkey.new_unique()
+    variants.append(ProofVariant(
+        name=&quot;source_swap&quot;,
+        context=ProofContext(
+            source_pubkey=alt_source,  # MUTATED
+            dest_pubkey=canonical.dest_pubkey,
+            mint_pubkey=canonical.mint_pubkey,
+            authority_pubkey=canonical.authority_pubkey,
+            source_balance_ct=canonical.source_balance_ct,
+            dest_balance_ct=canonical.dest_balance_ct,
+            amount_commitment=canonical.amount_commitment,
+        ),
+        should_verify=False,
+        mutation_field=&quot;source_pubkey&quot;,
+    ))
+
+    # Mutation 3: Swap authority
+    alt_auth = Pubkey.new_unique()
+    variants.append(ProofVariant(
+        name=&quot;authority_swap&quot;,
+        context=ProofContext(
+            source_pubkey=canonical.source_pubkey,
+            dest_pubkey=canonical.dest_pubkey,
+            mint_pubkey=canonical.mint_pubkey,
+            authority_pubkey=alt_auth,  # MUTATED
+            source_balance_ct=canonical.source_balance_ct,
+            dest_balance_ct=canonical.dest_balance_ct,
+            amount_commitment=canonical.amount_commitment,
+        ),
+        should_verify=False,
+        mutation_field=&quot;authority_pubkey&quot;,
+    ))
+
+    # Mutation 4: Stale source balance ciphertext
+    stale_ct = generate_elgamal_ct(999_999, b&quot;stale_blinding&quot;)
+    variants.append(ProofVariant(
+        name=&quot;stale_source_ct&quot;,
+        context=ProofContext(
+            source_pubkey=canonical.source_pubkey,
+            dest_pubkey=canonical.dest_pubkey,
+            mint_pubkey=canonical.mint_pubkey,
+            authority_pubkey=canonical.authority_pubkey,
+            source_balance_ct=stale_ct,  # MUTATED
+            dest_balance_ct=canonical.dest_balance_ct,
+            amount_commitment=canonical.amount_commitment,
+        ),
+        should_verify=False,
+        mutation_field=&quot;source_balance_ct&quot;,
+    ))
+
+    # Mutation 5: Attacker-chosen dest balance ciphertext
+    attacker_ct = generate_elgamal_ct(0, b&quot;attacker_zero&quot;)
+    variants.append(ProofVariant(
+        name=&quot;attacker_dest_ct&quot;,
+        context=ProofContext(
+            source_pubkey=canonical.source_pubkey,
+            dest_pubkey=canonical.dest_pubkey,
+            mint_pubkey=canonical.mint_pubkey,
+            authority_pubkey=canonical.authority_pubkey,
+            source_balance_ct=canonical.source_balance_ct,
+            dest_balance_ct=attacker_ct,  # MUTATED
+            amount_commitment=canonical.amount_commitment,
+        ),
+        should_verify=False,
+        mutation_field=&quot;dest_balance_ct&quot;,
+    ))
+
+    # Mutation 6: Amount commitment substitution
+    fake_commit = hashlib.sha256(b&quot;fake_amount_1&quot;).digest()
+    variants.append(ProofVariant(
+        name=&quot;amount_commit_swap&quot;,
+        context=ProofContext(
+            source_pubkey=canonical.source_pubkey,
+            dest_pubkey=canonical.dest_pubkey,
+            mint_pubkey=canonical.mint_pubkey,
+            authority_pubkey=canonical.authority_pubkey,
+            source_balance_ct=canonical.source_balance_ct,
+            dest_balance_ct=canonical.dest_balance_ct,
+            amount_commitment=fake_commit,  # MUTATED
+        ),
+        should_verify=False,
+        mutation_field=&quot;amount_commitment&quot;,
+    ))
+
+    return variants
+
+
+# ── Verifier mock (replace with actual token-2022 verify call) ──
+
+def verify_proof_with_context(
+    proof_bytes: bytes,
+    context: ProofContext,
+    expected_context_hash: bytes,
+) -&gt; bool:
+    &quot;&quot;&quot;Simulates the on-chain verifier.
+    In production, this deserializes the ZK proof and checks
+    public inputs against the context hash.&quot;&quot;&quot;
+    # Canonical implementation: proof must embed expected_context_hash
+    # as a public input. If the proof was generated for a different
+    # context_hash, verification fails.
+    proof_context_hash = proof_bytes[:32]  # Mock: first 32 bytes = context hash
+    return proof_context_hash == expected_context_hash
+
+
+def generate_mock_proof(context: ProofContext) -&gt; bytes:
+    &quot;&quot;&quot;Generate a mock proof that binds to this exact context.&quot;&quot;&quot;
+    return context.context_hash() + b&quot;\x00&quot; * 64
+
+
+# ── Test Suite ──
+
+import pytest
+
+@pytest.fixture
+def canonical_setup():
+    source = Keypair().pubkey()
+    dest = Keypair().pubkey()
+    mint = Keypair().pubkey()
+    authority = Keypair().pubkey()
+    source_ct = generate_elgamal_ct(1_000_000, b&quot;blinding_src&quot;)
+    dest_ct = generate_elgamal_ct(500_000, b&quot;blinding_dst&quot;)
+    amount_commit = hashlib.sha256(b&quot;amount_500000&quot;).digest()
+
+    ctx = build_canonical_context(
+        source, dest, mint, authority,
+        source_ct, dest_ct, amount_commit,
+    )
+    proof = generate_mock_proof(ctx)
+    return ctx, proof
+
+
+@pytest.mark.parametrize(&quot;variant_name&quot;, [
+    &quot;canonical&quot;,
+    &quot;dest_swap&quot;,
+    &quot;source_swap&quot;,
+    &quot;authority_swap&quot;,
+    &quot;stale_source_ct&quot;,
+    &quot;attacker_dest_ct&quot;,
+    &quot;amount_commit_swap&quot;,
+])
+def test_proof_context_binding(canonical_setup, variant_name):
+    ctx, proof = canonical_setup
+    variants = generate_mutated_variants(ctx)
+    variant = next(v for v in variants if v.name == variant_name)
+
+    result = verify_proof_with_context(
+        proof_bytes=proof,
+        context=variant.context,
+        expected_context_hash=ctx.context_hash(),
+    )
+
+    if variant.should_verify:
+        assert result is True, f&quot;Canonical proof should verify for {variant_name}&quot;
+    else:
+        assert result is False, (
+            f&quot;VERIFIER BYPASS: proof verified with mutated {variant.mutation_field} &quot;
+            f&quot;in variant {variant_name}. Context binding is BROKEN.&quot;
+        )
+</code></pre>
+<h2>On-Chain Audit: What to Inspect in the SPL Token-2022 Program</h2>
+<p>The Rust-side verifier in <code>spl-token-2022</code> lives in the <code>confidential_transfer</code> module. The critical audit points:</p>
+<pre><code>// AUDIT CHECKPOINT 1: Does the verify instruction include
+// account pubkeys in the proof&#39;s public inputs?
+//
+// File: program-2022/src/extension/confidential_transfer/instruction.rs
+// Look for: build_transfer_instruction → the ZK proof generation
+// must include a hash of (source_ata, dest_ata, mint) in public inputs.
+
+// AUDIT CHECKPOINT 2: Is the balance ciphertext read from the
+// account&#39;s current state, or from a user-supplied value?
+//
+// If user-supplied: attacker controls the ciphertext → proof bypass.
+// Must read from: account_data[CONFIDENTIAL_BALANCE_OFFSET..]
+
+// AUDIT CHECKPOINT 3: Is there a nonce or epoch binding?
+// Without it, proofs from epoch N verify in epoch N+5 after
+// balance updates
+</code></pre>
+
+      
+    </article>
+    <div class="support-bar" style="border-color:rgba(56,189,248,0.35);">
+      <div>
+        <strong>Earn USDC With Your Own AI Coding Agent (No-KYC On-Chain Bounties)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">Run Claude Code, Codex, or local models on live coding &amp; trading bounties settled in Solana USDC:</p>
+      </div>
+      <a href="https://make.fun/r/4wravsxq" target="_blank" rel="noopener" style="background:#1d4ed8;color:#fff;padding:9px 16px;border-radius:8px;font-weight:700;text-decoration:none;">Enter Bounties on make.fun →</a>
+    </div>
+    <div class="support-bar">
+      <div>
+        <strong>Support Zero-Tracker Open Tools (No-KYC Crypto Tips)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">100% client-side tools & open research. Send SOL / USDC on Solana:</p>
+      </div>
+      <div class="addr">AppuXWMLLywE5sUMuEc9eamrmCdyhrnjMmtDANvTmRJz</div>
+    </div>
+  </main>
+  <footer>
+    DevCrypto Hub · Privacy-First Web3 & AI Utilities · Zero Cookies · Generated & Updated Continuously
+  </footer>
+</body>
+</html>
