@@ -6,7 +6,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 
 > 100% client-side developer calculators, smart contract security tools, x402 / MCP utilities, and royalty-free studio audio packs. Zero cookies, zero logins, zero trackers.
 
-## Interactive Tools (327 Live)
+## Interactive Tools (329 Live)
 | Tool | Category | Live Link |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -189,6 +189,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 | **MCP Tool Schema → JSON-RPC Payload & Token Budget Estimator** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/mcp-server-tool-schema-to-jsonrpc-token-budg.html) |
 | **MCP Server Tool Schema & Prompt Injection Audit Checklist** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/mcp-server-tool-schema-prompt-injection-audi.html) |
 | **MCP Server Tool Schema Validator & JSON-RPC Payload Checker** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/mcp-server-tool-schema-json-validator.html) |
+| **MCP Tool Schema JSON Validator & Generator** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/mcp-server-tool-schema-json-validator-client.html) |
 | **MCP Server Tool Schema Validator** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/mcp-server-tool-schema-json-validate-local.html) |
 | **MCP Server Tool Schema Diff & Compatibility Checker** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/mcp-server-tool-schema-diff-compatibility-ch.html) |
 | **MCP Server Tool Schema & Capability Manifest Generator** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/mcp-server-tool-schema-capability-manifest-g.html) |
@@ -247,6 +248,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 | **EVM Storage Slot Layout Calculator (Solidity Inheritance)** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/evm-storage-slot-layout-calculator-solidity-.html) |
 | **EVM Storage Slot Layout Analyzer (Foundry JSON)** | `EVM` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/evm-storage-slot-layout-analyzer-foundry-jso.html) |
 | **EVM Storage Slot Collision & Packing Audit Tool** | `Security` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/evm-storage-slot-encoding-pattern-audit.html) |
+| **EVM Storage Slot & Calldata Decoder** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/evm-storage-slot-decoding-calldata-input-par.html) |
 | **EVM Storage Slot Collision Detector for Upgradeable Proxy Contracts** | `Security` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/evm-storage-slot-collision-proxy-upgradeable-myb.html) |
 | **EVM Storage Slot Collision Detector for Proxy Upgrades** | `EVM` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/evm-storage-slot-collision-proxy-upgrade-aud.html) |
 | **EVM Storage Slot Collision & Proxy Upgrade Layout Auditor** | `EVM` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/evm-storage-slot-collision-proxy-upgrade-aud-taj.html) |
