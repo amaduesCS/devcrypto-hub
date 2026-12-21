@@ -6,7 +6,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 
 > 100% client-side developer calculators, smart contract security tools, x402 / MCP utilities, and royalty-free studio audio packs. Zero cookies, zero logins, zero trackers.
 
-## Interactive Tools (206 Live)
+## Interactive Tools (207 Live)
 | Tool | Category | Live Link |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -129,6 +129,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 | **MCP App Revenue Simulator & Manifest-to-Earnings Calculator** | `x402` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/mcp-app-revenue-simulator.html) |
 | **MCP App Manifest & OAuth Scope Validator** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/mcp-app-manifest-validator.html) |
 | **MCP App Manifest Auditor & Permission Risk Scanner** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/mcp-app-manifest-auditor.html) |
+| **MCP App Live Demo Security Auditor & Manifest Hardener** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/mcp-app-live-demo-security-auditor.html) |
 | **Markdown to Nostr NIP-23 Event JSON & Tag Builder** | `Web3 / Nostr` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/markdown-to-nostr-nip23-formatter.html) |
 | **LLM API Cost Estimator - Estimate Monthly AI Fleet Spend** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/llm-cost-estimator.html) |
 | **LLM API Cost & Efficiency Comparator** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/llm-cost-comparator.html) |
