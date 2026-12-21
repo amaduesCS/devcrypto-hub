@@ -4,9 +4,9 @@
 
 ライブサイト: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah-limon.github.io/devcrypto-hub/feed.xml** | AIインデックス: **https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% ブラウザ完結・登録不要・Cookieゼロ。**375 個の開発者ツール**、**478 本のセキュリティ・AI収益化ガイド**、**18 セットのロイヤリティフリー音源**を無料公開中。
+> 100% ブラウザ完結・登録不要・Cookieゼロ。**376 個の開発者ツール**、**478 本のセキュリティ・AI収益化ガイド**、**18 セットのロイヤリティフリー音源**を無料公開中。
 
-## インタラクティブツール一覧 (375)
+## インタラクティブツール一覧 (376)
 - **[Solana Lamports, SOL & Priority Fee Calculator](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html)** (`Solana`) — Convert SOL to Lamports, estimate Solana compute unit priority fees in micro-lamports, and calculate USD cost instantly.
 - **[EVM Wei / Gwei / ETH & Gas Cost Calculator](https://shah-limon.github.io/devcrypto-hub/tools/evm-gas-calculator.html)** (`EVM / Solidity`) — Convert Wei, Gwei, and ETH accurately and estimate EIP-1559 Ethereum, Base, and Arbitrum transaction gas costs.
 - **[DeFi Impermanent Loss & APY/APR Compounding Calculator](https://shah-limon.github.io/devcrypto-hub/tools/defi-il-calculator.html)** (`DeFi Math`) — Simulate Uniswap v2/v3 / Raydium 50-50 liquidity pool impermanent loss vs HODL and compute exact daily compounding APY.
@@ -199,6 +199,7 @@
 - **[Nostr NIP-04/NIP-44 DM Ciphertext Inspector (Client-Side)](https://shah-limon.github.io/devcrypto-hub/tools/nostr-nip04-nip44-dm-ciphertext-inspector-cl.html)** (`DevTools`) — Decrypt, validate, and inspect Nostr NIP-04 and NIP-44 direct-message events entirely in your browser with no backend, no key upload, and no network calls.
 - **[Nostr Lightning Zap Receipt & LNURL Verification Tool](https://shah-limon.github.io/devcrypto-hub/tools/nostr-lightning-zaps-nip57-lnurl-verificatio.html)** (`DevTools`) — Client-side verifier that decodes NIP-57 zap receipts, validates LNURL-pay endpoints, and checks zap request-to-invoice binding without any backend.
 - **[Nostr Event ID & Signature Verification Tool (NIP-01/NIP-19)](https://shah-limon.github.io/devcrypto-hub/tools/nostr-event-id-signature-nip01-nip19-verific.html)** (`DevTools`) — Verify Nostr event IDs, Schnorr signatures over secp256k1, and NIP-19 bech32 encodings client-side with zero network calls.
+- **[Nostr Event ID and Schnorr Signature Verification Workbench (NIP-01 / NIP-19)](https://shah-limon.github.io/devcrypto-hub/tools/nostr-event-id-schnorr-signature-nip01-nip19.html)** (`Security`) — Verify Nostr event ID hashes and BIP-340 Schnorr signatures client-side, and decode npub/nsec/note/nevent/nprofile/NIP-19 entities offline.
 - **[MEV Sandwich & Backrun Profit Calculator](https://shah-limon.github.io/devcrypto-hub/tools/mev-bundle-profit-sandwich-backrun-calculato.html)** (`DeFi`) — Calculate net MEV extraction profit after DEX fees, pool price impact, gas, validator tip, and failed-landing probability for sandwich and backrun strategies.
 - **[MCP Tool Schema Validator & JSON Schema Linter](https://shah-limon.github.io/devcrypto-hub/tools/mcp-tool-schema-validator.html)** (`AI Agents`) — Validate MCP tool definitions against JSON Schema, catch unsafe input patterns, and generate hardened schemas in your browser.
 - **[MCP Tool Schema Poisoning Audit Checklist](https://shah-limon.github.io/devcrypto-hub/tools/mcp-tool-schema-poisoning-audit-checklist.html)** (`AI Agents`) — Audit MCP server tool definitions for schema poisoning, description injection, and argument-confusion risks before exposing them to local LLMs.
