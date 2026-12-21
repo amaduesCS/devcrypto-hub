@@ -6,7 +6,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 
 > 100% client-side developer calculators, smart contract security tools, x402 / MCP utilities, and royalty-free studio audio packs. Zero cookies, zero logins, zero trackers.
 
-## Interactive Tools (242 Live)
+## Interactive Tools (243 Live)
 | Tool | Category | Live Link |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -127,6 +127,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 | **Nostr NIP-04 vs NIP-44 DM Encryption Round-Trip Tester** | `Security` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/nostr-nip04-nip44-dm-encryption-roundtrip-te.html) |
 | **Nostr DM Encryption Interop Audit (NIP-04 vs NIP-44)** | `Security` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/nostr-nip04-nip44-dm-encryption-interoperabi.html) |
 | **Nostr NIP-04/NIP-44 DM Ciphertext Inspector (Client-Side)** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/nostr-nip04-nip44-dm-ciphertext-inspector-cl.html) |
+| **Nostr Event ID & Signature Verification Tool (NIP-01/NIP-19)** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/nostr-event-id-signature-nip01-nip19-verific.html) |
 | **MEV Sandwich & Backrun Profit Calculator** | `DeFi` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/mev-bundle-profit-sandwich-backrun-calculato.html) |
 | **MCP Tool Schema Validator & JSON Schema Linter** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/mcp-tool-schema-validator.html) |
 | **MCP Tool Schema Poisoning Audit Checklist** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/mcp-tool-schema-poisoning-audit-checklist.html) |
