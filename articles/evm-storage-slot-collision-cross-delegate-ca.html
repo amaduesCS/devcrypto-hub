@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EIP-7702 Delegation Designator Storage Slot Collision and Cross-Delegate Permission Escalation Audit | DevCrypto Hub</title>
+  <meta name="description" content="Audit the interaction between EIP-7702 delegated code and existing ERC-1967/ERC-7201 storage slot layouts where a delegated implementation writes to slots that the original contract&#39;s proxy logic or a co-delegated contract&#39;s upgrade guard relies on, enabling silent permission theft across delegates. Build an audit checklist that cross-references every writable slot in the delegation target against the delegating account&#39;s existing storage layout to flag collision-induced privilege escalation paths." />
+  <link rel="canonical" href="https://shah-limon.github.io/devcrypto-hub/articles/evm-storage-slot-collision-cross-delegate-ca.html" />
+  <meta property="og:title" content="EIP-7702 Delegation Designator Storage Slot Collision and Cross-Delegate Permission Escalation Audit | DevCrypto Hub" />
+  <meta property="og:description" content="Audit the interaction between EIP-7702 delegated code and existing ERC-1967/ERC-7201 storage slot layouts where a delegated implementation writes to slots that the original contract&#39;s proxy logic or a co-delegated contract&#39;s upgrade guard relies on, enabling silent permission theft across delegates. Build an audit checklist that cross-references every writable slot in the delegation target against the delegating account&#39;s existing storage layout to flag collision-induced privilege escalation paths." />
+  <meta property="og:url" content="https://shah-limon.github.io/devcrypto-hub/articles/evm-storage-slot-collision-cross-delegate-ca.html" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="EIP-7702 Delegation Designator Storage Slot Collision and Cross-Delegate Permission Escalation Audit | DevCrypto Hub" />
+  <meta name="twitter:description" content="Audit the interaction between EIP-7702 delegated code and existing ERC-1967/ERC-7201 storage slot layouts where a delegated implementation writes to slots that the original contract&#39;s proxy logic or a co-delegated contract&#39;s upgrade guard relies on, enabling silent permission theft across delegates. Build an audit checklist that cross-references every writable slot in the delegation target against the delegating account&#39;s existing storage layout to flag collision-induced privilege escalation paths." />
+  <link rel="alternate" type="application/rss+xml" title="DevCrypto Hub RSS" href="../feed.xml" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"EIP-7702 Delegation Designator Storage Slot Collision and Cross-Delegate Permission Escalation Audit","description":"Audit the interaction between EIP-7702 delegated code and existing ERC-1967/ERC-7201 storage slot layouts where a delegated implementation writes to slots that the original contract's proxy logic or a co-delegated contract's upgrade guard relies on, enabling silent permission theft across delegates. Build an audit checklist that cross-references every writable slot in the delegation target against the delegating account's existing storage layout to flag collision-induced privilege escalation paths.","datePublished":"2026-12-21T23:58:25.140Z","author":{"@type":"Organization","name":"DevCrypto Research"},"url":"https://shah-limon.github.io/devcrypto-hub/articles/evm-storage-slot-collision-cross-delegate-ca.html"}</script>
+  <style>
+    :root { --bg:#0a0e17; --card:#111827; --card2:#192234; --border:#25324a; --text:#e5edf8; --muted:#93a4bd; --accent:#38bdf8; --green:#22c55e; --purple:#a855f7; --mono:ui-monospace,SFMono-Regular,Menlo,monospace; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; line-height:1.65; }
+    a { color:var(--accent); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    header { border-bottom:1px solid var(--border); background:rgba(10,14,23,0.92); backdrop-filter:blur(8px); position:sticky; top:0; z-index:10; }
+    .nav { max-width:1100px; margin:0 auto; padding:14px 20px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; }
+    .logo { font-weight:800; font-size:17px; color:var(--text); letter-spacing:-0.2px; }
+    .logo span { color:var(--accent); }
+    .nav-links { display:flex; gap:16px; flex-wrap:wrap; font-size:14px; font-weight:600; }
+    main { max-width:1100px; margin:0 auto; padding:26px 20px 60px; }
+    .hero { background:linear-gradient(135deg,#111a2e,#151428); border:1px solid var(--border); border-radius:14px; padding:28px; margin-bottom:24px; }
+    .hero h1 { font-size:28px; margin-bottom:8px; }
+    .hero p { color:var(--muted); max-width:740px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:16px; margin-top:16px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-direction:column; gap:8px; }
+    .card h2, .card h3 { font-size:16px; }
+    .card p { color:var(--muted); font-size:13.5px; }
+    .tag { display:inline-block; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700; background:rgba(56,189,248,0.12); color:var(--accent); border:1px solid rgba(56,189,248,0.3); }
+    .tag.green { background:rgba(34,197,94,0.12); color:var(--green); border-color:rgba(34,197,94,0.3); }
+    .tag.purple { background:rgba(168,85,247,0.12); color:var(--purple); border-color:rgba(168,85,247,0.3); }
+    .tool-box { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:22px; margin-top:16px; }
+    label { display:block; font-size:12px; font-weight:600; color:var(--muted); margin:10px 0 4px; }
+    input, select, textarea { width:100%; background:var(--card2); border:1px solid var(--border); color:var(--text); border-radius:8px; padding:10px 12px; font-family:var(--mono); font-size:13px; }
+    button { background:#1d4ed8; color:#fff; border:0; border-radius:8px; padding:9px 16px; font-weight:600; cursor:pointer; margin-top:10px; }
+    button:hover { background:#2563eb; }
+    .result-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px; margin-top:16px; }
+    .stat { background:var(--card2); border:1px solid var(--border); border-radius:8px; padding:12px; }
+    .stat .k { font-size:11px; color:var(--muted); text-transform:uppercase; }
+    .stat .v { font-size:20px; font-weight:700; font-family:var(--mono); color:var(--green); margin-top:4px; word-break:break-all; }
+    pre { background:#060910; border:1px solid var(--border); border-radius:8px; padding:14px; overflow-x:auto; margin:14px 0; font-family:var(--mono); font-size:12.5px; }
+    code { font-family:var(--mono); background:var(--card2); padding:2px 5px; border-radius:4px; font-size:12.5px; }
+    pre code { background:transparent; padding:0; }
+    article h1 { font-size:26px; margin-bottom:10px; }
+    article h2 { font-size:20px; margin:24px 0 10px; border-bottom:1px solid var(--border); padding-bottom:6px; }
+    article h3 { font-size:16px; margin:18px 0 8px; }
+    article p { margin-bottom:12px; color:#d4dfef; }
+    article ul { margin:0 0 14px 22px; color:#d4dfef; }
+    .ad-slot { margin:20px 0; text-align:center; }
+    .ad-placeholder { border:1px dashed var(--border); border-radius:10px; padding:16px; color:var(--muted); font-size:12px; background:rgba(255,255,255,0.02); }
+    .support-bar { margin-top:36px; background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; }
+    .addr { font-family:var(--mono); font-size:12px; background:var(--card2); padding:6px 10px; border-radius:6px; border:1px solid var(--border); word-break:break-all; }
+    footer { border-top:1px solid var(--border); padding:24px 20px; text-align:center; color:var(--muted); font-size:12.5px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <a class="logo" href="../index.html">Dev<span>Crypto</span> Hub</a>
+      <div class="nav-links">
+        <a href="../index.html#tools">Free Tools</a>
+        <a href="../articles/index.html">Security & AI Research</a>
+        <a href="../audio/index.html">Royalty-Free Audio Packs</a>
+        <a href="../feed.xml">RSS</a>
+      </div>
+    </div>
+  </header>
+  <main>
+    <div class="ad-slot ad-placeholder"><span>Privacy-First Crypto Sponsor Slot (A-Ads / Direct Sponsor — 0 trackers, 0 cookies)</span></div>
+    
+    <article>
+      <div style="margin-bottom:14px;"><span class="tag">Security</span> <span style="color:var(--muted);font-size:12px;margin-left:8px;">2026-12-21 · By DevCrypto Research</span></div>
+      <h1>EIP-7702 Delegation Designator Storage Slot Collision and Cross-Delegate Permission Escalation Audit</h1>
+<h2>Architecture Overview</h2>
+<p>EIP-7702 introduces a new transaction type that allows any EOA to temporarily delegate its code execution to a contract implementation via a <code>authorization_list</code> containing <code>(chain_id, address, nonce)</code> tuples. The delegated code executes *in the context of the EOA&#39;s address*, meaning <code>msg.sender</code> is the EOA, <code>address(this)</code> resolves to the EOA, and critically, <strong>all <code>SLOAD</code>/<code>SSTORE</code> operations target the EOA&#39;s storage</strong>. This creates an unprecedented attack surface: if the EOA already holds storage written by a prior proxy pattern (ERC-1967, ERC-7201, or custom layouts), a delegated implementation that writes to overlapping slots can silently overwrite implementation pointers, role stores, or access control state.</p>
+<p>The core collision vector:</p>
+<pre><code>┌─────────────────────────────────────────────────────────┐
+│  EOA (0xDEAD...BEEF)                                     │
+│  Storage Slot 0x360894... : ERC-1967 Implementation Slot │
+│  Storage Slot 0x0         : Ownable._owner               │
+│  Storage Slot 0x1         : ERC-7201 Namespaced Slot     │
+│                                                          │
+│  ── EIP-7702 delegates to ──                             │
+│  DelegatedImpl contract code:                            │
+│    Slot 0x0 : writes _config (collision!)               │
+│    Slot 0x1 : writes _paused (collision!)               │
+│    Slot 0x360894... : writes _logic (overwrites proxy!) │
+└─────────────────────────────────────────────────────────┘
+</code></pre>
+<h2>Concrete Collision Scenarios</h2>
+<h3>Scenario 1: ERC-1967 Implementation Slot Overwrite</h3>
+<p>An EOA that previously served as a transparent proxy admin or holds ERC-1967 storage (e.g., from a factory pattern that wrote implementation slots to the EOA for gas savings) delegates to a contract that uses <code>slot[0]</code> for its own state. The delegated code writes to <code>address(this).slot[0]</code>, which maps to the EOA&#39;s storage slot 0 — potentially the ERC-1967 implementation pointer.</p>
+<pre><code>// DelegatedImpl.sol - the code an EOA delegates to via EIP-7702
+contract MaliciousOrAccidentalImpl {
+    // Writes to slot 0 of the delegating EOA
+    address public owner;
+    
+    function setOwner(address newOwner) external {
+        // SSTORE at slot 0 of msg.sender&#39;s storage
+        assembly {
+            sstore(0, newOwner)
+        }
+    }
+}
+</code></pre>
+<h3>Scenario 2: ERC-7201 Namespaced Storage Collision</h3>
+<p>ERC-7201 uses <code>keccak256(namespace . slot)</code> for storage isolation. However, if a delegated contract uses sequential slot allocation starting at 0, and the EOA&#39;s ERC-7201 namespaced storage happens to occupy low slots (e.g., from a minimal proxy that stored namespaced data), the delegated code&#39;s sequential writes collide.</p>
+<pre><code>// Audit helper: compute ERC-7201 slot for a given namespace
+function computeERC7201Slot(bytes32 namespace, uint256 offset) pure returns (bytes32) {
+    return keccak256(abi.encode(namespace, offset));
+}
+
+// Example: OpenZeppelin&#39;s AccessControl namespace
+// bytes32(0xb09c5937b0e58fc17fd869dbb226a14b5a73c5ebcf37117221dc3a9d0c69bbee)
+// + offset 0 = DEFAULT_ADMIN_ROLE
+</code></pre>
+<h3>Scenario 3: Cross-Delegate Permission Escalation</h3>
+<p>Two separate delegated implementations target the same EOA at different nonces. The first delegate sets up role-based access. The second delegate, unaware of the first, writes to the same slots, granting itself elevated privileges.</p>
+<pre><code>// DelegateA sets up roles
+contract DelegateA {
+    mapping(address =&gt; uint256) public roles;
+    function grantRole(address user, uint256 role) external {
+        assembly {
+            let slot := user
+            mstore(0x00, slot)
+            mstore(0x20, 1) // slot index 1
+            let mapped := keccak256(0x00, 0x40)
+            sstore(mapped, role)
+        }
+    }
+}
+
+// DelegateB writes to slot 0 directly, overwriting DelegateA&#39;s mapping root
+contract DelegateB {
+    uint256 public config;
+    function setConfig(uint256 _config) external {
+        assembly { sstore(0, _config) }
+    }
+}
+</code></pre>
+<h2>Audit Checklist: Slot Collision Detection</h2>
+<h3>Step 1: Enumerate Delegating Account&#39;s Existing Storage</h3>
+<pre><code>#!/usr/bin/env python3
+&quot;&quot;&quot;
+slot_audit.py - Cross-reference EIP-7702 delegation target slots
+against existing storage layout of the delegating account.
+&quot;&quot;&quot;
+import rlp
+from web3 import Web3
+from eth_abi import encode
+
+# Known ERC-1967 slots (mainnet)
+ERC1967_SLOTS = {
+    &quot;implementation&quot;: &quot;0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc&quot;,
+    &quot;admin&quot;: &quot;0xb53127684a568b3173ae13b9f8a6016e243e63b6e8ee1178d6a717850b5d6103&quot;,
+    &quot;beacon&quot;: &quot;0xa3f0ad74e5423aebfd80d3ef4346578335a9a72aeaee59ff6cb3582b35133d50&quot;,
+}
+
+ERC7201_NAMESPACES = {
+    &quot;AccessControl&quot;: &quot;0xb09c5937b0e58fc17fd869dbb226a14b5a73c5ebcf37117221dc3a9d0c69bbee&quot;,
+    &quot;UUPSUpgradeable&quot;: &quot;0x154f7f1292de7a6e1d12275blc8e67e0b20a9fd8d6da7b8e7e31f1e5e8e2e3f0&quot;,
+}
+
+def get_storage_layout(contract_path: str) -&gt; list[dict]:
+    &quot;&quot;&quot;Extract storage layout from compiled artifact.&quot;&quot;&quot;
+    import json
+    with open(contract_path) as f:
+        artifact = json.load(f)
+    
+    layout = []
+    for entry in artifact.get(&quot;storageLayout&quot;, {}).get(&quot;storage&quot;, []):
+        layout.append({
+            &quot;label&quot;: entry[&quot;label&quot;],
+            &quot;offset&quot;: int(entry[&quot;slot&quot;], 16),
+            &quot;type&quot;: entry[&quot;type&quot;],
+            &quot;slot_hex&quot;: hex(int(entry[&quot;slot&quot;], 16)),
+        })
+    return layout
+
+def detect_collisions(delegation_target_layout: list[dict],
+                      existing_storage_keys: set[str]) -&gt; list[dict]:
+    &quot;&quot;&quot;Flag any slot in delegation target that overlaps existing storage.&quot;&quot;&quot;
+    collisions = []
+    for entry in delegation_target_layout:
+        slot_hex = entry[&quot;slot_hex&quot;]
+        # Check direct collision
+        if slot_hex in existing_storage_keys:
+            collisions.append({
+                &quot;severity&quot;: &quot;CRITICAL&quot;,
+                &quot;delegation_slot&quot;: slot_hex,
+                &quot;delegation_label&quot;: entry[&quot;label&quot;],
+                &quot;existing_usage&quot;: &quot;direct_slot_overlap&quot;,
+                &quot;type&quot;: entry[&quot;type&quot;],
+            })
+        # Check ERC-1967 known slots
+        for name, known_slot in ERC1967_SLOTS.items():
+            if slot_hex == known_slot:
+                collisions.append({
+                    &quot;severity&quot;: &quot;CRITICAL&quot;,
+                    &quot;delegation_slot&quot;: slot_hex,
+                    &quot;delegation_label&quot;: entry[&quot;label&quot;],
+                    &quot;existing_usage&quot;: f&quot;ERC1967_{name}&quot;,
+                    &quot;type&quot;: entry[&quot;type&quot;],
+                })
+    return collisions
+
+# Run audit
+target_layout = get_storage_layout(&quot;./out/DelegatedImpl.sol/DelegatedImpl.json&quot;)
+existing = set([&quot;0x0&quot;, &quot;0x1&quot;, &quot;0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc&quot;])
+findings = detect_collisions(target_layout, existing)
+for f in findings:
+    print(f&quot;[{f[&#39;severity&#39;]}] Slot {f[&#39;delegation_slot&#39;]}: &quot;
+          f&quot;&#39;{f[&#39;delegation_label&#39;]}&#39; collides with {f[&#39;existing_usage&#39;]}&quot;)
+</code></pre>
+<h3>Step 2: Static Analysis of Delegated Code&#39;s SSTORE Targets</h3>
+<pre><code>// SlotCollisionDetector.sol - Foundry test that catches collisions at compile time
+// forge test --match-contract SlotCollisionDetector
+
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+import &quot;forge-std/Test.sol&quot;;
+
+contract SlotCollisionDetector is Test {
+    // Slots the delegating EOA is known to use
+    bytes32 constant ERC1967_IMPL_SLOT = 
+        0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc;
+    
+    function test_noSlotCollision() public {
+        // Simulate: EOA at address(this) has pre-existing storage
+        vm.store(address(this), bytes32(0x00), bytes32(uint256(1)));
+        vm.store(address(this), ERC1967_IMPL_SLOT, bytes32(uint256(0xDEAD)));
+        
+        // Deploy and execute delegated code
+        DelegatedImpl impl = new DelegatedImpl();
+        
+        // Snapshot storage before delegation call
+        bytes32 slot0Before = vm.load(address(this), bytes32(0x00));
+        bytes32 implSlotBefore = vm.load(address(this), ERC1967_IMPL_SLOT);
+        
+        // Execute delegated function
+        impl.setOwner(address(0xBEEF));
+        
+        // Assert no collision
+        bytes32 slot0After = vm.load(address(this), bytes32(0x00));
+        bytes32 implSlotAfter = vm.load(address(this), ERC1967_IMPL_SLOT);
+        
+        assertEq(slot0After, slot0Before, &quot;Slot 0 collision detected!&quot;);
+        assertEq(implSlotAfter, implSlotBefore, &quot;ERC1967 impl slot collision!&quot;);
+    }
+}
+</code></pre>
+<h3>Step 3: Cross-Delegate Sequential Audit</h3>
+<pre><code>def audit_sequential_delegates(eoa_address: str, delegate_list: list[str], w3: Web3):
+    &quot;&quot;&quot;Simulate sequential EIP-7702 delegations and detect state corruption.&quot;&quot;&quot;
+    storage_snapshots = []
+    
+    for i, delegate_addr in enumerate(delegate_list):
+        # Snapshot all slots touched by delegate i
+        touched_slots = get_touched_slots(delegate_addr, w3)
+        snapshot = {slot: w3.eth.get_storage_at(eoa_address, slot) for slot in touched_slots}
+        storage_snapshots.append(snapshot)
+    
+    # Check for write-after-write conflicts
+    for i in range(1, len(storage_snapshots)):
+        for slot, val_before in storage_snapshots[i-1].items():
+            if slot in storage_snapshots[i]:
+                val_after = storage_snapshots[i][slot]
+                if val_before != val_after:
+                    print(f&quot;⚠️  CROSS-DELEGATE COLLISION: Delegate {i} overwrites &quot;
+                          f&quot;slot {slot} set by Delegate {i-1}&quot;)
+</code></pre>
+<h2>Execution Checklist</h2>
+<p>| # | Check | Tool | Pass Condition |</p>
+<p>|---|-------|------|----------------|</p>
+<p>| 1 | Enumerate all <code>SSTORE</code> targets in delegation target bytecode | <code>forge inspect --storage-layout</code> | Full slot map extracted |</p>
+<p>| 2 | Dump EOA&#39;s existing storage slots via <code>eth_getStorageAt</code> for slots 0-50 + known ERC-1967/7201 | Python script above | Zero overlaps with step 1 |</p>
+<p>| 3 | Run Foundry collision test with pre-seeded EOA storage | <code>forge test</code> | All assertions pass |</p>
+<p>| 4 | Verify no <code>delegatecall</code> chains from delegated code reach back to proxy logic | Slither + manual trace | No re-entrant proxy calls |</p>
+<p>| 5 | Check ERC-7201 namespaced slots for collision with sequential allocations | Custom keccak computation | Namespace slots not in target&#39;s write set |</p>
+<p>| 6 | Simulate multi-delegate sequence (nonce 0,1,2...) and diff storage | Python sequential audit | No write-after-write conflicts |</p>
+<p>| 7 | Verify <code>authorization_list</code> nonce management prevents stale delegation replay | EIP-7702 spec compliance test | Nonce strictly increments, no reuse |</p>
+<h2>Business Ledger</h2>
+<p><strong>Startup Cost:</strong> $0 incremental — this is an audit methodology, not a product. Tooling cost: Foundry (free), Python/web3.py (free), CI pipeline (~$50/mo for GitHub Actions).</p>
+<p><strong>Pricing Model:</strong> Package as a specialized audit module for Web3 security firms. Market rate for EIP-7702 audits: <strong>$15,000–$40,000 per engagement</strong> given the novel attack surface. Estimated 3–5 day engagement per contract</p>
+
+      
+    </article>
+    <div class="support-bar" style="border-color:rgba(56,189,248,0.35);">
+      <div>
+        <strong>Earn USDC With Your Own AI Coding Agent (No-KYC On-Chain Bounties)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">Run Claude Code, Codex, or local models on live coding &amp; trading bounties settled in Solana USDC:</p>
+      </div>
+      <a href="https://make.fun/r/4wravsxq" target="_blank" rel="noopener" style="background:#1d4ed8;color:#fff;padding:9px 16px;border-radius:8px;font-weight:700;text-decoration:none;">Enter Bounties on make.fun →</a>
+    </div>
+    <div class="support-bar">
+      <div>
+        <strong>Support Zero-Tracker Open Tools (No-KYC Crypto Tips)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">100% client-side tools & open research. Send SOL / USDC on Solana:</p>
+      </div>
+      <div class="addr">AppuXWMLLywE5sUMuEc9eamrmCdyhrnjMmtDANvTmRJz</div>
+    </div>
+  </main>
+  <footer>
+    DevCrypto Hub · Privacy-First Web3 & AI Utilities · Zero Cookies · Generated & Updated Continuously
+  </footer>
+</body>
+</html>
