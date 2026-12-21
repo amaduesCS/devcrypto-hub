@@ -6,7 +6,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 
 > 100% client-side developer calculators, smart contract security tools, x402 / MCP utilities, and royalty-free studio audio packs. Zero cookies, zero logins, zero trackers.
 
-## Interactive Tools (217 Live)
+## Interactive Tools (218 Live)
 | Tool | Category | Live Link |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -107,6 +107,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 | **Nostr Zap Receipt Verifier & LN Invoice Auditor** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/nostr-zap-receipt-verification-tool.html) |
 | **Nostr Zap Goal Progress Bar & Widget Generator (NIP-57 Live Stats)** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/nostr-zap-goal-progress-widget-generator.html) |
 | **Nostr Zap Goal Calculator — Lightning Creator Funding Target Estimator** | `DeFi` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/nostr-zap-goal-calculator-lightning-creator-.html) |
+| **Nostr npub/nsec/note Encoder-Decoder & Key Validator** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/nostr-nprofile-json-key-validation-generator.html) |
 | **Nostr NIP-46 Bunker Permission Scope Auditor** | `Security` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/nostr-nip46-bunker-permission-scope-audit.html) |
 | **Nostr NIP-44/NIP-59 Gift Wrap DM Encryption Inspector** | `Security` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/nostr-nip44-nip59-gift-wrap-dm-encryption-in.html) |
 | **Nostr NIP-44 DM Key Rotation & Conversation Migration Auditor** | `Security` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/nostr-nip44-encrypted-dm-key-rotation-migrat.html) |
