@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Solana Token-2022 Permanent Delegate Extension: Orphaned Authority Detection and Unrecoverable Fund Lock Audit | DevCrypto Hub</title>
+  <meta name="description" content="Token-2022&#39;s PermanentDelegate extension allows mints/frozen accounts to be permanently delegated to third parties with no built-in revocation path — build a Rust/CLI scanner that ingests mint and token-account state from RPC, flags accounts where a permanent delegate holds transfer/freeze authority and the original authority no longer matches any known signer, then package the findings as a pre-integration audit checklist sold to wallet providers and token-2022 launchpads who currently have no automated detection for this irreversible lock pattern." />
+  <link rel="canonical" href="https://shah-limon.github.io/devcrypto-hub/articles/solana-token-2022-permanent-delegate-revocat.html" />
+  <meta property="og:title" content="Solana Token-2022 Permanent Delegate Extension: Orphaned Authority Detection and Unrecoverable Fund Lock Audit | DevCrypto Hub" />
+  <meta property="og:description" content="Token-2022&#39;s PermanentDelegate extension allows mints/frozen accounts to be permanently delegated to third parties with no built-in revocation path — build a Rust/CLI scanner that ingests mint and token-account state from RPC, flags accounts where a permanent delegate holds transfer/freeze authority and the original authority no longer matches any known signer, then package the findings as a pre-integration audit checklist sold to wallet providers and token-2022 launchpads who currently have no automated detection for this irreversible lock pattern." />
+  <meta property="og:url" content="https://shah-limon.github.io/devcrypto-hub/articles/solana-token-2022-permanent-delegate-revocat.html" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Solana Token-2022 Permanent Delegate Extension: Orphaned Authority Detection and Unrecoverable Fund Lock Audit | DevCrypto Hub" />
+  <meta name="twitter:description" content="Token-2022&#39;s PermanentDelegate extension allows mints/frozen accounts to be permanently delegated to third parties with no built-in revocation path — build a Rust/CLI scanner that ingests mint and token-account state from RPC, flags accounts where a permanent delegate holds transfer/freeze authority and the original authority no longer matches any known signer, then package the findings as a pre-integration audit checklist sold to wallet providers and token-2022 launchpads who currently have no automated detection for this irreversible lock pattern." />
+  <link rel="alternate" type="application/rss+xml" title="DevCrypto Hub RSS" href="../feed.xml" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Solana Token-2022 Permanent Delegate Extension: Orphaned Authority Detection and Unrecoverable Fund Lock Audit","description":"Token-2022's PermanentDelegate extension allows mints/frozen accounts to be permanently delegated to third parties with no built-in revocation path — build a Rust/CLI scanner that ingests mint and token-account state from RPC, flags accounts where a permanent delegate holds transfer/freeze authority and the original authority no longer matches any known signer, then package the findings as a pre-integration audit checklist sold to wallet providers and token-2022 launchpads who currently have no automated detection for this irreversible lock pattern.","datePublished":"2026-12-21T21:17:42.714Z","author":{"@type":"Organization","name":"DevCrypto Research"},"url":"https://shah-limon.github.io/devcrypto-hub/articles/solana-token-2022-permanent-delegate-revocat.html"}</script>
+  <style>
+    :root { --bg:#0a0e17; --card:#111827; --card2:#192234; --border:#25324a; --text:#e5edf8; --muted:#93a4bd; --accent:#38bdf8; --green:#22c55e; --purple:#a855f7; --mono:ui-monospace,SFMono-Regular,Menlo,monospace; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; line-height:1.65; }
+    a { color:var(--accent); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    header { border-bottom:1px solid var(--border); background:rgba(10,14,23,0.92); backdrop-filter:blur(8px); position:sticky; top:0; z-index:10; }
+    .nav { max-width:1100px; margin:0 auto; padding:14px 20px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; }
+    .logo { font-weight:800; font-size:17px; color:var(--text); letter-spacing:-0.2px; }
+    .logo span { color:var(--accent); }
+    .nav-links { display:flex; gap:16px; flex-wrap:wrap; font-size:14px; font-weight:600; }
+    main { max-width:1100px; margin:0 auto; padding:26px 20px 60px; }
+    .hero { background:linear-gradient(135deg,#111a2e,#151428); border:1px solid var(--border); border-radius:14px; padding:28px; margin-bottom:24px; }
+    .hero h1 { font-size:28px; margin-bottom:8px; }
+    .hero p { color:var(--muted); max-width:740px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:16px; margin-top:16px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-direction:column; gap:8px; }
+    .card h2, .card h3 { font-size:16px; }
+    .card p { color:var(--muted); font-size:13.5px; }
+    .tag { display:inline-block; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700; background:rgba(56,189,248,0.12); color:var(--accent); border:1px solid rgba(56,189,248,0.3); }
+    .tag.green { background:rgba(34,197,94,0.12); color:var(--green); border-color:rgba(34,197,94,0.3); }
+    .tag.purple { background:rgba(168,85,247,0.12); color:var(--purple); border-color:rgba(168,85,247,0.3); }
+    .tool-box { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:22px; margin-top:16px; }
+    label { display:block; font-size:12px; font-weight:600; color:var(--muted); margin:10px 0 4px; }
+    input, select, textarea { width:100%; background:var(--card2); border:1px solid var(--border); color:var(--text); border-radius:8px; padding:10px 12px; font-family:var(--mono); font-size:13px; }
+    button { background:#1d4ed8; color:#fff; border:0; border-radius:8px; padding:9px 16px; font-weight:600; cursor:pointer; margin-top:10px; }
+    button:hover { background:#2563eb; }
+    .result-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px; margin-top:16px; }
+    .stat { background:var(--card2); border:1px solid var(--border); border-radius:8px; padding:12px; }
+    .stat .k { font-size:11px; color:var(--muted); text-transform:uppercase; }
+    .stat .v { font-size:20px; font-weight:700; font-family:var(--mono); color:var(--green); margin-top:4px; word-break:break-all; }
+    pre { background:#060910; border:1px solid var(--border); border-radius:8px; padding:14px; overflow-x:auto; margin:14px 0; font-family:var(--mono); font-size:12.5px; }
+    code { font-family:var(--mono); background:var(--card2); padding:2px 5px; border-radius:4px; font-size:12.5px; }
+    pre code { background:transparent; padding:0; }
+    article h1 { font-size:26px; margin-bottom:10px; }
+    article h2 { font-size:20px; margin:24px 0 10px; border-bottom:1px solid var(--border); padding-bottom:6px; }
+    article h3 { font-size:16px; margin:18px 0 8px; }
+    article p { margin-bottom:12px; color:#d4dfef; }
+    article ul { margin:0 0 14px 22px; color:#d4dfef; }
+    .ad-slot { margin:20px 0; text-align:center; }
+    .ad-placeholder { border:1px dashed var(--border); border-radius:10px; padding:16px; color:var(--muted); font-size:12px; background:rgba(255,255,255,0.02); }
+    .support-bar { margin-top:36px; background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; }
+    .addr { font-family:var(--mono); font-size:12px; background:var(--card2); padding:6px 10px; border-radius:6px; border:1px solid var(--border); word-break:break-all; }
+    footer { border-top:1px solid var(--border); padding:24px 20px; text-align:center; color:var(--muted); font-size:12.5px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <a class="logo" href="../index.html">Dev<span>Crypto</span> Hub</a>
+      <div class="nav-links">
+        <a href="../index.html#tools">Free Tools</a>
+        <a href="../articles/index.html">Security & AI Research</a>
+        <a href="../audio/index.html">Royalty-Free Audio Packs</a>
+        <a href="../feed.xml">RSS</a>
+      </div>
+    </div>
+  </header>
+  <main>
+    <div class="ad-slot ad-placeholder"><span>Privacy-First Crypto Sponsor Slot (A-Ads / Direct Sponsor — 0 trackers, 0 cookies)</span></div>
+    
+    <article>
+      <div style="margin-bottom:14px;"><span class="tag">Security</span> <span style="color:var(--muted);font-size:12px;margin-left:8px;">2026-12-21 · By DevCrypto Research</span></div>
+      <h1>Solana Token-2022 Permanent Delegate Extension: Orphaned Authority Detection and Unrecoverable Fund Lock Audit</h1>
+<h2>Architecture Overview</h2>
+<p>The Token-2022 program introduces extensions — optional on-chain modules that modify token behavior. The <strong>Permanent Delegate</strong> extension is the most dangerous: it allows a mint authority or token account to delegate transfer/freeze authority to a third party <strong>permanently</strong>, with no revocation instruction ever added to the SPL Token-2022 interface. Once set, the delegate&#39;s authority cannot be reclaimed by the original authority, the mint authority, or any governance path.</p>
+<p>The detection problem: thousands of Token-2022 mints and token accounts exist with permanent delegates set to addresses that no longer correspond to active signers — dead keypairs, expired multisig sessions, or burner wallets drained of SOL. Tokens behind these mints are effectively orphaned.</p>
+<p><strong>System components:</strong></p>
+<p>1. <strong>RPC Ingestion Layer</strong> — Batch-fetches mint accounts and associated token accounts via <code>getTokenLargestAccounts</code> / <code>getMultipleAccounts</code> with JSON parsing of the raw Token-2022 extension data.</p>
+<p>2. <strong>Extension Decoder</strong> — Parses the binary extension layout to extract <code>PermanentDelegate</code> fields (transfer delegate, freeze delegate, authority type).</p>
+<p>3. <strong>Orphan Detector</strong> — Cross-references delegate addresses against a configurable allowlist of known active signers (wallet databases, multisig registries, on-chain governance records).</p>
+<p>4. <strong>CLI Audit Report Generator</strong> — Outputs structured JSON/CSV findings with severity classification.</p>
+<p>5. <strong>Pre-Integration Checklist</strong> — Packaged as a deliverable for wallet providers and launchpads.</p>
+<pre><code>┌─────────────┐    ┌──────────────┐    ┌───────────────┐    ┌────────────┐
+│  Solana RPC  │───▶│ Extension    │───▶│ Orphan        │───▶│ Audit      │
+│  Ingestion   │    │ Decoder      │    │ Detector      │    │ Reporter   │
+└─────────────┘    └──────────────┘    └───────────────┘    └────────────┘
+</code></pre>
+<h2>Step 1: Project Setup and Dependencies</h2>
+<pre><code># Cargo.toml
+[package]
+name = &quot;perm-delegate-auditor&quot;
+version = &quot;0.1.0&quot;
+edition = &quot;2021&quot;
+
+[dependencies]
+solana-sdk = &quot;1.18&quot;
+solana-client = &quot;1.18&quot;
+solana-program-pack = &quot;0.0.0&quot;  # placeholder for extension parsing
+spl-token-2022 = &quot;1.0&quot;
+spl-token = &quot;4.0&quot;
+serde = { version = &quot;1.0&quot;, features = [&quot;derive&quot;] }
+serde_json = &quot;1.0&quot;
+clap = { version = &quot;4.4&quot;, features = [&quot;derive&quot;] }
+tokio = { version = &quot;1.35&quot;, features = [&quot;full&quot;] }
+anyhow = &quot;1.0&quot;
+</code></pre>
+<h2>Step 2: Extension Data Decoder</h2>
+<p>The Token-2022 account layout stores extensions as a length-prefixed sequence after the base token account fields. The <code>PermanentDelegate</code> extension has a known extension type identifier and contains a single <code>Pubkey</code> field.</p>
+<pre><code>use solana_sdk::pubkey::Pubkey;
+use anyhow::{Result, Context};
+
+/// Token-2022 extension type discriminators (subset)
+const EXTENSION_PERMANENT_DELEGATE: u16 = 8;
+
+/// Parsed representation of a PermanentDelegate extension
+#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
+pub struct PermanentDelegateInfo {
+    pub delegate: String,
+    pub extension_type: String, // &quot;transfer&quot; or &quot;freeze&quot;
+}
+
+/// Parsed mint-level extension state
+#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
+pub struct MintExtensionState {
+    pub mint: String,
+    pub mint_authority: Option&lt;String&gt;,
+    pub permanent_delegates: Vec&lt;PermanentDelegateInfo&gt;,
+    pub is_initialized: bool,
+}
+
+/// Decode raw extension bytes from a Token-2022 account.
+/// The extension area starts after the base Mint struct (82 bytes).
+/// Each extension: [u16 type_index][u16 length][data...]
+pub fn decode_permanent_delegates(raw_data: &amp;[u8]) -&gt; Result&lt;Vec&lt;PermanentDelegateInfo&gt;&gt; {
+    // Base Mint is 82 bytes; extensions follow
+    const MINT_BASE_LEN: usize = 82;
+    if raw_data.len() &lt;= MINT_BASE_LEN {
+        return Ok(vec![]);
+    }
+
+    let ext_area = &amp;raw_data[MINT_BASE_LEN..];
+    let mut delegates = Vec::new();
+    let mut offset = 0;
+
+    while offset + 4 &lt;= ext_area.len() {
+        let ext_type = u16::from_le_bytes([ext_area[offset], ext_area[offset + 1]]);
+        let ext_len = u16::from_le_bytes([ext_area[offset + 2], ext_area[offset + 3]]) as usize;
+        offset += 4;
+
+        if offset + ext_len &gt; ext_area.len() {
+            break;
+        }
+
+        if ext_type == EXTENSION_PERMANENT_DELEGATE {
+            // PermanentDelegate data: 1 byte (authority type: 0=transfer, 1=freeze) + 32 bytes pubkey
+            if ext_len &gt;= 33 {
+                let authority_type_byte = ext_area[offset];
+                let delegate_bytes = &amp;ext_area[offset + 1..offset + 33];
+                let delegate_pubkey = Pubkey::try_from(delegate_bytes)?;
+
+                delegates.push(PermanentDelegateInfo {
+                    delegate: delegate_pubkey.to_string(),
+                    extension_type: if authority_type_byte == 0 {
+                        &quot;transfer&quot;.to_string()
+                    } else {
+                        &quot;freeze&quot;.to_string()
+                    },
+                });
+            }
+        }
+
+        offset += ext_len;
+    }
+
+    Ok(delegates)
+}
+</code></pre>
+<h2>Step 3: RPC Ingestion and Orphan Detection</h2>
+<pre><code>use solana_client::rpc_client::RpcClient;
+use solana_sdk::commitment_config::CommitmentConfig;
+use std::collections::HashSet;
+use std::fs;
+
+#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
+pub struct AuditFinding {
+    pub mint: String,
+    pub delegate_address: String,
+    pub authority_type: String,
+    pub severity: String, // &quot;CRITICAL&quot; if orphaned, &quot;WARN&quot; if active
+    pub reason: String,
+}
+
+/// Load known active signers from a JSON file (wallet provider DB, governance registry)
+pub fn load_known_signers(path: &amp;str) -&gt; Result&lt;HashSet&lt;String&gt;, anyhow::Error&gt; {
+    let content = fs::read_to_string(path)
+        .context(&quot;Failed to read known signers file&quot;)?;
+    let signers: Vec&lt;String&gt; = serde_json::from_str(&amp;content)?;
+    Ok(signers.into_iter().collect())
+}
+
+/// Scan a batch of mints for orphaned permanent delegates
+pub async fn scan_mints(
+    rpc_url: &amp;str,
+    mint_addresses: &amp;[String],
+    known_signers: &amp;HashSet&lt;String&gt;,
+) -&gt; Result&lt;Vec&lt;AuditFinding&gt;, anyhow::Error&gt; {
+    let client = RpcClient::new_with_commitment(
+        rpc_url.to_string(),
+        CommitmentConfig::confirmed(),
+    );
+
+    // Convert to Pubkeys
+    let pubkeys: Vec&lt;Pubkey&gt; = mint_addresses
+        .iter()
+        .filter_map(|s| s.parse::&lt;Pubkey&gt;().ok())
+        .collect();
+
+    // Batch fetch (max 100 per request for getMultipleAccounts)
+    let mut findings = Vec::new();
+
+    for chunk in pubkeys.chunks(100) {
+        let resp = client.get_multiple_accounts(chunk)?;
+
+        for (i, account_opt) in resp.into_iter().enumerate() {
+            let mint_pubkey = chunk[i];
+
+            let Some(account) = account_opt else {
+                findings.push(AuditFinding {
+                    mint: mint_pubkey.to_string(),
+                    delegate_address: &quot;N/A&quot;.into(),
+                    authority_type: &quot;N/A&quot;.into(),
+                    severity: &quot;INFO&quot;.into(),
+                    reason: &quot;Account not found on-chain&quot;.into(),
+                });
+                continue;
+            };
+
+            let delegates = decode_permanent_delegates(&amp;account.data)?;
+
+            for d in delegates {
+                let is_known = known_signers.contains(&amp;d.delegate);
+                let severity = if is_known { &quot;WARN&quot; } else { &quot;CRITICAL&quot; };
+                let reason = if is_known {
+                    &quot;Delegate is a known active signer — verify intent&quot;
+                } else {
+                    &quot;Delegate address not in known signer registry — potential orphaned authority&quot;
+                };
+
+                findings.push(AuditFinding {
+                    mint: mint_pubkey.to_string(),
+                    delegate_address: d.delegate,
+                    authority_type: d.extension_type,
+                    severity: severity.to_string(),
+                    reason: reason.to_string(),
+                });
+            }
+        }
+    }
+
+    Ok(findings)
+}
+</code></pre>
+<h2>Step 4: CLI Entry Point</h2>
+<pre><code>use clap::Parser;
+
+#[derive(Parser)]
+#[command(name = &quot;perm-delegate-auditor&quot;, about = &quot;Token-2022 Permanent Delegate Orphan Scanner&quot;)]
+struct Cli {
+    /// Solana RPC endpoint
+    #[arg(long, default_value = &quot;https://api.mainnet-beta.solana.com&quot;)]
+    rpc_url: String,
+
+    /// Path to JSON file containing mint addresses to scan
+    #[arg(long)]
+    mint_list: String,
+
+    /// Path to JSON file containing known active signer pubkeys
+    #[arg(long)]
+    known_signers: String,
+
+    /// Output path for audit report (JSON)
+    #[arg(long, default_value = &quot;audit_report.json&quot;)]
+    output: String,
+}
+
+#[tokio::main]
+async fn main() -&gt; Result&lt;(), anyhow::Error&gt; {
+    let cli = Cli::parse();
+
+    // Load inputs
+    let mint_list_raw = fs::read_to_string(&amp;cli.mint_list)?;
+    let mint_addresses: Vec&lt;String&gt; = serde_json::from_str(&amp;mint_list_raw)?;
+    let known_signers = load_known_signers(&amp;cli.known_signers)?;
+
+    eprintln!(&quot;Scanning {} mints against {} known signers...&quot;, 
+        mint_addresses.len(), known_signers.len());
+
+    let findings = scan_mints(&amp;cli.rpc_url, &amp;mint_addresses, &amp;known_signers).await?;
+
+    let critical_count = findings.iter().filter(|f| f.severity == &quot;CRITICAL&quot;).count();
+    eprintln!(&quot;Done. Found {} findings ({} CRITICAL).&quot;, findings.len(), critical_count);
+
+    // Write report
+    let report = serde_json::to_string_pretty(&amp;findings)?;
+    fs::write(&amp;cli.output, report)?;
+    eprintln!(&quot;Report written to {}&quot;, cli.output);
+
+    Ok(())
+}
+</code></pre>
+<p><strong>Usage:</strong></p>
+<pre><code>cargo run --release -- \
+  --rpc-url https://mainnet.helius-rpc.com/?api-key=YOUR_KEY \
+  --mint-list ./data/mints_to_scan.json \
+  --known-signers ./data/active_signers.json \
+  --output ./reports/audit_2025_01.json
+</code></pre>
+<h2>Step 5: Pre-Integration Audit Checklist (Deliverable)</h2>
+<p>This checklist is the packaged product sold to wallet providers and launchpads:</p>
+<p>| # | Check | Pass Condition |</p>
+<p>|---|-------|---------------|</p>
+<p>| 1 | Mint has PermanentDelegate extension | No permanent delegate set, OR delegate is in verified signer registry |</p>
+<p>| 2 | Delegate wallet has active SOL balance (&gt;0.001 SOL) | Confirms keypair is maintained |</p>
+<p>| 3 | Delegate wallet has transaction activity in last 90 days | Confirms key is not abandoned |</p>
+<p>| 4 | Freeze authority permanently delegated | Flagged CRITICAL — freeze cannot be revoked |</p>
+<p>| 5 | Transfer authority permanently delegated to non-multisig | Flagged CRITICAL — single point of failure |</p>
+<p>| 6 | Original mint authority still active | Cross-check <code>mintAuthority</code> field matches known governance |</p>
+<p>| 7 | Token metadata mutable | If PermanentDelegate controls metadata, verify delegate intent |</p>
+<h2>Business Ledger</h2>
+<h3>Startup Cost</h3>
+<p>| Item | Cost (USD) |</p>
+<p>|------|-----------|</p>
+<p>| RPC node (Helius Growth plan, 12mo) | $49 × 12 = $588 |</p>
+<p>| Domain + landing page | $150 |</p>
+<p>| Legal (SaaS ToS, liability cap) | $2,500 |</p>
+<p>| Development (solo founder, 3 months) | $0 (sweat equity) |</p>
+<p>| <strong>Total pre-revenue</strong> | <strong>$3,238</strong> |</p>
+<h3>Pricing / Yield Model</h3>
+<ul>
+<li><strong>Tier 1 — Self-Serve Scanner</strong>: $49/mo (unlimited mints, automated weekly scans, JSON export)</li>
+<li><strong>Tier 2 — Pre-Integration Audit</strong>: $499 one-time per token launch (full checklist + sign-off PDF + 30-day re-scan)</li>
+<li><strong>Tier 3 — Wallet Provider License</strong>: $2,000/mo (API access, real-time webhook alerts, custom signer registry sync)</li>
+</ul>
+<h3>CAC / LTV / Conversion Math</h3>
+<ul>
+<li><strong>CAC</strong>: $200 blended (Solana Twitter ads + 2 conference sponsorships amortized)</li>
+<li><strong>Target conversion</strong>: 3% of Token-2022 launchpads (est. 500 globally) → 15 Tier 3 customers</li>
+<li><strong>LTV (Tier 3)</strong>: $2,000 × 14 months average retention = $28,000</li>
+<li><strong>LTV:CAC ratio</strong>: 140:1 (extremely favorable due to low CAC in crypto-native B2B)</li>
+<li><strong>Payback period</strong>: 0.1 months (single invoice covers CAC)</li>
+</ul>
+<h3>North Star Metric</h3>
+<p><strong>Number of Token-2022 mints scanned per week</strong> — drives data network effects (more mints scanned → more orphaned delegate discoveries → more press → more launchpad customers).</p>
+<h3>Risk</h3>
+
+      
+    </article>
+    <div class="support-bar" style="border-color:rgba(56,189,248,0.35);">
+      <div>
+        <strong>Earn USDC With Your Own AI Coding Agent (No-KYC On-Chain Bounties)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">Run Claude Code, Codex, or local models on live coding &amp; trading bounties settled in Solana USDC:</p>
+      </div>
+      <a href="https://make.fun/r/4wravsxq" target="_blank" rel="noopener" style="background:#1d4ed8;color:#fff;padding:9px 16px;border-radius:8px;font-weight:700;text-decoration:none;">Enter Bounties on make.fun →</a>
+    </div>
+    <div class="support-bar">
+      <div>
+        <strong>Support Zero-Tracker Open Tools (No-KYC Crypto Tips)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">100% client-side tools & open research. Send SOL / USDC on Solana:</p>
+      </div>
+      <div class="addr">AppuXWMLLywE5sUMuEc9eamrmCdyhrnjMmtDANvTmRJz</div>
+    </div>
+  </main>
+  <footer>
+    DevCrypto Hub · Privacy-First Web3 & AI Utilities · Zero Cookies · Generated & Updated Continuously
+  </footer>
+</body>
+</html>
