@@ -4,9 +4,9 @@
 
 ライブサイト: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah-limon.github.io/devcrypto-hub/feed.xml** | AIインデックス: **https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% ブラウザ完結・登録不要・Cookieゼロ。**446 個の開発者ツール**、**594 本のセキュリティ・AI収益化ガイド**、**21 セットのロイヤリティフリー音源**を無料公開中。
+> 100% ブラウザ完結・登録不要・Cookieゼロ。**447 個の開発者ツール**、**594 本のセキュリティ・AI収益化ガイド**、**21 セットのロイヤリティフリー音源**を無料公開中。
 
-## インタラクティブツール一覧 (446)
+## インタラクティブツール一覧 (447)
 - **[Solana Lamports, SOL & Priority Fee Calculator](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html)** (`Solana`) — Convert SOL to Lamports, estimate Solana compute unit priority fees in micro-lamports, and calculate USD cost instantly.
 - **[EVM Wei / Gwei / ETH & Gas Cost Calculator](https://shah-limon.github.io/devcrypto-hub/tools/evm-gas-calculator.html)** (`EVM / Solidity`) — Convert Wei, Gwei, and ETH accurately and estimate EIP-1559 Ethereum, Base, and Arbitrum transaction gas costs.
 - **[DeFi Impermanent Loss & APY/APR Compounding Calculator](https://shah-limon.github.io/devcrypto-hub/tools/defi-il-calculator.html)** (`DeFi Math`) — Simulate Uniswap v2/v3 / Raydium 50-50 liquidity pool impermanent loss vs HODL and compute exact daily compounding APY.
@@ -121,6 +121,7 @@
 - **[Token-2022 Extension Compatibility Checker](https://shah-limon.github.io/devcrypto-hub/tools/solana-token-2022-extension-compatibility-ch.html)** (`Solana`) — Instantly check which SPL Token-2022 extensions are present in a token mint address and verify compatibility with major DEX aggregators, wallets, and bridges before integrating.
 - **[Solana Token-2022 Extension Inspector — Decode Transfer Hooks, Permanent Delegate & Confidential Transfer Byte Layout](https://shah-limon.github.io/devcrypto-hub/tools/solana-token-2022-extension-byte-layout-inspecto.html)** (`Solana`) — Paste any Solana mint or token account address to instantly decode all active Token-2022 extensions, detect incompatible extension combinations, and visualize the on-chain byte layout — no wallet connect required.
 - **[Token-2022 Confidential Transfer Proof Verifier & Ciphertext Commitment Checker](https://shah-limon.github.io/devcrypto-hub/tools/solana-token-2022-confidential-transfer-proo.html)** (`Solana`) — Client-side audit tool that validates Token-2022 confidential transfer proof structures, verifies ElGamal ciphertext commitment consistency, and flags malformed proof or authority bindings before submission.
+- **[Solana Token-2022 Confidential Transfer Proof Context Validator](https://shah-limon.github.io/devcrypto-hub/tools/solana-token-2022-confidential-transfer-proo-wgo.html)** (`Solana`) — Validate Token-2022 confidential transfer proof context bytes against expected account, mint, and auditor ElGamal key bindings before signing a transaction.
 - **[Token-2022 Account Rent Exemption & Extension Cost Calculator](https://shah-limon.github.io/devcrypto-hub/tools/solana-token-2022-account-rent-exemption-cal.html)** (`Solana`) — Calculate the exact rent-exempt SOL required for a Token-2022 mint or account with extensions, including transfer-hook extra accounts and per-extension realloc costs.
 - **[Solana Stake Account Rent & Delegation Optimizer](https://shah-limon.github.io/devcrypto-hub/tools/solana-stake-account-rent-delegation-optimiz.html)** (`Solana`) — Calculate optimal SOL stake amounts, rent-exemption minimums, and delegate activation timelines for Solana stake accounts with Token-2022 native stake support.
 - **[Solana Slot Clock Drift & Transaction Confirmation Timing Estimator](https://shah-limon.github.io/devcrypto-hub/tools/solana-slot-clock-drift-latency-estimator-co.html)** (`Solana`) — Client-side calculator that estimates Solana transaction inclusion time by combining local clock drift, cluster slot time, priority fee tiers, and ledger commitment levels to predict real confirmation latency.
