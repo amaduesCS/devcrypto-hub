@@ -1,8 +1,10 @@
-# DevCrypto Hub — Free Zero-Tracker Web3, Solana, EVM & Local AI Micro-Tools
+# DevCrypto Hub — Free Zero-Tracker Web3, Solana, EVM, MCP & Local AI Micro-Tools
+
+**[English](README.md)** · **[简体中文](README_zh.md)** · **[日本語](README_jp.md)** · **[한국어](README_kr.md)**
 
 Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah-limon.github.io/devcrypto-hub/feed.xml** | AI Index: **https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% client-side developer calculators, smart contract security checklists, x402 / MCP tools, and royalty-free studio audio packs. Zero cookies, zero logins, zero trackers.
+> 100% client-side developer calculators, smart contract security tools, x402 / MCP utilities, and royalty-free studio audio packs. Zero cookies, zero logins, zero trackers.
 
 ## Interactive Tools (32 Live)
 | Tool | Category | Live Link |
@@ -40,7 +42,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 | **Tokenomics Vesting, Cliff & Unlock Schedule Simulator** | `DeFi Math` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/crypto-token-vesting-cliff-simulator.html) |
 | **Cron Expression & CRON_TZ Next-Runs Visualizer** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/cron-expression-timezone-visualizer.html) |
 
-## Deep Security & AI Engineering Guides (32 Published)
+## Deep Security & AI Monetization Blueprints (32 Published)
 - **[x402 Pay-Per-Request AI APIs: Complete No-KYC Monetization Blueprint on Base & Solana](https://shah-limon.github.io/devcrypto-hub/articles/x402-micropayment-api-monetization-blueprint.html)** (`Monetization`) — Build no-KYC x402 AI APIs on Base/Solana: middleware code, 95% margin math, replay protection, and a 10-step launch checklist.
 - **[Dual-Rail x402 Facilitator: Monetizing Solana SPL + EVM ERC-20 Micropayment Settlement](https://shah-limon.github.io/devcrypto-hub/articles/x402-facilitator-solana-evm-dual-rail-blueprint.html)** (`Monetization`) — Self-hosted x402 facilitator settling Solana SPL + EVM ERC-3009 micropayments with 0.5–2% take-rate, nonce replay protection, and signed webhook receipts.
 - **[Earning On-Chain Crypto on GitHub: Automated Workflows for UbiquityOS, Opire & Open Bounties](https://shah-limon.github.io/devcrypto-hub/articles/ubiquityos-onchain-github-bounties-guide.html)** (`Crypto Bounties`) — Technical walkthrough of Permit2 claim flows, maintainer-funded bounty triage, avoiding unfunded proposals, and passing automated PR reviews.
@@ -61,6 +63,11 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 - **[Building & Monetizing Production MCP Servers: Tool Schema Validation, Sandboxing & Billing](https://shah-limon.github.io/devcrypto-hub/articles/mcp-server-security-hardening-and-monetization.html)** (`AI Agents`) — Practical guide to hardening MCP tool inputs against prompt injection and metering API calls via x402/USDC.
 - **[Architecting a 24/7 Multi-Node Local Agent Cluster: NVIDIA GB10 + Apple M4/M5 Ultra](https://shah-limon.github.io/devcrypto-hub/articles/local-blackwell-gb10-vs-apple-silicon-agent-cluster.html)** (`Local AI`) — Concurrency guards, proxy bypass for Tailscale meshes, EXL3 vs MLX quantization tradeoffs, and zero-idle task scheduling.
 - **[Prompt Injection Defense Patterns for LLM Agents with Tool Use and Function Calling](https://shah-limon.github.io/devcrypto-hub/articles/llm-prompt-injection-tool-use-agent-defense-patterns.html)** (`Local AI`) — Learn defense-in-depth patterns for LLM agent prompt injection: structured output constraints, tool-call allowlisting, and sandboxed execution for local models.
+- **[Permissionless Smart Contract Auditing on Hats Finance: 2-Agent Adversarial Verification](https://shah-limon.github.io/devcrypto-hub/articles/hats-finance-no-kyc-smart-contract-auditing-playbook.html)** (`Security`) — How to combine LLM vulnerability hunters with adversarial critic verification and Foundry PoC harnesses to eliminate false positives.
+- **[Writing Foundry Invariant Tests That Catch Real DeFi Vault Bugs Before Auditors Do](https://shah-limon.github.io/devcrypto-hub/articles/foundry-invariant-fuzzing-erc4626-vaults-guide.html)** (`Security`) — Handler-based stateful fuzzing templates for ERC-4626 share/asset conservation, rounding invariants, and flash-donation resilience.
+- **[Cross-Chain Signature Replay & EIP-712 Malleability Bugs in Modern DeFi Bridges](https://shah-limon.github.io/devcrypto-hub/articles/evm-signature-replay-eip712-domain-separator-audit.html)** (`Security`) — Deep-dive into EIP-712 signature replay, ecrecover zero-address bugs, EIP-1271 traps, and nonce reuse in DeFi bridges with hardened Solidity fixes.
+- **[ERC-4626 Vault Inflation & Rounding Attacks: A Smart Contract Security Auditor Checklist](https://shah-limon.github.io/devcrypto-hub/articles/erc4626-vault-inflation-rounding-attacks-checklist.html)** (`Security`) — Deep technical guide to ERC-4626 inflation & rounding attacks covering first-depositor share manipulation, virtual offset defense, and Foundry test patterns.
+- **[ERC-4626 Vault Shares as Rehypothecable Collateral: Cross-Protocol Lending Yield Amplification Calculator](https://shah-limon.github.io/devcrypto-hub/articles/erc4626-collateral-rehypothecation-lending-h.html)** (`DeFi`) — Build a TypeScript simulation engine that models recursive ERC-4626 vault share minting against Aave/Compound collateral markets, quantifying leveraged yield nets of borrow-rate decay vs. vault APY with real-time rate-forecast deltas. Monetize as a paid API endpoint for DeFi vault curators and quantitative strategies desks needing instant rehypothecation loop profitability scoring with circuit-breaker thresholds.
 
 ## Royalty-Free Music & Game SFX Packs (7 Packs)
 Preview and download CC0 previews or unlock commercial licenses via Solana USDC at [Audio Storefront](https://shah-limon.github.io/devcrypto-hub/audio/).
