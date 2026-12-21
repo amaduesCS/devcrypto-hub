@@ -4,9 +4,9 @@
 
 ライブサイト: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah-limon.github.io/devcrypto-hub/feed.xml** | AIインデックス: **https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% ブラウザ完結・登録不要・Cookieゼロ。**41 個の開発者ツール**、**42 本のセキュリティ・AI収益化ガイド**、**7 セットのロイヤリティフリー音源**を無料公開中。
+> 100% ブラウザ完結・登録不要・Cookieゼロ。**42 個の開発者ツール**、**42 本のセキュリティ・AI収益化ガイド**、**7 セットのロイヤリティフリー音源**を無料公開中。
 
-## インタラクティブツール一覧 (41)
+## インタラクティブツール一覧 (42)
 - **[Solana Lamports, SOL & Priority Fee Calculator](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html)** (`Solana`) — Convert SOL to Lamports, estimate Solana compute unit priority fees in micro-lamports, and calculate USD cost instantly.
 - **[EVM Wei / Gwei / ETH & Gas Cost Calculator](https://shah-limon.github.io/devcrypto-hub/tools/evm-gas-calculator.html)** (`EVM / Solidity`) — Convert Wei, Gwei, and ETH accurately and estimate EIP-1559 Ethereum, Base, and Arbitrum transaction gas costs.
 - **[DeFi Impermanent Loss & APY/APR Compounding Calculator](https://shah-limon.github.io/devcrypto-hub/tools/defi-il-calculator.html)** (`DeFi Math`) — Simulate Uniswap v2/v3 / Raydium 50-50 liquidity pool impermanent loss vs HODL and compute exact daily compounding APY.
@@ -15,6 +15,7 @@
 - **[x402 HTTP 402 Payment Header Builder & Payload Inspector](https://shah-limon.github.io/devcrypto-hub/tools/x402-payment-header-builder.html)** (`x402 / AI Agents`) — Construct, decode, and validate x402 machine-to-machine USDC payment headers for Base and Solana AI agent APIs.
 - **[VPS Cost-per-Token Calculator for AI Workloads](https://shah-limon.github.io/devcrypto-hub/tools/vps-cost-comparator.html)** (`DevTools`) — Compare VPS providers by calculating effective cost per 1M tokens processed for your AI fleet
 - **[Solidity Storage Slot & ERC-7201 Namespace Calculator](https://shah-limon.github.io/devcrypto-hub/tools/solidity-storage-slot-calculator.html)** (`EVM / Security`) — Compute EVM storage packing layout, mapping slot formulas, and ERC-7201 upgradeable proxy namespace alignment.
+- **[Solidity Storage Layout Upgrade Safety Validator](https://shah-limon.github.io/devcrypto-hub/tools/solidity-storage-layout-upgrade-safety-valid.html)** (`Security`) — Paste two Solidity contract versions and instantly detect storage layout collisions, gaps violations, and unsafe upgrade patterns per OpenZeppelin and Foundry UUPS best practices.
 - **[Solidity Storage Layout Upgrade Breakage Finder](https://shah-limon.github.io/devcrypto-hub/tools/solidity-storage-layout-upgrade-breakage-fin.html)** (`Security`) — Paste your old and new Solidity contract code to instantly detect storage layout collisions, slot gaps, and breaking changes that would corrupt proxy upgrade safety.
 - **[Solidity Storage Layout Slot Collision Checker](https://shah-limon.github.io/devcrypto-hub/tools/solidity-storage-layout-slot-collision-check.html)** (`Security`) — Paste two Solidity storage layout JSON outputs from solc or Foundry to detect slot collisions, packing overlaps, and upgrade-safety hazards in inherited or proxied contracts.
 - **[Solidity 4-Byte Function Selector & Event Topic0 Calculator](https://shah-limon.github.io/devcrypto-hub/tools/solidity-abi-selector-calculator.html)** (`EVM / Solidity`) — Compute Keccak-256 / SHA-256 function selectors, ABI encoding previews, and signature collisions client-side.

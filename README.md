@@ -6,7 +6,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 
 > 100% client-side developer calculators, smart contract security tools, x402 / MCP utilities, and royalty-free studio audio packs. Zero cookies, zero logins, zero trackers.
 
-## Interactive Tools (41 Live)
+## Interactive Tools (42 Live)
 | Tool | Category | Live Link |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -17,6 +17,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 | **x402 HTTP 402 Payment Header Builder & Payload Inspector** | `x402 / AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/x402-payment-header-builder.html) |
 | **VPS Cost-per-Token Calculator for AI Workloads** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/vps-cost-comparator.html) |
 | **Solidity Storage Slot & ERC-7201 Namespace Calculator** | `EVM / Security` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solidity-storage-slot-calculator.html) |
+| **Solidity Storage Layout Upgrade Safety Validator** | `Security` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solidity-storage-layout-upgrade-safety-valid.html) |
 | **Solidity Storage Layout Upgrade Breakage Finder** | `Security` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solidity-storage-layout-upgrade-breakage-fin.html) |
 | **Solidity Storage Layout Slot Collision Checker** | `Security` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solidity-storage-layout-slot-collision-check.html) |
 | **Solidity 4-Byte Function Selector & Event Topic0 Calculator** | `EVM / Solidity` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solidity-abi-selector-calculator.html) |
