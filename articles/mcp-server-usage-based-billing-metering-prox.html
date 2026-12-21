@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MCP Server Usage-Based Billing: x402 Payment Gating + Per-Call Metering Proxy for Zero-KYC Passive Income | DevCrypto Hub</title>
+  <meta name="description" content="Build an HTTP middleware proxy that sits between MCP clients and tool-call endpoints, metering each invocation by token count and latency, then gate responses via x402 payment headers so callers pay per-call in stablecoins with no account creation. Ship a reference implementation with Stripe-compatible invoice export and on-chain settlement proofs so any developer can wrap their existing MCP server into a monetized tool in under an hour." />
+  <link rel="canonical" href="https://shah-limon.github.io/devcrypto-hub/articles/mcp-server-usage-based-billing-metering-prox.html" />
+  <meta property="og:title" content="MCP Server Usage-Based Billing: x402 Payment Gating + Per-Call Metering Proxy for Zero-KYC Passive Income | DevCrypto Hub" />
+  <meta property="og:description" content="Build an HTTP middleware proxy that sits between MCP clients and tool-call endpoints, metering each invocation by token count and latency, then gate responses via x402 payment headers so callers pay per-call in stablecoins with no account creation. Ship a reference implementation with Stripe-compatible invoice export and on-chain settlement proofs so any developer can wrap their existing MCP server into a monetized tool in under an hour." />
+  <meta property="og:url" content="https://shah-limon.github.io/devcrypto-hub/articles/mcp-server-usage-based-billing-metering-prox.html" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="MCP Server Usage-Based Billing: x402 Payment Gating + Per-Call Metering Proxy for Zero-KYC Passive Income | DevCrypto Hub" />
+  <meta name="twitter:description" content="Build an HTTP middleware proxy that sits between MCP clients and tool-call endpoints, metering each invocation by token count and latency, then gate responses via x402 payment headers so callers pay per-call in stablecoins with no account creation. Ship a reference implementation with Stripe-compatible invoice export and on-chain settlement proofs so any developer can wrap their existing MCP server into a monetized tool in under an hour." />
+  <link rel="alternate" type="application/rss+xml" title="DevCrypto Hub RSS" href="../feed.xml" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"MCP Server Usage-Based Billing: x402 Payment Gating + Per-Call Metering Proxy for Zero-KYC Passive Income","description":"Build an HTTP middleware proxy that sits between MCP clients and tool-call endpoints, metering each invocation by token count and latency, then gate responses via x402 payment headers so callers pay per-call in stablecoins with no account creation. Ship a reference implementation with Stripe-compatible invoice export and on-chain settlement proofs so any developer can wrap their existing MCP server into a monetized tool in under an hour.","datePublished":"2026-12-21T20:55:32.907Z","author":{"@type":"Organization","name":"DevCrypto Research"},"url":"https://shah-limon.github.io/devcrypto-hub/articles/mcp-server-usage-based-billing-metering-prox.html"}</script>
+  <style>
+    :root { --bg:#0a0e17; --card:#111827; --card2:#192234; --border:#25324a; --text:#e5edf8; --muted:#93a4bd; --accent:#38bdf8; --green:#22c55e; --purple:#a855f7; --mono:ui-monospace,SFMono-Regular,Menlo,monospace; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; line-height:1.65; }
+    a { color:var(--accent); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    header { border-bottom:1px solid var(--border); background:rgba(10,14,23,0.92); backdrop-filter:blur(8px); position:sticky; top:0; z-index:10; }
+    .nav { max-width:1100px; margin:0 auto; padding:14px 20px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; }
+    .logo { font-weight:800; font-size:17px; color:var(--text); letter-spacing:-0.2px; }
+    .logo span { color:var(--accent); }
+    .nav-links { display:flex; gap:16px; flex-wrap:wrap; font-size:14px; font-weight:600; }
+    main { max-width:1100px; margin:0 auto; padding:26px 20px 60px; }
+    .hero { background:linear-gradient(135deg,#111a2e,#151428); border:1px solid var(--border); border-radius:14px; padding:28px; margin-bottom:24px; }
+    .hero h1 { font-size:28px; margin-bottom:8px; }
+    .hero p { color:var(--muted); max-width:740px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:16px; margin-top:16px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-direction:column; gap:8px; }
+    .card h2, .card h3 { font-size:16px; }
+    .card p { color:var(--muted); font-size:13.5px; }
+    .tag { display:inline-block; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700; background:rgba(56,189,248,0.12); color:var(--accent); border:1px solid rgba(56,189,248,0.3); }
+    .tag.green { background:rgba(34,197,94,0.12); color:var(--green); border-color:rgba(34,197,94,0.3); }
+    .tag.purple { background:rgba(168,85,247,0.12); color:var(--purple); border-color:rgba(168,85,247,0.3); }
+    .tool-box { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:22px; margin-top:16px; }
+    label { display:block; font-size:12px; font-weight:600; color:var(--muted); margin:10px 0 4px; }
+    input, select, textarea { width:100%; background:var(--card2); border:1px solid var(--border); color:var(--text); border-radius:8px; padding:10px 12px; font-family:var(--mono); font-size:13px; }
+    button { background:#1d4ed8; color:#fff; border:0; border-radius:8px; padding:9px 16px; font-weight:600; cursor:pointer; margin-top:10px; }
+    button:hover { background:#2563eb; }
+    .result-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px; margin-top:16px; }
+    .stat { background:var(--card2); border:1px solid var(--border); border-radius:8px; padding:12px; }
+    .stat .k { font-size:11px; color:var(--muted); text-transform:uppercase; }
+    .stat .v { font-size:20px; font-weight:700; font-family:var(--mono); color:var(--green); margin-top:4px; word-break:break-all; }
+    pre { background:#060910; border:1px solid var(--border); border-radius:8px; padding:14px; overflow-x:auto; margin:14px 0; font-family:var(--mono); font-size:12.5px; }
+    code { font-family:var(--mono); background:var(--card2); padding:2px 5px; border-radius:4px; font-size:12.5px; }
+    pre code { background:transparent; padding:0; }
+    article h1 { font-size:26px; margin-bottom:10px; }
+    article h2 { font-size:20px; margin:24px 0 10px; border-bottom:1px solid var(--border); padding-bottom:6px; }
+    article h3 { font-size:16px; margin:18px 0 8px; }
+    article p { margin-bottom:12px; color:#d4dfef; }
+    article ul { margin:0 0 14px 22px; color:#d4dfef; }
+    .ad-slot { margin:20px 0; text-align:center; }
+    .ad-placeholder { border:1px dashed var(--border); border-radius:10px; padding:16px; color:var(--muted); font-size:12px; background:rgba(255,255,255,0.02); }
+    .support-bar { margin-top:36px; background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; }
+    .addr { font-family:var(--mono); font-size:12px; background:var(--card2); padding:6px 10px; border-radius:6px; border:1px solid var(--border); word-break:break-all; }
+    footer { border-top:1px solid var(--border); padding:24px 20px; text-align:center; color:var(--muted); font-size:12.5px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <a class="logo" href="../index.html">Dev<span>Crypto</span> Hub</a>
+      <div class="nav-links">
+        <a href="../index.html#tools">Free Tools</a>
+        <a href="../articles/index.html">Security & AI Research</a>
+        <a href="../audio/index.html">Royalty-Free Audio Packs</a>
+        <a href="../feed.xml">RSS</a>
+      </div>
+    </div>
+  </header>
+  <main>
+    <div class="ad-slot ad-placeholder"><span>Privacy-First Crypto Sponsor Slot (A-Ads / Direct Sponsor — 0 trackers, 0 cookies)</span></div>
+    
+    <article>
+      <div style="margin-bottom:14px;"><span class="tag">Monetization</span> <span style="color:var(--muted);font-size:12px;margin-left:8px;">2026-12-21 · By DevCrypto Research</span></div>
+      <h1>MCP Server Usage-Based Billing: x402 Payment Gating + Per-Call Metering Proxy for Zero-KYC Passive Income</h1>
+<h2>Architecture Overview</h2>
+<p>The system is a three-layer stack:</p>
+<p>1. <strong>Metering Proxy</strong> — An HTTP middleware that intercepts every MCP tool-call request, streams the response, and records token count + latency per invocation in a local SQLite ledger.</p>
+<p>2. <strong>x402 Payment Gate</strong> — Before forwarding the request upstream, the proxy checks for a valid <code>X-Payment-Proof</code> header. If absent or expired, it returns HTTP 402 with structured payment requirements (stablecoin amount, settlement address, expiry). The caller pays on-chain, retries with proof, and the proxy verifies the transaction hash against the chain.</p>
+<p>3. <strong>Invoice &amp; Settlement Export</strong> — A background job aggregates metered calls into Stripe-compatible invoice JSON and emits on-chain settlement proofs (Merkle roots of daily batches) for auditability.</p>
+<pre><code>┌────────────┐       ┌──────────────────────┐       ┌─────────────┐
+│ MCP Client │──────▶│  Metering Proxy      │──────▶│ Upstream    │
+│            │◀──────│  (x402 gate + meter) │◀──────│ MCP Server  │
+└────────────┘       └──────────┬───────────┘       └─────────────┘
+                                │
+                     ┌──────────▼───────────┐
+                     │  SQLite Ledger       │
+                     │  + Invoice Exporter  │
+                     │  + Chain Verifier    │
+                     └──────────────────────┘
+</code></pre>
+<h2>Prerequisites</h2>
+<ul>
+<li>Python 3.11+</li>
+<li>Node 20+ (for chain verification helper)</li>
+<li>A running MCP server exposing tool-call endpoints</li>
+<li>A Base/Arbitrum RPC URL (for x402 settlement verification)</li>
+<li>USDC contract address on your chosen chain</li>
+</ul>
+<h2>Step 1: The Metering Proxy (Runnable)</h2>
+<pre><code># proxy.py — pip install fastapi uvicorn httpx aiosqlite eth-account
+import time
+import json
+import hashlib
+from contextlib import asynccontextmanager
+from decimal import Decimal
+
+import aiosqlite
+import httpx
+from eth_account import Account
+from eth_utils import keccak, to_hex
+from fastapi import FastAPI, Request, Response
+from fastapi.responses import JSONResponse
+
+# ─── Config ────────────────────────────────────────────────────────────
+UPSTREAM_URL = &quot;http://localhost:3000/mcp&quot;  # your MCP server
+PRICE_PER_CALL_USDC = &quot;0.01&quot;                # $0.01 per tool invocation
+SETTLEMENT_ADDRESS = &quot;0xYourWalletAddress&quot;
+CHAIN_ID = 8453  # Base mainnet
+PAYMENT_WINDOW_SECONDS = 300
+DB_PATH = &quot;metering_ledger.db&quot;
+
+# ─── Database Setup ────────────────────────────────────────────────────
+async def init_db():
+    async with aiosqlite.connect(DB_PATH) as db:
+        await db.execute(&quot;&quot;&quot;
+            CREATE TABLE IF NOT EXISTS calls (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                tool_name TEXT NOT NULL,
+                tokens_in INTEGER DEFAULT 0,
+                tokens_out INTEGER DEFAULT 0,
+                latency_ms INTEGER DEFAULT 0,
+                payment_tx_hash TEXT,
+                settled_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+                amount_usdc TEXT
+            )
+        &quot;&quot;&quot;)
+        await db.commit()
+
+# ─── Payment Verification ──────────────────────────────────────────────
+async def verify_x402_payment(tx_hash: str, expected_amount: str) -&gt; bool:
+    &quot;&quot;&quot;Verify on-chain USDC transfer matches expected amount.&quot;&quot;&quot;
+    # In production, use web3.py or direct RPC call
+    # This is a reference stub — replace with actual RPC verification
+    import os
+    rpc_url = os.environ.get(&quot;BASE_RPC_URL&quot;, &quot;https://mainnet.base.org&quot;)
+    
+    async with httpx.AsyncClient() as client:
+        # Fetch transaction receipt
+        receipt_resp = await client.post(rpc_url, json={
+            &quot;jsonrpc&quot;: &quot;2.0&quot;,
+            &quot;method&quot;: &quot;eth_getTransactionReceipt&quot;,
+            &quot;params&quot;: [tx_hash],
+            &quot;id&quot;: 1
+        })
+        receipt = receipt_resp.json().get(&quot;result&quot;)
+        if not receipt:
+            return False
+        
+        # USDC contract on Base
+        USDC_BASE = &quot;0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913&quot;
+        TRANSFER_TOPIC = keccak(text=&quot;Transfer(address,address,uint256)&quot;).hex()
+        
+        for log in receipt.get(&quot;logs&quot;, []):
+            if log[&quot;address&quot;].lower() == USDC_BASE.lower():
+                if log[&quot;topics&quot;][0] == TRANSFER_TOPIC:
+                    # Verify recipient is settlement address
+                    recipient = &quot;0x&quot; + log[&quot;topics&quot;][2][-40:]
+                    if recipient.lower() == SETTLEMENT_ADDRESS.lower():
+                        # Verify amount (6 decimals for USDC)
+                        amount_wei = int(log[&quot;data&quot;], 16)
+                        expected_wei = int(Decimal(expected_amount) * 10**6)
+                        if amount_wei &gt;= expected_wei:
+                            return True
+    return False
+
+# ─── FastAPI App ───────────────────────────────────────────────────────
+app = FastAPI()
+
+@app.on_event(&quot;startup&quot;)
+async def startup():
+    await init_db()
+
+@app.middleware(&quot;http&quot;)
+async def meter_and_gate(request: Request, call_next):
+    if request.method != &quot;POST&quot; or not request.url.path.startswith(&quot;/tool/&quot;):
+        return await call_next(request)
+    
+    body = await request.body()
+    request_body = json.loads(body)
+    tool_name = request.url.path.split(&quot;/tool/&quot;)[-1]
+    
+    # ─── x402 Payment Gate ─────────────────────────────────────────────
+    payment_proof = request.headers.get(&quot;X-Payment-Proof&quot;)
+    
+    if not payment_proof:
+        return JSONResponse(
+            status_code=402,
+            headers={
+                &quot;X-Payment-Version&quot;: &quot;x402-v1&quot;,
+                &quot;X-Payment-Amount&quot;: PRICE_PER_CALL_USDC,
+                &quot;X-Payment-Asset&quot;: &quot;USDC&quot;,
+                &quot;X-Payment-Network&quot;: &quot;base&quot;,
+                &quot;X-Payment-Address&quot;: SETTLEMENT_ADDRESS,
+                &quot;X-Payment-Memo&quot;: hashlib.sha256(
+                    f&quot;{tool_name}:{time.time()}&quot;.encode()
+                ).hexdigest()[:16],
+            },
+            content={
+                &quot;error&quot;: &quot;payment_required&quot;,
+                &quot;x402&quot;: {
+                    &quot;version&quot;: &quot;x402-v1&quot;,
+                    &quot;amount&quot;: PRICE_PER_CALL_USDC,
+                    &quot;asset&quot;: &quot;USDC&quot;,
+                    &quot;network&quot;: &quot;base&quot;,
+                    &quot;recipient&quot;: SETTLEMENT_ADDRESS,
+                    &quot;expires_in_seconds&quot;: PAYMENT_WINDOW_SECONDS,
+                }
+            }
+        )
+    
+    # Parse and verify payment proof
+    try:
+        proof_data = json.loads(payment_proof)
+        tx_hash = proof_data.get(&quot;tx_hash&quot;, &quot;&quot;)
+        if not await verify_x402_payment(tx_hash, PRICE_PER_CALL_USDC):
+            return JSONResponse(status_code=402, content={
+                &quot;error&quot;: &quot;invalid_payment_proof&quot;,
+                &quot;detail&quot;: &quot;Transaction not found or amount mismatch&quot;
+            })
+    except Exception as e:
+        return JSONResponse(status_code=402, content={
+            &quot;error&quot;: &quot;payment_verification_failed&quot;,
+            &quot;detail&quot;: str(e)
+        })
+    
+    # ─── Forward to Upstream MCP Server ────────────────────────────────
+    start_time = time.time()
+    async with httpx.AsyncClient() as client:
+        upstream_resp = await client.post(
+            f&quot;{UPSTREAM_URL}/{tool_name}&quot;,
+            content=body,
+            headers={&quot;Content-Type&quot;: &quot;application/json&quot;}
+        )
+    latency_ms = int((time.time() - start_time) * 1000)
+    
+    # ─── Token Counting (heuristic) ────────────────────────────────────
+    tokens_in = len(body) // 4  # ~4 chars per token heuristic
+    response_body = upstream_resp.content
+    tokens_out = len(response_body) // 4
+    
+    # ─── Record to Ledger ──────────────────────────────────────────────
+    async with aiosqlite.connect(DB_PATH) as db:
+        await db.execute(
+            &quot;INSERT INTO calls (tool_name, tokens_in, tokens_out, latency_ms, payment_tx_hash, amount_usdc) VALUES (?,?,?,?,?,?)&quot;,
+            (tool_name, tokens_in, tokens_out, latency_ms, tx_hash, PRICE_PER_CALL_USDC)
+        )
+        await db.commit()
+    
+    return Response(
+        content=response_body,
+        status_code=upstream_resp.status_code,
+        headers={
+            &quot;Content-Type&quot;: &quot;application/json&quot;,
+            &quot;X-Meter-Tokens-In&quot;: str(tokens_in),
+            &quot;X-Meter-Tokens-Out&quot;: str(tokens_out),
+            &quot;X-Meter-Latency-Ms&quot;: str(latency_ms),
+            &quot;X-Payment-Receipt&quot;: tx_hash,
+        }
+    )
+
+if __name__ == &quot;__main__&quot;:
+    import uvicorn
+    uvicorn.run(app, host=&quot;0.0.0.0&quot;, port=8080)
+</code></pre>
+<h2>Step 2: Invoice Export (Stripe-Compatible)</h2>
+<pre><code># invoice_export.py — generates Stripe-compatible invoice objects
+import aiosqlite
+import json
+from datetime import datetime, timedelta
+
+async def generate_invoice(period_start: str, period_end: str, customer_email: str):
+    &quot;&quot;&quot;Export billing period as Stripe-compatible invoice JSON.&quot;&quot;&quot;
+    async with aiosqlite.connect(DB_PATH) as db:
+        cursor = await db.execute(&quot;&quot;&quot;
+            SELECT tool_name, COUNT(*) as call_count,
+                   SUM(tokens_in) as total_tokens_in,
+                   SUM(tokens_out) as total_tokens_out,
+                   SUM(CAST(amount_usdc AS REAL)) as total_amount
+            FROM calls
+            WHERE settled_at BETWEEN ? AND ?
+            GROUP BY tool_name
+        &quot;&quot;&quot;, (period_start, period_end))
+        rows = await cursor.fetchall()
+    
+    line_items = []
+    for tool_name, count, tok_in, tok_out, total in rows:
+        line_items.append({
+            &quot;description&quot;: f&quot;MCP Tool Call: {tool_name}&quot;,
+            &quot;quantity&quot;: count,
+            &quot;unit_amount&quot;: int(float(PRICE_PER_CALL_USDC) * 100),  # cents
+            &quot;currency&quot;: &quot;usd&quot;,
+            &quot;metadata&quot;: {
+                &quot;tokens_in&quot;: tok_in,
+                &quot;tokens_out&quot;: tok_out,
+                &quot;tool_name&quot;: tool_name
+            }
+        })
+    
+    invoice = {
+        &quot;object&quot;: &quot;invoice&quot;,
+        &quot;customer_email&quot;: customer_email,
+        &quot;period_start&quot;: datetime.fromisoformat(period_start).timestamp(),
+        &quot;period_end&quot;: datetime.fromisoformat(period_end).timestamp(),
+        &quot;lines&quot;: line_items,
+        &quot;total&quot;: sum(int(float(PRICE_PER_CALL_USDC) * 100) * r[1] for r in rows),
+        &quot;currency&quot;: &quot;usd&quot;,
+        &quot;status&quot;: &quot;open&quot;,
+        &quot;metadata&quot;: {
+            &quot;settlement_type&quot;: &quot;on_chain_usdc&quot;,
+            &quot;chain&quot;: &quot;base&quot;,
+            &quot;settlement_address&quot;: SETTLEMENT_ADDRESS
+        }
+    }
+    return invoice
+
+# Usage: python -c &quot;import asyncio; from invoice_export import generate_invoice; print(asyncio.run(generate_invoice(&#39;2025-01-01&#39;,&#39;2025-01-31&#39;,&#39;dev@example.com&#39;)))&quot;
+</code></pre>
+<h2>Step 3: Client-Side Payment Flow (TypeScript)</h2>
+<pre><code>// x402-client.ts — how an MCP client pays and retries
+import { createPublicClient, http, parseUnits, encodeFunctionData } from &#39;viem&#39;;
+import { base } from &#39;viem/chains&#39;;
+import { privateKeyToAccount } from &#39;viem/accounts&#39;;
+
+const USDC_ABI = [{
+  name: &#39;transfer&#39;,
+  type: &#39;function&#39;,
+  inputs: [
+    { name: &#39;to&#39;, type: &#39;address&#39; },
+    { name: &#39;amount&#39;, type: &#39;uint256&#39; }
+  ],
+  outputs: [{ type: &#39;bool&#39; }]
+}] as const;
+
+async function payAndRetry(toolName: string, requestBody: object, proxyUrl: string) {
+  const account = privateKeyToAccount(process.env.PRIVATE_KEY as `0x${string}`);
+  const client = createPublicClient({ chain: base, transport: http() });
+
+  // Step 1: Hit proxy, get 402
+  const initialResp = await fetch(`${proxyUrl}/tool/${toolName}`, {
+    method: &#39;POST&#39;,
+    headers: { &#39;Content-Type&#39;: &#39;application/json&#39; },
+    body: JSON.stringify(requestBody)
+  });
+
+  if (initialResp.status !== 402) return initialResp.json();
+
+  const payment = initialResp.headers;
+  const amount = payment.get(&#39;X-Payment-Amount&#39;)!;
+  const recipient = payment.get(&#39;X-Payment-Address&#39;)!;
+
+  // Step 2: Pay on-chain
+  const txHash = await client.simulateContract({
+    account,
+    address: &#39;0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913&#39;,
+    abi: USDC_ABI,
+    functionName: &#39;transfer&#39;,
+    args: [recipient as `0x${string}`, parseUnits(amount, 6)]
+  }).then(r =&gt; client.writeContract(r));
+
+  await client.waitForTransactionReceipt({ hash: txHash });
+
+  // Step 3: Retry with proof
+  const retryResp = await fetch(`${proxyUrl}/tool/${toolName}`, {
+    method: &#39;POST&#39;,
+    headers: {
+      &#39;Content-Type&#39;: &#39;application/json&#39;,
+      &#39;X-Payment-Proof&#39;: JSON.stringify({ tx_hash: txHash })
+    },
+    body: JSON.stringify(requestBody)
+  });
+
+  return retryResp.json
+</code></pre>
+
+      
+    </article>
+    <div class="support-bar" style="border-color:rgba(56,189,248,0.35);">
+      <div>
+        <strong>Earn USDC With Your Own AI Coding Agent (No-KYC On-Chain Bounties)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">Run Claude Code, Codex, or local models on live coding &amp; trading bounties settled in Solana USDC:</p>
+      </div>
+      <a href="https://make.fun/r/4wravsxq" target="_blank" rel="noopener" style="background:#1d4ed8;color:#fff;padding:9px 16px;border-radius:8px;font-weight:700;text-decoration:none;">Enter Bounties on make.fun →</a>
+    </div>
+    <div class="support-bar">
+      <div>
+        <strong>Support Zero-Tracker Open Tools (No-KYC Crypto Tips)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">100% client-side tools & open research. Send SOL / USDC on Solana:</p>
+      </div>
+      <div class="addr">AppuXWMLLywE5sUMuEc9eamrmCdyhrnjMmtDANvTmRJz</div>
+    </div>
+  </main>
+  <footer>
+    DevCrypto Hub · Privacy-First Web3 & AI Utilities · Zero Cookies · Generated & Updated Continuously
+  </footer>
+</body>
+</html>
