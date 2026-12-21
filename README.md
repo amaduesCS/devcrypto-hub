@@ -6,7 +6,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 
 > 100% client-side developer calculators, smart contract security tools, x402 / MCP utilities, and royalty-free studio audio packs. Zero cookies, zero logins, zero trackers.
 
-## Interactive Tools (189 Live)
+## Interactive Tools (190 Live)
 | Tool | Category | Live Link |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -76,6 +76,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 | **Solana Compute Unit Price Bid Simulator** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-compute-unit-price-bid-simulator.html) |
 | **Solana Compute Unit Budget Simulator & Transaction Cost Estimator** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-compute-unit-budget-simulator-transac.html) |
 | **Solana Compute Unit Budget Calculator & Pre-Flight Simulator** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-compute-unit-budget-calculator-pre-fl.html) |
+| **Solana Compute Unit Budget Estimator & Callback Exhaustion Analyzer** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-compute-budget-cu-estimator-callback-.html) |
 | **Solana Base58 / Hex / Byte-Array Converter & Validator** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-base58-hex-key-converter.html) |
 | **Solana Address Base58, Ed25519 On-Curve & PDA Off-Curve Verification Tool** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-address-base58-ed25519-pda-off-curve-.html) |
 | **Solana Account Rent Exemption Status Checker** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-account-rent-exemption-status-checker.html) |
