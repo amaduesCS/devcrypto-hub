@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NIP-05 Identity + LND Hub Invoice Routing: Zero-KYC Zap Split Revenue Architecture for Multi-Recipient Creator Streams | DevCrypto Hub</title>
+  <meta name="description" content="Build a lightweight relay-side NIP-05 resolver combined with an LNCPS (Lightning Network Crypto Payment Server) plugin that parses Zap receipts, splits satoshis across creator co-contributors in real time, and routes change back through self-cached channel liquidity — eliminating per-withdrawal on-chain fees and custodial middlemen. Implement an open-source reference daemon that watches NIP-57 zap events, validates bolt11 payment proofs against your node&#39;s CLTV delta, and emits accounting CSV entries compatible with Stripe-less tax exports, enabling solo creators to operate a multi-payer Lightning revenue split with no KYC, no platform cut, and full event replay auditability." />
+  <link rel="canonical" href="https://shah-limon.github.io/devcrypto-hub/articles/nostr-nip05-zap-split-routing-lncps-automate.html" />
+  <meta property="og:title" content="NIP-05 Identity + LND Hub Invoice Routing: Zero-KYC Zap Split Revenue Architecture for Multi-Recipient Creator Streams | DevCrypto Hub" />
+  <meta property="og:description" content="Build a lightweight relay-side NIP-05 resolver combined with an LNCPS (Lightning Network Crypto Payment Server) plugin that parses Zap receipts, splits satoshis across creator co-contributors in real time, and routes change back through self-cached channel liquidity — eliminating per-withdrawal on-chain fees and custodial middlemen. Implement an open-source reference daemon that watches NIP-57 zap events, validates bolt11 payment proofs against your node&#39;s CLTV delta, and emits accounting CSV entries compatible with Stripe-less tax exports, enabling solo creators to operate a multi-payer Lightning revenue split with no KYC, no platform cut, and full event replay auditability." />
+  <meta property="og:url" content="https://shah-limon.github.io/devcrypto-hub/articles/nostr-nip05-zap-split-routing-lncps-automate.html" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="NIP-05 Identity + LND Hub Invoice Routing: Zero-KYC Zap Split Revenue Architecture for Multi-Recipient Creator Streams | DevCrypto Hub" />
+  <meta name="twitter:description" content="Build a lightweight relay-side NIP-05 resolver combined with an LNCPS (Lightning Network Crypto Payment Server) plugin that parses Zap receipts, splits satoshis across creator co-contributors in real time, and routes change back through self-cached channel liquidity — eliminating per-withdrawal on-chain fees and custodial middlemen. Implement an open-source reference daemon that watches NIP-57 zap events, validates bolt11 payment proofs against your node&#39;s CLTV delta, and emits accounting CSV entries compatible with Stripe-less tax exports, enabling solo creators to operate a multi-payer Lightning revenue split with no KYC, no platform cut, and full event replay auditability." />
+  <link rel="alternate" type="application/rss+xml" title="DevCrypto Hub RSS" href="../feed.xml" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"NIP-05 Identity + LND Hub Invoice Routing: Zero-KYC Zap Split Revenue Architecture for Multi-Recipient Creator Streams","description":"Build a lightweight relay-side NIP-05 resolver combined with an LNCPS (Lightning Network Crypto Payment Server) plugin that parses Zap receipts, splits satoshis across creator co-contributors in real time, and routes change back through self-cached channel liquidity — eliminating per-withdrawal on-chain fees and custodial middlemen. Implement an open-source reference daemon that watches NIP-57 zap events, validates bolt11 payment proofs against your node's CLTV delta, and emits accounting CSV entries compatible with Stripe-less tax exports, enabling solo creators to operate a multi-payer Lightning revenue split with no KYC, no platform cut, and full event replay auditability.","datePublished":"2026-12-21T21:50:30.252Z","author":{"@type":"Organization","name":"DevCrypto Research"},"url":"https://shah-limon.github.io/devcrypto-hub/articles/nostr-nip05-zap-split-routing-lncps-automate.html"}</script>
+  <style>
+    :root { --bg:#0a0e17; --card:#111827; --card2:#192234; --border:#25324a; --text:#e5edf8; --muted:#93a4bd; --accent:#38bdf8; --green:#22c55e; --purple:#a855f7; --mono:ui-monospace,SFMono-Regular,Menlo,monospace; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; line-height:1.65; }
+    a { color:var(--accent); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    header { border-bottom:1px solid var(--border); background:rgba(10,14,23,0.92); backdrop-filter:blur(8px); position:sticky; top:0; z-index:10; }
+    .nav { max-width:1100px; margin:0 auto; padding:14px 20px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; }
+    .logo { font-weight:800; font-size:17px; color:var(--text); letter-spacing:-0.2px; }
+    .logo span { color:var(--accent); }
+    .nav-links { display:flex; gap:16px; flex-wrap:wrap; font-size:14px; font-weight:600; }
+    main { max-width:1100px; margin:0 auto; padding:26px 20px 60px; }
+    .hero { background:linear-gradient(135deg,#111a2e,#151428); border:1px solid var(--border); border-radius:14px; padding:28px; margin-bottom:24px; }
+    .hero h1 { font-size:28px; margin-bottom:8px; }
+    .hero p { color:var(--muted); max-width:740px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:16px; margin-top:16px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-direction:column; gap:8px; }
+    .card h2, .card h3 { font-size:16px; }
+    .card p { color:var(--muted); font-size:13.5px; }
+    .tag { display:inline-block; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700; background:rgba(56,189,248,0.12); color:var(--accent); border:1px solid rgba(56,189,248,0.3); }
+    .tag.green { background:rgba(34,197,94,0.12); color:var(--green); border-color:rgba(34,197,94,0.3); }
+    .tag.purple { background:rgba(168,85,247,0.12); color:var(--purple); border-color:rgba(168,85,247,0.3); }
+    .tool-box { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:22px; margin-top:16px; }
+    label { display:block; font-size:12px; font-weight:600; color:var(--muted); margin:10px 0 4px; }
+    input, select, textarea { width:100%; background:var(--card2); border:1px solid var(--border); color:var(--text); border-radius:8px; padding:10px 12px; font-family:var(--mono); font-size:13px; }
+    button { background:#1d4ed8; color:#fff; border:0; border-radius:8px; padding:9px 16px; font-weight:600; cursor:pointer; margin-top:10px; }
+    button:hover { background:#2563eb; }
+    .result-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px; margin-top:16px; }
+    .stat { background:var(--card2); border:1px solid var(--border); border-radius:8px; padding:12px; }
+    .stat .k { font-size:11px; color:var(--muted); text-transform:uppercase; }
+    .stat .v { font-size:20px; font-weight:700; font-family:var(--mono); color:var(--green); margin-top:4px; word-break:break-all; }
+    pre { background:#060910; border:1px solid var(--border); border-radius:8px; padding:14px; overflow-x:auto; margin:14px 0; font-family:var(--mono); font-size:12.5px; }
+    code { font-family:var(--mono); background:var(--card2); padding:2px 5px; border-radius:4px; font-size:12.5px; }
+    pre code { background:transparent; padding:0; }
+    article h1 { font-size:26px; margin-bottom:10px; }
+    article h2 { font-size:20px; margin:24px 0 10px; border-bottom:1px solid var(--border); padding-bottom:6px; }
+    article h3 { font-size:16px; margin:18px 0 8px; }
+    article p { margin-bottom:12px; color:#d4dfef; }
+    article ul { margin:0 0 14px 22px; color:#d4dfef; }
+    .ad-slot { margin:20px 0; text-align:center; }
+    .ad-placeholder { border:1px dashed var(--border); border-radius:10px; padding:16px; color:var(--muted); font-size:12px; background:rgba(255,255,255,0.02); }
+    .support-bar { margin-top:36px; background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; }
+    .addr { font-family:var(--mono); font-size:12px; background:var(--card2); padding:6px 10px; border-radius:6px; border:1px solid var(--border); word-break:break-all; }
+    footer { border-top:1px solid var(--border); padding:24px 20px; text-align:center; color:var(--muted); font-size:12.5px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <a class="logo" href="../index.html">Dev<span>Crypto</span> Hub</a>
+      <div class="nav-links">
+        <a href="../index.html#tools">Free Tools</a>
+        <a href="../articles/index.html">Security & AI Research</a>
+        <a href="../audio/index.html">Royalty-Free Audio Packs</a>
+        <a href="../feed.xml">RSS</a>
+      </div>
+    </div>
+  </header>
+  <main>
+    <div class="ad-slot ad-placeholder"><span>Privacy-First Crypto Sponsor Slot (A-Ads / Direct Sponsor — 0 trackers, 0 cookies)</span></div>
+    
+    <article>
+      <div style="margin-bottom:14px;"><span class="tag">Monetization</span> <span style="color:var(--muted);font-size:12px;margin-left:8px;">2026-12-21 · By DevCrypto Research</span></div>
+      <h1>NIP-05 Identity + LND Hub Invoice Routing: Zero-KYC Zap Split Revenue Architecture for Multi-Recipient Creator Streams</h1>
+<h2>Architecture Overview</h2>
+<p>This system comprises four decoupled daemons communicating over gRPC and WebSocket:</p>
+<pre><code>┌─────────────┐     NIP-05 GET      ┌──────────────────┐
+│  Client App  │◄──────────────────►│  NIP-05 Resolver  │
+└──────┬──────┘                     │  (FastAPI/Redis)  │
+       │ NIP-17 relays              └──────────────────┘
+       ▼
+┌─────────────────┐   NIP-57 watch   ┌──────────────────┐
+│  Nostr Relays    │◄────────────────│  Zap Listener     │
+│  (strfry/khatru) │                 │  (Python asyncio) │
+└─────────────────┘                  └────────┬─────────┘
+                                              │ bolt11 verify
+                                              ▼
+                                     ┌──────────────────┐
+                                     │  LND Hub Router   │
+                                     │  (gRPC + LNCPS)   │
+                                     └────────┬─────────┘
+                                              │ split + settle
+                                              ▼
+                                     ┌──────────────────┐
+                                     │  Ledger Daemon    │
+                                     │  (SQLite→CSV)    │
+                                     └──────────────────┘
+</code></pre>
+<p><strong>Key design constraints:</strong> Zero on-chain transactions for splits under 40,000 sats. No custodial intermediary. All state replayable from event log.</p>
+<h2>Step 1: Relay-Side NIP-05 Resolver with Redis Cache</h2>
+<p>The resolver maps nostr pubkeys to verified identifiers, eliminating trust-on-first-use attacks on creator identity.</p>
+<pre><code># nip05_resolver.py
+import asyncio
+import httpx
+import redis.asyncio as aioredis
+import json
+from hashlib import sha256
+
+REDIS_TTL = 3600  # 1 hour cache
+REDIS_URL = &quot;redis://localhost:6379/0&quot;
+
+class NIP05Resolver:
+    def __init__(self):
+        self.redis = aioredis.from_url(REDIS_URL)
+        self.http = httpx.AsyncClient(timeout=5.0)
+
+    async def resolve(self, pubkey: str, identifier: str) -&gt; dict:
+        &quot;&quot;&quot;Validate NIP-05: pubkey must appear in .well-known/nostr.json&quot;&quot;&quot;
+        cache_key = f&quot;nip05:{pubkey}:{identifier}&quot;
+        cached = await self.redis.get(cache_key)
+        if cached:
+            return json.loads(cached)
+
+        domain = identifier.split(&quot;@&quot;)[1]
+        local = identifier.split(&quot;@&quot;)[0]
+        url = f&quot;https://{domain}/.well-known/nostr.json?name={local}&quot;
+
+        resp = await self.http.get(url)
+        if resp.status_code != 200:
+            return {&quot;verified&quot;: False, &quot;error&quot;: &quot;fetch_failed&quot;}
+
+        data = resp.json()
+        names = data.get(&quot;names&quot;, {})
+        verified = names.get(local) == pubkey
+
+        result = {&quot;verified&quot;: verified, &quot;pubkey&quot;: pubkey, &quot;identifier&quot;: identifier}
+        await self.redis.setex(cache_key, REDIS_TTL, json.dumps(result))
+        return result
+
+    async def batch_resolve(self, entries: list[tuple[str, str]]) -&gt; list[dict]:
+        &quot;&quot;&quot;Resolve multiple pubkeys concurrently for split config validation.&quot;&quot;&quot;
+        tasks = [self.resolve(pk, ident) for pk, ident in entries]
+        return await asyncio.gather(*tasks)
+</code></pre>
+<h2>Step 2: NIP-57 Zap Event Listener</h2>
+<p>Watches relay subscriptions for kind:9734 zap requests and kind:9735 zap receipts.</p>
+<pre><code># zap_listener.py
+import json
+import websockets
+import asyncio
+from dataclasses import dataclass
+
+RELAY_URL = &quot;wss://relay.damus.io&quot;
+SUBSCRIPTION_FILTER = {
+    &quot;kinds&quot;: [9735],  # zap receipts
+    &quot;#p&quot;: [&quot;&lt;YOUR_PUBKEY_HEX&gt;&quot;],  # creator pubkey filter
+    &quot;since&quot;: 0  # set to timestamp on startup
+}
+
+@dataclass
+class ZapReceipt:
+    payment_hash: str
+    sender_pubkey: str
+    receiver_pubkey: str
+    amount_sats: int
+    bolt11: str
+    timestamp: int
+    description: str
+
+class ZapListener:
+    def __init__(self, on_zap_callback):
+        self.callback = on_zap_callback
+        self.ws = None
+
+    async def connect_and_subscribe(self):
+        async with websockets.connect(RELAY_URL) as ws:
+            self.ws = ws
+            sub_id = &quot;zapsplit&quot;
+            sub_msg = json.dumps([&quot;EVENT&quot;, sub_id, SUBSCRIPTION_FILTER])
+            await ws.send(sub_msg)
+
+            async for raw in ws:
+                msg = json.loads(raw)
+                if msg[0] == &quot;EVENT&quot; and msg[1] == sub_id:
+                    event = msg[2]
+                    receipt = self._parse_zap_receipt(event)
+                    if receipt:
+                        await self.callback(receipt)
+
+    def _parse_zap_receipt(self, event: dict) -&gt; ZapReceipt | None:
+        tags = {t[0]: t[1:] for t in event.get(&quot;tags&quot;, [])}
+        required = [&quot;payment_hash&quot;, &quot;bolt11&quot;, &quot;description&quot;]
+        if not all(k in tags for k in required):
+            return None
+
+        desc = json.loads(tags[&quot;description&quot;])  # NIP-57 zap request embedded
+        return ZapReceipt(
+            payment_hash=tags[&quot;payment_hash&quot;],
+            sender_pubkey=event[&quot;pubkey&quot;],
+            receiver_pubkey=tags.get(&quot;p&quot;, [&quot;&quot;])[0],
+            amount_sats=int(tags.get(&quot;amount&quot;, &quot;0&quot;)) // 1000,  # msats → sats
+            bolt11=tags[&quot;bolt11&quot;],
+            timestamp=event[&quot;created_at&quot;],
+            description=desc.get(&quot;content&quot;, &quot;&quot;)
+        )
+</code></pre>
+<h2>Step 3: LND Hub Invoice Router with Split Logic</h2>
+<p>Routes incoming zaps, splits across co-contributors, and manages change via cached channel liquidity.</p>
+<pre><code># lnd_split_router.py
+import grpc
+import lnd_grpc.lnd as lnd_pb2_grpc
+import lnd_grpc.lnd as lnd_pb2
+from dataclasses import dataclass
+
+LND_GRPC_ADDR = &quot;localhost:10009&quot;
+LND_MACAROON_PATH = &quot;/root/.lnd/data/chain/bitcoin/mainnet/admin.macaroon&quot;
+LND_CERT_PATH = &quot;/root/.lnd/tls.cert&quot;
+
+# Split configuration: percentage per contributor (must sum to 100)
+SPLIT_CONFIG = {
+    &quot;primary_creator_pubkey&quot;: 60,    # 60%
+    &quot;co_contributor_1_pubkey&quot;: 25,   # 25%
+    &quot;co_contributor_2_pubkey&quot;: 15,   # 15%
+}
+
+# Pre-funded sub-invoices per co-contributor (bolt11 cached)
+CONTRIBUTOR_INVOICES = {
+    &quot;co_contributor_1_pubkey&quot;: &quot;lnbc2500n1p...&quot;,  # regenerated per session
+    &quot;co_contributor_2_pubkey&quot;: &quot;lnbc1500n1p...&quot;,
+}
+
+MAX_CLTV_DELTA = 14  # blocks — reject if zap invoice CLTV exceeds this
+
+class LNDSplitRouter:
+    def __init__(self):
+        self.channel = self._connect()
+        self.stub = lnd_pb2_grpc.LightningStub(self.channel)
+
+    def _connect(self) -&gt; grpc.Channel:
+        with open(LND_CERT_PATH, &quot;rb&quot;) as f:
+            cert = f.read()
+        with open(LND_MACAROON_PATH, &quot;rb&quot;) as f:
+            macaroon = f.read()
+
+        creds = grpc.ssl_channel_credentials(
+            root_certificate=cert,
+            call_credentials=grpc.metadata.CallCredentials.from_plugin_credentials()
+        )
+        creds = creds.with_metadata(((&quot;macaroon&quot;, macaroon.hex()),))
+        return grpc.secure_channel(LND_GRPC_ADDR, creds)
+
+    async def verify_and_split(self, zap_receipt) -&gt; dict:
+        &quot;&quot;&quot;Verify bolt11 payment proof, then split settled sats.&quot;&quot;&quot;
+        # 1. Decode bolt11 and check CLTV delta
+        invoice = self.stub.DecodePayReq(lnd_pb2.PayReqString(pay_req=zap_receipt.bolt11))
+        if invoice.timestamp + MAX_CLTV_DELTA * 600 &lt; zap_receipt.timestamp:
+            return {&quot;status&quot;: &quot;rejected&quot;, &quot;reason&quot;: &quot;cltv_expired&quot;}
+
+        # 2. Verify payment hash matches settled invoice
+        settle_result = self.stub.LookupInvoice(
+            lnd_pb2.LookupInvoiceMsg(r_hash=bytes.fromhex(zap_receipt.payment_hash))
+        )
+        if not settle_result.amount_paid_msat:
+            return {&quot;status&quot;: &quot;pending&quot;, &quot;reason&quot;: &quot;not_settled&quot;}
+
+        total_sats = settle_result.amount_paid_msat // 1000
+
+        # 3. Split and route to contributors
+        splits = []
+        for pubkey, pct in SPLIT_CONFIG.items():
+            if pubkey == &quot;primary_creator_pubkey&quot;:
+                splits.append({&quot;pubkey&quot;: pubkey, &quot;sats&quot;: total_sats, &quot;note&quot;: &quot;self&quot;})
+                continue
+
+            amount_sats = (total_sats * pct) // 100
+            invoice_bolt11 = CONTRIBUTOR_INVOICES[pubkey]
+            # Decode target invoice for routing
+            target = self.stub.DecodePayReq(lnd_pb2.PayReqString(pay_req=invoice_bolt11))
+            try:
+                pay_result = self.stub.SendToRoute(lnd_pb2.SendToRouteMsg(
+                    dest=target.dest,
+                    dest_string=pubkey,
+                    amt_msat=amount_sats * 1000,
+                    payment_hash=bytes.fromhex(zap_receipt.payment_hash),
+                    cltv_limit=MAX_CLTV_DELTA
+                ))
+                splits.append({
+                    &quot;pubkey&quot;: pubkey,
+                    &quot;sats&quot;: amount_sats,
+                    &quot;tx_id&quot;: pay_result.payment_hash.hex(),
+                    &quot;status&quot;: &quot;settled&quot;
+                })
+            except grpc.RpcError as e:
+                splits.append({
+                    &quot;pubkey&quot;: pubkey,
+                    &quot;sats&quot;: amount_sats,
+                    &quot;status&quot;: &quot;failed&quot;,
+                    &quot;error&quot;: str(e)
+                })
+
+        return {&quot;status&quot;: &quot;complete&quot;, &quot;total_sats&quot;: total_sats, &quot;splits&quot;: splits}
+</code></pre>
+<h2>Step 4: Ledger Daemon — CSV Tax-Exportable Accounting</h2>
+<pre><code># ledger_daemon.py
+import csv
+import sqlite3
+from datetime import datetime, timezone
+
+DB_PATH = &quot;/var/lib/zapsplit/ledger.db&quot;
+
+class LedgerDaemon:
+    def __init__(self):
+        self.conn = sqlite3.connect(DB_PATH)
+        self._init_schema()
+
+    def _init_schema(self):
+        self.conn.execute(&quot;&quot;&quot;
+            CREATE TABLE IF NOT EXISTS zap_splits (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                timestamp_utc TEXT NOT NULL,
+                payment_hash TEXT UNIQUE NOT NULL,
+                sender_pubkey TEXT NOT NULL,
+                total_sats INTEGER NOT NULL,
+                split_json TEXT NOT NULL,
+                status TEXT NOT NULL DEFAULT &#39;complete&#39;
+            )
+        &quot;&quot;&quot;)
+        self.conn.commit()
+
+    def record_split(self, zap_receipt, split_result):
+        now = datetime.now(timezone.utc).isoformat()
+        self.conn.execute(&quot;&quot;&quot;
+            INSERT OR IGNORE INTO zap_splits
+            (timestamp_utc, payment_hash, sender_pubkey, total_sats, split_json, status)
+            VALUES (?, ?, ?, ?, ?, ?)
+        &quot;&quot;&quot;, (
+            now,
+            zap_receipt.payment_hash,
+            zap_receipt.sender_pubkey,
+            split_result[&quot;total_sats&quot;],
+            json.dumps(split_result[&quot;splits&quot;]),
+            split_result[&quot;status&quot;]
+        ))
+        self.conn.commit()
+
+    def export_csv(self, output_path: str, since: str = &quot;2024-01-01&quot;):
+        &quot;&quot;&quot;Export to Stripe-less tax-compatible CSV.&quot;&quot;&quot;
+        cursor = self.conn.execute(&quot;&quot;&quot;
+            SELECT timestamp_utc, payment_hash, sender_pubkey, total_sats, split_json
+            FROM zap_splits WHERE timestamp_utc &gt;= ? ORDER BY timestamp_utc
+        &quot;&quot;&quot;, (since,))
+
+        with open(output_path, &quot;w&quot;, newline=&quot;&quot;) as f:
+            writer = csv.writer(f)
+            writer.writerow([
+                &quot;timestamp_utc&quot;, &quot;payment_hash&quot;, &quot;sender_pubkey&quot;,
+                &quot;total_sats&quot;, &quot;recipient_pubkey&quot;, &quot;recipient_sats&quot;, &quot;status&quot;
+            ])
+            for row in cursor:
+                splits = json.loads(row[4])
+                for split in splits:
+                    writer.writerow([
+                        row[0], row[1], row[2], row[3],
+                        split[&quot;pubkey&quot;], split[&quot;sats&quot;], split[&quot;status&quot;]
+                    ])
+</code></pre>
+<h2>Step 5: Orchestration — The Reference Daemon</h2>
+<pre><code># main_daemon.py
+import asyncio
+import json
+
+async def main():
+    resolver = NIP05Resolver()
+    router = LNDSplitRouter()
+    ledger = LedgerDaemon()
+
+    async def on_zap(receipt: ZapReceipt):
+        # Validate sender NIP-05 if present in event
+        if receipt.description and &quot;@&quot; in receipt.description:
+            # Optional: verify sender identity for reputation scoring
+            pass
+
+        result = await router.verify_and_split(receipt)
+        if result[&quot;status&quot;] == &quot;complete&quot;:
+            ledger.record_split(receipt, result)
+            print(f&quot;[ZAP] {result[&#39;total_sats&#39;]} sats split across {len(result[&#39;splits&#39;])} parties&quot;)
+
+    listener = ZapListener(on_zap_callback=on_zap)
+    await listener.connect_and_subscribe()
+
+if __name__ == &quot;__main__&quot;:
+    asyncio.run(main())
+</code></pre>
+<h2>Business Ledger</h2>
+<p>| Metric | Value |</p>
+<p>|--------|-------|</p>
+<p>| <strong>Startup Cost</strong> | $0 software (MIT license). VPS with LND node: $24/mo (Hetzner CX31). Redis: $0 (self-hosted). Domain for N</p>
+
+      
+    </article>
+    <div class="support-bar" style="border-color:rgba(56,189,248,0.35);">
+      <div>
+        <strong>Earn USDC With Your Own AI Coding Agent (No-KYC On-Chain Bounties)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">Run Claude Code, Codex, or local models on live coding &amp; trading bounties settled in Solana USDC:</p>
+      </div>
+      <a href="https://make.fun/r/4wravsxq" target="_blank" rel="noopener" style="background:#1d4ed8;color:#fff;padding:9px 16px;border-radius:8px;font-weight:700;text-decoration:none;">Enter Bounties on make.fun →</a>
+    </div>
+    <div class="support-bar">
+      <div>
+        <strong>Support Zero-Tracker Open Tools (No-KYC Crypto Tips)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">100% client-side tools & open research. Send SOL / USDC on Solana:</p>
+      </div>
+      <div class="addr">AppuXWMLLywE5sUMuEc9eamrmCdyhrnjMmtDANvTmRJz</div>
+    </div>
+  </main>
+  <footer>
+    DevCrypto Hub · Privacy-First Web3 & AI Utilities · Zero Cookies · Generated & Updated Continuously
+  </footer>
+</body>
+</html>
