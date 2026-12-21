@@ -6,7 +6,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 
 > 100% client-side developer calculators, smart contract security tools, x402 / MCP utilities, and royalty-free studio audio packs. Zero cookies, zero logins, zero trackers.
 
-## Interactive Tools (149 Live)
+## Interactive Tools (150 Live)
 | Tool | Category | Live Link |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -36,6 +36,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 | **Solidity Storage Layout Upgrade Safety Validator** | `Security` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solidity-storage-layout-upgrade-safety-valid.html) |
 | **Solidity Storage Layout Upgrade Breakage Finder** | `Security` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solidity-storage-layout-upgrade-breakage-fin.html) |
 | **Solidity Storage Layout Slot Collision Checker** | `Security` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solidity-storage-layout-slot-collision-check.html) |
+| **Solidity Delegatecall Storage Slot Collision Static Analyzer** | `Security` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solidity-delegatecall-storage-slot-collision.html) |
 | **Solidity 4-Byte Function Selector & Event Topic0 Calculator** | `EVM / Solidity` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solidity-abi-selector-calculator.html) |
 | **Solana Transaction Fee & Remittance Cost Calculator** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-transaction-fee-explainer-remittance-.html) |
 | **Token-2022 Transfer Hook Allowlist Diff Audit** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-token2022-transfer-hook-allowlist-dif.html) |
@@ -159,7 +160,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 | **AI Agent API Cost Calculator & Comparison (OpenAI, Anthropic, Gemini)** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/ai-agent-cost-simulator.html) |
 | **AI Agent Memory Graph Visualizer** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/agent-memory-visualizer.html) |
 
-## Deep Security & AI Monetization Blueprints (150 Published)
+## Deep Security & AI Monetization Blueprints (151 Published)
 - **[x402 Streaming Meter: Pro-Rata Micro-Unlock Architecture for Continuous AI Agent Billing Sessions](https://shah-limon.github.io/devcrypto-hub/articles/x402-streaming-meter-usage-window-pro-rata-u.html)** (`Monetization`) — Build a facilitator middleware that extends the HTTP 402 paywall pattern into a streaming settlement protocol—agents receive 402 with a per-second rate, lock a USDC deposit into a streaming escrow contract, then pay-per-increment as inference tokens are consumed, eliminating the all-or-nothing request/response binary of x402. Ship an open-source TypeScript SDK that MCP servers wrap around any tool endpoint to expose metered pay-per-use without API keys or user accounts, enabling zero-KYC monetization for indie AI tool builders who want passive revenue from agent traffic.
 - **[x402 Streaming Inference Metering: Per-Token Pay-Per-Generation HTTP 402 Settlement for Stateless AI APIs](https://shah-limon.github.io/devcrypto-hub/articles/x402-streaming-inference-token-metering-pay-.html)** (`AI Agents`) — Build a lightweight middleware that wraps any streaming LLM inference endpoint (SSE/WebSocket) with x402 payment gating, metering token consumption in real-time via chunked micro-authorized USDC transfers on Base/Solana. Ship as an open-source Node/Rust sidecar that AI API providers drop in front of their /v1/chat/completions route, monetizing through a 0.5% settlement fee on each completed stream — zero users, zero KYC, fully autonomous revenue from inference endpoints that never touch your infrastructure.
 - **[x402 Streaming Micro-Payment Protocol: Building Usage-Checkpointed Metered Billing for AI Agent API Calls](https://shah-limon.github.io/devcrypto-hub/articles/x402-mpp-streaming-usage-checkpoint-billing.html)** (`Monetization`) — Design and deploy a middleware billing gateway that wraps any OpenAI-compatible endpoint with x402 402-payment challenges, issuing per-increment usage checkpoints (token counts, latency, tool calls) as verifiable payment receipts so agents pay proportionally via streaming micro-settlements instead of upfront subscriptions. Ship it as a standalone MCP-compatible server with a public demo agent that exhausts a budget cap in real time, then monetize via a 1.5% take on settled payment volume plus a hosted dashboard tier for API providers who want to accept x402 without writing payment logic.
