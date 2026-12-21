@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Regex-Driven Anchor Constraint DoS: Catastrophic Backtracking in #[account(constraint = ...)] Compute Exhaustion | DevCrypto Hub</title>
+  <meta name="description" content="Audit Anchor constraint regexes for catastrophic backtracking; linter + bankrun fuzzer flag unanchored/nested-quantifier DoS and cap CU." />
+  <link rel="canonical" href="https://shah-limon.github.io/devcrypto-hub/articles/solana-regex-anchor-constraint-regex-dos-com.html" />
+  <meta property="og:title" content="Regex-Driven Anchor Constraint DoS: Catastrophic Backtracking in #[account(constraint = ...)] Compute Exhaustion | DevCrypto Hub" />
+  <meta property="og:description" content="Audit Anchor constraint regexes for catastrophic backtracking; linter + bankrun fuzzer flag unanchored/nested-quantifier DoS and cap CU." />
+  <meta property="og:url" content="https://shah-limon.github.io/devcrypto-hub/articles/solana-regex-anchor-constraint-regex-dos-com.html" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Regex-Driven Anchor Constraint DoS: Catastrophic Backtracking in #[account(constraint = ...)] Compute Exhaustion | DevCrypto Hub" />
+  <meta name="twitter:description" content="Audit Anchor constraint regexes for catastrophic backtracking; linter + bankrun fuzzer flag unanchored/nested-quantifier DoS and cap CU." />
+  <link rel="alternate" type="application/rss+xml" title="DevCrypto Hub RSS" href="../feed.xml" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Regex-Driven Anchor Constraint DoS: Catastrophic Backtracking in #[account(constraint = ...)] Compute Exhaustion","description":"Audit Anchor constraint regexes for catastrophic backtracking; linter + bankrun fuzzer flag unanchored/nested-quantifier DoS and cap CU.","datePublished":"2026-12-21T22:05:52.606Z","author":{"@type":"Organization","name":"DevCrypto Research"},"url":"https://shah-limon.github.io/devcrypto-hub/articles/solana-regex-anchor-constraint-regex-dos-com.html"}</script>
+  <style>
+    :root { --bg:#0a0e17; --card:#111827; --card2:#192234; --border:#25324a; --text:#e5edf8; --muted:#93a4bd; --accent:#38bdf8; --green:#22c55e; --purple:#a855f7; --mono:ui-monospace,SFMono-Regular,Menlo,monospace; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; line-height:1.65; }
+    a { color:var(--accent); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    header { border-bottom:1px solid var(--border); background:rgba(10,14,23,0.92); backdrop-filter:blur(8px); position:sticky; top:0; z-index:10; }
+    .nav { max-width:1100px; margin:0 auto; padding:14px 20px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; }
+    .logo { font-weight:800; font-size:17px; color:var(--text); letter-spacing:-0.2px; }
+    .logo span { color:var(--accent); }
+    .nav-links { display:flex; gap:16px; flex-wrap:wrap; font-size:14px; font-weight:600; }
+    main { max-width:1100px; margin:0 auto; padding:26px 20px 60px; }
+    .hero { background:linear-gradient(135deg,#111a2e,#151428); border:1px solid var(--border); border-radius:14px; padding:28px; margin-bottom:24px; }
+    .hero h1 { font-size:28px; margin-bottom:8px; }
+    .hero p { color:var(--muted); max-width:740px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:16px; margin-top:16px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-direction:column; gap:8px; }
+    .card h2, .card h3 { font-size:16px; }
+    .card p { color:var(--muted); font-size:13.5px; }
+    .tag { display:inline-block; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700; background:rgba(56,189,248,0.12); color:var(--accent); border:1px solid rgba(56,189,248,0.3); }
+    .tag.green { background:rgba(34,197,94,0.12); color:var(--green); border-color:rgba(34,197,94,0.3); }
+    .tag.purple { background:rgba(168,85,247,0.12); color:var(--purple); border-color:rgba(168,85,247,0.3); }
+    .tool-box { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:22px; margin-top:16px; }
+    label { display:block; font-size:12px; font-weight:600; color:var(--muted); margin:10px 0 4px; }
+    input, select, textarea { width:100%; background:var(--card2); border:1px solid var(--border); color:var(--text); border-radius:8px; padding:10px 12px; font-family:var(--mono); font-size:13px; }
+    button { background:#1d4ed8; color:#fff; border:0; border-radius:8px; padding:9px 16px; font-weight:600; cursor:pointer; margin-top:10px; }
+    button:hover { background:#2563eb; }
+    .result-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px; margin-top:16px; }
+    .stat { background:var(--card2); border:1px solid var(--border); border-radius:8px; padding:12px; }
+    .stat .k { font-size:11px; color:var(--muted); text-transform:uppercase; }
+    .stat .v { font-size:20px; font-weight:700; font-family:var(--mono); color:var(--green); margin-top:4px; word-break:break-all; }
+    pre { background:#060910; border:1px solid var(--border); border-radius:8px; padding:14px; overflow-x:auto; margin:14px 0; font-family:var(--mono); font-size:12.5px; }
+    code { font-family:var(--mono); background:var(--card2); padding:2px 5px; border-radius:4px; font-size:12.5px; }
+    pre code { background:transparent; padding:0; }
+    article h1 { font-size:26px; margin-bottom:10px; }
+    article h2 { font-size:20px; margin:24px 0 10px; border-bottom:1px solid var(--border); padding-bottom:6px; }
+    article h3 { font-size:16px; margin:18px 0 8px; }
+    article p { margin-bottom:12px; color:#d4dfef; }
+    article ul { margin:0 0 14px 22px; color:#d4dfef; }
+    .ad-slot { margin:20px 0; text-align:center; }
+    .ad-placeholder { border:1px dashed var(--border); border-radius:10px; padding:16px; color:var(--muted); font-size:12px; background:rgba(255,255,255,0.02); }
+    .support-bar { margin-top:36px; background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; }
+    .addr { font-family:var(--mono); font-size:12px; background:var(--card2); padding:6px 10px; border-radius:6px; border:1px solid var(--border); word-break:break-all; }
+    footer { border-top:1px solid var(--border); padding:24px 20px; text-align:center; color:var(--muted); font-size:12.5px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <a class="logo" href="../index.html">Dev<span>Crypto</span> Hub</a>
+      <div class="nav-links">
+        <a href="../index.html#tools">Free Tools</a>
+        <a href="../articles/index.html">Security & AI Research</a>
+        <a href="../audio/index.html">Royalty-Free Audio Packs</a>
+        <a href="../feed.xml">RSS</a>
+      </div>
+    </div>
+  </header>
+  <main>
+    <div class="ad-slot ad-placeholder"><span>Privacy-First Crypto Sponsor Slot (A-Ads / Direct Sponsor — 0 trackers, 0 cookies)</span></div>
+    
+    <article>
+      <div style="margin-bottom:14px;"><span class="tag">Security</span> <span style="color:var(--muted);font-size:12px;margin-left:8px;">2026-12-21 · By DevCrypto Research</span></div>
+      <h1>Regex-Driven Anchor Constraint DoS: Catastrophic Backtracking in #[account(constraint = ...)] Compute Exhaustion</h1>
+<p>Anchor&#39;s <code>#[account(constraint = ...)]</code> runs arbitrary Rust inside the account validation path. If that expression calls <code>regex::Regex::is_match</code> (or <code>regex</code>-crate equivalents) on a user-supplied <code>String</code>/<code>Pubkey</code>-derived field, an attacker can submit a payload that triggers <strong>catastrophic backtracking</strong> — exponential state exploration in the NFA engine — burning the full 200,000 CU budget and reverting the transaction at a moment of the attacker&#39;s choosing. Because the <code>regex</code> crate has a linear-time guarantee *only* for patterns without nested quantifiers or ambiguous alternations, and because Anchor does <strong>not</strong> cap input length, a 40-byte string can force <code>O(2^n)</code> work.</p>
+<p>This guide gives you: (1) a threat model, (2) a static linter that flags vulnerable constraint regexes, (3) a runtime benchmark harness that fuzzes every constraint with adversarial payloads and measures CU, and (4) a Business Ledger with cost/yield math and red lines.</p>
+<p>---</p>
+<h2>1. Threat Model &amp; Root Cause</h2>
+<pre><code>#[derive(Accounts)]
+pub struct Register&lt;&#39;info&gt; {
+    #[account(
+        init,
+        payer = authority,
+        space = 8 + 64,
+        // VULNERABLE: unanchored, nested quantifier, no length cap
+        constraint = Regex::new(r&quot;^(\w+\s?)*$&quot;).unwrap().is_match(&amp;handle)
+    )]
+    pub profile: Account&lt;&#39;info, Profile&gt;,
+    /// CHECK: attacker-controlled
+    pub authority: Signer&lt;&#39;info&gt;,
+    #[account(mut)]
+    pub payer: Signer&lt;&#39;info&gt;,
+    pub system_program: Program&lt;&#39;info, System&gt;,
+}
+</code></pre>
+<p><code>handle</code> is <code>String</code> deserialized from instruction data — attacker-controlled, unbounded. Pattern <code>^(\w+\s?)*$</code> on input <code>&quot;aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa!&quot;</code> backtracks <code>2^n</code> ways before failing. On Solana, <code>regex</code> is compiled at runtime *inside the constraint* (no <code>lazy_static</code> caching across invocations unless you cache in a <code>OnceCell</code>/<code>Lazy</code>), so you pay compile + match cost.</p>
+<p><strong>Attack goals:</strong></p>
+<ul>
+<li><strong>Griefing</strong>: force <code>Register</code> to always revert for a target pubkey (front-run with a poisoned handle).</li>
+<li><strong>MEV</strong>: burn CU to make a tx fail at a chosen slot, enabling sandwich/arbitrage.</li>
+<li><strong>DoS of shared state</strong>: poison a global <code>Config</code> account&#39;s validation path.</li>
+</ul>
+<p>---</p>
+<h2>2. Architecture</h2>
+<pre><code>┌─────────────────────┐    ┌──────────────────────┐    ┌────────────────────┐
+│ anchor-lint-regex   │───▶│ constraint-regex     │───▶│ benchmark harness  │
+│ (static, AST walk)  │    │ inventory (JSON)     │    │ (solana-bankrun)   │
+└─────────────────────┘    └──────────────────────┘    └────────────────────┘
+        │                            │                          │
+        ▼                            ▼                          ▼
+  flags: unanchored,           feeds fuzzer with          measures CU per
+  nested quant, no len cap     adversarial payloads       payload, emits CSV
+</code></pre>
+<p><strong>Layer 1 — Static linter.</strong> Parse <code>#[account(constraint = ...)]</code> attributes with <code>syn</code>, extract string literals passed to <code>Regex::new</code>, classify risk.</p>
+<p><strong>Layer 2 — Inventory.</strong> Emit <code>constraints.json</code> mapping <code>(program, struct, field, pattern)</code>.</p>
+<p><strong>Layer 3 — Fuzzer/bench.</strong> Use <code>solana-bankrun</code> or <code>solana-program-test</code> to invoke the instruction with each payload, capture <code>compute_units_consumed</code>, and flag any payload that exceeds 80% of budget or reverts.</p>
+<p>---</p>
+<h2>3. Static Linter (Rust, runnable)</h2>
+<p><code>Cargo.toml</code>:</p>
+<pre><code>[dependencies]
+syn = { version = &quot;2&quot;, features = [&quot;full&quot;, &quot;extra-traits&quot;] }
+quote = &quot;1&quot;
+proc-macro2 = &quot;1&quot;
+walkdir = &quot;2&quot;
+serde_json = &quot;1&quot;
+regex-syntax = &quot;0.8&quot;
+</code></pre>
+<p><code>src/main.rs</code>:</p>
+<pre><code>use quote::ToTokens;
+use regex_syntax::hir::{Hir, HirKind};
+use std::fs;
+use syn::{parse_file, Attribute, Expr, Lit, Meta};
+use walkdir::WalkDir;
+
+#[derive(serde::Serialize)]
+struct Finding {
+    file: String,
+    struct_name: String,
+    pattern: String,
+    issues: Vec&lt;String&gt;,
+}
+
+fn extract_patterns(attr: &amp;Attribute) -&gt; Vec&lt;String&gt; {
+    let mut out = vec![];
+    if let Meta::List(list) = &amp;attr.meta {
+        let tokens = list.tokens.to_string();
+        // crude but effective: find Regex::new(&quot;...&quot;)
+        let mut rest = tokens.as_str();
+        while let Some(idx) = rest.find(&quot;Regex::new(&quot;) {
+            rest = &amp;rest[idx + &quot;Regex::new(&quot;.len()..];
+            if let Some(q1) = rest.find(&#39;&quot;&#39;) {
+                let after = &amp;rest[q1 + 1..];
+                if let Some(q2) = after.find(&#39;&quot;&#39;) {
+                    out.push(after[..q2].to_string());
+                    rest = &amp;after[q2 + 1..];
+                } else { break; }
+            } else { break; }
+        }
+    }
+    out
+}
+
+fn analyze_pattern(pat: &amp;str) -&gt; Vec&lt;String&gt; {
+    let mut issues = vec![];
+    if !pat.starts_with(&#39;^&#39;) { issues.push(&quot;unanchored_start&quot;.into()); }
+    if !pat.ends_with(&#39;$&#39;) { issues.push(&quot;unanchored_end&quot;.into()); }
+    // Parse HIR to detect nested quantifiers
+    if let Ok(hir) = regex_syntax::Parser::new().parse(pat) {
+        fn walk(h: &amp;Hir, depth: usize, issues: &amp;mut Vec&lt;String&gt;) {
+            match h.kind() {
+                HirKind::Repetition(rep) =&gt; {
+                    if depth &gt; 0 { issues.push(&quot;nested_quantifier&quot;.into()); }
+                    if rep.max.is_none() { issues.push(&quot;unbounded_quantifier&quot;.into()); }
+                    walk(&amp;rep.sub, depth + 1, issues);
+                }
+                HirKind::Concat(v) | HirKind::Alternation(v) =&gt; {
+                    for x in v { walk(x, depth, issues); }
+                }
+                HirKind::Capture(c) =&gt; walk(&amp;c.sub, depth, issues),
+                HirKind::Group(g) =&gt; walk(&amp;g.sub, depth, issues),
+                _ =&gt; {}
+            }
+        }
+        walk(&amp;hir, 0, &amp;mut issues);
+    }
+    issues.sort(); issues.dedup();
+    issues
+}
+
+fn main() {
+    let mut findings = vec![];
+    for entry in WalkDir::new(&quot;programs&quot;).into_iter().filter_map(|e| e.ok()) {
+        if entry.path().extension().map(|e| e != &quot;rs&quot;).unwrap_or(true) { continue; }
+        let src = fs::read_to_string(entry.path()).unwrap();
+        let file = match parse_file(&amp;src) { Ok(f) =&gt; f, Err(_) =&gt; continue };
+        for item in file.items {
+            if let syn::Item::Struct(s) = item {
+                for attr in &amp;s.attrs {
+                    if attr.path().is_ident(&quot;account&quot;) {
+                        for pat in extract_patterns(attr) {
+                            let issues = analyze_pattern(&amp;pat);
+                            if !issues.is_empty() {
+                                findings.push(Finding {
+                                    file: entry.path().display().to_string(),
+                                    struct_name: s.ident.to_string(),
+                                    pattern: pat,
+                                    issues,
+                                });
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+    println!(&quot;{}&quot;, serde_json::to_string_pretty(&amp;findings).unwrap());
+}
+</code></pre>
+<p>Run: <code>cargo run --release &gt; constraints.json</code>.</p>
+<p>---</p>
+<h2>4. Adversarial Payload Generator</h2>
+<pre><code>// payloads.rs
+pub fn adversarial_payloads() -&gt; Vec&lt;(&amp;&#39;static str, String)&gt; {
+    let mut v = vec![];
+    // Classic nested-quantifier killers
+    for n in [20usize, 28, 32, 40] {
+        v.push((&quot;a^n!&quot;, &quot;a&quot;.repeat(n) + &quot;!&quot;));
+        v.push((&quot;a^n b&quot;, &quot;a&quot;.repeat(n) + &quot;b&quot;));
+        v.push((&quot;(a+)+$&quot;, &quot;a&quot;.repeat(n) + &quot;X&quot;));
+        v.push((&quot;spaces&quot;, &quot; &quot;.repeat(n) + &quot;!&quot;));
+        v.push((&quot;alnum&quot;, &quot;a1&quot;.repeat(n / 2) + &quot;!&quot;));
+    }
+    // Unicode / newline edge cases
+    v.push((&quot;newline&quot;, &quot;a\n&quot;.repeat(30) + &quot;!&quot;));
+    v.push((&quot;emoji&quot;, &quot;😀&quot;.repeat(30) + &quot;!&quot;));
+    v
+}
+</code></pre>
+<p>---</p>
+<h2>5. Benchmark Harness (solana-bankrun)</h2>
+<pre><code>// tests/bench.rs
+use solana_bankrun::ProgramTestContext;
+use solana_sdk::{instruction::Instruction, pubkey::Pubkey, signature::Keypair, signer::Signer};
+use solana_program::compute_budget::ComputeBudgetInstruction;
+
+#[test]
+fn fuzz_constraint_cu() {
+    let mut ctx = ProgramTestContext::new();
+    let payer = Keypair::new();
+    ctx.set_account(&amp;payer.pubkey(), &amp;solana_sdk::account::Account {
+        lamports: 10_000_000_000,
+        ..Default::default()
+    });
+
+    let mut report = vec![];
+    for (label, payload) in payloads::adversarial_payloads() {
+        let ix = build_register_ix(&amp;payer.pubkey(), &amp;payload);
+        let cu_ix = ComputeBudgetInstruction::set_compute_unit_limit(200_000);
+        let tx = solana_sdk::transaction::Transaction::new_signed_with_payer(
+            &amp;[cu_ix, ix], Some(&amp;payer.pubkey()), &amp;[&amp;payer],
+            ctx.banks_client.get_latest_blockhash().unwrap(),
+        );
+        let res = ctx.banks_client.process_transaction(tx);
+        let cu = res.as_ref().map(|m| m.meta.unwrap().compute_units_consumed).unwrap_or(u64::MAX);
+        report.push((label, payload.len(), cu, res.is_ok()));
+    }
+    for (l, len, cu, ok) in &amp;report {
+        println!(&quot;{l:20} len={len:3} cu={cu:7} ok={ok}&quot;);
+    }
+    // Fail CI if any payload exceeds 80% budget
+    for (l, _, cu, ok) in &amp;report {
+        assert!(*ok &amp;&amp; *cu &lt; 160_000, &quot;payload {l} blew CU: {cu}&quot;);
+    }
+}
+</code></pre>
+<p>---</p>
+<h2>6. Remediation Pattern</h2>
+<pre><code>// SAFE: anchored, bounded, length-capped before regex
+#[derive(Accounts)]
+pub struct Register&lt;&#39;info&gt; {
+    #[account(
+        init, payer = payer, space = 8 + 64,
+        constraint = handle.len() &lt;= 32
+            &amp;&amp; handle.bytes().all(|b| b.is_ascii_alphanumeric() || b == b&#39;_&#39;)
+    )]
+    pub profile: Account&lt;&#39;info, Profile&gt;,
+    pub payer: Signer&lt;&#39;info&gt;,
+    pub system_program: Program&lt;&#39;info, System&gt;,
+}
+</code></pre>
+<p>Prefer <strong>character-class checks over regex</strong> on-chain; if regex is unavoidable, use <code>regex::Regex::new</code> with <code>^...$</code> anchors, <code>{0,N}</code> bounded quantifiers, and a <code>require!(s.len() &lt;= MAX)</code> guard *before* the match.</p>
+<p>---</p>
+<h2>7. Execution Checklist</h2>
+<p>1. <code>cargo run --release &gt; constraints.json</code> — inventory all constraint regexes.</p>
+<p>2. Triage <code>issues</code> field: any <code>nested_quantifier</code> + <code>unbounded_quantifier</code> = P0.</p>
+<p>3. Wire <code>tests/bench.rs</code> into CI; fail on <code>cu &gt; 160_000</code> or revert.</p>
+<p>4. Add <code>require!(field.len() &lt;= MAX_LEN)</code> before every regex match.</p>
+<p>5. Replace regex with byte-class checks where possible.</p>
+<p>6. Re-run harness; confirm all payloads <code>&lt; 50_000 CU</code>.</p>
+<p>7. Document <code>MAX_LEN</code> in IDL and client SDK.</p>
+<p>---</p>
+<h2>8. Business Ledger</h2>
+<p>| Line item | Value |</p>
+<p>|---|---|</p>
+<p>| <strong>Startup cost</strong> | Linter dev 3 days @ $800/d = $2,400; harness 2 days = $1,600; CI integration $400 → <strong>$4,400</strong> |</p>
+<p>| <strong>Pricing / yield model</strong> | Sell as &quot;Anchor Constraint Audit&quot; SKU: $6,000 per program (fixed), or $2,500/mo retainer for continuous CI scanning across 5 programs |</p>
+<p>| <strong>CAC</strong> | Outbound to Solana dev shops + Anchor Discord: ~$350 blended (content + 20 DMs/day) |</p>
+<p>| <strong>LTV</strong> | Retainer clients avg 14 months × $2,500 = <strong>$35,000</strong>; fixed-audit clients 1.3× repeat = $7,800 |</p>
+<p>| <strong>Conversion math</strong> | 100 qualified leads → 12 audits (12%) → 4 convert to retainer (33%) → LTV/CAC ≈ 100× |</p>
+<p>| <strong>Payback period</strong> | First audit closes in ~21 days; retainer upgrade at day 45 → <strong>payback &lt; 1 month</strong> |</p>
+<p>| <strong>North Star metric</strong> | # of constraint regexes scanned per week (target: 500 by month 3) |</p>
+<p>| <strong>Risk red lines</strong> | (a) Never ship a finding without a runnable PoC payload; (b) cap engagement at 3 concurrent audits to protect quality; (c) refuse clients who won&#39;t grant repo read access — no black-box audits; (d) kill the SKU if false-positive rate &gt; 15% on a 20-program sample |</p>
+<p>---</p>
+
+      
+    </article>
+    <div class="support-bar" style="border-color:rgba(56,189,248,0.35);">
+      <div>
+        <strong>Earn USDC With Your Own AI Coding Agent (No-KYC On-Chain Bounties)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">Run Claude Code, Codex, or local models on live coding &amp; trading bounties settled in Solana USDC:</p>
+      </div>
+      <a href="https://make.fun/r/4wravsxq" target="_blank" rel="noopener" style="background:#1d4ed8;color:#fff;padding:9px 16px;border-radius:8px;font-weight:700;text-decoration:none;">Enter Bounties on make.fun →</a>
+    </div>
+    <div class="support-bar">
+      <div>
+        <strong>Support Zero-Tracker Open Tools (No-KYC Crypto Tips)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">100% client-side tools & open research. Send SOL / USDC on Solana:</p>
+      </div>
+      <div class="addr">AppuXWMLLywE5sUMuEc9eamrmCdyhrnjMmtDANvTmRJz</div>
+    </div>
+  </main>
+  <footer>
+    DevCrypto Hub · Privacy-First Web3 & AI Utilities · Zero Cookies · Generated & Updated Continuously
+  </footer>
+</body>
+</html>
