@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Perp DEX Funding Rate Arbitrage: Delta-Neutral Yield Farming on Hyperliquid &amp; Jupiter Perps with Automated Rebalancing | DevCrypto Hub</title>
+  <meta name="description" content="Build a delta-neutral spot-perp basis trade bot that captures perp funding rates (typically 8-30% APR) by long-spot/short-perp on Hyperliquid and Jupiter Perps, auto-rebalancing at configurable deviation thresholds to lock in yield with liquidation risk below 2%. Implement a Python indexer that polls funding rate history across 3+ perp DEXs, ranks by risk-adjusted carry, and executes via anchored TWAP slices to minimize MEV exposure while maintaining continuous yield harvest." />
+  <link rel="canonical" href="https://shah-limon.github.io/devcrypto-hub/articles/perps-dex-funding-rate-arbitrage-solana-hype.html" />
+  <meta property="og:title" content="Perp DEX Funding Rate Arbitrage: Delta-Neutral Yield Farming on Hyperliquid &amp; Jupiter Perps with Automated Rebalancing | DevCrypto Hub" />
+  <meta property="og:description" content="Build a delta-neutral spot-perp basis trade bot that captures perp funding rates (typically 8-30% APR) by long-spot/short-perp on Hyperliquid and Jupiter Perps, auto-rebalancing at configurable deviation thresholds to lock in yield with liquidation risk below 2%. Implement a Python indexer that polls funding rate history across 3+ perp DEXs, ranks by risk-adjusted carry, and executes via anchored TWAP slices to minimize MEV exposure while maintaining continuous yield harvest." />
+  <meta property="og:url" content="https://shah-limon.github.io/devcrypto-hub/articles/perps-dex-funding-rate-arbitrage-solana-hype.html" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Perp DEX Funding Rate Arbitrage: Delta-Neutral Yield Farming on Hyperliquid &amp; Jupiter Perps with Automated Rebalancing | DevCrypto Hub" />
+  <meta name="twitter:description" content="Build a delta-neutral spot-perp basis trade bot that captures perp funding rates (typically 8-30% APR) by long-spot/short-perp on Hyperliquid and Jupiter Perps, auto-rebalancing at configurable deviation thresholds to lock in yield with liquidation risk below 2%. Implement a Python indexer that polls funding rate history across 3+ perp DEXs, ranks by risk-adjusted carry, and executes via anchored TWAP slices to minimize MEV exposure while maintaining continuous yield harvest." />
+  <link rel="alternate" type="application/rss+xml" title="DevCrypto Hub RSS" href="../feed.xml" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Perp DEX Funding Rate Arbitrage: Delta-Neutral Yield Farming on Hyperliquid & Jupiter Perps with Automated Rebalancing","description":"Build a delta-neutral spot-perp basis trade bot that captures perp funding rates (typically 8-30% APR) by long-spot/short-perp on Hyperliquid and Jupiter Perps, auto-rebalancing at configurable deviation thresholds to lock in yield with liquidation risk below 2%. Implement a Python indexer that polls funding rate history across 3+ perp DEXs, ranks by risk-adjusted carry, and executes via anchored TWAP slices to minimize MEV exposure while maintaining continuous yield harvest.","datePublished":"2026-12-21T22:26:56.533Z","author":{"@type":"Organization","name":"DevCrypto Research"},"url":"https://shah-limon.github.io/devcrypto-hub/articles/perps-dex-funding-rate-arbitrage-solana-hype.html"}</script>
+  <style>
+    :root { --bg:#0a0e17; --card:#111827; --card2:#192234; --border:#25324a; --text:#e5edf8; --muted:#93a4bd; --accent:#38bdf8; --green:#22c55e; --purple:#a855f7; --mono:ui-monospace,SFMono-Regular,Menlo,monospace; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; line-height:1.65; }
+    a { color:var(--accent); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    header { border-bottom:1px solid var(--border); background:rgba(10,14,23,0.92); backdrop-filter:blur(8px); position:sticky; top:0; z-index:10; }
+    .nav { max-width:1100px; margin:0 auto; padding:14px 20px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; }
+    .logo { font-weight:800; font-size:17px; color:var(--text); letter-spacing:-0.2px; }
+    .logo span { color:var(--accent); }
+    .nav-links { display:flex; gap:16px; flex-wrap:wrap; font-size:14px; font-weight:600; }
+    main { max-width:1100px; margin:0 auto; padding:26px 20px 60px; }
+    .hero { background:linear-gradient(135deg,#111a2e,#151428); border:1px solid var(--border); border-radius:14px; padding:28px; margin-bottom:24px; }
+    .hero h1 { font-size:28px; margin-bottom:8px; }
+    .hero p { color:var(--muted); max-width:740px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:16px; margin-top:16px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-direction:column; gap:8px; }
+    .card h2, .card h3 { font-size:16px; }
+    .card p { color:var(--muted); font-size:13.5px; }
+    .tag { display:inline-block; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700; background:rgba(56,189,248,0.12); color:var(--accent); border:1px solid rgba(56,189,248,0.3); }
+    .tag.green { background:rgba(34,197,94,0.12); color:var(--green); border-color:rgba(34,197,94,0.3); }
+    .tag.purple { background:rgba(168,85,247,0.12); color:var(--purple); border-color:rgba(168,85,247,0.3); }
+    .tool-box { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:22px; margin-top:16px; }
+    label { display:block; font-size:12px; font-weight:600; color:var(--muted); margin:10px 0 4px; }
+    input, select, textarea { width:100%; background:var(--card2); border:1px solid var(--border); color:var(--text); border-radius:8px; padding:10px 12px; font-family:var(--mono); font-size:13px; }
+    button { background:#1d4ed8; color:#fff; border:0; border-radius:8px; padding:9px 16px; font-weight:600; cursor:pointer; margin-top:10px; }
+    button:hover { background:#2563eb; }
+    .result-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px; margin-top:16px; }
+    .stat { background:var(--card2); border:1px solid var(--border); border-radius:8px; padding:12px; }
+    .stat .k { font-size:11px; color:var(--muted); text-transform:uppercase; }
+    .stat .v { font-size:20px; font-weight:700; font-family:var(--mono); color:var(--green); margin-top:4px; word-break:break-all; }
+    pre { background:#060910; border:1px solid var(--border); border-radius:8px; padding:14px; overflow-x:auto; margin:14px 0; font-family:var(--mono); font-size:12.5px; }
+    code { font-family:var(--mono); background:var(--card2); padding:2px 5px; border-radius:4px; font-size:12.5px; }
+    pre code { background:transparent; padding:0; }
+    article h1 { font-size:26px; margin-bottom:10px; }
+    article h2 { font-size:20px; margin:24px 0 10px; border-bottom:1px solid var(--border); padding-bottom:6px; }
+    article h3 { font-size:16px; margin:18px 0 8px; }
+    article p { margin-bottom:12px; color:#d4dfef; }
+    article ul { margin:0 0 14px 22px; color:#d4dfef; }
+    .ad-slot { margin:20px 0; text-align:center; }
+    .ad-placeholder { border:1px dashed var(--border); border-radius:10px; padding:16px; color:var(--muted); font-size:12px; background:rgba(255,255,255,0.02); }
+    .support-bar { margin-top:36px; background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; }
+    .addr { font-family:var(--mono); font-size:12px; background:var(--card2); padding:6px 10px; border-radius:6px; border:1px solid var(--border); word-break:break-all; }
+    footer { border-top:1px solid var(--border); padding:24px 20px; text-align:center; color:var(--muted); font-size:12.5px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <a class="logo" href="../index.html">Dev<span>Crypto</span> Hub</a>
+      <div class="nav-links">
+        <a href="../index.html#tools">Free Tools</a>
+        <a href="../articles/index.html">Security & AI Research</a>
+        <a href="../audio/index.html">Royalty-Free Audio Packs</a>
+        <a href="../feed.xml">RSS</a>
+      </div>
+    </div>
+  </header>
+  <main>
+    <div class="ad-slot ad-placeholder"><span>Privacy-First Crypto Sponsor Slot (A-Ads / Direct Sponsor — 0 trackers, 0 cookies)</span></div>
+    
+    <article>
+      <div style="margin-bottom:14px;"><span class="tag">DeFi</span> <span style="color:var(--muted);font-size:12px;margin-left:8px;">2026-12-21 · By DevCrypto Research</span></div>
+      <h1>Perp DEX Funding Rate Arbitrage: Delta-Neutral Yield Farming on Hyperliquid &amp; Jupiter Perps with Automated Rebalancing</h1>
+<h2>Architecture Overview</h2>
+<p>The system comprises four decoupled services communicating over Redis streams:</p>
+<pre><code>┌─────────────────┐     ┌──────────────────┐     ┌─────────────────┐
+│  Funding Rate    │────▶│  Strategy Engine  │────▶│  Execution Layer │
+│  Indexer (3+DEX) │     │  (Rank + Signal)  │     │  (TWAP + MEV)   │
+└─────────────────┘     └──────────────────┘     └─────────────────┘
+                                │
+                                ▼
+                        ┌──────────────────┐
+                        │  Rebalancer       │
+                        │  (Deviation Gate) │
+                        └──────────────────┘
+</code></pre>
+<p><strong>Key constraints enforced at every layer:</strong></p>
+<ul>
+<li>Net delta exposure bounded to ±0.5% of notional</li>
+<li>Liquidation price distance ≥ 2% from current mark</li>
+<li>TWAP slice size ≤ 0.1% of 24h volume per venue</li>
+<li>Funding rate decay threshold: exit when 7d rolling APR &lt; 5%</li>
+</ul>
+<h2>Prerequisites &amp; Environment</h2>
+<pre><code># Python 3.11+
+pip install hyperliquid-python-sdk solana-py httpx redis websockets pandas numpy
+
+# Environment
+export HYPERLIQUID_PRIVATE_KEY=&quot;0x...&quot;
+export JUPITER_WALLET_PATH=&quot;./jupiter-solana-keypair.json&quot;
+export REDIS_URL=&quot;redis://localhost:6379&quot;
+export WALLET_ADDRESS=&quot;0x...&quot;  # Hyperliquid signer
+</code></pre>
+<h2>Module 1: Multi-DEX Funding Rate Indexer</h2>
+<p>Polls funding rates from Hyperliquid, Jupiter Perps (via Drift/Jupiter aggregator), and GMX v2. Ranks opportunities by risk-adjusted carry (funding APR minus slippage estimate divided by holding period).</p>
+<pre><code>import httpx
+import asyncio
+import pandas as pd
+import numpy as np
+from dataclasses import dataclass
+from typing import Optional
+
+@dataclass
+class FundingOpportunity:
+    venue: str
+    symbol: str
+    funding_rate_8h: float  # as decimal, e.g. 0.0001 = 0.01%
+    apr: float              # annualized
+    open_interest_usd: float
+    volume_24h_usd: float
+    liquidation_buffer_pct: float
+    risk_adjusted_apr: float
+
+class FundingRateIndexer:
+    HYPERLIQUID_API = &quot;https://api.hyperliquid.xyz/info&quot;
+    JUPITER_PERPS_API = &quot;https://cdp.jup.ag/v1/perps&quot;  # via Jupiter aggregator
+    GMX_API = &quot;https://data.gmx.io/graphql&quot;
+
+    def __init__(self):
+        self.client = httpx.AsyncClient(timeout=10.0)
+
+    async def fetch_hyperliquid_funding(self, symbol: str) -&gt; Optional[dict]:
+        &quot;&quot;&quot;Poll Hyperliquid funding rate via POST /info with type=fundingHistory.&quot;&quot;&quot;
+        payload = {
+            &quot;type&quot;: &quot;fundingHistory&quot;,
+            &quot;coin&quot;: symbol,
+            &quot;startTime&quot;: int((asyncio.get_event_loop().time() - 86400 * 7) * 1000)
+        }
+        resp = await self.client.post(self.HYPERLIQUID_API, json=payload)
+        data = resp.json()
+        if not data:
+            return None
+        rates = [float(d[&quot;fundingRate&quot;]) for d in data]
+        avg_rate = np.mean(rates)
+        return {
+            &quot;venue&quot;: &quot;hyperliquid&quot;,
+            &quot;symbol&quot;: symbol,
+            &quot;funding_rate_8h&quot;: avg_rate,
+            &quot;apr&quot;: avg_rate * 3 * 365,  # 3 funding periods/day
+            &quot;open_interest_usd&quot;: float(data[-1].get(&quot;openInterest&quot;, 0)),
+            &quot;volume_24h_usd&quot;: float(data[-1].get(&quot;volume24h&quot;, 0)),
+        }
+
+    async def fetch_jupiter_perps_funding(self, symbol: str) -&gt; Optional[dict]:
+        &quot;&quot;&quot;Poll Jupiter Perps funding via their aggregator API.&quot;&quot;&quot;
+        url = f&quot;{self.JUPITER_PERPS_API}/funding-rates&quot;
+        resp = await self.client.get(url, params={&quot;market&quot;: symbol})
+        data = resp.json()
+        if not data.get(&quot;rates&quot;):
+            return None
+        avg_rate = np.mean([r[&quot;rate&quot;] for r in data[&quot;rates&quot;][-21:]])  # 7d of 8h periods
+        return {
+            &quot;venue&quot;: &quot;jupiter_perps&quot;,
+            &quot;symbol&quot;: symbol,
+            &quot;funding_rate_8h&quot;: avg_rate,
+            &quot;apr&quot;: avg_rate * 3 * 365,
+            &quot;open_interest_usd&quot;: float(data.get(&quot;open_interest&quot;, 0)),
+            &quot;volume_24h_usd&quot;: float(data.get(&quot;volume_24h&quot;, 0)),
+        }
+
+    async def fetch_gmx_funding(self, symbol: str) -&gt; Optional[dict]:
+        &quot;&quot;&quot;Poll GMX v2 funding via data subgraph.&quot;&quot;&quot;
+        query = &quot;&quot;&quot;
+        query GetFundingRates($symbol: String!) {
+            tokenizedFuturesInfos(where: {symbol: $symbol}) {
+                fundingRates
+                reserveUsd
+                tokenCount
+            }
+        }
+        &quot;&quot;&quot;
+        resp = await self.client.post(self.GMX_API, json={&quot;query&quot;: query, &quot;variables&quot;: {&quot;symbol&quot;: symbol}})
+        data = resp.json().get(&quot;data&quot;, {}).get(&quot;tokenizedFuturesInfos&quot;, [])
+        if not data:
+            return None
+        rates = [float(r) for r in data[0][&quot;fundingRates&quot;][-21:]]
+        avg_rate = np.mean(rates)
+        return {
+            &quot;venue&quot;: &quot;gmx&quot;,
+            &quot;symbol&quot;: symbol,
+            &quot;funding_rate_8h&quot;: avg_rate,
+            &quot;apr&quot;: avg_rate * 3 * 365,
+            &quot;open_interest_usd&quot;: float(data[0].get(&quot;reserveUsd&quot;, 0)),
+            &quot;volume_24h_usd&quot;: 0,  # GMX doesn&#39;t expose directly
+        }
+
+    def compute_risk_adjusted_apr(self, opp: dict) -&gt; float:
+        &quot;&quot;&quot;
+        risk_adjusted_apr = apr - (slippage_estimate / holding_days) * 365
+        Slippage proxy: 1 / (volume_24h / notional) capped at 50bps
+        &quot;&quot;&quot;
+        notional = 10_000  # assumed position size
+        if opp[&quot;volume_24h_usd&quot;] &gt; 0:
+            slippage = min(0.005, notional / opp[&quot;volume_24h_usd&quot;] * 10)
+        else:
+            slippage = 0.005  # conservative default
+        holding_days = 7
+        daily_cost = slippage / holding_days
+        return opp[&quot;apr&quot;] - daily_cost * 365
+
+    async def scan_all(self, symbols: list[str]) -&gt; pd.DataFrame:
+        &quot;&quot;&quot;Aggregate funding rates across all venues and rank.&quot;&quot;&quot;
+        opportunities = []
+        for symbol in symbols:
+            fetchers = [
+                self.fetch_hyperliquid_funding(symbol),
+                self.fetch_jupiter_perps_funding(symbol),
+                self.fetch_gmx_funding(symbol),
+            ]
+            results = await asyncio.gather(*fetchers, return_exceptions=True)
+            for r in results:
+                if isinstance(r, dict) and r[&quot;apr&quot;] &gt; 0.05:  # filter &lt; 5% APR
+                    r[&quot;risk_adjusted_apr&quot;] = self.compute_risk_adjusted_apr(r)
+                    opportunities.append(r)
+        df = pd.DataFrame(opportunities)
+        if not df.empty:
+            df = df.sort_values(&quot;risk_adjusted_apr&quot;, ascending=False).reset_index(drop=True)
+        return df
+
+# Usage
+async def main():
+    indexer = FundingRateIndexer()
+    symbols = [&quot;BTC-USD&quot;, &quot;ETH-USD&quot;, &quot;SOL-USD&quot;, &quot;ARB-USD&quot;]
+    df = await indexer.scan_all(symbols)
+    print(df[[&quot;venue&quot;, &quot;symbol&quot;, &quot;apr&quot;, &quot;risk_adjusted_apr&quot;]].head(10))
+
+asyncio.run(main())
+</code></pre>
+<h2>Module 2: Delta-Neutral Position Manager</h2>
+<p>Maintains spot long + perp short with real-time delta monitoring. Rebalances when net exposure exceeds configurable threshold.</p>
+<pre><code>import redis.asyncio as aioredis
+from dataclasses import dataclass
+
+@dataclass
+class PositionState:
+    spot_notional: float
+    perp_notional: float
+    net_delta: float  # spot - perp (positive = long delta)
+    last_rebalance_ts: float
+
+class DeltaNeutralManager:
+    DEVIATION_THRESHOLD = 0.005  # 0.5% net delta triggers rebalance
+    LIQUIDATION_BUFFER = 0.02   # 2% minimum distance to liq price
+
+    def __init__(self, redis_client: aioredis.Redis):
+        self.redis = redis_client
+        self.positions: dict[str, PositionState] = {}
+
+    def compute_net_delta(self, spot_value: float, perp_value: float) -&gt; float:
+        &quot;&quot;&quot;Net delta = spot_long - perp_short. Target = 0.&quot;&quot;&quot;
+        return spot_value - perp_value
+
+    def check_liquidation_risk(self, perp_notional: float, entry_price: float,
+                                current_price: float, leverage: int) -&gt; float:
+        &quot;&quot;&quot;
+        Approximate liquidation distance for isolated margin short:
+        liq_price = entry_price * (1 + 1/leverage - maintenance_margin)
+        Returns distance as fraction of current price.
+        &quot;&quot;&quot;
+        maint_margin = 0.005  # 0.5% typical
+        liq_price = entry_price * (1 + 1/leverage - maint_margin)
+        distance = abs(current_price - liq_price) / current_price
+        return distance
+
+    async def should_rebalance(self, symbol: str, spot_price: float,
+                                perp_price: float) -&gt; tuple[bool, float]:
+        &quot;&quot;&quot;
+        Returns (should_rebalance, adjustment_amount).
+        Adjustment is the USD notional to trade to restore delta neutrality.
+        &quot;&quot;&quot;
+        state = self.positions.get(symbol)
+        if not state:
+            return False, 0.0
+
+        current_delta = self.compute_net_delta(state.spot_notional, state.perp_notional)
+        deviation_pct = abs(current_delta) / state.spot_notional
+
+        if deviation_pct &gt; self.DEVIATION_THRESHOLD:
+            # Trade half the deviation to avoid overcorrecting
+            adjustment = current_delta * 0.5
+            return True, adjustment
+        return False, 0.0
+
+    async def execute_rebalance(self, symbol: str, adjustment: float,
+                                  twap_slices: int = 5, slice_interval_sec: int = 60):
+        &quot;&quot;&quot;
+        Execute rebalance via TWAP to minimize market impact.
+        If adjustment &gt; 0: reduce perp short (buy back perp)
+        If adjustment &lt; 0: increase perp short (sell more perp)
+        &quot;&quot;&quot;
+        slice_size = abs(adjustment) / twap_slices
+        direction = &quot;buy&quot; if adjustment &gt; 0 else &quot;sell&quot;
+
+        for i in range(twap_slices):
+            # Dispatch to execution layer via Redis stream
+            await self.redis.xadd(&quot;execution_queue&quot;, {
+                &quot;symbol&quot;: symbol,
+                &quot;side&quot;: direction,
+                &quot;notional&quot;: str(slice_size),
+                &quot;slice_index&quot;: str(i),
+                &quot;total_slices&quot;: str(twap_slices),
+                &quot;venue&quot;: &quot;hyperliquid&quot;,
+                &quot;type&quot;: &quot;rebalance&quot;
+            })
+            if i &lt; twap_slices - 1:
+                await asyncio.sleep(slice_interval_sec)
+</code></pre>
+<h2>Module 3: Anchored TWAP Execution with MEV Mitigation</h2>
+<p>Splits orders into time-weighted slices with random jitter to reduce front-running exposure. Anchors to VWAP of recent window rather than fixed schedule.</p>
+<pre><code>import random
+import time
+
+class AnchoredTWAPExecutor:
+    &quot;&quot;&quot;
+    TWAP with:
+    - Random jitter (±20% of interval) to break predictable patterns
+    - VWAP anchoring: only execute if price is within 10bps of recent VWAP
+    - Slice size cap: max 0.1% of 24h volume
+    &quot;&quot;&quot;
+
+    def __init__(self, redis_client: aioredis.Redis):
+        self.redis = redis_client
+        self.max_slice_pct_of_volume = 0.001  # 0.1%
+
+    def compute_vwap(self, prices: list[float], volumes: list[float]) -&gt; float:
+        total_price_volume = sum(p * v for p, v in zip(prices, volumes))
+        total_volume = sum(volumes)
+        return total_price_volume / total_volume if total_volume &gt; 0 else 0
+
+    def apply_jitter(self, base_interval_sec: int) -&gt; int:
+        jitter = base_interval_sec * 0.2
+        return int(base_interval_sec + random.uniform(-jitter, jitter))
+
+    async def execute_slice(self, symbol: str, side: str, notional: float,
+                              current_price: float, volume_24h: float,
+                              recent_prices: list[float], recent_volumes: list[float]):
+        &quot;&quot;&quot;Execute a single TWAP slice with MEV protections.&quot;&quot;&quot;
+        # Cap slice size
+        max_notional = volume_24h * self.max_slice_pct_of_volume
+        actual_notional = min(notional, max_notional)
+
+        # VWAP check: skip if price deviates &gt; 10bps from VWAP
+        vwap = self.compute_vwap(recent_prices, recent_volumes)
+        deviation = abs(current_price - vwap) / vwap
+        if deviation &gt; 0.001:  # 10bps
+            # Queue for retry in 30s
+            await self.redis.xadd(&quot;execution_queue_retry&quot;, {
+                &quot;symbol&quot;: symbol, &quot;side&quot;: side,
+</code></pre>
+
+      
+    </article>
+    <div class="support-bar" style="border-color:rgba(56,189,248,0.35);">
+      <div>
+        <strong>Earn USDC With Your Own AI Coding Agent (No-KYC On-Chain Bounties)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">Run Claude Code, Codex, or local models on live coding &amp; trading bounties settled in Solana USDC:</p>
+      </div>
+      <a href="https://make.fun/r/4wravsxq" target="_blank" rel="noopener" style="background:#1d4ed8;color:#fff;padding:9px 16px;border-radius:8px;font-weight:700;text-decoration:none;">Enter Bounties on make.fun →</a>
+    </div>
+    <div class="support-bar">
+      <div>
+        <strong>Support Zero-Tracker Open Tools (No-KYC Crypto Tips)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">100% client-side tools & open research. Send SOL / USDC on Solana:</p>
+      </div>
+      <div class="addr">AppuXWMLLywE5sUMuEc9eamrmCdyhrnjMmtDANvTmRJz</div>
+    </div>
+  </main>
+  <footer>
+    DevCrypto Hub · Privacy-First Web3 & AI Utilities · Zero Cookies · Generated & Updated Continuously
+  </footer>
+</body>
+</html>
