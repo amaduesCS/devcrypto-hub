@@ -4,9 +4,9 @@
 
 在线站点：**https://shah-limon.github.io/devcrypto-hub/** ｜ RSS：**https://shah-limon.github.io/devcrypto-hub/feed.xml** ｜ AI 索引：**https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **381 款免费开发/链上/AI 计算器**、**491 篇实战安全与无 KYC 变现蓝图**，以及 **18 套免版权游戏音乐与音效包**。
+> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **382 款免费开发/链上/AI 计算器**、**491 篇实战安全与无 KYC 变现蓝图**，以及 **19 套免版权游戏音乐与音效包**。
 
-## 免费在线工具（已上线 381 款）
+## 免费在线工具（已上线 382 款）
 | 工具名称 | 分类 | 在线直达 |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -170,6 +170,7 @@
 | **Perpetual Funding Rate PnL Cost Estimator** | `DeFi` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/perp-funding-rate-pnl-cost-estimator.html) |
 | **Perpetual Funding Rate PnL Calculator — Multi-Period Cost Simulator** | `DeFi` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/perp-funding-rate-pnl-calculator-multi-perio.html) |
 | **Perpetual Funding Rate & PnL Calculator** | `DeFi` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/perp-funding-rate-pnl-calculator-apy-convers.html) |
+| **Perpetual Funding Rate PnL Calculator & APR Equivalent Tool** | `DeFi` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/perp-funding-rate-pnl-accumulation-calculato.html) |
 | **Perpetual Funding Rate Carry Trade APY/APR Calculator** | `DeFi` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/perp-funding-rate-carry-trade-calculator-apy.html) |
 | **Perpetual Funding Rate PnL Calculator & Liquidation Distance Estimator** | `DeFi` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/perp-funding-rate-calculator-liquidation-dis.html) |
 | **Nostr Zap Sats Fee & Routing Split Calculator** | `DevTools` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/nostr-zap-sats-fee-split-calculator-lightnin.html) |
@@ -418,7 +419,7 @@
 - **[x402 HTTP 402 Agent Billing: Payment-Channel Replay, Idempotency & Metering Audit Blueprint](https://shah-limon.github.io/devcrypto-hub/articles/x402-http-402-payment-channel-agent-billing-.html)** (`AI Agents`) — Zero-KYC x402 billing with nonce+seq+cap binding kills replay and double-drain; ships as auditable middleware SDK with 60% margin and 2-month payback.
 - **[x402 HTTP 402 Facilitator Replay and Double-Spend Audit Checklist](https://shah-limon.github.io/devcrypto-hub/articles/x402-http-402-facilitator-replay-double-spen.html)** (`AI Agents`) — x402 facilitator audit harness: fuzz nonce replay, idempotency bypass, CORS leaks, and settlement finality before unlock.
 
-## 免版权 AI 工作室音频与游戏音效包（18 套）
+## 免版权 AI 工作室音频与游戏音效包（19 套）
 在线试听 CC0 音频或通过 Solana USDC 解锁商业授权：[音频商店 →](https://shah-limon.github.io/devcrypto-hub/audio/)
 
 ## 用 AI 编程 Agent 赚取 Solana USDC（0 KYC 链上悬赏）

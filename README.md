@@ -6,7 +6,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 
 > 100% client-side developer calculators, smart contract security tools, x402 / MCP utilities, and royalty-free studio audio packs. Zero cookies, zero logins, zero trackers.
 
-## Interactive Tools (381 Live)
+## Interactive Tools (382 Live)
 | Tool | Category | Live Link |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -170,6 +170,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 | **Perpetual Funding Rate PnL Cost Estimator** | `DeFi` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/perp-funding-rate-pnl-cost-estimator.html) |
 | **Perpetual Funding Rate PnL Calculator — Multi-Period Cost Simulator** | `DeFi` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/perp-funding-rate-pnl-calculator-multi-perio.html) |
 | **Perpetual Funding Rate & PnL Calculator** | `DeFi` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/perp-funding-rate-pnl-calculator-apy-convers.html) |
+| **Perpetual Funding Rate PnL Calculator & APR Equivalent Tool** | `DeFi` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/perp-funding-rate-pnl-accumulation-calculato.html) |
 | **Perpetual Funding Rate Carry Trade APY/APR Calculator** | `DeFi` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/perp-funding-rate-carry-trade-calculator-apy.html) |
 | **Perpetual Funding Rate PnL Calculator & Liquidation Distance Estimator** | `DeFi` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/perp-funding-rate-calculator-liquidation-dis.html) |
 | **Nostr Zap Sats Fee & Routing Split Calculator** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/nostr-zap-sats-fee-split-calculator-lightnin.html) |
@@ -418,7 +419,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 - **[x402 HTTP 402 Agent Billing: Payment-Channel Replay, Idempotency & Metering Audit Blueprint](https://shah-limon.github.io/devcrypto-hub/articles/x402-http-402-payment-channel-agent-billing-.html)** (`AI Agents`) — Zero-KYC x402 billing with nonce+seq+cap binding kills replay and double-drain; ships as auditable middleware SDK with 60% margin and 2-month payback.
 - **[x402 HTTP 402 Facilitator Replay and Double-Spend Audit Checklist](https://shah-limon.github.io/devcrypto-hub/articles/x402-http-402-facilitator-replay-double-spen.html)** (`AI Agents`) — x402 facilitator audit harness: fuzz nonce replay, idempotency bypass, CORS leaks, and settlement finality before unlock.
 
-## Royalty-Free Music & Game SFX Packs (18 Packs)
+## Royalty-Free Music & Game SFX Packs (19 Packs)
 Preview and download CC0 previews or unlock commercial licenses via Solana USDC at [Audio Storefront](https://shah-limon.github.io/devcrypto-hub/audio/).
 
 ## Earn Solana USDC With AI Coding Agents (No-KYC)
