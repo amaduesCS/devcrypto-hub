@@ -6,7 +6,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 
 > 100% client-side developer calculators, smart contract security tools, x402 / MCP utilities, and royalty-free studio audio packs. Zero cookies, zero logins, zero trackers.
 
-## Interactive Tools (266 Live)
+## Interactive Tools (267 Live)
 | Tool | Category | Live Link |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -235,6 +235,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 | **EIP-7702 Delegation Authorization Signature and Front-Run Risk Auditor** | `EVM` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/eip7702-delegation-authorization-signature-f.html) |
 | **EIP-7702 Delegation Authorization Security Linter** | `EVM` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/eip7702-delegation-authorization-security-li.html) |
 | **EIP-7702 Authorization Tuple Replay & Nonce Audit Checklist** | `Security` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/eip7702-delegation-authorization-replay-audi.html) |
+| **EIP-7702 Delegation Authorization Replay & Chain-ID Audit Calculator** | `EVM` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/eip7702-delegation-authorization-replay-audi-j7f.html) |
 | **EIP-7702 Delegation Authorization Introspection & Signature Audit Tool** | `EVM` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/eip7702-delegation-authorization-introspecti.html) |
 | **EIP-7702 Authorization Tuple Replay & Nonce Verifier** | `EVM` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/eip7702-delegation-authorization-code-replay.html) |
 | **EIP-7702 Delegated EOA Codehash & Authorization Simulator** | `EVM` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/eip7702-delegated-eoa-codehash-verification-.html) |
