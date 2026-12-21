@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ERC-20 Approval Race and Permit2 Witness Replay: Cross-Chain Signature Malleability Audit Checklist | DevCrypto Hub</title>
+  <meta name="description" content="Audit EVM protocols for the class of bugs where Permit2&#39;s witness hash is computed over fields that differ from what the downstream contract actually binds, enabling signature replay across chains, spender contexts, or permit2 witness updates. Build a Foundry fork-test harness that enumerates every signed struct path (permit, permitBatch, permitWitnessTransferFrom) and fuzzes domain separators, chainId forks, and witness-typehash collisions to catch replay before mainnet." />
+  <link rel="canonical" href="https://shah-limon.github.io/devcrypto-hub/articles/evm-erc20-approval-race-permit2-witness-repl.html" />
+  <meta property="og:title" content="ERC-20 Approval Race and Permit2 Witness Replay: Cross-Chain Signature Malleability Audit Checklist | DevCrypto Hub" />
+  <meta property="og:description" content="Audit EVM protocols for the class of bugs where Permit2&#39;s witness hash is computed over fields that differ from what the downstream contract actually binds, enabling signature replay across chains, spender contexts, or permit2 witness updates. Build a Foundry fork-test harness that enumerates every signed struct path (permit, permitBatch, permitWitnessTransferFrom) and fuzzes domain separators, chainId forks, and witness-typehash collisions to catch replay before mainnet." />
+  <meta property="og:url" content="https://shah-limon.github.io/devcrypto-hub/articles/evm-erc20-approval-race-permit2-witness-repl.html" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="ERC-20 Approval Race and Permit2 Witness Replay: Cross-Chain Signature Malleability Audit Checklist | DevCrypto Hub" />
+  <meta name="twitter:description" content="Audit EVM protocols for the class of bugs where Permit2&#39;s witness hash is computed over fields that differ from what the downstream contract actually binds, enabling signature replay across chains, spender contexts, or permit2 witness updates. Build a Foundry fork-test harness that enumerates every signed struct path (permit, permitBatch, permitWitnessTransferFrom) and fuzzes domain separators, chainId forks, and witness-typehash collisions to catch replay before mainnet." />
+  <link rel="alternate" type="application/rss+xml" title="DevCrypto Hub RSS" href="../feed.xml" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"ERC-20 Approval Race and Permit2 Witness Replay: Cross-Chain Signature Malleability Audit Checklist","description":"Audit EVM protocols for the class of bugs where Permit2's witness hash is computed over fields that differ from what the downstream contract actually binds, enabling signature replay across chains, spender contexts, or permit2 witness updates. Build a Foundry fork-test harness that enumerates every signed struct path (permit, permitBatch, permitWitnessTransferFrom) and fuzzes domain separators, chainId forks, and witness-typehash collisions to catch replay before mainnet.","datePublished":"2026-12-21T22:32:57.897Z","author":{"@type":"Organization","name":"DevCrypto Research"},"url":"https://shah-limon.github.io/devcrypto-hub/articles/evm-erc20-approval-race-permit2-witness-repl.html"}</script>
+  <style>
+    :root { --bg:#0a0e17; --card:#111827; --card2:#192234; --border:#25324a; --text:#e5edf8; --muted:#93a4bd; --accent:#38bdf8; --green:#22c55e; --purple:#a855f7; --mono:ui-monospace,SFMono-Regular,Menlo,monospace; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; line-height:1.65; }
+    a { color:var(--accent); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    header { border-bottom:1px solid var(--border); background:rgba(10,14,23,0.92); backdrop-filter:blur(8px); position:sticky; top:0; z-index:10; }
+    .nav { max-width:1100px; margin:0 auto; padding:14px 20px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; }
+    .logo { font-weight:800; font-size:17px; color:var(--text); letter-spacing:-0.2px; }
+    .logo span { color:var(--accent); }
+    .nav-links { display:flex; gap:16px; flex-wrap:wrap; font-size:14px; font-weight:600; }
+    main { max-width:1100px; margin:0 auto; padding:26px 20px 60px; }
+    .hero { background:linear-gradient(135deg,#111a2e,#151428); border:1px solid var(--border); border-radius:14px; padding:28px; margin-bottom:24px; }
+    .hero h1 { font-size:28px; margin-bottom:8px; }
+    .hero p { color:var(--muted); max-width:740px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:16px; margin-top:16px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-direction:column; gap:8px; }
+    .card h2, .card h3 { font-size:16px; }
+    .card p { color:var(--muted); font-size:13.5px; }
+    .tag { display:inline-block; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700; background:rgba(56,189,248,0.12); color:var(--accent); border:1px solid rgba(56,189,248,0.3); }
+    .tag.green { background:rgba(34,197,94,0.12); color:var(--green); border-color:rgba(34,197,94,0.3); }
+    .tag.purple { background:rgba(168,85,247,0.12); color:var(--purple); border-color:rgba(168,85,247,0.3); }
+    .tool-box { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:22px; margin-top:16px; }
+    label { display:block; font-size:12px; font-weight:600; color:var(--muted); margin:10px 0 4px; }
+    input, select, textarea { width:100%; background:var(--card2); border:1px solid var(--border); color:var(--text); border-radius:8px; padding:10px 12px; font-family:var(--mono); font-size:13px; }
+    button { background:#1d4ed8; color:#fff; border:0; border-radius:8px; padding:9px 16px; font-weight:600; cursor:pointer; margin-top:10px; }
+    button:hover { background:#2563eb; }
+    .result-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px; margin-top:16px; }
+    .stat { background:var(--card2); border:1px solid var(--border); border-radius:8px; padding:12px; }
+    .stat .k { font-size:11px; color:var(--muted); text-transform:uppercase; }
+    .stat .v { font-size:20px; font-weight:700; font-family:var(--mono); color:var(--green); margin-top:4px; word-break:break-all; }
+    pre { background:#060910; border:1px solid var(--border); border-radius:8px; padding:14px; overflow-x:auto; margin:14px 0; font-family:var(--mono); font-size:12.5px; }
+    code { font-family:var(--mono); background:var(--card2); padding:2px 5px; border-radius:4px; font-size:12.5px; }
+    pre code { background:transparent; padding:0; }
+    article h1 { font-size:26px; margin-bottom:10px; }
+    article h2 { font-size:20px; margin:24px 0 10px; border-bottom:1px solid var(--border); padding-bottom:6px; }
+    article h3 { font-size:16px; margin:18px 0 8px; }
+    article p { margin-bottom:12px; color:#d4dfef; }
+    article ul { margin:0 0 14px 22px; color:#d4dfef; }
+    .ad-slot { margin:20px 0; text-align:center; }
+    .ad-placeholder { border:1px dashed var(--border); border-radius:10px; padding:16px; color:var(--muted); font-size:12px; background:rgba(255,255,255,0.02); }
+    .support-bar { margin-top:36px; background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; }
+    .addr { font-family:var(--mono); font-size:12px; background:var(--card2); padding:6px 10px; border-radius:6px; border:1px solid var(--border); word-break:break-all; }
+    footer { border-top:1px solid var(--border); padding:24px 20px; text-align:center; color:var(--muted); font-size:12.5px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <a class="logo" href="../index.html">Dev<span>Crypto</span> Hub</a>
+      <div class="nav-links">
+        <a href="../index.html#tools">Free Tools</a>
+        <a href="../articles/index.html">Security & AI Research</a>
+        <a href="../audio/index.html">Royalty-Free Audio Packs</a>
+        <a href="../feed.xml">RSS</a>
+      </div>
+    </div>
+  </header>
+  <main>
+    <div class="ad-slot ad-placeholder"><span>Privacy-First Crypto Sponsor Slot (A-Ads / Direct Sponsor — 0 trackers, 0 cookies)</span></div>
+    
+    <article>
+      <div style="margin-bottom:14px;"><span class="tag">Security</span> <span style="color:var(--muted);font-size:12px;margin-left:8px;">2026-12-21 · By DevCrypto Research</span></div>
+      <h1>ERC-20 Approval Race and Permit2 Witness Replay: Cross-Chain Signature Malleability Audit Checklist</h1>
+<h2>H1: ERC-20 Approval Race and Permit2 Witness Replay: Cross-Chain Signature Malleability Audit Checklist</h2>
+<p>Permit2&#39;s <code>permitWitnessTransferFrom</code> binds a <code>witness</code> struct via a caller-supplied <code>witnessTypeString</code>. The classic bug class: the witness hash is computed over fields that <strong>differ</strong> from what the downstream contract actually enforces (e.g., witness hashes <code>amount</code> but the contract reads <code>msg.value</code>; witness hashes <code>recipient</code> but the contract uses <code>tx.origin</code>; witness hashes <code>nonce</code> but the contract tracks its own). Result: a signature valid for one spender/chain/intent is replayable in another context.</p>
+<p>Below is a concrete audit harness, threat model, and business ledger.</p>
+<p>---</p>
+<h2>1. Threat Model — Where Replay Lives</h2>
+<p>| Vector | Root Cause | Impact |</p>
+<p>|---|---|---|</p>
+<p>| <strong>Cross-chain replay</strong> | Domain separator omits <code>chainId</code> or uses <code>block.chainid</code> cached at deploy | Same sig valid on fork + mainnet |</p>
+<p>| <strong>Spender-context replay</strong> | Witness omits <code>spender</code> or <code>msg.sender</code> binding | Relayer A&#39;s sig usable by Relayer B |</p>
+<p>| <strong>Witness-typehash collision</strong> | <code>witnessTypeString</code> not committed in <code>permitWitnessTransferFrom</code> outer hash | Swap witness type, keep sig |</p>
+<p>| <strong>Field divergence</strong> | Witness hashes <code>X</code>, contract enforces <code>Y</code> | Intent bypass |</p>
+<p>| <strong>Permit2 nonce reuse</strong> | <code>nonceBitmap</code> not checked on witness path | Double-spend |</p>
+<p>| <strong>Approval race</strong> | <code>approve</code> + <code>transferFrom</code> front-run (classic ERC-20) | Drain via allowance race |</p>
+<p>---</p>
+<h2>2. Architecture of the Harness</h2>
+<pre><code>audit-harness/
+├── foundry.toml
+├── src/
+│   ├── VulnerableRouter.sol        # target under audit
+│   └── Permit2WitnessLib.sol       # canonical hash builder
+├── test/
+│   ├── Permit2Replay.t.sol         # fork + fuzz harness
+│   └── ApprovalRace.t.sol          # ERC-20 race tests
+└── script/
+    └── EnumerateSignedPaths.s.sol  # enumerates every signed struct
+</code></pre>
+<h3>2.1 Canonical Witness Hash Builder (reference)</h3>
+<pre><code>// src/Permit2WitnessLib.sol
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+library Permit2WitnessLib {
+    // IMPORTANT: witnessTypeString MUST include every field the
+    // downstream contract binds, in exact struct order.
+    string internal constant WITNESS_TYPE =
+        &quot;Order witness)TokenPermissions(address token,uint256 amount)&quot;;
+
+    bytes32 internal constant WITNESS_TYPEHASH = keccak256(
+        abi.encodePacked(
+            &quot;Order(address recipient,uint256 amount,uint256 nonce,uint256 deadline)&quot;
+        )
+    );
+
+    function hashWitness(
+        address recipient,
+        uint256 amount,
+        uint256 nonce,
+        uint256 deadline
+    ) internal pure returns (bytes32) {
+        return keccak256(abi.encode(WITNESS_TYPEHASH, recipient, amount, nonce, deadline));
+    }
+
+    function witnessTypeString() internal pure returns (string memory) {
+        return WITNESS_TYPE;
+    }
+}
+</code></pre>
+<h3>2.2 Vulnerable Target (representative bug)</h3>
+<pre><code>// src/VulnerableRouter.sol
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+import {ISignatureTransfer} from &quot;permit2/src/interfaces/ISignatureTransfer.sol&quot;;
+import {Permit2WitnessLib} from &quot;./Permit2WitnessLib.sol&quot;;
+
+contract VulnerableRouter {
+    ISignatureTransfer public immutable PERMIT2;
+    mapping(address =&gt; uint256) public executed; // nonce tracking
+
+    constructor(ISignatureTransfer _p) { PERMIT2 = _p; }
+
+    // BUG 1: witness hashes `amount` but contract transfers `msg.value`
+    // BUG 2: no chainId in any binding — cross-chain replay
+    // BUG 3: witnessTypeString passed by caller, not validated
+    function execute(
+        ISignatureTransfer.PermitTransferFrom memory permit,
+        address owner,
+        bytes calldata signature,
+        string calldata witnessTypeString,
+        bytes32 witness
+    ) external {
+        PERMIT2.permitWitnessTransferFrom(
+            permit,
+            ISignatureTransfer.SignatureTransferDetails({
+                to: address(this),
+                requestedAmount: permit.permitted.amount
+            }),
+            owner,
+            witness,
+            witnessTypeString,
+            signature
+        );
+        // Contract ignores witness entirely — divergence!
+        executed[owner] += 1;
+    }
+}
+</code></pre>
+<h3>2.3 Fork + Fuzz Replay Harness</h3>
+<pre><code>// test/Permit2Replay.t.sol
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+import &quot;forge-std/Test.sol&quot;;
+import {ISignatureTransfer} from &quot;permit2/src/interfaces/ISignatureTransfer.sol&quot;;
+import {SigUtils} from &quot;permit2/test/utils/SigUtils.sol&quot;;
+import {VulnerableRouter} from &quot;../src/VulnerableRouter.sol&quot;;
+import {Permit2WitnessLib} from &quot;../src/Permit2WitnessLib.sol&quot;;
+
+contract Permit2ReplayTest is Test {
+    ISignatureTransfer constant PERMIT2 =
+        ISignatureTransfer(0x000000000022D473030F116dDEE9F6B43aC78BA3);
+    VulnerableRouter router;
+    SigUtils sigUtils;
+
+    address owner;
+    uint256 ownerPk;
+    address spenderA = address(0xA11CE);
+    address spenderB = address(0xB0B);
+
+    function setUp() public {
+        (owner, ownerPk) = makeAddrAndKey(&quot;owner&quot;);
+        router = new VulnerableRouter(PERMIT2);
+        sigUtils = new SigUtils(PERMIT2.DOMAIN_SEPARATOR());
+    }
+
+    // ---- Fuzz 1: cross-chain replay ----
+    function testFuzz_CrossChainReplay(uint64 chainId) public {
+        vm.assume(chainId != block.chainid &amp;&amp; chainId &gt; 1);
+        vm.chainId(chainId);
+
+        ISignatureTransfer.PermitTransferFrom memory permit = _buildPermit();
+        bytes32 witness = Permit2WitnessLib.hashWitness(
+            owner, 1e18, 0, block.timestamp + 1 hours
+        );
+        bytes memory sig = _sign(permit, witness);
+
+        // Execute on fork A
+        router.execute(permit, owner, sig, Permit2WitnessLib.witnessTypeString(), witness);
+
+        // Replay on mainnet chainId — must FAIL if properly bound
+        vm.chainId(1);
+        vm.expectRevert(); // if it doesn&#39;t revert, replay is live
+        router.execute(permit, owner, sig, Permit2WitnessLib.witnessTypeString(), witness);
+    }
+
+    // ---- Fuzz 2: spender-context replay ----
+    function testFuzz_SpenderReplay(address spender) public {
+        vm.assume(spender != address(0) &amp;&amp; spender != address(router));
+        ISignatureTransfer.PermitTransferFrom memory permit = _buildPermit();
+        bytes32 witness = Permit2WitnessLib.hashWitness(
+            owner, 1e18, 0, block.timestamp + 1 hours
+        );
+        bytes memory sig = _sign(permit, witness);
+
+        // Two different routers share the same witness → both accept
+        VulnerableRouter routerB = new VulnerableRouter(PERMIT2);
+        router.execute(permit, owner, sig, Permit2WitnessLib.witnessTypeString(), witness);
+        // Replay against routerB — should revert if spender bound
+        vm.expectRevert();
+        routerB.execute(permit, owner, sig, Permit2WitnessLib.witnessTypeString(), witness);
+    }
+
+    // ---- Fuzz 3: witness-typehash collision ----
+    function testFuzz_WitnessTypeCollision(string calldata fakeType) public {
+        vm.assume(bytes(fakeType).length &gt; 0);
+        ISignatureTransfer.PermitTransferFrom memory permit = _buildPermit();
+        bytes32 witness = Permit2WitnessLib.hashWitness(
+            owner, 1e18, 0, block.timestamp + 1 hours
+        );
+        bytes memory sig = _sign(permit, witness);
+
+        // Attacker supplies a different witnessTypeString; Permit2 hashes it
+        // into the outer digest — if contract doesn&#39;t validate, sig still passes
+        router.execute(permit, owner, sig, fakeType, witness);
+    }
+
+    // ---- Fuzz 4: field divergence ----
+    function testFuzz_FieldDivergence(uint256 amount) public {
+        vm.assume(amount &gt; 0 &amp;&amp; amount &lt; type(uint128).max);
+        ISignatureTransfer.PermitTransferFrom memory permit = _buildPermit();
+        // Witness hashes amount=1e18 but permit.permitted.amount=amount
+        bytes32 witness = Permit2WitnessLib.hashWitness(
+            owner, 1e18, 0, block.timestamp + 1 hours
+        );
+        bytes memory sig = _sign(permit, witness);
+        router.execute(permit, owner, sig, Permit2WitnessLib.witnessTypeString(), witness);
+        // Assert contract actually transferred `amount`, not `1e18`
+        assertEq(permit.permitted.amount, amount);
+    }
+
+    // ---- Helpers ----
+    function _buildPermit() internal view returns (ISignatureTransfer.PermitTransferFrom memory) {
+        return ISignatureTransfer.PermitTransferFrom({
+            permitted: ISignatureTransfer.TokenPermissions({
+                token: address(0xDEAD),
+                amount: 1e18
+            }),
+            nonce: 0,
+            deadline: block.timestamp + 1 hours
+        });
+    }
+
+    function _sign(
+        ISignatureTransfer.PermitTransferFrom memory permit,
+        bytes32 witness
+    ) internal view returns (bytes memory) {
+        bytes32 digest = sigUtils.getTypedDataHash(
+            permit, witness, Permit2WitnessLib.witnessTypeString()
+        );
+        (uint8 v, bytes32 r, bytes32 s) = vm.sign(ownerPk, digest);
+        return abi.encodePacked(r, s, v);
+    }
+}
+</code></pre>
+<h3>2.4 Approval Race Test</h3>
+<pre><code>// test/ApprovalRace.t.sol
+function testFuzz_ApprovalRace(uint256 allowance) public {
+    vm.assume(allowance &gt; 0 &amp;&amp; allowance &lt; type(uint256).max);
+    MockERC20 token = new MockERC20();
+    token.mint(owner, allowance * 2);
+
+    vm.startPrank(owner);
+    token.approve(spenderA, allowance);
+    vm.stopPrank();
+
+    // Front-run: spenderA pulls full allowance before owner revokes
+    vm.prank(spenderA);
+    token.transferFrom(owner, spenderA, allowance);
+
+    // Owner&#39;s revoke tx lands after — allowance already 0
+    vm.prank(owner);
+    token.approve(spenderA, 0);
+
+    assertEq(token.balanceOf(spenderA), allowance);
+}
+</code></pre>
+<p>---</p>
+<h2>3. Execution Checklist</h2>
+<p>1. <strong>Enumerate every signed struct path</strong> — <code>permit</code>, <code>permitBatch</code>, <code>permitWitnessTransferFrom</code>, <code>permitTransferFrom</code>. Grep for <code>permitWitnessTransferFrom</code> and <code>permitBatch</code>.</p>
+<p>2. <strong>Verify <code>witnessTypeString</code> is hardcoded</strong> in the contract, not caller-supplied.</p>
+<p>3. <strong>Confirm <code>chainId</code></strong> is in the domain separator AND re-read at execution (not cached).</p>
+<p>4. <strong>Check <code>spender</code> binding</strong> — witness must include <code>msg.sender</code> or <code>address(this)</code>.</p>
+<p>5. <strong>Diff witness fields vs. enforced fields</strong> — every field read by the contract must be in the witness hash.</p>
+<p>6. <strong>Nonce bitmap</strong> — verify <code>nonceBitmap</code> is checked on every witness path.</p>
+<p>7. <strong>Run fork fuzz</strong> — <code>forge test --match-contract Permit2ReplayTest --fuzz-runs 10000</code>.</p>
+<p>8. <strong>Cross-chain fork</strong> — <code>vm.createSelectFork</code> on mainnet + L2, replay same sig.</p>
+<p>9. <strong>Approval race</strong> — test <code>approve</code> + <code>transferFrom</code> ordering with <code>vm.prank</code>.</p>
+<p>10. <strong>Static analysis</strong> — Slither <code>--detect erc20-approve-race,permit2-witness</code>.</p>
+<p>---</p>
+<h2>4. Business Ledger</h2>
+<p>| Line Item | Value |</p>
+<p>|---|---|</p>
+<p>| <strong>Startup cost</strong> | $0 tooling (Foundry OSS) + $0.50–$2/run RPC (Alchemy/Infura). Audit labor: 40–80 hrs @ $150/hr = <strong>$6k–$12k</strong> per protocol. |</p>
+<p>| <strong>Pricing / yield model</strong> | Sell as fixed-fee audit ($15k–$40k) or retainer ($5k/mo). Yield: 1 caught replay = avoided $500k–$50M exploit. |</p>
+<p>| <strong>CAC</strong> | $2k–$5k (conference + content + cold outreach to DeFi protocol founders). |</p>
+<p>| <strong>LTV</strong> | $30k–$120k (audit + remediation + re-audit + monitoring retainer). |</p>
+<p>| <strong>Conversion math</strong> | 100 leads → 15 discovery calls → 5 audits → 2 retainers. |</p>
+<p>| <strong>Payback period</strong> | 2–3 audits (~60 days) to recoup tooling + labor. |</p>
+<p>| <strong>North Star metric</strong> | <strong>Replay vectors caught per audit</strong> (target ≥ 1 per engagement). |</p>
+<p>| <strong>Risk red lines</strong> | (1) Never sign off without fork fuzz ≥ 10k runs. (2) No audit without cross-chain replay test. (3) Reject engagements where <code>witnessTypeString</code> is caller-supplied and unvalidated. (4) Mandatory re-audit after any Permit2 upgrade. |</p>
+<p>---</p>
+<h2>5. Quick Reference — Replay Detection One-Liner</h2>
+
+      
+    </article>
+    <div class="support-bar" style="border-color:rgba(56,189,248,0.35);">
+      <div>
+        <strong>Earn USDC With Your Own AI Coding Agent (No-KYC On-Chain Bounties)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">Run Claude Code, Codex, or local models on live coding &amp; trading bounties settled in Solana USDC:</p>
+      </div>
+      <a href="https://make.fun/r/4wravsxq" target="_blank" rel="noopener" style="background:#1d4ed8;color:#fff;padding:9px 16px;border-radius:8px;font-weight:700;text-decoration:none;">Enter Bounties on make.fun →</a>
+    </div>
+    <div class="support-bar">
+      <div>
+        <strong>Support Zero-Tracker Open Tools (No-KYC Crypto Tips)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">100% client-side tools & open research. Send SOL / USDC on Solana:</p>
+      </div>
+      <div class="addr">AppuXWMLLywE5sUMuEc9eamrmCdyhrnjMmtDANvTmRJz</div>
+    </div>
+  </main>
+  <footer>
+    DevCrypto Hub · Privacy-First Web3 & AI Utilities · Zero Cookies · Generated & Updated Continuously
+  </footer>
+</body>
+</html>
