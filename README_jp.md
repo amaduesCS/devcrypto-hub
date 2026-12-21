@@ -4,9 +4,9 @@
 
 ライブサイト: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah-limon.github.io/devcrypto-hub/feed.xml** | AIインデックス: **https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% ブラウザ完結・登録不要・Cookieゼロ。**108 個の開発者ツール**、**108 本のセキュリティ・AI収益化ガイド**、**9 セットのロイヤリティフリー音源**を無料公開中。
+> 100% ブラウザ完結・登録不要・Cookieゼロ。**109 個の開発者ツール**、**108 本のセキュリティ・AI収益化ガイド**、**9 セットのロイヤリティフリー音源**を無料公開中。
 
-## インタラクティブツール一覧 (108)
+## インタラクティブツール一覧 (109)
 - **[Solana Lamports, SOL & Priority Fee Calculator](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html)** (`Solana`) — Convert SOL to Lamports, estimate Solana compute unit priority fees in micro-lamports, and calculate USD cost instantly.
 - **[EVM Wei / Gwei / ETH & Gas Cost Calculator](https://shah-limon.github.io/devcrypto-hub/tools/evm-gas-calculator.html)** (`EVM / Solidity`) — Convert Wei, Gwei, and ETH accurately and estimate EIP-1559 Ethereum, Base, and Arbitrum transaction gas costs.
 - **[DeFi Impermanent Loss & APY/APR Compounding Calculator](https://shah-limon.github.io/devcrypto-hub/tools/defi-il-calculator.html)** (`DeFi Math`) — Simulate Uniswap v2/v3 / Raydium 50-50 liquidity pool impermanent loss vs HODL and compute exact daily compounding APY.
@@ -83,6 +83,7 @@
 - **[EVM Storage Slot Layout Calculator (Solidity Inheritance)](https://shah-limon.github.io/devcrypto-hub/tools/evm-storage-slot-layout-calculator-solidity-.html)** (`DevTools`) — Paste Solidity contract source or state variable declarations to compute exact EVM storage slot indices, offsets, and packing — including inherited contracts — and catch unsafe layout assumptions before upgrades.
 - **[EVM Storage Slot Calculator & Solidity Layout Mapper](https://shah-limon.github.io/devcrypto-hub/tools/evm-storage-slot-calculator-solidity-layout-.html)** (`EVM`) — Visualize and calculate Solidity contract storage layout slot-by-slot, see exact slot assignments for state variables, inheritance chains, and upgrade storage gaps — free client-side tool for auditors and Solidity devs.
 - **[EVM Storage Slot Collision & Upgrade Layout Auditor](https://shah-limon.github.io/devcrypto-hub/tools/evm-slot-storage-layout-collision-auditor.html)** (`Security`) — Paste Solidity contract storage to visualize slot-by-slot layout across parent/child upgrade contracts and instantly detect variable collisions, padding gaps, and ordering mismatches that cause silent data corruption.
+- **[MEV Bundle Profitability Simulator](https://shah-limon.github.io/devcrypto-hub/tools/evm-mev-bundle-profitability-simulator.html)** (`DeFi`) — Simulate EVM MEV bundle execution with gas costs, priority fees, and revert risk to estimate net profit per block opportunity before submitting bundles.
 - **[EVM Gas Cost Calculator & ERC-20 Operation Budget Optimizer](https://shah-limon.github.io/devcrypto-hub/tools/evm-erc20-gas-cost-calculator-optimization.html)** (`DevTools`) — Free browser-based calculator that estimates exact EVM gas costs for every ERC-20 operation (transfer, approve, transferFrom, permit) and shows L1 data blob costs post-Dencun, helping developers budget and optimize transaction spending.
 - **[EVM Deployment Bytecode Verification Diff Checker](https://shah-limon.github.io/devcrypto-hub/tools/evm-deployment-bytecode-verification-diff-ch.html)** (`EVM`) — Paste two EVM deployment bytecode strings to instantly detect differing opcode ranges, auto-strip constructor arguments, decode PUSH opcodes, and highlight constructor argument boundaries to verify contract deployments match across chains.
 - **[EIP-7702 Delegation Designator Gas Calculator & Safety Checker](https://shah-limon.github.io/devcrypto-hub/tools/evm-delegation-designator-eip7702-calculator.html)** (`EVM`) — Calculate the exact gas overhead of an EIP-7702 authorization tuple, preview delegation effects on any EOA, and validate designator safety before signing — entirely client-side.
