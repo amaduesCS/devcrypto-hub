@@ -4,9 +4,9 @@
 
 ライブサイト: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah-limon.github.io/devcrypto-hub/feed.xml** | AIインデックス: **https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% ブラウザ完結・登録不要・Cookieゼロ。**468 個の開発者ツール**、**630 本のセキュリティ・AI収益化ガイド**、**22 セットのロイヤリティフリー音源**を無料公開中。
+> 100% ブラウザ完結・登録不要・Cookieゼロ。**469 個の開発者ツール**、**630 本のセキュリティ・AI収益化ガイド**、**22 セットのロイヤリティフリー音源**を無料公開中。
 
-## インタラクティブツール一覧 (468)
+## インタラクティブツール一覧 (469)
 - **[Solana Lamports, SOL & Priority Fee Calculator](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html)** (`Solana`) — Convert SOL to Lamports, estimate Solana compute unit priority fees in micro-lamports, and calculate USD cost instantly.
 - **[EVM Wei / Gwei / ETH & Gas Cost Calculator](https://shah-limon.github.io/devcrypto-hub/tools/evm-gas-calculator.html)** (`EVM / Solidity`) — Convert Wei, Gwei, and ETH accurately and estimate EIP-1559 Ethereum, Base, and Arbitrum transaction gas costs.
 - **[DeFi Impermanent Loss & APY/APR Compounding Calculator](https://shah-limon.github.io/devcrypto-hub/tools/defi-il-calculator.html)** (`DeFi Math`) — Simulate Uniswap v2/v3 / Raydium 50-50 liquidity pool impermanent loss vs HODL and compute exact daily compounding APY.
@@ -120,6 +120,7 @@
 - **[Solana Token-2022 Extension Cost & Fee Estimator](https://shah-limon.github.io/devcrypto-hub/tools/solana-token-2022-extension-cost-fee-estimat.html)** (`Solana`) — Estimate rent, per-transfer overhead, and compute-unit cost differences between SPL Token and Token-2022 programs with selected extensions before minting.
 - **[Token-2022 Extension Compatibility Matrix Checker](https://shah-limon.github.io/devcrypto-hub/tools/solana-token-2022-extension-compatibility-ma.html)** (`Solana`) — Instantly check which Token-2022 extensions are supported by SPL Token program CPI, Anchor, Jupiter, and major DeFi protocols so you avoid broken integrations before launch.
 - **[Solana Token-2022 Extension Compatibility Matrix Checker](https://shah-limon.github.io/devcrypto-hub/tools/solana-token-2022-extension-compatibility-ma-905.html)** (`Solana`) — Instantly check which Token-2022 extensions are supported by major Solana DEXes, bridges, wallets, and tooling to avoid incompatible token deployment issues.
+- **[Token-2022 Extension Compatibility Inspector](https://shah-limon.github.io/devcrypto-hub/tools/solana-token-2022-extension-compatibility-in.html)** (`Solana`) — Instantly paste any SPL Token-2022 mint address to decode its on-chain extension bitmask, list active extensions with parameters, and flag incompatibilities with common wallets, bridges, and DeFi protocols.
 - **[Token-2022 Extension Compatibility Checker](https://shah-limon.github.io/devcrypto-hub/tools/solana-token-2022-extension-compatibility-ch.html)** (`Solana`) — Instantly check which SPL Token-2022 extensions are present in a token mint address and verify compatibility with major DEX aggregators, wallets, and bridges before integrating.
 - **[Token-2022 Extension Compatibility Checker](https://shah-limon.github.io/devcrypto-hub/tools/solana-token-2022-extension-compatibility-ch-oab.html)** (`Solana`) — Instantly check which SPL Token-2022 extensions break compatibility with Raydium, Orca, Jupiter, Phantom wallet, and other major Solana protocols before you mint.
 - **[Solana Token-2022 Extension Inspector — Decode Transfer Hooks, Permanent Delegate & Confidential Transfer Byte Layout](https://shah-limon.github.io/devcrypto-hub/tools/solana-token-2022-extension-byte-layout-inspecto.html)** (`Solana`) — Paste any Solana mint or token account address to instantly decode all active Token-2022 extensions, detect incompatible extension combinations, and visualize the on-chain byte layout — no wallet connect required.
