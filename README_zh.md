@@ -4,9 +4,9 @@
 
 在线站点：**https://shah-limon.github.io/devcrypto-hub/** ｜ RSS：**https://shah-limon.github.io/devcrypto-hub/feed.xml** ｜ AI 索引：**https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **146 款免费开发/链上/AI 计算器**、**146 篇实战安全与无 KYC 变现蓝图**，以及 **10 套免版权游戏音乐与音效包**。
+> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **147 款免费开发/链上/AI 计算器**、**146 篇实战安全与无 KYC 变现蓝图**，以及 **10 套免版权游戏音乐与音效包**。
 
-## 免费在线工具（已上线 146 款）
+## 免费在线工具（已上线 147 款）
 | 工具名称 | 分类 | 在线直达 |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -44,6 +44,7 @@
 | **Token-2022 Metadata On-Chain Validation & JSON Preview Tool** | `Solana` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-token2022-metadata-json-validation-pr.html) |
 | **Solana Token-2022 Metadata & Creator Fee On-Chain Cost Estimator** | `Solana` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-token2022-metadata-creator-fee-calcul.html) |
 | **Token-2022 Interest-Bearing Mint APY & Accrual Auditor** | `Solana` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-token2022-interest-bearing-mint-apy-a.html) |
+| **Solana Token-2022 Confidential Transfer Proof Verifier & Parameter Validator** | `Solana` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-token2022-confidential-transfer-proof.html) |
 | **Token-2022 Account State Borsh Layout Visualizer & Extension Decoder** | `Solana` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-token2022-account-state-borsh-layout-.html) |
 | **Token-2022 Transfer Fee Queue & Throttle Calculator** | `Solana` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-token-2022-transfer-queue-throttle-ca.html) |
 | **Token-2022 Transfer Fee Withheld Amount Calculator & Audit** | `Solana` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-token-2022-transfer-fee-withheld-amou.html) |
