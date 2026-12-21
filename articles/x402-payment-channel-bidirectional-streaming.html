@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bidirectional Payment Channel State Desync &amp; Forced-Close Race Condition Audit for x402 AI Agent Micro-Billing | DevCrypto Hub</title>
+  <meta name="description" content="Audit the 402→payment→settlement lifecycle in x402 bidirectional channels where both client and server agents can push credits, identifying state-machine desync vectors that allow a malicious agent to forge an outdated commitment state during forced close. Build a reusable fuzzing harness that interleaves channel updates at network jitter boundaries and produces a deterministic reproducible exploit trace for each divergence class found." />
+  <link rel="canonical" href="https://shah-limon.github.io/devcrypto-hub/articles/x402-payment-channel-bidirectional-streaming.html" />
+  <meta property="og:title" content="Bidirectional Payment Channel State Desync &amp; Forced-Close Race Condition Audit for x402 AI Agent Micro-Billing | DevCrypto Hub" />
+  <meta property="og:description" content="Audit the 402→payment→settlement lifecycle in x402 bidirectional channels where both client and server agents can push credits, identifying state-machine desync vectors that allow a malicious agent to forge an outdated commitment state during forced close. Build a reusable fuzzing harness that interleaves channel updates at network jitter boundaries and produces a deterministic reproducible exploit trace for each divergence class found." />
+  <meta property="og:url" content="https://shah-limon.github.io/devcrypto-hub/articles/x402-payment-channel-bidirectional-streaming.html" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Bidirectional Payment Channel State Desync &amp; Forced-Close Race Condition Audit for x402 AI Agent Micro-Billing | DevCrypto Hub" />
+  <meta name="twitter:description" content="Audit the 402→payment→settlement lifecycle in x402 bidirectional channels where both client and server agents can push credits, identifying state-machine desync vectors that allow a malicious agent to forge an outdated commitment state during forced close. Build a reusable fuzzing harness that interleaves channel updates at network jitter boundaries and produces a deterministic reproducible exploit trace for each divergence class found." />
+  <link rel="alternate" type="application/rss+xml" title="DevCrypto Hub RSS" href="../feed.xml" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Bidirectional Payment Channel State Desync & Forced-Close Race Condition Audit for x402 AI Agent Micro-Billing","description":"Audit the 402→payment→settlement lifecycle in x402 bidirectional channels where both client and server agents can push credits, identifying state-machine desync vectors that allow a malicious agent to forge an outdated commitment state during forced close. Build a reusable fuzzing harness that interleaves channel updates at network jitter boundaries and produces a deterministic reproducible exploit trace for each divergence class found.","datePublished":"2026-12-21T21:18:03.198Z","author":{"@type":"Organization","name":"DevCrypto Research"},"url":"https://shah-limon.github.io/devcrypto-hub/articles/x402-payment-channel-bidirectional-streaming.html"}</script>
+  <style>
+    :root { --bg:#0a0e17; --card:#111827; --card2:#192234; --border:#25324a; --text:#e5edf8; --muted:#93a4bd; --accent:#38bdf8; --green:#22c55e; --purple:#a855f7; --mono:ui-monospace,SFMono-Regular,Menlo,monospace; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; line-height:1.65; }
+    a { color:var(--accent); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    header { border-bottom:1px solid var(--border); background:rgba(10,14,23,0.92); backdrop-filter:blur(8px); position:sticky; top:0; z-index:10; }
+    .nav { max-width:1100px; margin:0 auto; padding:14px 20px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; }
+    .logo { font-weight:800; font-size:17px; color:var(--text); letter-spacing:-0.2px; }
+    .logo span { color:var(--accent); }
+    .nav-links { display:flex; gap:16px; flex-wrap:wrap; font-size:14px; font-weight:600; }
+    main { max-width:1100px; margin:0 auto; padding:26px 20px 60px; }
+    .hero { background:linear-gradient(135deg,#111a2e,#151428); border:1px solid var(--border); border-radius:14px; padding:28px; margin-bottom:24px; }
+    .hero h1 { font-size:28px; margin-bottom:8px; }
+    .hero p { color:var(--muted); max-width:740px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:16px; margin-top:16px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-direction:column; gap:8px; }
+    .card h2, .card h3 { font-size:16px; }
+    .card p { color:var(--muted); font-size:13.5px; }
+    .tag { display:inline-block; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700; background:rgba(56,189,248,0.12); color:var(--accent); border:1px solid rgba(56,189,248,0.3); }
+    .tag.green { background:rgba(34,197,94,0.12); color:var(--green); border-color:rgba(34,197,94,0.3); }
+    .tag.purple { background:rgba(168,85,247,0.12); color:var(--purple); border-color:rgba(168,85,247,0.3); }
+    .tool-box { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:22px; margin-top:16px; }
+    label { display:block; font-size:12px; font-weight:600; color:var(--muted); margin:10px 0 4px; }
+    input, select, textarea { width:100%; background:var(--card2); border:1px solid var(--border); color:var(--text); border-radius:8px; padding:10px 12px; font-family:var(--mono); font-size:13px; }
+    button { background:#1d4ed8; color:#fff; border:0; border-radius:8px; padding:9px 16px; font-weight:600; cursor:pointer; margin-top:10px; }
+    button:hover { background:#2563eb; }
+    .result-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px; margin-top:16px; }
+    .stat { background:var(--card2); border:1px solid var(--border); border-radius:8px; padding:12px; }
+    .stat .k { font-size:11px; color:var(--muted); text-transform:uppercase; }
+    .stat .v { font-size:20px; font-weight:700; font-family:var(--mono); color:var(--green); margin-top:4px; word-break:break-all; }
+    pre { background:#060910; border:1px solid var(--border); border-radius:8px; padding:14px; overflow-x:auto; margin:14px 0; font-family:var(--mono); font-size:12.5px; }
+    code { font-family:var(--mono); background:var(--card2); padding:2px 5px; border-radius:4px; font-size:12.5px; }
+    pre code { background:transparent; padding:0; }
+    article h1 { font-size:26px; margin-bottom:10px; }
+    article h2 { font-size:20px; margin:24px 0 10px; border-bottom:1px solid var(--border); padding-bottom:6px; }
+    article h3 { font-size:16px; margin:18px 0 8px; }
+    article p { margin-bottom:12px; color:#d4dfef; }
+    article ul { margin:0 0 14px 22px; color:#d4dfef; }
+    .ad-slot { margin:20px 0; text-align:center; }
+    .ad-placeholder { border:1px dashed var(--border); border-radius:10px; padding:16px; color:var(--muted); font-size:12px; background:rgba(255,255,255,0.02); }
+    .support-bar { margin-top:36px; background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; }
+    .addr { font-family:var(--mono); font-size:12px; background:var(--card2); padding:6px 10px; border-radius:6px; border:1px solid var(--border); word-break:break-all; }
+    footer { border-top:1px solid var(--border); padding:24px 20px; text-align:center; color:var(--muted); font-size:12.5px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <a class="logo" href="../index.html">Dev<span>Crypto</span> Hub</a>
+      <div class="nav-links">
+        <a href="../index.html#tools">Free Tools</a>
+        <a href="../articles/index.html">Security & AI Research</a>
+        <a href="../audio/index.html">Royalty-Free Audio Packs</a>
+        <a href="../feed.xml">RSS</a>
+      </div>
+    </div>
+  </header>
+  <main>
+    <div class="ad-slot ad-placeholder"><span>Privacy-First Crypto Sponsor Slot (A-Ads / Direct Sponsor — 0 trackers, 0 cookies)</span></div>
+    
+    <article>
+      <div style="margin-bottom:14px;"><span class="tag">Security</span> <span style="color:var(--muted);font-size:12px;margin-left:8px;">2026-12-21 · By DevCrypto Research</span></div>
+      <h1>Bidirectional Payment Channel State Desync &amp; Forced-Close Race Condition Audit for x402 AI Agent Micro-Billing</h1>
+<h2>Architecture Overview</h2>
+<p>The x402 protocol extends HTTP 402 Payment Required into a machine-to-machine micro-billing layer where AI agents negotiate payment channels over bidirectional credit flows. Unlike unidirectional Lightning-style channels, x402 channels permit <strong>both</strong> the client agent and server agent to push signed commitment updates, creating a bilateral state machine with two independent update streams that must converge deterministically.</p>
+<p>The critical attack surface emerges during <strong>forced close</strong>: when either agent broadcasts a commitment transaction on-chain, the counterparty has a challenge window to dispute fraudulent state. If state-machine desync allows a malicious agent to construct a commitment transaction from an outdated local view while the counterparty believes a newer state exists, the attacker can steal funds.</p>
+<h3>Channel State Machine (Simplified)</h3>
+<pre><code>┌─────────┐    OPEN     ┌──────────┐   UPDATE    ┌──────────────┐
+│ CLOSING │◄───────────►│ ACTIVE   │◄───────────►│ SYNCING      │
+└─────────┘             └──────────┘             └──────────────┘
+     │                        │                        │
+     │ FORCED_CLOSE           │ MUTUAL_CLOSE           │ DESYNC_DETECTED
+     ▼                        ▼                        ▼
+┌──────────┐           ┌──────────┐            ┌──────────────┐
+│ CHALLENGE│           │ SETTLED  │            │ RESYNC       │
+│ WINDOW   │           └──────────┘            └──────────────┘
+└──────────┘
+</code></pre>
+<h2>Core Vulnerability Classes</h2>
+<p>1. <strong>Stale Commitment Broadcast</strong>: Agent A broadcasts commitment N-1 while believing state N is current</p>
+<p>2. <strong>Concurrent Update Collision</strong>: Both agents push updates simultaneously; neither acknowledges the other&#39;s state</p>
+<p>3. <strong>Challenge Window Exploit</strong>: Agent broadcasts a valid-but-old state, forcing counterparty to discover desync during the 16-block challenge window</p>
+<p>4. <strong>Credit Double-Spend</strong>: Bidirectional credits allow agent to sign a state that credits itself twice from the same source transaction</p>
+<h2>Bidirectional Channel State Implementation</h2>
+<pre><code>import hashlib
+import time
+from dataclasses import dataclass, field
+from enum import Enum
+from typing import Optional
+import ecdsa
+
+class ChannelState(Enum):
+    ACTIVE = &quot;active&quot;
+    SYNCING = &quot;syncing&quot;
+    CLOSING = &quot;closing&quot;
+    CHALLENGE = &quot;challenge&quot;
+    SETTLED = &quot;settled&quot;
+
+class UpdateDirection(Enum):
+    CLIENT_TO_SERVER = &quot;c2s&quot;
+    SERVER_TO_CLIENT = &quot;s2c&quot;
+
+@dataclass
+class CommitmentState:
+    channel_id: bytes
+    nonce: int
+    client_balance: int  # in wei
+    server_balance: int  # in wei
+    client_pending_credits: list[bytes]  # tx hashes
+    server_pending_credits: list[bytes]
+    merkle_root: bytes
+    signature: Optional[bytes] = None
+
+    def serialize(self) -&gt; bytes:
+        return (
+            self.channel_id
+            + self.nonce.to_bytes(8, &#39;big&#39;)
+            + self.client_balance.to_bytes(16, &#39;big&#39;)
+            + self.server_balance.to_bytes(16, &#39;big&#39;)
+            + self.merkle_root
+        )
+
+    def commit_hash(self) -&gt; bytes:
+        return hashlib.sha256(self.serialize()).digest()
+
+@dataclass
+class BidirectionalChannel:
+    channel_id: bytes
+    funding_tx: bytes
+    total_capacity: int
+    client_balance: int
+    server_balance: int
+    local_nonce: int = 0
+    remote_nonce: int = 0
+    state: ChannelState = ChannelState.ACTIVE
+    local_commitment: Optional[CommitmentState] = None
+    remote_commitment: Optional[CommitmentState] = None
+    pending_updates: list[CommitmentState] = field(default_factory=list)
+    challenge_window_blocks: int = 16
+
+    def create_commitment(self, direction: UpdateDirection) -&gt; CommitmentState:
+        &quot;&quot;&quot;Generate a new commitment state for the given update direction.&quot;&quot;&quot;
+        self.local_nonce += 1
+        merkle_leaves = [
+            hashlib.sha256(b&quot;client_bal:&quot; + self.client_balance.to_bytes(16, &#39;big&#39;)).digest(),
+            hashlib.sha256(b&quot;server_bal:&quot; + self.server_balance.to_bytes(16, &#39;big&#39;)).digest(),
+            hashlib.sha256(b&quot;nonce:&quot; + self.local_nonce.to_bytes(8, &#39;big&#39;)).digest(),
+        ]
+        merkle_root = self._compute_merkle_root(merkle_leaves)
+
+        return CommitmentState(
+            channel_id=self.channel_id,
+            nonce=self.local_nonce,
+            client_balance=self.client_balance,
+            server_balance=self.server_balance,
+            client_pending_credits=[],
+            server_pending_credits=[],
+            merkle_root=merkle_root,
+        )
+
+    def _compute_merkle_root(self, leaves: list[bytes]) -&gt; bytes:
+        while len(leaves) &gt; 1:
+            leaves = [
+                hashlib.sha256(leaves[i] + leaves[i+1]).digest()
+                for i in range(0, len(leaves) - 1, 2)
+            ]
+        return leaves[0] if leaves else b&#39;\x00&#39; * 32
+</code></pre>
+<h2>Race Condition: Network Jitter Boundary Exploit</h2>
+<p>The core desync vector exploits the window between when an agent <strong>sends</strong> a commitment update and when it <strong>receives acknowledgment</strong>. Under network jitter, both agents may believe they are the sole updater.</p>
+<pre><code>import asyncio
+import random
+from dataclasses import dataclass
+
+@dataclass
+class NetworkCondition:
+    latency_ms: tuple[int, int] = (50, 500)  # min, max jitter
+    packet_loss_rate: float = 0.05
+    reorder_rate: float = 0.02
+
+class RaceConditionExploiter:
+    &quot;&quot;&quot;
+    Exploits the gap between commitment send and ACK receipt.
+    Both agents can create commitment N+1 simultaneously,
+    each believing the other will yield.
+    &quot;&quot;&quot;
+
+    def __init__(self, channel: BidirectionalChannel, net_cond: NetworkCondition):
+        self.channel = channel
+        self.net_cond = net_cond
+        self.exploit_traces: list[dict] = []
+
+    async def simulate_concurrent_update(self) -&gt; Optional[dict]:
+        &quot;&quot;&quot;
+        Simulate both agents pushing updates within the same RTT window.
+        Returns exploit trace if desync detected.
+        &quot;&quot;&quot;
+        # Agent A creates commitment
+        client_commitment = self.channel.create_commitment(UpdateDirection.CLIENT_TO_SERVER)
+        client_commitment.signature = self._sign(client_commitment)
+
+        # Network jitter: delay delivery of client&#39;s update
+        jitter_delay = random.randint(*self.net_cond.latency_ms) / 1000.0
+
+        # Agent B creates commitment BEFORE receiving A&#39;s update
+        # (race window = jitter_delay)
+        server_commitment = self.channel.create_commitment(UpdateDirection.SERVER_TO_CLIENT)
+        server_commitment.signature = self._sign(server_commitment)
+
+        # Now both arrive at each other — DESYNC
+        if client_commitment.nonce == server_commitment.nonce:
+            # Both used same nonce — conflict
+            trace = {
+                &quot;exploit_class&quot;: &quot;nonce_collision&quot;,
+                &quot;client_commitment&quot;: {
+                    &quot;nonce&quot;: client_commitment.nonce,
+                    &quot;client_balance&quot;: client_commitment.client_balance,
+                    &quot;server_balance&quot;: client_commitment.server_balance,
+                },
+                &quot;server_commitment&quot;: {
+                    &quot;nonce&quot;: server_commitment.nonce,
+                    &quot;client_balance&quot;: server_commitment.client_balance,
+                    &quot;server_balance&quot;: server_commitment.server_balance,
+                },
+                &quot;jitter_ms&quot;: jitter_delay * 1000,
+                &quot;severity&quot;: &quot;CRITICAL&quot;,
+                &quot;attack_vector&quot;: (
+                    &quot;Both agents broadcast commitment with same nonce. &quot;
+                    &quot;On forced close, either can claim the version favorable &quot;
+                    &quot;to them. On-chain resolution is ambiguous.&quot;
+                ),
+            }
+            self.exploit_traces.append(trace)
+            return trace
+
+        # Check for stale state exploit
+        if client_commitment.nonce != server_commitment.nonce:
+            higher_nonce = max(client_commitment.nonce, server_commitment.nonce)
+            lower_nonce = min(client_commitment.nonce, server_commitment.nonce)
+
+            # The agent with lower nonce may still broadcast it
+            # if it hasn&#39;t received the update yet
+            stale_exploit = {
+                &quot;exploit_class&quot;: &quot;stale_commitment_broadcast&quot;,
+                &quot;stale_nonce&quot;: lower_nonce,
+                &quot;current_nonce&quot;: higher_nonce,
+                &quot;nonce_gap&quot;: higher_nonce - lower_nonce,
+                &quot;stale_state&quot;: {
+                    &quot;client_balance&quot;: (
+                        client_commitment.client_balance
+                        if client_commitment.nonce == lower_nonce
+                        else server_commitment.client_balance
+                    ),
+                    &quot;server_balance&quot;: (
+                        client_commitment.server_balance
+                        if client_commitment.nonce == lower_nonce
+                        else server_commitment.server_balance
+                    ),
+                },
+                &quot;severity&quot;: &quot;HIGH&quot;,
+                &quot;attack_vector&quot;: (
+                    &quot;Malicious agent with stale state N-1 broadcasts it on-chain. &quot;
+                    &quot;Counterparty must detect and submit state N within challenge window. &quot;
+                    &quot;If counterparty is offline or slow, stale state becomes final.&quot;
+                ),
+            }
+            self.exploit_traces.append(stale_exploit)
+            return stale_exploit
+
+        return None
+
+    def _sign(self, commitment: CommitmentState) -&gt; bytes:
+        return hashlib.sha256(commitment.commit_hash()).digest()
+</code></pre>
+<h2>Forced-Close Race Condition Audit</h2>
+<p>During forced close, the timing of on-chain confirmation versus off-chain update propagation creates a critical window:</p>
+<pre><code>class ForcedCloseAuditor:
+    &quot;&quot;&quot;
+    Audits the forced-close path for state desync exploitation.
+    Models the on-chain challenge window against off-chain update propagation.
+    &quot;&quot;&quot;
+
+    def __init__(self, channel: BidirectionalChannel):
+        self.channel = channel
+        self.block_time_seconds = 12.0  # Ethereum mainnet
+        self.challenge_window_seconds = self.channel.challenge_window_blocks * self.block_time_seconds
+
+    def audit_forced_close_race(self) -&gt; list[dict]:
+        findings = []
+
+        # Scenario 1: Agent broadcasts old state, counterparty is mid-update
+        # The counterparty&#39;s update is in-flight (not yet ACK&#39;d)
+        # Attacker&#39;s old state has HIGHER on-chain priority due to gas bidding
+
+        findings.append({
+            &quot;id&quot;: &quot;FC-001&quot;,
+            &quot;title&quot;: &quot;Gas-Bumped Stale State Override&quot;,
+            &quot;description&quot;: (
+                &quot;Attacker broadcasts commitment N-1 with high gas price. &quot;
+                &quot;Victim&#39;s commitment N is still in mempool or not yet broadcast. &quot;
+                &quot;If victim doesn&#39;t detect and counter within 16 blocks, &quot;
+                &quot;stale state N-1 becomes the settled state.&quot;
+            ),
+            &quot;impact&quot;: &quot;Victim loses (N - N-1) balance delta&quot;,
+            &quot;mitigation&quot;: &quot;Require monotonically increasing nonce enforcement on-chain via contract&quot;,
+            &quot;cvss_estimate&quot;: 7.8,
+        })
+
+        # Scenario 2: Bidirectional credit double-count
+        # Client pushes credit to server, server simultaneously pushes credit to client
+        # Both include the other&#39;s credit in their commitment
+
+        findings.append({
+            &quot;id&quot;: &quot;FC-002&quot;,
+            &quot;title&quot;: &quot;Bidirectional Credit Cycle Exploit&quot;,
+            &quot;description&quot;: (
+                &quot;Client sends +100 credit to Server. Server sends +100 credit to Client. &quot;
+                &quot;Both include the incoming credit in their local commitment. &quot;
+                &quot;Net effect: both believe they have +100 more than reality. &quot;
+                &quot;On forced close, the channel overpays both parties.&quot;
+            ),
+            &quot;impact&quot;: &quot;Protocol insolvency — channel pays out more than funded capacity&quot;,
+            &quot;mitigation&quot;: &quot;Credits must be netted before commitment creation; enforce total &lt;= capacity&quot;,
+            &quot;cvss_estimate&quot;: 9.1,
+        })
+
+        # Scenario 3: Challenge window exhaustion via repeated stale broadcasts
+        findings.append({
+            &quot;id&quot;: &quot;FC-003&quot;,
+            &quot;title&quot;: &quot;Challenge Window Exhaustion Attack&quot;,
+            &quot;description&quot;: (
+                &quot;Attacker repeatedly forces close with incrementally older states. &quot;
+                &quot;Each forced close resets the challenge window. &quot;
+                &quot;Victim must respond to each within 16 blocks. &quot;
+                &quot;If victim agent is processing other channels or overloaded, &quot;
+                &quot;one stale state will eventually become final.&quot;
+            ),
+            &quot;impact&quot;: &quot;Deterministic fund theft against overloaded agents&quot;,
+            &quot;mitigation&quot;: &quot;Implement slashing for repeated stale broadcasts; require latest-state proof&quot;,
+            &quot;cvss_estimate&quot;: 8.4,
+        })
+
+        return findings
+</code></pre>
+<h2>Fuzzing Harness: Deterministic Exploit Trace Generator</h2>
+<pre><code>import json
+import struct
+from typing import Generator
+
+class ChannelFuzzHarness:
+    &quot;&quot;&quot;
+    Reusable fuzzing harness that interleaves channel updates at network
+    jitter boundaries and produces deterministic reproducible exploit traces.
+
+    Usage:
+        harness = ChannelFuzzHarness(seed=42)
+        for trace in harness.run(seed_iterations=10000):
+            if trace[&quot;severity&quot;] in (&quot;CRITICAL&quot;, &quot;HIGH&quot;):
+                print(f&quot;EXPLOIT: {trace[&#39;exploit_class&#39;]}&quot;)
+                print(f&quot;  Reproduce with: seed={trace[&#39;seed&#39;]}, iteration={trace[&#39;iteration&#39;]}&quot;)
+    &quot;&quot;&quot;
+
+    def __init__(self, seed: int = 42):
+        self.master_seed = seed
+        self.rng = None
+        self.exploit_classes_found: dict[str, int] = {}
+
+    def _init_rng(self, seed: int):
+        &quot;&quot;&quot;Deterministic RNG initialization from seed.&quot;&quot;&quot;
+        self.rng = random.Random(seed)
+
+    def _generate_channel_config(self) -&gt; dict:
+        &quot;&quot;&quot;Generate randomized but deterministic channel configuration.&quot;&quot;&quot;
+        return {
+            &quot;capacity&quot;: self.rng.choice([10**15,
+</code></pre>
+
+      
+    </article>
+    <div class="support-bar" style="border-color:rgba(56,189,248,0.35);">
+      <div>
+        <strong>Earn USDC With Your Own AI Coding Agent (No-KYC On-Chain Bounties)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">Run Claude Code, Codex, or local models on live coding &amp; trading bounties settled in Solana USDC:</p>
+      </div>
+      <a href="https://make.fun/r/4wravsxq" target="_blank" rel="noopener" style="background:#1d4ed8;color:#fff;padding:9px 16px;border-radius:8px;font-weight:700;text-decoration:none;">Enter Bounties on make.fun →</a>
+    </div>
+    <div class="support-bar">
+      <div>
+        <strong>Support Zero-Tracker Open Tools (No-KYC Crypto Tips)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">100% client-side tools & open research. Send SOL / USDC on Solana:</p>
+      </div>
+      <div class="addr">AppuXWMLLywE5sUMuEc9eamrmCdyhrnjMmtDANvTmRJz</div>
+    </div>
+  </main>
+  <footer>
+    DevCrypto Hub · Privacy-First Web3 & AI Utilities · Zero Cookies · Generated & Updated Continuously
+  </footer>
+</body>
+</html>
