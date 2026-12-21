@@ -4,9 +4,9 @@
 
 在线站点：**https://shah-limon.github.io/devcrypto-hub/** ｜ RSS：**https://shah-limon.github.io/devcrypto-hub/feed.xml** ｜ AI 索引：**https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **279 款免费开发/链上/AI 计算器**、**335 篇实战安全与无 KYC 变现蓝图**，以及 **15 套免版权游戏音乐与音效包**。
+> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **280 款免费开发/链上/AI 计算器**、**335 篇实战安全与无 KYC 变现蓝图**，以及 **15 套免版权游戏音乐与音效包**。
 
-## 免费在线工具（已上线 279 款）
+## 免费在线工具（已上线 280 款）
 | 工具名称 | 分类 | 在线直达 |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -106,6 +106,7 @@
 | **Solana Base58 / Hex / Byte-Array Converter & Validator** | `Solana` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-base58-hex-key-converter.html) |
 | **Solana Address Base58, Ed25519 On-Curve & PDA Off-Curve Verification Tool** | `Solana` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-address-base58-ed25519-pda-off-curve-.html) |
 | **Solana Account Rent Exemption Status Checker** | `DevTools` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-account-rent-exemption-status-checker.html) |
+| **Regex to TypeScript/Zod Runtime Validator Generator** | `DevTools` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/regex-to-typescript-zod-runtime-type-validat.html) |
 | **Regex ReDoS Catastrophic Backtracking Tester** | `DevTools` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/regex-redos-catastrophic-backtracking-tester.html) |
 | **Regex ReDoS Catastrophic Backtracking Fuzzer (Client-Side)** | `DevTools` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/regex-redos-catastrophic-backtracking-fuzzer.html) |
 | **Regex ReDoS Backtracking Complexity Analyzer** | `DevTools` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/regex-redos-backtracking-complexity-analyzer.html) |
