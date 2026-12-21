@@ -6,7 +6,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 
 > 100% client-side developer calculators, smart contract security tools, x402 / MCP utilities, and royalty-free studio audio packs. Zero cookies, zero logins, zero trackers.
 
-## Interactive Tools (341 Live)
+## Interactive Tools (342 Live)
 | Tool | Category | Live Link |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -39,6 +39,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 | **x402 HTTP 402 Payment-Required Header & Agent Billing Audit Tool** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/x402-http-402-payment-required-header-negoti-itu.html) |
 | **x402 HTTP 402 Payment-Required Header Negotiation & Agent Billing Audit** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/x402-http-402-payment-required-header-negoti-92t.html) |
 | **x402 HTTP 402 Payment Required Challenge Builder & Price Tag Auditor** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/x402-http-402-payment-required-header-challe.html) |
+| **x402 HTTP 402 Payment-Required Challenge Audit Calculator** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/x402-http-402-payment-required-header-challe-d62.html) |
 | **x402 HTTP 402 Payment-Required Header & Payment-Signature Builder** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/x402-http-402-payment-required-header-builde.html) |
 | **x402 HTTP 402 Payment-Required Header Builder & Verifier** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/x402-http-402-payment-required-header-builde-lc3.html) |
 | **x402 HTTP 402 Payment-Required Header & Agent Budget Simulator** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/x402-http-402-payment-required-header-budget.html) |
