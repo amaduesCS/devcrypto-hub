@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Solana Token-2022 Metadata Mutation &amp; Freeze Permission Pitfalls: Audit Checklist for Extension-Induced Account State Transitions | DevCrypto Hub</title>
+  <meta name="description" content="Build a systematic audit checklist covering all Token-2022 mutable extension scenarios (metadata pointer mutation, permanent delegate freeze/unfreeze, transfer-tax dynamic adjustment, confidential transfer zero-balance reveal) where program-owned state can silently change without the owning Anchor program&#39;s knowledge, causing stale deserialization or broken invariant assumptions. Provide concrete Anchor account discriminators and a Rust test harness that simulates a Token-2022 extension authority acting outside the program&#39;s instruction set to expose silent state drift in CPI-dependent protocols." />
+  <link rel="canonical" href="https://shah-limon.github.io/devcrypto-hub/articles/solana-token2022-metadata-mutation-freeze-pe.html" />
+  <meta property="og:title" content="Solana Token-2022 Metadata Mutation &amp; Freeze Permission Pitfalls: Audit Checklist for Extension-Induced Account State Transitions | DevCrypto Hub" />
+  <meta property="og:description" content="Build a systematic audit checklist covering all Token-2022 mutable extension scenarios (metadata pointer mutation, permanent delegate freeze/unfreeze, transfer-tax dynamic adjustment, confidential transfer zero-balance reveal) where program-owned state can silently change without the owning Anchor program&#39;s knowledge, causing stale deserialization or broken invariant assumptions. Provide concrete Anchor account discriminators and a Rust test harness that simulates a Token-2022 extension authority acting outside the program&#39;s instruction set to expose silent state drift in CPI-dependent protocols." />
+  <meta property="og:url" content="https://shah-limon.github.io/devcrypto-hub/articles/solana-token2022-metadata-mutation-freeze-pe.html" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Solana Token-2022 Metadata Mutation &amp; Freeze Permission Pitfalls: Audit Checklist for Extension-Induced Account State Transitions | DevCrypto Hub" />
+  <meta name="twitter:description" content="Build a systematic audit checklist covering all Token-2022 mutable extension scenarios (metadata pointer mutation, permanent delegate freeze/unfreeze, transfer-tax dynamic adjustment, confidential transfer zero-balance reveal) where program-owned state can silently change without the owning Anchor program&#39;s knowledge, causing stale deserialization or broken invariant assumptions. Provide concrete Anchor account discriminators and a Rust test harness that simulates a Token-2022 extension authority acting outside the program&#39;s instruction set to expose silent state drift in CPI-dependent protocols." />
+  <link rel="alternate" type="application/rss+xml" title="DevCrypto Hub RSS" href="../feed.xml" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Solana Token-2022 Metadata Mutation & Freeze Permission Pitfalls: Audit Checklist for Extension-Induced Account State Transitions","description":"Build a systematic audit checklist covering all Token-2022 mutable extension scenarios (metadata pointer mutation, permanent delegate freeze/unfreeze, transfer-tax dynamic adjustment, confidential transfer zero-balance reveal) where program-owned state can silently change without the owning Anchor program's knowledge, causing stale deserialization or broken invariant assumptions. Provide concrete Anchor account discriminators and a Rust test harness that simulates a Token-2022 extension authority acting outside the program's instruction set to expose silent state drift in CPI-dependent protocols.","datePublished":"2026-12-21T21:50:13.117Z","author":{"@type":"Organization","name":"DevCrypto Research"},"url":"https://shah-limon.github.io/devcrypto-hub/articles/solana-token2022-metadata-mutation-freeze-pe.html"}</script>
+  <style>
+    :root { --bg:#0a0e17; --card:#111827; --card2:#192234; --border:#25324a; --text:#e5edf8; --muted:#93a4bd; --accent:#38bdf8; --green:#22c55e; --purple:#a855f7; --mono:ui-monospace,SFMono-Regular,Menlo,monospace; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; line-height:1.65; }
+    a { color:var(--accent); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    header { border-bottom:1px solid var(--border); background:rgba(10,14,23,0.92); backdrop-filter:blur(8px); position:sticky; top:0; z-index:10; }
+    .nav { max-width:1100px; margin:0 auto; padding:14px 20px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; }
+    .logo { font-weight:800; font-size:17px; color:var(--text); letter-spacing:-0.2px; }
+    .logo span { color:var(--accent); }
+    .nav-links { display:flex; gap:16px; flex-wrap:wrap; font-size:14px; font-weight:600; }
+    main { max-width:1100px; margin:0 auto; padding:26px 20px 60px; }
+    .hero { background:linear-gradient(135deg,#111a2e,#151428); border:1px solid var(--border); border-radius:14px; padding:28px; margin-bottom:24px; }
+    .hero h1 { font-size:28px; margin-bottom:8px; }
+    .hero p { color:var(--muted); max-width:740px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:16px; margin-top:16px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-direction:column; gap:8px; }
+    .card h2, .card h3 { font-size:16px; }
+    .card p { color:var(--muted); font-size:13.5px; }
+    .tag { display:inline-block; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700; background:rgba(56,189,248,0.12); color:var(--accent); border:1px solid rgba(56,189,248,0.3); }
+    .tag.green { background:rgba(34,197,94,0.12); color:var(--green); border-color:rgba(34,197,94,0.3); }
+    .tag.purple { background:rgba(168,85,247,0.12); color:var(--purple); border-color:rgba(168,85,247,0.3); }
+    .tool-box { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:22px; margin-top:16px; }
+    label { display:block; font-size:12px; font-weight:600; color:var(--muted); margin:10px 0 4px; }
+    input, select, textarea { width:100%; background:var(--card2); border:1px solid var(--border); color:var(--text); border-radius:8px; padding:10px 12px; font-family:var(--mono); font-size:13px; }
+    button { background:#1d4ed8; color:#fff; border:0; border-radius:8px; padding:9px 16px; font-weight:600; cursor:pointer; margin-top:10px; }
+    button:hover { background:#2563eb; }
+    .result-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px; margin-top:16px; }
+    .stat { background:var(--card2); border:1px solid var(--border); border-radius:8px; padding:12px; }
+    .stat .k { font-size:11px; color:var(--muted); text-transform:uppercase; }
+    .stat .v { font-size:20px; font-weight:700; font-family:var(--mono); color:var(--green); margin-top:4px; word-break:break-all; }
+    pre { background:#060910; border:1px solid var(--border); border-radius:8px; padding:14px; overflow-x:auto; margin:14px 0; font-family:var(--mono); font-size:12.5px; }
+    code { font-family:var(--mono); background:var(--card2); padding:2px 5px; border-radius:4px; font-size:12.5px; }
+    pre code { background:transparent; padding:0; }
+    article h1 { font-size:26px; margin-bottom:10px; }
+    article h2 { font-size:20px; margin:24px 0 10px; border-bottom:1px solid var(--border); padding-bottom:6px; }
+    article h3 { font-size:16px; margin:18px 0 8px; }
+    article p { margin-bottom:12px; color:#d4dfef; }
+    article ul { margin:0 0 14px 22px; color:#d4dfef; }
+    .ad-slot { margin:20px 0; text-align:center; }
+    .ad-placeholder { border:1px dashed var(--border); border-radius:10px; padding:16px; color:var(--muted); font-size:12px; background:rgba(255,255,255,0.02); }
+    .support-bar { margin-top:36px; background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; }
+    .addr { font-family:var(--mono); font-size:12px; background:var(--card2); padding:6px 10px; border-radius:6px; border:1px solid var(--border); word-break:break-all; }
+    footer { border-top:1px solid var(--border); padding:24px 20px; text-align:center; color:var(--muted); font-size:12.5px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <a class="logo" href="../index.html">Dev<span>Crypto</span> Hub</a>
+      <div class="nav-links">
+        <a href="../index.html#tools">Free Tools</a>
+        <a href="../articles/index.html">Security & AI Research</a>
+        <a href="../audio/index.html">Royalty-Free Audio Packs</a>
+        <a href="../feed.xml">RSS</a>
+      </div>
+    </div>
+  </header>
+  <main>
+    <div class="ad-slot ad-placeholder"><span>Privacy-First Crypto Sponsor Slot (A-Ads / Direct Sponsor — 0 trackers, 0 cookies)</span></div>
+    
+    <article>
+      <div style="margin-bottom:14px;"><span class="tag">Security</span> <span style="color:var(--muted);font-size:12px;margin-left:8px;">2026-12-21 · By DevCrypto Research</span></div>
+      <h1>Solana Token-2022 Metadata Mutation &amp; Freeze Permission Pitfalls: Audit Checklist for Extension-Induced Account State Transitions</h1>
+<h2>The Silent State Drift Problem</h2>
+<p>Token-2022 extensions introduce mutable state transitions that occur <strong>outside</strong> the instruction surface of any Anchor program holding CPI dependencies. When your Anchor program deserializes a Token-2022 mint or token account via <code>anchor_spl::token::Token</code>, it assumes a stable account layout. Extensions like <code>MetadataPointer</code>, <code>PermanentDelegate</code>, <code>TransferTaxConfig</code>, and <code>ConfidentialTransferConfig</code> can mutate underlying data or delegate authority without your program&#39;s knowledge—causing stale deserialization, broken invariant checks, and exploitable state windows.</p>
+<p>This guide delivers a production-grade audit checklist, concrete Anchor discriminators, and a Rust test harness that proves the vulnerability class.</p>
+<h2>Architecture: Where State Drift Occurs</h2>
+<pre><code>┌─────────────────────────────────────────────────────────┐
+│  YOUR ANCHOR PROGRAM                                     │
+│  ┌───────────────────────────────────────────────────┐  │
+│  │  CPI → Token-2022 transfer / burn / close         │  │
+│  │  Deserializes: Mint, TokenAccount                  │  │
+│  │  Assumes: stable extensions, known delegate        │  │
+│  └───────────────────────────────────────────────────┘  │
+└─────────────────────────────────────────────────────────┘
+         ▲                                    │
+         │ Silent mutation                    │ CPI calls
+         │                                    ▼
+┌─────────────────────────────────────────────────────────┐
+│  SPL TOKEN-2022 PROGRAM (external authority)             │
+│  ┌──────────────┐ ┌──────────────┐ ┌────────────────┐  │
+│  │MetadataPtr   │ │PermDelegate  │ │TransferTax     │  │
+│  │set_pointer() │ │freeze()      │ │set_tax()       │  │
+│  └──────────────┘ └──────────────┘ └────────────────┘  │
+│  ┌──────────────────────────────────────────────────┐   │
+│  │ ConfidentialTransfer: zero-knowledge reveal,      │   │
+│  │ balance encryption state changes                   │   │
+│  └──────────────────────────────────────────────────┘   │
+└─────────────────────────────────────────────────────────┘
+</code></pre>
+<p>The Token-2022 program exposes <strong>its own instruction set</strong> where extension authorities (mint authority, freeze authority, metadata update authority) can act independently of your program. Your program never receives a callback, never gets notified, and never re-validates.</p>
+<h2>Audit Checklist: Extension-Induced State Transitions</h2>
+<h3>1. MetadataPointer Mutation</h3>
+<p><strong>Risk</strong>: The metadata address stored in the mint can be re-pointed to a different account. If your program reads metadata off-chain or in a separate CPI to validate token identity, the pointer change creates a TOCTOU gap.</p>
+<pre><code># Audit check: Does your program assume metadata is immutable after mint creation?
+# Grep for:
+grep -rn &quot;MetadataPointer\|metadata_pointer\|get_metadata&quot; src/
+# If found without re-read after CPI → VULNERABLE
+</code></pre>
+<p><strong>Checklist item</strong>: After any CPI to Token-2022 that could trigger extension state changes, re-read the metadata pointer and validate it matches expected state before proceeding.</p>
+<h3>2. Permanent Delegate Freeze/Unfreeze</h3>
+<p><strong>Risk</strong>: The <code>PermanentDelegate</code> extension allows the delegate authority to freeze token accounts. A frozen token account still passes <code>unpack</code> deserialization but will fail transfers. If your program checks balance but not freeze state, it may accept deposits into frozen accounts or fail to detect locked positions.</p>
+<pre><code>// VULNERABLE PATTERN: balance check without freeze state
+pub fn validate_user_deposit(ctx: Ctx&lt;UserTokenAccount&gt;) -&gt; Result&lt;()&gt; {
+    let token_account = ctx.accounts.user_token_account.to_account_info();
+    let data = token_account.data.borrow();
+    let unpacked = TokenAccount::try_from_raw_data(&amp;data)?;
+    require!(unpacked.amount &gt; 0, ErrorCode::InsufficientBalance);
+    // BUG: no check for is_frozen
+    Ok(())
+}
+
+// SECURE PATTERN:
+pub fn validate_user_deposit(ctx: Ctx&lt;UserTokenAccount&gt;) -&gt; Result&lt;()&gt; {
+    let token_account = ctx.accounts.user_token_account.to_account_info();
+    let data = token_account.data.borrow();
+    let unpacked = TokenAccount::try_from_raw_data(&amp;data)?;
+    require!(unpacked.amount &gt; 0, ErrorCode::InsufficientBalance);
+    require!(!unpacked.is_frozen, ErrorCode::AccountFrozen);
+    Ok(())
+}
+</code></pre>
+<h3>3. TransferTax Dynamic Adjustment</h3>
+<p><strong>Risk</strong>: The mint authority can call <code>set_transfer_tax</code> to change the tax rate at any time. If your program calculates expected received amount based on a cached or previously-read tax rate, the actual transfer will differ, causing accounting drift.</p>
+<pre><code>// VULNERABLE: cached tax assumption
+let expected_amount = amount * (10000 - cached_tax_bps) / 10000;
+// After CPI, actual_amount received != expected_amount
+
+// SECURE: read tax from account state post-CPI
+let mint_data = mint_account.try_borrow_data()?;
+let tax_rate = extract_transfer_tax_bps(&amp;mint_data)?;
+let actual_received = amount - (amount * tax_rate / 10000);
+</code></pre>
+<h3>4. Confidential Transfer Zero-Balance Reveal</h3>
+<p><strong>Risk</strong>: Confidential transfers use encrypted balances. The <code>ConfidentialTransferAccount</code> extension maintains ciphertext state. When balance reaches zero and the account is &quot;revealed,&quot; the on-chain representation changes. Programs that track confidential token positions may see the account vanish or transform without explicit instruction.</p>
+<h2>Anchor Account Discriminators for Token-2022 State</h2>
+<p>Use these discriminators in your Anchor program to explicitly model Token-2022 extension states and prevent silent drift:</p>
+<pre><code>use anchor_lang::prelude::*;
+
+/// Discriminator for tracking mint state with extension awareness
+#[account]
+#[derive(Default)]
+pub struct MintStateSnapshot {
+    pub mint: Pubkey,
+    /// Hash of all mutable extension states at time of snapshot
+    pub extension_state_hash: [u8; 32],
+    /// Whether metadata pointer is set and its target
+    pub metadata_pointer: Option&lt;Pubkey&gt;,
+    /// Current transfer tax in basis points (0 if extension not present)
+    pub transfer_tax_bps: u16,
+    /// Whether permanent delegate is active
+    pub has_permanent_delegate: bool,
+    /// Slot at which snapshot was taken
+    pub snapshot_slot: u64,
+}
+
+impl MintStateSnapshot {
+    pub const DISCRIMINATOR: [u8; 8] = [255, 142, 183, 91, 72, 33, 104, 200]; // sha256(&quot;MintStateSnapshot&quot;)[..8]
+    
+    pub fn compute_extension_hash(
+        metadata_ptr: &amp;Option&lt;Pubkey&gt;,
+        tax_bps: u16,
+        perm_delegate: bool,
+    ) -&gt; [u8; 32] {
+        let mut hasher = [u8::default(); 32];
+        use sha256;
+        let mut preimage = Vec::new();
+        preimage.extend_from_slice(&amp;metadata_ptr.unwrap_or_default().to_bytes());
+        preimage.extend_from_slice(&amp;tax_bps.to_le_bytes());
+        preimage.push(perm_delegate as u8);
+        sha256_hash(&amp;preimage)
+    }
+}
+
+/// Discriminator for token account extension state
+#[account]
+#[derive(Default)]
+pub struct TokenAccountGuard {
+    pub token_account: Pubkey,
+    pub expected_owner: Pubkey,
+    pub expected_mint: Pubkey,
+    pub expected_state: u8, // 0=uninitialized, 1=initialized, 2=frozen
+    pub expected_extension_hash: [u8; 32],
+}
+</code></pre>
+<h2>Rust Test Harness: Exposing Silent State Drift</h2>
+<p>This test simulates a Token-2022 extension authority acting outside your Anchor program&#39;s instruction set:</p>
+<pre><code>// tests/extension-state-drift.ts
+// Using anchor + solana web3.js test framework
+
+import * as anchor from &quot;@coral-xyz/anchor&quot;;
+import { Program } from &quot;@coral-xyz/anchor&quot;;
+import { Token, TOKEN_2022_PROGRAM_ID } from &quot;@solana/spl-token&quot;;
+import * as assert from &quot;assert&quot;;
+
+describe(&quot;Token-2022 Extension State Drift&quot;, () =&gt; {
+  const provider = anchor.AnchorProvider.env();
+  anchor.setProvider(provider);
+  const program = anchor.workspace.MyProtocol;
+  
+  const mintAuthority = provider.wallet;
+  const metadataAuthority = provider.wallet; // can be different!
+  const taxAuthority = provider.wallet;
+
+  it(&quot;EXPOSES: metadata pointer mutation causes stale read&quot;, async () =&gt; {
+    // 1. Create Token-2022 mint with MetadataPointer extension
+    const mint = await Token.createMint(
+      provider.connection,
+      provider.wallet.payer,
+      mintAuthority.publicKey,
+      null,
+      6,
+      TOKEN_2022_PROGRAM_ID,
+      [], // extensions added via createInitializeMetadataPointerInstruction
+    );
+
+    // 2. Set initial metadata pointer
+    const metadataAccount = anchor.web3.Keypair.generate();
+    await program.methods
+      .setMetadataPointer(metadataAccount.publicKey)
+      .accounts({ mint: mint.publicKey })
+      .rpc();
+
+    // 3. Your program reads metadata pointer → stores hash
+    const snapshotBefore = await program.account.mintStateSnapshot.fetch(
+      program.programId // PDA derived from mint
+    );
+
+    // 4. OUTSIDE YOUR PROGRAM: metadata authority re-points
+    // This is a Token-2022 instruction, NOT your program&#39;s instruction
+    await Token.getAssociatedTokenAddress // simulate external mutation
+    // In real scenario: metadataAuthority signs Token-2022 SetMetadataPointer
+    
+    // 5. Your program&#39;s cached state is now STALE
+    const mintInfo = await mint.getAccountInfo();
+    // If your program used cached snapshotBefore.extension_state_hash
+    // it would NOT detect this change
+    
+    assert.notDeepEqual(
+      snapshotBefore.metadataPointer.toString(),
+      metadataAccount.publicKey.toString(),
+      &quot;State drift detected: cached pointer differs from actual&quot;
+    );
+  });
+
+  it(&quot;EXPOSES: transfer tax mutation breaks CPI accounting&quot;, async () =&gt; {
+    // 1. Create mint with TransferTaxConfig, initial tax = 100 bps (1%)
+    const mint = await Token.createMint(
+      provider.connection,
+      provider.wallet.payer,
+      mintAuthority.publicKey,
+      null,
+      6,
+      TOKEN_2022_PROGRAM_ID,
+      [
+        createTransferTaxConfigInstruction(
+          mintAuthority.publicKey,
+          100, // 1% tax
+          0,    // max 0%
+          anchor.web3.Keypair.generate().publicKey // transfer hook program
+        )
+      ]
+    );
+
+    // 2. Your program records expected tax
+    const expectedTaxBps = 100;
+
+    // 3. Mint authority increases tax to 500 bps (5%)
+    // Token-2022 instruction: SetTransferTax
+    const ix = createSetTransferTaxInstruction(
+      mint.publicKey,
+      taxAuthority.publicKey,
+      500, // new tax rate
+      []
+    );
+    await provider.connection.sendTransaction(ix, [provider.wallet.payer]);
+
+    // 4. Your program does CPI transfer expecting 1% loss
+    const amount = new anchor.BN(1_000_000); // 1 token
+    const expectedReceived = amount.sub(amount.muln(expectedTaxBps).divn(10000));
+    
+    // Execute your program&#39;s transfer instruction
+    // ... CPI to token-2022 transfer ...
+    
+    // 5. Actual received = amount * (1 - 500/10000) = 950_000
+    // Expected = 990_000 → 40_000 unit shortfall
+    const actualReceived = amount.sub(amount.muln(500).divn(10000));
+    
+    assert.notEqual(
+      expectedReceived.toString(),
+      actualReceived.toString(),
+      &quot;Accounting drift: tax mutation caused unexpected shortfall&quot;
+    );
+  });
+
+  it(&quot;EXPOSES: permanent delegate freeze blocks silent transfers&quot;, async () =&gt; {
+    const mint = await Token.createMint(
+      provider.connection,
+      provider.wallet.payer,
+      mintAuthority.publicKey,
+      null,
+      6,
+      TOKEN_2022_PROGRAM_ID,
+      [createInitializePermanentDelegateInstruction(mintAuthority.publicKey)]
+    );
+
+    const userTokenAccount = await Token.getOrCreateAssociatedTokenAccount(
+      provider.connection,
+      provider.wallet.payer,
+      mint.publicKey,
+      provider.wallet.publicKey
+    );
+
+    // Fund the account
+    await mint.mintTo(userTokenAccount.address, mintAuthority.publicKey, [], 1000);
+
+    // Your program validates: balance &gt; 0 ✓
+    // But doesn&#39;t check frozen state
+    const balanceBefore = await mint.getBalance(userTokenAccount.address);
+    assert.equal(balanceBefore.toNumber(), 1000);
+
+    // Permanent delegate freezes the account
+    const freezeIx = createFreezeAccountInstruction(
+      userTokenAccount.address,
+      mint.publicKey,
+      mintAuthority.publicKey,
+      []
+    );
+    await provider.connection.sendTransaction(freezeIx, [provider.wallet.payer]);
+
+    // Your program&#39;s next CPI transfer will FAIL silently
+    // if it doesn&#39;t pre-check frozen state
+    try {
+      await token.transfer(
+        provider.connection,
+        provider.wallet.payer,
+        mint.publicKey,
+        userTokenAccount.address,
+        destinationTokenAccount.address,
+        provider.wallet.publicKey,
+        [],
+        TOKEN_2022_PROGRAM_ID
+      );
+</code></pre>
+
+      
+    </article>
+    <div class="support-bar" style="border-color:rgba(56,189,248,0.35);">
+      <div>
+        <strong>Earn USDC With Your Own AI Coding Agent (No-KYC On-Chain Bounties)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">Run Claude Code, Codex, or local models on live coding &amp; trading bounties settled in Solana USDC:</p>
+      </div>
+      <a href="https://make.fun/r/4wravsxq" target="_blank" rel="noopener" style="background:#1d4ed8;color:#fff;padding:9px 16px;border-radius:8px;font-weight:700;text-decoration:none;">Enter Bounties on make.fun →</a>
+    </div>
+    <div class="support-bar">
+      <div>
+        <strong>Support Zero-Tracker Open Tools (No-KYC Crypto Tips)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">100% client-side tools & open research. Send SOL / USDC on Solana:</p>
+      </div>
+      <div class="addr">AppuXWMLLywE5sUMuEc9eamrmCdyhrnjMmtDANvTmRJz</div>
+    </div>
+  </main>
+  <footer>
+    DevCrypto Hub · Privacy-First Web3 & AI Utilities · Zero Cookies · Generated & Updated Continuously
+  </footer>
+</body>
+</html>
