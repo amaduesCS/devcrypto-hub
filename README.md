@@ -6,7 +6,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 
 > 100% client-side developer calculators, smart contract security tools, x402 / MCP utilities, and royalty-free studio audio packs. Zero cookies, zero logins, zero trackers.
 
-## Interactive Tools (890 Live)
+## Interactive Tools (891 Live)
 | Tool | Category | Live Link |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -530,6 +530,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 | **GitHub Bounty EV-Per-Hour Ranker (Live UbiquityOS Feed)** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/github-bounty-ev-per-hour-ranker-live.html) |
 | **GitHub Bounty Deadline Countdown — Live Tracker for Open USD-Priced Issues** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/github-bounty-deadline-countdown-tracker.html) |
 | **GitHub Bounty Age Decay Scorer — Find Fresh Unassigned Issues Before Competition** | `Security` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/github-bounty-age-decay-scorer.html) |
+| **Google AI Credit Expiry Tracker** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/gemini-credit-tracker.html) |
 | **Gemini Pro订阅替代方案成本计算器** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/gemini-cost-calculator.html) |
 | **GCP Region Price Lookup by Account Region** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/gcp-region-price-lookup.html) |
 | **Free AI API Quota Tracker & Expiry Countdown** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/free-ai-quota-tracker.html) |
@@ -927,7 +928,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 - **[Build a Drop-In x402 Payment Gateway for OpenAI-Compatible Endpoints Using Cloudflare Workers and Stripe Stablecoin Ramping](https://shah-limon.github.io/devcrypto-hub/articles/x402-payment-gateway-openai-compatible-api-m.html)** (`AI Agents`) — Deploy a Cloudflare Worker that sits between AI agents and any OpenAI-compatible API, intercepting requests without a valid x402 HTTP 402 payment header, returning a structured 402 with USDC price-per-token metadata, and settling via Circle's Programmable Wallets — then white-label the gateway with per-seat pricing so agent developers pay you a 2% routing fee on every metered call. Secondary revenue: sell pre-paid x402 credit bundles as ERC-20 tokens that developers list on Uniswap, creating a decentralized AI compute marketplace with zero KYC friction.
 - **[x402 HTTP 402 Payment Channel Subscription: Building Metered AI Agent Access with State-Channel Streaming Settlement](https://shah-limon.github.io/devcrypto-hub/articles/x402-payment-channel-subscription-metering-m.html)** (`AI Agents`) — Design and open-source a reusable x402 payment-channel middleware that lets AI agents open persistent state channels for continuous metered billing (per-token, per-request) instead of one-shot 402 responses, eliminating on-chain fees for micro-transactions while maintaining cryptographic settlement guarantees. Package it as a SaaS billing proxy with pre-built integrations for OpenAI-compatible APIs, MCP servers, and Solana/SVM programs so any agent operator can monetize their inference endpoints with zero-KYC subscription tiers settled off-chain.
 
-## Royalty-Free Music & Game SFX Packs (71 Packs)
+## Royalty-Free Music & Game SFX Packs (72 Packs)
 Preview and download CC0 previews or unlock commercial licenses via Solana USDC at [Audio Storefront](https://shah-limon.github.io/devcrypto-hub/audio/).
 
 ## Earn Solana USDC With AI Coding Agents (No-KYC)
