@@ -6,7 +6,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 
 > 100% client-side developer calculators, smart contract security tools, x402 / MCP utilities, and royalty-free studio audio packs. Zero cookies, zero logins, zero trackers.
 
-## Interactive Tools (661 Live)
+## Interactive Tools (662 Live)
 | Tool | Category | Live Link |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -239,6 +239,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 | **Solana Account Data Size to Rent-Exemption Lamport Top-Up Calculator** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-account-data-size-rent-exemption-lamp-1ik.html) |
 | **Solana Account Data Size & Discriminator Realloc Audit Calculator** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-account-data-size-discriminator-reall.html) |
 | **Solana Account Data Realloc Length Overflow/Underflow Audit Tool** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-account-data-len-realloc-overflow-und.html) |
+| **Solana Account Data Borsh Layout Size, Padding & Realloc Calculator** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-account-data-borsh-layout-size-paddin.html) |
 | **Solana Account Data Borsh Deserialization Offset & Length Validation Audit** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-account-data-borsh-deserialization-of.html) |
 | **Solana Account Closure Rent Lamport Consistency Audit** | `Security` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-account-closure-rent-lamport-rent-rec.html) |
 | **Solana Account-Close Rent Reclaim Simulator** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-account-close-rent-reclaim-drain-cpi-.html) |
