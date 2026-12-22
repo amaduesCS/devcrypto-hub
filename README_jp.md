@@ -4,9 +4,9 @@
 
 ライブサイト: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah-limon.github.io/devcrypto-hub/feed.xml** | AIインデックス: **https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% ブラウザ完結・登録不要・Cookieゼロ。**844 個の開発者ツール**、**1124 本のセキュリティ・AI収益化ガイド**、**58 セットのロイヤリティフリー音源**を無料公開中。
+> 100% ブラウザ完結・登録不要・Cookieゼロ。**845 個の開発者ツール**、**1124 本のセキュリティ・AI収益化ガイド**、**58 セットのロイヤリティフリー音源**を無料公開中。
 
-## インタラクティブツール一覧 (844)
+## インタラクティブツール一覧 (845)
 - **[Solana Lamports, SOL & Priority Fee Calculator](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html)** (`Solana`) — Convert SOL to Lamports, estimate Solana compute unit priority fees in micro-lamports, and calculate USD cost instantly.
 - **[EVM Wei / Gwei / ETH & Gas Cost Calculator](https://shah-limon.github.io/devcrypto-hub/tools/evm-gas-calculator.html)** (`EVM / Solidity`) — Convert Wei, Gwei, and ETH accurately and estimate EIP-1559 Ethereum, Base, and Arbitrum transaction gas costs.
 - **[DeFi Impermanent Loss & APY/APR Compounding Calculator](https://shah-limon.github.io/devcrypto-hub/tools/defi-il-calculator.html)** (`DeFi Math`) — Simulate Uniswap v2/v3 / Raydium 50-50 liquidity pool impermanent loss vs HODL and compute exact daily compounding APY.
@@ -89,6 +89,7 @@
 - **[VPS Spec to AI Workload Compatibility Checker](https://shah-limon.github.io/devcrypto-hub/tools/vps-deploy-checker.html)** (`DevTools`) — 输入VPS配置(CPU/RAM/GPU/带宽)，输出可运行的AI模型列表与推理性能预估
 - **[VPS Deal Alert](https://shah-limon.github.io/devcrypto-hub/tools/vps-deal-alert.html)** (`DevTools`) — Aggregate and filter VPS deals from RSS feeds client-side.
 - **[VPS Cost per GB Calculator](https://shah-limon.github.io/devcrypto-hub/tools/vps-cost-per-gb-calculator.html)** (`DevTools`) — Compare VPS deals by bandwidth cost per GB.
+- **[VPS Monthly Cost Calculator - Compare Residential IP Providers](https://shah-limon.github.io/devcrypto-hub/tools/vps-cost-compare.html)** (`DevTools`) — Input VPS specs and pricing to compare monthly cost per GB RAM across providers
 - **[VPS Cost-per-Token Calculator for AI Workloads](https://shah-limon.github.io/devcrypto-hub/tools/vps-cost-comparator.html)** (`DevTools`) — Compare VPS providers by calculating effective cost per 1M tokens processed for your AI fleet
 - **[VPS Cost Calculator for AI Fleets](https://shah-limon.github.io/devcrypto-hub/tools/vps-cost-calculator.html)** (`DevTools`) — Compare VPS offers and estimate monthly cost for deploying AI agent fleets.
 - **[VPS vs CDN 决策工具](https://shah-limon.github.io/devcrypto-hub/tools/vps-cdn-decision.html)** (`DevTools`) — 输入网站特征自动判断应升级VPS还是上CDN
