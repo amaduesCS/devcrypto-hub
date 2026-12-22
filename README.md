@@ -6,7 +6,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 
 > 100% client-side developer calculators, smart contract security tools, x402 / MCP utilities, and royalty-free studio audio packs. Zero cookies, zero logins, zero trackers.
 
-## Interactive Tools (633 Live)
+## Interactive Tools (634 Live)
 | Tool | Category | Live Link |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -74,6 +74,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 | **VPS Cost per GB Calculator** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/vps-cost-per-gb-calculator.html) |
 | **VPS Cost-per-Token Calculator for AI Workloads** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/vps-cost-comparator.html) |
 | **VPS Cost Calculator for AI Fleets** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/vps-cost-calculator.html) |
+| **Ultra TTS Generator - 0.7MB Offline Text-to-Speech** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/ultra-tts-generator.html) |
 | **UbiquityOS GitHub Bounty Eligibility Checker — Scan Issues, Estimate Payout & PR Readiness** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/ubiquityos-bounty-eligibility-checker.html) |
 | **Token-2022 Transfer Hook ExtraAccountMetas CPI Target Account Collision Auditor** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/token-2022-transfer-hook-extra-account-metas.html) |
 | **SVG Model Arena - AI模型SVG生成对比** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/svg-model-compare.html) |
