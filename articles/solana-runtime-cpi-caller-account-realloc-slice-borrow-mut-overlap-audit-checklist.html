@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Solana CPI Caller Account Realloc Slice Borrow Mut Overlap Audit Checklist | DevCrypto Hub</title>
+  <meta name="description" content="Audit checklist for Solana CPI realloc + RefCell borrow_mut overlap causing silent heap corruption across 5 Anchor trigger patterns with mitigations." />
+  <link rel="canonical" href="https://shah-limon.github.io/devcrypto-hub/articles/solana-runtime-cpi-caller-account-realloc-slice-borrow-mut-overlap-audit-checklist.html" />
+  <meta property="og:title" content="Solana CPI Caller Account Realloc Slice Borrow Mut Overlap Audit Checklist | DevCrypto Hub" />
+  <meta property="og:description" content="Audit checklist for Solana CPI realloc + RefCell borrow_mut overlap causing silent heap corruption across 5 Anchor trigger patterns with mitigations." />
+  <meta property="og:url" content="https://shah-limon.github.io/devcrypto-hub/articles/solana-runtime-cpi-caller-account-realloc-slice-borrow-mut-overlap-audit-checklist.html" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Solana CPI Caller Account Realloc Slice Borrow Mut Overlap Audit Checklist | DevCrypto Hub" />
+  <meta name="twitter:description" content="Audit checklist for Solana CPI realloc + RefCell borrow_mut overlap causing silent heap corruption across 5 Anchor trigger patterns with mitigations." />
+  <link rel="alternate" type="application/rss+xml" title="DevCrypto Hub RSS" href="../feed.xml" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Solana CPI Caller Account Realloc Slice Borrow Mut Overlap Audit Checklist","description":"Audit checklist for Solana CPI realloc + RefCell borrow_mut overlap causing silent heap corruption across 5 Anchor trigger patterns with mitigations.","datePublished":"2026-12-22T11:01:12.852Z","author":{"@type":"Organization","name":"DevCrypto Research"},"url":"https://shah-limon.github.io/devcrypto-hub/articles/solana-runtime-cpi-caller-account-realloc-slice-borrow-mut-overlap-audit-checklist.html"}</script>
+  <style>
+    :root { --bg:#0a0e17; --card:#111827; --card2:#192234; --border:#25324a; --text:#e5edf8; --muted:#93a4bd; --accent:#38bdf8; --green:#22c55e; --purple:#a855f7; --mono:ui-monospace,SFMono-Regular,Menlo,monospace; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; line-height:1.65; }
+    a { color:var(--accent); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    header { border-bottom:1px solid var(--border); background:rgba(10,14,23,0.92); backdrop-filter:blur(8px); position:sticky; top:0; z-index:10; }
+    .nav { max-width:1100px; margin:0 auto; padding:14px 20px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; }
+    .logo { font-weight:800; font-size:17px; color:var(--text); letter-spacing:-0.2px; }
+    .logo span { color:var(--accent); }
+    .nav-links { display:flex; gap:16px; flex-wrap:wrap; font-size:14px; font-weight:600; }
+    main { max-width:1100px; margin:0 auto; padding:26px 20px 60px; }
+    .hero { background:linear-gradient(135deg,#111a2e,#151428); border:1px solid var(--border); border-radius:14px; padding:28px; margin-bottom:24px; }
+    .hero h1 { font-size:28px; margin-bottom:8px; }
+    .hero p { color:var(--muted); max-width:740px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:16px; margin-top:16px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-direction:column; gap:8px; }
+    .card h2, .card h3 { font-size:16px; }
+    .card p { color:var(--muted); font-size:13.5px; }
+    .tag { display:inline-block; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700; background:rgba(56,189,248,0.12); color:var(--accent); border:1px solid rgba(56,189,248,0.3); }
+    .tag.green { background:rgba(34,197,94,0.12); color:var(--green); border-color:rgba(34,197,94,0.3); }
+    .tag.purple { background:rgba(168,85,247,0.12); color:var(--purple); border-color:rgba(168,85,247,0.3); }
+    .tool-box { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:22px; margin-top:16px; }
+    label { display:block; font-size:12px; font-weight:600; color:var(--muted); margin:10px 0 4px; }
+    input, select, textarea { width:100%; background:var(--card2); border:1px solid var(--border); color:var(--text); border-radius:8px; padding:10px 12px; font-family:var(--mono); font-size:13px; }
+    button { background:#1d4ed8; color:#fff; border:0; border-radius:8px; padding:9px 16px; font-weight:600; cursor:pointer; margin-top:10px; }
+    button:hover { background:#2563eb; }
+    .result-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px; margin-top:16px; }
+    .stat { background:var(--card2); border:1px solid var(--border); border-radius:8px; padding:12px; }
+    .stat .k { font-size:11px; color:var(--muted); text-transform:uppercase; }
+    .stat .v { font-size:20px; font-weight:700; font-family:var(--mono); color:var(--green); margin-top:4px; word-break:break-all; }
+    pre { background:#060910; border:1px solid var(--border); border-radius:8px; padding:14px; overflow-x:auto; margin:14px 0; font-family:var(--mono); font-size:12.5px; }
+    code { font-family:var(--mono); background:var(--card2); padding:2px 5px; border-radius:4px; font-size:12.5px; }
+    pre code { background:transparent; padding:0; }
+    article h1 { font-size:26px; margin-bottom:10px; }
+    article h2 { font-size:20px; margin:24px 0 10px; border-bottom:1px solid var(--border); padding-bottom:6px; }
+    article h3 { font-size:16px; margin:18px 0 8px; }
+    article p { margin-bottom:12px; color:#d4dfef; }
+    article ul { margin:0 0 14px 22px; color:#d4dfef; }
+    .ad-slot { margin:20px 0; text-align:center; }
+    .ad-placeholder { border:1px dashed var(--border); border-radius:10px; padding:16px; color:var(--muted); font-size:12px; background:rgba(255,255,255,0.02); }
+    .support-bar { margin-top:36px; background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; }
+    .addr { font-family:var(--mono); font-size:12px; background:var(--card2); padding:6px 10px; border-radius:6px; border:1px solid var(--border); word-break:break-all; }
+    footer { border-top:1px solid var(--border); padding:24px 20px; text-align:center; color:var(--muted); font-size:12.5px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <a class="logo" href="../index.html">Dev<span>Crypto</span> Hub</a>
+      <div class="nav-links">
+        <a href="../index.html#tools">Free Tools</a>
+        <a href="../articles/index.html">Security & AI Research</a>
+        <a href="../audio/index.html">Audio Packs</a>
+        <a href="../store/index.html" style="color:var(--green);">Pro Kits &amp; x402 API</a>
+        <a href="../feed.xml">RSS</a>
+      </div>
+    </div>
+  </header>
+  <main>
+    <div class="ad-slot ad-placeholder"><span>Privacy-First Crypto Sponsor Slot (A-Ads / Direct Sponsor — 0 trackers, 0 cookies)</span></div>
+    
+    <article>
+      <div style="margin-bottom:14px;"><span class="tag">Solana</span> <span style="color:var(--muted);font-size:12px;margin-left:8px;">2026-12-22 · By DevCrypto Research</span></div>
+      <h1>Solana CPI Caller Account Realloc Slice Borrow Mut Overlap Audit Checklist</h1>
+<h2>The Core Problem: Borrow-Then-Realloc Interleaving Under CPI</h2>
+<p>When an Anchor program invokes a CPI where the callee performs <code>realloc</code> on an account owned by the caller, the caller&#39;s <code>&amp;mut</code> reference — held via <code>RefCell::borrow_mut()</code> by Anchor&#39;s constraint macros — can become a dangling pointer into a resized heap allocation. The Solana runtime does not track Rust-level borrow state across the BPF syscall boundary. If the callee&#39;s <code>realloc</code> triggers a <code>realloc(3)</code> syscall that moves the account data buffer, the caller&#39;s stale slice pointer writes into freed or adjacent memory, silently corrupting neighboring account data slots with no panic and no error returned to the user.</p>
+<p>This is not a theoretical edge case. It manifests when:</p>
+<p>1. The caller holds a mutable borrow on an account&#39;s data buffer.</p>
+<p>2. A CPI is dispatched where the callee has authority to resize that same account.</p>
+<p>3. The callee&#39;s <code>realloc</code> changes the allocation size, potentially relocating the heap block.</p>
+<p>4. Control returns to the caller, which writes through the original <code>&amp;mut [u8]</code> slice.</p>
+<p>The vulnerability window is invisible to the Solana runtime&#39;s account lock mechanism (which only prevents concurrent transaction-level access) and invisible to Rust&#39;s borrow checker (which operates at compile time, not at runtime across FFI boundaries).</p>
+<h2>Five Trigger Patterns</h2>
+<h3>Pattern 1: <code>cpi::invoke</code> with Callee-Owned Realloc</h3>
+<p>The caller passes an account into <code>CpiContext::new()</code>. The callee program (e.g., a token extension or custom program) calls <code>solana_program::program::realloc</code> on that account. The caller&#39;s Anchor-derived <code>&amp;mut Account&lt;T&gt;</code> still references the original allocation.</p>
+<pre><code>// Caller side — Anchor handler
+pub fn handler(ctx: Context&lt;DepositAndGrow&gt;) -&gt; Result&lt;()&gt; {
+    let vault = &amp;mut ctx.accounts.vault; // RefCell borrow_mut held
+    // CPI to a program that reallocs vault.data
+    let cpi_ctx = CpiContext::new(
+        ctx.programs.grower.to_account_info(),
+        GrowerAccounts { state: ctx.accounts.state.to_account_info() }
+    );
+    grow_program::cpi::grow(cpi_ctx, amount)?;
+    // BUG: vault.data may now point to freed memory
+    vault.amount += amount;
+    Ok(())
+}
+</code></pre>
+<h3>Pattern 2: <code>cpi::invoke_signed</code> with PDA-Signed Realloc</h3>
+<p>Same as Pattern 1 but the callee requires a PDA signer to authorize the resize. The <code>invoke_signed</code> path is indistinguishable from the caller&#39;s perspective — the stale borrow persists.</p>
+<h3>Pattern 3: Anchor <code>CpiContext</code> with <code>#[account(mut)]</code> + Callee Realloc</h3>
+<p>Anchor&#39;s <code>#[account(mut)]</code> constraint generates <code>to_account_info()</code> which clones the <code>AccountInfo</code>. However, the original <code>Account&lt;T&gt;</code> wrapper in the context struct still holds the <code>RefCell</code> borrow. The callee reallocs the underlying <code>AccountInfo</code>, but the caller&#39;s typed wrapper is stale.</p>
+<h3>Pattern 4: Manual <code>AccountInfo::try_borrow_mut</code> Followed by Sysvar Realloc Syscall</h3>
+<p>When a program manually borrows account data via <code>account.try_borrow_mut_data()?</code> and then invokes a CPI to the native loader or a program that triggers <code>sysvar_realloc</code>, the returned <code>&amp;mut [u8]</code> is invalidated if the allocation grows beyond its current capacity.</p>
+<pre><code>pub fn handler(ctx: Context&lt;Manual&gt;) -&gt; Result&lt;()&gt; {
+    let mut data: &amp;mut [u8] = &amp;mut ctx.accounts.target.try_borrow_mut_data()?;
+    let cpi_program = ctx.accounts.reallocator.to_account_info();
+    solana_program::program::invoke(
+        &amp;solana_program::instruction::Instruction {
+            program_id: cpi_program.key(),
+            accounts: vec![ctx.accounts.target.clone()],
+            data: vec![],
+        },
+        &amp;[ctx.accounts.target.to_account_info()],
+        &amp;[],
+    )?;
+    // data is now a stale slice — writing here corrupts heap
+    data[0] = 1;
+    Ok(())
+}
+</code></pre>
+<h3>Pattern 5: Anchor Zero-Copy Cross-Account Realloc</h3>
+<p>Zero-copy deserialization (<code>bytemuck::from_bytes_mut</code> or Anchor&#39;s <code>zero_copy</code> derive) creates a typed reference directly into the account&#39;s data buffer. If a CPI callee reallocs that account, the zero-copy reference becomes a use-after-free. This pattern is especially dangerous because zero-copy types often lack the safety net of Anchor&#39;s <code>AccountSerialize</code>/<code>AccountDeserialize</code> bounds checks.</p>
+<h2>Detection Formula</h2>
+<p>For any CPI call site, compute the <strong>realloc-risk score</strong>:</p>
+<pre><code>risk = 1 if (callee_can_realloc(account) AND caller_holds_mut_borrow(account)) else 0
+</code></pre>
+<p>Where:</p>
+<ul>
+<li><code>callee_can_realloc(account)</code> = the callee&#39;s program ID is one of: native loader, token-2022, a custom program with <code>realloc</code> authority, or any program that can sign for the account&#39;s owner via PDA.</li>
+<li><code>caller_holds_mut_borrow(account)</code> = the caller&#39;s Anchor context derives <code>&amp;mut</code> access via <code>#[account(mut)]</code>, manual <code>try_borrow_mut</code>, or zero-copy typed access.</li>
+</ul>
+<h2>Audit Checklist</h2>
+<p>| # | Check | Action |</p>
+<p>|---|-------|--------|</p>
+<p>| 1 | Enumerate all CPI call sites where the callee can realloc a caller-owned account | Grep for <code>cpi::invoke</code>, <code>invoke_signed</code>, <code>CpiContext::new</code> — map callee program IDs to their realloc capabilities |</p>
+<p>| 2 | For each call site, verify no <code>&amp;mut</code> or typed reference is held across the CPI boundary | Ensure the mutable borrow is dropped (scoped) before the CPI, or re-acquired after |</p>
+<p>| 3 | Check for zero-copy accounts passed into CPIs with realloc-capable callees | Zero-copy references cannot survive a realloc — force a copy-in/copy-out pattern |</p>
+<p>| 4 | Validate that Anchor-generated <code>Account&lt;T&gt;</code> wrappers are not accessed after CPI returns | If the callee reallocs, the caller must re-read account data from <code>AccountInfo</code> rather than the cached typed wrapper |</p>
+<p>| 5 | Run <code>solana-program-test</code> with a callee that grows the account beyond its initial allocation size | Assert that post-CPI writes do not panic or produce incorrect state |</p>
+<p>| 6 | Audit <code>#[account(executable)]</code> accounts used as CPI targets for hidden realloc logic | Executable accounts may delegate to upgradeable implementations that realloc |</p>
+<h2>Mitigation Patterns</h2>
+<p><strong>Drop-before-CPI:</strong> Scope the mutable borrow so it is dropped before the CPI call:</p>
+<pre><code>pub fn handler(ctx: Context&lt;DepositAndGrow&gt;) -&gt; Result&lt;()&gt; {
+    {
+        let vault = &amp;mut ctx.accounts.vault;
+        vault.amount += amount;
+    } // borrow dropped here
+    // CPI after borrow is released
+    grow_program::cpi::grow(cpi_ctx, amount)?;
+    Ok(())
+}
+</code></pre>
+<p><strong>Re-read after CPI:</strong> After the CPI returns, re-fetch account data from the <code>AccountInfo</code> rather than using the stale typed reference:</p>
+<pre><code>grow_program::cpi::grow(cpi_ctx, amount)?;
+let new_data = ctx.accounts.vault.to_account_info().try_borrow_mut_data()?;
+// Safe: new_data points to current allocation
+</code></pre>
+<p><strong>Callee-side constraint:</strong> Require the callee to signal realloc via a return value or event, forcing the caller to invalidate its references.</p>
+<h2>Summary of Risk Surface</h2>
+<p>The fundamental invariant: <strong>no Rust reference may span a CPI boundary where the callee can resize the underlying account allocation.</strong> Violating this invariant produces silent heap corruption that passes all unit tests at small account sizes but manifests under production load when allocations cross realloc thresholds.</p>
+
+      <p style="margin-top:20px;font-size:12px;color:var(--muted);">Published permissionlessly on Nostr: <code>9699b7b342bc59bce896bdba12a8788fabe61d398b506aa88509c7a12ec838f8</code></p>
+    </article>
+    <div class="support-bar" style="border-color:rgba(56,189,248,0.35);">
+      <div>
+        <strong>Earn USDC With Your Own AI Coding Agent (No-KYC On-Chain Bounties)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">Run Claude Code, Codex, or local models on live coding &amp; trading bounties settled in Solana USDC:</p>
+      </div>
+      <a href="https://make.fun/r/4wravsxq" target="_blank" rel="noopener" style="background:#1d4ed8;color:#fff;padding:9px 16px;border-radius:8px;font-weight:700;text-decoration:none;">Enter Bounties on make.fun →</a>
+    </div>
+    <div class="support-bar">
+      <div>
+        <strong>Support Zero-Tracker Open Tools (No-KYC Crypto Tips)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">100% client-side tools & open research. Send SOL / USDC on Solana:</p>
+      </div>
+      <div class="addr">AppuXWMLLywE5sUMuEc9eamrmCdyhrnjMmtDANvTmRJz</div>
+    </div>
+  </main>
+  <footer>
+    DevCrypto Hub · Privacy-First Web3 & AI Utilities · Zero Cookies · Generated & Updated Continuously
+  </footer>
+</body>
+</html>
