@@ -6,7 +6,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 
 > 100% client-side developer calculators, smart contract security tools, x402 / MCP utilities, and royalty-free studio audio packs. Zero cookies, zero logins, zero trackers.
 
-## Interactive Tools (735 Live)
+## Interactive Tools (736 Live)
 | Tool | Category | Live Link |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -454,6 +454,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 | **Liquid Glass CSS效果生成器** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/liquid-glass-generator.html) |
 | **Lightpanda vs Chrome AI Agent Scraping Cost & Memory Calculator** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/lightpanda-agent-scraping-cost-calculator.html) |
 | **Open Source License Change Tracker - Detect MITNC to MIT Reverts** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/license-change-tracker.html) |
+| **L2 Shutdown Deadline & Fund Withdrawal Checklist** | `EVM` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/l2-winddown-checker.html) |
 | **L2 Shutdown Risk Checker - 检查L2资产安全风险** | `DeFi` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/l2-shutdown-checker.html) |
 | **JWT Security Auditor: alg=none, Expiry & Claim Inspector** | `Security` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/jwt-security-auditor-workbench.html) |
 | **JSON to TypeScript Interface & Zod Schema Generator** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/json-schema-typescript-converter.html) |
