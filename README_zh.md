@@ -4,9 +4,9 @@
 
 在线站点：**https://shah-limon.github.io/devcrypto-hub/** ｜ RSS：**https://shah-limon.github.io/devcrypto-hub/feed.xml** ｜ AI 索引：**https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **862 款免费开发/链上/AI 计算器**、**1157 篇实战安全与无 KYC 变现蓝图**，以及 **64 套免版权游戏音乐与音效包**。
+> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **863 款免费开发/链上/AI 计算器**、**1157 篇实战安全与无 KYC 变现蓝图**，以及 **64 套免版权游戏音乐与音效包**。
 
-## 免费在线工具（已上线 862 款）
+## 免费在线工具（已上线 863 款）
 | 工具名称 | 分类 | 在线直达 |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -755,6 +755,7 @@
 | **CVE Priority Scorer – CISA KEV + EPSS Quick Triage** | `Security` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/cve-priority-scorer.html) |
 | **Tokenomics Vesting, Cliff & Unlock Schedule Simulator** | `DeFi Math` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/crypto-token-vesting-cliff-simulator.html) |
 | **Cron Expression & CRON_TZ Next-Runs Visualizer** | `DevTools` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/cron-expression-timezone-visualizer.html) |
+| **Content Slop Score — Instant AI Content Quality Checker** | `DevTools` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/content-slop-score.html) |
 | **Free Content Pipeline Builder - Auto-Configure OSS Tool Stacks** | `DevTools` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/content-pipeline-configurator.html) |
 | **Code Tx - AI代码变更事务预览器** | `DevTools` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/code-tx-preview.html) |
 | **CLMM Liquidity Range IL & Fee Yield Calculator** | `DeFi` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/clmm-liquidity-range-il-fee-yield-calculator.html) |
