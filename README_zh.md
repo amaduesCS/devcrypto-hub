@@ -4,9 +4,9 @@
 
 在线站点：**https://shah-limon.github.io/devcrypto-hub/** ｜ RSS：**https://shah-limon.github.io/devcrypto-hub/feed.xml** ｜ AI 索引：**https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **866 款免费开发/链上/AI 计算器**、**1162 篇实战安全与无 KYC 变现蓝图**，以及 **66 套免版权游戏音乐与音效包**。
+> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **867 款免费开发/链上/AI 计算器**、**1163 篇实战安全与无 KYC 变现蓝图**，以及 **66 套免版权游戏音乐与音效包**。
 
-## 免费在线工具（已上线 866 款）
+## 免费在线工具（已上线 867 款）
 | 工具名称 | 分类 | 在线直达 |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -510,6 +510,7 @@
 | **JWT Security Auditor: alg=none, Expiry & Claim Inspector** | `Security` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/jwt-security-auditor-workbench.html) |
 | **JSON to TypeScript Interface & Zod Schema Generator** | `DevTools` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/json-schema-typescript-converter.html) |
 | **Hyperliquid大额空单实时追踪器** | `DeFi` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/hyperliquid-short-tracker.html) |
+| **HTML Digest Header Strip Validator — Verify no-transform & Content-Digest Compliance** | `Security` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/html-digest-header-strip-validator.html) |
 | **GitHub Bounty Regression Test Checklist Generator** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/github-bounty-regression-test-checklist-generato.html) |
 | **GitHub Bounty Qualifier Scorer — Is This Issue Actually Funded?** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/github-bounty-qualifier-scorer.html) |
 | **GitHub Bounty Net Profit Calculator — Estimate Real Hourly Rate After Agent Costs** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/github-bounty-net-profit-calculator.html) |
@@ -876,7 +877,7 @@
 | **AI Agent Capability Matcher - Find Compatible Agent Pairs** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/agent-capability-matcher.html) |
 | **Aave Protocol Version Support Checker** | `DeFi` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/aave-version-checker.html) |
 
-## 深度安全研究与 AI 自动化变现蓝图（已发布 1162 篇）
+## 深度安全研究与 AI 自动化变现蓝图（已发布 1163 篇）
 - **[ZKsync BN254 Emergency Patch: Complete Audit Checklist for Rollup Contract Migration](https://shah-limon.github.io/devcrypto-hub/articles/zksync-bn254-emergency-patch-audit-checklist.html)** (`Security`) — Code-rich checklist for auditors: identify all BN254-dependent contracts, verify Airbender Prime migration completeness, test pairing precompile replacement edge cases, and generate a sign-off report template for protocol teams.
 - **[Zero-KYC UbiquityOS Bounty PR Execution Playbook (2026)](https://shah-limon.github.io/devcrypto-hub/articles/zero-kyc-ubiquityos-bounty-pr-execution-playbook.html)** (`Monetization`) — Zero-KYC UbiquityOS bounty playbook: EV/hr triage, local repro, minimal patch, PR-agent pass, Permit2 claim, $50/hr ledger.
 - **[Zero-KYC GitHub Bounty Winning Playbook: From Discovery to Payout](https://shah-limon.github.io/devcrypto-hub/articles/zero-kyc-github-bounty-winning-playbook-2026.html)** (`Monetization`) — Automate GitHub bounty discovery, scoring, claiming, PR delivery, and Permit2 payouts on Ubiquity/Opire — zero KYC, $0 startup, 3% end-to-end conversion.
