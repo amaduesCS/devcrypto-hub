@@ -6,7 +6,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 
 > 100% client-side developer calculators, smart contract security tools, x402 / MCP utilities, and royalty-free studio audio packs. Zero cookies, zero logins, zero trackers.
 
-## Interactive Tools (736 Live)
+## Interactive Tools (737 Live)
 | Tool | Category | Live Link |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -720,6 +720,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 | **AI Agent Skill Monetization Calculator & Pricing Simulator** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/ai-agent-skill-monetization-calculator.html) |
 | **AI Agent Revenue Model Picker & Monetization Simulator** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/ai-agent-revenue-model-picker.html) |
 | **AI Agent Revenue Case Study Extractor & Monetization Model Analyzer** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/ai-agent-revenue-case-study-extractor.html) |
+| **AI Agent Refusal-Switch Cost Savings Estimator** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/ai-agent-refusal-switch-cost-savings-estimator.html) |
 | **AI Agent Refusal Switch Cost Calculator** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/ai-agent-refusal-switch-cost-calculator.html) |
 | **AI Agent Refusal Fallback Router Config Generator** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/ai-agent-refusal-fallback-router-config-generato.html) |
 | **AI Agent Refusal Fallback Cost Optimizer** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/ai-agent-refusal-fallback-cost-optimizer.html) |

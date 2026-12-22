@@ -4,9 +4,9 @@
 
 ライブサイト: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah-limon.github.io/devcrypto-hub/feed.xml** | AIインデックス: **https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% ブラウザ完結・登録不要・Cookieゼロ。**736 個の開発者ツール**、**941 本のセキュリティ・AI収益化ガイド**、**33 セットのロイヤリティフリー音源**を無料公開中。
+> 100% ブラウザ完結・登録不要・Cookieゼロ。**737 個の開発者ツール**、**941 本のセキュリティ・AI収益化ガイド**、**33 セットのロイヤリティフリー音源**を無料公開中。
 
-## インタラクティブツール一覧 (736)
+## インタラクティブツール一覧 (737)
 - **[Solana Lamports, SOL & Priority Fee Calculator](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html)** (`Solana`) — Convert SOL to Lamports, estimate Solana compute unit priority fees in micro-lamports, and calculate USD cost instantly.
 - **[EVM Wei / Gwei / ETH & Gas Cost Calculator](https://shah-limon.github.io/devcrypto-hub/tools/evm-gas-calculator.html)** (`EVM / Solidity`) — Convert Wei, Gwei, and ETH accurately and estimate EIP-1559 Ethereum, Base, and Arbitrum transaction gas costs.
 - **[DeFi Impermanent Loss & APY/APR Compounding Calculator](https://shah-limon.github.io/devcrypto-hub/tools/defi-il-calculator.html)** (`DeFi Math`) — Simulate Uniswap v2/v3 / Raydium 50-50 liquidity pool impermanent loss vs HODL and compute exact daily compounding APY.
@@ -718,6 +718,7 @@
 - **[AI Agent Skill Monetization Calculator & Pricing Simulator](https://shah-limon.github.io/devcrypto-hub/tools/ai-agent-skill-monetization-calculator.html)** (`AI Agents`) — Calculate potential revenue, break-even points, and optimal pricing for selling AI agent skills, templates, or micro-SaaS tools.
 - **[AI Agent Revenue Model Picker & Monetization Simulator](https://shah-limon.github.io/devcrypto-hub/tools/ai-agent-revenue-model-picker.html)** (`AI Agents`) — Instantly discover which monetization model fits your AI agent — compare 12 revenue strategies with projected income, effort, and scalability scores in one interactive tool.
 - **[AI Agent Revenue Case Study Extractor & Monetization Model Analyzer](https://shah-limon.github.io/devcrypto-hub/tools/ai-agent-revenue-case-study-extractor.html)** (`AI Agents`) — Paste any AI agent product description, video transcript, or landing page URL to auto-extract revenue model, pricing tiers, target customer, and tool stack—then compare against 50+ known agent business models.
+- **[AI Agent Refusal-Switch Cost Savings Estimator](https://shah-limon.github.io/devcrypto-hub/tools/ai-agent-refusal-switch-cost-savings-estimator.html)** (`AI Agents`) — Estimate how much you save by automatically switching models on refusals instead of retrying or escalating to expensive fallbacks.
 - **[AI Agent Refusal Switch Cost Calculator](https://shah-limon.github.io/devcrypto-hub/tools/ai-agent-refusal-switch-cost-calculator.html)** (`AI Agents`) — Calculate the cost savings and reliability impact of switching AI models when refusals occur, with real-time pricing comparison.
 - **[AI Agent Refusal Fallback Router Config Generator](https://shah-limon.github.io/devcrypto-hub/tools/ai-agent-refusal-fallback-router-config-generato.html)** (`AI Agents`) — Generate fallback routing configs for Pi, Claude Code, and OpenCode when AI agents hit model refusals, with cost and latency tradeoff estimates.
 - **[AI Agent Refusal Fallback Cost Optimizer](https://shah-limon.github.io/devcrypto-hub/tools/ai-agent-refusal-fallback-cost-optimizer.html)** (`AI Agents`) — Calculate the cost impact of switching models on refusal and optimize your fallback strategy for AI agents.
