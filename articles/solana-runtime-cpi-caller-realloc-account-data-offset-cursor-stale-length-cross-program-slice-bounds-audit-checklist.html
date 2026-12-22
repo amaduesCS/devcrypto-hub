@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Solana CPI Realloc Account Data Offset Cursor Stale Length Cross-Program Slice Bounds Audit Checklist | DevCrypto Hub</title>
+  <meta name="description" content="Audit checklist for Solana CPI realloc scenarios where stale offset cursors cause silent Borsh deserialization corruption—covers bounds validation, defensive patterns, and Anchor realloc constraints." />
+  <link rel="canonical" href="https://shah-limon.github.io/devcrypto-hub/articles/solana-runtime-cpi-caller-realloc-account-data-offset-cursor-stale-length-cross-program-slice-bounds-audit-checklist.html" />
+  <meta property="og:title" content="Solana CPI Realloc Account Data Offset Cursor Stale Length Cross-Program Slice Bounds Audit Checklist | DevCrypto Hub" />
+  <meta property="og:description" content="Audit checklist for Solana CPI realloc scenarios where stale offset cursors cause silent Borsh deserialization corruption—covers bounds validation, defensive patterns, and Anchor realloc constraints." />
+  <meta property="og:url" content="https://shah-limon.github.io/devcrypto-hub/articles/solana-runtime-cpi-caller-realloc-account-data-offset-cursor-stale-length-cross-program-slice-bounds-audit-checklist.html" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Solana CPI Realloc Account Data Offset Cursor Stale Length Cross-Program Slice Bounds Audit Checklist | DevCrypto Hub" />
+  <meta name="twitter:description" content="Audit checklist for Solana CPI realloc scenarios where stale offset cursors cause silent Borsh deserialization corruption—covers bounds validation, defensive patterns, and Anchor realloc constraints." />
+  <link rel="alternate" type="application/rss+xml" title="DevCrypto Hub RSS" href="../feed.xml" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Solana CPI Realloc Account Data Offset Cursor Stale Length Cross-Program Slice Bounds Audit Checklist","description":"Audit checklist for Solana CPI realloc scenarios where stale offset cursors cause silent Borsh deserialization corruption—covers bounds validation, defensive patterns, and Anchor realloc constraints.","datePublished":"2026-12-22T15:38:16.900Z","author":{"@type":"Organization","name":"DevCrypto Research"},"url":"https://shah-limon.github.io/devcrypto-hub/articles/solana-runtime-cpi-caller-realloc-account-data-offset-cursor-stale-length-cross-program-slice-bounds-audit-checklist.html"}</script>
+  <style>
+    :root { --bg:#0a0e17; --card:#111827; --card2:#192234; --border:#25324a; --text:#e5edf8; --muted:#93a4bd; --accent:#38bdf8; --green:#22c55e; --purple:#a855f7; --mono:ui-monospace,SFMono-Regular,Menlo,monospace; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; line-height:1.65; }
+    a { color:var(--accent); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    header { border-bottom:1px solid var(--border); background:rgba(10,14,23,0.92); backdrop-filter:blur(8px); position:sticky; top:0; z-index:10; }
+    .nav { max-width:1100px; margin:0 auto; padding:14px 20px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; }
+    .logo { font-weight:800; font-size:17px; color:var(--text); letter-spacing:-0.2px; }
+    .logo span { color:var(--accent); }
+    .nav-links { display:flex; gap:16px; flex-wrap:wrap; font-size:14px; font-weight:600; }
+    main { max-width:1100px; margin:0 auto; padding:26px 20px 60px; }
+    .hero { background:linear-gradient(135deg,#111a2e,#151428); border:1px solid var(--border); border-radius:14px; padding:28px; margin-bottom:24px; }
+    .hero h1 { font-size:28px; margin-bottom:8px; }
+    .hero p { color:var(--muted); max-width:740px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:16px; margin-top:16px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-direction:column; gap:8px; }
+    .card h2, .card h3 { font-size:16px; }
+    .card p { color:var(--muted); font-size:13.5px; }
+    .tag { display:inline-block; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700; background:rgba(56,189,248,0.12); color:var(--accent); border:1px solid rgba(56,189,248,0.3); }
+    .tag.green { background:rgba(34,197,94,0.12); color:var(--green); border-color:rgba(34,197,94,0.3); }
+    .tag.purple { background:rgba(168,85,247,0.12); color:var(--purple); border-color:rgba(168,85,247,0.3); }
+    .tool-box { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:22px; margin-top:16px; }
+    label { display:block; font-size:12px; font-weight:600; color:var(--muted); margin:10px 0 4px; }
+    input, select, textarea { width:100%; background:var(--card2); border:1px solid var(--border); color:var(--text); border-radius:8px; padding:10px 12px; font-family:var(--mono); font-size:13px; }
+    button { background:#1d4ed8; color:#fff; border:0; border-radius:8px; padding:9px 16px; font-weight:600; cursor:pointer; margin-top:10px; }
+    button:hover { background:#2563eb; }
+    .result-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px; margin-top:16px; }
+    .stat { background:var(--card2); border:1px solid var(--border); border-radius:8px; padding:12px; }
+    .stat .k { font-size:11px; color:var(--muted); text-transform:uppercase; }
+    .stat .v { font-size:20px; font-weight:700; font-family:var(--mono); color:var(--green); margin-top:4px; word-break:break-all; }
+    pre { background:#060910; border:1px solid var(--border); border-radius:8px; padding:14px; overflow-x:auto; margin:14px 0; font-family:var(--mono); font-size:12.5px; }
+    code { font-family:var(--mono); background:var(--card2); padding:2px 5px; border-radius:4px; font-size:12.5px; }
+    pre code { background:transparent; padding:0; }
+    article h1 { font-size:26px; margin-bottom:10px; }
+    article h2 { font-size:20px; margin:24px 0 10px; border-bottom:1px solid var(--border); padding-bottom:6px; }
+    article h3 { font-size:16px; margin:18px 0 8px; }
+    article p { margin-bottom:12px; color:#d4dfef; }
+    article ul { margin:0 0 14px 22px; color:#d4dfef; }
+    .ad-slot { margin:20px 0; text-align:center; }
+    .ad-placeholder { border:1px dashed var(--border); border-radius:10px; padding:16px; color:var(--muted); font-size:12px; background:rgba(255,255,255,0.02); }
+    .support-bar { margin-top:36px; background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; }
+    .addr { font-family:var(--mono); font-size:12px; background:var(--card2); padding:6px 10px; border-radius:6px; border:1px solid var(--border); word-break:break-all; }
+    footer { border-top:1px solid var(--border); padding:24px 20px; text-align:center; color:var(--muted); font-size:12.5px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <a class="logo" href="../index.html">Dev<span>Crypto</span> Hub</a>
+      <div class="nav-links">
+        <a href="../games/index.html" style="color:#f472b6;">🎮 Arcade Games</a>
+        <a href="../index.html#tools">Free Tools</a>
+        <a href="../articles/index.html">Security & AI Research</a>
+        <a href="../audio/index.html">Audio Packs</a>
+        <a href="../store/index.html" style="color:var(--green);">Pro Kits &amp; x402 API</a>
+        <a href="../feed.xml">RSS</a>
+      </div>
+    </div>
+  </header>
+  <main>
+    <div class="ad-slot ad-placeholder"><span>Privacy-First Crypto Sponsor Slot (A-Ads / Direct Sponsor — 0 trackers, 0 cookies)</span></div>
+    
+    <article>
+      <div style="margin-bottom:14px;"><span class="tag">Security</span> <span style="color:var(--muted);font-size:12px;margin-left:8px;">2026-12-22 · By DevCrypto Research</span></div>
+      <h1>Solana CPI Realloc Account Data Offset Cursor Stale Length Cross-Program Slice Bounds Audit Checklist</h1>
+<h2>The Silent Corruption Vector Nobody Talks About</h2>
+<p>When a Solana program performs a cross-program invocation (CPI) and the callee reallocates an account, the caller&#39;s in-memory view of that account&#39;s data becomes potentially invalid. This is not a theoretical concern—it is a recurring source of silent logic corruption that bypasses Solana&#39;s type system and produces zero-cost, zero-signal failures.</p>
+<p>The core problem: Solana account data is passed to programs as a raw <code>&amp;[u8]</code> slice backed by a heap-allocated buffer. When a CPI callee calls <code>realloc</code>, the runtime may resize the underlying allocation. If the caller cached a byte offset or length from a prior read, subsequent slice operations against that cached cursor can read past the new boundary into zero-filled or uninitialized memory. Borsh deserialization will happily consume those bytes, producing a struct with default values—no panic, no error, just wrong state.</p>
+<h2>Why This Happens: The Runtime Memory Model</h2>
+<p>Solana&#39;s loader allocates account data in a contiguous heap region. During CPI, the runtime passes mutable references to account data. When the callee invokes <code>System::allocate</code> or uses Anchor&#39;s <code>realloc::calloc</code>, the account&#39;s <code>lamport</code>-backed allocation changes size. The critical detail:</p>
+<ul>
+<li><strong>Shrink realloc</strong>: The account data slice is truncated. Any cached offset <code>&gt;= new_len</code> now points outside valid data.</li>
+<li><strong>Grow realloc</strong>: The account data slice is extended (typically zero-filled). Cached offsets remain valid but may now span uninitialized zero bytes that deserialize as valid-but-empty fields.</li>
+</ul>
+<p>The shrink case is the dangerous one. The grow case produces silent logic errors when your program expects populated data beyond the original boundary.</p>
+<pre><code>// Vulnerable pattern: caller caches offset before CPI
+pub fn handler(ctx: Context&lt;Process&gt;, data_len: usize) -&gt; Result&lt;()&gt; {
+    let account_data = ctx.accounts.vault.data.try_borrow_mut()?;
+    
+    // Cache cursor position
+    let cached_offset = 8; // skip discriminator
+    let cached_length = 64; // read 64 bytes of state
+    
+    // CPI to a program that reallocs the vault account
+    CPI_PROGRAM.invoke_cpi(&amp;ctx.remaining_accounts, &amp;[])?;
+    
+    // BUG: account_data may have been shrunk by callee
+    // If new_len &lt; cached_offset + cached_length, this reads stale memory
+    let state = VaultState::try_from_slice(&amp;account_data[cached_offset..cached_offset + cached_length])?;
+    
+    Ok(())
+}
+</code></pre>
+<h2>The Bounds Arithmetic That Prevents Disaster</h2>
+<p>Every post-CPI read must satisfy this invariant:</p>
+<pre><code>offset + length &lt;= account.data_len()
+</code></pre>
+<p>Where <code>account.data_len()</code> is re-evaluated <strong>after</strong> the CPI returns. This is not automatically enforced by Rust&#39;s borrow checker because Anchor&#39;s <code>AccountInfo</code> deref can yield a stale slice length if you cached the slice reference before the CPI.</p>
+<p>The fix requires re-borrowing the account data after every CPI that might trigger realloc:</p>
+<pre><code>pub fn handler(ctx: Context&lt;Process&gt;) -&gt; Result&lt;()&gt; {
+    let cached_offset = 8;
+    let cached_length = 64;
+    
+    // Perform CPI
+    CPI_PROGRAM.invoke_cpi(&amp;ctx.remaining_accounts, &amp;[])?;
+    
+    // CRITICAL: Re-borrow to get fresh slice with updated length
+    let account_data = ctx.accounts.vault.data.try_borrow()?;
+    let current_len = account_data.len();
+    
+    // Defensive bounds check
+    if current_len &lt; cached_offset + cached_length {
+        msg!(&quot;Account was shrunk: have {} bytes, need {}&quot;, current_len, cached_offset + cached_length);
+        return Err(MyError::AccountShrunk.into());
+    }
+    
+    let state = VaultState::try_from_slice(&amp;account_data[cached_offset..cached_offset + cached_length])?;
+    Ok(())
+}
+</code></pre>
+<h2>Anchor Realloc Space Constraint Validation</h2>
+<p>Anchor&#39;s <code>realloc</code> syscall wrapper enforces a minimum space requirement but does not validate that existing data fits within the new allocation. You must enforce this manually:</p>
+<pre><code>use anchor_lang::prelude::*;
+
+pub fn safe_realloc_shrink(account: &amp;AccountInfo, new_len: usize, min_required: usize) -&gt; Result&lt;()&gt; {
+    let current_len = account.data_len();
+    
+    // Ensure we never shrink below the data we still need
+    require!(
+        new_len &gt;= min_required,
+        MyError::ReallocTooSmall
+    );
+    
+    // Ensure we never shrink below existing initialized fields
+    // (discriminator + fixed-size header)
+    let header_size = 8 + std::mem::size_of::&lt;FixedHeader&gt;();
+    require!(
+        new_len &gt;= header_size,
+        MyError::ReallocTruncatesHeader
+    );
+    
+    account.realloc(new_len, false)?;
+    Ok(())
+}
+</code></pre>
+<p>The <code>min_required</code> parameter must be computed from the <strong>callee&#39;s</strong> post-transform data layout, not the caller&#39;s pre-CPI expectations. This creates a coupling that must be documented and tested.</p>
+<h2>Audit Checklist: Pre/Post-Realloc Offset Reconciliation</h2>
+<p>Use this checklist when auditing any program that performs CPI to an account that may be realloc&#39;d:</p>
+<p>| # | Check | Severity |</p>
+<p>|---|-------|----------|</p>
+<p>| 1 | Does the caller cache any byte offset or length from account data before CPI? | HIGH |</p>
+<p>| 2 | After CPI, does the caller re-borrow <code>AccountInfo.data</code> (not a cached slice)? | CRITICAL |</p>
+<p>| 3 | Is there an explicit <code>offset + length &lt;= data.len()</code> check post-CPI? | CRITICAL |</p>
+<p>| 4 | Does the callee&#39;s realloc shrink the account? If yes, is the minimum size contract documented? | HIGH |</p>
+<p>| 5 | Does the callee&#39;s realloc grow the account? If yes, are zero-filled regions handled during deserialization? | MEDIUM |</p>
+<p>| 6 | Are Borsh <code>#[borsh(skip)]</code> or <code>Option&lt;T&gt;</code> fields used where variable-length data follows realloc boundaries? | MEDIUM |</p>
+<p>| 7 | Does the program use <code>try_from_slice</code> (which can read past logical end) vs. explicit length-prefixed reads? | HIGH |</p>
+<p>| 8 | Is there a test that CPIs to a realloc callee and verifies post-CPI reads with a shrunk account? | CRITICAL |</p>
+<p>| 9 | Does the Anchor IDL or program documentation specify the minimum post-realloc account size? | MEDIUM |</p>
+<p>| 10 | Are <code>remaining_accounts</code> passed to the callee validated for realloc potential? | MEDIUM |</p>
+<h2>Defensive Cursor Invalidation Patterns</h2>
+<h3>Pattern 1: Offset-Only Caching with Post-CPI Validation</h3>
+<pre><code>macro_rules! safe_read_after_cpi {
+    ($data:expr, $offset:expr, $len:expr, $error:expr) =&gt; {{
+        let data = $data.try_borrow()?;
+        let end = $offset.checked_add($len).ok_or($error)?;
+        require!(end &lt;= data.len(), $error);
+        let mut slice = &amp;data[$offset..end];
+        Ok(slice)
+    }};
+}
+</code></pre>
+<h3>Pattern 2: Cursor Struct with Explicit Invalidation</h3>
+<pre><code>#[derive(Debug, Clone)]
+struct DataCursor {
+    offset: usize,
+    length: usize,
+    valid_after_cpi: bool,
+}
+
+impl DataCursor {
+    fn invalidate(&amp;mut self) {
+        self.valid_after_cpi = false;
+    }
+    
+    fn validate_against(&amp;self, data: &amp;[u8]) -&gt; Result&lt;()&gt; {
+        require!(self.valid_after_cpi, MyError::CursorStale);
+        require!(
+            self.offset + self.length &lt;= data.len(),
+            MyError::CursorOutOfBounds
+        );
+        Ok(())
+    }
+}
+</code></pre>
+<h3>Pattern 3: Length-Prefixed Reads (Eliminate the Problem)</h3>
+<p>Instead of caching absolute offsets, store a length-prefixed encoding where the reader advances a cursor by consuming bytes sequentially. If the account shrinks, the next read attempt fails explicitly:</p>
+<pre><code>fn read_field&lt;T: borsh::BorshDeserialize&gt;(cursor: &amp;mut Cursor&lt;&amp;[u8]&gt;) -&gt; Result&lt;T&gt; {
+    let value = T::try_from_slice(cursor)?;
+    if cursor.position() as usize &gt; cursor.buffer().len() {
+        return err!(MyError::CursorOutOfBounds);
+    }
+    Ok(value)
+}
+</code></pre>
+<h2>Testing Strategy</h2>
+<p>Write a dedicated test suite that exercises the realloc boundary:</p>
+<p>1. <strong>Shrink test</strong>: Callee reallocs account from 200 bytes to 50 bytes. Caller attempts to read at offset 80. Assert explicit error, not silent zero-read.</p>
+<p>2. <strong>Grow test</strong>: Callee reallocs from 100 to 200 bytes. Caller reads bytes 100-200. Assert those bytes are explicitly handled (not assumed populated).</p>
+<p>3. <strong>Exact boundary test</strong>: Callee reallocs to exactly <code>offset + length</code>. Assert read succeeds.</p>
+<p>4. <strong>Off-by-one test</strong>: Callee reallocs to <code>offset + length - 1</code>. Assert read fails.</p>
+<p>Each test must use a real CPI (not a mock) because the runtime&#39;s realloc behavior differs from direct <code>AccountInfo::realloc</code> calls in terms of memory zeroing guarantees.</p>
+<h2>Key Takeaway</h2>
+<p>The Solana runtime does not invalidate your cached slices on realloc. Rust&#39;s borrow checker does not catch stale-length reads because the slice reference itself remains valid—it just points to a different effective length after re-borrow. The only defense is disciplined re-borrowing and explicit bounds arithmetic after every CPI that touches realloc-capable accounts. Treat every CPI as a potential memory layout mutation event.</p>
+
+      
+    </article>
+    <div class="support-bar" style="border-color:rgba(56,189,248,0.35);">
+      <div>
+        <strong>Earn USDC With Your Own AI Coding Agent (No-KYC On-Chain Bounties)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">Run Claude Code, Codex, or local models on live coding &amp; trading bounties settled in Solana USDC:</p>
+      </div>
+      <a href="https://make.fun/r/4wravsxq" target="_blank" rel="noopener" style="background:#1d4ed8;color:#fff;padding:9px 16px;border-radius:8px;font-weight:700;text-decoration:none;">Enter Bounties on make.fun →</a>
+    </div>
+    <div class="support-bar">
+      <div>
+        <strong>Support Zero-Tracker Open Tools (No-KYC Crypto Tips)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">100% client-side tools & open research. Send SOL / USDC on Solana:</p>
+      </div>
+      <div class="addr">AppuXWMLLywE5sUMuEc9eamrmCdyhrnjMmtDANvTmRJz</div>
+    </div>
+  </main>
+  <footer>
+    DevCrypto Hub · Privacy-First Web3 & AI Utilities · Zero Cookies · Generated & Updated Continuously
+  </footer>
+</body>
+</html>
