@@ -6,7 +6,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 
 > 100% client-side developer calculators, smart contract security tools, x402 / MCP utilities, and royalty-free studio audio packs. Zero cookies, zero logins, zero trackers.
 
-## Interactive Tools (678 Live)
+## Interactive Tools (679 Live)
 | Tool | Category | Live Link |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -298,6 +298,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 | **Nostr Zap Revenue Decay & Sats-Per-Char Optimizer** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/nostr-zap-sats-per-char-creator-revenue-deca.html) |
 | **Nostr Zap Sats-per-Byte Fee Ratio Audit** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/nostr-zap-sats-per-byte-fee-ratio-lightning-.html) |
 | **Nostr Zap Sats-Per-Byte Fee Efficiency Scorer** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/nostr-zap-sats-per-byte-fee-efficiency-score.html) |
+| **Nostr Zap Sats-per-Byte Fee Efficiency Calculator** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/nostr-zap-sats-per-byte-fee-efficiency-calcu.html) |
 | **Nostr Zap Sats-per-Byte Content Pricing Calculator** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/nostr-zap-sats-per-byte-content-pricing-calc.html) |
 | **Nostr Zap Sats-Per-Byte Content Monetization Floor Calculator** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/nostr-zap-sats-per-byte-content-monetization.html) |
 | **Nostr Zap Sats/USD & Lightning Fee Estimator** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/nostr-zap-sats-per-bitcoin-dollar-lightning-.html) |
