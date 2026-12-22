@@ -6,7 +6,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 
 > 100% client-side developer calculators, smart contract security tools, x402 / MCP utilities, and royalty-free studio audio packs. Zero cookies, zero logins, zero trackers.
 
-## Interactive Tools (807 Live)
+## Interactive Tools (808 Live)
 | Tool | Category | Live Link |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -730,6 +730,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 | **CLMM Liquidity Range IL & Fee Yield Calculator** | `DeFi` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/clmm-liquidity-range-il-fee-yield-calculator.html) |
 | **Claude Quota Tracker** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/claude-quota-tracker.html) |
 | **Claude API Quota & Cost Calculator** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/claude-quota-calculator.html) |
+| **Claude Code Multi-Window Quota Calculator** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/claude-code-quota-calculator.html) |
 | **Claude Code / OpenClaw / Local LLM Proxy & Env One-Click Config Generator** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/claude-code-openclaw-proxy-config-generator.html) |
 | **Claude Code Autosteer** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/claude-code-autosteer.html) |
 | **Claude Chinese Degradation Test** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/claude-chinese-degradation-test.html) |
