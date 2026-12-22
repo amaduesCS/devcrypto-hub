@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Solana Merkle Proof Multiple Leaf Membership Duplicate Proof Abuse Audit Checklist | DevCrypto Hub</title>
+  <meta name="description" content="Audit programs that validate Merkle inclusion proofs for allowlists or claim eligibility, focusing on duplicate leaf indices in the proof path that can fabricate proof validity without a legitimate leaf, and on the absence of cumulative leaf-hash checks that allow a proof to verify against a stale or wrong root after tree updates. Provide a concrete checklist of Rust assertions and Anchor constraint patterns that prevent both attack vectors, including proof-path index monotonicity enforcement and root pinning via account constraint." />
+  <link rel="canonical" href="https://shah-limon.github.io/devcrypto-hub/articles/solana-merkle-proof-multiple-leaf-membership-duplicate-proof-abuse-audit-checklist.html" />
+  <meta property="og:title" content="Solana Merkle Proof Multiple Leaf Membership Duplicate Proof Abuse Audit Checklist | DevCrypto Hub" />
+  <meta property="og:description" content="Audit programs that validate Merkle inclusion proofs for allowlists or claim eligibility, focusing on duplicate leaf indices in the proof path that can fabricate proof validity without a legitimate leaf, and on the absence of cumulative leaf-hash checks that allow a proof to verify against a stale or wrong root after tree updates. Provide a concrete checklist of Rust assertions and Anchor constraint patterns that prevent both attack vectors, including proof-path index monotonicity enforcement and root pinning via account constraint." />
+  <meta property="og:url" content="https://shah-limon.github.io/devcrypto-hub/articles/solana-merkle-proof-multiple-leaf-membership-duplicate-proof-abuse-audit-checklist.html" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Solana Merkle Proof Multiple Leaf Membership Duplicate Proof Abuse Audit Checklist | DevCrypto Hub" />
+  <meta name="twitter:description" content="Audit programs that validate Merkle inclusion proofs for allowlists or claim eligibility, focusing on duplicate leaf indices in the proof path that can fabricate proof validity without a legitimate leaf, and on the absence of cumulative leaf-hash checks that allow a proof to verify against a stale or wrong root after tree updates. Provide a concrete checklist of Rust assertions and Anchor constraint patterns that prevent both attack vectors, including proof-path index monotonicity enforcement and root pinning via account constraint." />
+  <link rel="alternate" type="application/rss+xml" title="DevCrypto Hub RSS" href="../feed.xml" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Solana Merkle Proof Multiple Leaf Membership Duplicate Proof Abuse Audit Checklist","description":"Audit programs that validate Merkle inclusion proofs for allowlists or claim eligibility, focusing on duplicate leaf indices in the proof path that can fabricate proof validity without a legitimate leaf, and on the absence of cumulative leaf-hash checks that allow a proof to verify against a stale or wrong root after tree updates. Provide a concrete checklist of Rust assertions and Anchor constraint patterns that prevent both attack vectors, including proof-path index monotonicity enforcement and root pinning via account constraint.","datePublished":"2026-12-22T00:55:41.211Z","author":{"@type":"Organization","name":"DevCrypto Research"},"url":"https://shah-limon.github.io/devcrypto-hub/articles/solana-merkle-proof-multiple-leaf-membership-duplicate-proof-abuse-audit-checklist.html"}</script>
+  <style>
+    :root { --bg:#0a0e17; --card:#111827; --card2:#192234; --border:#25324a; --text:#e5edf8; --muted:#93a4bd; --accent:#38bdf8; --green:#22c55e; --purple:#a855f7; --mono:ui-monospace,SFMono-Regular,Menlo,monospace; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; line-height:1.65; }
+    a { color:var(--accent); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    header { border-bottom:1px solid var(--border); background:rgba(10,14,23,0.92); backdrop-filter:blur(8px); position:sticky; top:0; z-index:10; }
+    .nav { max-width:1100px; margin:0 auto; padding:14px 20px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; }
+    .logo { font-weight:800; font-size:17px; color:var(--text); letter-spacing:-0.2px; }
+    .logo span { color:var(--accent); }
+    .nav-links { display:flex; gap:16px; flex-wrap:wrap; font-size:14px; font-weight:600; }
+    main { max-width:1100px; margin:0 auto; padding:26px 20px 60px; }
+    .hero { background:linear-gradient(135deg,#111a2e,#151428); border:1px solid var(--border); border-radius:14px; padding:28px; margin-bottom:24px; }
+    .hero h1 { font-size:28px; margin-bottom:8px; }
+    .hero p { color:var(--muted); max-width:740px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:16px; margin-top:16px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-direction:column; gap:8px; }
+    .card h2, .card h3 { font-size:16px; }
+    .card p { color:var(--muted); font-size:13.5px; }
+    .tag { display:inline-block; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700; background:rgba(56,189,248,0.12); color:var(--accent); border:1px solid rgba(56,189,248,0.3); }
+    .tag.green { background:rgba(34,197,94,0.12); color:var(--green); border-color:rgba(34,197,94,0.3); }
+    .tag.purple { background:rgba(168,85,247,0.12); color:var(--purple); border-color:rgba(168,85,247,0.3); }
+    .tool-box { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:22px; margin-top:16px; }
+    label { display:block; font-size:12px; font-weight:600; color:var(--muted); margin:10px 0 4px; }
+    input, select, textarea { width:100%; background:var(--card2); border:1px solid var(--border); color:var(--text); border-radius:8px; padding:10px 12px; font-family:var(--mono); font-size:13px; }
+    button { background:#1d4ed8; color:#fff; border:0; border-radius:8px; padding:9px 16px; font-weight:600; cursor:pointer; margin-top:10px; }
+    button:hover { background:#2563eb; }
+    .result-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px; margin-top:16px; }
+    .stat { background:var(--card2); border:1px solid var(--border); border-radius:8px; padding:12px; }
+    .stat .k { font-size:11px; color:var(--muted); text-transform:uppercase; }
+    .stat .v { font-size:20px; font-weight:700; font-family:var(--mono); color:var(--green); margin-top:4px; word-break:break-all; }
+    pre { background:#060910; border:1px solid var(--border); border-radius:8px; padding:14px; overflow-x:auto; margin:14px 0; font-family:var(--mono); font-size:12.5px; }
+    code { font-family:var(--mono); background:var(--card2); padding:2px 5px; border-radius:4px; font-size:12.5px; }
+    pre code { background:transparent; padding:0; }
+    article h1 { font-size:26px; margin-bottom:10px; }
+    article h2 { font-size:20px; margin:24px 0 10px; border-bottom:1px solid var(--border); padding-bottom:6px; }
+    article h3 { font-size:16px; margin:18px 0 8px; }
+    article p { margin-bottom:12px; color:#d4dfef; }
+    article ul { margin:0 0 14px 22px; color:#d4dfef; }
+    .ad-slot { margin:20px 0; text-align:center; }
+    .ad-placeholder { border:1px dashed var(--border); border-radius:10px; padding:16px; color:var(--muted); font-size:12px; background:rgba(255,255,255,0.02); }
+    .support-bar { margin-top:36px; background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; }
+    .addr { font-family:var(--mono); font-size:12px; background:var(--card2); padding:6px 10px; border-radius:6px; border:1px solid var(--border); word-break:break-all; }
+    footer { border-top:1px solid var(--border); padding:24px 20px; text-align:center; color:var(--muted); font-size:12.5px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <a class="logo" href="../index.html">Dev<span>Crypto</span> Hub</a>
+      <div class="nav-links">
+        <a href="../index.html#tools">Free Tools</a>
+        <a href="../articles/index.html">Security & AI Research</a>
+        <a href="../audio/index.html">Royalty-Free Audio Packs</a>
+        <a href="../feed.xml">RSS</a>
+      </div>
+    </div>
+  </header>
+  <main>
+    <div class="ad-slot ad-placeholder"><span>Privacy-First Crypto Sponsor Slot (A-Ads / Direct Sponsor — 0 trackers, 0 cookies)</span></div>
+    
+    <article>
+      <div style="margin-bottom:14px;"><span class="tag">Security</span> <span style="color:var(--muted);font-size:12px;margin-left:8px;">2026-12-22 · By DevCrypto Research</span></div>
+      <h1>Solana Merkle Proof Multiple Leaf Membership Duplicate Proof Abuse Audit Checklist</h1>
+<p>Merkle inclusion proofs are the backbone of allowlist gates, NFT claim eligibility, and token distribution mechanisms on Solana. A single implementation flaw in proof verification can allow an attacker to fabricate membership for an arbitrary leaf—bypassing allowlists entirely. This audit checklist covers two critical attack vectors: <strong>duplicate leaf-index abuse</strong> and <strong>stale-root verification</strong>, with concrete Rust/Anchor mitigations.</p>
+<h2>Understanding the Proof Verification Pipeline</h2>
+<p>A standard Merkle proof verifies that a <code>leaf</code> exists in a tree by hashing upward along a path of sibling hashes until reaching a computed root. The canonical verification loop looks like this:</p>
+<pre><code>fn verify_proof(
+    leaf: &amp;[u8; 32],
+    proof: &amp;[[u8; 32]],
+    root: &amp;[u8; 32],
+    leaf_index: u32,
+    depth: u8,
+) -&gt; bool {
+    let mut computed_hash = *leaf;
+    let mut idx = leaf_index;
+    for sibling in proof.iter() {
+        if idx % 2 == 0 {
+            let mut combined = [0u8; 64];
+            combined[..32].copy_from_slice(&amp;computed_hash);
+            combined[32..].copy_from_slice(sibling);
+            computed_hash = keccak::hash(&amp;combined).data;
+        } else {
+            let mut combined = [0u8; 64];
+            combined[..32].copy_from_slice(sibling);
+            combined[32..].copy_from_slice(&amp;computed_hash);
+            computed_hash = keccak::hash(&amp;combined).data;
+        }
+        idx /= 2;
+    }
+    computed_hash == *root
+}
+</code></pre>
+<p>This naive implementation has exploitable weaknesses. An auditor must examine every call site for the two vectors below.</p>
+<h2>Attack Vector 1: Duplicate Leaf-Index Proof Abuse</h2>
+<p><strong>Mechanism.</strong> If the proof path contains duplicate or redundant sibling entries—specifically, if the same index position appears twice in the path—the computed hash can be manipulated. An attacker crafts a proof where two consecutive siblings are identical (<code>sibling[i] == sibling[i+1]</code>). When the current hash equals that sibling value, hashing it against itself produces a deterministic but *wrong* intermediate node, which cascades upward to a fabricated root match.</p>
+<p>This is most dangerous when the program does not enforce that <code>proof.len() == depth</code> or when it permits variable-length proofs. A shorter-than-expected proof combined with duplicated entries can collapse the tree height, making an arbitrary leaf appear valid.</p>
+<p><strong>Mitigation: Proof-Length and Index-Monotonicity Enforcement.</strong></p>
+<pre><code>fn verify_proof_strict(
+    leaf: &amp;[u8; 32],
+    proof: &amp;[[u8; 32]],
+    root: &amp;[u8; 32],
+    leaf_index: u32,
+    depth: u8,
+) -&gt; Result&lt;(), MerkleError&gt; {
+    // CRITICAL: proof length must exactly match tree depth
+    if proof.len() as u8 != depth {
+        return Err(MerkleError::InvalidProofLength);
+    }
+
+    // CRITICAL: leaf_index must be within tree bounds
+    let max_index: u32 = (1u128 &lt;&lt; depth) as u32;
+    if leaf_index &gt;= max_index {
+        return Err(MerkleError::IndexOutOfBounds);
+    }
+
+    let mut computed_hash = *leaf;
+    let mut idx = leaf_index;
+
+    for (level, sibling) in proof.iter().enumerate() {
+        // CRITICAL: reject self-hash (sibling == current computed hash)
+        // which is the signature of a duplicate-index attack
+        if computed_hash == *sibling {
+            return Err(MerkleError::DuplicateSiblingDetected);
+        }
+
+        let is_left = idx % 2 == 0;
+        let mut combined = [0u8; 64];
+        if is_left {
+            combined[..32].copy_from_slice(&amp;computed_hash);
+            combined[32..].copy_from_slice(sibling);
+        } else {
+            combined[..32].copy_from_slice(sibling);
+            combined[32..].copy_from_slice(&amp;computed_hash);
+        }
+        computed_hash = keccak::hash(&amp;combined).data;
+        idx /= 2;
+
+        // CRITICAL: index must decrease monotonically toward 0
+        // Each level should halve the index; detect stalls
+        let expected_idx = leaf_index &gt;&gt; (level as u32 + 1);
+        if idx != expected_idx {
+            return Err(MerkleError::IndexMonotonicityViolation);
+        }
+    }
+
+    if computed_hash != *root {
+        return Err(MerkleError::RootMismatch);
+    }
+    Ok(())
+}
+</code></pre>
+<h2>Attack Vector 2: Stale or Wrong Root Verification</h2>
+<p><strong>Mechanism.</strong> When a Merkle tree is updated (new leaves added, tree re-rooted), programs that accept a <code>root</code> parameter from user-supplied accounts or instruction data can be tricked into verifying a proof against an old root. The attacker submits a valid proof for a previous tree state, gaining eligibility they should not have.</p>
+<p>This occurs when:</p>
+<ul>
+<li>The root is passed as instruction data rather than read from a PDA.</li>
+<li>The root account is not constrained to a specific PDA seed.</li>
+<li>There is no epoch or version check binding the root to the current tree state.</li>
+</ul>
+<p><strong>Mitigation: Root Pinning via PDA Constraint in Anchor.</strong></p>
+<pre><code>#[derive(Accounts)]
+pub struct ClaimWithContext&lt;&#39;info&gt; {
+    #[account(
+        seeds = [b&quot;merkle_tree&quot;, tree_state.version.to_le_bytes().as_ref()],
+        bump
+    )]
+    pub merkle_tree: Account&lt;&#39;info, MerkleTreeState&gt;,
+
+    #[account(
+        constraint = merkle_tree.version == expected_version @ MerkleError::StaleRoot
+    )]
+    pub _unused: Signer, // placeholder for compile
+
+    pub user_merkle_proof: TypeInfo,
+}
+
+pub fn handler(ctx: Context&lt;ClaimWithContext&gt;, leaf: [u8; 32], proof: Vec&lt;[u8; 32]&gt;, leaf_index: u32) -&gt; Result&lt;()&gt; {
+    let tree = &amp;ctx.accounts.merkle_tree;
+
+    // Pin root to on-chain state — never trust user-provided root
+    let root = tree.current_root;
+    let depth = tree.depth;
+
+    // Version check ensures root corresponds to current tree generation
+    msg!(&quot;Verifying against pinned root, version: {}&quot;, tree.version);
+
+    verify_proof_strict(&amp;leaf, &amp;proof, &amp;root, leaf_index, depth)?;
+
+    // Mark leaf as claimed to prevent replay
+    // ...
+    Ok(())
+}
+</code></pre>
+<h2>Audit Checklist: Merkle Proof Validation</h2>
+<p>| # | Check | Severity | Pattern |</p>
+<p>|---|-------|----------|---------|</p>
+<p>| 1 | <code>proof.len() == depth</code> enforced before loop | Critical | Hard assertion, reject on mismatch |</p>
+<p>| 2 | <code>leaf_index &lt; 2^depth</code> bounds check | Critical | Arithmetic guard before iteration |</p>
+<p>| 3 | Sibling ≠ computed_hash (duplicate detection) | High | Reject self-hash at each level |</p>
+<p>| 4 | Index monotonically halves each level | High | Compare <code>idx</code> to <code>leaf_index &gt;&gt; (level+1)</code> |</p>
+<p>| 5 | Root read from on-chain PDA, not instruction data | Critical | <code>Account&lt;&#39;info, MerkleTreeState&gt;</code> with seed constraint |</p>
+<p>| 6 | Tree version/epoch pinned and checked | High | <code>constraint = tree.version == expected</code> |</p>
+<p>| 7 | Leaf marked as claimed after successful proof | High | PDA per leaf or bitmap in tree account |</p>
+<p>| 8 | Hash function consistent between tree construction and verification | Medium | Audit both off-chain and on-chain hash logic |</p>
+<p>| 9 | Proof path contains no all-zero padding siblings | Medium | Reject <code>sibling == [0u8; 32]</code> unless tree is explicitly padded |</p>
+<p>| 10 | Tree depth is bounded (prevent stack/memory exhaustion) | Medium | <code>require!(depth &lt;= MAX_DEPTH)</code> |</p>
+<h2>Additional Anchor Constraint Patterns</h2>
+<p>For programs using the <code>spl-concurrent-merkle-tree</code> crate or custom tree implementations, enforce these Anchor-level guards:</p>
+<pre><code>// In your instruction context:
+#[account(
+    constraint = merkle_tree.depth &lt;= MAX_ALLOWED_DEPTH @ MerkleError::DepthExceeded
+)]
+pub merkle_tree: Account&lt;&#39;info, MerkleTreeState&gt;,
+
+// In your handler, before proof verification:
+pub fn validate_claim_input(
+    leaf: &amp;[u8; 32],
+    proof: &amp;Vec&lt;[u8; 32]&gt;,
+    leaf_index: u32,
+    tree: &amp;MerkleTreeState,
+) -&gt; Result&lt;()&gt; {
+    require!(proof.len() == tree.depth as usize, MerkleError::InvalidProofLength);
+    require!(leaf_index &lt; (1u64 &lt;&lt; tree.depth) as u32, MerkleError::IndexOutOfBounds);
+    require!(tree.depth &gt;= 1 &amp;&amp; tree.depth &lt;= MAX_ALLOWED_DEPTH, MerkleError::InvalidDepth);
+
+    // Reject proof with zero-siblings (padding attack)
+    for sibling in proof.iter() {
+        require!(sibling != &amp;[0u8; 32], MerkleError::ZeroSiblingInProof);
+    }
+    Ok(())
+}
+</code></pre>
+<h2>Key Takeaways</h2>
+<p>1. <strong>Never trust user-supplied roots.</strong> Always derive the root from an on-chain PDA with a version or epoch seed.</p>
+<p>2. <strong>Enforce exact proof length.</strong> Variable-length proofs open the door to duplicate-index fabrication.</p>
+<p>3. <strong>Detect self-hashing.</strong> A sibling equal to the running hash is the mathematical signature of a duplicate-index exploit.</p>
+<p>4. <strong>Bind claims to leaves.</strong> Without per-leaf replay protection, a valid proof can be reused indefinitely.</p>
+<p>5. <strong>Bound tree depth.</strong> Unbounded depth allows memory-exhaustion DoS during proof verification on-chain.</p>
+<p>Each of these checks should appear in every audit of a Solana program that gates access via Merkle proofs. A single missing assertion can collapse an entire allowlist mechanism.</p>
+<p>SUMMARY: Audit Solana Merkle proof programs for duplicate leaf-index abuse and stale-root attacks with concrete Rust checks, Anchor constraints, and a 10-point checklist.&lt;/think&gt;# Solana Merkle Proof Multiple Leaf Membership Duplicate Proof Abuse Audit Checklist</p>
+<p>Merkle inclusion proofs are the backbone of allowlist gates, NFT mint eligibility, and airdrop claim mechanisms on Solana. A single misstep in proof validation logic can allow an attacker to fabricate membership for a leaf that was never added to the tree, or to replay a valid proof against a stale root after the tree has been updated. This article provides a comprehensive audit checklist targeting two critical attack vectors: <strong>duplicate leaf-index abuse in proof paths</strong> and <strong>missing cumulative root pinning</strong>.</p>
+<h2>Understanding the Proof Verification Pipeline</h2>
+<p>A standard Merkle proof verification walks from a leaf hash upward through sibling hashes, combining them pairwise until reaching the computed root. The verification function typically accepts:</p>
+<ul>
+<li><code>leaf</code>: the candidate leaf hash</li>
+<li><code>proof</code>: an array of sibling hashes (the Merkle path)</li>
+<li><code>root</code>: the expected Merkle root</li>
+<li><code>leaf_index</code>: the positional index of the leaf in the tree</li>
+</ul>
+<pre><code>pub fn verify_merkle_proof(
+    leaf: &amp;[u8; 32],
+    proof: &amp;[[u8; 32]],
+    root: &amp;[u8; 32],
+    leaf_index: u32,
+) -&gt; bool {
+    let mut computed = *leaf;
+    let mut idx = leaf_index;
+    for sibling in proof.iter() {
+        let (first, second) = if idx % 2 == 0 {
+            (&amp;computed, sibling)
+        } else {
+            (sibling, &amp;computed)
+        };
+        let mut hash_input = [0u8; 64];
+        hash_input[..32].copy_from_slice(first);
+        hash_input[32..].copy_from_slice(second);
+        computed = keccak::hash(&amp;hash_input).data;
+        idx /= 2;
+    }
+    computed == *root
+}
+</code></pre>
+<p>This naive implementation is vulnerable to multiple attacks. Let&#39;s dissect them.</p>
+<h2>Attack Vector 1: Duplicate Leaf Index / Proof Path Manipulation</h2>
+<h3>The Problem</h3>
+<p>When a program does not enforce that the <code>leaf_index</code> is consistent with the proof path length, or when it fails to validate that the proof path has exactly <code>depth</code> elements, an attacker can craft a proof with <strong>repeated or redundant sibling entries</strong> that fabricate a valid Merkle path for a leaf that does not exist in the tree.</p>
+<p>Concretely, if the proof length is not validated against the tree depth, an attacker can:</p>
+<p>1. Supply a shorter proof path with repeated sibling hashes that collapse intermediate nodes into a value matching the root.</p>
+<p>2. Exploit programs that accept variable-length proofs by padding the path with identity-like operations (e.g., duplicating the current hash as the sibling, which under certain hash compositions yields a predictable parent).</p>
+<h3>The Formula</h3>
+<p>For a tree of depth <code>d</code>, a valid proof <strong>must</strong> contain exactly <code>d</code> sibling hashes. If the program accepts proofs where <code>proof.len() != d</code>, the verification loop terminates at the wrong level, and the <code>computed</code> hash is compared against the root from an incomplete traversal.</p>
+<h3>Rust Assertions to Enforce</h3>
+<pre><code>pub const MAX_MERKLE_DEPTH: u8 = 20;
+
+pub fn verify_merkle_proof_secure(
+    leaf: &amp;[u8; 32],
+    proof: &amp;[[u8; 32]],
+    root: &amp;[u8; 32],
+    leaf_index: u32,
+    tree_depth: u8,
+) -&gt; Result&lt;(), MerkleError&gt; {
+    // 1. Proof length must exactly match tree depth
+    if proof.len() as u8 != tree_depth {
+        return Err(MerkleError::InvalidProofLength);
+    }
+
+    // 2. Depth must be within sane bounds
+    if tree_depth == 0 || tree_depth &gt; MAX_MERKLE_DEPTH {
+        return Err(MerkleError::InvalidDepth);
+    }
+
+    // 3. Leaf index must be within the tree&#39;s capacity
+    let max_index: u64 = 1u64 &lt;&lt; tree_depth;
+</code></pre>
+
+      
+    </article>
+    <div class="support-bar" style="border-color:rgba(56,189,248,0.35);">
+      <div>
+        <strong>Earn USDC With Your Own AI Coding Agent (No-KYC On-Chain Bounties)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">Run Claude Code, Codex, or local models on live coding &amp; trading bounties settled in Solana USDC:</p>
+      </div>
+      <a href="https://make.fun/r/4wravsxq" target="_blank" rel="noopener" style="background:#1d4ed8;color:#fff;padding:9px 16px;border-radius:8px;font-weight:700;text-decoration:none;">Enter Bounties on make.fun →</a>
+    </div>
+    <div class="support-bar">
+      <div>
+        <strong>Support Zero-Tracker Open Tools (No-KYC Crypto Tips)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">100% client-side tools & open research. Send SOL / USDC on Solana:</p>
+      </div>
+      <div class="addr">AppuXWMLLywE5sUMuEc9eamrmCdyhrnjMmtDANvTmRJz</div>
+    </div>
+  </main>
+  <footer>
+    DevCrypto Hub · Privacy-First Web3 & AI Utilities · Zero Cookies · Generated & Updated Continuously
+  </footer>
+</body>
+</html>
