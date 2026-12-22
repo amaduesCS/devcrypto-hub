@@ -4,9 +4,9 @@
 
 ライブサイト: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah-limon.github.io/devcrypto-hub/feed.xml** | AIインデックス: **https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% ブラウザ完結・登録不要・Cookieゼロ。**752 個の開発者ツール**、**959 本のセキュリティ・AI収益化ガイド**、**33 セットのロイヤリティフリー音源**を無料公開中。
+> 100% ブラウザ完結・登録不要・Cookieゼロ。**753 個の開発者ツール**、**959 本のセキュリティ・AI収益化ガイド**、**33 セットのロイヤリティフリー音源**を無料公開中。
 
-## インタラクティブツール一覧 (752)
+## インタラクティブツール一覧 (753)
 - **[Solana Lamports, SOL & Priority Fee Calculator](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html)** (`Solana`) — Convert SOL to Lamports, estimate Solana compute unit priority fees in micro-lamports, and calculate USD cost instantly.
 - **[EVM Wei / Gwei / ETH & Gas Cost Calculator](https://shah-limon.github.io/devcrypto-hub/tools/evm-gas-calculator.html)** (`EVM / Solidity`) — Convert Wei, Gwei, and ETH accurately and estimate EIP-1559 Ethereum, Base, and Arbitrum transaction gas costs.
 - **[DeFi Impermanent Loss & APY/APR Compounding Calculator](https://shah-limon.github.io/devcrypto-hub/tools/defi-il-calculator.html)** (`DeFi Math`) — Simulate Uniswap v2/v3 / Raydium 50-50 liquidity pool impermanent loss vs HODL and compute exact daily compounding APY.
@@ -621,6 +621,7 @@
 - **[EIP-4844 Blob Gas Fee Calculator (L1 + Blob Cost Comparator)](https://shah-limon.github.io/devcrypto-hub/tools/eth-blob-gas-fee-calculator-eip-4844-blob-ba.html)** (`EVM`) — Calculate total transaction cost including EIP-4844 blob gas fees versus legacy calldata costs and find the breakeven point for blob-carrying transactions.
 - **[ERC-4337 Account Abstraction Gas Cost vs EOA Comparison Simulator](https://shah-limon.github.io/devcrypto-hub/tools/eth-account-abstraction-erc4337-gas-cost-com.html)** (`EVM`) — Compare real gas costs between EOA transactions and ERC-4337 UserOperation flows including bundler markup, paymaster subsidy, and verification gas overhead to optimize account abstraction deployment.
 - **[ERC-8004 On-Chain Agent Identity Registry & DID Resolver Validator](https://shah-limon.github.io/devcrypto-hub/tools/erc8004-onchain-agent-identity-did-resolver-.html)** (`AI Agents`) — Validate ERC-8004 agent registration transactions, decode on-chain identity metadata, verify DID document resolution, and audit agent capability declarations before deployment.
+- **[ERC-7540 Async Vault Gas Cost & Fee-on-Transfer Safety Auditor](https://shah-limon.github.io/devcrypto-hub/tools/erc7540-async-vault-gas-cost-auditor.html)** (`DeFi`) — Interactive auditor that ingests an ERC-7540 async vault contract address, simulates request/fulfill/claim lifecycle gas costs, and flags fee-on-transfer accounting vulnerabilities with a downloadable audit report.
 - **[ERC-4626 Vault Yield Comparison Calculator — Compare APY After Fees Across Multiple Vaults](https://shah-limon.github.io/devcrypto-hub/tools/erc4626-vault-yield-comparison-calculator.html)** (`DeFi`) — Enter deposit amount and vault contract addresses to compare net APY after management/performance fees, inflation attack risk score, and share price dilution across ERC-4626 compliant vaults.
 - **[ERC-4626 Vault Cost Basis & Tax Lot Profit Calculator](https://shah-limon.github.io/devcrypto-hub/tools/erc4626-vault-shares-cost-basis-tax-lot-prof.html)** (`DeFi`) — Calculate your cost basis, FIFO/LIFO tax lots, realized/unrealized gains, and effective APR for ERC-4626 vault deposits and redemptions using live share price data.
 - **[ERC-4626 Vault Share Price Dilution Attack Simulator](https://shah-limon.github.io/devcrypto-hub/tools/erc4626-vault-share-price-dilution-attack-si.html)** (`DeFi`) — Simulate first-deposit inflation attacks on ERC-4626 vaults by modeling deposit/withdrawal share rounding losses and fee-on-transfer asset degradation with live formulas.
