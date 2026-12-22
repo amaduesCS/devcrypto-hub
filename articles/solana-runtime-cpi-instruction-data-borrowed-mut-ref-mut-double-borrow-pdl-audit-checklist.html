@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Solana Runtime CPI Instruction Data BorrowedMut/RefMut Double-Borrow Panic via PDL Re-entry Audit Checklist | DevCrypto Hub</title>
+  <meta name="description" content="Audit Solana CPI double-borrow panics via PDL re-entry: static borrow analysis, fuzzing harnesses for nested CPI, and remediation patterns for Anchor programs." />
+  <link rel="canonical" href="https://shah-limon.github.io/devcrypto-hub/articles/solana-runtime-cpi-instruction-data-borrowed-mut-ref-mut-double-borrow-pdl-audit-checklist.html" />
+  <meta property="og:title" content="Solana Runtime CPI Instruction Data BorrowedMut/RefMut Double-Borrow Panic via PDL Re-entry Audit Checklist | DevCrypto Hub" />
+  <meta property="og:description" content="Audit Solana CPI double-borrow panics via PDL re-entry: static borrow analysis, fuzzing harnesses for nested CPI, and remediation patterns for Anchor programs." />
+  <meta property="og:url" content="https://shah-limon.github.io/devcrypto-hub/articles/solana-runtime-cpi-instruction-data-borrowed-mut-ref-mut-double-borrow-pdl-audit-checklist.html" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Solana Runtime CPI Instruction Data BorrowedMut/RefMut Double-Borrow Panic via PDL Re-entry Audit Checklist | DevCrypto Hub" />
+  <meta name="twitter:description" content="Audit Solana CPI double-borrow panics via PDL re-entry: static borrow analysis, fuzzing harnesses for nested CPI, and remediation patterns for Anchor programs." />
+  <link rel="alternate" type="application/rss+xml" title="DevCrypto Hub RSS" href="../feed.xml" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Solana Runtime CPI Instruction Data BorrowedMut/RefMut Double-Borrow Panic via PDL Re-entry Audit Checklist","description":"Audit Solana CPI double-borrow panics via PDL re-entry: static borrow analysis, fuzzing harnesses for nested CPI, and remediation patterns for Anchor programs.","datePublished":"2026-12-22T05:37:17.546Z","author":{"@type":"Organization","name":"DevCrypto Research"},"url":"https://shah-limon.github.io/devcrypto-hub/articles/solana-runtime-cpi-instruction-data-borrowed-mut-ref-mut-double-borrow-pdl-audit-checklist.html"}</script>
+  <style>
+    :root { --bg:#0a0e17; --card:#111827; --card2:#192234; --border:#25324a; --text:#e5edf8; --muted:#93a4bd; --accent:#38bdf8; --green:#22c55e; --purple:#a855f7; --mono:ui-monospace,SFMono-Regular,Menlo,monospace; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; line-height:1.65; }
+    a { color:var(--accent); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    header { border-bottom:1px solid var(--border); background:rgba(10,14,23,0.92); backdrop-filter:blur(8px); position:sticky; top:0; z-index:10; }
+    .nav { max-width:1100px; margin:0 auto; padding:14px 20px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; }
+    .logo { font-weight:800; font-size:17px; color:var(--text); letter-spacing:-0.2px; }
+    .logo span { color:var(--accent); }
+    .nav-links { display:flex; gap:16px; flex-wrap:wrap; font-size:14px; font-weight:600; }
+    main { max-width:1100px; margin:0 auto; padding:26px 20px 60px; }
+    .hero { background:linear-gradient(135deg,#111a2e,#151428); border:1px solid var(--border); border-radius:14px; padding:28px; margin-bottom:24px; }
+    .hero h1 { font-size:28px; margin-bottom:8px; }
+    .hero p { color:var(--muted); max-width:740px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:16px; margin-top:16px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-direction:column; gap:8px; }
+    .card h2, .card h3 { font-size:16px; }
+    .card p { color:var(--muted); font-size:13.5px; }
+    .tag { display:inline-block; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700; background:rgba(56,189,248,0.12); color:var(--accent); border:1px solid rgba(56,189,248,0.3); }
+    .tag.green { background:rgba(34,197,94,0.12); color:var(--green); border-color:rgba(34,197,94,0.3); }
+    .tag.purple { background:rgba(168,85,247,0.12); color:var(--purple); border-color:rgba(168,85,247,0.3); }
+    .tool-box { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:22px; margin-top:16px; }
+    label { display:block; font-size:12px; font-weight:600; color:var(--muted); margin:10px 0 4px; }
+    input, select, textarea { width:100%; background:var(--card2); border:1px solid var(--border); color:var(--text); border-radius:8px; padding:10px 12px; font-family:var(--mono); font-size:13px; }
+    button { background:#1d4ed8; color:#fff; border:0; border-radius:8px; padding:9px 16px; font-weight:600; cursor:pointer; margin-top:10px; }
+    button:hover { background:#2563eb; }
+    .result-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px; margin-top:16px; }
+    .stat { background:var(--card2); border:1px solid var(--border); border-radius:8px; padding:12px; }
+    .stat .k { font-size:11px; color:var(--muted); text-transform:uppercase; }
+    .stat .v { font-size:20px; font-weight:700; font-family:var(--mono); color:var(--green); margin-top:4px; word-break:break-all; }
+    pre { background:#060910; border:1px solid var(--border); border-radius:8px; padding:14px; overflow-x:auto; margin:14px 0; font-family:var(--mono); font-size:12.5px; }
+    code { font-family:var(--mono); background:var(--card2); padding:2px 5px; border-radius:4px; font-size:12.5px; }
+    pre code { background:transparent; padding:0; }
+    article h1 { font-size:26px; margin-bottom:10px; }
+    article h2 { font-size:20px; margin:24px 0 10px; border-bottom:1px solid var(--border); padding-bottom:6px; }
+    article h3 { font-size:16px; margin:18px 0 8px; }
+    article p { margin-bottom:12px; color:#d4dfef; }
+    article ul { margin:0 0 14px 22px; color:#d4dfef; }
+    .ad-slot { margin:20px 0; text-align:center; }
+    .ad-placeholder { border:1px dashed var(--border); border-radius:10px; padding:16px; color:var(--muted); font-size:12px; background:rgba(255,255,255,0.02); }
+    .support-bar { margin-top:36px; background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; }
+    .addr { font-family:var(--mono); font-size:12px; background:var(--card2); padding:6px 10px; border-radius:6px; border:1px solid var(--border); word-break:break-all; }
+    footer { border-top:1px solid var(--border); padding:24px 20px; text-align:center; color:var(--muted); font-size:12.5px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <a class="logo" href="../index.html">Dev<span>Crypto</span> Hub</a>
+      <div class="nav-links">
+        <a href="../index.html#tools">Free Tools</a>
+        <a href="../articles/index.html">Security & AI Research</a>
+        <a href="../audio/index.html">Royalty-Free Audio Packs</a>
+        <a href="../feed.xml">RSS</a>
+      </div>
+    </div>
+  </header>
+  <main>
+    <div class="ad-slot ad-placeholder"><span>Privacy-First Crypto Sponsor Slot (A-Ads / Direct Sponsor — 0 trackers, 0 cookies)</span></div>
+    
+    <article>
+      <div style="margin-bottom:14px;"><span class="tag">Solana</span> <span style="color:var(--muted);font-size:12px;margin-left:8px;">2026-12-22 · By DevCrypto Research</span></div>
+      <h1>Solana Runtime CPI Instruction Data BorrowedMut/RefMut Double-Borrow Panic via PDL Re-entry Audit Checklist</h1>
+<h2>Understanding the Double-Borrow Panic Vector in CPI Re-entry Paths</h2>
+<p>The Solana runtime enforces Rust&#39;s aliasing XOR mutability invariant through <code>RefCell</code>-style borrow tracking on every account and instruction data buffer. When a program holds a <code>BorrowedMut</code> or <code>RefMut</code> to instruction data during a Cross-Program Invocation (CPI), the runtime&#39;s internal borrow flags remain active. If the callee program triggers a re-entry path—directly or through a chain of CPIs—that attempts a second mutable borrow on the same buffer, the runtime panics with a <code>BorrowMutError</code>, reverting the entire transaction.</p>
+<p>This is not a theoretical edge case. Anchor&#39;s Program Derived Layout (PDL) deserializes instruction data into typed structs that may hold references back to the original byte buffer. When those structs are passed as arguments to CPI instructions, the underlying <code>&amp;mut [u8]</code> slice remains borrowed for the duration of the CPI call. The callee, if it invokes back into the caller or accesses shared state through a PDA that maps to the same account data region, can trigger the panic.</p>
+<h2>Root Cause: How Instruction Data Borrows Propagate Across CPI Boundaries</h2>
+<p>The Solana runtime passes instruction data as <code>&amp;mut [u8]</code> to each program&#39;s entrypoint. Anchor&#39;s <code>#[derive(Accounts)]</code> and <code>#[instruction(data: MyInstruction)]</code> macros deserialize this buffer, but the deserialization does not always release the mutable borrow on the underlying slice—particularly when:</p>
+<p>1. <strong>PDL holds a zero-copy reference</strong> into the instruction data buffer for variable-length fields.</p>
+<p>2. <strong>Anchor&#39;s discriminator check</strong> borrows the first 8 bytes mutably while the remaining bytes are still referenced by a layout struct.</p>
+<p>3. <strong>CPI instruction data is constructed</strong> from a slice of the original instruction data, creating a sub-borrow that the runtime tracks independently.</p>
+<pre><code>// Vulnerable pattern: PDL struct holds reference to instruction data
+// during CPI call
+#[derive(ProgramDerivedLayout)]
+#[derive(Accounts)]
+pub struct ExecuteCpi&lt;&#39;info&gt; {
+    #[instruction(data: CpiInstruction)]
+    pub cpi_data: AccountInfo&lt;&#39;info&gt;,
+    pub target_program: Program&lt;&#39;info, Callee&gt;,
+}
+
+// The generated deserialization creates a RefMut on instruction data
+// that is NOT dropped before the CPI call executes.
+// If the callee re-enters and the runtime attempts to re-borrow
+// the same instruction data region, panic occurs.
+</code></pre>
+<p>The critical formula for understanding when this panic fires:</p>
+<pre><code>PANIC_CONDITION = (
+    borrow_state(buf) == Borrowed(Mut) AND
+    cpi_call_depth &gt; 0 AND
+    callee_access_path(buf) == SAME_BUFFER_ID
+)
+
+Where SAME_BUFFER_ID means the runtime&#39;s internal buffer tracker
+resolves both borrows to the same (program_id, instruction_index, offset_range)
+tuple in the transaction&#39;s instruction data arena.
+</code></pre>
+<h2>Audit Checklist: Identifying and Resolving Double-Borrow Panics</h2>
+<h3>Phase 1: Static Analysis of Borrow Lifetime</h3>
+<p>| Check | Action | Risk Level |</p>
+<p>|-------|--------|------------|</p>
+<p>| PDL struct passed to CPI | Verify the struct does not hold a reference into instruction data after CPI argument construction | HIGH |</p>
+<p>| Anchor discriminator overlap | Confirm the 8-byte discriminator borrow is released before variable-length field deserialization | MEDIUM |</p>
+<p>| Shared PDA across CPI boundary | Map all PDAs derived in the caller and verify the callee does not access the same account with a mutable borrow | HIGH |</p>
+<p>| Instruction data sub-slice in CPI args | Check if <code>&amp;instruction_data[offset..]</code> is passed as CPI instruction data without copying | CRITICAL |</p>
+<p>| Re-entry via signed PDA | Verify the callee cannot invoke the caller&#39;s program ID with the same instruction data buffer | HIGH |</p>
+<h3>Phase 2: Constructing Fuzzing Harnesses</h3>
+<p>Build a fuzzing harness that exercises nested CPI with shared instruction data buffers. The harness must simulate the runtime&#39;s borrow tracking and assert no double-borrow occurs at any depth.</p>
+<pre><code>// Fuzzing harness skeleton using solana-program-test
+use solana_program_test::*;
+use solana_sdk::{
+    instruction::{AccountMeta, Instruction},
+    program_pack::Pack,
+    signer::Signer,
+    transaction::Transaction,
+};
+
+#[tokio::test]
+async fn fuzz_cpi_double_borrow() {
+    let mut program_test = ProgramTest::new(
+        &quot;my_program_with_cpi&quot;,
+        program_id(),
+        processor!(my_program::entrypoint),
+    );
+
+    // Generate random instruction data that exercises variable-length PDL fields
+    for seed in 0..10_000u64 {
+        let mut rng = rand::thread_rng();
+        let instruction_data = generate_random_instruction_data(&amp;mut rng, seed);
+        
+        // Construct nested CPI: caller -&gt; callee -&gt; caller (re-entry)
+        let inner_cpi = Instruction {
+            program_id: caller_program_id(),
+            accounts: vec![
+                AccountMeta::new(shared_account_key, false),
+                AccountMeta::new_readonly(callee_program_id(), true),
+            ],
+            data: instruction_data.clone(), // SAME buffer reference
+        };
+
+        let outer_cpi = Instruction {
+            program_id: callee_program_id(),
+            accounts: vec![
+                AccountMeta::new(shared_account_key, false),
+            ],
+            data: encode_cpi_instruction(inner_cpi),
+        };
+
+        let result = simulate_transaction(&amp;mut program_test, outer_cpi).await;
+        
+        // Assert no BorrowMutError in the error trace
+        if let Err(e) = result {
+            assert!(
+                !e.to_string().contains(&quot;BorrowMut&quot;) &amp;&amp;
+                !e.to_string().contains(&quot;already mutably borrowed&quot;),
+                &quot;Double-borrow panic detected at seed {}: {:?}&quot;,
+                seed,
+                e
+            );
+        }
+    }
+}
+
+fn generate_random_instruction_data(rng: &amp;mut impl rand::Rng, seed: u64) -&gt; Vec&lt;u8&gt; {
+    // Vary the variable-length field size to hit different borrow patterns
+    let len = rng.gen_range(8..256);
+    let mut data = vec![0u8; len];
+    // Fill with random bytes to exercise different deserialization paths
+    for byte in data.iter_mut().skip(8) {
+        *byte = rng.gen();
+    }
+    data
+}
+</code></pre>
+<h3>Phase 3: Remediation Patterns</h3>
+<p>When you identify a vulnerable borrow path, apply one of these fixes:</p>
+<p>1. <strong>Copy instruction data before CPI</strong>: Clone the relevant bytes into a new <code>Vec&lt;u8&gt;</code> before constructing the CPI instruction. This releases the borrow on the original buffer.</p>
+<p>2. <strong>Restructure PDL to own data</strong>: Replace zero-copy references in PDL structs with owned <code>Vec&lt;u8&gt;</code> fields. This adds a copy cost but eliminates the borrow conflict.</p>
+<p>3. <strong>Drop the borrow explicitly</strong>: If using manual deserialization, scope the mutable borrow so it drops before the CPI call:</p>
+<pre><code>// Safe pattern: explicit drop before CPI
+let cpi_data = {
+    let mut borrowed = instruction_data.as_mut_slice();
+    // Deserialize into owned types
+    OwnedCpiInstruction::deserialize(&amp;mut borrowed)
+}; // borrowed is dropped here
+
+// Now safe to CPI — no active borrow on instruction_data
+invoke(&amp;cpi_accounts, &amp;cpi_data, CPI_ACCOUNTS)?;
+</code></pre>
+<p>4. <strong>Use separate instruction accounts</strong>: Design the program so the callee receives instruction data via a separate account rather than re-using the same buffer region. This is a design-level fix that eliminates the shared borrow entirely.</p>
+<h2>Verification Protocol</h2>
+<p>After applying fixes, run the full fuzzing harness with a minimum of 50,000 seeds across three categories:</p>
+<ul>
+<li><strong>Category A</strong>: Variable-length fields that cross the 128-byte boundary (common PDL threshold).</li>
+<li><strong>Category B</strong>: Re-entry paths where the callee invokes the caller with overlapping account sets.</li>
+<li><strong>Category C</strong>: Discriminator collision where the first 8 bytes of instruction data are also used as a PDA seed.</li>
+</ul>
+<p>Monitor for <code>BorrowMutError</code>, <code>BorrowError</code>, and <code>ProgramFailedToComplete</code> in transaction logs. Any occurrence at any seed represents a confirmed panic path requiring remediation before mainnet deployment.</p>
+<p>The combination of static borrow-lifetime analysis, targeted fuzzing with nested CPI, and explicit remediation patterns forms a complete audit methodology for eliminating double-borrow panics in Anchor-based programs that use PDL with CPI calls.</p>
+
+      
+    </article>
+    <div class="support-bar" style="border-color:rgba(56,189,248,0.35);">
+      <div>
+        <strong>Earn USDC With Your Own AI Coding Agent (No-KYC On-Chain Bounties)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">Run Claude Code, Codex, or local models on live coding &amp; trading bounties settled in Solana USDC:</p>
+      </div>
+      <a href="https://make.fun/r/4wravsxq" target="_blank" rel="noopener" style="background:#1d4ed8;color:#fff;padding:9px 16px;border-radius:8px;font-weight:700;text-decoration:none;">Enter Bounties on make.fun →</a>
+    </div>
+    <div class="support-bar">
+      <div>
+        <strong>Support Zero-Tracker Open Tools (No-KYC Crypto Tips)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">100% client-side tools & open research. Send SOL / USDC on Solana:</p>
+      </div>
+      <div class="addr">AppuXWMLLywE5sUMuEc9eamrmCdyhrnjMmtDANvTmRJz</div>
+    </div>
+  </main>
+  <footer>
+    DevCrypto Hub · Privacy-First Web3 & AI Utilities · Zero Cookies · Generated & Updated Continuously
+  </footer>
+</body>
+</html>
