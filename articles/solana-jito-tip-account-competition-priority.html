@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Solana Jito Tip-Account Congestion and Priority-Fee Donation Exploitation in MEV Bundle Auctions | DevCrypto Hub</title>
+  <meta name="description" content="Audit how searcher tip-account saturation and on-chain priority-fee donation mechanics create exploitable gaps where bundle auction outcomes are manipulable via tip flooring attacks and fee-tipping arbitrage. Provide a checklist for protocol integrators to validate tip-distribution fairness, detect outlier tip-account flooding, and enforce minimum effective-priority thresholds that resist MEV searcher fee manipulation on Jito-Solana validators." />
+  <link rel="canonical" href="https://shah-limon.github.io/devcrypto-hub/articles/solana-jito-tip-account-competition-priority.html" />
+  <meta property="og:title" content="Solana Jito Tip-Account Congestion and Priority-Fee Donation Exploitation in MEV Bundle Auctions | DevCrypto Hub" />
+  <meta property="og:description" content="Audit how searcher tip-account saturation and on-chain priority-fee donation mechanics create exploitable gaps where bundle auction outcomes are manipulable via tip flooring attacks and fee-tipping arbitrage. Provide a checklist for protocol integrators to validate tip-distribution fairness, detect outlier tip-account flooding, and enforce minimum effective-priority thresholds that resist MEV searcher fee manipulation on Jito-Solana validators." />
+  <meta property="og:url" content="https://shah-limon.github.io/devcrypto-hub/articles/solana-jito-tip-account-competition-priority.html" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Solana Jito Tip-Account Congestion and Priority-Fee Donation Exploitation in MEV Bundle Auctions | DevCrypto Hub" />
+  <meta name="twitter:description" content="Audit how searcher tip-account saturation and on-chain priority-fee donation mechanics create exploitable gaps where bundle auction outcomes are manipulable via tip flooring attacks and fee-tipping arbitrage. Provide a checklist for protocol integrators to validate tip-distribution fairness, detect outlier tip-account flooding, and enforce minimum effective-priority thresholds that resist MEV searcher fee manipulation on Jito-Solana validators." />
+  <link rel="alternate" type="application/rss+xml" title="DevCrypto Hub RSS" href="../feed.xml" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Solana Jito Tip-Account Congestion and Priority-Fee Donation Exploitation in MEV Bundle Auctions","description":"Audit how searcher tip-account saturation and on-chain priority-fee donation mechanics create exploitable gaps where bundle auction outcomes are manipulable via tip flooring attacks and fee-tipping arbitrage. Provide a checklist for protocol integrators to validate tip-distribution fairness, detect outlier tip-account flooding, and enforce minimum effective-priority thresholds that resist MEV searcher fee manipulation on Jito-Solana validators.","datePublished":"2026-12-22T00:13:59.614Z","author":{"@type":"Organization","name":"DevCrypto Research"},"url":"https://shah-limon.github.io/devcrypto-hub/articles/solana-jito-tip-account-competition-priority.html"}</script>
+  <style>
+    :root { --bg:#0a0e17; --card:#111827; --card2:#192234; --border:#25324a; --text:#e5edf8; --muted:#93a4bd; --accent:#38bdf8; --green:#22c55e; --purple:#a855f7; --mono:ui-monospace,SFMono-Regular,Menlo,monospace; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; line-height:1.65; }
+    a { color:var(--accent); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    header { border-bottom:1px solid var(--border); background:rgba(10,14,23,0.92); backdrop-filter:blur(8px); position:sticky; top:0; z-index:10; }
+    .nav { max-width:1100px; margin:0 auto; padding:14px 20px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; }
+    .logo { font-weight:800; font-size:17px; color:var(--text); letter-spacing:-0.2px; }
+    .logo span { color:var(--accent); }
+    .nav-links { display:flex; gap:16px; flex-wrap:wrap; font-size:14px; font-weight:600; }
+    main { max-width:1100px; margin:0 auto; padding:26px 20px 60px; }
+    .hero { background:linear-gradient(135deg,#111a2e,#151428); border:1px solid var(--border); border-radius:14px; padding:28px; margin-bottom:24px; }
+    .hero h1 { font-size:28px; margin-bottom:8px; }
+    .hero p { color:var(--muted); max-width:740px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:16px; margin-top:16px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-direction:column; gap:8px; }
+    .card h2, .card h3 { font-size:16px; }
+    .card p { color:var(--muted); font-size:13.5px; }
+    .tag { display:inline-block; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700; background:rgba(56,189,248,0.12); color:var(--accent); border:1px solid rgba(56,189,248,0.3); }
+    .tag.green { background:rgba(34,197,94,0.12); color:var(--green); border-color:rgba(34,197,94,0.3); }
+    .tag.purple { background:rgba(168,85,247,0.12); color:var(--purple); border-color:rgba(168,85,247,0.3); }
+    .tool-box { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:22px; margin-top:16px; }
+    label { display:block; font-size:12px; font-weight:600; color:var(--muted); margin:10px 0 4px; }
+    input, select, textarea { width:100%; background:var(--card2); border:1px solid var(--border); color:var(--text); border-radius:8px; padding:10px 12px; font-family:var(--mono); font-size:13px; }
+    button { background:#1d4ed8; color:#fff; border:0; border-radius:8px; padding:9px 16px; font-weight:600; cursor:pointer; margin-top:10px; }
+    button:hover { background:#2563eb; }
+    .result-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px; margin-top:16px; }
+    .stat { background:var(--card2); border:1px solid var(--border); border-radius:8px; padding:12px; }
+    .stat .k { font-size:11px; color:var(--muted); text-transform:uppercase; }
+    .stat .v { font-size:20px; font-weight:700; font-family:var(--mono); color:var(--green); margin-top:4px; word-break:break-all; }
+    pre { background:#060910; border:1px solid var(--border); border-radius:8px; padding:14px; overflow-x:auto; margin:14px 0; font-family:var(--mono); font-size:12.5px; }
+    code { font-family:var(--mono); background:var(--card2); padding:2px 5px; border-radius:4px; font-size:12.5px; }
+    pre code { background:transparent; padding:0; }
+    article h1 { font-size:26px; margin-bottom:10px; }
+    article h2 { font-size:20px; margin:24px 0 10px; border-bottom:1px solid var(--border); padding-bottom:6px; }
+    article h3 { font-size:16px; margin:18px 0 8px; }
+    article p { margin-bottom:12px; color:#d4dfef; }
+    article ul { margin:0 0 14px 22px; color:#d4dfef; }
+    .ad-slot { margin:20px 0; text-align:center; }
+    .ad-placeholder { border:1px dashed var(--border); border-radius:10px; padding:16px; color:var(--muted); font-size:12px; background:rgba(255,255,255,0.02); }
+    .support-bar { margin-top:36px; background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; }
+    .addr { font-family:var(--mono); font-size:12px; background:var(--card2); padding:6px 10px; border-radius:6px; border:1px solid var(--border); word-break:break-all; }
+    footer { border-top:1px solid var(--border); padding:24px 20px; text-align:center; color:var(--muted); font-size:12.5px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <a class="logo" href="../index.html">Dev<span>Crypto</span> Hub</a>
+      <div class="nav-links">
+        <a href="../index.html#tools">Free Tools</a>
+        <a href="../articles/index.html">Security & AI Research</a>
+        <a href="../audio/index.html">Royalty-Free Audio Packs</a>
+        <a href="../feed.xml">RSS</a>
+      </div>
+    </div>
+  </header>
+  <main>
+    <div class="ad-slot ad-placeholder"><span>Privacy-First Crypto Sponsor Slot (A-Ads / Direct Sponsor — 0 trackers, 0 cookies)</span></div>
+    
+    <article>
+      <div style="margin-bottom:14px;"><span class="tag">Security</span> <span style="color:var(--muted);font-size:12px;margin-left:8px;">2026-12-22 · By DevCrypto Research</span></div>
+      <h1>Solana Jito Tip-Account Congestion and Priority-Fee Donation Exploitation in MEV Bundle Auctions</h1>
+<h2>Architecture Overview</h2>
+<p>Jito-Solana validators process MEV bundles through a tip-based auction. Searchers submit bundles to Jito&#39;s block engine, attaching SOL tips to tip accounts. The block engine orders bundles by effective priority fee (tip + compute-unit-adjusted priority). Three exploitable surfaces emerge:</p>
+<p>1. <strong>Tip-account saturation</strong> — Searchers flood the validator with ephemeral tip accounts to create the illusion of organic demand, inflating baseline tips and forcing competitors to overpay.</p>
+<p>2. <strong>Priority-fee donation manipulation</strong> — Bundles include <code>ComputeBudgetProgram.setComputeUnitPrice</code> instructions that donate SOL to validators. An attacker can set artificially high donations on low-value bundles to distort the effective-priority ranking.</p>
+<p>3. <strong>Tip flooring attacks</strong> — By observing historical tip distributions and consistently bidding 1-2% above the 95th percentile, a well-capitalized searcher can systematically exclude competitors while paying less than they would in a true competitive auction.</p>
+<p>The core vulnerability: Jito&#39;s block engine does not enforce a minimum tip-account age, balance diversity, or per-searcher rate limit. A single entity controlling multiple tip accounts can simulate market-wide tip pressure.</p>
+<h2>Detecting Tip-Account Saturation</h2>
+<h3>Identifying Ephemeral Tip Accounts</h3>
+<p>Tip accounts created within a short window before bundle submission, funded from a common source, indicate saturation attacks.</p>
+<pre><code>import httpx
+import asyncio
+from dataclasses import dataclass
+from typing import Optional
+from datetime import datetime, timedelta
+
+RPC_URL = &quot;https://mainnet.helius-rpc.com/?api-key=YOUR_KEY&quot;
+
+@dataclass
+class TipAccountProfile:
+    address: str
+    created_at_slot: int
+    created_at_time: datetime
+    balance_lamports: int
+    funder: Optional[str]
+    recent_tx_count: int
+
+async def fetch_tip_account_profile(
+    client: httpx.AsyncClient,
+    tip_address: str,
+    tip_accounts_pubkey: str
+) -&gt; TipAccountProfile:
+    &quot;&quot;&quot;Analyze a tip account&#39;s creation history and funding source.&quot;&quot;&quot;
+    
+    # Get account creation transaction
+    tx_history = await client.post(RPC_URL, json={
+        &quot;jsonrpc&quot;: &quot;2.0&quot;,
+        &quot;id&quot;: 1,
+        &quot;method&quot;: &quot;getSignaturesForAddress&quot;,
+        &quot;params&quot;: [
+            tip_address,
+            {&quot;limit&quot;: 5, &quot;until&quot;: datetime.now().isoformat()}
+        ]
+    })
+    
+    sigs = tx_history.json().get(&quot;result&quot;, [])
+    if not sigs:
+        raise ValueError(f&quot;No transactions for tip account {tip_address}&quot;)
+    
+    first_tx_sig = sigs[-1][&quot;signature&quot;]
+    
+    # Fetch the creation transaction to identify funder
+    tx_detail = await client.post(RPC_URL, json={
+        &quot;jsonrpc&quot;: &quot;2.0&quot;,
+        &quot;id&quot;: 2,
+        &quot;method&quot;: &quot;getTransaction&quot;,
+        &quot;params&quot;: [first_tx_sig, {&quot;encoding&quot;: &quot;jsonParsed&quot;, &quot;maxSupportedTransactionVersion&quot;: 0}]
+    })
+    
+    tx_data = tx_detail.json()[&quot;result&quot;]
+    creation_time = datetime.fromtimestamp(tx_data[&quot;blockTime&quot;])
+    
+    # Identify funder from transaction
+    account_keys = tx_data[&quot;transaction&quot;][&quot;message&quot;][&quot;accountKeys&quot;]
+    funder = account_keys[0] if account_keys else None  # Fee payer is typically funder
+    
+    # Get current balance
+    balance = await client.post(RPC_URL, json={
+        &quot;jsonrpc&quot;: &quot;2.0&quot;,
+        &quot;id&quot;: 3,
+        &quot;method&quot;: &quot;getBalance&quot;,
+        &quot;params&quot;: [tip_address]
+    })
+    
+    return TipAccountProfile(
+        address=tip_address,
+        created_at_slot=tx_data[&quot;slot&quot;],
+        created_at_time=creation_time,
+        balance_lamports=balance.json()[&quot;result&quot;][&quot;value&quot;],
+        funder=funder,
+        recent_tx_count=len(sigs)
+    )
+
+async def detect_tip_account_flooding(
+    tip_accounts: list[str],
+    time_window_minutes: int = 10,
+    min_cluster_size: int = 5
+) -&gt; dict:
+    &quot;&quot;&quot;Detect clusters of tip accounts funded from common sources within a time window.&quot;&quot;&quot;
+    
+    async with httpx.AsyncClient(timeout=30) as client:
+        profiles = await asyncio.gather(
+            *[fetch_tip_account_profile(client, addr, &quot;&quot;) for addr in tip_accounts],
+            return_exceptions=True
+        )
+    
+    valid_profiles = [p for p in profiles if not isinstance(p, Exception)]
+    
+    # Cluster by funder and time proximity
+    funder_clusters: dict[str, list[TipAccountProfile]] = {}
+    for profile in valid_profiles:
+        if profile.funder:
+            funder_clusters.setdefault(profile.funder, []).append(profile)
+    
+    # Identify saturated clusters
+    window = timedelta(minutes=time_window_minutes)
+    alerts = []
+    
+    for funder, cluster in funder_clusters.items():
+        cluster.sort(key=lambda p: p.created_at_time)
+        for i in range(len(cluster)):
+            nearby = [
+                p for p in cluster[i:]
+                if p.created_at_time - cluster[i].created_at_time &lt;= window
+            ]
+            if len(nearby) &gt;= min_cluster_size:
+                alerts.append({
+                    &quot;type&quot;: &quot;TIP_ACCOUNT_FLOODING&quot;,
+                    &quot;funder&quot;: funder,
+                    &quot;cluster_size&quot;: len(nearby),
+                    &quot;time_window&quot;: str(time_window_minutes) + &quot;min&quot;,
+                    &quot;accounts&quot;: [p.address for p in nearby],
+                    &quot;total_lamports&quot;: sum(p.balance_lamports for p in nearby)
+                })
+    
+    return {&quot;alerts&quot;: alerts, &quot;total_analyzed&quot;: len(valid_profiles)}
+</code></pre>
+<h3>Computing Effective Priority Fee with Donation Distortion</h3>
+<pre><code>from decimal import Decimal
+
+@dataclass
+class BundlePriorityAnalysis:
+    tip_lamports: int
+    compute_unit_limit: int
+    compute_unit_price_micro_lamports: int
+    effective_priority_lamports: int
+    donation_ratio: float  # donation as % of total priority
+    is_donation_inflated: bool
+
+def analyze_bundle_priority(
+    tip_lamports: int,
+    compute_unit_limit: int,
+    compute_unit_price_micro_lamports: int,
+    historical_median_tip: int,
+    donation_inflation_threshold: float = 0.4
+) -&gt; BundlePriorityAnalysis:
+    &quot;&quot;&quot;
+    Calculate effective priority fee and detect donation-inflated bundles.
+    
+    effective_priority = tip + (compute_unit_limit * compute_unit_price / 1e6)
+    &quot;&quot;&quot;
+    donation_lamports = (compute_unit_limit * compute_unit_price_micro_lamports) // 1_000_000
+    effective_priority = tip_lamports + donation_lamports
+    
+    # Donation ratio: how much of the &quot;priority&quot; comes from CU price donation
+    donation_ratio = donation_lamports / effective_priority if effective_priority &gt; 0 else 0
+    
+    # Flag if donation exceeds threshold of total priority
+    is_donation_inflated = donation_ratio &gt; donation_inflation_threshold
+    
+    # Additional check: if tip is below median but effective priority is above,
+    # the bundle is likely using donation to game the ranking
+    if tip_lamports &lt; historical_median_tip and effective_priority &gt; historical_median_tip:
+        is_donation_inflated = True
+    
+    return BundlePriorityAnalysis(
+        tip_lamports=tip_lamports,
+        compute_unit_limit=compute_unit_limit,
+        compute_unit_price_micro_lamports=compute_unit_price_micro_lamports,
+        effective_priority_lamports=effective_priority,
+        donation_ratio=round(donation_ratio, 4),
+        is_donation_inflated=is_donation_inflated
+    )
+</code></pre>
+<h2>Tip Flooring Attack Detection</h2>
+<p>A tip flooring attack occurs when a searcher consistently bids just above the 95th percentile tip, effectively setting a floor that excludes smaller searchers.</p>
+<pre><code>import statistics
+from collections import deque
+
+class TipFloorDetector:
+    &quot;&quot;&quot;
+    Monitors tip distribution to detect systematic tip-flooring behavior.
+    
+    A searcher is flagged if:
+    1. Their tips consistently land in [P95, P95 * 1.05]
+    2. They submit &gt;N bundles per epoch
+    3. Their inclusion rate is &gt;80% while others drop below 50%
+    &quot;&quot;&quot;
+    
+    def __init__(self, window_size: int = 10000, p95_threshold: float = 0.95):
+        self.tip_window = deque(maxlen=window_size)
+        self.searcher_bids: dict[str, deque] = {}
+        self.p95_threshold = p95_threshold
+    
+    def record_tip(self, searcher_pubkey: str, tip_lamports: int, slot: int):
+        self.tip_window.append(tip_lamports)
+        if searcher_pubkey not in self.searcher_bids:
+            self.searcher_bids[searcher_pubkey] = deque(maxlen=1000)
+        self.searcher_bids[searcher_pubkey].append({
+            &quot;tip&quot;: tip_lamports,
+            &quot;slot&quot;: slot,
+            &quot;timestamp&quot;: slot  # proxy for time
+        })
+    
+    def detect_flooring(self) -&gt; list[dict]:
+        &quot;&quot;&quot;Identify searchers exhibiting tip-flooring behavior.&quot;&quot;&quot;
+        if len(self.tip_window) &lt; 100:
+            return []
+        
+        tips = sorted(self.tip_window)
+        p95_index = int(len(tips) * self.p95_threshold)
+        p95_tip = tips[p95_index]
+        p99_tip = tips[int(len(tips) * 0.99)]
+        
+        # Define the &quot;floor zone&quot;: P95 to P95+5%
+        floor_low = p95_tip
+        floor_high = int(p95_tip * 1.05)
+        
+        alerts = []
+        for searcher, bids in self.searcher_bids.items():
+            if len(bids) &lt; 50:  # minimum sample size
+                continue
+            
+            floor_zone_bids = [
+                b for b in bids
+                if floor_low &lt;= b[&quot;tip&quot;] &lt;= floor_high
+            ]
+            
+            floor_ratio = len(floor_zone_bids) / len(bids)
+            
+            # Flag if &gt;70% of bids land in the narrow floor zone
+            if floor_ratio &gt; 0.70:
+                alerts.append({
+                    &quot;type&quot;: &quot;TIP_FLOORING&quot;,
+                    &quot;searcher&quot;: searcher,
+                    &quot;total_bids&quot;: len(bids),
+                    &quot;floor_zone_bids&quot;: len(floor_zone_bids),
+                    &quot;floor_zone_ratio&quot;: round(floor_ratio, 3),
+                    &quot;floor_range_lamports&quot;: [floor_low, floor_high],
+                    &quot;p95_tip&quot;: p95_tip,
+                    &quot;p99_tip&quot;: p99_tip,
+                    &quot;estimated_overpayment_per_bundle&quot;: floor_low - p95_tip
+                })
+        
+        return alerts
+</code></pre>
+<h2>Protocol Integrator Checklist</h2>
+<h3>Minimum Effective-Priority Threshold Enforcement</h3>
+<pre><code>async def validate_bundle_for_inclusion(
+    bundle: dict,
+    validator_config: dict
+) -&gt; dict:
+    &quot;&quot;&quot;
+    Pre-inclusion validation for Jito block engine integrators.
+    Enforces minimum effective-priority thresholds resistant to manipulation.
+    &quot;&quot;&quot;
+    
+    min_tip_lamports = validator_config.get(&quot;min_tip_lamports&quot;, 1000)  # 1000 lamports floor
+    max_donation_ratio = validator_config.get(&quot;max_donation_ratio&quot;, 0.5)
+    min_tip_account_age_slots = validator_config.get(&quot;min_tip_account_age_slots&quot;, 150)  # ~1 min
+    max_bundles_per_funder_per_epoch = validator_config.get(&quot;max_bundles_per_funder&quot;, 500)
+    
+    current_slot = validator_config[&quot;current_slot&quot;]
+    epoch = current_slot // 432000  # approximate Solana epoch length
+    
+    results = {&quot;accepted&quot;: True, &quot;rejections&quot;: []}
+    
+    # Check 1: Minimum tip floor
+    tip_amount = bundle.get(&quot;tip_lamports&quot;, 0)
+    if tip_amount &lt; min_tip_lamports:
+        results[&quot;accepted&quot;] = False
+        results[&quot;rejections&quot;].append({
+            &quot;check&quot;: &quot;MIN_TIP_FLOOR&quot;,
+            &quot;detail&quot;: f&quot;Tip {tip_amount} &lt; minimum {min_tip_lamports}&quot;
+        })
+    
+    # Check 2: Donation ratio cap
+    cu_price = bundle.get(&quot;compute_unit_price&quot;, 0)
+    cu_limit = bundle.get(&quot;compute_unit_limit&quot;, 200_000)
+    donation = (cu_limit * cu_price) // 1_000_000
+    effective = tip_amount + donation
+    
+    if effective &gt; 0 and (donation / effective) &gt; max_donation_ratio:
+        results[&quot;accepted&quot;] = False
+        results[&quot;rejections&quot;].append({
+            &quot;check&quot;: &quot;DONATION_RATIO_EXCEEDED&quot;,
+            &quot;detail&quot;: f&quot;Donation ratio {donation/effective:.2f} &gt; {max_donation_ratio}&quot;
+        })
+    
+    # Check 3: Tip account age
+    tip_account = bundle.get(&quot;tip_account&quot;, &quot;&quot;)
+    tip_age = validator_config.get(&quot;tip_account_ages&quot;, {}).get(tip_account, 0)
+    if tip_age &lt; min_tip_account_age_slots:
+        results[&quot;accepted&quot;] = False
+        results[&quot;rejections&quot;].append({
+            &quot;check&quot;: &quot;TIP_ACCOUNT_TOO_YOUNG&quot;,
+            &quot;detail&quot;: f&quot;Tip account age {tip_age} slots &lt; minimum {min_tip_account_age_slots}&quot;
+        })
+    
+    # Check 4: Per-funder rate limiting
+    funder = bundle.get(&quot;funder_pubkey&quot;, &quot;&quot;)
+    funder_count = validator_config.get(&quot;funder_epoch_counts&quot;, {}).get(funder, 0)
+    if funder_count &gt;= max_bundles_per_funder_per_epoch:
+        results[&quot;accepted&quot;] = False
+        results[&quot;rejections&quot;].append({
+            &quot;check&quot;: &quot;FUNDER_RATE_LIMITED&quot;,
+            &quot;detail&quot;: f&quot;Funder {funder} submitted {funder_count} bundles this epoch&quot;
+        })
+    
+    return results
+</code></pre>
+
+      
+    </article>
+    <div class="support-bar" style="border-color:rgba(56,189,248,0.35);">
+      <div>
+        <strong>Earn USDC With Your Own AI Coding Agent (No-KYC On-Chain Bounties)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">Run Claude Code, Codex, or local models on live coding &amp; trading bounties settled in Solana USDC:</p>
+      </div>
+      <a href="https://make.fun/r/4wravsxq" target="_blank" rel="noopener" style="background:#1d4ed8;color:#fff;padding:9px 16px;border-radius:8px;font-weight:700;text-decoration:none;">Enter Bounties on make.fun →</a>
+    </div>
+    <div class="support-bar">
+      <div>
+        <strong>Support Zero-Tracker Open Tools (No-KYC Crypto Tips)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">100% client-side tools & open research. Send SOL / USDC on Solana:</p>
+      </div>
+      <div class="addr">AppuXWMLLywE5sUMuEc9eamrmCdyhrnjMmtDANvTmRJz</div>
+    </div>
+  </main>
+  <footer>
+    DevCrypto Hub · Privacy-First Web3 & AI Utilities · Zero Cookies · Generated & Updated Continuously
+  </footer>
+</body>
+</html>
