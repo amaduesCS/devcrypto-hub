@@ -4,9 +4,9 @@
 
 ライブサイト: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah-limon.github.io/devcrypto-hub/feed.xml** | AIインデックス: **https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% ブラウザ完結・登録不要・Cookieゼロ。**849 個の開発者ツール**、**1129 本のセキュリティ・AI収益化ガイド**、**59 セットのロイヤリティフリー音源**を無料公開中。
+> 100% ブラウザ完結・登録不要・Cookieゼロ。**850 個の開発者ツール**、**1129 本のセキュリティ・AI収益化ガイド**、**59 セットのロイヤリティフリー音源**を無料公開中。
 
-## インタラクティブツール一覧 (849)
+## インタラクティブツール一覧 (850)
 - **[Solana Lamports, SOL & Priority Fee Calculator](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html)** (`Solana`) — Convert SOL to Lamports, estimate Solana compute unit priority fees in micro-lamports, and calculate USD cost instantly.
 - **[EVM Wei / Gwei / ETH & Gas Cost Calculator](https://shah-limon.github.io/devcrypto-hub/tools/evm-gas-calculator.html)** (`EVM / Solidity`) — Convert Wei, Gwei, and ETH accurately and estimate EIP-1559 Ethereum, Base, and Arbitrum transaction gas costs.
 - **[DeFi Impermanent Loss & APY/APR Compounding Calculator](https://shah-limon.github.io/devcrypto-hub/tools/defi-il-calculator.html)** (`DeFi Math`) — Simulate Uniswap v2/v3 / Raydium 50-50 liquidity pool impermanent loss vs HODL and compute exact daily compounding APY.
@@ -87,6 +87,7 @@
 - **[VPS Price/Performance Calculator - Compare VPS Deals by $/GB RAM](https://shah-limon.github.io/devcrypto-hub/tools/vps-price-compare.html)** (`DevTools`) — Input VPS specs (CPU/RAM/Storage/Bandwidth/Price) to calculate cost-efficiency scores and rank deals
 - **[VPS IP Cleanliness Checker - Check if IP is Blocked by AI Services](https://shah-limon.github.io/devcrypto-hub/tools/vps-ip-cleanliness-checker.html)** (`DevTools`) — Client-side tool that checks if a VPS IP is flagged by major AI services (OpenAI, Anthropic, Grok) via known blocklist patterns
 - **[VPS Spec to AI Workload Compatibility Checker](https://shah-limon.github.io/devcrypto-hub/tools/vps-deploy-checker.html)** (`DevTools`) — 输入VPS配置(CPU/RAM/GPU/带宽)，输出可运行的AI模型列表与推理性能预估
+- **[VPS Deal Aggregator & Price Alert](https://shah-limon.github.io/devcrypto-hub/tools/vps-deal-tracker.html)** (`DevTools`) — Client-side tool that parses VPS deal posts and normalizes price/specs into a sortable comparison table with alert thresholds
 - **[VPS Deal Alert](https://shah-limon.github.io/devcrypto-hub/tools/vps-deal-alert.html)** (`DevTools`) — Aggregate and filter VPS deals from RSS feeds client-side.
 - **[VPS Cost per GB Calculator](https://shah-limon.github.io/devcrypto-hub/tools/vps-cost-per-gb-calculator.html)** (`DevTools`) — Compare VPS deals by bandwidth cost per GB.
 - **[VPS Monthly Cost Calculator - Compare Residential IP Providers](https://shah-limon.github.io/devcrypto-hub/tools/vps-cost-compare.html)** (`DevTools`) — Input VPS specs and pricing to compare monthly cost per GB RAM across providers
