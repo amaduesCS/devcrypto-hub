@@ -6,7 +6,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 
 > 100% client-side developer calculators, smart contract security tools, x402 / MCP utilities, and royalty-free studio audio packs. Zero cookies, zero logins, zero trackers.
 
-## Interactive Tools (610 Live)
+## Interactive Tools (611 Live)
 | Tool | Category | Live Link |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -360,6 +360,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 | **MCP Server Local LLM Tool Poisoning & Stdio Transport Audit Checklist** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/mcp-server-local-llm-tool-poisoning-stdio-tr.html) |
 | **MCP Server Local LLM Tool Permission Audit Checklist** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/mcp-server-local-llm-tool-permission-audit-c.html) |
 | **MCP Server JSON-RPC Tool Schema Validator & Dry-Run Harness** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/mcp-server-local-llm-jsonrpc-tool-schema-val.html) |
+| **MCP Server Local LLM JSON-RPC Tool Schema Audit Checklist** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/mcp-server-local-llm-json-rpc-tool-schema-au.html) |
 | **MCP Server Tool Schema & JSON-RPC Validation Audit** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/mcp-server-llm-tool-schema-jsonrpc-validatio.html) |
 | **MCP Sampling Regression Eval Harness** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/mcp-server-llm-sampling-regression-eval-harn.html) |
 | **MCP Server Config Generator & Validator** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/mcp-server-config-generator.html) |

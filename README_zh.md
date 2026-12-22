@@ -4,9 +4,9 @@
 
 在线站点：**https://shah-limon.github.io/devcrypto-hub/** ｜ RSS：**https://shah-limon.github.io/devcrypto-hub/feed.xml** ｜ AI 索引：**https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **610 款免费开发/链上/AI 计算器**、**791 篇实战安全与无 KYC 变现蓝图**，以及 **27 套免版权游戏音乐与音效包**。
+> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **611 款免费开发/链上/AI 计算器**、**791 篇实战安全与无 KYC 变现蓝图**，以及 **27 套免版权游戏音乐与音效包**。
 
-## 免费在线工具（已上线 610 款）
+## 免费在线工具（已上线 611 款）
 | 工具名称 | 分类 | 在线直达 |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -360,6 +360,7 @@
 | **MCP Server Local LLM Tool Poisoning & Stdio Transport Audit Checklist** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/mcp-server-local-llm-tool-poisoning-stdio-tr.html) |
 | **MCP Server Local LLM Tool Permission Audit Checklist** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/mcp-server-local-llm-tool-permission-audit-c.html) |
 | **MCP Server JSON-RPC Tool Schema Validator & Dry-Run Harness** | `DevTools` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/mcp-server-local-llm-jsonrpc-tool-schema-val.html) |
+| **MCP Server Local LLM JSON-RPC Tool Schema Audit Checklist** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/mcp-server-local-llm-json-rpc-tool-schema-au.html) |
 | **MCP Server Tool Schema & JSON-RPC Validation Audit** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/mcp-server-llm-tool-schema-jsonrpc-validatio.html) |
 | **MCP Sampling Regression Eval Harness** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/mcp-server-llm-sampling-regression-eval-harn.html) |
 | **MCP Server Config Generator & Validator** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/mcp-server-config-generator.html) |
