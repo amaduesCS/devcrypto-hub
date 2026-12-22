@@ -4,9 +4,9 @@
 
 在线站点：**https://shah-limon.github.io/devcrypto-hub/** ｜ RSS：**https://shah-limon.github.io/devcrypto-hub/feed.xml** ｜ AI 索引：**https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **894 款免费开发/链上/AI 计算器**、**1197 篇实战安全与无 KYC 变现蓝图**，以及 **72 套免版权游戏音乐与音效包**。
+> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **895 款免费开发/链上/AI 计算器**、**1197 篇实战安全与无 KYC 变现蓝图**，以及 **73 套免版权游戏音乐与音效包**。
 
-## 免费在线工具（已上线 894 款）
+## 免费在线工具（已上线 895 款）
 | 工具名称 | 分类 | 在线直达 |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -522,6 +522,7 @@
 | **Hyperliquid大额空单实时追踪器** | `DeFi` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/hyperliquid-short-tracker.html) |
 | **HTML Digest Header Strip Validator — Verify no-transform & Content-Digest Compliance** | `Security` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/html-digest-header-strip-validator.html) |
 | **Grok Build vs Cursor vs Alternatives — Migration Cost Calculator** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/grok-build-vs-cursor-migration-cost-calculator.html) |
+| **GPU Rental vs Mining Profit Calculator** | `DeFi` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/gpu-rental-vs-mining-profit-calculator.html) |
 | **GPU Mining vs AI Rental Revenue Calculator (Per Card Model)** | `DevTools` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/gpu-mine-vs-rent-revenue-calculator.html) |
 | **GPU Mine vs Rent Arbitrage Calculator** | `DeFi` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/gpu-mine-vs-rent-arbitrage-calculator.html) |
 | **GitHub Bounty Regression Test Checklist Generator** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/github-bounty-regression-test-checklist-generato.html) |
@@ -931,7 +932,7 @@
 - **[Build a Drop-In x402 Payment Gateway for OpenAI-Compatible Endpoints Using Cloudflare Workers and Stripe Stablecoin Ramping](https://shah-limon.github.io/devcrypto-hub/articles/x402-payment-gateway-openai-compatible-api-m.html)** (`AI Agents`) — Deploy a Cloudflare Worker that sits between AI agents and any OpenAI-compatible API, intercepting requests without a valid x402 HTTP 402 payment header, returning a structured 402 with USDC price-per-token metadata, and settling via Circle's Programmable Wallets — then white-label the gateway with per-seat pricing so agent developers pay you a 2% routing fee on every metered call. Secondary revenue: sell pre-paid x402 credit bundles as ERC-20 tokens that developers list on Uniswap, creating a decentralized AI compute marketplace with zero KYC friction.
 - **[x402 HTTP 402 Payment Channel Subscription: Building Metered AI Agent Access with State-Channel Streaming Settlement](https://shah-limon.github.io/devcrypto-hub/articles/x402-payment-channel-subscription-metering-m.html)** (`AI Agents`) — Design and open-source a reusable x402 payment-channel middleware that lets AI agents open persistent state channels for continuous metered billing (per-token, per-request) instead of one-shot 402 responses, eliminating on-chain fees for micro-transactions while maintaining cryptographic settlement guarantees. Package it as a SaaS billing proxy with pre-built integrations for OpenAI-compatible APIs, MCP servers, and Solana/SVM programs so any agent operator can monetize their inference endpoints with zero-KYC subscription tiers settled off-chain.
 
-## 免版权 AI 工作室音频与游戏音效包（72 套）
+## 免版权 AI 工作室音频与游戏音效包（73 套）
 在线试听 CC0 音频或通过 Solana USDC 解锁商业授权：[音频商店 →](https://shah-limon.github.io/devcrypto-hub/audio/)
 
 ## 用 AI 编程 Agent 赚取 Solana USDC（0 KYC 链上悬赏）
