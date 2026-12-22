@@ -4,9 +4,9 @@
 
 라이브 사이트: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah-limon.github.io/devcrypto-hub/feed.xml** | AI 인덱스: **https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% 브라우저 로컬 실행 · 로그인/쿠키 없음. **842개 개발자 유틸리티**, **1118개 보안·AI 수익화 가이드**, **57개 로열티 프리 오디오 팩** 무료 제공.
+> 100% 브라우저 로컬 실행 · 로그인/쿠키 없음. **843개 개발자 유틸리티**, **1118개 보안·AI 수익화 가이드**, **57개 로열티 프리 오디오 팩** 무료 제공.
 
-## 무료 온라인 도구 (842개 라이브)
+## 무료 온라인 도구 (843개 라이브)
 - **[Solana Lamports, SOL & Priority Fee Calculator](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html)** (`Solana`) — Convert SOL to Lamports, estimate Solana compute unit priority fees in micro-lamports, and calculate USD cost instantly.
 - **[EVM Wei / Gwei / ETH & Gas Cost Calculator](https://shah-limon.github.io/devcrypto-hub/tools/evm-gas-calculator.html)** (`EVM / Solidity`) — Convert Wei, Gwei, and ETH accurately and estimate EIP-1559 Ethereum, Base, and Arbitrum transaction gas costs.
 - **[DeFi Impermanent Loss & APY/APR Compounding Calculator](https://shah-limon.github.io/devcrypto-hub/tools/defi-il-calculator.html)** (`DeFi Math`) — Simulate Uniswap v2/v3 / Raydium 50-50 liquidity pool impermanent loss vs HODL and compute exact daily compounding APY.
@@ -330,6 +330,7 @@
 - **[Perpetual Funding Rate PnL Calculator & APR Equivalent Tool](https://shah-limon.github.io/devcrypto-hub/tools/perp-funding-rate-pnl-accumulation-calculato.html)** (`DeFi`) — Calculate cumulative funding rate payments, breakeven holding duration, and annualized funding APR for any perpetual futures position to optimize yield strategies on GMX, Hyperliquid, and dYdX.
 - **[Perpetual Funding Rate Carry Trade APY/APR Calculator](https://shah-limon.github.io/devcrypto-hub/tools/perp-funding-rate-carry-trade-calculator-apy.html)** (`DeFi`) — Calculate funding rate carry trade profitability, annualized APY/APR, and breakeven holding period across perpetual DEX pairs with compounding simulation.
 - **[Perpetual Funding Rate PnL Calculator & Liquidation Distance Estimator](https://shah-limon.github.io/devcrypto-hub/tools/perp-funding-rate-calculator-liquidation-dis.html)** (`DeFi`) — Calculate cumulative perp funding rate payments, breakeven holding duration, and liquidation distance with cross-margin or isolated-margin logic directly in your browser.
+- **[Zero-Backend PDF Invoice Generator for Web3 Projects](https://shah-limon.github.io/devcrypto-hub/tools/pdf-invoice-generator.html)** (`DevTools`) — Client-side single-binary PDF generator for crypto project invoices and reports inspired by Ratpress architecture
 - **[OTLP Trace Viewer — 本地AI Agent调用链可视化](https://shah-limon.github.io/devcrypto-hub/tools/otlp-trace-viewer.html)** (`AI Agents`) — Paste OTLP JSON trace data, render as interactive timeline waterfall in browser with no backend
 - **[Ollama MCP Tool Call Schema Validator](https://shah-limon.github.io/devcrypto-hub/tools/ollama-mcp-tool-call-schema-validator-audit.html)** (`AI Agents`) — Validate MCP tool JSON schemas against Ollama function-calling constraints and catch common tool-call schema errors before deployment.
 - **[Ollama MCP Server Tool Schema Compatibility Audit](https://shah-limon.github.io/devcrypto-hub/tools/ollama-mcp-server-tool-schema-compatibility-.html)** (`AI Agents`) — Audit local LLM tool-calling schemas against Ollama and MCP server expectations to catch unsupported JSON Schema constructs before runtime failures.
