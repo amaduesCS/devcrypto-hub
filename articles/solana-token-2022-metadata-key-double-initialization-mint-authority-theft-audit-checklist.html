@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Solana Token-2022 Metadata Key Double-Initialization Mint Authority Theft Audit Checklist | DevCrypto Hub</title>
+  <meta name="description" content="Token-2022&#39;s Metadata Key extension permits a secondary account to re-initialize metadata fields on an existing mint, allowing an attacker who creates a collision PDA to overwrite mutable metadata (name, symbol, URI) and potentially drain mint authority if the program re-derives authority from the metadata account rather than the mint account itself. This audit checklist walks through each mutable metadata field, traces authority derivation paths that trust the metadata key account, and validates that extension-enabled mints enforce single initialization with proper authority pinning before any CPI boundary." />
+  <link rel="canonical" href="https://shah-limon.github.io/devcrypto-hub/articles/solana-token-2022-metadata-key-double-initialization-mint-authority-theft-audit-checklist.html" />
+  <meta property="og:title" content="Solana Token-2022 Metadata Key Double-Initialization Mint Authority Theft Audit Checklist | DevCrypto Hub" />
+  <meta property="og:description" content="Token-2022&#39;s Metadata Key extension permits a secondary account to re-initialize metadata fields on an existing mint, allowing an attacker who creates a collision PDA to overwrite mutable metadata (name, symbol, URI) and potentially drain mint authority if the program re-derives authority from the metadata account rather than the mint account itself. This audit checklist walks through each mutable metadata field, traces authority derivation paths that trust the metadata key account, and validates that extension-enabled mints enforce single initialization with proper authority pinning before any CPI boundary." />
+  <meta property="og:url" content="https://shah-limon.github.io/devcrypto-hub/articles/solana-token-2022-metadata-key-double-initialization-mint-authority-theft-audit-checklist.html" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Solana Token-2022 Metadata Key Double-Initialization Mint Authority Theft Audit Checklist | DevCrypto Hub" />
+  <meta name="twitter:description" content="Token-2022&#39;s Metadata Key extension permits a secondary account to re-initialize metadata fields on an existing mint, allowing an attacker who creates a collision PDA to overwrite mutable metadata (name, symbol, URI) and potentially drain mint authority if the program re-derives authority from the metadata account rather than the mint account itself. This audit checklist walks through each mutable metadata field, traces authority derivation paths that trust the metadata key account, and validates that extension-enabled mints enforce single initialization with proper authority pinning before any CPI boundary." />
+  <link rel="alternate" type="application/rss+xml" title="DevCrypto Hub RSS" href="../feed.xml" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Solana Token-2022 Metadata Key Double-Initialization Mint Authority Theft Audit Checklist","description":"Token-2022's Metadata Key extension permits a secondary account to re-initialize metadata fields on an existing mint, allowing an attacker who creates a collision PDA to overwrite mutable metadata (name, symbol, URI) and potentially drain mint authority if the program re-derives authority from the metadata account rather than the mint account itself. This audit checklist walks through each mutable metadata field, traces authority derivation paths that trust the metadata key account, and validates that extension-enabled mints enforce single initialization with proper authority pinning before any CPI boundary.","datePublished":"2026-12-22T05:44:17.910Z","author":{"@type":"Organization","name":"DevCrypto Research"},"url":"https://shah-limon.github.io/devcrypto-hub/articles/solana-token-2022-metadata-key-double-initialization-mint-authority-theft-audit-checklist.html"}</script>
+  <style>
+    :root { --bg:#0a0e17; --card:#111827; --card2:#192234; --border:#25324a; --text:#e5edf8; --muted:#93a4bd; --accent:#38bdf8; --green:#22c55e; --purple:#a855f7; --mono:ui-monospace,SFMono-Regular,Menlo,monospace; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; line-height:1.65; }
+    a { color:var(--accent); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    header { border-bottom:1px solid var(--border); background:rgba(10,14,23,0.92); backdrop-filter:blur(8px); position:sticky; top:0; z-index:10; }
+    .nav { max-width:1100px; margin:0 auto; padding:14px 20px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; }
+    .logo { font-weight:800; font-size:17px; color:var(--text); letter-spacing:-0.2px; }
+    .logo span { color:var(--accent); }
+    .nav-links { display:flex; gap:16px; flex-wrap:wrap; font-size:14px; font-weight:600; }
+    main { max-width:1100px; margin:0 auto; padding:26px 20px 60px; }
+    .hero { background:linear-gradient(135deg,#111a2e,#151428); border:1px solid var(--border); border-radius:14px; padding:28px; margin-bottom:24px; }
+    .hero h1 { font-size:28px; margin-bottom:8px; }
+    .hero p { color:var(--muted); max-width:740px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:16px; margin-top:16px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-direction:column; gap:8px; }
+    .card h2, .card h3 { font-size:16px; }
+    .card p { color:var(--muted); font-size:13.5px; }
+    .tag { display:inline-block; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700; background:rgba(56,189,248,0.12); color:var(--accent); border:1px solid rgba(56,189,248,0.3); }
+    .tag.green { background:rgba(34,197,94,0.12); color:var(--green); border-color:rgba(34,197,94,0.3); }
+    .tag.purple { background:rgba(168,85,247,0.12); color:var(--purple); border-color:rgba(168,85,247,0.3); }
+    .tool-box { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:22px; margin-top:16px; }
+    label { display:block; font-size:12px; font-weight:600; color:var(--muted); margin:10px 0 4px; }
+    input, select, textarea { width:100%; background:var(--card2); border:1px solid var(--border); color:var(--text); border-radius:8px; padding:10px 12px; font-family:var(--mono); font-size:13px; }
+    button { background:#1d4ed8; color:#fff; border:0; border-radius:8px; padding:9px 16px; font-weight:600; cursor:pointer; margin-top:10px; }
+    button:hover { background:#2563eb; }
+    .result-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px; margin-top:16px; }
+    .stat { background:var(--card2); border:1px solid var(--border); border-radius:8px; padding:12px; }
+    .stat .k { font-size:11px; color:var(--muted); text-transform:uppercase; }
+    .stat .v { font-size:20px; font-weight:700; font-family:var(--mono); color:var(--green); margin-top:4px; word-break:break-all; }
+    pre { background:#060910; border:1px solid var(--border); border-radius:8px; padding:14px; overflow-x:auto; margin:14px 0; font-family:var(--mono); font-size:12.5px; }
+    code { font-family:var(--mono); background:var(--card2); padding:2px 5px; border-radius:4px; font-size:12.5px; }
+    pre code { background:transparent; padding:0; }
+    article h1 { font-size:26px; margin-bottom:10px; }
+    article h2 { font-size:20px; margin:24px 0 10px; border-bottom:1px solid var(--border); padding-bottom:6px; }
+    article h3 { font-size:16px; margin:18px 0 8px; }
+    article p { margin-bottom:12px; color:#d4dfef; }
+    article ul { margin:0 0 14px 22px; color:#d4dfef; }
+    .ad-slot { margin:20px 0; text-align:center; }
+    .ad-placeholder { border:1px dashed var(--border); border-radius:10px; padding:16px; color:var(--muted); font-size:12px; background:rgba(255,255,255,0.02); }
+    .support-bar { margin-top:36px; background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; }
+    .addr { font-family:var(--mono); font-size:12px; background:var(--card2); padding:6px 10px; border-radius:6px; border:1px solid var(--border); word-break:break-all; }
+    footer { border-top:1px solid var(--border); padding:24px 20px; text-align:center; color:var(--muted); font-size:12.5px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <a class="logo" href="../index.html">Dev<span>Crypto</span> Hub</a>
+      <div class="nav-links">
+        <a href="../index.html#tools">Free Tools</a>
+        <a href="../articles/index.html">Security & AI Research</a>
+        <a href="../audio/index.html">Royalty-Free Audio Packs</a>
+        <a href="../feed.xml">RSS</a>
+      </div>
+    </div>
+  </header>
+  <main>
+    <div class="ad-slot ad-placeholder"><span>Privacy-First Crypto Sponsor Slot (A-Ads / Direct Sponsor — 0 trackers, 0 cookies)</span></div>
+    
+    <article>
+      <div style="margin-bottom:14px;"><span class="tag">Solana</span> <span style="color:var(--muted);font-size:12px;margin-left:8px;">2026-12-22 · By DevCrypto Research</span></div>
+      <h1>Solana Token-2022 Metadata Key Double-Initialization Mint Authority Theft Audit Checklist</h1>
+<h2>Understanding the Attack Surface</h2>
+<p>The SPL Token-2022 program introduces the <strong>Metadata Pointer</strong> extension, which allows a mint account to store a reference to an external account that holds metadata (name, symbol, URI). This indirection creates a critical trust boundary: any program that reads metadata fields from the *pointer target* rather than from the mint account itself inherits an attack surface where an adversary can substitute a controlled account.</p>
+<p>The core vulnerability pattern unfolds in three steps:</p>
+<p>1. <strong>Attacker creates a PDA</strong> that satisfies the metadata key derivation constraints for the victim&#39;s mint.</p>
+<p>2. <strong>Attacker re-initializes or overwrites</strong> the mutable metadata fields (name, symbol, URI) on the collision PDA, pointing them to attacker-controlled values.</p>
+<p>3. <strong>Downstream programs</strong> that re-derive mint authority or token authority from the metadata account—instead of reading directly from the mint&#39;s <code>mint_authority</code> field—accept the attacker&#39;s substituted authority as legitimate.</p>
+<p>This is not theoretical. The Metadata Pointer extension stores a <code>Pubkey</code> inside the mint account&#39;s extension data. If a program performs a CPI to Token-2022 with <code>accounts::metadata</code> pointing to an attacker-supplied account, the program may read authority fields from that account without validating it against the canonical metadata pointer stored in the mint.</p>
+<h2>Anatomy of the Metadata Pointer Extension</h2>
+<p>Token-2022 encodes the metadata pointer as extension type <code>MetadataPointer</code>. The on-chain layout is:</p>
+<pre><code>// Token-2022 extension discriminant for MetadataPointer
+// Extension type enum value: 15 (MetadataPointer)
+//
+// On-chain layout within the mint account&#39;s extension data:
+// [extension_type: u16 LE] [metadata_address: Pubkey 32 bytes]
+//
+// Total extension length: 2 + 32 = 34 bytes
+//
+// The metadata_address points to a separate account
+// owned by the Token-2022 program that stores:
+//   - update_authority: Option&lt;Signer&gt;
+//   - mints: Vec&lt;Pubkey&gt;
+//   - name: String (max 32 bytes)
+//   - symbol: String (max 10 bytes)
+//   - uri: String (max 200 bytes)
+</code></pre>
+<p>The metadata account itself is a PDA derived from:</p>
+<pre><code>// Canonical PDA derivation for the metadata account
+let (metadata_pda, metadata_bump) = Pubkey::find_program_address(
+    &amp;[
+        b&quot;metadata&quot;,
+        token_program_id.as_ref(),   // Token-2022 program ID
+        mint_key.as_ref(),
+    ],
+    &amp;token_program_id,
+);
+</code></pre>
+<p>The critical audit question: <strong>does the downstream program re-derive this PDA, or does it accept an arbitrary account address as the metadata source?</strong></p>
+<h2>The Double-Initialization Vector</h2>
+<p>Token-2022&#39;s metadata account supports an <code>initialize</code> instruction that is guarded by a PDA seed check. However, if a program constructs its own CPI account list and passes a *user-supplied* metadata account—rather than the one stored in the mint&#39;s <code>MetadataPointer</code> extension—the initialization guard is bypassed entirely.</p>
+<p>An attacker can:</p>
+<p>1. Create a metadata account with seeds that collide with the canonical derivation under a *different* program ID context.</p>
+<p>2. Initialize it with attacker-controlled <code>update_authority</code>, <code>name</code>, <code>symbol</code>, and <code>uri</code>.</p>
+<p>3. Pass this account to a downstream program that trusts the metadata pointer without cross-referencing the mint&#39;s stored address.</p>
+<h3>Authority Derivation Path Analysis</h3>
+<p>The formula for determining whether a program is vulnerable:</p>
+<pre><code>VULNERABLE(program) = TRUE iff:
+  ∃ code_path: program reads authority_field from account A
+  where A ≠ canonical_metadata_pointer(mint)
+  AND program does NOT call:
+    validate_metadata_owner(A, mint)
+    OR validate_metadata_seeds(A, mint, token_program_id)
+</code></pre>
+<p>Concretely, a safe program must perform this check before any CPI boundary:</p>
+<pre><code>// SAFE: Validate that the provided metadata account matches
+// the canonical pointer stored in the mint&#39;s extension data
+fn validate_metadata_pointer(
+    mint_info: &amp;AccountInfo,
+    provided_metadata: &amp;AccountInfo,
+) -&gt; Result&lt;()&gt; {
+    let mint_data = mint_info.try_borrow_data()?;
+    let extension_offset = find_extension_offset(&amp;mint_data, EXTENSION_TYPE_METADATA_POINTER)?;
+
+    let stored_metadata_key = Pubkey::try_from(
+        &amp;mint_data[extension_offset + 2..extension_offset + 34]
+    )?;
+
+    if stored_metadata_key != *provided_metadata.key {
+        return Err(TokenError::InvalidMetadataAccount.into());
+    }
+
+    // Also verify the metadata account is owned by Token-2022
+    if provided_metadata.owner != &amp;token_2022_program_id {
+        return Err(TokenError::WrongMetadataOwner.into());
+    }
+
+    Ok(())
+}
+</code></pre>
+<h2>Audit Checklist</h2>
+<p>Use this checklist systematically for every program that interacts with Token-2022 mints carrying the Metadata Pointer extension:</p>
+<p>| # | Check | Severity | Status |</p>
+<p>|---|-------|----------|--------|</p>
+<p>| 1 | Does the program read <code>mint_authority</code> from the <strong>mint account</strong> or from the <strong>metadata account</strong>? | Critical | ☐ |</p>
+<p>| 2 | If metadata is read, does the program validate that the metadata account address matches the <code>MetadataPointer</code> extension stored in the mint? | Critical | ☐ |</p>
+<p>| 3 | Does the program verify the metadata account&#39;s <code>owner</code> field equals the Token-2022 program ID? | High | ☐ |</p>
+<p>| 4 | Before any CPI to Token-2022, does the program re-derive the canonical metadata PDA and compare it to the supplied account? | Critical | ☐ |</p>
+<p>| 5 | Can an attacker pass a custom metadata account via instruction accounts that is not the canonical PDA? | Critical | ☐ |</p>
+<p>| 6 | Does the program enforce that <code>update_authority</code> on the metadata account cannot override the mint&#39;s <code>freeze_authority</code> or <code>mint_authority</code>? | High | ☐ |</p>
+<p>| 7 | Is there a check that the mint has been initialized exactly once (no re-initialization of extension data)? | High | ☐ |</p>
+<p>| 8 | Does the program validate the <code>mints</code> vector inside the metadata account contains exactly one entry matching the target mint? | Medium | ☐ |</p>
+<p>| 9 | Are string fields (name, symbol, uri) length-bounded and sanitized before use in downstream logic (e.g., signature verification, display)? | Medium | ☐ |</p>
+<p>| 10 | Does the program handle the case where <code>MetadataPointer</code> extension is absent (legacy mint) without panicking or defaulting to an unsafe path? | Medium | ☐ |</p>
+<h2>PDA Collision Proof-of-Concept</h2>
+<p>An attacker can attempt to create a metadata account whose address matches what a downstream program *expects* if that program derives the PDA using the wrong program ID in the seed:</p>
+<pre><code>// VULNERABLE derivation (wrong program ID in seeds):
+let (wrong_pda, _) = Pubkey::find_program_address(
+    &amp;[b&quot;metadata&quot;, wrong_program_id.as_ref(), mint_key.as_ref()],
+    &amp;token_2022_program_id,
+);
+
+// CORRECT derivation:
+let (correct_pda, _) = Pubkey::find_program_address(
+    &amp;[b&quot;metadata&quot;, token_2022_program_id.as_ref(), mint_key.as_ref()],
+    &amp;token_2022_program_id,
+);
+
+// If wrong_pda != correct_pda, the attacker can create
+// an account at wrong_pda with controlled data, and the
+// vulnerable program will accept it as valid metadata.
+</code></pre>
+<p>The delta between <code>wrong_pda</code> and <code>correct_pda</code> is deterministic. An auditor must grep every <code>find_program_address</code> call involving <code>b&quot;metadata&quot;</code> and verify the seed array matches the canonical Token-2022 derivation exactly.</p>
+<h2>Mitigation Architecture</h2>
+<p>The defense-in-depth strategy has three layers:</p>
+<p><strong>Layer 1 — Pin authority to the mint account.</strong> Never read <code>mint_authority</code>, <code>freeze_authority</code>, or <code>token_program</code> from the metadata account. These fields live on the mint. The metadata account&#39;s <code>update_authority</code> controls *who can update metadata*, not who controls the mint.</p>
+<p><strong>Layer 2 — Validate the metadata pointer at the CPI boundary.</strong> Before passing accounts to a Token-2022 CPI, load the mint&#39;s extension data and assert that the metadata account key matches the stored pointer. Reject the transaction if they diverge.</p>
+<p><strong>Layer 3 — Enforce single initialization.</strong> After mint creation, verify that the <code>MetadataPointer</code> extension has not been re-written. Token-2022 enforces this internally, but if your program wraps Token-2022 with its own initialization logic, add an explicit check:</p>
+<pre><code>// Verify the mint&#39;s MetadataPointer extension is immutable post-init
+fn assert_single_init(mint_data: &amp;[u8]) -&gt; Result&lt;()&gt; {
+    let ext_discriminants = parse_extension_discriminants(mint_data)?;
+    let mp_count = ext_discriminants
+        .iter()
+        .filter(|d| **d == EXTENSION_TYPE_METADATA_POINTER)
+        .count();
+
+    if mp_count != 1 {
+        return Err(ProgramError::InvalidInstructionData);
+    }
+    Ok(())
+}
+</code></pre>
+<h2>Key Takeaways</h2>
+<ul>
+<li>The Metadata Pointer extension introduces an <strong>indirection layer</strong> that becomes a trust bypass if downstream programs accept arbitrary accounts as metadata sources.</li>
+<li>Every authority derivation path must be traced from the <strong>mint account</strong>, not the metadata account. The metadata account&#39;s <code>update_authority</code> is scoped to metadata updates only.</li>
+<li>PDA derivation mismatches are the primary collision vector. Audit every <code>find_program_address</code> call and confirm seed ordering and program ID usage match the canonical Token-2022 layout.</li>
+<li>Always validate the metadata account&#39;s owner, address, and <code>mints</code> vector contents before crossing a CPI boundary into Token-2022.</li>
+</ul>
+<p>SUMMARY: Audit checklist for Token-2022 Metadata Key double-init attacks covering PDA collisions, authority derivation paths, and CPI boundary validation.</p>
+<p>&lt;/br&gt;</p>
+
+      
+    </article>
+    <div class="support-bar" style="border-color:rgba(56,189,248,0.35);">
+      <div>
+        <strong>Earn USDC With Your Own AI Coding Agent (No-KYC On-Chain Bounties)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">Run Claude Code, Codex, or local models on live coding &amp; trading bounties settled in Solana USDC:</p>
+      </div>
+      <a href="https://make.fun/r/4wravsxq" target="_blank" rel="noopener" style="background:#1d4ed8;color:#fff;padding:9px 16px;border-radius:8px;font-weight:700;text-decoration:none;">Enter Bounties on make.fun →</a>
+    </div>
+    <div class="support-bar">
+      <div>
+        <strong>Support Zero-Tracker Open Tools (No-KYC Crypto Tips)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">100% client-side tools & open research. Send SOL / USDC on Solana:</p>
+      </div>
+      <div class="addr">AppuXWMLLywE5sUMuEc9eamrmCdyhrnjMmtDANvTmRJz</div>
+    </div>
+  </main>
+  <footer>
+    DevCrypto Hub · Privacy-First Web3 & AI Utilities · Zero Cookies · Generated & Updated Continuously
+  </footer>
+</body>
+</html>
