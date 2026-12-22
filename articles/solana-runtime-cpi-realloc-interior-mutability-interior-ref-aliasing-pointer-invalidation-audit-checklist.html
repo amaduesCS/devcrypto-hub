@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Solana CPI Realloc Interior Mutability Aliasing: Interior Ref Pointer Invalidation After AccountData Slice Resize Audit Checklist | DevCrypto Hub</title>
+  <meta name="description" content="Audit Solana CPI realloc interior mutability aliasing — detect dangling &amp;mut refs after AccountData slice resize across nested CPI frames with a systematic checklist." />
+  <link rel="canonical" href="https://shah-limon.github.io/devcrypto-hub/articles/solana-runtime-cpi-realloc-interior-mutability-interior-ref-aliasing-pointer-invalidation-audit-checklist.html" />
+  <meta property="og:title" content="Solana CPI Realloc Interior Mutability Aliasing: Interior Ref Pointer Invalidation After AccountData Slice Resize Audit Checklist | DevCrypto Hub" />
+  <meta property="og:description" content="Audit Solana CPI realloc interior mutability aliasing — detect dangling &amp;mut refs after AccountData slice resize across nested CPI frames with a systematic checklist." />
+  <meta property="og:url" content="https://shah-limon.github.io/devcrypto-hub/articles/solana-runtime-cpi-realloc-interior-mutability-interior-ref-aliasing-pointer-invalidation-audit-checklist.html" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Solana CPI Realloc Interior Mutability Aliasing: Interior Ref Pointer Invalidation After AccountData Slice Resize Audit Checklist | DevCrypto Hub" />
+  <meta name="twitter:description" content="Audit Solana CPI realloc interior mutability aliasing — detect dangling &amp;mut refs after AccountData slice resize across nested CPI frames with a systematic checklist." />
+  <link rel="alternate" type="application/rss+xml" title="DevCrypto Hub RSS" href="../feed.xml" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Solana CPI Realloc Interior Mutability Aliasing: Interior Ref Pointer Invalidation After AccountData Slice Resize Audit Checklist","description":"Audit Solana CPI realloc interior mutability aliasing — detect dangling &mut refs after AccountData slice resize across nested CPI frames with a systematic checklist.","datePublished":"2026-12-22T19:35:51.486Z","author":{"@type":"Organization","name":"DevCrypto Research"},"url":"https://shah-limon.github.io/devcrypto-hub/articles/solana-runtime-cpi-realloc-interior-mutability-interior-ref-aliasing-pointer-invalidation-audit-checklist.html"}</script>
+  <style>
+    :root { --bg:#0a0e17; --card:#111827; --card2:#192234; --border:#25324a; --text:#e5edf8; --muted:#93a4bd; --accent:#38bdf8; --green:#22c55e; --purple:#a855f7; --mono:ui-monospace,SFMono-Regular,Menlo,monospace; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; line-height:1.65; }
+    a { color:var(--accent); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    header { border-bottom:1px solid var(--border); background:rgba(10,14,23,0.92); backdrop-filter:blur(8px); position:sticky; top:0; z-index:10; }
+    .nav { max-width:1100px; margin:0 auto; padding:14px 20px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; }
+    .logo { font-weight:800; font-size:17px; color:var(--text); letter-spacing:-0.2px; }
+    .logo span { color:var(--accent); }
+    .nav-links { display:flex; gap:16px; flex-wrap:wrap; font-size:14px; font-weight:600; }
+    main { max-width:1100px; margin:0 auto; padding:26px 20px 60px; }
+    .hero { background:linear-gradient(135deg,#111a2e,#151428); border:1px solid var(--border); border-radius:14px; padding:28px; margin-bottom:24px; }
+    .hero h1 { font-size:28px; margin-bottom:8px; }
+    .hero p { color:var(--muted); max-width:740px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:16px; margin-top:16px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-direction:column; gap:8px; }
+    .card h2, .card h3 { font-size:16px; }
+    .card p { color:var(--muted); font-size:13.5px; }
+    .tag { display:inline-block; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700; background:rgba(56,189,248,0.12); color:var(--accent); border:1px solid rgba(56,189,248,0.3); }
+    .tag.green { background:rgba(34,197,94,0.12); color:var(--green); border-color:rgba(34,197,94,0.3); }
+    .tag.purple { background:rgba(168,85,247,0.12); color:var(--purple); border-color:rgba(168,85,247,0.3); }
+    .tool-box { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:22px; margin-top:16px; }
+    label { display:block; font-size:12px; font-weight:600; color:var(--muted); margin:10px 0 4px; }
+    input, select, textarea { width:100%; background:var(--card2); border:1px solid var(--border); color:var(--text); border-radius:8px; padding:10px 12px; font-family:var(--mono); font-size:13px; }
+    button { background:#1d4ed8; color:#fff; border:0; border-radius:8px; padding:9px 16px; font-weight:600; cursor:pointer; margin-top:10px; }
+    button:hover { background:#2563eb; }
+    .result-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px; margin-top:16px; }
+    .stat { background:var(--card2); border:1px solid var(--border); border-radius:8px; padding:12px; }
+    .stat .k { font-size:11px; color:var(--muted); text-transform:uppercase; }
+    .stat .v { font-size:20px; font-weight:700; font-family:var(--mono); color:var(--green); margin-top:4px; word-break:break-all; }
+    pre { background:#060910; border:1px solid var(--border); border-radius:8px; padding:14px; overflow-x:auto; margin:14px 0; font-family:var(--mono); font-size:12.5px; }
+    code { font-family:var(--mono); background:var(--card2); padding:2px 5px; border-radius:4px; font-size:12.5px; }
+    pre code { background:transparent; padding:0; }
+    article h1 { font-size:26px; margin-bottom:10px; }
+    article h2 { font-size:20px; margin:24px 0 10px; border-bottom:1px solid var(--border); padding-bottom:6px; }
+    article h3 { font-size:16px; margin:18px 0 8px; }
+    article p { margin-bottom:12px; color:#d4dfef; }
+    article ul { margin:0 0 14px 22px; color:#d4dfef; }
+    .ad-slot { margin:20px 0; text-align:center; }
+    .ad-placeholder { border:1px dashed var(--border); border-radius:10px; padding:16px; color:var(--muted); font-size:12px; background:rgba(255,255,255,0.02); }
+    .support-bar { margin-top:36px; background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; }
+    .addr { font-family:var(--mono); font-size:12px; background:var(--card2); padding:6px 10px; border-radius:6px; border:1px solid var(--border); word-break:break-all; }
+    footer { border-top:1px solid var(--border); padding:24px 20px; text-align:center; color:var(--muted); font-size:12.5px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <a class="logo" href="../index.html">Dev<span>Crypto</span> Hub</a>
+      <div class="nav-links">
+        <a href="../games/index.html" style="color:#f472b6;">🎮 Arcade Games</a>
+        <a href="../index.html#tools">Free Tools</a>
+        <a href="../articles/index.html">Security & AI Research</a>
+        <a href="../audio/index.html">Audio Packs</a>
+        <a href="../store/index.html" style="color:var(--green);">Pro Kits &amp; x402 API</a>
+        <a href="../feed.xml">RSS</a>
+      </div>
+    </div>
+  </header>
+  <main>
+    <div class="ad-slot ad-placeholder"><span>Privacy-First Crypto Sponsor Slot (A-Ads / Direct Sponsor — 0 trackers, 0 cookies)</span></div>
+    
+    <article>
+      <div style="margin-bottom:14px;"><span class="tag">Solana</span> <span style="color:var(--muted);font-size:12px;margin-left:8px;">2026-12-22 · By DevCrypto Research</span></div>
+      <h1>Solana CPI Realloc Interior Mutability Aliasing: Interior Ref Pointer Invalidation After AccountData Slice Resize Audit Checklist</h1>
+<h2>The Core Problem: Aliased <code>&amp;mut</code> Through CPI Realloc</h2>
+<p>When an Anchor program performs a CPI call, the runtime passes serialized account data to the callee. If the caller holds an <code>AccountInfo</code> with a live interior mutable reference—say through <code>AccountData&lt;T&gt;</code> or a raw <code>&amp;mut [u8]</code> slice—and the CPI callee triggers a <code>realloc</code> on that same account (via <code>SystemProgram::transfer</code> with <code>Vec::resize</code>, or a custom realloc path), the underlying heap allocation can be reallocated. Any interior pointer computed before the realloc now points into freed or stale memory.</p>
+<p>This is not a theoretical concern. The Solana runtime&#39;s <code>AccountInfo</code> data buffer lives in a BPF heap region managed by the program&#39;s allocator. When a CPI frame triggers <code>realloc</code> on an account whose <code>key</code> matches an account already deserialized in the caller&#39;s frame, the runtime may hand back a <strong>new pointer</strong> while the caller&#39;s stack frame still holds offsets computed against the old base address.</p>
+<h2>How Anchor&#39;s Interior Mutability Pattern Amplifies the Risk</h2>
+<p>Anchor wraps account deserialization in <code>AccountInfo::try_deserialize::&lt;T&gt;()</code>, which reads bytes from the data buffer and constructs a typed struct. The critical detail: Anchor&#39;s <code>AccountDeserialize</code> derive macro uses <code>bytemuck::from_bytes_mut</code> for mutable access, which creates a <code>&amp;mut T</code> directly over the account&#39;s data slice. If the account is later resized during a nested CPI, that <code>&amp;mut T</code> becomes a dangling reference.</p>
+<pre><code>// VULNERABLE PATTERN: Caller holds interior ref, CPI callee triggers realloc
+pub fn handler(
+    ctx: Context&lt;ProcessState&gt;,
+    new_size: u32,
+) -&gt; Result&lt;()&gt; {
+    // Step 1: Anchor deserializes, creating &amp;mut State over account data
+    let state = &amp;mut ctx.accounts.state;  // interior &amp;mut into heap buffer
+    let state_ptr = state as *mut State;  // raw pointer to current allocation
+
+    // Step 2: CPI call that may realloc the state account
+    CPIProgram::cpi::resize_account(
+        ctx.accounts.state.to_account_info(),
+        new_size,
+    )?;
+
+    // Step 3: state_ptr now points to FREED memory if realloc moved the buffer
+    // UB: dereferencing state_ptr reads stale heap data
+    unsafe {
+        (*state_ptr).counter += 1;  // DANGLING POINTER DEREFERENCE
+    }
+
+    Ok(())
+}
+</code></pre>
+<h2>The Double Realloc Across Nested CPI Frames</h2>
+<p>The most dangerous scenario is <strong>double realloc</strong>: two nested CPI calls both resize the same account. The first realloc may succeed and return a new pointer. The second realloc operates on the account again, potentially moving it a second time. If the outer caller cached offsets from the first frame, those offsets are now doubly invalid.</p>
+<pre><code>CPI Frame Stack:
+┌─────────────────────────────────────────┐
+│ Caller (Frame 0)                         │
+│   holds &amp;mut State @ offset 0x7f00_1000  │
+│   ┌───────────────────────────────────┐  │
+│   │ Callee A (Frame 1)                 │  │
+│   │   realloc(state, 256) → new @ 0x7f00_2000 │
+│   │   ┌─────────────────────────────┐ │  │
+│   │   │ Callee B (Frame 2)           │ │  │
+│   │   │   realloc(state, 512) → new @ 0x7f00_3000 │
+│   │   │   writes to 0x7f00_3000      │ │  │
+│   │   └─────────────────────────────┘ │  │
+│   │   reads from 0x7f00_2000 ← STALE  │  │
+│   └───────────────────────────────────┘  │
+│   reads from 0x7f00_1000 ← DOUBLY STALE  │
+└─────────────────────────────────────────┘
+</code></pre>
+<p>The formula for detecting pointer invalidation is straightforward:</p>
+<pre><code>INVALIDATED ⟺ (realloc_target_account ∈ CPI_callee_accounts) ∧
+                (caller_holds_interior_ref(target_account)) ∧
+                (realloc_moved_allocation ⟹ new_base ≠ old_base)
+</code></pre>
+<p>When <code>realloc</code> requests a size larger than the current capacity and the allocator cannot extend in-place, it allocates a new block, copies data, and frees the old block. The Solana BPF allocator (<code>solana_program::program_stable_layout</code> or custom bump allocators) does not guarantee in-place expansion.</p>
+<h2>Verifying <code>Slice::set_len</code> and <code>Vec::resize</code> Safety</h2>
+<p>When a program uses <code>Vec&lt;u8&gt;</code> to model a resizable account buffer, two operations can silently invalidate interior references:</p>
+<p>1. <strong><code>Vec::resize(new_len, 0)</code></strong> — If <code>new_len &gt; capacity</code>, the Vec reallocates. Any <code>&amp;mut [u8]</code> slice into the old buffer is invalidated.</p>
+<p>2. <strong><code>Slice::set_len(new_len)</code></strong> — Unsafe operation that changes the logical length without touching the allocation. If <code>new_len &gt; capacity</code>, this is immediate UB. If <code>new_len &lt; capacity</code>, it&#39;s safe for the allocation but may expose uninitialized memory if the Vec&#39;s drop logic later reads beyond the new length.</p>
+<pre><code>// SAFE PATTERN: Drop all interior refs before realloc
+pub fn safe_handler(
+    ctx: Context&lt;ProcessState&gt;,
+    new_size: u32,
+) -&gt; Result&lt;()&gt; {
+    // Scope the interior ref — it&#39;s dropped before CPI
+    {
+        let state = &amp;mut ctx.accounts.state;
+        state.counter += 1;
+    } // interior &amp;mut dropped here
+
+    // Now safe to realloc — no live interior refs exist
+    let data = ctx.accounts.state.try_borrow_mut_data()?;
+    let new_data = data.to_vec();
+    drop(data); // explicitly drop the RefMut
+
+    ctx.accounts.state.realloc(new_size as usize)?;
+
+    // Re-acquire after realloc — fresh pointer
+    let state = &amp;mut ctx.accounts.state;
+    state.counter += 1;
+
+    Ok(())
+}
+</code></pre>
+<h2>Systematic Audit Checklist</h2>
+<p>Use this checklist when reviewing any Solana/Anchor program that performs CPI with accounts that may be resized:</p>
+<p>| # | Check | Severity | How to Verify |</p>
+<p>|---|-------|----------|---------------|</p>
+<p>| 1 | <strong>Identify all accounts passed to CPI callees</strong> | Critical | Trace <code>CpiContext::new()</code> and <code>CpiContext::new_with_signer()</code> calls. List every account that could be realloc&#39;d by the callee. |</p>
+<p>| 2 | <strong>Verify no live <code>&amp;mut</code> or <code>RefMut</code> exists at CPI call site</strong> | Critical | Search for <code>try_borrow_mut_data()</code>, <code>AccountData&lt;T&gt;</code>, or <code>&amp;mut ctx.accounts.*</code> bindings that are still in scope when the CPI is invoked. |</p>
+<p>| 3 | <strong>Check for double realloc across nested frames</strong> | Critical | Map the full CPI call tree. If two frames can realloc the same account key, flag it. |</p>
+<p>| 4 | <strong>Audit <code>Vec::resize</code> and <code>Vec::reserve</code> calls</strong> | High | Any <code>resize</code> that may exceed current capacity invalidates existing slices. Confirm all slices are dropped first. |</p>
+<p>| 5 | <strong>Audit <code>set_len</code> usage</strong> | High | <code>set_len</code> with <code>new_len &gt; capacity</code> is UB. <code>set_len</code> with <code>new_len &lt; len</code> may leave the Vec&#39;s destructor reading freed tail bytes. |</p>
+<p>| 6 | <strong>Verify bump allocator doesn&#39;t alias old/new pointers</strong> | Medium | If using a custom bump allocator, confirm <code>realloc</code> either extends in-place or the old region is zeroed. |</p>
+<p>| 7 | <strong>Test with <code>solana_program_test</code> realloc scenarios</strong> | Medium | Write integration tests that CPI into a program that resizes the account, then verify the caller&#39;s post-CPI state reads are correct. |</p>
+<p>| 8 | <strong>Check Anchor&#39;s <code>realloc</code> payer and space constraints</strong> | Low | Anchor&#39;s <code>#[account(init, space = ...)]</code> macro sets initial space. Verify that runtime realloc doesn&#39;t conflict with Anchor&#39;s space assertion logic. |</p>
+<h2>Key Mitigations</h2>
+<p><strong>Structural</strong>: Never hold an <code>AccountData&lt;T&gt;</code> or <code>RefMut&lt;Vec&gt;</code> across a CPI boundary. Use scoped blocks or explicit <code>drop()</code> to ensure interior references are released before any CPI that could trigger realloc.</p>
+<p><strong>Defensive</strong>: After every CPI call, re-acquire account data from <code>try_borrow_mut_data()</code> rather than reusing a previously obtained reference. This guarantees you&#39;re reading from the current allocation base.</p>
+<p><strong>Static analysis</strong>: Run <code>cargo clippy</code> with <code>-D clippy::ptr_arg</code> and audit all <code>unsafe</code> blocks that cast account data pointers. Any raw pointer derived from account data that survives across a CPI call is a red flag.</p>
+<p><strong>Runtime guards</strong>: Add a debug assertion that compares the data pointer before and after CPI:</p>
+<pre><code>let ptr_before = ctx.accounts.state.data_ptr();
+CPIProgram::cpi::resize_account(ctx.accounts.state.to_account_info(), new_size)?;
+let ptr_after = ctx.accounts.state.data_ptr();
+msg!(&quot;ptr_before={:p}, ptr_after={:p}, moved={}&quot;, ptr_before, ptr_after, ptr_before != ptr_after);
+</code></pre>
+<p>If <code>moved == true</code> and you still hold interior references from before the CPI, you have a confirmed aliasing bug.</p>
+<h2>Conclusion</h2>
+<p>Interior mutability aliasing through CPI realloc is a class of bug that evades most unit tests because it only manifests when the allocator chooses to move the heap block. The audit discipline is simple: <strong>no live interior reference may exist at the CPI call site for any account the callee can resize</strong>. Enforce this with scoping, explicit drops, and post-CPI re-acquisition. The checklist above provides a systematic path through every variant of this vulnerability, from single-frame realloc to deeply nested double-realloc scenarios.</p>
+
+      <p style="margin-top:20px;font-size:12px;color:var(--muted);">Published permissionlessly on Nostr: <code>df540b33aa078eda4d0b79058c2072660de05e74322b1c88e4e2760ef7cae8e6</code></p>
+    </article>
+    <div class="support-bar" style="border-color:rgba(56,189,248,0.35);">
+      <div>
+        <strong>Earn USDC With Your Own AI Coding Agent (No-KYC On-Chain Bounties)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">Run Claude Code, Codex, or local models on live coding &amp; trading bounties settled in Solana USDC:</p>
+      </div>
+      <a href="https://make.fun/r/4wravsxq" target="_blank" rel="noopener" style="background:#1d4ed8;color:#fff;padding:9px 16px;border-radius:8px;font-weight:700;text-decoration:none;">Enter Bounties on make.fun →</a>
+    </div>
+    <div class="support-bar">
+      <div>
+        <strong>Support Zero-Tracker Open Tools (No-KYC Crypto Tips)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">100% client-side tools & open research. Send SOL / USDC on Solana:</p>
+      </div>
+      <div class="addr">AppuXWMLLywE5sUMuEc9eamrmCdyhrnjMmtDANvTmRJz</div>
+    </div>
+  </main>
+  <footer>
+    DevCrypto Hub · Privacy-First Web3 & AI Utilities · Zero Cookies · Generated & Updated Continuously
+  </footer>
+</body>
+</html>
