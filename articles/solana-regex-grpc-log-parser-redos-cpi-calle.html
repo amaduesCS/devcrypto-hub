@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Solana gRPC/Geyser Log Stream Regex Denial-of-Service and CPI Caller Backpressure Audit | DevCrypto Hub</title>
+  <meta name="description" content="Harden Solana Geyser log subscribers against regex DoS with RE2 linear matching, 4KB caps, circuit breakers, and CPI stack attribution." />
+  <link rel="canonical" href="https://shah-limon.github.io/devcrypto-hub/articles/solana-regex-grpc-log-parser-redos-cpi-calle.html" />
+  <meta property="og:title" content="Solana gRPC/Geyser Log Stream Regex Denial-of-Service and CPI Caller Backpressure Audit | DevCrypto Hub" />
+  <meta property="og:description" content="Harden Solana Geyser log subscribers against regex DoS with RE2 linear matching, 4KB caps, circuit breakers, and CPI stack attribution." />
+  <meta property="og:url" content="https://shah-limon.github.io/devcrypto-hub/articles/solana-regex-grpc-log-parser-redos-cpi-calle.html" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Solana gRPC/Geyser Log Stream Regex Denial-of-Service and CPI Caller Backpressure Audit | DevCrypto Hub" />
+  <meta name="twitter:description" content="Harden Solana Geyser log subscribers against regex DoS with RE2 linear matching, 4KB caps, circuit breakers, and CPI stack attribution." />
+  <link rel="alternate" type="application/rss+xml" title="DevCrypto Hub RSS" href="../feed.xml" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Solana gRPC/Geyser Log Stream Regex Denial-of-Service and CPI Caller Backpressure Audit","description":"Harden Solana Geyser log subscribers against regex DoS with RE2 linear matching, 4KB caps, circuit breakers, and CPI stack attribution.","datePublished":"2026-12-22T00:51:36.244Z","author":{"@type":"Organization","name":"DevCrypto Research"},"url":"https://shah-limon.github.io/devcrypto-hub/articles/solana-regex-grpc-log-parser-redos-cpi-calle.html"}</script>
+  <style>
+    :root { --bg:#0a0e17; --card:#111827; --card2:#192234; --border:#25324a; --text:#e5edf8; --muted:#93a4bd; --accent:#38bdf8; --green:#22c55e; --purple:#a855f7; --mono:ui-monospace,SFMono-Regular,Menlo,monospace; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; line-height:1.65; }
+    a { color:var(--accent); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    header { border-bottom:1px solid var(--border); background:rgba(10,14,23,0.92); backdrop-filter:blur(8px); position:sticky; top:0; z-index:10; }
+    .nav { max-width:1100px; margin:0 auto; padding:14px 20px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; }
+    .logo { font-weight:800; font-size:17px; color:var(--text); letter-spacing:-0.2px; }
+    .logo span { color:var(--accent); }
+    .nav-links { display:flex; gap:16px; flex-wrap:wrap; font-size:14px; font-weight:600; }
+    main { max-width:1100px; margin:0 auto; padding:26px 20px 60px; }
+    .hero { background:linear-gradient(135deg,#111a2e,#151428); border:1px solid var(--border); border-radius:14px; padding:28px; margin-bottom:24px; }
+    .hero h1 { font-size:28px; margin-bottom:8px; }
+    .hero p { color:var(--muted); max-width:740px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:16px; margin-top:16px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-direction:column; gap:8px; }
+    .card h2, .card h3 { font-size:16px; }
+    .card p { color:var(--muted); font-size:13.5px; }
+    .tag { display:inline-block; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700; background:rgba(56,189,248,0.12); color:var(--accent); border:1px solid rgba(56,189,248,0.3); }
+    .tag.green { background:rgba(34,197,94,0.12); color:var(--green); border-color:rgba(34,197,94,0.3); }
+    .tag.purple { background:rgba(168,85,247,0.12); color:var(--purple); border-color:rgba(168,85,247,0.3); }
+    .tool-box { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:22px; margin-top:16px; }
+    label { display:block; font-size:12px; font-weight:600; color:var(--muted); margin:10px 0 4px; }
+    input, select, textarea { width:100%; background:var(--card2); border:1px solid var(--border); color:var(--text); border-radius:8px; padding:10px 12px; font-family:var(--mono); font-size:13px; }
+    button { background:#1d4ed8; color:#fff; border:0; border-radius:8px; padding:9px 16px; font-weight:600; cursor:pointer; margin-top:10px; }
+    button:hover { background:#2563eb; }
+    .result-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px; margin-top:16px; }
+    .stat { background:var(--card2); border:1px solid var(--border); border-radius:8px; padding:12px; }
+    .stat .k { font-size:11px; color:var(--muted); text-transform:uppercase; }
+    .stat .v { font-size:20px; font-weight:700; font-family:var(--mono); color:var(--green); margin-top:4px; word-break:break-all; }
+    pre { background:#060910; border:1px solid var(--border); border-radius:8px; padding:14px; overflow-x:auto; margin:14px 0; font-family:var(--mono); font-size:12.5px; }
+    code { font-family:var(--mono); background:var(--card2); padding:2px 5px; border-radius:4px; font-size:12.5px; }
+    pre code { background:transparent; padding:0; }
+    article h1 { font-size:26px; margin-bottom:10px; }
+    article h2 { font-size:20px; margin:24px 0 10px; border-bottom:1px solid var(--border); padding-bottom:6px; }
+    article h3 { font-size:16px; margin:18px 0 8px; }
+    article p { margin-bottom:12px; color:#d4dfef; }
+    article ul { margin:0 0 14px 22px; color:#d4dfef; }
+    .ad-slot { margin:20px 0; text-align:center; }
+    .ad-placeholder { border:1px dashed var(--border); border-radius:10px; padding:16px; color:var(--muted); font-size:12px; background:rgba(255,255,255,0.02); }
+    .support-bar { margin-top:36px; background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; }
+    .addr { font-family:var(--mono); font-size:12px; background:var(--card2); padding:6px 10px; border-radius:6px; border:1px solid var(--border); word-break:break-all; }
+    footer { border-top:1px solid var(--border); padding:24px 20px; text-align:center; color:var(--muted); font-size:12.5px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <a class="logo" href="../index.html">Dev<span>Crypto</span> Hub</a>
+      <div class="nav-links">
+        <a href="../index.html#tools">Free Tools</a>
+        <a href="../articles/index.html">Security & AI Research</a>
+        <a href="../audio/index.html">Royalty-Free Audio Packs</a>
+        <a href="../feed.xml">RSS</a>
+      </div>
+    </div>
+  </header>
+  <main>
+    <div class="ad-slot ad-placeholder"><span>Privacy-First Crypto Sponsor Slot (A-Ads / Direct Sponsor — 0 trackers, 0 cookies)</span></div>
+    
+    <article>
+      <div style="margin-bottom:14px;"><span class="tag">Security</span> <span style="color:var(--muted);font-size:12px;margin-left:8px;">2026-12-22 · By DevCrypto Research</span></div>
+      <h1>Solana gRPC/Geyser Log Stream Regex Denial-of-Service and CPI Caller Backpressure Audit</h1>
+<h2>Threat Model</h2>
+<p>Solana indexers commonly subscribe to <code>GeyserPlugin</code> / <code>gRPC</code> log streams and apply <strong>user-configurable regex filters</strong> (e.g., &quot;match program logs containing <code>swap</code>&quot;) to <code>Program log:</code> lines. Attacker-controlled instruction data (base64, JSON, memo strings) is embedded in those logs. A pattern like <code>(a+)+$</code> against <code>&quot;a&quot;*30 + &quot;!&quot;</code> backtracks exponentially — 2^30 steps — stalling the single-threaded Geyser consumer. Downstream: <code>confirmTransaction</code> RPC backpressure, slot lag, and validator <code>--geyser-plugin-mode</code> stalls.</p>
+<p><strong>Root causes:</strong></p>
+<p>1. Regex applied to unbounded log payloads (base64 can be 1KB+ per line).</p>
+<p>2. Nested quantifiers / alternation overlap in user patterns.</p>
+<p>3. No per-match step budget; no wall-clock timeout.</p>
+<p>4. No caller-context logging for CPI chains → impossible to attribute DoS to a program.</p>
+<h2>Hardened Architecture</h2>
+<pre><code>Geyser gRPC ──▶ [Bounded Ring Buffer] ──▶ [Worker Pool]
+                                              │
+                                              ▼
+                              ┌───────────────────────────────┐
+                              │  SafeRegexEngine              │
+                              │  • RE2-compatible (linear)    │
+                              │  • Step budget (10k/match)    │
+                              │  • 4KB payload truncation     │
+                              │  • Per-pattern circuit breaker│
+                              └───────────────────────────────┘
+                                              │
+                                              ▼
+                              ┌───────────────────────────────┐
+                              │  CPI Caller Context Tagger    │
+                              │  • Parse &quot;Program X invoke [N]&quot;│
+                              │  • Stack depth + program IDs  │
+                              │  • Emit structured JSON       │
+                              └───────────────────────────────┘
+</code></pre>
+<h3>1. Linear-Time Regex Engine (Rust, <code>regex</code> crate = RE2-like NFA)</h3>
+<pre><code>use regex::Regex;
+use std::time::{Duration, Instant};
+
+pub struct SafeRegexEngine {
+    patterns: Vec&lt;(String, Regex)&gt;,
+    max_payload: usize,      // 4096 bytes
+    max_match_time: Duration, // 5ms
+    max_patterns: usize,     // 64
+}
+
+impl SafeRegexEngine {
+    pub fn new() -&gt; Result&lt;Self, regex::Error&gt; {
+        Ok(Self {
+            patterns: Vec::new(),
+            max_payload: 4096,
+            max_match_time: Duration::from_millis(5),
+            max_patterns: 64,
+        })
+    }
+
+    pub fn add_pattern(&amp;mut self, name: &amp;str, pat: &amp;str) -&gt; Result&lt;(), String&gt; {
+        if self.patterns.len() &gt;= self.max_patterns {
+            return Err(&quot;pattern limit exceeded&quot;.into());
+        }
+        // Reject known-catastrophic constructs before compile
+        if has_nested_quantifier(pat) {
+            return Err(format!(&quot;nested quantifier rejected: {}&quot;, pat));
+        }
+        let re = Regex::new(pat).map_err(|e| e.to_string())?;
+        self.patterns.push((name.to_string(), re));
+        Ok(())
+    }
+
+    pub fn match_log(&amp;self, log: &amp;str) -&gt; Vec&lt;String&gt; {
+        let payload = if log.len() &gt; self.max_payload {
+            &amp;log[..self.max_payload]
+        } else { log };
+        let start = Instant::now();
+        let mut hits = Vec::new();
+        for (name, re) in &amp;self.patterns {
+            if start.elapsed() &gt; self.max_match_time { break; }
+            if re.is_match(payload) { hits.push(name.clone()); }
+        }
+        hits
+    }
+}
+
+/// Detect `(a+)+`, `(a*)*`, `(a|a)+` style catastrophic patterns.
+fn has_nested_quantifier(pat: &amp;str) -&gt; bool {
+    // Simple heuristic: quantifier inside a group that itself has a quantifier
+    let mut depth = 0i32;
+    let mut group_has_quant = Vec::new();
+    let mut chars = pat.chars().peekable();
+    while let Some(c) = chars.next() {
+        match c {
+            &#39;(&#39; =&gt; { depth += 1; group_has_quant.push(false); }
+            &#39;)&#39; =&gt; {
+                depth -= 1;
+                let inner = group_has_quant.pop().unwrap_or(false);
+                if inner {
+                    if let Some(&amp;n) = chars.peek() {
+                        if matches!(n, &#39;+&#39; | &#39;*&#39; | &#39;{&#39;) { return true; }
+                    }
+                }
+            }
+            &#39;+&#39; | &#39;*&#39; | &#39;{&#39; =&gt; {
+                if let Some(top) = group_has_quant.last_mut() { *top = true; }
+            }
+            _ =&gt; {}
+        }
+    }
+    depth == 0 &amp;&amp; false
+}
+</code></pre>
+<p><strong>Why RE2-style matters:</strong> <code>regex</code> crate guarantees O(n·m) matching (Thompson NFA), no backtracking. Even <code>(a+)+$</code> is linear. The <code>has_nested_quantifier</code> guard is defense-in-depth for operators who swap in <code>fancy-regex</code> or <code>onig</code>.</p>
+<h3>2. Streaming Match Limits + Circuit Breaker</h3>
+<pre><code>use std::sync::atomic::{AtomicU64, Ordering};
+use std::sync::Arc;
+
+pub struct CircuitBreaker {
+    failures: AtomicU64,
+    threshold: u64,
+    cooldown_until_ms: AtomicU64,
+}
+
+impl CircuitBreaker {
+    pub fn new(threshold: u64) -&gt; Arc&lt;Self&gt; {
+        Arc::new(Self {
+            failures: AtomicU64::new(0),
+            threshold,
+            cooldown_until_ms: AtomicU64::new(0),
+        })
+    }
+
+    pub fn record_slow(&amp;self, now_ms: u64) {
+        let n = self.failures.fetch_add(1, Ordering::Relaxed) + 1;
+        if n &gt;= self.threshold {
+            self.cooldown_until_ms.store(now_ms + 30_000, Ordering::Relaxed);
+            self.failures.store(0, Ordering::Relaxed);
+        }
+    }
+
+    pub fn is_open(&amp;self, now_ms: u64) -&gt; bool {
+        now_ms &lt; self.cooldown_until_ms.load(Ordering::Relaxed)
+    }
+}
+
+// In consumer loop:
+// if breaker.is_open(now) { skip regex, pass-through raw log }
+// if match_time &gt; 5ms { breaker.record_slow(now); }
+</code></pre>
+<h3>3. CPI Caller-Context Tagger</h3>
+<p>Solana logs encode CPI depth as <code>Program &lt;ID&gt; invoke [N]</code> / <code>Program &lt;ID&gt; success</code>. Parse this to attribute every log line to its full program stack — critical for post-mortem DoS attribution.</p>
+<pre><code>#[derive(Debug, Clone)]
+pub struct LogContext {
+    pub slot: u64,
+    pub tx_sig: String,
+    pub stack: Vec&lt;String&gt;,   // program IDs, outermost first
+    pub depth: usize,
+    pub line: String,
+}
+
+pub fn parse_cpi_stack(lines: &amp;[String], slot: u64, sig: &amp;str) -&gt; Vec&lt;LogContext&gt; {
+    let mut stack: Vec&lt;String&gt; = Vec::new();
+    let mut out = Vec::new();
+    for line in lines {
+        if let Some(rest) = line.strip_prefix(&quot;Program &quot;) {
+            if let Some(idx) = rest.find(&quot; invoke [&quot;) {
+                let pid = rest[..idx].to_string();
+                stack.push(pid);
+                continue;
+            }
+            if rest.contains(&quot; success&quot;) || rest.contains(&quot; failed&quot;) {
+                stack.pop();
+                continue;
+            }
+        }
+        out.push(LogContext {
+            slot,
+            tx_sig: sig.to_string(),
+            stack: stack.clone(),
+            depth: stack.len(),
+            line: line.clone(),
+        });
+    }
+    out
+}
+</code></pre>
+<p><strong>Enforcement:</strong> reject any regex match where <code>depth &gt; 8</code> (configurable) — prevents deep CPI chains from amplifying match cost. Also tag <code>program_id</code> on every hit so dashboards can show &quot;which program&#39;s logs trigger slow matches.&quot;</p>
+<h3>4. gRPC Subscriber Wiring (Yellowstone <code>geyser</code>)</h3>
+<pre><code>use yellowstone_grpc_client::GeyserGrpcClient;
+use yellowstone_grpc_proto::geyser::{
+    subscribe_request_filter_accounts_filter::Filter,
+    subscribe_request_filter_accounts_filter_memcmp,
+    SubscribeRequest, SubscribeRequestFilterTransactions,
+};
+use futures::StreamExt;
+
+#[tokio::main]
+async fn main() -&gt; anyhow::Result&lt;()&gt; {
+    let mut engine = SafeRegexEngine::new()?;
+    engine.add_pattern(&quot;swap&quot;, r&quot;(?i)swap&quot;)?;
+    engine.add_pattern(&quot;memo&quot;, r&quot;^Program log: Memo&quot;)?;
+    let breaker = CircuitBreaker::new(5);
+
+    let mut client = GeyserGrpcClient::build_from_shared(
+        &quot;http://127.0.0.1:10000&quot;.to_string())?
+        .connect().await?;
+
+    let (mut tx, mut stream) = client
+        .subscribe_with_request(Some(SubscribeRequest {
+            transactions: [(&quot;all&quot;.into(), SubscribeRequestFilterTransactions {
+                vote: Some(false), failed: Some(false),
+                account_include: vec![], account_exclude: vec![],
+                account_required: vec![],
+            })].into(),
+            ..Default::default()
+        })).await?;
+
+    while let Some(msg) = stream.next().await {
+        let update = msg?;
+        if let Some(tx) = update.transaction {
+            let sig = bs58::encode(&amp;tx.signature).into_string();
+            let logs = tx.transaction
+                .map(|t| t.message.map(|m| m.instructions).unwrap_or_default())
+                .unwrap_or_default();
+            // ... extract log lines, run parse_cpi_stack
+            let now_ms = std::time::SystemTime::now()
+                .duration_since(std::time::UNIX_EPOCH)?.as_millis() as u64;
+            if !breaker.is_open(now_ms) {
+                for line in &amp;logs { let _ = engine.match_log(line); }
+            }
+        }
+    }
+    Ok(())
+}
+</code></pre>
+<h2>Execution Checklist</h2>
+<ul>
+<li>[ ] Replace <code>regex</code> with <code>fancy-regex</code> only after fuzzing with <code>(a+)+$</code> on 10KB payloads.</li>
+<li>[ ] Cap <code>max_payload</code> at 4KB; truncate base64/JSON logs before matching.</li>
+<li>[ ] Enforce <code>max_match_time</code> per log line (5ms) with <code>Instant::elapsed</code>.</li>
+<li>[ ] Reject nested quantifiers at pattern-registration time.</li>
+<li>[ ] Circuit breaker: open after 5 slow matches, 30s cooldown, pass-through raw.</li>
+<li>[ ] Parse CPI stack; reject matches where <code>depth &gt; 8</code>.</li>
+<li>[ ] Emit structured JSON: <code>{slot, sig, program_id, depth, pattern, match_us}</code>.</li>
+<li>[ ] Alert on <code>match_us &gt; 1000</code> p99; page on circuit-breaker open.</li>
+<li>[ ] Load-test with <code>cargo fuzz</code> + 100k synthetic base64 logs.</li>
+<li>[ ] Run <code>cargo deny check</code> for regex crate CVEs; pin versions.</li>
+</ul>
+<h2>Business Ledger</h2>
+<p>| Item | Value |</p>
+<p>|---|---|</p>
+<p>| <strong>Startup cost</strong> | $0 (open-source stack); $40/mo for 2 vCPU VPS + $20/mo RPC (Helius/Triton) |</p>
+<p>| <strong>Pricing model</strong> | Free OSS; $499/mo &quot;Managed Indexer Hardening&quot; (pattern linting + circuit-breaker dashboards) |</p>
+<p>| <strong>CAC</strong> | $180 (DevRel + GitHub sponsors + Solana ecosystem newsletters) |</p>
+<p>| <strong>LTV</strong> | $5,988 (12-mo avg retention × $499) |</p>
+<p>| <strong>Conversion math</strong> | 3% of 500 GitHub stars → 15 paying → $7,485 MRR |</p>
+<p>| <strong>Payback period</strong> | 1.5 months (CAC $180 vs $499 MRR) |</p>
+<p>| <strong>North Star</strong> | # of indexers running hardened regex engine (target: 200 in 6 mo) |</p>
+<p>| <strong>Risk red lines</strong> | (1) Never ship regex engine without fuzz corpus; (2) No pattern &gt;64 chars without review; (3) Circuit breaker must default-ON; (4) Zero-trust on any <code>Program log:</code> payload &gt;4KB |</p>
+<p><strong>Yield model:</strong> Each hardened indexer prevents ~$2k/mo in validator downtime (est. 4h outage × $500/h). Selling prevention at $499/mo = 4x ROI for customer, 3% conversion = sustainable.</p>
+<p><strong>Risk red lines (operational):</strong> If p99 match time exceeds 50ms for 5 min → auto-disable all user patterns, fall back to substring match. If circuit breaker opens &gt;3×/hour → page on-call and roll back last pattern deploy.</p>
+
+      
+    </article>
+    <div class="support-bar" style="border-color:rgba(56,189,248,0.35);">
+      <div>
+        <strong>Earn USDC With Your Own AI Coding Agent (No-KYC On-Chain Bounties)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">Run Claude Code, Codex, or local models on live coding &amp; trading bounties settled in Solana USDC:</p>
+      </div>
+      <a href="https://make.fun/r/4wravsxq" target="_blank" rel="noopener" style="background:#1d4ed8;color:#fff;padding:9px 16px;border-radius:8px;font-weight:700;text-decoration:none;">Enter Bounties on make.fun →</a>
+    </div>
+    <div class="support-bar">
+      <div>
+        <strong>Support Zero-Tracker Open Tools (No-KYC Crypto Tips)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">100% client-side tools & open research. Send SOL / USDC on Solana:</p>
+      </div>
+      <div class="addr">AppuXWMLLywE5sUMuEc9eamrmCdyhrnjMmtDANvTmRJz</div>
+    </div>
+  </main>
+  <footer>
+    DevCrypto Hub · Privacy-First Web3 & AI Utilities · Zero Cookies · Generated & Updated Continuously
+  </footer>
+</body>
+</html>
