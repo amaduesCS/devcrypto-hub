@@ -6,7 +6,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 
 > 100% client-side developer calculators, smart contract security tools, x402 / MCP utilities, and royalty-free studio audio packs. Zero cookies, zero logins, zero trackers.
 
-## Interactive Tools (645 Live)
+## Interactive Tools (646 Live)
 | Tool | Category | Live Link |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -486,6 +486,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 | **EVM Storage Slot Calculator — Mapping, Array & Struct Layout Visualizer** | `EVM` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/evm-storage-slot-calculator-mapping-array-la.html) |
 | **EVM Storage Layout Upgrade Safety Diff Checker** | `EVM` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/evm-storage-layout-upgrade-safety-diff-check.html) |
 | **EVM Storage Layout & Slot Packing Analyzer** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/evm-storage-layout-slot-packing-optimizer-so.html) |
+| **Solidity Error Message & Stack Depth Overflow Checker** | `Security` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/evm-solidry-require-assert-error-message-ove.html) |
 | **EVM Storage Layout Visualizer & Proxy Upgrade Safety Checker** | `EVM` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/evm-solidity-storage-layout-visualizer-proxy.html) |
 | **EVM Storage Layout & Slot Packing Inspector** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/evm-solidity-storage-layout-slot-packing-inh.html) |
 | **Solidity Function Selector & Method ID Generator** | `EVM` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/evm-solidity-function-selector-signature-kec.html) |
