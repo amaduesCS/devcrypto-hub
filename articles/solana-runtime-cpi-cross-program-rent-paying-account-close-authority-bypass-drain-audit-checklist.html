@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Solana CPI Cross-Program Rent-Paying Account Close Authority Bypass and Lamport Drain via Nested CPI Ownership Transfer | DevCrypto Hub</title>
+  <meta name="description" content="Audit nested CPI ownership mutation in Solana where Anchor has_one checks pass pre-CPI but owner changes mid-execution, draining rent lamports." />
+  <link rel="canonical" href="https://shah-limon.github.io/devcrypto-hub/articles/solana-runtime-cpi-cross-program-rent-paying-account-close-authority-bypass-drain-audit-checklist.html" />
+  <meta property="og:title" content="Solana CPI Cross-Program Rent-Paying Account Close Authority Bypass and Lamport Drain via Nested CPI Ownership Transfer | DevCrypto Hub" />
+  <meta property="og:description" content="Audit nested CPI ownership mutation in Solana where Anchor has_one checks pass pre-CPI but owner changes mid-execution, draining rent lamports." />
+  <meta property="og:url" content="https://shah-limon.github.io/devcrypto-hub/articles/solana-runtime-cpi-cross-program-rent-paying-account-close-authority-bypass-drain-audit-checklist.html" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Solana CPI Cross-Program Rent-Paying Account Close Authority Bypass and Lamport Drain via Nested CPI Ownership Transfer | DevCrypto Hub" />
+  <meta name="twitter:description" content="Audit nested CPI ownership mutation in Solana where Anchor has_one checks pass pre-CPI but owner changes mid-execution, draining rent lamports." />
+  <link rel="alternate" type="application/rss+xml" title="DevCrypto Hub RSS" href="../feed.xml" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Solana CPI Cross-Program Rent-Paying Account Close Authority Bypass and Lamport Drain via Nested CPI Ownership Transfer","description":"Audit nested CPI ownership mutation in Solana where Anchor has_one checks pass pre-CPI but owner changes mid-execution, draining rent lamports.","datePublished":"2026-12-22T21:29:05.932Z","author":{"@type":"Organization","name":"DevCrypto Research"},"url":"https://shah-limon.github.io/devcrypto-hub/articles/solana-runtime-cpi-cross-program-rent-paying-account-close-authority-bypass-drain-audit-checklist.html"}</script>
+  <style>
+    :root { --bg:#0a0e17; --card:#111827; --card2:#192234; --border:#25324a; --text:#e5edf8; --muted:#93a4bd; --accent:#38bdf8; --green:#22c55e; --purple:#a855f7; --mono:ui-monospace,SFMono-Regular,Menlo,monospace; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; line-height:1.65; }
+    a { color:var(--accent); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    header { border-bottom:1px solid var(--border); background:rgba(10,14,23,0.92); backdrop-filter:blur(8px); position:sticky; top:0; z-index:10; }
+    .nav { max-width:1100px; margin:0 auto; padding:14px 20px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; }
+    .logo { font-weight:800; font-size:17px; color:var(--text); letter-spacing:-0.2px; }
+    .logo span { color:var(--accent); }
+    .nav-links { display:flex; gap:16px; flex-wrap:wrap; font-size:14px; font-weight:600; }
+    main { max-width:1100px; margin:0 auto; padding:26px 20px 60px; }
+    .hero { background:linear-gradient(135deg,#111a2e,#151428); border:1px solid var(--border); border-radius:14px; padding:28px; margin-bottom:24px; }
+    .hero h1 { font-size:28px; margin-bottom:8px; }
+    .hero p { color:var(--muted); max-width:740px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:16px; margin-top:16px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-direction:column; gap:8px; }
+    .card h2, .card h3 { font-size:16px; }
+    .card p { color:var(--muted); font-size:13.5px; }
+    .tag { display:inline-block; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700; background:rgba(56,189,248,0.12); color:var(--accent); border:1px solid rgba(56,189,248,0.3); }
+    .tag.green { background:rgba(34,197,94,0.12); color:var(--green); border-color:rgba(34,197,94,0.3); }
+    .tag.purple { background:rgba(168,85,247,0.12); color:var(--purple); border-color:rgba(168,85,247,0.3); }
+    .tool-box { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:22px; margin-top:16px; }
+    label { display:block; font-size:12px; font-weight:600; color:var(--muted); margin:10px 0 4px; }
+    input, select, textarea { width:100%; background:var(--card2); border:1px solid var(--border); color:var(--text); border-radius:8px; padding:10px 12px; font-family:var(--mono); font-size:13px; }
+    button { background:#1d4ed8; color:#fff; border:0; border-radius:8px; padding:9px 16px; font-weight:600; cursor:pointer; margin-top:10px; }
+    button:hover { background:#2563eb; }
+    .result-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px; margin-top:16px; }
+    .stat { background:var(--card2); border:1px solid var(--border); border-radius:8px; padding:12px; }
+    .stat .k { font-size:11px; color:var(--muted); text-transform:uppercase; }
+    .stat .v { font-size:20px; font-weight:700; font-family:var(--mono); color:var(--green); margin-top:4px; word-break:break-all; }
+    pre { background:#060910; border:1px solid var(--border); border-radius:8px; padding:14px; overflow-x:auto; margin:14px 0; font-family:var(--mono); font-size:12.5px; }
+    code { font-family:var(--mono); background:var(--card2); padding:2px 5px; border-radius:4px; font-size:12.5px; }
+    pre code { background:transparent; padding:0; }
+    article h1 { font-size:26px; margin-bottom:10px; }
+    article h2 { font-size:20px; margin:24px 0 10px; border-bottom:1px solid var(--border); padding-bottom:6px; }
+    article h3 { font-size:16px; margin:18px 0 8px; }
+    article p { margin-bottom:12px; color:#d4dfef; }
+    article ul { margin:0 0 14px 22px; color:#d4dfef; }
+    .ad-slot { margin:20px 0; text-align:center; }
+    .ad-placeholder { border:1px dashed var(--border); border-radius:10px; padding:16px; color:var(--muted); font-size:12px; background:rgba(255,255,255,0.02); }
+    .support-bar { margin-top:36px; background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; }
+    .addr { font-family:var(--mono); font-size:12px; background:var(--card2); padding:6px 10px; border-radius:6px; border:1px solid var(--border); word-break:break-all; }
+    footer { border-top:1px solid var(--border); padding:24px 20px; text-align:center; color:var(--muted); font-size:12.5px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <a class="logo" href="../index.html">Dev<span>Crypto</span> Hub</a>
+      <div class="nav-links">
+        <a href="../games/index.html" style="color:#f472b6;">🎮 Arcade Games</a>
+        <a href="../index.html#tools">Free Tools</a>
+        <a href="../articles/index.html">Security & AI Research</a>
+        <a href="../audio/index.html">Audio Packs</a>
+        <a href="../store/index.html" style="color:var(--green);">Pro Kits &amp; x402 API</a>
+        <a href="../feed.xml">RSS</a>
+      </div>
+    </div>
+  </header>
+  <main>
+    <div class="ad-slot ad-placeholder"><span>Privacy-First Crypto Sponsor Slot (A-Ads / Direct Sponsor — 0 trackers, 0 cookies)</span></div>
+    
+    <article>
+      <div style="margin-bottom:14px;"><span class="tag">Security</span> <span style="color:var(--muted);font-size:12px;margin-left:8px;">2026-12-22 · By DevCrypto Research</span></div>
+      <h1>Solana CPI Cross-Program Rent-Paying Account Close Authority Bypass and Lamport Drain via Nested CPI Ownership Transfer</h1>
+<h2>The Core Vulnerability</h2>
+<p>When a Solana program uses Anchor&#39;s <code>has_one = owner</code> constraint to validate that a rent-paying token account belongs to a specific delegate before closing it, that check executes <strong>once</strong>—at instruction deserialization time. In a nested CPI architecture, the account&#39;s owner field can mutate between the outer CPI frame&#39;s constraint validation and the inner CPI frame&#39;s execution, creating a window where a stale ownership assumption governs lamport disposition.</p>
+<p>This is not theoretical. The SPL Token program&#39;s <code>CloseAccount</code> instruction validates that the <strong>destination</strong> account&#39;s owner matches the authority signer—but it does not re-verify the <strong>source</strong> token account&#39;s owner if the source has been re-assigned via <code>Transfer</code> or <code>SetAuthority</code> within a prior CPI frame in the same transaction.</p>
+<h2>Attack Surface: Nested CPI Ownership Mutation</h2>
+<p>Consider a protocol with three layers:</p>
+<p>1. <strong>Outer program</strong> (e.g., a lending market) opens a CPI to close a user&#39;s associated token account (ATA) and reclaim rent.</p>
+<p>2. <strong>Middle program</strong> (e.g., a token swap aggregator) receives control mid-execution and performs an ownership transfer on the same account as part of its internal accounting.</p>
+<p>3. <strong>Inner program</strong> (e.g., a token wrapper) executes the actual <code>CloseAccount</code> call.</p>
+<p>The outer program validated ownership before the CPI call stack began. The middle program mutates the owner field. The inner program closes the account and sends lamports to an address derived from the <strong>new</strong> owner context.</p>
+<pre><code>// Simplified outer program instruction (Anchor framework)
+#[derive(Accounts)]
+pub struct CloseRentPayer&lt;&#39;info&gt; {
+    #[account(
+        mut,
+        constraint = token_account.owner == expected_authority.key()
+            @ ErrorCode::InvalidOwner,
+        // This check fires at deserialization — BEFORE any CPI
+    )]
+    token_account: Account&lt;&#39;info, TokenAccount&gt;,
+    /// CHECK: destination for lamports
+    #[account(mut)]
+    lamport_destination: UncheckedAccount&lt;&#39;info&gt;,
+}
+
+pub fn handler(ctx: Context&lt;CloseRentPayer&gt;) -&gt; Result&lt;()&gt; {
+    // CPI to intermediate program which may reassign ownership
+    invoke(&amp;middle_program::instruction::ReassignAndClose {
+        token_account: ctx.accounts.token_account.to_account_info(),
+        new_owner: attacker_controlled_account.key(), // attacker-influenced
+        lamport_dest: ctx.accounts.lamport_destination.to_account_info(),
+    }, &amp;[&amp;ctx.accounts.token_account, &amp;ctx.accounts.lamport_destination])?;
+    Ok(())
+}
+</code></pre>
+<h2>The Anchor Constraint Gap: Timing Semantics</h2>
+<p>Anchor&#39;s <code>has_one</code> and <code>constraint</code> macros expand to code that runs inside the <code>#[accessibility]</code> generated by the <code>#[derive(Accounts)]</code> proc macro. This code executes during <code>Accounts::try_from_accounts</code>, which is called <strong>before</strong> the handler body. The account info&#39;s <code>owner</code> field reflects the state at the beginning of the current instruction&#39;s account resolution—not at the point of CPI return.</p>
+<pre><code>Timeline of state mutations in a single transaction:
+─────────────────────────────────────────────────────────
+T0: Outer CPI constraint check reads owner = Alice     ✓ PASS
+T1: Outer handler invokes Middle CPI
+T2: Middle CPI executes SetAuthority/Transfer on account
+    → owner mutates to Attacker
+T3: Middle CPI invokes Inner CPI (CloseAccount)
+T4: Inner CloseAccount sends lamports to Attacker&#39;s dest
+T5: Control returns to outer frame — no re-validation
+─────────────────────────────────────────────────────────
+</code></pre>
+<p>The critical formula for lamport exposure:</p>
+<pre><code>RentReclaimable = RentExemption(lamports_for_rent_paying_account)
+
+Where:
+  RentExemption = (account_data_len * RENT_EXEMPTION_LAMPORTS_PER_BYTE) + base_rent_cost
+
+  If owner mutated at T2 but constraint validated at T0:
+    EffectiveClaimant = owner_at_T2 ≠ owner_at_T0
+    LamportsDrained = RentReclaimable → owner_at_T2&#39;s designated destination
+</code></pre>
+<h2>Exploit Prerequisites</h2>
+<p>| Condition | Required? | Attacker Controllable? |</p>
+<p>|-----------|-----------|----------------------|</p>
+<p>| Nested CPI depth ≥ 2 | Yes | Indirectly (via instruction composition) |</p>
+<p>| Middle program allows owner mutation | Yes | Partially (depends on middle program&#39;s access control) |</p>
+<p>| Outer program lacks post-CPI re-validation | Yes | Yes (protocol design choice) |</p>
+<p>| Attacker can influence <code>new_owner</code> parameter | Yes | Yes (if middle program accepts user-supplied accounts) |</p>
+<p>| Token account is rent-paying (non-zero balance) | Yes | Yes (user deposits dust) |</p>
+<h2>Concrete Exploit Pattern</h2>
+<p>An attacker deposits a rent-paying token account with a small balance. They then call the outer program&#39;s close instruction, passing a crafted transaction where the middle program&#39;s <code>ReassignAndClose</code> instruction redirects lamports to an attacker-controlled address. The outer program&#39;s constraint already passed at T0, so it never catches the substitution.</p>
+<pre><code>// Attacker-crafted transaction instruction sequence
+let ix = Instruction::new_with_bytes(
+    outer_program.key(),
+    &amp;OuterInstruction {
+        // Attacker owns the token_account — constraint passes at T0
+        token_account: attacker_ata.key(),
+        lamport_destination: attacker_wallet.key(),
+    }.try_to_vec().unwrap(),
+    vec![
+        AccountMeta::new(attacker_ata.key(), true),
+        AccountMeta::new(attacker_wallet.key(), false),
+        // Middle program will reassign owner to attacker&#39;s second wallet
+        // before inner CloseAccount executes
+    ],
+);
+</code></pre>
+<h2>Mitigation Strategies</h2>
+<h3>1. Post-CPI Re-Validation (Defense in Depth)</h3>
+<pre><code>pub fn handler(ctx: Context&lt;CloseRentPayer&gt;) -&gt; Result&lt;()&gt; {
+    invoke(&amp;middle_cpi_instruction, &amp;accounts)?;
+
+    // CRITICAL: Re-read account state after CPI returns
+    let post_cpi_owner = ctx.accounts.token_account.owner;
+    require!(
+        post_cpi_owner == expected_authority.key(),
+        ErrorCode::OwnerChangedDuringCpi
+    );
+
+    // Only now proceed with lamport claim
+    Ok(())
+}
+</code></pre>
+<h3>2. PDA-Derived Destinations</h3>
+<p>Derive the lamport destination from a PDA that the outer program controls, making it impossible for the inner CPI to redirect funds to an arbitrary address.</p>
+<h3>3. Constraint Enforcement via <code>seeds</code> + <code>bump</code></h3>
+<p>Bind the token account&#39;s close destination to a PDA seed derived from the original owner&#39;s public key. Even if ownership mutates, the destination remains cryptographically tied to the validated principal.</p>
+<h3>4. CPI Depth Limiting and Account Locking</h3>
+<p>Use Solana&#39;s account ownership model: if the outer program retains ownership of the <code>token_account</code>&#39;s data (via <code>transfer_authority</code>), the middle program cannot mutate the owner field without the outer program&#39;s explicit signer privilege.</p>
+<h2>Audit Checklist</h2>
+<ul>
+<li>[ ] <strong>Post-CPI owner re-read</strong>: Does the handler re-validate <code>account.owner</code> after every CPI that could mutate it?</li>
+<li>[ ] <strong>Destination binding</strong>: Is the lamport destination a PDA or otherwise cryptographically bound to the validated owner?</li>
+<li>[ ] <strong>Middle program trust boundary</strong>: Does the middle program accept user-supplied <code>new_owner</code> parameters without its own access control?</li>
+<li>[ ] <strong>CPI frame isolation</strong>: Can an inner CPI frame access accounts that the outer frame validated but did not lock?</li>
+<li>[ ] <strong>Anchor version</strong>: Are you on Anchor ≥ 0.29 where <code>#[account(mut)]</code> constraints are re-evaluated? (They are not—this is still a gap.)</li>
+<li>[ ] <strong>Rent-payer dust attacks</strong>: Can an attacker create rent-paying accounts with minimal deposit to amplify the exploit&#39;s gas efficiency?</li>
+</ul>
+<h2>Conclusion</h2>
+<p>The Anchor constraint system validates state at instruction deserialization time—a design choice that assumes single-frame execution. In nested CPI architectures, this assumption breaks. The <code>has_one</code> owner check is a point-in-time assertion, not a continuous invariant. Programs that close rent-paying accounts across CPI boundaries must explicitly re-validate ownership post-CPI or cryptographically bind lamport destinations to pre-validated principals. Without one of these measures, the lamport drain vector remains open to any attacker who can compose a transaction with sufficient CPI depth and a cooperative (or permissive) intermediate program.</p>
+
+      
+    </article>
+    <div class="support-bar" style="border-color:rgba(56,189,248,0.35);">
+      <div>
+        <strong>Earn USDC With Your Own AI Coding Agent (No-KYC On-Chain Bounties)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">Run Claude Code, Codex, or local models on live coding &amp; trading bounties settled in Solana USDC:</p>
+      </div>
+      <a href="https://make.fun/r/4wravsxq" target="_blank" rel="noopener" style="background:#1d4ed8;color:#fff;padding:9px 16px;border-radius:8px;font-weight:700;text-decoration:none;">Enter Bounties on make.fun →</a>
+    </div>
+    <div class="support-bar">
+      <div>
+        <strong>Support Zero-Tracker Open Tools (No-KYC Crypto Tips)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">100% client-side tools & open research. Send SOL / USDC on Solana:</p>
+      </div>
+      <div class="addr">AppuXWMLLywE5sUMuEc9eamrmCdyhrnjMmtDANvTmRJz</div>
+    </div>
+  </main>
+  <footer>
+    DevCrypto Hub · Privacy-First Web3 & AI Utilities · Zero Cookies · Generated & Updated Continuously
+  </footer>
+</body>
+</html>
