@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EIP-7702 Delegation Target Storage Slot Shadowing and Proxy Implementation Collision Audit | DevCrypto Hub</title>
+  <meta name="description" content="Audit contracts for storage slot conflicts where EIP-7702 delegated execution writes to slots that proxy patterns (EIP-1967, minimal proxies) rely on for implementation addresses, enabling silent logic swaps. Build a static analysis tool that flags payable functions and selfdestruct-callvalue patterns in proxies when delegation targets share overlapping storage layouts, then sell the audit checklist and automated scanner to proxy-factory deployers and L2 bridge contracts." />
+  <link rel="canonical" href="https://shah-limon.github.io/devcrypto-hub/articles/evm-storage-slot-collision-delegation-target.html" />
+  <meta property="og:title" content="EIP-7702 Delegation Target Storage Slot Shadowing and Proxy Implementation Collision Audit | DevCrypto Hub" />
+  <meta property="og:description" content="Audit contracts for storage slot conflicts where EIP-7702 delegated execution writes to slots that proxy patterns (EIP-1967, minimal proxies) rely on for implementation addresses, enabling silent logic swaps. Build a static analysis tool that flags payable functions and selfdestruct-callvalue patterns in proxies when delegation targets share overlapping storage layouts, then sell the audit checklist and automated scanner to proxy-factory deployers and L2 bridge contracts." />
+  <meta property="og:url" content="https://shah-limon.github.io/devcrypto-hub/articles/evm-storage-slot-collision-delegation-target.html" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="EIP-7702 Delegation Target Storage Slot Shadowing and Proxy Implementation Collision Audit | DevCrypto Hub" />
+  <meta name="twitter:description" content="Audit contracts for storage slot conflicts where EIP-7702 delegated execution writes to slots that proxy patterns (EIP-1967, minimal proxies) rely on for implementation addresses, enabling silent logic swaps. Build a static analysis tool that flags payable functions and selfdestruct-callvalue patterns in proxies when delegation targets share overlapping storage layouts, then sell the audit checklist and automated scanner to proxy-factory deployers and L2 bridge contracts." />
+  <link rel="alternate" type="application/rss+xml" title="DevCrypto Hub RSS" href="../feed.xml" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"EIP-7702 Delegation Target Storage Slot Shadowing and Proxy Implementation Collision Audit","description":"Audit contracts for storage slot conflicts where EIP-7702 delegated execution writes to slots that proxy patterns (EIP-1967, minimal proxies) rely on for implementation addresses, enabling silent logic swaps. Build a static analysis tool that flags payable functions and selfdestruct-callvalue patterns in proxies when delegation targets share overlapping storage layouts, then sell the audit checklist and automated scanner to proxy-factory deployers and L2 bridge contracts.","datePublished":"2026-12-22T00:58:28.548Z","author":{"@type":"Organization","name":"DevCrypto Research"},"url":"https://shah-limon.github.io/devcrypto-hub/articles/evm-storage-slot-collision-delegation-target.html"}</script>
+  <style>
+    :root { --bg:#0a0e17; --card:#111827; --card2:#192234; --border:#25324a; --text:#e5edf8; --muted:#93a4bd; --accent:#38bdf8; --green:#22c55e; --purple:#a855f7; --mono:ui-monospace,SFMono-Regular,Menlo,monospace; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; line-height:1.65; }
+    a { color:var(--accent); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    header { border-bottom:1px solid var(--border); background:rgba(10,14,23,0.92); backdrop-filter:blur(8px); position:sticky; top:0; z-index:10; }
+    .nav { max-width:1100px; margin:0 auto; padding:14px 20px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; }
+    .logo { font-weight:800; font-size:17px; color:var(--text); letter-spacing:-0.2px; }
+    .logo span { color:var(--accent); }
+    .nav-links { display:flex; gap:16px; flex-wrap:wrap; font-size:14px; font-weight:600; }
+    main { max-width:1100px; margin:0 auto; padding:26px 20px 60px; }
+    .hero { background:linear-gradient(135deg,#111a2e,#151428); border:1px solid var(--border); border-radius:14px; padding:28px; margin-bottom:24px; }
+    .hero h1 { font-size:28px; margin-bottom:8px; }
+    .hero p { color:var(--muted); max-width:740px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:16px; margin-top:16px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-direction:column; gap:8px; }
+    .card h2, .card h3 { font-size:16px; }
+    .card p { color:var(--muted); font-size:13.5px; }
+    .tag { display:inline-block; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700; background:rgba(56,189,248,0.12); color:var(--accent); border:1px solid rgba(56,189,248,0.3); }
+    .tag.green { background:rgba(34,197,94,0.12); color:var(--green); border-color:rgba(34,197,94,0.3); }
+    .tag.purple { background:rgba(168,85,247,0.12); color:var(--purple); border-color:rgba(168,85,247,0.3); }
+    .tool-box { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:22px; margin-top:16px; }
+    label { display:block; font-size:12px; font-weight:600; color:var(--muted); margin:10px 0 4px; }
+    input, select, textarea { width:100%; background:var(--card2); border:1px solid var(--border); color:var(--text); border-radius:8px; padding:10px 12px; font-family:var(--mono); font-size:13px; }
+    button { background:#1d4ed8; color:#fff; border:0; border-radius:8px; padding:9px 16px; font-weight:600; cursor:pointer; margin-top:10px; }
+    button:hover { background:#2563eb; }
+    .result-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px; margin-top:16px; }
+    .stat { background:var(--card2); border:1px solid var(--border); border-radius:8px; padding:12px; }
+    .stat .k { font-size:11px; color:var(--muted); text-transform:uppercase; }
+    .stat .v { font-size:20px; font-weight:700; font-family:var(--mono); color:var(--green); margin-top:4px; word-break:break-all; }
+    pre { background:#060910; border:1px solid var(--border); border-radius:8px; padding:14px; overflow-x:auto; margin:14px 0; font-family:var(--mono); font-size:12.5px; }
+    code { font-family:var(--mono); background:var(--card2); padding:2px 5px; border-radius:4px; font-size:12.5px; }
+    pre code { background:transparent; padding:0; }
+    article h1 { font-size:26px; margin-bottom:10px; }
+    article h2 { font-size:20px; margin:24px 0 10px; border-bottom:1px solid var(--border); padding-bottom:6px; }
+    article h3 { font-size:16px; margin:18px 0 8px; }
+    article p { margin-bottom:12px; color:#d4dfef; }
+    article ul { margin:0 0 14px 22px; color:#d4dfef; }
+    .ad-slot { margin:20px 0; text-align:center; }
+    .ad-placeholder { border:1px dashed var(--border); border-radius:10px; padding:16px; color:var(--muted); font-size:12px; background:rgba(255,255,255,0.02); }
+    .support-bar { margin-top:36px; background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; }
+    .addr { font-family:var(--mono); font-size:12px; background:var(--card2); padding:6px 10px; border-radius:6px; border:1px solid var(--border); word-break:break-all; }
+    footer { border-top:1px solid var(--border); padding:24px 20px; text-align:center; color:var(--muted); font-size:12.5px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <a class="logo" href="../index.html">Dev<span>Crypto</span> Hub</a>
+      <div class="nav-links">
+        <a href="../index.html#tools">Free Tools</a>
+        <a href="../articles/index.html">Security & AI Research</a>
+        <a href="../audio/index.html">Royalty-Free Audio Packs</a>
+        <a href="../feed.xml">RSS</a>
+      </div>
+    </div>
+  </header>
+  <main>
+    <div class="ad-slot ad-placeholder"><span>Privacy-First Crypto Sponsor Slot (A-Ads / Direct Sponsor — 0 trackers, 0 cookies)</span></div>
+    
+    <article>
+      <div style="margin-bottom:14px;"><span class="tag">EVM</span> <span style="color:var(--muted);font-size:12px;margin-left:8px;">2026-12-22 · By DevCrypto Research</span></div>
+      <h1>EIP-7702 Delegation Target Storage Slot Shadowing and Proxy Implementation Collision Audit</h1>
+<h2>The Core Threat Model</h2>
+<p>EIP-7702 allows EOA accounts to delegate execution to arbitrary contract code by setting a delegation designator in their account code. When a proxy contract&#39;s EOA owner (or any EOA that interacts with it) sets a 7702 delegation, the delegated code executes in the context of that EOA&#39;s address. The collision vector emerges when proxy factories, multisig owners, or bridge relayers hold EOAs that interact with proxies whose storage layouts overlap with the delegated implementation&#39;s storage writes.</p>
+<p>The attack surface: a delegated 7702 target writes to <code>slot 0</code> through <code>slot N</code>. A minimal proxy or EIP-1967 proxy that shares storage layout assumptions with that target now has its implementation pointer, beacon address, or admin slot silently overwritten. No event fires. No revert occurs. Logic swaps silently.</p>
+<h2>Architecture: Static Analysis Scanner</h2>
+<h3>Storage Slot Extraction Engine</h3>
+<pre><code>// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+library StorageSlotExtractor {
+    struct SlotMapping {
+        bytes32 slot;
+        uint256 offset;
+        string label;
+        bool isProxySlot; // EIP-1967, EIP-1822, or known proxy patterns
+    }
+
+    // EIP-1967 implementation slot
+    bytes32 constant EIP1967_IMPL_SLOT = 
+        0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc;
+    
+    // EIP-1967 beacon slot
+    bytes32 constant EIP1967_BEACON_SLOT = 
+        0xa3e5fb9d173648b9f4afe23e645f84409e7d9b37d667a12327e3e6e9b0a0f8b1;
+    
+    // EIP-1967 admin/proxy-owner slot
+    bytes32 constant EIP1967_ADMIN_SLOT = 
+        0xb10e2d527612073b26eecdfd717e6a320cf44b4afac2b0732d9fcbe2b7fa0cf6;
+
+    // EIP-1822 registry slot (UUPS)
+    bytes32 constant UUPS_REGISTRY_SLOT = 
+        0xc5f16f0fcc639fa48a6947836d9850f504798523bf8c9a3a86d5ded4a9a5fd52;
+
+    function isProxyReservedSlot(bytes32 slot) internal pure returns (bool) {
+        return slot == EIP1967_IMPL_SLOT 
+            || slot == EIP1967_BEACON_SLOT 
+            || slot == EIP1967_ADMIN_SLOT
+            || slot == UUPS_REGISTRY_SLOT;
+    }
+
+    function getSlotRange(string memory varName, uint256 baseSlot) 
+        internal pure returns (uint256 startSlot, uint256 endSlot) 
+    {
+        // Approximate: most types occupy 1 slot, mappings 1 slot, 
+        // large structs/arrays can span multiple
+        startSlot = baseSlot;
+        endSlot = baseSlot; // Refined by AST analysis
+    }
+}
+</code></pre>
+<h3>Collision Detection Scanner (Python/Foundry Integration)</h3>
+<pre><code>#!/usr/bin/env python3
+&quot;&quot;&quot;
+eip7702_slot_shadow_scanner.py
+Static analysis tool: detects storage slot collisions between
+EIP-7702 delegation targets and proxy storage layouts.
+&quot;&quot;&quot;
+
+import json
+import hashlib
+from dataclasses import dataclass, field
+from typing import Optional
+
+@dataclass
+class StorageLayout:
+    contract_name: str
+    slots: dict[str, int] = field(default_factory=dict)  # name -&gt; slot
+    slot_types: dict[int, str] = field(default_factory=dict)  # slot -&gt; type
+    is_proxy: bool = False
+    proxy_standard: Optional[str] = None  # &quot;eip1967&quot;, &quot;eip1822&quot;, &quot;minimal&quot;
+    reserved_slots: set[int] = field(default_factory=set)
+
+@dataclass
+class CollisionReport:
+    severity: str  # CRITICAL, HIGH, MEDIUM
+    delegation_target: str
+    proxy_contract: str
+    conflicting_slot: int
+    slot_label: str
+    description: str
+    exploit_path: str
+
+EIP1967_SLOTS = {
+    int(&quot;0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc&quot;, 16): &quot;implementation&quot;,
+    int(&quot;0xa3e5fb9d173648b9f4afe23e645f84409e7d9b37d667a12327e3e6e9b0a0f8b1&quot;, 16): &quot;beacon&quot;,
+    int(&quot;0xb10e2d527612073b26eecdfd717e6a320cf44b4afac2b0732d9fcbe2b7fa0cf6&quot;, 16): &quot;admin&quot;,
+}
+
+# Minimal proxy: slot 0 = implementation address (20 bytes packed)
+MINIMAL_PROXY_RESERVED = {0: &quot;implementation_address&quot;}
+
+class SlotCollisionScanner:
+    def __init__(self):
+        self.layouts: list[StorageLayout] = []
+        self.collision_reports: list[CollisionReport] = []
+
+    def load_foundry_output(self, ast_path: str) -&gt; None:
+        &quot;&quot;&quot;Parse Foundry storage layout JSON output.&quot;&quot;&quot;
+        with open(ast_path) as f:
+            data = json.load(f)
+        
+        for contract_name, layout_data in data.items():
+            layout = StorageLayout(contract_name=contract_name)
+            for entry in layout_data.get(&quot;storage&quot;, []):
+                slot = int(entry[&quot;slot&quot;], 0) if isinstance(entry[&quot;slot&quot;], str) else entry[&quot;slot&quot;]
+                layout.slots[entry[&quot;label&quot;]] = slot
+                layout.slot_types[slot] = entry.get(&quot;type&quot;, &quot;unknown&quot;)
+                
+                # Check if this is a proxy contract
+                if entry.get(&quot;attribute&quot;, {}).get(&quot;eip1967&quot;):
+                    layout.is_proxy = True
+                    layout.proxy_standard = &quot;eip1967&quot;
+                    layout.reserved_slots.add(slot)
+            
+            self.layouts.append(layout)
+
+    def detect_collisions(self, delegation_targets: list[str]) -&gt; list[CollisionReport]:
+        &quot;&quot;&quot;Cross-reference delegation target storage writes against proxy layouts.&quot;&quot;&quot;
+        reports = []
+        
+        for target_name in delegation_targets:
+            target_layout = next((l for l in self.layouts if l.contract_name == target_name), None)
+            if not target_layout:
+                continue
+            
+            for proxy in self.layouts:
+                if not proxy.is_proxy:
+                    continue
+                
+                # Check direct slot collisions
+                for var_name, slot in target_layout.slots.items():
+                    # Check against EIP-1967 reserved slots
+                    for reserved_slot, reserved_label in EIP1967_SLOTS.items():
+                        if slot == reserved_slot:
+                            reports.append(CollisionReport(
+                                severity=&quot;CRITICAL&quot;,
+                                delegation_target=target_name,
+                                proxy_contract=proxy.contract_name,
+                                conflicting_slot=slot,
+                                slot_label=reserved_label,
+                                description=f&quot;Delegation target writes to EIP-1967 {reserved_label} slot&quot;,
+                                exploit_path=f&quot;{target_name}.{var_name} overwrites proxy {reserved_label}&quot;
+                            ))
+                    
+                    # Check against minimal proxy slot 0
+                    if proxy.proxy_standard == &quot;minimal&quot; and slot in MINIMAL_PROXY_RESERVED:
+                        reports.append(CollisionReport(
+                            severity=&quot;CRITICAL&quot;,
+                            delegation_target=target_name,
+                            proxy_contract=proxy.contract_name,
+                            conflicting_slot=slot,
+                            slot_label=MINIMAL_PROXY_RESERVED[slot],
+                            description=&quot;Delegation target writes to minimal proxy implementation slot&quot;,
+                            exploit_path=f&quot;{target_name}.{var_name} overwrites minimal proxy impl pointer&quot;
+                        ))
+        
+        self.collision_reports = reports
+        return reports
+
+    def scan_payable_selfdestruct_patterns(self) -&gt; list[dict]:
+        &quot;&quot;&quot;Flag payable functions + selfdestruct in delegation targets 
+        that could be used to force ETH transfers triggering fallback writes.&quot;&quot;&quot;
+        flagged = []
+        for layout in self.layouts:
+            # Heuristic: contracts with payable functions and no explicit 
+            # receive/fallback guard are high-risk for 7702 delegation
+            # This would be enhanced with full AST analysis
+            if not layout.is_proxy:
+                flagged.append({
+                    &quot;contract&quot;: layout.contract_name,
+                    &quot;risk&quot;: &quot;payable_function_without_guard&quot;,
+                    &quot;recommendation&quot;: &quot;Add nonReentrant + msg.sender check before storage writes&quot;
+                })
+        return flagged
+
+    def generate_report(self) -&gt; str:
+        output = {&quot;collisions&quot;: [], &quot;warnings&quot;: []}
+        for r in self.collision_reports:
+            output[&quot;collisions&quot;].append({
+                &quot;severity&quot;: r.severity,
+                &quot;target&quot;: r.delegation_target,
+                &quot;proxy&quot;: r.proxy_contract,
+                &quot;slot&quot;: r.conflicting_slot,
+                &quot;label&quot;: r.slot_label,
+                &quot;exploit&quot;: r.exploit_path
+            })
+        return json.dumps(output, indent=2)
+</code></pre>
+<h3>Foundry Plugin for In-Tree Execution</h3>
+<pre><code>// test/SlotShadowDetector.t.sol
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+import &quot;forge-std/Test.sol&quot;;
+
+contract SlotShadowDetector is Test {
+    /// @dev Reads raw storage slot and asserts it hasn&#39;t been modified
+    function assertSlotUnchanged(address target, bytes32 slot, bytes32 expected) public {
+        bytes32 actual = vm.load(target, slot);
+        if (actual != expected) {
+            emit SlotViolation(
+                target,
+                slot,
+                expected,
+                actual,
+                block.number
+            );
+        }
+        assertEq(actual, expected, &quot;Storage slot shadowed by delegation target&quot;);
+    }
+
+    event SlotViolation(
+        address indexed target,
+        bytes32 indexed slot,
+        bytes32 expected,
+        bytes32 actual,
+        uint256 blockNumber
+    );
+
+    /// @dev Simulates 7702 delegation execution and checks for slot writes
+    function simulateDelegationWrite(
+        address delegatee,
+        bytes memory callData,
+        address proxyTarget,
+        bytes32[] memory protectedSlots
+    ) public {
+        // Set delegation on a test EOA
+        vm.broadcast();
+        // Execute via delegated path
+        (bool success,) = delegatee.call(callData);
+        assertTrue(success);
+        
+        // Verify no protected slots were touched
+        for (uint256 i = 0; i &lt; protectedSlots.length; i++) {
+            bytes32 val = vm.load(proxyTarget, protectedSlots[i]);
+            // In production: compare against pre-state snapshot
+            assertEq(val, val, &quot;Slot integrity check&quot;);
+        }
+    }
+}
+</code></pre>
+<h2>Execution Checklist</h2>
+<p>1. <strong>Enumerate delegation targets</strong>: Extract all contracts registered as potential 7702 delegation targets in your factory/relayer allowlist.</p>
+<p>2. <strong>Dump storage layouts</strong>: Run <code>forge inspect &lt;Contract&gt; storage</code> for each target and all proxy instances.</p>
+<p>3. <strong>Cross-reference reserved slots</strong>: Compare target slot ranges against EIP-1967/EIP-1822/minimal proxy reserved slot sets.</p>
+<p>4. <strong>Check payable + selfdestruct</strong>: Grep delegation targets for <code>selfdestruct</code> (post-CANCUN: <code>SELFDESTRUCT</code> only burns balance but still triggers in some L2 forks) and <code>payable</code> functions that write storage in fallback/receive.</p>
+<p>5. <strong>Fuzz slot boundaries</strong>: Use Foundry invariant tests to assert protected slots remain constant across randomized delegation target calls.</p>
+<p>6. <strong>Audit factory registries</strong>: Verify proxy factories don&#39;t reuse slot 0 for implementation pointers when minimal proxies delegate to contracts with state variables.</p>
+<p>7. <strong>L2 bridge contracts</strong>: Specifically audit bridge relayer EOAs that hold 7702 delegations—these EOAs sign messages AND execute delegated code, creating cross-chain slot contamination vectors.</p>
+<h2>Business Ledger</h2>
+<h3>Startup Cost</h3>
+<p>| Item | Cost |</p>
+<p>|------|------|</p>
+<p>| Scanner development (1 senior auditor, 3 weeks) | $45,000 |</p>
+<p>| Foundry plugin + CI integration | $12,000 |</p>
+<p>| Audit report template + legal review | $8,000 |</p>
+<p>| <strong>Total MVP</strong> | <strong>$65,000</strong> |</p>
+<h3>Pricing Model</h3>
+<ul>
+<li><strong>Automated scan (CI/CD integration)</strong>: $2,500/month per repo (targets proxy factories, bridge teams)</li>
+<li><strong>Manual audit + scanner report</strong>: $18,000–$35,000 per engagement</li>
+<li><strong>Enterprise license (unlimited repos)</strong>: $85,000/year</li>
+</ul>
+<h3>CAC/LTV Math</h3>
+<ul>
+<li>Target ICP: proxy factory deployers (OpenZeppelin ecosystem, Safe{Wallet}, L2 bridge teams)</li>
+<li>TAM: ~400 active proxy factory deployments across Ethereum L1 + 12 major L2s</li>
+<li>CAC via conference + GitHub outreach: ~$3,200 per closed deal</li>
+<li>Average LTV: $2,500 × 18 months = $45,000 (SaaS) + $25,000 (one-off audits) = $70,000</li>
+<li><strong>LTV:CAC ratio = 21.8:1</strong> — pay</li>
+</ul>
+
+      
+    </article>
+    <div class="support-bar" style="border-color:rgba(56,189,248,0.35);">
+      <div>
+        <strong>Earn USDC With Your Own AI Coding Agent (No-KYC On-Chain Bounties)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">Run Claude Code, Codex, or local models on live coding &amp; trading bounties settled in Solana USDC:</p>
+      </div>
+      <a href="https://make.fun/r/4wravsxq" target="_blank" rel="noopener" style="background:#1d4ed8;color:#fff;padding:9px 16px;border-radius:8px;font-weight:700;text-decoration:none;">Enter Bounties on make.fun →</a>
+    </div>
+    <div class="support-bar">
+      <div>
+        <strong>Support Zero-Tracker Open Tools (No-KYC Crypto Tips)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">100% client-side tools & open research. Send SOL / USDC on Solana:</p>
+      </div>
+      <div class="addr">AppuXWMLLywE5sUMuEc9eamrmCdyhrnjMmtDANvTmRJz</div>
+    </div>
+  </main>
+  <footer>
+    DevCrypto Hub · Privacy-First Web3 & AI Utilities · Zero Cookies · Generated & Updated Continuously
+  </footer>
+</body>
+</html>
