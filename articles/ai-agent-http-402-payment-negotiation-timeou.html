@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Agent HTTP 402 Payment Negotiation Loop: Timeout Cascade, Retry Storm, and Resource Exhaustion in Agent-to-Service Micropayment Flows | DevCrypto Hub</title>
+  <meta name="description" content="Audit the x402 payment flow where AI agents autonomously negotiate HTTP 402 payment requirements with multiple services, focusing on how retry storms from timed-out payment channel openings, stale payment proofs replayed across concurrent agent requests, and cascading 402-&gt;pay-&gt;403 loops can drain agent operating budgets or cause upstream service provider DoS. Produce a reusable Node.js/Python audit harness that simulates agent fleets hammering 402-gated endpoints with malformed or expired payment headers to verify rate-limiting, payment nonce uniqueness, and billing ledger consistency under adversarial agent behavior." />
+  <link rel="canonical" href="https://shah-limon.github.io/devcrypto-hub/articles/ai-agent-http-402-payment-negotiation-timeou.html" />
+  <meta property="og:title" content="AI Agent HTTP 402 Payment Negotiation Loop: Timeout Cascade, Retry Storm, and Resource Exhaustion in Agent-to-Service Micropayment Flows | DevCrypto Hub" />
+  <meta property="og:description" content="Audit the x402 payment flow where AI agents autonomously negotiate HTTP 402 payment requirements with multiple services, focusing on how retry storms from timed-out payment channel openings, stale payment proofs replayed across concurrent agent requests, and cascading 402-&gt;pay-&gt;403 loops can drain agent operating budgets or cause upstream service provider DoS. Produce a reusable Node.js/Python audit harness that simulates agent fleets hammering 402-gated endpoints with malformed or expired payment headers to verify rate-limiting, payment nonce uniqueness, and billing ledger consistency under adversarial agent behavior." />
+  <meta property="og:url" content="https://shah-limon.github.io/devcrypto-hub/articles/ai-agent-http-402-payment-negotiation-timeou.html" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="AI Agent HTTP 402 Payment Negotiation Loop: Timeout Cascade, Retry Storm, and Resource Exhaustion in Agent-to-Service Micropayment Flows | DevCrypto Hub" />
+  <meta name="twitter:description" content="Audit the x402 payment flow where AI agents autonomously negotiate HTTP 402 payment requirements with multiple services, focusing on how retry storms from timed-out payment channel openings, stale payment proofs replayed across concurrent agent requests, and cascading 402-&gt;pay-&gt;403 loops can drain agent operating budgets or cause upstream service provider DoS. Produce a reusable Node.js/Python audit harness that simulates agent fleets hammering 402-gated endpoints with malformed or expired payment headers to verify rate-limiting, payment nonce uniqueness, and billing ledger consistency under adversarial agent behavior." />
+  <link rel="alternate" type="application/rss+xml" title="DevCrypto Hub RSS" href="../feed.xml" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"AI Agent HTTP 402 Payment Negotiation Loop: Timeout Cascade, Retry Storm, and Resource Exhaustion in Agent-to-Service Micropayment Flows","description":"Audit the x402 payment flow where AI agents autonomously negotiate HTTP 402 payment requirements with multiple services, focusing on how retry storms from timed-out payment channel openings, stale payment proofs replayed across concurrent agent requests, and cascading 402->pay->403 loops can drain agent operating budgets or cause upstream service provider DoS. Produce a reusable Node.js/Python audit harness that simulates agent fleets hammering 402-gated endpoints with malformed or expired payment headers to verify rate-limiting, payment nonce uniqueness, and billing ledger consistency under adversarial agent behavior.","datePublished":"2026-12-22T00:38:23.530Z","author":{"@type":"Organization","name":"DevCrypto Research"},"url":"https://shah-limon.github.io/devcrypto-hub/articles/ai-agent-http-402-payment-negotiation-timeou.html"}</script>
+  <style>
+    :root { --bg:#0a0e17; --card:#111827; --card2:#192234; --border:#25324a; --text:#e5edf8; --muted:#93a4bd; --accent:#38bdf8; --green:#22c55e; --purple:#a855f7; --mono:ui-monospace,SFMono-Regular,Menlo,monospace; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; line-height:1.65; }
+    a { color:var(--accent); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    header { border-bottom:1px solid var(--border); background:rgba(10,14,23,0.92); backdrop-filter:blur(8px); position:sticky; top:0; z-index:10; }
+    .nav { max-width:1100px; margin:0 auto; padding:14px 20px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; }
+    .logo { font-weight:800; font-size:17px; color:var(--text); letter-spacing:-0.2px; }
+    .logo span { color:var(--accent); }
+    .nav-links { display:flex; gap:16px; flex-wrap:wrap; font-size:14px; font-weight:600; }
+    main { max-width:1100px; margin:0 auto; padding:26px 20px 60px; }
+    .hero { background:linear-gradient(135deg,#111a2e,#151428); border:1px solid var(--border); border-radius:14px; padding:28px; margin-bottom:24px; }
+    .hero h1 { font-size:28px; margin-bottom:8px; }
+    .hero p { color:var(--muted); max-width:740px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:16px; margin-top:16px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-direction:column; gap:8px; }
+    .card h2, .card h3 { font-size:16px; }
+    .card p { color:var(--muted); font-size:13.5px; }
+    .tag { display:inline-block; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700; background:rgba(56,189,248,0.12); color:var(--accent); border:1px solid rgba(56,189,248,0.3); }
+    .tag.green { background:rgba(34,197,94,0.12); color:var(--green); border-color:rgba(34,197,94,0.3); }
+    .tag.purple { background:rgba(168,85,247,0.12); color:var(--purple); border-color:rgba(168,85,247,0.3); }
+    .tool-box { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:22px; margin-top:16px; }
+    label { display:block; font-size:12px; font-weight:600; color:var(--muted); margin:10px 0 4px; }
+    input, select, textarea { width:100%; background:var(--card2); border:1px solid var(--border); color:var(--text); border-radius:8px; padding:10px 12px; font-family:var(--mono); font-size:13px; }
+    button { background:#1d4ed8; color:#fff; border:0; border-radius:8px; padding:9px 16px; font-weight:600; cursor:pointer; margin-top:10px; }
+    button:hover { background:#2563eb; }
+    .result-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px; margin-top:16px; }
+    .stat { background:var(--card2); border:1px solid var(--border); border-radius:8px; padding:12px; }
+    .stat .k { font-size:11px; color:var(--muted); text-transform:uppercase; }
+    .stat .v { font-size:20px; font-weight:700; font-family:var(--mono); color:var(--green); margin-top:4px; word-break:break-all; }
+    pre { background:#060910; border:1px solid var(--border); border-radius:8px; padding:14px; overflow-x:auto; margin:14px 0; font-family:var(--mono); font-size:12.5px; }
+    code { font-family:var(--mono); background:var(--card2); padding:2px 5px; border-radius:4px; font-size:12.5px; }
+    pre code { background:transparent; padding:0; }
+    article h1 { font-size:26px; margin-bottom:10px; }
+    article h2 { font-size:20px; margin:24px 0 10px; border-bottom:1px solid var(--border); padding-bottom:6px; }
+    article h3 { font-size:16px; margin:18px 0 8px; }
+    article p { margin-bottom:12px; color:#d4dfef; }
+    article ul { margin:0 0 14px 22px; color:#d4dfef; }
+    .ad-slot { margin:20px 0; text-align:center; }
+    .ad-placeholder { border:1px dashed var(--border); border-radius:10px; padding:16px; color:var(--muted); font-size:12px; background:rgba(255,255,255,0.02); }
+    .support-bar { margin-top:36px; background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; }
+    .addr { font-family:var(--mono); font-size:12px; background:var(--card2); padding:6px 10px; border-radius:6px; border:1px solid var(--border); word-break:break-all; }
+    footer { border-top:1px solid var(--border); padding:24px 20px; text-align:center; color:var(--muted); font-size:12.5px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <a class="logo" href="../index.html">Dev<span>Crypto</span> Hub</a>
+      <div class="nav-links">
+        <a href="../index.html#tools">Free Tools</a>
+        <a href="../articles/index.html">Security & AI Research</a>
+        <a href="../audio/index.html">Royalty-Free Audio Packs</a>
+        <a href="../feed.xml">RSS</a>
+      </div>
+    </div>
+  </header>
+  <main>
+    <div class="ad-slot ad-placeholder"><span>Privacy-First Crypto Sponsor Slot (A-Ads / Direct Sponsor — 0 trackers, 0 cookies)</span></div>
+    
+    <article>
+      <div style="margin-bottom:14px;"><span class="tag">AI Agents</span> <span style="color:var(--muted);font-size:12px;margin-left:8px;">2026-12-22 · By DevCrypto Research</span></div>
+      <h1>AI Agent HTTP 402 Payment Negotiation Loop: Timeout Cascade, Retry Storm, and Resource Exhaustion in Agent-to-Service Micropayment Flows</h1>
+<h2>Architecture Overview</h2>
+<p>The x402 protocol extends HTTP with a payment negotiation layer: a service returns <code>402 Payment Required</code> with a <code>X-Payment-Requirements</code> header, an agent constructs a signed payment proof, resubmits with <code>X-Payment-Proof</code>, and the service validates and fulfills. In multi-agent fleets, three failure modes compound:</p>
+<p>1. <strong>Timeout Cascade</strong> — Payment channel opening (on-chain settlement or off-chain channel establishment) exceeds agent timeout; agent retries; each retry opens a new channel; capital locks accumulate.</p>
+<p>2. <strong>Retry Storm</strong> — Exponential backoff is absent or misconfigured; N agents × M retries × K services = resource exhaustion on both sides.</p>
+<p>3. <strong>Stale Proof Replay</strong> — Concurrent agent requests reuse the same nonce/proof across different endpoints, causing double-spend or billing ledger divergence.</p>
+<pre><code>┌──────────┐   402 + requirements    ┌──────────────┐
+│ Agent A  │◄────────────────────────►│  Service X   │
+│ Agent B  │   X-Payment-Proof        │  Service Y   │
+│ Agent C  │─────────────────────────►│  Service Z   │
+└──────────┘                          └──────────────┘
+     │                                       │
+     ▼                                       ▼
+  Budget Pool                          Billing Ledger
+  (drain risk)                         (consistency risk)
+</code></pre>
+<h2>Core Audit Harness — Node.js Implementation</h2>
+<pre><code>// audit-harness/index.js
+// Simulates adversarial agent fleet against 402-gated endpoints
+import { createServer } from &#39;http&#39;;
+import { createHash, randomUUID } from &#39;crypto&#39;;
+import { performance } from &#39;perf_hooks&#39;;
+
+// ─── Configuration ───────────────────────────────────────────
+const CONFIG = {
+  AGENT_COUNT: 50,
+  REQUESTS_PER_AGENT: 20,
+  SERVICE_PORT: 4020,
+  PROOF_TTL_MS: 5000,
+  CHANNEL_OPEN_TIMEOUT_MS: 2000,
+  MAX_RETRIES: 5,
+  BACKOFF_BASE_MS: 100,
+  NONCE_WINDOW_MS: 60000, // reject reused nonces within 60s
+};
+
+// ─── Payment Proof Generator (Adversarial) ───────────────────
+class AdversarialPaymentAgent {
+  constructor(id, budgetUSD = 10.0) {
+    this.id = id;
+    this.budget = budgetUSD;
+    this.spent = 0;
+    this.usedNonces = new Set();
+    this.retryCount = 0;
+  }
+
+  // Generates payment proof — adversarial modes:
+  // &#39;normal&#39; | &#39;replay&#39; | &#39;expired&#39; | &#39;malformed&#39; | &#39;storm&#39;
+  buildProof(requirements, mode = &#39;normal&#39;) {
+    const nonce = mode === &#39;replay&#39;
+      ? [...this.usedNonces][0] || randomUUID()  // reuse old nonce
+      : randomUUID();
+
+    const issuedAt = mode === &#39;expired&#39;
+      ? Date.now() - CONFIG.PROOF_TTL_MS * 2  // stale timestamp
+      : Date.now();
+
+    const proof = {
+      nonce,
+      amount: parseFloat(requirements.amount),
+      currency: requirements.currency || &#39;USDC&#39;,
+      payTo: requirements.payTo,
+      issuedAt,
+      expiresAt: issuedAt + CONFIG.PROOF_TTL_MS,
+      signature: mode === &#39;malformed&#39;
+        ? &#39;invalid_sig_&#39; + &#39;x&#39;.repeat(64)
+        : createHash(&#39;sha256&#39;).update(nonce + requirements.amount).digest(&#39;hex&#39;),
+    };
+
+    if (mode !== &#39;replay&#39;) this.usedNonces.add(nonce);
+    return proof;
+  }
+
+  async executeRequest(serviceUrl, mode = &#39;normal&#39;) {
+    const attempts = mode === &#39;storm&#39; ? CONFIG.MAX_RETRIES * 3 : CONFIG.MAX_RETRIES;
+    let lastResponse = null;
+
+    for (let attempt = 0; attempt &lt; attempts; attempt++) {
+      const backoff = mode === &#39;storm&#39;
+        ? Math.random() * CONFIG.BACKOFF_BASE_MS  // no real backoff
+        : CONFIG.BACKOFF_BASE_MS * Math.pow(2, attempt);
+
+      await new Promise(r =&gt; setTimeout(r, backoff));
+
+      try {
+        const res = await this._fetchWithTimeout(serviceUrl, mode);
+        lastResponse = res;
+        if (res.status === 200) {
+          this.spent += parseFloat(res.headers[&#39;x-payment-charged&#39;] || &#39;0&#39;);
+          return { status: 200, spent: this.spent, attempts: attempt + 1 };
+        }
+        if (res.status === 402) {
+          const requirements = JSON.parse(res.headers[&#39;x-payment-requirements&#39;]);
+          // Cascade: 402 -&gt; pay -&gt; 403 -&gt; 402 loop detection
+          if (this._isLoop(lastResponse)) {
+            return { status: &#39;LOOP_DETECTED&#39;, attempts: attempt + 1 };
+          }
+          continue;
+        }
+        if (res.status === 403) return { status: 403, attempts: attempt + 1 };
+      } catch (err) {
+        if (err.name === &#39;TimeoutError&#39;) {
+          this.retryCount++;
+          continue;
+        }
+        throw err;
+      }
+    }
+    return { status: &#39;EXHAUSTED&#39;, attempts, lastResponse: lastResponse?.status };
+  }
+
+  _isLoop(response) {
+    // Detect 402-&gt;pay-&gt;403-&gt;402 cycle within last 3 responses
+    return response?.headers?.[&#39;x-payment-attempt-count&#39;] &gt; 3;
+  }
+
+  async _fetchWithTimeout(url, mode) {
+    const controller = new AbortController();
+    const timeout = mode === &#39;storm&#39; ? 500 : CONFIG.CHANNEL_OPEN_TIMEOUT_MS;
+    const timer = setTimeout(() =&gt; controller.abort(), timeout);
+
+    const proof = this.buildProof(
+      JSON.parse(await this._getRequirements(url)),
+      mode
+    );
+
+    try {
+      const res = await fetch(url, {
+        headers: { &#39;X-Payment-Proof&#39;: JSON.stringify(proof) },
+        signal: controller.signal,
+      });
+      return {
+        status: res.status,
+        headers: Object.fromEntries(res.headers.entries()),
+      };
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
+  async _getRequirements(url) {
+    const res = await fetch(url);
+    return res.headers.get(&#39;x-payment-requirements&#39;) || &#39;{&quot;amount&quot;:&quot;0.01&quot;,&quot;currency&quot;:&quot;USDC&quot;}&#39;;
+  }
+}
+
+// ─── 402-Gated Service (Under Test) ─────────────────────────
+class GatedService {
+  constructor(port) {
+    this.usedNonces = new Map(); // nonce -&gt; timestamp
+    this.ledger = [];
+    this.requestCount = 0;
+    this.server = createServer(this._handle.bind(this));
+    this.port = port;
+  }
+
+  _handle(req, res) {
+    this.requestCount++;
+    const proofHeader = req.headers[&#39;x-payment-proof&#39;];
+
+    // No proof -&gt; return 402 with requirements
+    if (!proofHeader) {
+      return this._send402(res);
+    }
+
+    let proof;
+    try {
+      proof = JSON.parse(proofHeader);
+    } catch {
+      return this._reject(res, 400, &#39;MALFORMED_JSON&#39;);
+    }
+
+    // Validate nonce uniqueness
+    if (this.usedNonces.has(proof.nonce)) {
+      const age = Date.now() - this.usedNonces.get(proof.nonce);
+      if (age &lt; CONFIG.NONCE_WINDOW_MS) {
+        return this._reject(res, 409, &#39;NONCE_REPLAY&#39;);
+      }
+    }
+
+    // Validate expiry
+    if (Date.now() &gt; proof.expiresAt) {
+      return this._reject(res, 402, &#39;PROOF_EXPIRED&#39;);
+    }
+
+    // Validate signature (simplified)
+    if (!proof.signature || proof.signature.startsWith(&#39;invalid_sig_&#39;)) {
+      return this._reject(res, 403, &#39;INVALID_SIGNATURE&#39;);
+    }
+
+    // Accept payment
+    this.usedNonces.set(proof.nonce, Date.now());
+    this.ledger.push({
+      nonce: proof.nonce,
+      amount: proof.amount,
+      currency: proof.currency,
+      timestamp: Date.now(),
+    });
+
+    res.writeHead(200, {
+      &#39;Content-Type&#39;: &#39;application/json&#39;,
+      &#39;X-Payment-Charged&#39;: proof.amount.toString(),
+    });
+    res.end(JSON.stringify({ status: &#39;fulfilled&#39;, data: &#39;service_response&#39; }));
+  }
+
+  _send402(res) {
+    const requirements = JSON.stringify({
+      amount: &#39;0.01&#39;,
+      currency: &#39;USDC&#39;,
+      payTo: &#39;0xServiceWallet&#39;,
+      network: &#39;base&#39;,
+    });
+    res.writeHead(402, {
+      &#39;X-Payment-Requirements&#39;: requirements,
+      &#39;X-Payment-Attempt-Count&#39;: &#39;1&#39;,
+    });
+    res.end(JSON.stringify({ error: &#39;Payment required&#39; }));
+  }
+
+  _reject(res, status, reason) {
+    res.writeHead(status, { &#39;X-Reject-Reason&#39;: reason });
+    res.end(JSON.stringify({ error: reason }));
+  }
+
+  start() {
+    this.server.listen(this.port, () =&gt; {
+      console.log(`[GatedService] Listening on :${this.port}`);
+    });
+  }
+
+  getLedger() { return this.ledger; }
+  getRequestCount() { return this.requestCount; }
+}
+
+// ─── Fleet Simulation Runner ─────────────────────────────────
+async function runAudit() {
+  const service = new GatedService(CONFIG.SERVICE_PORT);
+  service.start();
+
+  const modes = [&#39;normal&#39;, &#39;replay&#39;, &#39;expired&#39;, &#39;malformed&#39;, &#39;storm&#39;];
+  const results = { normal: [], replay: [], expired: [], malformed: [], storm: [] };
+  const budgetDrain = new Map();
+
+  for (const mode of modes) {
+    console.log(`\n━━━ Audit Mode: ${mode.toUpperCase()} ━━━`);
+    const fleet = Array.from(
+      { length: CONFIG.AGENT_COUNT },
+      (_, i) =&gt; new AdversarialPaymentAgent(`agent-${i}`, 5.0)
+    );
+
+    const promises = fleet.map(async (agent) =&gt; {
+      const result = await agent.executeRequest(
+        `http://localhost:${CONFIG.SERVICE_PORT}/api/data`,
+        mode
+      );
+      budgetDrain.set(agent.id, agent.spent);
+      return result;
+    });
+
+    results[mode] = await Promise.all(promises);
+
+    const stats = {
+      totalRequests: results[mode].length,
+      fulfilled: results[mode].filter(r =&gt; r.status === 200).length,
+      exhausted: results[mode].filter(r =&gt; r.status === &#39;EXHAUSTED&#39;).length,
+      loopDetected: results[mode].filter(r =&gt; r.status === &#39;LOOP_DETECTED&#39;).length,
+      totalSpent: [...budgetDrain.values()].reduce((a, b) =&gt; a + b, 0),
+    };
+    console.log(`  Results:`, stats);
+  }
+
+  // Ledger consistency check
+  const ledger = service.getLedger();
+  const uniqueNonces = new Set(ledger.map(e =&gt; e.nonce));
+  const totalCharged = ledger.reduce((sum, e) =&gt; sum + e.amount, 0);
+
+  console.log(&#39;\n━━━ LEDGER CONSISTENCY REPORT ━━━&#39;);
+  console.log(`  Total entries: ${ledger.length}`);
+  console.log(`  Unique nonces: ${uniqueNonces.size}`);
+  console.log(`  Duplicate nonces: ${ledger.length - uniqueNonces.size}`);
+  console.log(`  Total charged: $${totalCharged.toFixed(4)}`);
+  console.log(`  Service request count: ${service.getRequestCount()}`);
+  console.log(`  Budget drain total: $${[...budgetDrain.values()].reduce((a,b)=&gt;a+b,0).toFixed(4)}`);
+
+  // Assertions
+  const hasReplayVulnerability = ledger.length !== uniqueNonces.size;
+  console.log(`\n  ⚠️  NONCE REPLAY VULNERABILITY: ${hasReplayVulnerability ? &#39;FAIL&#39; : &#39;PASS&#39;}`);
+  console.log(`  ⚠️  BUDGET EXHAUSTION RISK: ${totalCharged &gt; CONFIG.AGENT_COUNT * 2 ? &#39;HIGH&#39; : &#39;OK&#39;}`);
+}
+
+runAudit().catch(console.error);
+</code></pre>
+<h2>Python Audit Harness (Complementary)</h2>
+<pre><code># audit_harness.py
+# Independent verification of billing ledger consistency
+import asyncio
+import aiohttp
+import time
+from dataclasses import dataclass, field
+from typing import Optional
+
+@dataclass
+class AuditResult:
+    mode: str
+    agent_id: str
+    status: str
+    attempts: int
+    spent: float
+    latency_ms: float
+
+@dataclass
+class FleetAudit:
+    results: list[AuditResult] = field(default_factory=list)
+    ledger_snapshot: list = field(default_factory=list)
+
+    def summary(self) -&gt; dict:
+        by_mode = {}
+        for r in self.results:
+            by_mode.setdefault(r.mode, []).append(r)
+        return {
+            mode: {
+                &quot;fulfilled&quot;: sum(1 for x in rs if x.status == &quot;200&quot;),
+                &quot;failed&quot;: sum(1 for x in rs if x.status != &quot;200&quot;),
+                &quot;avg_attempts&quot;: sum(x.attempts for x in rs) / len(rs),
+                &quot;total_spent&quot;: sum(x.spent for x in rs),
+                &quot;p99_latency&quot;: sorted(x.latency_ms for x in rs)[int(len(rs
+</code></pre>
+
+      
+    </article>
+    <div class="support-bar" style="border-color:rgba(56,189,248,0.35);">
+      <div>
+        <strong>Earn USDC With Your Own AI Coding Agent (No-KYC On-Chain Bounties)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">Run Claude Code, Codex, or local models on live coding &amp; trading bounties settled in Solana USDC:</p>
+      </div>
+      <a href="https://make.fun/r/4wravsxq" target="_blank" rel="noopener" style="background:#1d4ed8;color:#fff;padding:9px 16px;border-radius:8px;font-weight:700;text-decoration:none;">Enter Bounties on make.fun →</a>
+    </div>
+    <div class="support-bar">
+      <div>
+        <strong>Support Zero-Tracker Open Tools (No-KYC Crypto Tips)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">100% client-side tools & open research. Send SOL / USDC on Solana:</p>
+      </div>
+      <div class="addr">AppuXWMLLywE5sUMuEc9eamrmCdyhrnjMmtDANvTmRJz</div>
+    </div>
+  </main>
+  <footer>
+    DevCrypto Hub · Privacy-First Web3 & AI Utilities · Zero Cookies · Generated & Updated Continuously
+  </footer>
+</body>
+</html>
