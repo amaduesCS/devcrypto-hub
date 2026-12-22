@@ -4,9 +4,9 @@
 
 ライブサイト: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah-limon.github.io/devcrypto-hub/feed.xml** | AIインデックス: **https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% ブラウザ完結・登録不要・Cookieゼロ。**718 個の開発者ツール**、**921 本のセキュリティ・AI収益化ガイド**、**33 セットのロイヤリティフリー音源**を無料公開中。
+> 100% ブラウザ完結・登録不要・Cookieゼロ。**719 個の開発者ツール**、**921 本のセキュリティ・AI収益化ガイド**、**33 セットのロイヤリティフリー音源**を無料公開中。
 
-## インタラクティブツール一覧 (718)
+## インタラクティブツール一覧 (719)
 - **[Solana Lamports, SOL & Priority Fee Calculator](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html)** (`Solana`) — Convert SOL to Lamports, estimate Solana compute unit priority fees in micro-lamports, and calculate USD cost instantly.
 - **[EVM Wei / Gwei / ETH & Gas Cost Calculator](https://shah-limon.github.io/devcrypto-hub/tools/evm-gas-calculator.html)** (`EVM / Solidity`) — Convert Wei, Gwei, and ETH accurately and estimate EIP-1559 Ethereum, Base, and Arbitrum transaction gas costs.
 - **[DeFi Impermanent Loss & APY/APR Compounding Calculator](https://shah-limon.github.io/devcrypto-hub/tools/defi-il-calculator.html)** (`DeFi Math`) — Simulate Uniswap v2/v3 / Raydium 50-50 liquidity pool impermanent loss vs HODL and compute exact daily compounding APY.
@@ -203,6 +203,7 @@
 - **[Solana MEV Bundle Profit & Tip Calculator](https://shah-limon.github.io/devcrypto-hub/tools/solana-mev-jito-tip-floor-priority-fee-bundl.html)** (`DeFi`) — Calculate net profit, required Jito tip floor, and break-even priority fee for a Solana arbitrage or sandwich bundle from gross output, compute-unit price, and tip percentile.
 - **[Solana Jito Tip Floor & Net MEV Profit Calculator](https://shah-limon.github.io/devcrypto-hub/tools/solana-mev-jito-tip-floor-net-profit-calcula.html)** (`DeFi`) — Calculate whether a Solana arbitrage or liquidation bundle remains profitable after Jito tip floor, priority fees, ATA/account rent, and failed-landing costs.
 - **[Solana MEV Tip Floor vs Priority Fee Breakeven Calculator](https://shah-limon.github.io/devcrypto-hub/tools/solana-mev-jito-tip-floor-bribe-vs-priority-.html)** (`DeFi`) — Calculate the exact Jito tip or priority-fee breakeven point for a Solana arbitrage/backrun opportunity, including sandwich profitability, tip floor, and validator auction economics.
+- **[Solana Jito Tip Floor Profit Calculator](https://shah-limon.github.io/devcrypto-hub/tools/solana-jito-tip-floor-profit-calculator.html)** (`Solana`) — Calculate net profit from Jito bundle tips by comparing tip floor, priority fee, and expected MEV capture.
 - **[Solana Jito Tip vs Priority Fee Breakeven Calculator](https://shah-limon.github.io/devcrypto-hub/tools/solana-jito-tip-floor-priority-fee-bundle-la.html)** (`Solana`) — Calculate the minimum Jito bundle tip and priority fee needed for a Solana transaction to break even against land probability, leader skip risk, and failed-landing cost.
 - **[Solana Jito MEV Tip Percentile & Validator Revenue Calculator](https://shah-limon.github.io/devcrypto-hub/tools/solana-jito-mev-tip-percentile-validator-rev.html)** (`DeFi`) — Estimate Solana priority-fee MEV tip percentiles, Jito bundle tips as a share of validator revenue, and net transaction cost from live-style user inputs.
 - **[Solana Jito Bundle Tip Floor & Profit Calculator](https://shah-limon.github.io/devcrypto-hub/tools/solana-jito-bundle-tip-floor-profit-calculator.html)** (`Solana`) — Calculate optimal Jito bundle tip floor and net profit for Solana MEV sandwiches with real-time priority fees.
