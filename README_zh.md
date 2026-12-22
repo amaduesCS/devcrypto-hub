@@ -4,9 +4,9 @@
 
 在线站点：**https://shah-limon.github.io/devcrypto-hub/** ｜ RSS：**https://shah-limon.github.io/devcrypto-hub/feed.xml** ｜ AI 索引：**https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **888 款免费开发/链上/AI 计算器**、**1191 篇实战安全与无 KYC 变现蓝图**，以及 **71 套免版权游戏音乐与音效包**。
+> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **889 款免费开发/链上/AI 计算器**、**1191 篇实战安全与无 KYC 变现蓝图**，以及 **71 套免版权游戏音乐与音效包**。
 
-## 免费在线工具（已上线 888 款）
+## 免费在线工具（已上线 889 款）
 | 工具名称 | 分类 | 在线直达 |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -103,6 +103,7 @@
 | **UbiquityOS GitHub Bounty Eligibility Checker — Scan Issues, Estimate Payout & PR Readiness** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/ubiquityos-bounty-eligibility-checker.html) |
 | **UbiquityOS Bounty PR Readiness Scorer — Auto-Check Before Submitting** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/ubiquity-bounty-pr-readiness-scorer.html) |
 | **UbiquityOS Bounty Net Profit Calculator — After Gas, Time & Permit2 Claim Fees** | `DeFi` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/ubiquity-bounty-net-profit-after-gas-calculator.html) |
+| **UbiquityOS Bounty EV/Hour Live Ranker** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/ubiquity-bounty-ev-hour-ranker-live.html) |
 | **UbiquityOS Bounty EV/Hour Calculator — Instant ROI Ranking** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/ubiquity-bounty-ev-hour-calculator.html) |
 | **TTS Model Size & Cost Calculator** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/tts-size-calculator.html) |
 | **TTS Cost Per Minute Calculator – Compare Cloud vs Self-Hosted Voice AI Pricing** | `DevTools` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/tts-cost-per-minute-calculator.html) |
