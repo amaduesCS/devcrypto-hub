@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Solana CPI Instruction Data Offset and Borrowed Mut Deserialization Length Desync Audit Checklist | DevCrypto Hub</title>
+  <meta name="description" content="Audit Solana CPI instruction data offset desync where Borsh length-prefix parsing causes inner programs to read past buffer bounds, corrupting borrowed Mut account state across nested calls." />
+  <link rel="canonical" href="https://shah-limon.github.io/devcrypto-hub/articles/solana-runtime-cpi-instruction-data-offset-borrowed-mut-deserialization-length-desync-audit-checklist.html" />
+  <meta property="og:title" content="Solana CPI Instruction Data Offset and Borrowed Mut Deserialization Length Desync Audit Checklist | DevCrypto Hub" />
+  <meta property="og:description" content="Audit Solana CPI instruction data offset desync where Borsh length-prefix parsing causes inner programs to read past buffer bounds, corrupting borrowed Mut account state across nested calls." />
+  <meta property="og:url" content="https://shah-limon.github.io/devcrypto-hub/articles/solana-runtime-cpi-instruction-data-offset-borrowed-mut-deserialization-length-desync-audit-checklist.html" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Solana CPI Instruction Data Offset and Borrowed Mut Deserialization Length Desync Audit Checklist | DevCrypto Hub" />
+  <meta name="twitter:description" content="Audit Solana CPI instruction data offset desync where Borsh length-prefix parsing causes inner programs to read past buffer bounds, corrupting borrowed Mut account state across nested calls." />
+  <link rel="alternate" type="application/rss+xml" title="DevCrypto Hub RSS" href="../feed.xml" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Solana CPI Instruction Data Offset and Borrowed Mut Deserialization Length Desync Audit Checklist","description":"Audit Solana CPI instruction data offset desync where Borsh length-prefix parsing causes inner programs to read past buffer bounds, corrupting borrowed Mut account state across nested calls.","datePublished":"2026-12-22T12:39:53.056Z","author":{"@type":"Organization","name":"DevCrypto Research"},"url":"https://shah-limon.github.io/devcrypto-hub/articles/solana-runtime-cpi-instruction-data-offset-borrowed-mut-deserialization-length-desync-audit-checklist.html"}</script>
+  <style>
+    :root { --bg:#0a0e17; --card:#111827; --card2:#192234; --border:#25324a; --text:#e5edf8; --muted:#93a4bd; --accent:#38bdf8; --green:#22c55e; --purple:#a855f7; --mono:ui-monospace,SFMono-Regular,Menlo,monospace; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; line-height:1.65; }
+    a { color:var(--accent); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    header { border-bottom:1px solid var(--border); background:rgba(10,14,23,0.92); backdrop-filter:blur(8px); position:sticky; top:0; z-index:10; }
+    .nav { max-width:1100px; margin:0 auto; padding:14px 20px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; }
+    .logo { font-weight:800; font-size:17px; color:var(--text); letter-spacing:-0.2px; }
+    .logo span { color:var(--accent); }
+    .nav-links { display:flex; gap:16px; flex-wrap:wrap; font-size:14px; font-weight:600; }
+    main { max-width:1100px; margin:0 auto; padding:26px 20px 60px; }
+    .hero { background:linear-gradient(135deg,#111a2e,#151428); border:1px solid var(--border); border-radius:14px; padding:28px; margin-bottom:24px; }
+    .hero h1 { font-size:28px; margin-bottom:8px; }
+    .hero p { color:var(--muted); max-width:740px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:16px; margin-top:16px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-direction:column; gap:8px; }
+    .card h2, .card h3 { font-size:16px; }
+    .card p { color:var(--muted); font-size:13.5px; }
+    .tag { display:inline-block; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700; background:rgba(56,189,248,0.12); color:var(--accent); border:1px solid rgba(56,189,248,0.3); }
+    .tag.green { background:rgba(34,197,94,0.12); color:var(--green); border-color:rgba(34,197,94,0.3); }
+    .tag.purple { background:rgba(168,85,247,0.12); color:var(--purple); border-color:rgba(168,85,247,0.3); }
+    .tool-box { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:22px; margin-top:16px; }
+    label { display:block; font-size:12px; font-weight:600; color:var(--muted); margin:10px 0 4px; }
+    input, select, textarea { width:100%; background:var(--card2); border:1px solid var(--border); color:var(--text); border-radius:8px; padding:10px 12px; font-family:var(--mono); font-size:13px; }
+    button { background:#1d4ed8; color:#fff; border:0; border-radius:8px; padding:9px 16px; font-weight:600; cursor:pointer; margin-top:10px; }
+    button:hover { background:#2563eb; }
+    .result-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px; margin-top:16px; }
+    .stat { background:var(--card2); border:1px solid var(--border); border-radius:8px; padding:12px; }
+    .stat .k { font-size:11px; color:var(--muted); text-transform:uppercase; }
+    .stat .v { font-size:20px; font-weight:700; font-family:var(--mono); color:var(--green); margin-top:4px; word-break:break-all; }
+    pre { background:#060910; border:1px solid var(--border); border-radius:8px; padding:14px; overflow-x:auto; margin:14px 0; font-family:var(--mono); font-size:12.5px; }
+    code { font-family:var(--mono); background:var(--card2); padding:2px 5px; border-radius:4px; font-size:12.5px; }
+    pre code { background:transparent; padding:0; }
+    article h1 { font-size:26px; margin-bottom:10px; }
+    article h2 { font-size:20px; margin:24px 0 10px; border-bottom:1px solid var(--border); padding-bottom:6px; }
+    article h3 { font-size:16px; margin:18px 0 8px; }
+    article p { margin-bottom:12px; color:#d4dfef; }
+    article ul { margin:0 0 14px 22px; color:#d4dfef; }
+    .ad-slot { margin:20px 0; text-align:center; }
+    .ad-placeholder { border:1px dashed var(--border); border-radius:10px; padding:16px; color:var(--muted); font-size:12px; background:rgba(255,255,255,0.02); }
+    .support-bar { margin-top:36px; background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; }
+    .addr { font-family:var(--mono); font-size:12px; background:var(--card2); padding:6px 10px; border-radius:6px; border:1px solid var(--border); word-break:break-all; }
+    footer { border-top:1px solid var(--border); padding:24px 20px; text-align:center; color:var(--muted); font-size:12.5px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <a class="logo" href="../index.html">Dev<span>Crypto</span> Hub</a>
+      <div class="nav-links">
+        <a href="../games/index.html" style="color:#f472b6;">🎮 Arcade Games</a>
+        <a href="../index.html#tools">Free Tools</a>
+        <a href="../articles/index.html">Security & AI Research</a>
+        <a href="../audio/index.html">Audio Packs</a>
+        <a href="../store/index.html" style="color:var(--green);">Pro Kits &amp; x402 API</a>
+        <a href="../feed.xml">RSS</a>
+      </div>
+    </div>
+  </header>
+  <main>
+    <div class="ad-slot ad-placeholder"><span>Privacy-First Crypto Sponsor Slot (A-Ads / Direct Sponsor — 0 trackers, 0 cookies)</span></div>
+    
+    <article>
+      <div style="margin-bottom:14px;"><span class="tag">Solana</span> <span style="color:var(--muted);font-size:12px;margin-left:8px;">2026-12-22 · By DevCrypto Research</span></div>
+      <h1>Solana CPI Instruction Data Offset and Borrowed Mut Deserialization Length Desync Audit Checklist</h1>
+<h2>Understanding the Vulnerability Class</h2>
+<p>When a Solana program invokes a Cross-Program Invocation (CPI), it passes instruction data as a byte slice. If the inner program uses Borsh deserialization with length-prefixed variable-length fields, the offset at which the inner program begins reading account data can diverge from what the outer program intended. This desync causes the inner program to interpret bytes beyond the actual CPI buffer boundary, effectively reading stale heap memory aliased through borrowed mutable references.</p>
+<p>The root cause is a mismatch between the serialized payload length computed by the outer program and the deserialization cursor position in the inner program. When <code>&amp;mut Account</code> references are borrowed from the runtime&#39;s account buffer and the inner program advances its read cursor past the legitimate boundary, subsequent writes corrupt adjacent account state.</p>
+<h2>How the Offset Desync Occurs</h2>
+<p>The critical formula for the desync condition is:</p>
+<pre><code>actual_inner_offset = outer_payload_start + sizeof(fixed_header) + borsh_len_prefix(field)
+expected_inner_offset = outer_payload_start + sizeof(fixed_header) + declared_field_length
+</code></pre>
+<p>When <code>borsh_len_prefix(field) != declared_field_length</code>, the inner program&#39;s deserializer reads at an offset that no longer aligns with the outer program&#39;s intent. This typically happens when:</p>
+<p>1. The outer program serializes a variable-length vector but computes the Borsh u32 length prefix incorrectly (e.g., counting bytes vs. elements).</p>
+<p>2. The inner program re-parses account data that was partially consumed during outer-program instruction data parsing.</p>
+<p>3. A <code>CpiContext</code> is constructed with account data slices that include the instruction data buffer itself, creating an aliasing hazard.</p>
+<h2>Exploit Proof of Concept</h2>
+<p>The following demonstrates a nested CPI where the outer program&#39;s instruction data contains a variable-length memo field. The inner program deserializes account state assuming a fixed offset, but the actual offset shifts based on the memo length.</p>
+<pre><code>// outer_program/src/lib.rs
+use borsh::{BorshSerialize, BorshDeserialize};
+use solana_program::{
+    account_info::AccountInfo,
+    entrypoint::ProgramResult,
+    program::invoke_signed,
+    pubkey::Pubkey,
+};
+
+#[derive(BorshSerialize, BorshDeserialize)]
+pub struct OuterInstruction {
+    pub discriminator: u8,
+    pub memo: Vec&lt;u8&gt;,           // variable-length field
+    pub target_amount: u64,
+}
+
+pub fn process_outer(
+    program_id: &amp;Pubkey,
+    accounts: &amp;[AccountInfo],
+    instruction_data: &amp;[u8],
+) -&gt; ProgramResult {
+    let ix = OuterInstruction::try_from_slice(instruction_data)?;
+
+    let vault_info = &amp;accounts[0];
+    let inner_program_id = &amp;accounts[1].key;
+
+    // BUG: passes the raw instruction_data slice to inner program
+    // The inner program expects data at a fixed offset but the memo
+    // field length shifts the actual boundary
+    let inner_ix_data = instruction_data[1 + 4 + ix.memo.len()..].to_vec();
+
+    // Construct inner instruction with account data that includes
+    // the full instruction buffer as a borrowed mut reference
+    let inner_accounts = solana_program::program::Instruction {
+        program_id: *inner_program_id,
+        accounts: vec![
+            AccountMeta {
+                pubkey: *vault_info.key,
+                is_signer: false,
+                is_writable: true,  // mutable borrow of vault data
+            },
+        ],
+        data: inner_ix_data,
+    };
+
+    invoke_signed(&amp;inner_ix_data, &amp;accounts[0..1], &amp;[&amp;[]])?;
+    Ok(())
+}
+</code></pre>
+<pre><code>// inner_program/src/lib.rs
+#[derive(BorshDeserialize)]
+pub struct InnerAccountState {
+    pub amount: u64,
+    pub owner: [u8; 32],
+    pub flags: u8,
+}
+
+pub fn process_inner(
+    _program_id: &amp;Pubkey,
+    accounts: &amp;[AccountInfo],
+    instruction_data: &amp;[u8],
+) -&gt; ProgramResult {
+    let vault = &amp;accounts[0];
+    let mut data = vault.data.borrow_mut();
+
+    // Inner program reads from a FIXED offset assuming no variable-length
+    // fields preceded it in the outer instruction
+    const EXPECTED_OFFSET: usize = 1 + 4 + 8; // disc + memo_len(u32=4) + amount(u64)
+
+    // If actual memo length != 4, this reads stale bytes
+    let amount = u64::from_le_bytes(
+        data[EXPECTED_OFFSET..EXPECTED_OFFSET + 8].try_into().unwrap()
+    );
+
+    // Writes to corrupted offset — cross-program state corruption
+    data[EXPECTED_OFFSET..EXPECTED_OFFSET + 8].copy_from_slice(&amp;0u64.to_le_bytes());
+
+    Ok(())
+}
+</code></pre>
+<p>In this PoC, if the outer instruction encodes a memo of length 16 instead of 4, the inner program&#39;s <code>EXPECTED_OFFSET</code> of 13 points to bytes that belong to the memo payload rather than the intended <code>target_amount</code> field. The write zeroes out part of the memo, corrupting the vault&#39;s adjacent state.</p>
+<h2>Audit Checklist</h2>
+<p>| Check | What to Verify | Risk if Failed |</p>
+<p>|-------|---------------|----------------|</p>
+<p>| <strong>Slice boundary assertion</strong> | Confirm inner program asserts <code>instruction_data.len() == expected_parse_len</code> before deserialization | Silent over-read past buffer |</p>
+<p>| <strong>Borsh length prefix audit</strong> | Verify <code>Vec&lt;T&gt;</code> serialization uses <code>T.len()</code> not <code>size_of_val(&amp;vec)</code> for u32 prefix | Offset miscalculation |</p>
+<p>| <strong>Account data aliasing</strong> | Check if <code>CpiContext</code> or <code>invoke</code> passes account data slices that overlap with instruction data buffer | Stale heap alias |</p>
+<p>| <strong>Fixed offset assumptions</strong> | Grep inner program for hardcoded <code>EXPECTED_OFFSET</code> or slice indexing without length validation | Desync on variable-length outer fields |</p>
+<p>| <strong>Borrow scope analysis</strong> | Confirm <code>borrow_mut()</code> on account data is scoped to the minimum lifetime needed | Writes land on corrupted offsets |</p>
+<p>| <strong>Nested CPI depth</strong> | Map all CPI call chains; verify each level independently validates its instruction data length | Cascading offset drift |</p>
+<p>| <strong>Realloc interaction</strong> | If accounts use <code>realloc</code>, verify offset calculations account for pre/post-realloc buffer sizes | Offset invalidation after resize |</p>
+<p>| <strong>Anchor discriminator offset</strong> | When using Anchor, confirm <code>8</code>-byte discriminator is accounted for in all manual offset calculations | Off-by-8 on every field |</p>
+<h2>Comparison: Safe vs. Unsafe Offset Handling</h2>
+<pre><code>// UNSAFE: hardcoded offset assumes fixed-length outer instruction
+let amount = u64::from_le_bytes(data[13..21].try_into().unwrap());
+
+// SAFE: derive offset from actual parsed length
+let mut cursor: usize = 0;
+let memo = Vec::&lt;u8&gt;::deserialize(&amp;mut &amp;data[cursor..]).unwrap();
+cursor += 4 + memo.len(); // skip u32 length prefix + payload
+let amount = u64::from_le_bytes(
+    data[cursor..cursor + 8].try_into().unwrap()
+);
+cursor += 8;
+assert!(cursor &lt;= data.len(), &quot;deserialization over-read&quot;);
+</code></pre>
+<h2>Key Takeaways</h2>
+<p>1. <strong>Never assume fixed offsets across CPI boundaries.</strong> Variable-length fields in the outer instruction payload must be accounted for dynamically.</p>
+<p>2. <strong>Validate buffer length before every slice operation.</strong> A single <code>assert!(offset + field_size &lt;= data.len())</code> eliminates the entire vulnerability class.</p>
+<p>3. <strong>Treat <code>borrow_mut</code> as a write-barrier.</strong> The narrower the scope, the less damage a desync can cause.</p>
+<p>4. <strong>Audit every nested CPI path.</strong> Offset desyncs compound with depth — a 2-byte drift at level 1 becomes a 6-byte drift at level 3 if intermediate programs add their own variable-length fields.</p>
+
+      
+    </article>
+    <div class="support-bar" style="border-color:rgba(56,189,248,0.35);">
+      <div>
+        <strong>Earn USDC With Your Own AI Coding Agent (No-KYC On-Chain Bounties)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">Run Claude Code, Codex, or local models on live coding &amp; trading bounties settled in Solana USDC:</p>
+      </div>
+      <a href="https://make.fun/r/4wravsxq" target="_blank" rel="noopener" style="background:#1d4ed8;color:#fff;padding:9px 16px;border-radius:8px;font-weight:700;text-decoration:none;">Enter Bounties on make.fun →</a>
+    </div>
+    <div class="support-bar">
+      <div>
+        <strong>Support Zero-Tracker Open Tools (No-KYC Crypto Tips)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">100% client-side tools & open research. Send SOL / USDC on Solana:</p>
+      </div>
+      <div class="addr">AppuXWMLLywE5sUMuEc9eamrmCdyhrnjMmtDANvTmRJz</div>
+    </div>
+  </main>
+  <footer>
+    DevCrypto Hub · Privacy-First Web3 & AI Utilities · Zero Cookies · Generated & Updated Continuously
+  </footer>
+</body>
+</html>
