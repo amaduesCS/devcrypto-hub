@@ -4,9 +4,9 @@
 
 在线站点：**https://shah-limon.github.io/devcrypto-hub/** ｜ RSS：**https://shah-limon.github.io/devcrypto-hub/feed.xml** ｜ AI 索引：**https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **816 款免费开发/链上/AI 计算器**、**1073 篇实战安全与无 KYC 变现蓝图**，以及 **47 套免版权游戏音乐与音效包**。
+> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **817 款免费开发/链上/AI 计算器**、**1073 篇实战安全与无 KYC 变现蓝图**，以及 **47 套免版权游戏音乐与音效包**。
 
-## 免费在线工具（已上线 816 款）
+## 免费在线工具（已上线 817 款）
 | 工具名称 | 分类 | 在线直达 |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -449,6 +449,7 @@
 | **MCP Sampling Regression Eval Harness** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/mcp-server-llm-sampling-regression-eval-harn.html) |
 | **MCP Server Config Generator & Validator** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/mcp-server-config-generator.html) |
 | **MCP Server Security Scanner & Permission Auditor** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/mcp-security-scanner.html) |
+| **MCP Manifest Security Audit Badge Generator** | `Security` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/mcp-manifest-security-audit-badge.html) |
 | **MCP Server Tool Schema & JSON-RPC Validation Audit** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/mcp-local-llm-tool-schema-jsonrpc-validation.html) |
 | **MCP Local LLM Server Context Window & Token Budget Calculator** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/mcp-local-llm-server-context-window-token-bu.html) |
 | **MCP Tool Schema & Token Budget Auditor** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/mcp-llm-tool-schema-token-budget-auditor.html) |
