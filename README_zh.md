@@ -4,9 +4,9 @@
 
 在线站点：**https://shah-limon.github.io/devcrypto-hub/** ｜ RSS：**https://shah-limon.github.io/devcrypto-hub/feed.xml** ｜ AI 索引：**https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **587 款免费开发/链上/AI 计算器**、**770 篇实战安全与无 KYC 变现蓝图**，以及 **27 套免版权游戏音乐与音效包**。
+> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **588 款免费开发/链上/AI 计算器**、**770 篇实战安全与无 KYC 变现蓝图**，以及 **27 套免版权游戏音乐与音效包**。
 
-## 免费在线工具（已上线 587 款）
+## 免费在线工具（已上线 588 款）
 | 工具名称 | 分类 | 在线直达 |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -577,6 +577,7 @@
 | **AI Context Token Waste Auditor & Context Mode Savings Calculator** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/ai-context-token-waste-auditor.html) |
 | **AI Content Ops Audit Dashboard & Daily Plan Generator** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/ai-content-ops-audit-dashboard.html) |
 | **AI Content Metrics Auditor & Experiment Planner** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/ai-content-metrics-auditor.html) |
+| **AI Agent Token Cost Per User Journey Mapper & Optimizer** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/ai-agent-token-cost-per-user-journey-mapper.html) |
 | **AI Agent Token Cost Calculator – Compare OpenAI, Anthropic & Gemini API Pricing** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/ai-agent-token-cost-calculator-openai-anthro.html) |
 | **AI Agent Revenue Model Picker & Monetization Simulator** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/ai-agent-revenue-model-picker.html) |
 | **AI Agent Revenue Case Study Extractor & Monetization Model Analyzer** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/ai-agent-revenue-case-study-extractor.html) |
