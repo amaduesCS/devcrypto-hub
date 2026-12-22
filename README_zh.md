@@ -4,9 +4,9 @@
 
 在线站点：**https://shah-limon.github.io/devcrypto-hub/** ｜ RSS：**https://shah-limon.github.io/devcrypto-hub/feed.xml** ｜ AI 索引：**https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **737 款免费开发/链上/AI 计算器**、**943 篇实战安全与无 KYC 变现蓝图**，以及 **33 套免版权游戏音乐与音效包**。
+> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **739 款免费开发/链上/AI 计算器**、**943 篇实战安全与无 KYC 变现蓝图**，以及 **33 套免版权游戏音乐与音效包**。
 
-## 免费在线工具（已上线 737 款）
+## 免费在线工具（已上线 739 款）
 | 工具名称 | 分类 | 在线直达 |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -187,6 +187,7 @@
 | **Solana CPI Account Owner & PDA Seed Collision Audit** | `Solana` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-runtime-cpi-account-owner-verificatio.html) |
 | **Solana CPI AccountInfo Privilege Escalation Audit** | `Solana` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-runtime-cpi-account-info-writable-sig.html) |
 | **Solana Account Data Realloc Zero-Init Cost Budget Audit** | `Solana` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-runtime-account-data-realloc-zero-ini.html) |
+| **Solana Rent Reclaim Portfolio Tracker — Calculate Total SOL Recoverable from Closed Accounts** | `Solana` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-rent-reclaim-portfolio-tracker.html) |
 | **Solana Rent-Exempt Lamport Cost Calculator — Account Storage & Token Accounts** | `Solana` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-rent-exemption-lamport-cost-calculato.html) |
 | **Solana Rent-Exemption & Account Lifecycle Cost Calculator** | `DevTools` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-rent-exemption-lamport-calculator-anc.html) |
 | **Solana Rent-Exempt Lamport Calculator — Account Storage Cost Estimator** | `Solana` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-rent-exemption-lamport-calculator-acc.html) |
@@ -614,6 +615,7 @@
 | **EIP-4844 Blob Gas Fee Calculator (L1 + Blob Cost Comparator)** | `EVM` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/eth-blob-gas-fee-calculator-eip-4844-blob-ba.html) |
 | **ERC-4337 Account Abstraction Gas Cost vs EOA Comparison Simulator** | `EVM` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/eth-account-abstraction-erc4337-gas-cost-com.html) |
 | **ERC-8004 On-Chain Agent Identity Registry & DID Resolver Validator** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/erc8004-onchain-agent-identity-did-resolver-.html) |
+| **ERC-4626 Vault Yield Comparison Calculator — Compare APY After Fees Across Multiple Vaults** | `DeFi` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/erc4626-vault-yield-comparison-calculator.html) |
 | **ERC-4626 Vault Cost Basis & Tax Lot Profit Calculator** | `DeFi` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/erc4626-vault-shares-cost-basis-tax-lot-prof.html) |
 | **ERC-4626 Vault Share Price Dilution Attack Simulator** | `DeFi` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/erc4626-vault-share-price-dilution-attack-si.html) |
 | **ERC-4626 Vault Fee Impact & Net APY Simulator** | `DeFi` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/erc4626-vault-fee-impact-simulator.html) |
