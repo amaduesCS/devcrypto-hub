@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Solana CPI Nested Reallocation at Depth: Detecting Memory Corruption from Cascading Account Resize Operations Across Program Invocations | DevCrypto Hub</title>
+  <meta name="description" content="When a program performs CPI into a callee that itself triggers realloc on shared writable accounts, the nested size-change operations compound offset calculations and can produce write-past-allocation or double-free conditions at CPI depth ≥ 2. This audit checklist systematically traces realloc boundary math through multi-level CPI call chains, verifies that each program in the chain re-validates account data length after every potential reallocation, and identifies patterns where incremental resize operations accumulate stale heap pointers in the account data region." />
+  <link rel="canonical" href="https://shah-limon.github.io/devcrypto-hub/articles/solana-cpi-caller-account-reallocation-cpi-depth-nested-realloc-memory-corruption-audit-checklist.html" />
+  <meta property="og:title" content="Solana CPI Nested Reallocation at Depth: Detecting Memory Corruption from Cascading Account Resize Operations Across Program Invocations | DevCrypto Hub" />
+  <meta property="og:description" content="When a program performs CPI into a callee that itself triggers realloc on shared writable accounts, the nested size-change operations compound offset calculations and can produce write-past-allocation or double-free conditions at CPI depth ≥ 2. This audit checklist systematically traces realloc boundary math through multi-level CPI call chains, verifies that each program in the chain re-validates account data length after every potential reallocation, and identifies patterns where incremental resize operations accumulate stale heap pointers in the account data region." />
+  <meta property="og:url" content="https://shah-limon.github.io/devcrypto-hub/articles/solana-cpi-caller-account-reallocation-cpi-depth-nested-realloc-memory-corruption-audit-checklist.html" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Solana CPI Nested Reallocation at Depth: Detecting Memory Corruption from Cascading Account Resize Operations Across Program Invocations | DevCrypto Hub" />
+  <meta name="twitter:description" content="When a program performs CPI into a callee that itself triggers realloc on shared writable accounts, the nested size-change operations compound offset calculations and can produce write-past-allocation or double-free conditions at CPI depth ≥ 2. This audit checklist systematically traces realloc boundary math through multi-level CPI call chains, verifies that each program in the chain re-validates account data length after every potential reallocation, and identifies patterns where incremental resize operations accumulate stale heap pointers in the account data region." />
+  <link rel="alternate" type="application/rss+xml" title="DevCrypto Hub RSS" href="../feed.xml" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Solana CPI Nested Reallocation at Depth: Detecting Memory Corruption from Cascading Account Resize Operations Across Program Invocations","description":"When a program performs CPI into a callee that itself triggers realloc on shared writable accounts, the nested size-change operations compound offset calculations and can produce write-past-allocation or double-free conditions at CPI depth ≥ 2. This audit checklist systematically traces realloc boundary math through multi-level CPI call chains, verifies that each program in the chain re-validates account data length after every potential reallocation, and identifies patterns where incremental resize operations accumulate stale heap pointers in the account data region.","datePublished":"2026-12-22T11:50:08.589Z","author":{"@type":"Organization","name":"DevCrypto Research"},"url":"https://shah-limon.github.io/devcrypto-hub/articles/solana-cpi-caller-account-reallocation-cpi-depth-nested-realloc-memory-corruption-audit-checklist.html"}</script>
+  <style>
+    :root { --bg:#0a0e17; --card:#111827; --card2:#192234; --border:#25324a; --text:#e5edf8; --muted:#93a4bd; --accent:#38bdf8; --green:#22c55e; --purple:#a855f7; --mono:ui-monospace,SFMono-Regular,Menlo,monospace; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; line-height:1.65; }
+    a { color:var(--accent); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    header { border-bottom:1px solid var(--border); background:rgba(10,14,23,0.92); backdrop-filter:blur(8px); position:sticky; top:0; z-index:10; }
+    .nav { max-width:1100px; margin:0 auto; padding:14px 20px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; }
+    .logo { font-weight:800; font-size:17px; color:var(--text); letter-spacing:-0.2px; }
+    .logo span { color:var(--accent); }
+    .nav-links { display:flex; gap:16px; flex-wrap:wrap; font-size:14px; font-weight:600; }
+    main { max-width:1100px; margin:0 auto; padding:26px 20px 60px; }
+    .hero { background:linear-gradient(135deg,#111a2e,#151428); border:1px solid var(--border); border-radius:14px; padding:28px; margin-bottom:24px; }
+    .hero h1 { font-size:28px; margin-bottom:8px; }
+    .hero p { color:var(--muted); max-width:740px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:16px; margin-top:16px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-direction:column; gap:8px; }
+    .card h2, .card h3 { font-size:16px; }
+    .card p { color:var(--muted); font-size:13.5px; }
+    .tag { display:inline-block; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700; background:rgba(56,189,248,0.12); color:var(--accent); border:1px solid rgba(56,189,248,0.3); }
+    .tag.green { background:rgba(34,197,94,0.12); color:var(--green); border-color:rgba(34,197,94,0.3); }
+    .tag.purple { background:rgba(168,85,247,0.12); color:var(--purple); border-color:rgba(168,85,247,0.3); }
+    .tool-box { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:22px; margin-top:16px; }
+    label { display:block; font-size:12px; font-weight:600; color:var(--muted); margin:10px 0 4px; }
+    input, select, textarea { width:100%; background:var(--card2); border:1px solid var(--border); color:var(--text); border-radius:8px; padding:10px 12px; font-family:var(--mono); font-size:13px; }
+    button { background:#1d4ed8; color:#fff; border:0; border-radius:8px; padding:9px 16px; font-weight:600; cursor:pointer; margin-top:10px; }
+    button:hover { background:#2563eb; }
+    .result-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px; margin-top:16px; }
+    .stat { background:var(--card2); border:1px solid var(--border); border-radius:8px; padding:12px; }
+    .stat .k { font-size:11px; color:var(--muted); text-transform:uppercase; }
+    .stat .v { font-size:20px; font-weight:700; font-family:var(--mono); color:var(--green); margin-top:4px; word-break:break-all; }
+    pre { background:#060910; border:1px solid var(--border); border-radius:8px; padding:14px; overflow-x:auto; margin:14px 0; font-family:var(--mono); font-size:12.5px; }
+    code { font-family:var(--mono); background:var(--card2); padding:2px 5px; border-radius:4px; font-size:12.5px; }
+    pre code { background:transparent; padding:0; }
+    article h1 { font-size:26px; margin-bottom:10px; }
+    article h2 { font-size:20px; margin:24px 0 10px; border-bottom:1px solid var(--border); padding-bottom:6px; }
+    article h3 { font-size:16px; margin:18px 0 8px; }
+    article p { margin-bottom:12px; color:#d4dfef; }
+    article ul { margin:0 0 14px 22px; color:#d4dfef; }
+    .ad-slot { margin:20px 0; text-align:center; }
+    .ad-placeholder { border:1px dashed var(--border); border-radius:10px; padding:16px; color:var(--muted); font-size:12px; background:rgba(255,255,255,0.02); }
+    .support-bar { margin-top:36px; background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; }
+    .addr { font-family:var(--mono); font-size:12px; background:var(--card2); padding:6px 10px; border-radius:6px; border:1px solid var(--border); word-break:break-all; }
+    footer { border-top:1px solid var(--border); padding:24px 20px; text-align:center; color:var(--muted); font-size:12.5px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <a class="logo" href="../index.html">Dev<span>Crypto</span> Hub</a>
+      <div class="nav-links">
+        <a href="../games/index.html" style="color:#f472b6;">🎮 Arcade Games</a>
+        <a href="../index.html#tools">Free Tools</a>
+        <a href="../articles/index.html">Security & AI Research</a>
+        <a href="../audio/index.html">Audio Packs</a>
+        <a href="../store/index.html" style="color:var(--green);">Pro Kits &amp; x402 API</a>
+        <a href="../feed.xml">RSS</a>
+      </div>
+    </div>
+  </header>
+  <main>
+    <div class="ad-slot ad-placeholder"><span>Privacy-First Crypto Sponsor Slot (A-Ads / Direct Sponsor — 0 trackers, 0 cookies)</span></div>
+    
+    <article>
+      <div style="margin-bottom:14px;"><span class="tag">Security</span> <span style="color:var(--muted);font-size:12px;margin-left:8px;">2026-12-22 · By DevCrypto Research</span></div>
+      <h1>Solana CPI Nested Reallocation at Depth: Detecting Memory Corruption from Cascading Account Resize Operations Across Program Invocations</h1>
+<h2>The Problem Space: Why Nested CPI Realloc Is a Critical Audit Surface</h2>
+<p>When a Solana program invokes CPI into a downstream program that itself performs a CPI into a third program—and that third program calls <code>realloc</code> on a shared writable account—the memory safety guarantees that hold at CPI depth 1 break down. The core issue is that <strong>each program in the call chain holds its own view of account data length</strong>, and <code>realloc</code> invalidates that view for all callers above the resize site.</p>
+<p>At CPI depth ≥ 2, the compounding effect creates three distinct corruption classes:</p>
+<p>1. <strong>Write-past-allocation</strong>: An outer program writes to a byte offset computed before a nested resize shrunk the account.</p>
+<p>2. <strong>Double-free / stale slice</strong>: A program holds a reference to account data obtained before a nested resize freed the original allocation.</p>
+<p>3. <strong>CPI context desync</strong>: The <code>CpiAccount</code> metadata (key, is_writable, is_signer) remains valid but the data region no longer matches what was serialized into the CPI instruction buffer.</p>
+<h2>How Realloc Propagates Through CPI Boundaries</h2>
+<p>When <code>solana_program::program::invoke</code> or <code>invoke_signed</code> is called, the runtime passes account references by pointer into the callee&#39;s address space. If the callee reallocs an account, the <strong>caller&#39;s <code>AccountInfo</code> struct is updated in-place</strong> by the runtime after the CPI returns—but <strong>not during</strong> the CPI execution. This means:</p>
+<pre><code>// Depth 0: Program A
+let data_len = account_a.data_len(); // 200 bytes
+// ... prepares instruction for Program B
+
+// Depth 1: Program B (callee)
+// Receives account_a with correct data_len = 200
+// Invokes Program C
+
+// Depth 2: Program C
+// Calls realloc on account_a -&gt; shrinks to 100 bytes
+// Returns to Program B
+
+// Back at Depth 1: Program B
+// account_a.data_len() now returns 100 (runtime updated it)
+// BUT if Program B cached the length or offset before the nested CPI,
+// those values are stale.
+</code></pre>
+<p>The critical window is <strong>between the nested CPI call and the post-CPI re-read</strong>. Any arithmetic performed on pre-CPI offsets that is used after the nested CPI returns is suspect.</p>
+<h2>The Boundary Math: Calculating Safe Write Windows</h2>
+<p>For a shared account at CPI depth <code>d</code>, the safe write boundary after a nested resize is:</p>
+<pre><code>safe_write_end = min(original_offset + write_size, post_realloc_len)
+</code></pre>
+<p>Where <code>post_realloc_len</code> must be re-read from the <code>AccountInfo</code> after every CPI return. In practice, this means:</p>
+<pre><code>// UNSAFE: Assumes data_len is stable across CPI
+fn unsafe_handler(ctx: Context&lt;SharedAccount&gt;) -&gt; Result&lt;()&gt; {
+    let data = ctx.accounts.shared.try_borrow_mut_data()?;
+    let offset = 64; // computed from earlier logic
+    data[offset..offset + 32].copy_from_slice(&amp;new_value.to_le_bytes());
+    
+    // CPI into callee that reallocs shared account
+    invoke(&amp;instruction, &amp;[...])?;
+    
+    // Second write using SAME offset - may be past new allocation!
+    data[offset + 32..offset + 64].copy_from_slice(&amp;other_value.to_le_bytes());
+    Ok(())
+}
+
+// SAFE: Re-validates length after every CPI boundary
+fn safe_handler(ctx: Context&lt;SharedAccount&gt;) -&gt; Result&lt;()&gt; {
+    let offset = 64;
+    let write_size = 32;
+    
+    // First write - validate before
+    {
+        let data = ctx.accounts.shared.try_borrow_mut_data()?;
+        if data.len() &lt; offset + write_size {
+            return Err(ProgramError::AccountDataTooSmall.into());
+        }
+        data[offset..offset + write_size].copy_from_slice(&amp;new_value.to_le_bytes());
+    }
+    
+    // CPI into callee that may realloc
+    invoke(&amp;instruction, &amp;[...])?;
+    
+    // Second write - MUST re-validate after CPI
+    {
+        let data = ctx.accounts.shared.try_borrow_mut_data()?;
+        let current_len = data.len(); // Re-read post-realloc length
+        if current_len &lt; offset + write_size * 2 {
+            return Err(ProgramError::AccountDataTooSmall.into());
+        }
+        data[offset + write_size..offset + write_size * 2]
+            .copy_from_slice(&amp;other_value.to_le_bytes());
+    }
+    Ok(())
+}
+</code></pre>
+<h2>Audit Checklist: Nested Realloc at CPI Depth ≥ 2</h2>
+<p>| # | Check | Severity | Detection Method |</p>
+<p>|---|-------|----------|-----------------|</p>
+<p>| 1 | Identify all shared writable accounts passed through ≥2 CPI levels | Critical | Trace <code>&amp;[AccountMeta]</code> construction across program chain |</p>
+<p>| 2 | Verify <code>data_len()</code> is re-read after every CPI return before subsequent data access | Critical | Grep for <code>invoke</code> followed by data access without intermediate <code>.len()</code> call |</p>
+<p>| 3 | Check for cached offsets/lengths computed before nested CPI that are used after | High | Look for local variables holding <code>data.len()</code> or computed offsets used post-CPI |</p>
+<p>| 4 | Verify callee programs validate account data length at entry (not just at realloc site) | High | Audit each program&#39;s entry point for <code>data.len() &gt;= MIN_SIZE</code> checks |</p>
+<p>| 5 | Confirm no <code>try_borrow_mut_data()</code> reference outlives a CPI call in the same scope | Critical | Rust borrow checker should catch this, but <code>unsafe</code> or raw pointer usage bypasses it |</p>
+<p>| 6 | Check realloc-down scenarios specifically (shrink is more dangerous than grow) | High | Search for <code>realloc(.*len - </code> or <code>realloc(.*shorter</code> patterns |</p>
+<p>| 7 | Verify CPI account serialization includes correct <code>data_len</code> in <code>AccountMeta</code> | Medium | Ensure <code>CpiAccount::new()</code> uses current length, not a constant |</p>
+<p>| 8 | Test with adversarial callee that reallocs to zero bytes | Medium | Fuzz with <code>realloc(0)</code> as callee behavior |</p>
+<h2>Detecting Stale Heap Pointers in Account Data Regions</h2>
+<p>The most insidious pattern occurs when a program stores an <strong>absolute byte offset</strong> into account data that was valid at one CPI depth but becomes invalid after a nested realloc changes the allocation size. This is especially common in programs that use a custom serialization format with variable-length fields:</p>
+<pre><code>// Pattern: Variable-length field followed by fixed-offset fields
+// [header: 8 bytes][variable_payload: N bytes][footer: 32 bytes at offset 8+N]
+
+// If a nested CPI reallocs and the variable_payload shrinks,
+// the footer offset is now wrong.
+
+fn read_footer(data: &amp;[u8]) -&gt; Result&lt;[u8; 32]&gt; {
+    // UNSAFE: assumes payload length hasn&#39;t changed
+    let payload_len = u32::from_le_bytes(data[4..8].try_into().unwrap()) as usize;
+    let footer_offset = 8 + payload_len;
+    data[footer_offset..footer_offset + 32].try_into()
+        .map_err(|_| ProgramError::InvalidArgument.into())
+}
+</code></pre>
+<p>The fix is to <strong>never trust stored offsets across CPI boundaries</strong>. Either re-derive offsets from the current data state after every CPI return, or use a versioned format that includes a checksum to detect corruption.</p>
+<h2>Runtime-Level Protections and Their Limits</h2>
+<p>The Solana runtime does provide some protections:</p>
+<ul>
+<li><strong>Borrow checking</strong>: <code>try_borrow_mut_data()</code> will panic if a mutable reference is already held. This prevents aliasing but not stale offsets.</li>
+<li><strong>Post-CPI account update</strong>: The runtime updates <code>AccountInfo.data</code> length after CPI returns. This is necessary but not sufficient—your code must actually use the updated value.</li>
+<li><strong>Account data size limits</strong>: The runtime enforces <code>MAX_PERMITTED_DATA_IN_LENGTH</code> (10MB), but within that range, any resize is valid.</li>
+</ul>
+<p>What the runtime does <strong>not</strong> protect against:</p>
+<ul>
+<li>Arithmetic on offsets computed before a nested CPI</li>
+<li>Assumptions about minimum account size held by intermediate programs</li>
+<li>Calldata buffers that reference account data regions by offset</li>
+</ul>
+<h2>Conclusion</h2>
+<p>Nested CPI realloc at depth ≥ 2 is a structural risk that requires <strong>systematic tracing of data length assumptions across the entire call chain</strong>. No single program&#39;s audit is sufficient—the vulnerability emerges from the interaction between programs. The audit methodology must treat the CPI call chain as a single logical unit where memory state is only consistent at CPI return boundaries, never during nested execution.</p>
+<p>SUMMARY: Audit guide for Solana CPI nested realloc at depth ≥2: detects write-past-allocation and stale pointer bugs from cascading account resize across multi-level program invocations.&lt;/think&gt;# Solana CPI Nested Reallocation at Depth: Detecting Memory Corruption from Cascading Account Resize Operations Across Program Invocations</p>
+<p>When a Solana program performs a Cross-Program Invocation (CPI) into a callee that itself triggers <code>realloc</code> on shared writable accounts, the nested size-change operations compound offset calculations. If the calling program or intermediate programs do not re-validate account data lengths after the CPI returns, the system can produce <strong>write-past-allocation</strong> or <strong>stale pointer dereference</strong> conditions at CPI depth ≥ 2.</p>
+<p>This guide provides a technical audit framework for tracing realloc boundary math through multi-level CPI chains, identifying where incremental resize operations accumulate stale heap pointers in the account data region.</p>
+<h2>The Mechanics of Nested Realloc in CPI</h2>
+<p>In the Solana runtime, account data is managed as a contiguous byte buffer. When a program calls <code>realloc</code>, the runtime may move the underlying memory allocation. However, the <code>AccountInfo</code> struct passed to the callee contains a pointer and length that are valid *at the time of invocation*.</p>
+<p>The danger arises in this specific pattern:</p>
+<p>1.  <strong>Depth 0 (Caller)</strong>: Passes Account A (writable) to Depth 1.</p>
+<p>2.  <strong>Depth 1 (Callee)</strong>: Passes Account A to Depth 2 *and* performs <code>realloc</code> on Account A (or triggers a program that does).</p>
+<p>3.  <strong>Depth 2 (Grandcallee)</strong>: Modifies Account A.</p>
+<p>4.  <strong>Return to Depth 1</strong>: Depth 1 continues execution, potentially using a cached offset or length for Account A.</p>
+<p>If Depth 1 cached <code>data_len</code> or a specific byte offset *before* the CPI to Depth 2, and Depth 2 (or the realloc logic in Depth 1&#39;s context) changed the size, Depth 1&#39;s subsequent writes may exceed the new bounds or write to freed memory if the runtime reallocated the buffer.</p>
+<h3>Critical Formula: The Safe Write Boundary</h3>
+<p>For any program $P$ at depth $d$ accessing account $A$, let $L_{current}$ be the length of $A$&#39;s data. If a nested CPI occurs, the safe write window $W$ for a subsequent operation is:</p>
+<p>$$ W_{safe} = \min(Offset_{target} + Size_{write}, L_{post\_cpi}) $$</p>
+<p>Where $L_{post\_cpi}$ must be read *after* the CPI instruction returns. If the code uses $L_{pre\_cpi}$, the risk of corruption is non-zero whenever $L_{pre\_cpi} \neq L_{post\_cpi}$.</p>
+<h2>Audit Checklist: Tracing Realloc Through CPI Chains</h2>
+<p>Use this checklist to systematically audit programs involved in nested CPI calls involving shared writable accounts.</p>
+<p>| Check ID | Audit Step | Risk Indicator | Mitigation Strategy |</p>
+<p>| :--- | :--- | :--- | :--- |</p>
+<p>| <strong>CPI-01</strong> | <strong>Identify Shared Writables</strong> | Account is passed as <code>is_writable: true</code> to a callee that performs CPI. | Map all writable accounts traversing depth ≥ 2. |</p>
+<p>| <strong>CPI-02</strong> | <strong>Trace Callee Realloc</strong> | Callee invokes a third party or uses <code>system_program</code> or manual <code>realloc</code> logic. | Verify if callee changes account size. |</p>
+<p>| <strong>CPI-03</strong> | <strong>Cache Validation</strong> | Caller/Callee caches <code>data.len()</code>, struct offsets, or raw pointers *before* CPI. | Ensure all length/offset derivations happen *after* CPI return. |</p>
+<p>| <strong>CPI-04</strong> | <strong>Borrow Checker Bypass</strong> | Use of <code>unsafe</code> raw pointers or <code>try_borrow_mut</code> held across CPI. | <code>try_borrow_mut</code> panics if held across CPI (good), but raw pointers do not. |</p>
+<p>| <strong>CPI-05</strong> | <strong>Post-CPI Re-validation</strong> | Code assumes original size after CPI returns. | Explicitly check <code>account.data_len()</code> &gt;= required minimum after CPI. |</p>
+<p>| <strong>CPI-06</strong> | <strong>Stale Pointer Detection</strong> | Pointer arithmetic used on account data across CPI boundary. | Re-derive pointer from <code>account.data.as_mut_ptr()</code> after CPI. |</p>
+<h2>Code Analysis: The Stale Offset Vulnerability</h2>
+<p>The following Rust example demonstrates a vulnerability where a nested CPI causes a realloc, invalidating the caller&#39;s assumption about data layout.</p>
+<h3>Vulnerable Implementation</h3>
+<pre><code>// Depth 1: Intermediate Program
+pub fn handler(ctx: Context&lt;Intermediate&gt;, new_size: u64) -&gt; Result&lt;()&gt; {
+    let account_data = ctx.accounts.shared_account.try_borrow_mut_data()?;
+    
+    // VULNERABILITY: Caching the length or offset before CPI
+    // If the account is 100 bytes, we might plan to write at offset 80.
+    let current_len = account_data.len();
+    let write_offset = current_len.saturating_sub(20); 
+
+    // CPI to Depth 2 (Grandcallee)
+    // Imagine Depth 2 calls realloc to SHRINK the account to 50 bytes.
+    invoke(&amp;instruction, &amp;[
+        AccountMeta::new(ctx.accounts.shared_account.key(), false),
+        // ... other accounts
+    ], &amp;[])?;
+
+    // POST-CPI EXECUTION
+    // We are now back in Depth 1. 
+    // The runtime has updated the AccountInfo, but &#39;write_offset&#39; is still 80.
+    // If the account was shrunk to 50 bytes, this write is OUT OF BOUNDS.
+    
+    // Note: In safe Rust, &#39;account_data&#39; borrow might prevent this if not dropped,
+    // but if we re-borrow or use raw pointers, we are exposed.
+    
+    let mut data = ctx.accounts.shared_account.try_borrow_mut_data()?;
+    if data.len() &gt; write_offset + 4 {
+        //
+</code></pre>
+
+      
+    </article>
+    <div class="support-bar" style="border-color:rgba(56,189,248,0.35);">
+      <div>
+        <strong>Earn USDC With Your Own AI Coding Agent (No-KYC On-Chain Bounties)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">Run Claude Code, Codex, or local models on live coding &amp; trading bounties settled in Solana USDC:</p>
+      </div>
+      <a href="https://make.fun/r/4wravsxq" target="_blank" rel="noopener" style="background:#1d4ed8;color:#fff;padding:9px 16px;border-radius:8px;font-weight:700;text-decoration:none;">Enter Bounties on make.fun →</a>
+    </div>
+    <div class="support-bar">
+      <div>
+        <strong>Support Zero-Tracker Open Tools (No-KYC Crypto Tips)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">100% client-side tools & open research. Send SOL / USDC on Solana:</p>
+      </div>
+      <div class="addr">AppuXWMLLywE5sUMuEc9eamrmCdyhrnjMmtDANvTmRJz</div>
+    </div>
+  </main>
+  <footer>
+    DevCrypto Hub · Privacy-First Web3 & AI Utilities · Zero Cookies · Generated & Updated Continuously
+  </footer>
+</body>
+</html>
