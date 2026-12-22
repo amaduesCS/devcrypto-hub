@@ -4,9 +4,9 @@
 
 在线站点：**https://shah-limon.github.io/devcrypto-hub/** ｜ RSS：**https://shah-limon.github.io/devcrypto-hub/feed.xml** ｜ AI 索引：**https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **526 款免费开发/链上/AI 计算器**、**712 篇实战安全与无 KYC 变现蓝图**，以及 **25 套免版权游戏音乐与音效包**。
+> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **528 款免费开发/链上/AI 计算器**、**712 篇实战安全与无 KYC 变现蓝图**，以及 **25 套免版权游戏音乐与音效包**。
 
-## 免费在线工具（已上线 526 款）
+## 免费在线工具（已上线 528 款）
 | 工具名称 | 分类 | 在线直达 |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -157,6 +157,7 @@
 | **Solana Post-Quantum Anchor Migration Validator — Check TxV2 & Off-Curve ATA Compatibility** | `Solana` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-post-quantum-anchor-migration-validator.html) |
 | **Solana MEV Priority Fee & Jito Tip Breakeven Calculator** | `DeFi` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-mev-priority-fee-tip-breakeven-calcul.html) |
 | **Solana MEV Bundle Profit & Tip Calculator** | `DeFi` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-mev-jito-tip-floor-priority-fee-bundl.html) |
+| **Solana Jito Tip Floor & Net MEV Profit Calculator** | `DeFi` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-mev-jito-tip-floor-net-profit-calcula.html) |
 | **Solana MEV Tip Floor vs Priority Fee Breakeven Calculator** | `DeFi` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-mev-jito-tip-floor-bribe-vs-priority-.html) |
 | **Solana Jito Bundle Tip Floor & Priority Fee Simulator** | `Solana` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-jito-bundle-tip-floor-priority-fee-si.html) |
 | **Solana Jito Bundle Tip Floor & Bribe Yield Calculator** | `DeFi` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-jito-bundle-tip-floor-bribe-yield-cal.html) |
@@ -528,6 +529,7 @@
 | **AI Agent Guardrail Failure Simulator & Edge-Case Tester** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/ai-agent-guardrail-failure-simulator.html) |
 | **AI Agent Guardrail Compliance Checker – Test & Score Your Agent's Safety Rules** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/ai-agent-guardrail-compliance-checker.html) |
 | **AI Agent Guardrail Audit Log Generator & Compliance Checker** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/ai-agent-guardrail-audit-log-generator.html) |
+| **AI Agent Fleet Deployment Cost Estimator** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/ai-agent-fleet-deployment-cost-estimator.html) |
 | **AI Agent Fleet Cost Optimizer & Model Router Calculator** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/ai-agent-fleet-cost-optimizer.html) |
 | **AI Agent Fleet Cost Simulator & Guardrail Audit Pack Generator** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/ai-agent-fleet-cost-guardrail-audit-pack.html) |
 | **AI Agent Fleet Cost Calculator – Estimate Monthly Spend for Multi-Agent Workflows** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/ai-agent-fleet-cost-calculator.html) |
