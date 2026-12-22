@@ -4,9 +4,9 @@
 
 라이브 사이트: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah-limon.github.io/devcrypto-hub/feed.xml** | AI 인덱스: **https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% 브라우저 로컬 실행 · 로그인/쿠키 없음. **800개 개발자 유틸리티**, **1038개 보안·AI 수익화 가이드**, **40개 로열티 프리 오디오 팩** 무료 제공.
+> 100% 브라우저 로컬 실행 · 로그인/쿠키 없음. **801개 개발자 유틸리티**, **1038개 보안·AI 수익화 가이드**, **40개 로열티 프리 오디오 팩** 무료 제공.
 
-## 무료 온라인 도구 (800개 라이브)
+## 무료 온라인 도구 (801개 라이브)
 - **[Solana Lamports, SOL & Priority Fee Calculator](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html)** (`Solana`) — Convert SOL to Lamports, estimate Solana compute unit priority fees in micro-lamports, and calculate USD cost instantly.
 - **[EVM Wei / Gwei / ETH & Gas Cost Calculator](https://shah-limon.github.io/devcrypto-hub/tools/evm-gas-calculator.html)** (`EVM / Solidity`) — Convert Wei, Gwei, and ETH accurately and estimate EIP-1559 Ethereum, Base, and Arbitrum transaction gas costs.
 - **[DeFi Impermanent Loss & APY/APR Compounding Calculator](https://shah-limon.github.io/devcrypto-hub/tools/defi-il-calculator.html)** (`DeFi Math`) — Simulate Uniswap v2/v3 / Raydium 50-50 liquidity pool impermanent loss vs HODL and compute exact daily compounding APY.
@@ -764,6 +764,7 @@
 - **[AI Agent Anomaly Detector - Deterministic Output Validator](https://shah-limon.github.io/devcrypto-hub/tools/ai-anomaly-detector.html)** (`AI Agents`) — Paste AI agent outputs and get deterministic anomaly scores for hallucination, drift, and rule violations — zero backend, pure JS.
 - **[AI Agent Token Cost Per User Journey Mapper & Optimizer](https://shah-limon.github.io/devcrypto-hub/tools/ai-agent-token-cost-per-user-journey-mapper.html)** (`AI Agents`) — Map every step in your AI agent's user journey, calculate cumulative token costs per path, and identify the most expensive branches to optimize—free client-side tool.
 - **[AI Agent Token Cost Calculator – Compare OpenAI, Anthropic & Gemini API Pricing](https://shah-limon.github.io/devcrypto-hub/tools/ai-agent-token-cost-calculator-openai-anthro.html)** (`AI Agents`) — Calculate and compare real API costs for GPT-4o, Claude 3.5 Sonnet, Gemini 1.5 Pro, and more by token usage, context window size, and monthly agent call volume – no signup required.
+- **[AI Agent Skill Pack Pricing & ROI Calculator](https://shah-limon.github.io/devcrypto-hub/tools/ai-agent-skill-pack-pricing-calculator.html)** (`AI Agents`) — Calculate optimal one-time license pricing and projected ROI for packaging and selling AI agent skill packs.
 - **[AI Agent Skill Monetization Calculator & Pricing Simulator](https://shah-limon.github.io/devcrypto-hub/tools/ai-agent-skill-monetization-calculator.html)** (`AI Agents`) — Calculate potential revenue, break-even points, and optimal pricing for selling AI agent skills, templates, or micro-SaaS tools.
 - **[AI Agent Sandbox Resource Estimator - Size Your Agent Fleet](https://shah-limon.github.io/devcrypto-hub/tools/ai-agent-sandbox-estimator.html)** (`AI Agents`) — Estimate VPS/cloud resources needed for a fleet of AI agents based on workload profile
 - **[AI Agent Revenue Model Picker & Monetization Simulator](https://shah-limon.github.io/devcrypto-hub/tools/ai-agent-revenue-model-picker.html)** (`AI Agents`) — Instantly discover which monetization model fits your AI agent — compare 12 revenue strategies with projected income, effort, and scalability scores in one interactive tool.
