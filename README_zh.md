@@ -4,9 +4,9 @@
 
 在线站点：**https://shah-limon.github.io/devcrypto-hub/** ｜ RSS：**https://shah-limon.github.io/devcrypto-hub/feed.xml** ｜ AI 索引：**https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **756 款免费开发/链上/AI 计算器**、**963 篇实战安全与无 KYC 变现蓝图**，以及 **33 套免版权游戏音乐与音效包**。
+> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **757 款免费开发/链上/AI 计算器**、**963 篇实战安全与无 KYC 变现蓝图**，以及 **33 套免版权游戏音乐与音效包**。
 
-## 免费在线工具（已上线 756 款）
+## 免费在线工具（已上线 757 款）
 | 工具名称 | 分类 | 在线直达 |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -270,6 +270,7 @@
 | **Solana Account Closure Rent Lamport Consistency Audit** | `Security` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-account-closure-rent-lamport-rent-rec.html) |
 | **Solana Account-Close Rent Reclaim Simulator** | `Solana` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-account-close-rent-reclaim-drain-cpi-.html) |
 | **Small VPS OOM Prevention Calculator - Swap/zram Sizing Tool** | `DevTools` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/small-vps-oom-prevention-calculator.html) |
+| **Skills.sh Poisoning Scanner — Detect Fake AI Agent Skills** | `Security` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/skills-sh-poisoning-scanner.html) |
 | **Skill Dependency Supply Chain Risk Checker** | `Security` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/skill-supply-chain-checker.html) |
 | **AI Skill Supply Chain Poison Checker** | `Security` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/skill-poison-checker.html) |
 | **Regex to TypeScript/Zod Runtime Validator Generator** | `DevTools` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/regex-to-typescript-zod-runtime-type-validat.html) |
