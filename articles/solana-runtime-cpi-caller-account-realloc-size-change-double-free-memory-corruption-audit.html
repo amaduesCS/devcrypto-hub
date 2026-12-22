@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Solana CPI Account Reallocation Size Shrink Double-Free and RefCell Borrow Conflict During Cross-Program Execution | DevCrypto Hub</title>
+  <meta name="description" content="Deep audit of Solana CPI realloc shrink causing RefCell double-borrow panics and stale pointer dereference, covering Anchor realloc constraints and BPF heap free-on-shrink behavior." />
+  <link rel="canonical" href="https://shah-limon.github.io/devcrypto-hub/articles/solana-runtime-cpi-caller-account-realloc-size-change-double-free-memory-corruption-audit.html" />
+  <meta property="og:title" content="Solana CPI Account Reallocation Size Shrink Double-Free and RefCell Borrow Conflict During Cross-Program Execution | DevCrypto Hub" />
+  <meta property="og:description" content="Deep audit of Solana CPI realloc shrink causing RefCell double-borrow panics and stale pointer dereference, covering Anchor realloc constraints and BPF heap free-on-shrink behavior." />
+  <meta property="og:url" content="https://shah-limon.github.io/devcrypto-hub/articles/solana-runtime-cpi-caller-account-realloc-size-change-double-free-memory-corruption-audit.html" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Solana CPI Account Reallocation Size Shrink Double-Free and RefCell Borrow Conflict During Cross-Program Execution | DevCrypto Hub" />
+  <meta name="twitter:description" content="Deep audit of Solana CPI realloc shrink causing RefCell double-borrow panics and stale pointer dereference, covering Anchor realloc constraints and BPF heap free-on-shrink behavior." />
+  <link rel="alternate" type="application/rss+xml" title="DevCrypto Hub RSS" href="../feed.xml" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Solana CPI Account Reallocation Size Shrink Double-Free and RefCell Borrow Conflict During Cross-Program Execution","description":"Deep audit of Solana CPI realloc shrink causing RefCell double-borrow panics and stale pointer dereference, covering Anchor realloc constraints and BPF heap free-on-shrink behavior.","datePublished":"2026-12-22T07:03:40.639Z","author":{"@type":"Organization","name":"DevCrypto Research"},"url":"https://shah-limon.github.io/devcrypto-hub/articles/solana-runtime-cpi-caller-account-realloc-size-change-double-free-memory-corruption-audit.html"}</script>
+  <style>
+    :root { --bg:#0a0e17; --card:#111827; --card2:#192234; --border:#25324a; --text:#e5edf8; --muted:#93a4bd; --accent:#38bdf8; --green:#22c55e; --purple:#a855f7; --mono:ui-monospace,SFMono-Regular,Menlo,monospace; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; line-height:1.65; }
+    a { color:var(--accent); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    header { border-bottom:1px solid var(--border); background:rgba(10,14,23,0.92); backdrop-filter:blur(8px); position:sticky; top:0; z-index:10; }
+    .nav { max-width:1100px; margin:0 auto; padding:14px 20px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; }
+    .logo { font-weight:800; font-size:17px; color:var(--text); letter-spacing:-0.2px; }
+    .logo span { color:var(--accent); }
+    .nav-links { display:flex; gap:16px; flex-wrap:wrap; font-size:14px; font-weight:600; }
+    main { max-width:1100px; margin:0 auto; padding:26px 20px 60px; }
+    .hero { background:linear-gradient(135deg,#111a2e,#151428); border:1px solid var(--border); border-radius:14px; padding:28px; margin-bottom:24px; }
+    .hero h1 { font-size:28px; margin-bottom:8px; }
+    .hero p { color:var(--muted); max-width:740px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:16px; margin-top:16px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-direction:column; gap:8px; }
+    .card h2, .card h3 { font-size:16px; }
+    .card p { color:var(--muted); font-size:13.5px; }
+    .tag { display:inline-block; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700; background:rgba(56,189,248,0.12); color:var(--accent); border:1px solid rgba(56,189,248,0.3); }
+    .tag.green { background:rgba(34,197,94,0.12); color:var(--green); border-color:rgba(34,197,94,0.3); }
+    .tag.purple { background:rgba(168,85,247,0.12); color:var(--purple); border-color:rgba(168,85,247,0.3); }
+    .tool-box { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:22px; margin-top:16px; }
+    label { display:block; font-size:12px; font-weight:600; color:var(--muted); margin:10px 0 4px; }
+    input, select, textarea { width:100%; background:var(--card2); border:1px solid var(--border); color:var(--text); border-radius:8px; padding:10px 12px; font-family:var(--mono); font-size:13px; }
+    button { background:#1d4ed8; color:#fff; border:0; border-radius:8px; padding:9px 16px; font-weight:600; cursor:pointer; margin-top:10px; }
+    button:hover { background:#2563eb; }
+    .result-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px; margin-top:16px; }
+    .stat { background:var(--card2); border:1px solid var(--border); border-radius:8px; padding:12px; }
+    .stat .k { font-size:11px; color:var(--muted); text-transform:uppercase; }
+    .stat .v { font-size:20px; font-weight:700; font-family:var(--mono); color:var(--green); margin-top:4px; word-break:break-all; }
+    pre { background:#060910; border:1px solid var(--border); border-radius:8px; padding:14px; overflow-x:auto; margin:14px 0; font-family:var(--mono); font-size:12.5px; }
+    code { font-family:var(--mono); background:var(--card2); padding:2px 5px; border-radius:4px; font-size:12.5px; }
+    pre code { background:transparent; padding:0; }
+    article h1 { font-size:26px; margin-bottom:10px; }
+    article h2 { font-size:20px; margin:24px 0 10px; border-bottom:1px solid var(--border); padding-bottom:6px; }
+    article h3 { font-size:16px; margin:18px 0 8px; }
+    article p { margin-bottom:12px; color:#d4dfef; }
+    article ul { margin:0 0 14px 22px; color:#d4dfef; }
+    .ad-slot { margin:20px 0; text-align:center; }
+    .ad-placeholder { border:1px dashed var(--border); border-radius:10px; padding:16px; color:var(--muted); font-size:12px; background:rgba(255,255,255,0.02); }
+    .support-bar { margin-top:36px; background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; }
+    .addr { font-family:var(--mono); font-size:12px; background:var(--card2); padding:6px 10px; border-radius:6px; border:1px solid var(--border); word-break:break-all; }
+    footer { border-top:1px solid var(--border); padding:24px 20px; text-align:center; color:var(--muted); font-size:12.5px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <a class="logo" href="../index.html">Dev<span>Crypto</span> Hub</a>
+      <div class="nav-links">
+        <a href="../index.html#tools">Free Tools</a>
+        <a href="../articles/index.html">Security & AI Research</a>
+        <a href="../audio/index.html">Audio Packs</a>
+        <a href="../store/index.html" style="color:var(--green);">Pro Kits &amp; x402 API</a>
+        <a href="../feed.xml">RSS</a>
+      </div>
+    </div>
+  </header>
+  <main>
+    <div class="ad-slot ad-placeholder"><span>Privacy-First Crypto Sponsor Slot (A-Ads / Direct Sponsor — 0 trackers, 0 cookies)</span></div>
+    
+    <article>
+      <div style="margin-bottom:14px;"><span class="tag">Security</span> <span style="color:var(--muted);font-size:12px;margin-left:8px;">2026-12-22 · By DevCrypto Research</span></div>
+      <h1>Solana CPI Account Reallocation Size Shrink Double-Free and RefCell Borrow Conflict During Cross-Program Execution</h1>
+<h2>The Core Problem</h2>
+<p>When a Solana program performs a cross-program invocation (CPI) and the callee shrinks a realloc&#39;d account&#39;s data length, the caller&#39;s in-memory representation of that account can become catastrophically stale. This is not a theoretical concern—it manifests as either a <code>RefCell</code> double-borrow panic or a silent stale-pointer dereference into deallocated BPF heap memory, depending on the serialization path taken.</p>
+<p>The root cause is a lifetime mismatch: the caller holds a <code>&amp;mut [u8]</code> slice (or an Anchor <code>AccountInfo</code> wrapper backed by <code>RefCell</code>) pointing into the original allocation, while the callee&#39;s <code>realloc</code> to a smaller size triggers the BPF heap allocator to either partially free or relocate the backing buffer. After the CPI returns, any write through the caller&#39;s stale reference corrupts the heap metadata or adjacent allocations.</p>
+<h2>How the BPF Heap Allocator Handles Shrink</h2>
+<p>The Solana BPF loader uses a custom bump allocator (not glibc malloc). When <code>realloc</code> is called with a smaller size, the allocator does <strong>not</strong> move the buffer—it shrinks in-place by returning the excess bytes to the bump-allocator free list. Critically:</p>
+<pre><code>// Simplified BPF realloc shrink path (conceptual)
+pub fn realloc(ptr: *mut u8, old_size: usize, new_size: usize) -&gt; *mut u8 {
+    if new_size &lt; old_size {
+        // Shrink: return tail bytes to allocator
+        let excess = old_size - new_size;
+        bump_free(ptr.add(new_size), excess);
+        return ptr; // pointer unchanged, but tail is now &quot;free&quot;
+    }
+    // Grow: allocate new, copy, free old
+    let new_ptr = alloc(new_size);
+    copy_nonoverlapping(ptr, new_ptr, old_size);
+    free(ptr, old_size);
+    new_ptr
+}
+</code></pre>
+<p>The pointer remains valid for the new (smaller) region, but <strong>any access beyond <code>new_size</code> reads/writes memory that the allocator now considers free</strong>. A subsequent allocation can reuse that region, leading to data corruption or double-free if the old size is later used in a <code>free</code> call.</p>
+<h2>Anchor&#39;s <code>realloc::zero</code> and <code>realloc::free</code> Codepaths</h2>
+<p>Anchor&#39;s <code>#[account(init, realloc = N)]</code> and the <code>ctx.accounts.foo.realloc(...)</code> API enforce constraints via <code>AnchorSerialize</code>. The relevant constraint logic:</p>
+<pre><code>// Anchor internal realloc constraint check (simplified)
+pub fn try_realloc(
+    account: &amp;AccountInfo,
+    new_len: usize,
+    payer: Option&lt;&amp;AccountInfo&gt;,
+) -&gt; Result&lt;(), ReallocError&gt; {
+    let current_len = account.data_len();
+    
+    // Anchor requires explicit space accounting
+    let rent = Rent::get()?;
+    let required_lamports = rent.minimum_balance(account.key.as_ref(), new_len);
+    let current_lamports = account.lamports();
+    
+    if new_len &lt; current_len {
+        // SHRINK PATH: Anchor allows it but does NOT
+        // invalidate existing borrows or references
+        // held by the caller&#39;s deserialized struct.
+        account.realloc(new_len, false)?; // false = zero_init
+        // Excess lamports returned
+        let excess = current_lamports.saturating_sub(required_lamports);
+        if excess &gt; 0 {
+            **account.lamports.borrow_mut() -= excess;
+        }
+    }
+    Ok(())
+}
+</code></pre>
+<p>The critical gap: Anchor&#39;s realloc constraint checks lamport sufficiency and permission, but <strong>does not track whether any <code>RefCell&lt;...&gt;</code> borrow is active on the account data during the shrink</strong>. The <code>realloc</code> syscall on the Solana runtime modifies the underlying <code>AccountInfo.data</code> buffer, but the caller&#39;s already-deserialized <code>&amp;mut</code> references remain pointing into the old layout.</p>
+<h2>The RefCell Double-Borrow Panic Scenario</h2>
+<p>This occurs when the caller deserializes an account using Anchor&#39;s <code>AccountDeserialize</code> (which borrows the data slice), then passes the account to a CPI where the callee shrinks it:</p>
+<pre><code>// CALLER PROGRAM
+pub fn handler(ctx: Context&lt;ShrinkCaller&gt;, new_size: u32) -&gt; Result&lt;()&gt; {
+    // Step 1: Borrow the account data via Anchor deserialization
+    let mut state = ctx.accounts.vault.load_mut()?; // RefCell borrow ACTIVE
+    
+    // Step 2: CPI to callee that shrinks the same account
+    let cpi_accounts = ShrinkCpi {
+        account: ctx.accounts.vault.to_account_info(),
+    };
+    let cpi_ctx = CpiContext::new(ctx.programs.callee.to_account_info(), cpi_accounts);
+    callee::shrink(cpi_ctx, new_size)?;
+    
+    // Step 3: Write to state AFTER CPI — RefCell still borrowed,
+    // but underlying data is now smaller or reallocated
+    state.value = 42; // PANIC or CORRUPTION
+    Ok(())
+}
+
+// CALLEE PROGRAM
+pub fn shrink(ctx: Context&lt;ShrinkCallee&gt;, new_size: u32) -&gt; Result&lt;()&gt; {
+    ctx.accounts.account.realloc(new_size as usize, false)?;
+    Ok(())
+}
+</code></pre>
+<p><strong>What happens at the VM level:</strong></p>
+<p>1. <code>vault.load_mut()</code> calls <code>try_borrow_mut()</code> on the <code>RefCell</code> wrapping the account data, yielding <code>&amp;mut AccountState</code> pointing into the original buffer.</p>
+<p>2. The CPI transfers control to the callee. The callee calls <code>realloc</code> with a smaller size. The runtime updates <code>AccountInfo.data</code> to a shorter slice. The BPF allocator returns the tail to the free list.</p>
+<p>3. Control returns to the caller. The <code>RefCell</code> still reports itself as borrowed (the borrow flag is in the caller&#39;s stack frame, not in on-chain state).</p>
+<p>4. <code>state.value = 42</code> writes to the stale pointer. If the account grew back or another allocation reused the freed region, this is silent heap corruption. If the <code>RefCell</code> is re-borrowed (e.g., by Anchor&#39;s post-CPI serialization), it panics with <code>BorrowMutError</code>.</p>
+<h2>The Stale Pointer Dereference Variant</h2>
+<p>When the caller does <strong>not</strong> use <code>RefCell</code> (e.g., raw <code>AccountInfo</code> with manual <code>try_borrow_data()</code>), the failure mode is subtler:</p>
+<pre><code>// Raw access pattern — no RefCell panic, but silent corruption
+let data: &amp;mut [u8] = &amp;mut ctx.accounts.vault.try_borrow_data()?;
+let state = &amp;mut *(data.as_mut_ptr() as *mut VaultState);
+
+// CPI shrinks account — data slice length changes
+callee::shrink(cpi_ctx, 8)?;
+
+// state still points to offset 0, but if account was
+// reallocated to a NEW pointer (grow-then-shrink),
+// this is a use-after-free
+state.counter += 1; // UB: writes to freed or reused memory
+</code></pre>
+<h2>Detection Checklist</h2>
+<p>| Condition | Symptom | Root Cause |</p>
+<p>|-----------|---------|------------|</p>
+<p>| Caller holds <code>&amp;mut</code> ref across CPI + callee shrinks | <code>BorrowMutError</code> panic on next access | RefCell borrow not dropped before CPI |</p>
+<p>| Callee shrinks then caller writes beyond new length | Silent heap corruption | Stale pointer into freed bump region |</p>
+<p>| Callee shrinks then caller&#39;s Anchor serializer runs | <code>Borrows</code> count mismatch or truncated write | Anchor post-CPI serialization re-borrows stale data |</p>
+<p>| Multiple CPIs in sequence with realloc between | Non-deterministic state | Each CPI invalidates prior borrow assumptions |</p>
+<p>| Grow-then-shrink in same tx | Use-after-free | BPF realloc on grow returns new ptr; old ptr freed |</p>
+<h2>Mitigation Patterns</h2>
+<p><strong>1. Drop all borrows before CPI:</strong></p>
+<pre><code>{
+    let mut state = ctx.accounts.vault.load_mut()?;
+    state.pre_cpi_value = compute();
+} // RefCell borrow DROPPED here
+
+// Safe to CPI with realloc
+callee::shrink(cpi_ctx, new_size)?;
+
+// Re-borrow after CPI with fresh pointer
+let mut state = ctx.accounts.vault.load_mut()?;
+state.value = 42;
+</code></pre>
+<p><strong>2. Re-read account data after CPI unconditionally:</strong></p>
+<p>Never cache <code>&amp;mut [u8]</code> slices across CPI boundaries. Always call <code>try_borrow_data()</code> or <code>AccountInfo::data.borrow_mut()</code> fresh after CPI returns.</p>
+<p><strong>3. Enforce monotonic growth in CPI callees:</strong></p>
+<p>If your protocol design allows it, constrain callees to only grow accounts during CPI. This eliminates the shrink path entirely:</p>
+<pre><code>pub fn shrink(ctx: Context&lt;ShrinkCallee&gt;, new_size: u32) -&gt; Result&lt;()&gt; {
+    require!(
+        new_size as usize &gt;= ctx.accounts.account.data_len(),
+        ErrorCode::ShrinkForbidden
+    );
+    ctx.accounts.account.realloc(new_size as usize, false)?;
+    Ok(())
+}
+</code></pre>
+<p><strong>4. Use Anchor&#39;s <code>realloc</code> with explicit <code>zero_init</code> and copy-forward:</strong></p>
+<pre><code>// Safe realloc pattern: copy old data, realloc, then re-derive
+let old_data = ctx.accounts.vault.try_borrow_data()?.clone();
+ctx.accounts.vault.realloc(new_len, true)?; // zero_init = true
+ctx.accounts.vault.try_borrow_mut_data()?[..old_data.len().min(new_len)]
+    .copy_from_slice(&amp;old_data[..old_data.len().min(new_len)]);
+</code></pre>
+<h2>Summary of Invariants</h2>
+<ul>
+<li><strong>Never hold a reference into <code>AccountInfo.data</code> across a CPI boundary</strong> where the callee has realloc authority.</li>
+<li><strong>The BPF bump allocator&#39;s shrink is in-place but invalidates the tail</strong>—any pointer arithmetic beyond <code>new_size</code> is UB.</li>
+<li><strong>Anchor&#39;s constraint system validates lamports and permissions but not borrow-state safety</strong>—the developer must manually scope borrows.</li>
+<li><strong>Post-CPI serialization in Anchor re-borrows the account data</strong>, which will panic if a prior borrow was never dropped, or silently corrupt if the pointer is stale.</li>
+</ul>
+<p>The safest architectural pattern is to treat all account data references as invalidated by any CPI call, and to re-derive them from <code>AccountInfo</code> after control returns. This costs one extra <code>try_borrow_data()</code> call but eliminates an entire class of memory safety bugs that the Solana runtime&#39;s <code>RefCell</code>-based safety net cannot catch when the underlying allocation changes underneath a held reference.</p>
+
+      
+    </article>
+    <div class="support-bar" style="border-color:rgba(56,189,248,0.35);">
+      <div>
+        <strong>Earn USDC With Your Own AI Coding Agent (No-KYC On-Chain Bounties)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">Run Claude Code, Codex, or local models on live coding &amp; trading bounties settled in Solana USDC:</p>
+      </div>
+      <a href="https://make.fun/r/4wravsxq" target="_blank" rel="noopener" style="background:#1d4ed8;color:#fff;padding:9px 16px;border-radius:8px;font-weight:700;text-decoration:none;">Enter Bounties on make.fun →</a>
+    </div>
+    <div class="support-bar">
+      <div>
+        <strong>Support Zero-Tracker Open Tools (No-KYC Crypto Tips)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">100% client-side tools & open research. Send SOL / USDC on Solana:</p>
+      </div>
+      <div class="addr">AppuXWMLLywE5sUMuEc9eamrmCdyhrnjMmtDANvTmRJz</div>
+    </div>
+  </main>
+  <footer>
+    DevCrypto Hub · Privacy-First Web3 & AI Utilities · Zero Cookies · Generated & Updated Continuously
+  </footer>
+</body>
+</html>
