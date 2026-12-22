@@ -6,7 +6,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 
 > 100% client-side developer calculators, smart contract security tools, x402 / MCP utilities, and royalty-free studio audio packs. Zero cookies, zero logins, zero trackers.
 
-## Interactive Tools (674 Live)
+## Interactive Tools (675 Live)
 | Tool | Category | Live Link |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -521,6 +521,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 | **Perpetual Funding Rate APR & Liquidation PnL Calculator** | `DeFi` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/evm-perp-funding-rate-apr-pnl-liquidation-ca.html) |
 | **Perpetual Funding Rate to APR Converter** | `DeFi` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/evm-perp-funding-rate-apr-conversion-calcula.html) |
 | **EVM MEV Sandwich Profit & Victim Slippage Calculator** | `DeFi` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/evm-mev-sandwich-profit-slippage-calculator.html) |
+| **EVM MEV Sandwich Arbitrage Profit Calculator** | `DeFi` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/evm-mev-sandwich-profit-backrun-calc.html) |
 | **MEV Bundle Profitability Simulator** | `DeFi` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/evm-mev-bundle-profitability-simulator.html) |
 | **EVM MEV Bundle Profit & Break-Even Calculator** | `DeFi` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/evm-mev-builder-bundle-profit-sandwich-backr.html) |
 | **EVM MEV Backrun Profit Optimizer Calculator** | `DeFi` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/evm-mev-backrun-profit-optimizer-calculator.html) |
