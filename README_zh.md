@@ -4,9 +4,9 @@
 
 在线站点：**https://shah-limon.github.io/devcrypto-hub/** ｜ RSS：**https://shah-limon.github.io/devcrypto-hub/feed.xml** ｜ AI 索引：**https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **891 款免费开发/链上/AI 计算器**、**1195 篇实战安全与无 KYC 变现蓝图**，以及 **72 套免版权游戏音乐与音效包**。
+> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **892 款免费开发/链上/AI 计算器**、**1195 篇实战安全与无 KYC 变现蓝图**，以及 **72 套免版权游戏音乐与音效包**。
 
-## 免费在线工具（已上线 891 款）
+## 免费在线工具（已上线 892 款）
 | 工具名称 | 分类 | 在线直达 |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -743,6 +743,7 @@
 | **Douyin Mini-Station Interactive Game Template Generator** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/douyin-mini-station-game-template-generator.html) |
 | **Free DNS Redirect Checker - Verify DNS-only Redirects** | `DevTools` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/dns-redirect-checker.html) |
 | **Distilled TTS Cost-Per-Character Benchmark** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/distilled-tts-cost-per-character-benchmark.html) |
+| **Dependency Diff Viewer – AI-ready package changelog** | `DevTools` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/dep-diff-viewer.html) |
 | **Token Vesting Cliff & Linear Unlock Schedule Calculator** | `DeFi` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/defi-token-vesting-cliff-schedule-calculator.html) |
 | **Stablecoin Depeg Probability & Historical Stress Test Calculator** | `DeFi` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/defi-stablecoin-peg-depeg-historical-probabi.html) |
 | **DeFi Protocol Risk Matrix - 跨协议集成风险评分卡** | `DeFi` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/defi-protocol-risk-matrix.html) |
