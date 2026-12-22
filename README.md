@@ -6,7 +6,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 
 > 100% client-side developer calculators, smart contract security tools, x402 / MCP utilities, and royalty-free studio audio packs. Zero cookies, zero logins, zero trackers.
 
-## Interactive Tools (525 Live)
+## Interactive Tools (526 Live)
 | Tool | Category | Live Link |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -132,6 +132,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 | **Token-2022 Extension Compatibility Inspector** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-token-2022-extension-compatibility-in.html) |
 | **Token-2022 Extension Compatibility Checker** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-token-2022-extension-compatibility-ch.html) |
 | **Token-2022 Extension Compatibility Checker** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-token-2022-extension-compatibility-ch-oab.html) |
+| **Solana Token-2022 Extension Compatibility Checker** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-token-2022-extension-compatibility-ch-66o.html) |
 | **Token-2022 Extension Compatibility Checker** | `Security` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-token-2022-extension-compatibility-ch-3bm.html) |
 | **Solana Token-2022 Extension Inspector — Decode Transfer Hooks, Permanent Delegate & Confidential Transfer Byte Layout** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-token-2022-extension-byte-layout-inspecto.html) |
 | **Token-2022 Confidential Transfer Proof Verifier & Ciphertext Commitment Checker** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-token-2022-confidential-transfer-proo.html) |
