@@ -4,9 +4,9 @@
 
 在线站点：**https://shah-limon.github.io/devcrypto-hub/** ｜ RSS：**https://shah-limon.github.io/devcrypto-hub/feed.xml** ｜ AI 索引：**https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **641 款免费开发/链上/AI 计算器**、**830 篇实战安全与无 KYC 变现蓝图**，以及 **28 套免版权游戏音乐与音效包**。
+> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **642 款免费开发/链上/AI 计算器**、**830 篇实战安全与无 KYC 变现蓝图**，以及 **28 套免版权游戏音乐与音效包**。
 
-## 免费在线工具（已上线 641 款）
+## 免费在线工具（已上线 642 款）
 | 工具名称 | 分类 | 在线直达 |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -32,6 +32,7 @@
 | **x402 HTTP 402 Payment-Requirements Decoder & Agent Billing Audit** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/x402-http-402-payment-requirements-header-de.html) |
 | **X402 HTTP 402 Payment-Requirements Decoder & Cost Comparator** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/x402-http-402-payment-requirements-decoder-c.html) |
 | **x402 HTTP 402 Payment-Required Retry & Budget Audit Checklist** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/x402-http-402-payment-required-retry-budget-.html) |
+| **x402 HTTP 402 Payment-Required Response Parser & Agent Budget Audit** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/x402-http-402-payment-required-response-pars.html) |
 | **x402 HTTP 402 Payment Required Header & Facilitator Retry Validator** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/x402-http-402-payment-required-hedera-facili.html) |
 | **x402 HTTP 402 Payment-Required Header & Payment Negotiation Validator** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/x402-http-402-payment-required-header-www-au.html) |
 | **x402 HTTP 402 Payment Required Header Verifier & AI Agent Billing Simulator** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/x402-http-402-payment-required-header-verifi.html) |
