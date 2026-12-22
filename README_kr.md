@@ -4,9 +4,9 @@
 
 라이브 사이트: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah-limon.github.io/devcrypto-hub/feed.xml** | AI 인덱스: **https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% 브라우저 로컬 실행 · 로그인/쿠키 없음. **778개 개발자 유틸리티**, **996개 보안·AI 수익화 가이드**, **33개 로열티 프리 오디오 팩** 무료 제공.
+> 100% 브라우저 로컬 실행 · 로그인/쿠키 없음. **779개 개발자 유틸리티**, **996개 보안·AI 수익화 가이드**, **33개 로열티 프리 오디오 팩** 무료 제공.
 
-## 무료 온라인 도구 (778개 라이브)
+## 무료 온라인 도구 (779개 라이브)
 - **[Solana Lamports, SOL & Priority Fee Calculator](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html)** (`Solana`) — Convert SOL to Lamports, estimate Solana compute unit priority fees in micro-lamports, and calculate USD cost instantly.
 - **[EVM Wei / Gwei / ETH & Gas Cost Calculator](https://shah-limon.github.io/devcrypto-hub/tools/evm-gas-calculator.html)** (`EVM / Solidity`) — Convert Wei, Gwei, and ETH accurately and estimate EIP-1559 Ethereum, Base, and Arbitrum transaction gas costs.
 - **[DeFi Impermanent Loss & APY/APR Compounding Calculator](https://shah-limon.github.io/devcrypto-hub/tools/defi-il-calculator.html)** (`DeFi Math`) — Simulate Uniswap v2/v3 / Raydium 50-50 liquidity pool impermanent loss vs HODL and compute exact daily compounding APY.
@@ -740,6 +740,7 @@
 - **[AI Decision Explainer & Decline Reason Generator](https://shah-limon.github.io/devcrypto-hub/tools/ai-decision-explainer.html)** (`AI Agents`) — Paste an AI decision log or JSON to generate a human-readable explanation of why the AI declined a customer, with confidence factors and exportable compliance notes.
 - **[AI Decision Explainability Widget – Visual Audit Trail Generator](https://shah-limon.github.io/devcrypto-hub/tools/ai-decision-explainability-widget.html)** (`AI Agents`) — Instantly generate a visual decision-tree explanation for any AI agent output. Paste input, output, and reasoning trace to produce a shareable, compliance-ready audit widget for EU AI Act readiness.
 - **[AI Decision Audit Trail Generator & EU AI Act Compliance Checker](https://shah-limon.github.io/devcrypto-hub/tools/ai-decision-audit-trail-generator.html)** (`AI Agents`) — Paste AI decision logs and instantly generate human-readable audit trails with confidence scores, policy mappings, and EU AI Act compliance summaries — free, client-side, no signup.
+- **[AI API成本计算器 - 多模型对比](https://shah-limon.github.io/devcrypto-hub/tools/ai-cost-calculator.html)** (`DevTools`) — 输入预估token量，实时对比GPT-4/Claude/Gemini/开源模型成本
 - **[AI Context Token Waste Auditor & Context Mode Savings Calculator](https://shah-limon.github.io/devcrypto-hub/tools/ai-context-token-waste-auditor.html)** (`AI Agents`) — Estimate how much context window and token budget your coding agent wastes on large files, command outputs, and web pages, and calculate savings from local-sandbox context modes.
 - **[AI Content Ops Audit Dashboard & Daily Plan Generator](https://shah-limon.github.io/devcrypto-hub/tools/ai-content-ops-audit-dashboard.html)** (`AI Agents`) — Audit your short-form content metrics, compute CTR and completion ratios, run one-variable A/B experiments, and generate a daily content plan — all client-side.
 - **[AI Content Metrics Auditor & Experiment Planner](https://shah-limon.github.io/devcrypto-hub/tools/ai-content-metrics-auditor.html)** (`AI Agents`) — Audit your AI-generated content metrics, diagnose bottlenecks, and generate a one-variable experiment plan with a client-side calculator.
