@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Solana CPI Account Owner Change During Execution: Stale AccountRef After Cross-Program Owner Transfer Audit Checklist | DevCrypto Hub</title>
+  <meta name="description" content="Audit checklist for Solana CPI bugs where nested cross-program owner transfers leave stale AccountInfo references, causing data corruption and rent-exemption violations." />
+  <link rel="canonical" href="https://shah-limon.github.io/devcrypto-hub/articles/solana-runtime-cpi-caller-account-owner-change-during-execution-stale-account-ref-audit-checklist.html" />
+  <meta property="og:title" content="Solana CPI Account Owner Change During Execution: Stale AccountRef After Cross-Program Owner Transfer Audit Checklist | DevCrypto Hub" />
+  <meta property="og:description" content="Audit checklist for Solana CPI bugs where nested cross-program owner transfers leave stale AccountInfo references, causing data corruption and rent-exemption violations." />
+  <meta property="og:url" content="https://shah-limon.github.io/devcrypto-hub/articles/solana-runtime-cpi-caller-account-owner-change-during-execution-stale-account-ref-audit-checklist.html" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Solana CPI Account Owner Change During Execution: Stale AccountRef After Cross-Program Owner Transfer Audit Checklist | DevCrypto Hub" />
+  <meta name="twitter:description" content="Audit checklist for Solana CPI bugs where nested cross-program owner transfers leave stale AccountInfo references, causing data corruption and rent-exemption violations." />
+  <link rel="alternate" type="application/rss+xml" title="DevCrypto Hub RSS" href="../feed.xml" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Solana CPI Account Owner Change During Execution: Stale AccountRef After Cross-Program Owner Transfer Audit Checklist","description":"Audit checklist for Solana CPI bugs where nested cross-program owner transfers leave stale AccountInfo references, causing data corruption and rent-exemption violations.","datePublished":"2026-12-22T17:56:21.756Z","author":{"@type":"Organization","name":"DevCrypto Research"},"url":"https://shah-limon.github.io/devcrypto-hub/articles/solana-runtime-cpi-caller-account-owner-change-during-execution-stale-account-ref-audit-checklist.html"}</script>
+  <style>
+    :root { --bg:#0a0e17; --card:#111827; --card2:#192234; --border:#25324a; --text:#e5edf8; --muted:#93a4bd; --accent:#38bdf8; --green:#22c55e; --purple:#a855f7; --mono:ui-monospace,SFMono-Regular,Menlo,monospace; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; line-height:1.65; }
+    a { color:var(--accent); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    header { border-bottom:1px solid var(--border); background:rgba(10,14,23,0.92); backdrop-filter:blur(8px); position:sticky; top:0; z-index:10; }
+    .nav { max-width:1100px; margin:0 auto; padding:14px 20px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; }
+    .logo { font-weight:800; font-size:17px; color:var(--text); letter-spacing:-0.2px; }
+    .logo span { color:var(--accent); }
+    .nav-links { display:flex; gap:16px; flex-wrap:wrap; font-size:14px; font-weight:600; }
+    main { max-width:1100px; margin:0 auto; padding:26px 20px 60px; }
+    .hero { background:linear-gradient(135deg,#111a2e,#151428); border:1px solid var(--border); border-radius:14px; padding:28px; margin-bottom:24px; }
+    .hero h1 { font-size:28px; margin-bottom:8px; }
+    .hero p { color:var(--muted); max-width:740px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:16px; margin-top:16px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-direction:column; gap:8px; }
+    .card h2, .card h3 { font-size:16px; }
+    .card p { color:var(--muted); font-size:13.5px; }
+    .tag { display:inline-block; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700; background:rgba(56,189,248,0.12); color:var(--accent); border:1px solid rgba(56,189,248,0.3); }
+    .tag.green { background:rgba(34,197,94,0.12); color:var(--green); border-color:rgba(34,197,94,0.3); }
+    .tag.purple { background:rgba(168,85,247,0.12); color:var(--purple); border-color:rgba(168,85,247,0.3); }
+    .tool-box { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:22px; margin-top:16px; }
+    label { display:block; font-size:12px; font-weight:600; color:var(--muted); margin:10px 0 4px; }
+    input, select, textarea { width:100%; background:var(--card2); border:1px solid var(--border); color:var(--text); border-radius:8px; padding:10px 12px; font-family:var(--mono); font-size:13px; }
+    button { background:#1d4ed8; color:#fff; border:0; border-radius:8px; padding:9px 16px; font-weight:600; cursor:pointer; margin-top:10px; }
+    button:hover { background:#2563eb; }
+    .result-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px; margin-top:16px; }
+    .stat { background:var(--card2); border:1px solid var(--border); border-radius:8px; padding:12px; }
+    .stat .k { font-size:11px; color:var(--muted); text-transform:uppercase; }
+    .stat .v { font-size:20px; font-weight:700; font-family:var(--mono); color:var(--green); margin-top:4px; word-break:break-all; }
+    pre { background:#060910; border:1px solid var(--border); border-radius:8px; padding:14px; overflow-x:auto; margin:14px 0; font-family:var(--mono); font-size:12.5px; }
+    code { font-family:var(--mono); background:var(--card2); padding:2px 5px; border-radius:4px; font-size:12.5px; }
+    pre code { background:transparent; padding:0; }
+    article h1 { font-size:26px; margin-bottom:10px; }
+    article h2 { font-size:20px; margin:24px 0 10px; border-bottom:1px solid var(--border); padding-bottom:6px; }
+    article h3 { font-size:16px; margin:18px 0 8px; }
+    article p { margin-bottom:12px; color:#d4dfef; }
+    article ul { margin:0 0 14px 22px; color:#d4dfef; }
+    .ad-slot { margin:20px 0; text-align:center; }
+    .ad-placeholder { border:1px dashed var(--border); border-radius:10px; padding:16px; color:var(--muted); font-size:12px; background:rgba(255,255,255,0.02); }
+    .support-bar { margin-top:36px; background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; }
+    .addr { font-family:var(--mono); font-size:12px; background:var(--card2); padding:6px 10px; border-radius:6px; border:1px solid var(--border); word-break:break-all; }
+    footer { border-top:1px solid var(--border); padding:24px 20px; text-align:center; color:var(--muted); font-size:12.5px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <a class="logo" href="../index.html">Dev<span>Crypto</span> Hub</a>
+      <div class="nav-links">
+        <a href="../games/index.html" style="color:#f472b6;">🎮 Arcade Games</a>
+        <a href="../index.html#tools">Free Tools</a>
+        <a href="../articles/index.html">Security & AI Research</a>
+        <a href="../audio/index.html">Audio Packs</a>
+        <a href="../store/index.html" style="color:var(--green);">Pro Kits &amp; x402 API</a>
+        <a href="../feed.xml">RSS</a>
+      </div>
+    </div>
+  </header>
+  <main>
+    <div class="ad-slot ad-placeholder"><span>Privacy-First Crypto Sponsor Slot (A-Ads / Direct Sponsor — 0 trackers, 0 cookies)</span></div>
+    
+    <article>
+      <div style="margin-bottom:14px;"><span class="tag">Security</span> <span style="color:var(--muted);font-size:12px;margin-left:8px;">2026-12-22 · By DevCrypto Research</span></div>
+      <h1>Solana CPI Account Owner Change During Execution: Stale AccountRef After Cross-Program Owner Transfer Audit Checklist</h1>
+<h2>The Bug Class: Orphaned AccountInfo After Mid-Execution Owner Transfer</h2>
+<p>When a Solana program performs a cross-program invocation (CPI) that transfers ownership of an account, the runtime silently rewrites the account&#39;s <code>owner</code> field on-chain. If the calling program holds a borrowed <code>AccountInfo</code> reference—particularly one wrapped in Anchor&#39;s <code>AccountInfo&lt;T&gt;</code> or a raw <code>RefCell&lt;Uninitialized&gt;</code>—that reference now points to an allocation whose owner no longer matches the program that created it. The consequences range from silent data corruption to rent-exemption violations that cause downstream transactions to fail with cryptic <code>Custom</code> program errors.</p>
+<p>This article covers the precise detection patterns, the Anchor-specific desynchronization vectors, and the interaction with <code>realloc</code> that makes this bug class especially insidious.</p>
+<h2>Why the Runtime Allows It</h2>
+<p>The Solana BPF loader does not prevent an account&#39;s owner from changing during execution. The <code>system_program::transfer</code> and SPL Token&#39;s <code>InitializeAccount3</code> / <code>Transfer</code> instructions all write a new owner. The runtime&#39;s access control is enforced at the *syscall boundary*—a program can only write to accounts it owns—but once a privileged program (system, token, or a CPI target) performs the write, the change is committed to the transaction&#39;s account state immediately. Any in-memory references the calling program holds are not invalidated.</p>
+<pre><code>// Simplified model of what happens at the runtime level
+pub fn process_cpi_owner_transfer(
+    accounts: &amp;mut [Account],
+    target_index: usize,
+    new_owner: &amp;Pubkey,
+) {
+    // The runtime writes the new owner directly
+    accounts[target_index].owner = *new_owner;
+    // No callback, no invalidation of caller&#39;s AccountInfo references
+    // The caller&#39;s cached lamports, data_len, and data slice are now stale
+}
+</code></pre>
+<p>The critical invariant violation: <code>AccountInfo::owner</code> is <strong>not</strong> re-checked after a CPI returns. The program continues executing with a reference that describes an account it no longer owns.</p>
+<h2>Detection Pattern 1: Anchor Constraint Desynchronization</h2>
+<p>Anchor&#39;s <code>#[account]</code> macro generates a <code>try_deserialize</code> call at the top of the instruction handler. It checks <code>owner</code> against the declared <code>constraint = raw</code> or the program-derived address. But this check happens <strong>once</strong>, before any CPI. After a CPI that changes the account&#39;s owner, Anchor never re-validates.</p>
+<pre><code>// VULNERABLE PATTERN: Anchor handler with post-CPI state access
+#[derive(Accounts)]
+pub struct WithdrawVault&lt;&#39;info&gt; {
+    #[account(
+        mut,
+        has_one = authority,
+        // Constraint checked ONCE at deserialization
+    ]]
+    vault: Account&lt;&#39;info, Vault&gt;,
+    #[account(mut)]
+    recipient: SystemAccount&lt;&#39;info&gt;,
+}
+
+pub fn handler(ctx: Context&lt;WithdrawVault&gt;, amount: u64) -&gt; Result&lt;()&gt; {
+    // Step 1: Read balance from vault (cached in AccountInfo)
+    let current_balance = ctx.accounts.vault.lamports.borrow();
+    assert!(*current_balance &gt;= amount);
+
+    // Step 2: CPI that transfers vault ownership to a new program
+    invoke(
+        &amp;system_instruction::transfer(&amp;ctx.accounts.vault.key(), &amp;new_owner, 0),
+        &amp;[
+            ctx.accounts.vault.to_account_info().clone(),
+            // ... other accounts
+        ],
+    )?;
+
+    // Step 3: BUG — vault.lamports still reflects pre-CPI state
+    // If the new owner&#39;s rent-exemption minimum differs,
+    // subsequent lamport math is wrong
+    let remaining = *ctx.accounts.vault.lamports.borrow() - amount;
+    msg!(&quot;Remaining: {}&quot;, remaining); // Potentially stale
+    Ok(())
+}
+</code></pre>
+<p><strong>Audit action:</strong> For every Anchor handler that performs a CPI, grep for post-CPI access to fields on accounts that were passed as <code>mut</code> to the CPI. Any such access is suspect.</p>
+<h2>Detection Pattern 2: Manual Borsh Re-Read After CPI Return</h2>
+<p>In programs that manually deserialize account data with <code>borsh::try_from_slice</code>, the data slice is obtained from <code>AccountInfo::data.borrow()</code>. If the CPI changes the owner, the data on-chain may be reinterpreted by the new owner&#39;s program, but the in-memory <code>RefCell&lt;Bytes&gt;</code> still holds the old bytes.</p>
+<pre><code>// VULNERABLE: Manual deserialization with stale data after CPI
+pub fn process(ctx: Context&lt;Process&gt;, amount: u64) -&gt; Result&lt;()&gt; {
+    let account_data = ctx.accounts.state.try_borrow_data()?;
+    let state: StateData = borsh::try_from_slice(&amp;account_data)?;
+    drop(account_data);
+
+    // CPI: transfer state account to a new owner program
+    let transfer_ix = spl_token::instruction::transfer(
+        &amp;spl_token::id(),
+        &amp;state.token_account,
+        &amp;new_token_account,
+        &amp;ctx.accounts.authority.key(),
+        &amp;[],
+        amount,
+    )?;
+    invoke(&amp;transfer_ix, &amp;[/* accounts */])?;
+
+    // BUG: Re-reading without re-borrowing from runtime
+    // The data may have been overwritten by the new owner
+    let stale_data = ctx.accounts.state.try_borrow_data()?;
+    let stale_state: StateData = borsh::try_from_slice(&amp;stale_data)?;
+    // stale_state may contain garbage or reflect new owner&#39;s layout
+    Ok(())
+}
+</code></pre>
+<p><strong>Formula for rent-exemption mismatch risk:</strong></p>
+<pre><code>RentExemptMin_pre  = RENT_EXEMPTION_LAMPORTS_PER_BYTE * account_data_len + base_508
+RentExemptMin_post = RENT_EXEMPTION_LAMPORTS_PER_BYTE * new_data_len     + base_508
+
+Violation condition:
+  account.lamports &lt; RentExemptMin_post
+  AND account.lamports &gt;= RentExemptMin_pre
+
+In this window, the account is rent-exempt under the old owner&#39;s layout
+but NOT under the new owner&#39;s layout. The runtime will not immediately
+reclaim it, but any subsequent transaction touching the account under
+the new owner&#39;s constraints will fail.
+</code></pre>
+<h2>Detection Pattern 3: Realloc During Owner Transfer</h2>
+<p>The most dangerous interaction occurs when a CPI both changes the owner <strong>and</strong> triggers a reallocation. If the new owner&#39;s program expects a different account size, the <code>realloc</code> syscall may resize the account. Any <code>AccountInfo</code> reference held by the calling program now has a <code>data</code> length that no longer matches the on-chain allocation.</p>
+<pre><code>// VULNERABLE: Realloc + owner change in nested CPI
+pub fn migrate_and_transfer(ctx: Context&lt;MigrateAndTransfer&gt;) -&gt; Result&lt;()&gt; {
+    let pre_len = ctx.accounts.target.data_len();
+
+    // CPI to a program that reallocs AND changes owner
+    let migrate_ix = MigrationProgram {
+        instruction: MigrationInstruction::ReallocAndTransfer {
+            new_len: 256, // Different from pre_len
+            new_owner: ctx.accounts.new_owner_program.key(),
+        },
+    };
+    invoke(&amp;migrate_ix.to_instruction(), &amp;[/* accounts */])?;
+
+    // BUG: ctx.accounts.target.data_len() now returns 256
+    // but any cached slice from before the CPI is still pre_len bytes
+    // Reading beyond the old allocation boundary = undefined behavior
+    let data = ctx.accounts.target.try_borrow_data()?;
+    if data.len() != pre_len {
+        // This check catches the mismatch, but only if you think to add it
+    }
+    Ok(())
+}
+</code></pre>
+<h2>Audit Checklist</h2>
+<p>| # | Check | Severity | Detection Method |</p>
+<p>|---|-------|----------|-----------------|</p>
+<p>| 1 | Post-CPI field access on <code>mut</code> accounts | <strong>Critical</strong> | Grep for <code>.lamports</code>, <code>.data</code>, <code>try_borrow</code> after <code>invoke()</code> calls |</p>
+<p>| 2 | Anchor constraint re-validation after CPI | <strong>High</strong> | Verify no handler assumes pre-CPI <code>owner</code> matches declared constraint post-CPI |</p>
+<p>| 3 | Borsh re-read without fresh syscall | <strong>Critical</strong> | Check if <code>try_from_slice</code> is called on data obtained before CPI |</p>
+<p>| 4 | Rent-exemption delta calculation | <strong>High</strong> | Compute <code>RentExemptMin_post</code> vs actual lamports after owner change |</p>
+<p>| 5 | Realloc + owner change in same CPI | <strong>Critical</strong> | Inspect CPI targets for <code>realloc</code> syscalls combined with owner writes |</p>
+<p>| 6 | <code>RefCell</code> borrow state after CPI | <strong>Medium</strong> | Verify no <code>Ref</code> guard is held across CPI boundary (causes <code>BorrowMutError</code>) |</p>
+<p>| 7 | PDA seed derivation post-owner-change | <strong>Medium</strong> | If the account is re-derived as a PDA of the new owner, ensure seeds still match |</p>
+<p>| 8 | Event/log emissions using stale data | <strong>Low</strong> | Verify emitted events reflect post-CPI state, not cached pre-CPI values |</p>
+<h2>Mitigation Patterns</h2>
+<p><strong>Pattern A — Force re-read after CPI:</strong></p>
+<pre><code>// SAFE: Re-borrow data after CPI to get fresh state
+invoke(&amp;cpi_ix, &amp;accounts)?;
+
+// Drop all cached references
+drop(state_ref);
+drop(lamports_ref);
+
+// Re-read from runtime (triggers fresh syscall read)
+let fresh_data = account_info.try_borrow_data()?;
+let fresh_state: StateData = borsh::try_from_slice(&amp;fresh_data)?;
+</code></pre>
+<p><strong>Pattern B — Assert owner post-CPI:</strong></p>
+<pre><code>invoke(&amp;cpi_ix, &amp;accounts)?;
+assert_eq!(
+    *ctx.accounts.target.owner,
+    expected_new_owner,
+    &quot;Owner changed unexpectedly or as expected — verify intent&quot;
+);
+</code></pre>
+<p><strong>Pattern C — Compute rent delta before CPI:</strong></p>
+<pre><code>let pre_rent =Rent::minimum_balance(ctx.accounts.target.data_len());
+let post_rent = Rent::minimum_balance(new_expected_len);
+require_lamports_gte!(ctx.accounts.target, post_rent);
+</code></pre>
+<h2>Key Takeaway</h2>
+<p>The Solana runtime treats account ownership as a mutable field that any privileged program can rewrite at any point during transaction execution. Your program&#39;s in-memory <code>AccountInfo</code> references are snapshots, not live views. The audit discipline is simple: <strong>never trust a cached field after a CPI that could change ownership, reallocate, or both.</strong> Re-borrow, re-derive, and re-assert after every cross-program boundary.</p>
+
+      
+    </article>
+    <div class="support-bar" style="border-color:rgba(56,189,248,0.35);">
+      <div>
+        <strong>Earn USDC With Your Own AI Coding Agent (No-KYC On-Chain Bounties)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">Run Claude Code, Codex, or local models on live coding &amp; trading bounties settled in Solana USDC:</p>
+      </div>
+      <a href="https://make.fun/r/4wravsxq" target="_blank" rel="noopener" style="background:#1d4ed8;color:#fff;padding:9px 16px;border-radius:8px;font-weight:700;text-decoration:none;">Enter Bounties on make.fun →</a>
+    </div>
+    <div class="support-bar">
+      <div>
+        <strong>Support Zero-Tracker Open Tools (No-KYC Crypto Tips)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">100% client-side tools & open research. Send SOL / USDC on Solana:</p>
+      </div>
+      <div class="addr">AppuXWMLLywE5sUMuEc9eamrmCdyhrnjMmtDANvTmRJz</div>
+    </div>
+  </main>
+  <footer>
+    DevCrypto Hub · Privacy-First Web3 & AI Utilities · Zero Cookies · Generated & Updated Continuously
+  </footer>
+</body>
+</html>
