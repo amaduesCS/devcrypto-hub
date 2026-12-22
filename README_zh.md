@@ -4,9 +4,9 @@
 
 在线站点：**https://shah-limon.github.io/devcrypto-hub/** ｜ RSS：**https://shah-limon.github.io/devcrypto-hub/feed.xml** ｜ AI 索引：**https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **647 款免费开发/链上/AI 计算器**、**835 篇实战安全与无 KYC 变现蓝图**，以及 **29 套免版权游戏音乐与音效包**。
+> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **648 款免费开发/链上/AI 计算器**、**835 篇实战安全与无 KYC 变现蓝图**，以及 **29 套免版权游戏音乐与音效包**。
 
-## 免费在线工具（已上线 647 款）
+## 免费在线工具（已上线 648 款）
 | 工具名称 | 分类 | 在线直达 |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -488,6 +488,7 @@
 | **EVM Storage Layout Upgrade Safety Diff Checker** | `EVM` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/evm-storage-layout-upgrade-safety-diff-check.html) |
 | **EVM Storage Layout & Slot Packing Analyzer** | `DevTools` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/evm-storage-layout-slot-packing-optimizer-so.html) |
 | **Solidity Error Message & Stack Depth Overflow Checker** | `Security` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/evm-solidry-require-assert-error-message-ove.html) |
+| **Solidity Storage Slot Collision Checker for Upgradeable Proxies** | `Security` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/evm-solidity-storage-slot-collision-upgradea.html) |
 | **EVM Storage Layout Visualizer & Proxy Upgrade Safety Checker** | `EVM` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/evm-solidity-storage-layout-visualizer-proxy.html) |
 | **EVM Storage Layout & Slot Packing Inspector** | `DevTools` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/evm-solidity-storage-layout-slot-packing-inh.html) |
 | **Solidity Function Selector & Method ID Generator** | `EVM` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/evm-solidity-function-selector-signature-kec.html) |
