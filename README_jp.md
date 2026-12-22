@@ -4,9 +4,9 @@
 
 ライブサイト: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah-limon.github.io/devcrypto-hub/feed.xml** | AIインデックス: **https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% ブラウザ完結・登録不要・Cookieゼロ。**782 個の開発者ツール**、**1002 本のセキュリティ・AI収益化ガイド**、**33 セットのロイヤリティフリー音源**を無料公開中。
+> 100% ブラウザ完結・登録不要・Cookieゼロ。**783 個の開発者ツール**、**1002 本のセキュリティ・AI収益化ガイド**、**33 セットのロイヤリティフリー音源**を無料公開中。
 
-## インタラクティブツール一覧 (782)
+## インタラクティブツール一覧 (783)
 - **[Solana Lamports, SOL & Priority Fee Calculator](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html)** (`Solana`) — Convert SOL to Lamports, estimate Solana compute unit priority fees in micro-lamports, and calculate USD cost instantly.
 - **[EVM Wei / Gwei / ETH & Gas Cost Calculator](https://shah-limon.github.io/devcrypto-hub/tools/evm-gas-calculator.html)** (`EVM / Solidity`) — Convert Wei, Gwei, and ETH accurately and estimate EIP-1559 Ethereum, Base, and Arbitrum transaction gas costs.
 - **[DeFi Impermanent Loss & APY/APR Compounding Calculator](https://shah-limon.github.io/devcrypto-hub/tools/defi-il-calculator.html)** (`DeFi Math`) — Simulate Uniswap v2/v3 / Raydium 50-50 liquidity pool impermanent loss vs HODL and compute exact daily compounding APY.
@@ -639,6 +639,7 @@
 - **[ERC-4626 Vault Cost Basis & Tax Lot Profit Calculator](https://shah-limon.github.io/devcrypto-hub/tools/erc4626-vault-shares-cost-basis-tax-lot-prof.html)** (`DeFi`) — Calculate your cost basis, FIFO/LIFO tax lots, realized/unrealized gains, and effective APR for ERC-4626 vault deposits and redemptions using live share price data.
 - **[ERC-4626 Vault Share Price Dilution Attack Simulator](https://shah-limon.github.io/devcrypto-hub/tools/erc4626-vault-share-price-dilution-attack-si.html)** (`DeFi`) — Simulate first-deposit inflation attacks on ERC-4626 vaults by modeling deposit/withdrawal share rounding losses and fee-on-transfer asset degradation with live formulas.
 - **[ERC-4626 Vault Fee Impact & Net APY Simulator](https://shah-limon.github.io/devcrypto-hub/tools/erc4626-vault-fee-impact-simulator.html)** (`DeFi`) — Simulate how management fees, performance fees, and withdrawal fees erode ERC-4626 vault APY with real-time net yield calculation
+- **[ERC-4626 Vault Fee Drag Calculator — Compare Net APY After All Fees](https://shah-limon.github.io/devcrypto-hub/tools/erc4626-vault-fee-drag-calculator.html)** (`DeFi`) — Input gross APY, management fee, performance fee, and withdrawal fee to calculate net yield after ERC-4626 fee layers with real-time chart comparison across vaults.
 - **[ERC-4626 Vault Inflation Attack Profit Calculator](https://shah-limon.github.io/devcrypto-hub/tools/erc4626-inflation-attack-profit-calculator-f.html)** (`DeFi`) — Calculate exact profit from ERC-4626 first-deposit inflation attacks by modeling share price manipulation, gas costs, and deposit/withdrawal amounts with interactive Foundry test generation.
 - **[ERC-4626 Inflation Attack Cost Simulator & Share Price Calculator](https://shah-limon.github.io/devcrypto-hub/tools/erc4626-inflation-attack-cost-simulator-shar.html)** (`Security`) — Simulate first-depositor ERC-4626 vault inflation attacks by computing share price dilution, attacker profit thresholds, and minimum deposit safety margins directly in the browser.
 - **[ERC-4626 Cross-Vault Share Leakage Simulator](https://shah-limon.github.io/devcrypto-hub/tools/erc4626-cross-vault-share-leakage-simulator.html)** (`DeFi`) — Simulate share-price leakage between two ERC-4626 vaults sharing a yield network and detect first-depositor inflation exposure.
