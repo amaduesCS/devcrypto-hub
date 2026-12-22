@@ -4,9 +4,9 @@
 
 在线站点：**https://shah-limon.github.io/devcrypto-hub/** ｜ RSS：**https://shah-limon.github.io/devcrypto-hub/feed.xml** ｜ AI 索引：**https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **811 款免费开发/链上/AI 计算器**、**1063 篇实战安全与无 KYC 变现蓝图**，以及 **45 套免版权游戏音乐与音效包**。
+> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **812 款免费开发/链上/AI 计算器**、**1063 篇实战安全与无 KYC 变现蓝图**，以及 **45 套免版权游戏音乐与音效包**。
 
-## 免费在线工具（已上线 811 款）
+## 免费在线工具（已上线 812 款）
 | 工具名称 | 分类 | 在线直达 |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -194,6 +194,7 @@
 | **Solana Stake Account Rent & Delegation Optimizer** | `Solana` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-stake-account-rent-delegation-optimiz.html) |
 | **Solana Slot Clock Drift & Transaction Confirmation Timing Estimator** | `Solana` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-slot-clock-drift-latency-estimator-co.html) |
 | **Solana RWA Tokenization Cost & Timeline Estimator** | `Solana` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-rwa-tokenizer-estimator.html) |
+| **Solana RWA Growth Calculator - 链上RWA收益模拟** | `Solana` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-rwa-calculator.html) |
 | **Solana Instruction Data Regex Parser & Account Meta Mismatch Auditor** | `Solana` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-runtime-regex-instruction-data-parser.html) |
 | **Solana Ed25519 Precompile Signer Index & Account Meta Audit** | `Solana` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-runtime-instruction-sysvar-ed25519-pr.html) |
 | **Solana CPI Signer Privilege Escalation Readonly-Signer Account Audit** | `Solana` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-runtime-cpi-signer-privilege-escalati.html) |
