@@ -4,9 +4,9 @@
 
 在线站点：**https://shah-limon.github.io/devcrypto-hub/** ｜ RSS：**https://shah-limon.github.io/devcrypto-hub/feed.xml** ｜ AI 索引：**https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **780 款免费开发/链上/AI 计算器**、**999 篇实战安全与无 KYC 变现蓝图**，以及 **33 套免版权游戏音乐与音效包**。
+> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **781 款免费开发/链上/AI 计算器**、**999 篇实战安全与无 KYC 变现蓝图**，以及 **33 套免版权游戏音乐与音效包**。
 
-## 免费在线工具（已上线 780 款）
+## 免费在线工具（已上线 781 款）
 | 工具名称 | 分类 | 在线直达 |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -81,6 +81,7 @@
 | **x402 402 Payment-Required Header Validator** | `DevTools` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/x402-402-payment-required-response-header-va.html) |
 | **x402 HTTP 402 Payment Header & WWW-Authenticate Negotiation Auditor** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/x402-402-payment-required-header-www-authent.html) |
 | **Webpage to Structured JSON Extractor for AI Agents** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/webpage-to-structured-json-agent-extractor.html) |
+| **VPS Spec Value Comparator - Price per Performance** | `DevTools` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/vps-spec-compare.html) |
 | **VPS供应商风控评分器 - 输入VPS商名称输出端口/邮件/IP风险评级** | `DevTools` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/vps-risk-scorer.html) |
 | **VPS Price/Performance Calculator - Compare VPS Deals by $/GB RAM** | `DevTools` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/vps-price-compare.html) |
 | **VPS IP Cleanliness Checker - Check if IP is Blocked by AI Services** | `DevTools` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/vps-ip-cleanliness-checker.html) |
