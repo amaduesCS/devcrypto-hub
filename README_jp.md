@@ -4,9 +4,9 @@
 
 ライブサイト: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah-limon.github.io/devcrypto-hub/feed.xml** | AIインデックス: **https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% ブラウザ完結・登録不要・Cookieゼロ。**605 個の開発者ツール**、**785 本のセキュリティ・AI収益化ガイド**、**27 セットのロイヤリティフリー音源**を無料公開中。
+> 100% ブラウザ完結・登録不要・Cookieゼロ。**606 個の開発者ツール**、**785 本のセキュリティ・AI収益化ガイド**、**27 セットのロイヤリティフリー音源**を無料公開中。
 
-## インタラクティブツール一覧 (605)
+## インタラクティブツール一覧 (606)
 - **[Solana Lamports, SOL & Priority Fee Calculator](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html)** (`Solana`) — Convert SOL to Lamports, estimate Solana compute unit priority fees in micro-lamports, and calculate USD cost instantly.
 - **[EVM Wei / Gwei / ETH & Gas Cost Calculator](https://shah-limon.github.io/devcrypto-hub/tools/evm-gas-calculator.html)** (`EVM / Solidity`) — Convert Wei, Gwei, and ETH accurately and estimate EIP-1559 Ethereum, Base, and Arbitrum transaction gas costs.
 - **[DeFi Impermanent Loss & APY/APR Compounding Calculator](https://shah-limon.github.io/devcrypto-hub/tools/defi-il-calculator.html)** (`DeFi Math`) — Simulate Uniswap v2/v3 / Raydium 50-50 liquidity pool impermanent loss vs HODL and compute exact daily compounding APY.
@@ -502,6 +502,7 @@
 - **[EVM Calldata & Blob Gas Cost Calculator (EIP-4844 + Compressed Tx)](https://shah-limon.github.io/devcrypto-hub/tools/evm-calldata-cost-gas-price-calculator-compr.html)** (`DevTools`) — Free browser calculator that estimates transaction cost for EVM chains by parsing calldata hex, separating zero vs non-zero bytes, and computing L1 data gas, EIP-4844 blob fees, and total ETH cost with live gas price inputs.
 - **[EVM Calldata Cost Estimator & Zero-Byte Optimization](https://shah-limon.github.io/devcrypto-hub/tools/evm-calldata-cost-estimator-bloom-filter-opt.html)** (`EVM`) — Estimate exact EVM transaction gas cost from calldata byte composition (zero vs non-zero), compare payload encoding strategies, and find cheapest calldata packing for contract deployments and cross-chain messages.
 - **[EVM Calldata Assembly Offset & Calldatasize Audit Tool](https://shah-limon.github.io/devcrypto-hub/tools/evm-calldata-calldatasize-calldatacopy-assem.html)** (`Security`) — Paste EVM bytecode or Solidity inline-assembly snippets to detect calldatasize/calldatacopy/calldataload offset miscalculations, missing bounds checks, and ABI-decoding desync bugs before deployment.
+- **[EVM Calldata ABI Encoder & Function Selector Collision Auditor](https://shah-limon.github.io/devcrypto-hub/tools/evm-calldata-abi-encoder-selector-collision-.html)** (`EVM`) — Client-side EVM calldata encoder and function selector collision auditor that packs ABI arguments, computes keccak256 selectors, and detects 4-byte selector clashes across contract ABIs.
 - **[EVM Calldata & 4-Byte Selector Decoder](https://shah-limon.github.io/devcrypto-hub/tools/evm-calldata-4byte-selector-decoder.html)** (`EVM`) — Decode Ethereum calldata and 4-byte function selectors offline using a built-in signature lookup table and ABI type parser.
 - **[ERC-4337 Account Abstraction Gas Cost vs EOA Comparison Simulator](https://shah-limon.github.io/devcrypto-hub/tools/eth-account-abstraction-erc4337-gas-cost-com.html)** (`EVM`) — Compare real gas costs between EOA transactions and ERC-4337 UserOperation flows including bundler markup, paymaster subsidy, and verification gas overhead to optimize account abstraction deployment.
 - **[ERC-8004 On-Chain Agent Identity Registry & DID Resolver Validator](https://shah-limon.github.io/devcrypto-hub/tools/erc8004-onchain-agent-identity-did-resolver-.html)** (`AI Agents`) — Validate ERC-8004 agent registration transactions, decode on-chain identity metadata, verify DID document resolution, and audit agent capability declarations before deployment.

@@ -4,9 +4,9 @@
 
 在线站点：**https://shah-limon.github.io/devcrypto-hub/** ｜ RSS：**https://shah-limon.github.io/devcrypto-hub/feed.xml** ｜ AI 索引：**https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **605 款免费开发/链上/AI 计算器**、**785 篇实战安全与无 KYC 变现蓝图**，以及 **27 套免版权游戏音乐与音效包**。
+> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **606 款免费开发/链上/AI 计算器**、**785 篇实战安全与无 KYC 变现蓝图**，以及 **27 套免版权游戏音乐与音效包**。
 
-## 免费在线工具（已上线 605 款）
+## 免费在线工具（已上线 606 款）
 | 工具名称 | 分类 | 在线直达 |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -504,6 +504,7 @@
 | **EVM Calldata & Blob Gas Cost Calculator (EIP-4844 + Compressed Tx)** | `DevTools` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/evm-calldata-cost-gas-price-calculator-compr.html) |
 | **EVM Calldata Cost Estimator & Zero-Byte Optimization** | `EVM` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/evm-calldata-cost-estimator-bloom-filter-opt.html) |
 | **EVM Calldata Assembly Offset & Calldatasize Audit Tool** | `Security` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/evm-calldata-calldatasize-calldatacopy-assem.html) |
+| **EVM Calldata ABI Encoder & Function Selector Collision Auditor** | `EVM` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/evm-calldata-abi-encoder-selector-collision-.html) |
 | **EVM Calldata & 4-Byte Selector Decoder** | `EVM` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/evm-calldata-4byte-selector-decoder.html) |
 | **ERC-4337 Account Abstraction Gas Cost vs EOA Comparison Simulator** | `EVM` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/eth-account-abstraction-erc4337-gas-cost-com.html) |
 | **ERC-8004 On-Chain Agent Identity Registry & DID Resolver Validator** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/erc8004-onchain-agent-identity-did-resolver-.html) |
