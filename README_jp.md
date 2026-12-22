@@ -4,9 +4,9 @@
 
 ライブサイト: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah-limon.github.io/devcrypto-hub/feed.xml** | AIインデックス: **https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% ブラウザ完結・登録不要・Cookieゼロ。**566 個の開発者ツール**、**748 本のセキュリティ・AI収益化ガイド**、**26 セットのロイヤリティフリー音源**を無料公開中。
+> 100% ブラウザ完結・登録不要・Cookieゼロ。**567 個の開発者ツール**、**748 本のセキュリティ・AI収益化ガイド**、**26 セットのロイヤリティフリー音源**を無料公開中。
 
-## インタラクティブツール一覧 (566)
+## インタラクティブツール一覧 (567)
 - **[Solana Lamports, SOL & Priority Fee Calculator](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html)** (`Solana`) — Convert SOL to Lamports, estimate Solana compute unit priority fees in micro-lamports, and calculate USD cost instantly.
 - **[EVM Wei / Gwei / ETH & Gas Cost Calculator](https://shah-limon.github.io/devcrypto-hub/tools/evm-gas-calculator.html)** (`EVM / Solidity`) — Convert Wei, Gwei, and ETH accurately and estimate EIP-1559 Ethereum, Base, and Arbitrum transaction gas costs.
 - **[DeFi Impermanent Loss & APY/APR Compounding Calculator](https://shah-limon.github.io/devcrypto-hub/tools/defi-il-calculator.html)** (`DeFi Math`) — Simulate Uniswap v2/v3 / Raydium 50-50 liquidity pool impermanent loss vs HODL and compute exact daily compounding APY.
@@ -356,6 +356,7 @@
 - **[LLM API Cost & Efficiency Comparator](https://shah-limon.github.io/devcrypto-hub/tools/llm-cost-comparator.html)** (`AI Agents`) — Compare token pricing, effective cost per task, and token efficiency across Gemini 4 Helium, Claude Opus 5.6, GPT models to pick cheapest for workload
 - **[LLM Context Window Token Budget & KV-Cache VRAM Calculator](https://shah-limon.github.io/devcrypto-hub/tools/llm-context-window-token-budget-calculator-g.html)** (`Local LLM Ops`) — Calculate whether a local LLM fits in your GPU VRAM by estimating KV-cache size, context budget, and max batch/context tradeoffs for Llama, Qwen, DeepSeek, and Mistral architectures.
 - **[2026 LLM API vs Local GPU Cost & Break-Even Calculator](https://shah-limon.github.io/devcrypto-hub/tools/llm-api-cost-comparator.html)** (`Local AI`) — Compare monthly token spend across hosted LLM APIs vs self-hosting DeepSeek/Qwen on Mac Studio or NVIDIA GB10.
+- **[Liquid Glass CSS效果生成器](https://shah-limon.github.io/devcrypto-hub/tools/liquid-glass-generator.html)** (`DevTools`) — 输入参数实时生成Apple风格毛玻璃CSS代码
 - **[JWT Security Auditor: alg=none, Expiry & Claim Inspector](https://shah-limon.github.io/devcrypto-hub/tools/jwt-security-auditor-workbench.html)** (`Security`) — Inspect JSON Web Tokens offline and flag weak algorithms (HS256/none), missing exp/aud/iss claims, and sensitive payload leaks.
 - **[JSON to TypeScript Interface & Zod Schema Generator](https://shah-limon.github.io/devcrypto-hub/tools/json-schema-typescript-converter.html)** (`DevTools`) — Paste any JSON API response to generate strict TypeScript interfaces and Zod validation schemas instantly offline.
 - **[GCP Region Price Lookup by Account Region](https://shah-limon.github.io/devcrypto-hub/tools/gcp-region-price-lookup.html)** (`DevTools`) — Quick lookup of GCP VPS pricing differences by account billing region

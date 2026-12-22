@@ -6,7 +6,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 
 > 100% client-side developer calculators, smart contract security tools, x402 / MCP utilities, and royalty-free studio audio packs. Zero cookies, zero logins, zero trackers.
 
-## Interactive Tools (566 Live)
+## Interactive Tools (567 Live)
 | Tool | Category | Live Link |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -358,6 +358,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 | **LLM API Cost & Efficiency Comparator** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/llm-cost-comparator.html) |
 | **LLM Context Window Token Budget & KV-Cache VRAM Calculator** | `Local LLM Ops` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/llm-context-window-token-budget-calculator-g.html) |
 | **2026 LLM API vs Local GPU Cost & Break-Even Calculator** | `Local AI` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/llm-api-cost-comparator.html) |
+| **Liquid Glass CSS效果生成器** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/liquid-glass-generator.html) |
 | **JWT Security Auditor: alg=none, Expiry & Claim Inspector** | `Security` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/jwt-security-auditor-workbench.html) |
 | **JSON to TypeScript Interface & Zod Schema Generator** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/json-schema-typescript-converter.html) |
 | **GCP Region Price Lookup by Account Region** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/gcp-region-price-lookup.html) |
