@@ -4,9 +4,9 @@
 
 라이브 사이트: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah-limon.github.io/devcrypto-hub/feed.xml** | AI 인덱스: **https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% 브라우저 로컬 실행 · 로그인/쿠키 없음. **514개 개발자 유틸리티**, **692개 보안·AI 수익화 가이드**, **24개 로열티 프리 오디오 팩** 무료 제공.
+> 100% 브라우저 로컬 실행 · 로그인/쿠키 없음. **515개 개발자 유틸리티**, **692개 보안·AI 수익화 가이드**, **24개 로열티 프리 오디오 팩** 무료 제공.
 
-## 무료 온라인 도구 (514개 라이브)
+## 무료 온라인 도구 (515개 라이브)
 - **[Solana Lamports, SOL & Priority Fee Calculator](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html)** (`Solana`) — Convert SOL to Lamports, estimate Solana compute unit priority fees in micro-lamports, and calculate USD cost instantly.
 - **[EVM Wei / Gwei / ETH & Gas Cost Calculator](https://shah-limon.github.io/devcrypto-hub/tools/evm-gas-calculator.html)** (`EVM / Solidity`) — Convert Wei, Gwei, and ETH accurately and estimate EIP-1559 Ethereum, Base, and Arbitrum transaction gas costs.
 - **[DeFi Impermanent Loss & APY/APR Compounding Calculator](https://shah-limon.github.io/devcrypto-hub/tools/defi-il-calculator.html)** (`DeFi Math`) — Simulate Uniswap v2/v3 / Raydium 50-50 liquidity pool impermanent loss vs HODL and compute exact daily compounding APY.
@@ -155,6 +155,7 @@
 - **[Solana MEV Bundle Profit & Tip Calculator](https://shah-limon.github.io/devcrypto-hub/tools/solana-mev-jito-tip-floor-priority-fee-bundl.html)** (`DeFi`) — Calculate net profit, required Jito tip floor, and break-even priority fee for a Solana arbitrage or sandwich bundle from gross output, compute-unit price, and tip percentile.
 - **[Solana MEV Tip Floor vs Priority Fee Breakeven Calculator](https://shah-limon.github.io/devcrypto-hub/tools/solana-mev-jito-tip-floor-bribe-vs-priority-.html)** (`DeFi`) — Calculate the exact Jito tip or priority-fee breakeven point for a Solana arbitrage/backrun opportunity, including sandwich profitability, tip floor, and validator auction economics.
 - **[Solana Jito Bundle Tip Floor & Priority Fee Simulator](https://shah-limon.github.io/devcrypto-hub/tools/solana-jito-bundle-tip-floor-priority-fee-si.html)** (`Solana`) — Model landing probability and net MEV profit for a Solana Jito bundle by sweeping tip floors, priority fees, and compute-unit budgets against live-style percentile ladders.
+- **[Solana Jito Bundle Tip Floor & Bribe Yield Calculator](https://shah-limon.github.io/devcrypto-hub/tools/solana-jito-bundle-tip-floor-bribe-yield-cal.html)** (`DeFi`) — Calculate optimal Jito bundle tip bribes against validator leader rewards and expected MEV searcher yield per bundle.
 - **[Solana Instruction Data Discriminator Converter (Base58 / Base64 / Hex)](https://shah-limon.github.io/devcrypto-hub/tools/solana-instruction-data-discriminator-base58.html)** (`Solana`) — Convert and verify Solana instruction data discriminators and 8-byte Anchor/Solana discriminators across Base58, Base64, Hex, and byte arrays entirely client-side.
 - **[Solana CPI Account Meta Writable Signer Escalation Audit](https://shah-limon.github.io/devcrypto-hub/tools/solana-cpi-account-meta-writable-signer-esca.html)** (`Solana`) — Audit Solana CPI account metas for missing signer/writable flags, duplicate writable privilege escalation, and account ordering mismatches before deployment.
 - **[Solana CPI Account Meta Privilege Escalation Audit Simulator](https://shah-limon.github.io/devcrypto-hub/tools/solana-cpi-account-meta-privilege-escalation.html)** (`Solana`) — Simulate Solana CPI account metas to detect signer, writable, and program privilege escalation paths before deployment.
