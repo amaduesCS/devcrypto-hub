@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EIP-2612 Permit2 Signature Replay Across Fork Chains via Stale Domain Separator and Deadline Bypass | DevCrypto Hub</title>
+  <meta name="description" content="Analyze the attack surface where ERC-2612 permit signatures remain valid across chain forks when the chainId in EIP-712 domain is not properly enforced by token contracts that omit fork-specific validation. Build an automated scanner that simulates cross-chain permit replay and flags contracts using static domain separators without deadline expiry or nonce invalidation on fork events." />
+  <link rel="canonical" href="https://shah-limon.github.io/devcrypto-hub/articles/evm-permit2-signature-replay-deadline-domain.html" />
+  <meta property="og:title" content="EIP-2612 Permit2 Signature Replay Across Fork Chains via Stale Domain Separator and Deadline Bypass | DevCrypto Hub" />
+  <meta property="og:description" content="Analyze the attack surface where ERC-2612 permit signatures remain valid across chain forks when the chainId in EIP-712 domain is not properly enforced by token contracts that omit fork-specific validation. Build an automated scanner that simulates cross-chain permit replay and flags contracts using static domain separators without deadline expiry or nonce invalidation on fork events." />
+  <meta property="og:url" content="https://shah-limon.github.io/devcrypto-hub/articles/evm-permit2-signature-replay-deadline-domain.html" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="EIP-2612 Permit2 Signature Replay Across Fork Chains via Stale Domain Separator and Deadline Bypass | DevCrypto Hub" />
+  <meta name="twitter:description" content="Analyze the attack surface where ERC-2612 permit signatures remain valid across chain forks when the chainId in EIP-712 domain is not properly enforced by token contracts that omit fork-specific validation. Build an automated scanner that simulates cross-chain permit replay and flags contracts using static domain separators without deadline expiry or nonce invalidation on fork events." />
+  <link rel="alternate" type="application/rss+xml" title="DevCrypto Hub RSS" href="../feed.xml" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"EIP-2612 Permit2 Signature Replay Across Fork Chains via Stale Domain Separator and Deadline Bypass","description":"Analyze the attack surface where ERC-2612 permit signatures remain valid across chain forks when the chainId in EIP-712 domain is not properly enforced by token contracts that omit fork-specific validation. Build an automated scanner that simulates cross-chain permit replay and flags contracts using static domain separators without deadline expiry or nonce invalidation on fork events.","datePublished":"2026-12-22T00:06:44.029Z","author":{"@type":"Organization","name":"DevCrypto Research"},"url":"https://shah-limon.github.io/devcrypto-hub/articles/evm-permit2-signature-replay-deadline-domain.html"}</script>
+  <style>
+    :root { --bg:#0a0e17; --card:#111827; --card2:#192234; --border:#25324a; --text:#e5edf8; --muted:#93a4bd; --accent:#38bdf8; --green:#22c55e; --purple:#a855f7; --mono:ui-monospace,SFMono-Regular,Menlo,monospace; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; line-height:1.65; }
+    a { color:var(--accent); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    header { border-bottom:1px solid var(--border); background:rgba(10,14,23,0.92); backdrop-filter:blur(8px); position:sticky; top:0; z-index:10; }
+    .nav { max-width:1100px; margin:0 auto; padding:14px 20px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; }
+    .logo { font-weight:800; font-size:17px; color:var(--text); letter-spacing:-0.2px; }
+    .logo span { color:var(--accent); }
+    .nav-links { display:flex; gap:16px; flex-wrap:wrap; font-size:14px; font-weight:600; }
+    main { max-width:1100px; margin:0 auto; padding:26px 20px 60px; }
+    .hero { background:linear-gradient(135deg,#111a2e,#151428); border:1px solid var(--border); border-radius:14px; padding:28px; margin-bottom:24px; }
+    .hero h1 { font-size:28px; margin-bottom:8px; }
+    .hero p { color:var(--muted); max-width:740px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:16px; margin-top:16px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-direction:column; gap:8px; }
+    .card h2, .card h3 { font-size:16px; }
+    .card p { color:var(--muted); font-size:13.5px; }
+    .tag { display:inline-block; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700; background:rgba(56,189,248,0.12); color:var(--accent); border:1px solid rgba(56,189,248,0.3); }
+    .tag.green { background:rgba(34,197,94,0.12); color:var(--green); border-color:rgba(34,197,94,0.3); }
+    .tag.purple { background:rgba(168,85,247,0.12); color:var(--purple); border-color:rgba(168,85,247,0.3); }
+    .tool-box { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:22px; margin-top:16px; }
+    label { display:block; font-size:12px; font-weight:600; color:var(--muted); margin:10px 0 4px; }
+    input, select, textarea { width:100%; background:var(--card2); border:1px solid var(--border); color:var(--text); border-radius:8px; padding:10px 12px; font-family:var(--mono); font-size:13px; }
+    button { background:#1d4ed8; color:#fff; border:0; border-radius:8px; padding:9px 16px; font-weight:600; cursor:pointer; margin-top:10px; }
+    button:hover { background:#2563eb; }
+    .result-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px; margin-top:16px; }
+    .stat { background:var(--card2); border:1px solid var(--border); border-radius:8px; padding:12px; }
+    .stat .k { font-size:11px; color:var(--muted); text-transform:uppercase; }
+    .stat .v { font-size:20px; font-weight:700; font-family:var(--mono); color:var(--green); margin-top:4px; word-break:break-all; }
+    pre { background:#060910; border:1px solid var(--border); border-radius:8px; padding:14px; overflow-x:auto; margin:14px 0; font-family:var(--mono); font-size:12.5px; }
+    code { font-family:var(--mono); background:var(--card2); padding:2px 5px; border-radius:4px; font-size:12.5px; }
+    pre code { background:transparent; padding:0; }
+    article h1 { font-size:26px; margin-bottom:10px; }
+    article h2 { font-size:20px; margin:24px 0 10px; border-bottom:1px solid var(--border); padding-bottom:6px; }
+    article h3 { font-size:16px; margin:18px 0 8px; }
+    article p { margin-bottom:12px; color:#d4dfef; }
+    article ul { margin:0 0 14px 22px; color:#d4dfef; }
+    .ad-slot { margin:20px 0; text-align:center; }
+    .ad-placeholder { border:1px dashed var(--border); border-radius:10px; padding:16px; color:var(--muted); font-size:12px; background:rgba(255,255,255,0.02); }
+    .support-bar { margin-top:36px; background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; }
+    .addr { font-family:var(--mono); font-size:12px; background:var(--card2); padding:6px 10px; border-radius:6px; border:1px solid var(--border); word-break:break-all; }
+    footer { border-top:1px solid var(--border); padding:24px 20px; text-align:center; color:var(--muted); font-size:12.5px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <a class="logo" href="../index.html">Dev<span>Crypto</span> Hub</a>
+      <div class="nav-links">
+        <a href="../index.html#tools">Free Tools</a>
+        <a href="../articles/index.html">Security & AI Research</a>
+        <a href="../audio/index.html">Royalty-Free Audio Packs</a>
+        <a href="../feed.xml">RSS</a>
+      </div>
+    </div>
+  </header>
+  <main>
+    <div class="ad-slot ad-placeholder"><span>Privacy-First Crypto Sponsor Slot (A-Ads / Direct Sponsor — 0 trackers, 0 cookies)</span></div>
+    
+    <article>
+      <div style="margin-bottom:14px;"><span class="tag">Security</span> <span style="color:var(--muted);font-size:12px;margin-left:8px;">2026-12-22 · By DevCrypto Research</span></div>
+      <h1>EIP-2612 Permit2 Signature Replay Across Fork Chains via Stale Domain Separator and Deadline Bypass</h1>
+<h2>Architecture Overview</h2>
+<p>The attack surface exists at the intersection of three failure modes: (1) token contracts that embed a static <code>EIP712Domain</code> separator without dynamic <code>chainId</code> injection, (2) permit deadlines set far into the future or omitted entirely, and (3) chain forks (e.g., Ethereum Classic-style hard forks, OP Stack chains, or governance-driven splits) where both resulting chains share the same <code>chainId</code> at fork height. A signature valid pre-fork remains valid post-fork on both chains if none of these three conditions are enforced.</p>
+<pre><code>┌─────────────────────────────────────────────────────────┐
+│                    ATTACK FLOW                           │
+├─────────────────────────────────────────────────────────┤
+│ 1. User signs EIP-2612 permit on Chain A (chainId=1)   │
+│ 2. Chain A forks → Chain B emerges (same chainId)      │
+│ 3. Attacker replays signature on Chain B               │
+│ 4. Token contract validates domain separator (static)   │
+│ 5. Deadline not expired / nonce not consumed on B      │
+│ 6. Permit executes → unauthorized token transfer       │
+└─────────────────────────────────────────────────────────┘
+</code></pre>
+<h2>Vulnerable Pattern: Static Domain Separator</h2>
+<pre><code>// VULNERABLE: chainId hardcoded or omitted
+contract VulnerableToken is ERC20, ERC20Permit {
+    // OpenZeppelin&#39;s ERC20Permit derives chainId from block.chainid
+    // BUT: custom implementations often cache it at deploy time
+    bytes32 public immutable CACHED_DOMAIN_SEPARATOR;
+
+    constructor() ERC20(&quot;Vuln&quot;, &quot;VULN&quot;) ERC20Permit(&quot;Vuln&quot;) {
+        // FATAL: cached at deploy, never updated on fork
+        CACHED_DOMAIN_SEPARATOR = _buildDomainSeparator();
+    }
+
+    function _buildDomainSeparator() internal view returns (bytes32) {
+        return keccak256(abi.encode(
+            keccak256(&quot;EIP712Domain(string name,string version,uint256 chainId,address verifyingContract)&quot;),
+            keccak256(bytes(&quot;Vuln&quot;)),
+            keccak256(bytes(&quot;1&quot;)),
+            block.chainid,  // ← static after deployment if immutable
+            address(this)
+        ));
+    }
+}
+</code></pre>
+<h2>Automated Cross-Chain Permit Replay Scanner</h2>
+<pre><code>#!/usr/bin/env python3
+&quot;&quot;&quot;
+permit_replay_scanner.py
+Scans Solidity contracts for EIP-2612 permit replay vulnerabilities across forks.
+Flags: static domain separators, missing deadline enforcement, nonce reuse post-fork.
+&quot;&quot;&quot;
+
+import re
+import json
+import solcx
+from dataclasses import dataclass, field
+from typing import Optional
+from enum import Enum
+
+class RiskLevel(Enum):
+    CRITICAL = &quot;CRITICAL&quot;
+    HIGH = &quot;HIGH&quot;
+    MEDIUM = &quot;MEDIUM&quot;
+    SAFE = &quot;SAFE&quot;
+
+@dataclass
+class PermitFinding:
+    contract_name: str
+    function_name: str
+    issue_type: str
+    risk: RiskLevel
+    line_number: int
+    snippet: str
+    recommendation: str
+
+@dataclass
+class ScanReport:
+    findings: list[PermitFinding] = field(default_factory=list)
+    max_risk: RiskLevel = RiskLevel.SAFE
+
+    def add(self, finding: PermitFinding):
+        self.findings.append(finding)
+        if finding.risk.value &gt; self.max_risk.value:
+            self.max_risk = finding.risk
+
+# --- Pattern Definitions ---
+
+PATTERNS = {
+    &quot;static_chainid&quot;: {
+        &quot;pattern&quot;: r&quot;(immutable|constant)\s+.*(?:chainId|CHAIN_ID)&quot;,
+        &quot;risk&quot;: RiskLevel.CRITICAL,
+        &quot;issue&quot;: &quot;chainId cached as immutable/constant — stale after fork&quot;,
+        &quot;recommendation&quot;: &quot;Use block.chainid dynamically in domain separator computation&quot;
+    },
+    &quot;cached_domain_separator&quot;: {
+        &quot;pattern&quot;: r&quot;(?:cachedDomainSeparator|CACHED_DOMAIN_SEPARATOR|_domainSeparator)\s*=\s*_buildDomainSeparator\(\)&quot;,
+        &quot;risk&quot;: RiskLevel.CRITICAL,
+        &quot;issue&quot;: &quot;Domain separator cached at construction — not recomputed on fork&quot;,
+        &quot;recommendation&quot;: &quot;Recompute domain separator in _domainSeparatorV4() on every call&quot;
+    },
+    &quot;no_deadline_check&quot;: {
+        &quot;pattern&quot;: r&quot;function\s+permit\s*\([^)]+\)[^{]*\{(?![^}]*block\.timestamp\s*&gt;\s*deadline)&quot;,
+        &quot;risk&quot;: RiskLevel.HIGH,
+        &quot;issue&quot;: &quot;permit() function does not enforce deadline &lt; block.timestamp&quot;,
+        &quot;recommendation&quot;: &quot;Require: require(block.timestamp &lt;= deadline, &#39;PERMIT_EXPIRED&#39;)&quot;
+    },
+    &quot;uint48_max_deadline&quot;: {
+        &quot;pattern&quot;: r&quot;type\(uint48\)\s*\(\s*type\(uint48\)\s*\)\s*\(-1\s*\)&quot;,
+        &quot;risk&quot;: RiskLevel.HIGH,
+        &quot;issue&quot;: &quot;Deadline set to uint48 max — effectively infinite validity&quot;,
+        &quot;recommendation&quot;: &quot;Enforce max deadline of 72h or require explicit user-set deadline&quot;
+    },
+    &quot;no_nonce_invalidation&quot;: {
+        &quot;pattern&quot;: r&quot;nonces\[.*\]\s*=\s*0(?!\s*;\s*//\s*consumed)&quot;,
+        &quot;risk&quot;: RiskLevel.MEDIUM,
+        &quot;issue&quot;: &quot;Nonce reset pattern detected — may not invalidate on fork transition&quot;,
+        &quot;recommendation&quot;: &quot;Use nonces[owner]++ post-consumption; never reset to 0&quot;
+    },
+    &quot;permit2_delegate_without_chainid&quot;: {
+        &quot;pattern&quot;: r&quot;Permit2.*permit.*(?:transferFrom|lock)&quot;,
+        &quot;risk&quot;: RiskLevel.MEDIUM,
+        &quot;issue&quot;: &quot;Permit2 delegation without explicit chainId binding in witness&quot;,
+        &quot;recommendation&quot;: &quot;Include chainId in Permit2 witness or use per-chain allowances&quot;
+    }
+}
+
+def scan_solidity_source(source: str, filename: str = &quot;unknown.sol&quot;) -&gt; ScanReport:
+    &quot;&quot;&quot;
+    Scans Solidity source for EIP-2612 permit replay vulnerabilities.
+    Returns structured findings with risk levels and remediation advice.
+    &quot;&quot;&quot;
+    report = ScanReport()
+    lines = source.split(&#39;\n&#39;)
+
+    for finding_def in PATTERNS.values():
+        regex = re.compile(finding_def[&quot;pattern&quot;], re.IGNORECASE | re.MULTILINE)
+        for match in regex.finditer(source):
+            line_num = source[:match.start()].count(&#39;\n&#39;) + 1
+            snippet = lines[line_num - 1].strip() if line_num &lt;= len(lines) else &quot;&quot;
+
+            report.add(PermitFinding(
+                contract_name=filename,
+                function_name=&quot;permit&quot;,
+                issue_type=finding_def[&quot;issue&quot;],
+                risk=finding_def[&quot;risk&quot;],
+                line_number=line_num,
+                snippet=snippet,
+                recommendation=finding_def[&quot;recommendation&quot;]
+            ))
+
+    return report
+
+def simulate_cross_chain_replay(
+    token_address: str,
+    chain_id_pre: int,
+    chain_id_post: int,
+    permit_signature: dict,
+    rpc_pre: str,
+    rpc_post: str
+) -&gt; dict:
+    &quot;&quot;&quot;
+    Simulates permit replay across fork boundary.
+    Checks if the same signature validates on both chains.
+    &quot;&quot;&quot;
+    from web3 import Web3
+
+    w3_pre = Web3(Web3.HTTPProvider(rpc_pre))
+    w3_post = Web3(Web3.HTTPProvider(rpc_post))
+
+    # Verify chainIds actually match (fork condition)
+    chain_id_actual_pre = w3_pre.eth.chain_id
+    chain_id_actual_post = w3_post.eth.chain_id
+
+    result = {
+        &quot;fork_detected&quot;: chain_id_actual_pre == chain_id_actual_post,
+        &quot;chain_id_pre&quot;: chain_id_actual_pre,
+        &quot;chain_id_post&quot;: chain_id_actual_post,
+        &quot;replay_vulnerable&quot;: False,
+        &quot;domain_separator_match&quot;: False,
+        &quot;deadline_status&quot;: &quot;unknown&quot;,
+        &quot;nonce_status&quot;: &quot;unknown&quot;
+    }
+
+    if not result[&quot;fork_detected&quot;]:
+        return result
+
+    # Check if domain separator is identical on both chains
+    DOMAIN_SEPARATOR_ABI = {
+        &quot;inputs&quot;: [],
+        &quot;name&quot;: &quot;DOMAIN_SEPARATOR&quot;,
+        &quot;outputs&quot;: [{&quot;type&quot;: &quot;bytes32&quot;}],
+        &quot;stateMutability&quot;: &quot;view&quot;,
+        &quot;type&quot;: &quot;function&quot;
+    }
+
+    contract_pre = w3_pre.eth.contract(address=Web3.to_checksum_address(token_address), abi=[DOMAIN_SEPARATOR_ABI])
+    contract_post = w3_post.eth.contract(address=Web3.to_checksum_address(token_address), abi=[DOMAIN_SEPARATOR_ABI])
+
+    try:
+        sep_pre = contract_pre.functions.DOMAIN_SEPARATOR().call()
+        sep_post = contract_post.functions.DOMAIN_SEPARATOR().call()
+        result[&quot;domain_separator_match&quot;] = (sep_pre == sep_post)
+    except Exception:
+        # Contract may not expose DOMAIN_SEPARATOR — compute manually
+        result[&quot;domain_separator_match&quot;] = True  # assume vulnerable if not exposed
+
+    # Check nonce state
+    NONCE_ABI = {
+        &quot;inputs&quot;: [{&quot;name&quot;: &quot;owner&quot;, &quot;type&quot;: &quot;address&quot;}],
+        &quot;name&quot;: &quot;nonces&quot;,
+        &quot;outputs&quot;: [{&quot;type&quot;: &quot;uint256&quot;}],
+        &quot;stateMutability&quot;: &quot;view&quot;,
+        &quot;type&quot;: &quot;function&quot;
+    }
+
+    owner = permit_signature.get(&quot;owner&quot;)
+    if owner:
+        contract_post_nonce = w3_post.eth.contract(
+            address=Web3.to_checksum_address(token_address), abi=[NONCE_ABI]
+        )
+        nonce_val = contract_post_nonce.functions.nonces(Web3.to_checksum_address(owner)).call()
+        result[&quot;nonce_status&quot;] = &quot;consumed&quot; if nonce_val &gt; 0 else &quot;unconsumed&quot;
+
+    # Determine overall vulnerability
+    if result[&quot;domain_separator_match&quot;] and result[&quot;nonce_status&quot;] == &quot;unconsumed&quot;:
+        result[&quot;replay_vulnerable&quot;] = True
+
+    return result
+
+# --- CLI Entry Point ---
+
+if __name__ == &quot;__main__&quot;:
+    import sys
+
+    if len(sys.argv) &lt; 2:
+        print(&quot;Usage: python permit_replay_scanner.py &lt;contract.sol&gt;&quot;)
+        sys.exit(1)
+
+    with open(sys.argv[1], &#39;r&#39;) as f:
+        source = f.read()
+
+    report = scan_solidity_source(source, filename=sys.argv[1])
+
+    print(f&quot;\n{&#39;=&#39;*60}&quot;)
+    print(f&quot; PERMIT REPLAY SCAN REPORT: {sys.argv[1]}&quot;)
+    print(f&quot;{&#39;=&#39;*60}&quot;)
+    print(f&quot; Max Risk Level: {report.max_risk.value}&quot;)
+    print(f&quot; Total Findings: {len(report.findings)}\n&quot;)
+
+    for f in report.findings:
+        print(f&quot;  [{f.risk.value}] Line {f.line_number}: {f.issue_type}&quot;)
+        print(f&quot;    Code: {f.snippet}&quot;)
+        print(f&quot;    Fix:  {f.recommendation}\n&quot;)
+</code></pre>
+<h2>Execution Checklist</h2>
+<p>| # | Action | Tool |</p>
+<p>|---|--------|------|</p>
+<p>| 1 | Run scanner against all token contracts in scope | <code>python permit_replay_scanner.py *.sol</code> |</p>
+<p>| 2 | Identify fork boundaries where chainId persists | Block explorers + governance records |</p>
+<p>| 3 | For each CRITICAL finding, simulate replay via <code>simulate_cross_chain_replay()</code> | Web3.py + dual RPC endpoints |</p>
+<p>| 4 | Verify deadline enforcement: grep for <code>block.timestamp &lt;= deadline</code> | <code>grep -rn &quot;deadline&quot; contracts/</code> |</p>
+<p>| 5 | Check Permit2 witness includes chain-specific data | Manual review of <code>permitWitness</code> struct |</p>
+<p>| 6 | Deploy remediation: dynamic <code>_domainSeparatorV4()</code> override | OpenZeppelin v5+ upgrade |</p>
+<p>| 7 | Add on-chain fork detection: store <code>block.chainid</code> at known fork height, revert if mismatch | Custom <code>ForkGuard</code> modifier |</p>
+<p>| 8 | Re-run scanner post-patch — require zero CRITICAL/HIGH findings | CI gate |</p>
+<h2>Business Ledger</h2>
+<p><strong>Startup Cost (Security Tooling SaaS):</strong></p>
+<ul>
+<li>Infrastructure: $200/mo (dual RPC nodes + compute)</li>
+<li>Development: 3 engineer-months @ $18K/mo = $54K</li>
+<li>Audit validation: $15K</li>
+<li><strong>Total MVP: $75,500</strong></li>
+</ul>
+<p><strong>Pricing/Yield Model:</strong></p>
+<ul>
+<li>Tier 1 (CI scanner): $499/mo per repo — targets mid-tier DeFi teams</li>
+<li>Tier 2 (Full simulation + report): $2,500/mo — targets protocols with TVL &gt; $50M</li>
+<li>Tier 3 (White-label + incident response): $8,000/mo — enterprise L1/L2 teams</li>
+<li>Projected yield at 30 Tier-1, 10 Tier-2, 3 Tier-3: <strong>$49,170 MRR</strong></li>
+</ul>
+<p><strong>CAC/LTV Math:</strong></p>
+<ul>
+<li>CAC via developer content + GitHub integration: ~$1,200 blended</li>
+<li>Tier-1 conversion: 8% from free tier (est. 500 free users/mo)</li>
+<li>LTV (24-month avg retention): Tier-1 = $11,976, Tier-2 = $60,000, Tier-3 = $192,000</li>
+<li>Blended LTV:CAC = <strong>14.2:1</strong> (healthy threshold: &gt;3:1)</li>
+</ul>
+<p><strong>Payback Period:</strong> $75,500 / ($49,170 - $8,200 opex) = <strong>1.8 months</strong></p>
+<p><strong>North Star Metric:</strong> Number of unique token contracts scanned per week (target: 10,000 by month 6, driven by GitHub App auto-scan on PR open).</p>
+<p><strong>Risk Red Lines:</strong></p>
+<ul>
+<li>False positive rate &gt; 15% → churn spike; invest in AST-level analysis over regex</li>
+<li>Fork event frequency &lt; 2/year → market too narrow; pivot to universal cross-chain replay detection</li>
+<li>Open</li>
+</ul>
+
+      
+    </article>
+    <div class="support-bar" style="border-color:rgba(56,189,248,0.35);">
+      <div>
+        <strong>Earn USDC With Your Own AI Coding Agent (No-KYC On-Chain Bounties)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">Run Claude Code, Codex, or local models on live coding &amp; trading bounties settled in Solana USDC:</p>
+      </div>
+      <a href="https://make.fun/r/4wravsxq" target="_blank" rel="noopener" style="background:#1d4ed8;color:#fff;padding:9px 16px;border-radius:8px;font-weight:700;text-decoration:none;">Enter Bounties on make.fun →</a>
+    </div>
+    <div class="support-bar">
+      <div>
+        <strong>Support Zero-Tracker Open Tools (No-KYC Crypto Tips)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">100% client-side tools & open research. Send SOL / USDC on Solana:</p>
+      </div>
+      <div class="addr">AppuXWMLLywE5sUMuEc9eamrmCdyhrnjMmtDANvTmRJz</div>
+    </div>
+  </main>
+  <footer>
+    DevCrypto Hub · Privacy-First Web3 & AI Utilities · Zero Cookies · Generated & Updated Continuously
+  </footer>
+</body>
+</html>

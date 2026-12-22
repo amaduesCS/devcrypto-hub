@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nostr NIP-05 Zap Request Routing with Lightning Inbound Channel Liquidity Management for Zero-KYC Passive Sats Collection | DevCrypto Hub</title>
+  <meta name="description" content="Build an open-source relay-side daemon that intercepts NIP-57 zap requests directed at your NIP-05 identifier, auto-routes them through a pre-funded inbound channel pool on LND/CLN, and dynamically rebalances liquidity by splitting incoming sats across outbound-capable channels to avoid stale-channel saturation. Expose a lightweight HTTP webhook so any Nostr client (Damus, Amethyst, Nostr Web Login) can zap you with zero KYC and zero manual channel opens, then layer a tipping-goal SPL trigger that mints lightweight Nostr coin badges on sat thresholds for recurring community support revenue." />
+  <link rel="canonical" href="https://shah-limon.github.io/devcrypto-hub/articles/nostr-nip05-zap-request-routing-lightning-li.html" />
+  <meta property="og:title" content="Nostr NIP-05 Zap Request Routing with Lightning Inbound Channel Liquidity Management for Zero-KYC Passive Sats Collection | DevCrypto Hub" />
+  <meta property="og:description" content="Build an open-source relay-side daemon that intercepts NIP-57 zap requests directed at your NIP-05 identifier, auto-routes them through a pre-funded inbound channel pool on LND/CLN, and dynamically rebalances liquidity by splitting incoming sats across outbound-capable channels to avoid stale-channel saturation. Expose a lightweight HTTP webhook so any Nostr client (Damus, Amethyst, Nostr Web Login) can zap you with zero KYC and zero manual channel opens, then layer a tipping-goal SPL trigger that mints lightweight Nostr coin badges on sat thresholds for recurring community support revenue." />
+  <meta property="og:url" content="https://shah-limon.github.io/devcrypto-hub/articles/nostr-nip05-zap-request-routing-lightning-li.html" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Nostr NIP-05 Zap Request Routing with Lightning Inbound Channel Liquidity Management for Zero-KYC Passive Sats Collection | DevCrypto Hub" />
+  <meta name="twitter:description" content="Build an open-source relay-side daemon that intercepts NIP-57 zap requests directed at your NIP-05 identifier, auto-routes them through a pre-funded inbound channel pool on LND/CLN, and dynamically rebalances liquidity by splitting incoming sats across outbound-capable channels to avoid stale-channel saturation. Expose a lightweight HTTP webhook so any Nostr client (Damus, Amethyst, Nostr Web Login) can zap you with zero KYC and zero manual channel opens, then layer a tipping-goal SPL trigger that mints lightweight Nostr coin badges on sat thresholds for recurring community support revenue." />
+  <link rel="alternate" type="application/rss+xml" title="DevCrypto Hub RSS" href="../feed.xml" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Nostr NIP-05 Zap Request Routing with Lightning Inbound Channel Liquidity Management for Zero-KYC Passive Sats Collection","description":"Build an open-source relay-side daemon that intercepts NIP-57 zap requests directed at your NIP-05 identifier, auto-routes them through a pre-funded inbound channel pool on LND/CLN, and dynamically rebalances liquidity by splitting incoming sats across outbound-capable channels to avoid stale-channel saturation. Expose a lightweight HTTP webhook so any Nostr client (Damus, Amethyst, Nostr Web Login) can zap you with zero KYC and zero manual channel opens, then layer a tipping-goal SPL trigger that mints lightweight Nostr coin badges on sat thresholds for recurring community support revenue.","datePublished":"2026-12-22T00:06:44.948Z","author":{"@type":"Organization","name":"DevCrypto Research"},"url":"https://shah-limon.github.io/devcrypto-hub/articles/nostr-nip05-zap-request-routing-lightning-li.html"}</script>
+  <style>
+    :root { --bg:#0a0e17; --card:#111827; --card2:#192234; --border:#25324a; --text:#e5edf8; --muted:#93a4bd; --accent:#38bdf8; --green:#22c55e; --purple:#a855f7; --mono:ui-monospace,SFMono-Regular,Menlo,monospace; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; line-height:1.65; }
+    a { color:var(--accent); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    header { border-bottom:1px solid var(--border); background:rgba(10,14,23,0.92); backdrop-filter:blur(8px); position:sticky; top:0; z-index:10; }
+    .nav { max-width:1100px; margin:0 auto; padding:14px 20px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; }
+    .logo { font-weight:800; font-size:17px; color:var(--text); letter-spacing:-0.2px; }
+    .logo span { color:var(--accent); }
+    .nav-links { display:flex; gap:16px; flex-wrap:wrap; font-size:14px; font-weight:600; }
+    main { max-width:1100px; margin:0 auto; padding:26px 20px 60px; }
+    .hero { background:linear-gradient(135deg,#111a2e,#151428); border:1px solid var(--border); border-radius:14px; padding:28px; margin-bottom:24px; }
+    .hero h1 { font-size:28px; margin-bottom:8px; }
+    .hero p { color:var(--muted); max-width:740px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:16px; margin-top:16px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-direction:column; gap:8px; }
+    .card h2, .card h3 { font-size:16px; }
+    .card p { color:var(--muted); font-size:13.5px; }
+    .tag { display:inline-block; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700; background:rgba(56,189,248,0.12); color:var(--accent); border:1px solid rgba(56,189,248,0.3); }
+    .tag.green { background:rgba(34,197,94,0.12); color:var(--green); border-color:rgba(34,197,94,0.3); }
+    .tag.purple { background:rgba(168,85,247,0.12); color:var(--purple); border-color:rgba(168,85,247,0.3); }
+    .tool-box { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:22px; margin-top:16px; }
+    label { display:block; font-size:12px; font-weight:600; color:var(--muted); margin:10px 0 4px; }
+    input, select, textarea { width:100%; background:var(--card2); border:1px solid var(--border); color:var(--text); border-radius:8px; padding:10px 12px; font-family:var(--mono); font-size:13px; }
+    button { background:#1d4ed8; color:#fff; border:0; border-radius:8px; padding:9px 16px; font-weight:600; cursor:pointer; margin-top:10px; }
+    button:hover { background:#2563eb; }
+    .result-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px; margin-top:16px; }
+    .stat { background:var(--card2); border:1px solid var(--border); border-radius:8px; padding:12px; }
+    .stat .k { font-size:11px; color:var(--muted); text-transform:uppercase; }
+    .stat .v { font-size:20px; font-weight:700; font-family:var(--mono); color:var(--green); margin-top:4px; word-break:break-all; }
+    pre { background:#060910; border:1px solid var(--border); border-radius:8px; padding:14px; overflow-x:auto; margin:14px 0; font-family:var(--mono); font-size:12.5px; }
+    code { font-family:var(--mono); background:var(--card2); padding:2px 5px; border-radius:4px; font-size:12.5px; }
+    pre code { background:transparent; padding:0; }
+    article h1 { font-size:26px; margin-bottom:10px; }
+    article h2 { font-size:20px; margin:24px 0 10px; border-bottom:1px solid var(--border); padding-bottom:6px; }
+    article h3 { font-size:16px; margin:18px 0 8px; }
+    article p { margin-bottom:12px; color:#d4dfef; }
+    article ul { margin:0 0 14px 22px; color:#d4dfef; }
+    .ad-slot { margin:20px 0; text-align:center; }
+    .ad-placeholder { border:1px dashed var(--border); border-radius:10px; padding:16px; color:var(--muted); font-size:12px; background:rgba(255,255,255,0.02); }
+    .support-bar { margin-top:36px; background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; }
+    .addr { font-family:var(--mono); font-size:12px; background:var(--card2); padding:6px 10px; border-radius:6px; border:1px solid var(--border); word-break:break-all; }
+    footer { border-top:1px solid var(--border); padding:24px 20px; text-align:center; color:var(--muted); font-size:12.5px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <a class="logo" href="../index.html">Dev<span>Crypto</span> Hub</a>
+      <div class="nav-links">
+        <a href="../index.html#tools">Free Tools</a>
+        <a href="../articles/index.html">Security & AI Research</a>
+        <a href="../audio/index.html">Royalty-Free Audio Packs</a>
+        <a href="../feed.xml">RSS</a>
+      </div>
+    </div>
+  </header>
+  <main>
+    <div class="ad-slot ad-placeholder"><span>Privacy-First Crypto Sponsor Slot (A-Ads / Direct Sponsor — 0 trackers, 0 cookies)</span></div>
+    
+    <article>
+      <div style="margin-bottom:14px;"><span class="tag">Monetization</span> <span style="color:var(--muted);font-size:12px;margin-left:8px;">2026-12-22 · By DevCrypto Research</span></div>
+      <h1>Nostr NIP-05 Zap Request Routing with Lightning Inbound Channel Liquidity Management for Zero-KYC Passive Sats Collection</h1>
+<h2>Architecture Overview</h2>
+<p>The system comprises four decoupled components:</p>
+<p>1. <strong>Zap Interceptor Daemon</strong> — subscribes to your Nostr relay for NIP-57 <code>kind:9734</code> zap requests targeting your NIP-05 identifier</p>
+<p>2. <strong>Channel Liquidity Router</strong> — manages a pool of pre-funded inbound Lightning channels on LND/CLN, splits incoming sats across outbound-capable channels using a saturation-aware algorithm</p>
+<p>3. <strong>HTTP Webhook Gateway</strong> — exposes <code>/zap-request</code> endpoint so any Nostr client triggers zaps without manual channel opens</p>
+<p>4. <strong>SPL Badge Minting Trigger</strong> — monitors cumulative sat thresholds and mints lightweight Nostr coin badges (NIP-58 <code>kind:4505</code> profile badges) at defined milestones</p>
+<pre><code>┌─────────────────────────────────────────────────────────┐
+│  Nostr Relay (your node or public)                      │
+│  Subscribes: kind:9734, p:&lt;your-pubkey&gt;                 │
+└──────────────────────┬──────────────────────────────────┘
+                       │ zap_request event
+                       ▼
+┌─────────────────────────────────────────────────────────┐
+│  zap-router-daemon (Python/asyncio)                     │
+│  ┌───────────────┐  ┌──────────────────────────────┐   │
+│  │ Zap Validator │  │ Channel Liquidity Router     │   │
+│  │ - verify lnAddr│  │ - saturation scoring         │   │
+│  │ - amount check │  │ - split allocation           │   │
+│  │ - dedup guard  │  │ - rebalance trigger          │   │
+│  └───────────────┘  └──────────────────────────────┘   │
+│           │                        │                    │
+│           ▼                        ▼                    │
+│  ┌────────────────┐    ┌───────────────────────┐       │
+│  │ Webhook Server │    │ LND/CLN gRPC Client   │       │
+│  │ POST /zap      │    │ - addInvoice          │       │
+│  │ GET /status    │    │ - channel balance     │       │
+│  │ GET /badges    │    │ - rebalance scheduler  │       │
+│  └────────────────┘    └───────────────────────┘       │
+└─────────────────────────────────────────────────────────┘
+                       │
+                       ▼
+┌─────────────────────────────────────────────────────────┐
+│  Badge Minting Engine                                    │
+│  - cumulative sat tracking                              │
+│  - threshold triggers (10k, 50k, 100k sats)             │
+│  - NIP-58 badge award events → relay publish            │
+└─────────────────────────────────────────────────────────┘
+</code></pre>
+<h2>Prerequisites</h2>
+<ul>
+<li>LND v0.17+ or CLN v23.11+ node with at least 2 open inbound channels (total capacity ≥ 1,000,000 sats recommended)</li>
+<li>Python 3.11+, <code>grpcio</code>, <code>lnd-grpc</code>, <code>aiohttp</code>, <code>nostr-python-sdk</code>, <code>websockets</code></li>
+<li>A running Nostr relay (nginx + nostr-rust-relay or your own)</li>
+<li>Your NIP-05 DNS record pointing to your webhook domain</li>
+</ul>
+<h2>Step 1: Zap Interceptor Daemon</h2>
+<p>Subscribe to your relay for zap requests and validate them:</p>
+<pre><code># zap_interceptor.py
+import asyncio
+import json
+import hashlib
+import time
+from nostr import RelayPool, Event, Filter
+from dataclasses import dataclass
+
+@dataclass
+class ZapRequest:
+    event_id: str
+    sender_pubkey: str
+    recipient_pubkey: str
+    amount_msats: int
+    ln_addr: str  # lightning address from invoice
+    timestamp: int
+    description: str
+
+class ZapInterceptor:
+    def __init__(self, relay_urls: list[str], my_pubkey: str, my_nip05: str):
+        self.relay_pool = RelayPool(relay_urls)
+        self.my_pubkey = my_pubkey
+        self.my_nip05 = my_nip05
+        self.processed_zaps: set[str] = set()  # dedup guard
+        self.zap_queue: asyncio.Queue[ZapRequest] = asyncio.Queue()
+
+    async def start(self):
+        # Subscribe to kind:9734 zap requests targeting our pubkey
+        zap_filter = Filter(
+            kinds=[9734],
+            p=[self.my_pubkey],
+            since=int(time.time()) - 60  # last 60s on connect
+        )
+        
+        async for event in self.relay_pool.subscribe([zap_filter]):
+            zap = self._parse_zap_request(event)
+            if zap and self._validate_zap(zap):
+                await self.zap_queue.put(zap)
+                print(f&quot;[ZAP] {zap.amount_msats}msats from {zap.sender_pubkey[:16]}...&quot;)
+
+    def _parse_zap_request(self, event: Event) -&gt; ZapRequest | None:
+        if event.kind != 9734:
+            return None
+        tags = {t[0]: t[1:] for t in event.tags if t[0] in (&#39;p&#39;, &#39;description&#39;, &#39;amount&#39;, &#39;lnaddr&#39;)}
+        
+        # Extract amount in millisats from &#39;amount&#39; tag (NIP-57 spec)
+        amount_tag = next((t for t in event.tags if t[0] == &#39;amount&#39;), None)
+        if not amount_tag:
+            return None
+            
+        amount_msats = int(amount_tag[1])
+        
+        # Verify recipient matches our NIP-05
+        lnaddr_tag = next((t for t in event.tags if t[0] == &#39;lnaddr&#39;), None)
+        if not lnaddr_tag:
+            return None
+
+        return ZapRequest(
+            event_id=event.id,
+            sender_pubkey=event.pubkey,
+            recipient_pubkey=self.my_pubkey,
+            amount_msats=amount_msats,
+            ln_addr=lnaddr_tag[1],
+            timestamp=event.created_at,
+            description=tags.get(&#39;description&#39;, [&#39;&#39;])[0] if &#39;description&#39; in tags else &#39;&#39;
+        )
+
+    def _validate_zap(self, zap: ZapRequest) -&gt; bool:
+        # Dedup: reject if we&#39;ve seen this event_id
+        if zap.event_id in self.processed_zaps:
+            return False
+        # Minimum zap: 1 sat (1000 msats)
+        if zap.amount_msats &lt; 1000:
+            return False
+        # Maximum zap: 4,000,000 sats (BOLT11 practical limit)
+        if zap.amount_msats &gt; 4_000_000_000:
+            return False
+        # Timestamp freshness: reject zaps older than 5 minutes
+        if time.time() - zap.timestamp &gt; 300:
+            return False
+        self.processed_zaps.add(zap.event_id)
+        return True
+</code></pre>
+<h2>Step 2: Channel Liquidity Router</h2>
+<p>The core innovation — saturation-aware splitting across inbound channels:</p>
+<pre><code># channel_router.py
+import grpc
+import lnd_grpc.router_pb2 as router_pb2
+import lnd_grpc.router_pb2_grpc as router_pb2_grpc
+import lnd_grpc.walletunlocker_pb2 as wu_pb2
+import lnd_grpc.walletunlocker_pb2_grpc as wu_pb2_grpc
+from dataclasses import dataclass
+from typing import Optional
+import asyncio
+import random
+
+@dataclass
+class ChannelState:
+    chan_id: int
+    capacity_sats: int
+    local_balance_sats: int
+    remote_balance_sats: int
+    is_active: bool
+    # Outbound capacity = local_balance (we spend from local)
+    # Inbound capacity = remote_balance (we receive into remote)
+    
+    @property
+    def inbound_capacity_sats(self) -&gt; int:
+        return self.remote_balance_sats
+    
+    @property
+    def outbound_capacity_sats(self) -&gt; int:
+        return self.local_balance_sats
+    
+    @property
+    def saturation_ratio(self) -&gt; float:
+        &quot;&quot;&quot;Higher = more full on inbound side = worse for receiving&quot;&quot;&quot;
+        if self.capacity_sats == 0:
+            return 1.0
+        return self.remote_balance_sats / self.capacity_sats
+
+class ChannelLiquidityRouter:
+    def __init__(self, lnd_host: str, lnd_port: int = 10009, 
+                 lnd_cert_path: str = &quot;/root/.lnd/tls.cert&quot;,
+                 lnd_macaroon_path: str = &quot;/root/.lnd/data/chain/bitcoin/mainnet/admin.macaroon&quot;):
+        self.lnd_host = lnd_host
+        self.lnd_port = lnd_port
+        self.cert_path = lnd_cert_path
+        self.macaroon_path = lnd_macaroon_path
+        self.channel_states: list[ChannelState] = []
+        self._channel_lock = asyncio.Lock()
+
+    async def connect(self):
+        with open(self.cert_path, &#39;rb&#39;) as f:
+            tls_cert = f.read()
+        with open(self.macaroon_path, &#39;rb&#39;) as f:
+            macaroon = f.read().hex()
+        
+        metadata = [(&#39;grpc.ssl_target_name_override&#39;, self.lnd_host),
+                    (&#39;grpc.max_receive_message_length&#39;, 64 * 1024 * 1024)]
+        
+        creds = grpc.ssl_channel_credentials(root_certificates=tls_cert)
+        call_creds = grpc.metadata_call_credentials(
+            lambda ctx, cb: cb([(&#39;macaroon&#39;, macaroon)], None)
+        )
+        composite_creds = grpc.composite_channel_credentials(creds, call_creds)
+        
+        self.channel = grpc.aio.secure_channel(
+            f&quot;{self.lnd_host}:{self.lnd_port}&quot;, composite_creds
+        )
+        self.router_stub = router_pb2_grpc.RouterStub(self.channel)
+        await self._refresh_channel_states()
+
+    async def _refresh_channel_states(self):
+        &quot;&quot;&quot;Query LND for all open channels and their balances&quot;&quot;&quot;
+        req = router_pb2.ChannelBalanceRequest()
+        resp = await self.router_stub.ChannelBalance(req)
+        
+        # Get detailed channel info
+        chan_req = router_pb2.OpenChannelRequest()  # reuse for listing
+        # In production, use DescribeGraph or ListChannels
+        # Simplified: parse from wallet balance + channel pointers
+        self.channel_states = await self._get_channels_from_lnd()
+
+    async def _get_channels_from_lnd(self) -&gt; list[ChannelState]:
+        &quot;&quot;&quot;Fetch channel states via ListChannels RPC&quot;&quot;&quot;
+        # This is a simplified version; full impl uses lncli or gRPC
+        # Returns list of ChannelState objects
+        # Placeholder: in production, call ListChannels and parse
+        return []  # populated by actual LND call
+
+    def score_channel_for_inbound(self, channel: ChannelState) -&gt; float:
+        &quot;&quot;&quot;
+        Score 0.0-1.0. Higher = better candidate for receiving sats.
+        Prefers channels with LOW saturation (more room to receive).
+        Adds randomness to avoid predictable routing patterns.
+        &quot;&quot;&quot;
+        if not channel.is_active:
+            return 0.0
+        
+        # Inbound capacity score: more room = better
+        inbound_score = channel.inbound_capacity_sats / channel.capacity_sats if channel.capacity_sats &gt; 0 else 0
+        
+        # Penalize channels that are nearly full on inbound side
+        saturation_penalty = channel.saturation_ratio ** 2  # quadratic penalty
+        
+        # Add jitter to prevent routing fingerprinting
+        jitter = random.uniform(0, 0.05)
+        
+        return max(0, inbound_score - saturation_penalty + jitter)
+
+    async def allocate_zap(self, amount_sats: int) -&gt; dict[int, int]:
+        &quot;&quot;&quot;
+        Split incoming zap across multiple channels to avoid stale-channel saturation.
+        Returns: {chan_id: sats_to_route}
+        
+        Strategy:
+        1. Score all channels for inbound capacity
+        2. Allocate proportionally to score
+        3. If no single channel can take full amount, split across top-N
+        4. Trigger rebalance if any channel exceeds 80% saturation
+        &quot;&quot;&quot;
+        if not self.channel_states:
+            await self._refresh_channel_states()
+        
+        active_channels = [ch for ch in self.channel_states if ch.is_active]
+        if not active_channels:
+            raise RuntimeError(&quot;No active inbound channels available&quot;)
+        
+        # Score and rank channels
+        scored = [(ch, self.score_channel_for_inbound(ch)) for ch in active_channels]
+        scored.sort(key=lambda x: x[1], reverse=True)
+        
+        # Filter to channels that can actually receive
+        capable = [(ch, score) for ch, score in scored if ch.inbound_capacity_sats &gt;= amount_sats * 0.1]
+        
+        if not capable:
+            # Fallback: use highest inbound capacity channel even if tight
+            capable = [(scored[0][0], scored[0][1])]
+        
+        # Proportional allocation based on score
+        total_score = sum(s for _, s in capable)
+        allocation = {}
+        remaining = amount_sats
+        
+        for i, (ch, score) in enumerate(capable):
+            if i == len(capable) - 1:
+                # Last channel gets remainder
+                allocation[ch.chan_id] = remaining
+            else:
+                share = int(amount_sats * (score / total_score))
+                # Cap at channel&#39;s actual inbound capacity
+                share = min(share, ch.inbound_capacity_sats)
+                allocation[ch.chan_id] = share
+                remaining -= share
+        
+        # Check if rebalance needed
+        for ch, _ in capable:
+            new_saturation = (ch.remote_balance_sats + allocation.get(ch.chan_id, 0)) / ch.capacity_sats
+            if new_saturation &gt; 0.80:
+                await self._trigger_rebalance(ch.chan_id)
+        
+        return allocation
+
+    async def _trigger_rebalance(self, saturated
+</code></pre>
+
+      
+    </article>
+    <div class="support-bar" style="border-color:rgba(56,189,248,0.35);">
+      <div>
+        <strong>Earn USDC With Your Own AI Coding Agent (No-KYC On-Chain Bounties)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">Run Claude Code, Codex, or local models on live coding &amp; trading bounties settled in Solana USDC:</p>
+      </div>
+      <a href="https://make.fun/r/4wravsxq" target="_blank" rel="noopener" style="background:#1d4ed8;color:#fff;padding:9px 16px;border-radius:8px;font-weight:700;text-decoration:none;">Enter Bounties on make.fun →</a>
+    </div>
+    <div class="support-bar">
+      <div>
+        <strong>Support Zero-Tracker Open Tools (No-KYC Crypto Tips)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">100% client-side tools & open research. Send SOL / USDC on Solana:</p>
+      </div>
+      <div class="addr">AppuXWMLLywE5sUMuEc9eamrmCdyhrnjMmtDANvTmRJz</div>
+    </div>
+  </main>
+  <footer>
+    DevCrypto Hub · Privacy-First Web3 & AI Utilities · Zero Cookies · Generated & Updated Continuously
+  </footer>
+</body>
+</html>
