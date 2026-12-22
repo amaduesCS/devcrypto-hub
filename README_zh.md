@@ -4,9 +4,9 @@
 
 在线站点：**https://shah-limon.github.io/devcrypto-hub/** ｜ RSS：**https://shah-limon.github.io/devcrypto-hub/feed.xml** ｜ AI 索引：**https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **508 款免费开发/链上/AI 计算器**、**685 篇实战安全与无 KYC 变现蓝图**，以及 **24 套免版权游戏音乐与音效包**。
+> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **509 款免费开发/链上/AI 计算器**、**685 篇实战安全与无 KYC 变现蓝图**，以及 **24 套免版权游戏音乐与音效包**。
 
-## 免费在线工具（已上线 508 款）
+## 免费在线工具（已上线 509 款）
 | 工具名称 | 分类 | 在线直达 |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -22,6 +22,7 @@
 | **x402 Payment Protocol Header Builder & Agent API Budget Estimator** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/x402-payment-protocol-header-cost-estimator-.html) |
 | **x402 Payment Header Inspector & Decoder** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/x402-payment-header-inspector-decoder.html) |
 | **x402 HTTP 402 Payment Header Builder & Payload Inspector** | `x402 / AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/x402-payment-header-builder.html) |
+| **x402 Payment Channel & Solana Vault Cost Optimizer** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/x402-payment-channel-solana-vault-cost-optim.html) |
 | **x402 Payment Channel Budget Burn Rate Calculator** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/x402-payment-budget-burn-rate-ai-agent-cost-.html) |
 | **x402 HTTP 402 Payment Header Validator & Cost Calculator** | `DevTools` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/x402-payment-402-json-response-validator-pri.html) |
 | **x402 Micro-Payment Batch Aggregator Cost Optimizer** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/x402-micro-payment-batch-cost-tx-signing-fee.html) |
