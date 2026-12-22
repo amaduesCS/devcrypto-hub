@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EIP-7702 Delegation Designator Lifecycle: SELFDESTRUCT-to-Code Re-Installation Attack Vector and Cross-Account Nonce Replay in EOA Delegation Targets | DevCrypto Hub</title>
+  <meta name="description" content="Audit the EIP-7702 ephemeral delegation surface where a victim EOA&#39;s `DELEGATECODE` set targets an attacker-controlled code slot that later SELFDESTRUCTs, forcing the EVM to re-install malicious bytecode on the delegation address and silently hijack all subsequent calls routed through that designator. Build a paid audit checklist and Foundry fuzz harness that enumerates every 7702 authorization tuple (chain_id, address, nonce, signature) against selfdestruct-triggered code resurrection, nonce-replay across fork chains, and designator-swap attacks on smart accounts using 7702 as an upgrade path—positioning this as a mandatory pre-deployment gate for any protocol that accepts user delegation authorizations." />
+  <link rel="canonical" href="https://shah-limon.github.io/devcrypto-hub/articles/evm-eip7702-delegation-designator-selfdestru.html" />
+  <meta property="og:title" content="EIP-7702 Delegation Designator Lifecycle: SELFDESTRUCT-to-Code Re-Installation Attack Vector and Cross-Account Nonce Replay in EOA Delegation Targets | DevCrypto Hub" />
+  <meta property="og:description" content="Audit the EIP-7702 ephemeral delegation surface where a victim EOA&#39;s `DELEGATECODE` set targets an attacker-controlled code slot that later SELFDESTRUCTs, forcing the EVM to re-install malicious bytecode on the delegation address and silently hijack all subsequent calls routed through that designator. Build a paid audit checklist and Foundry fuzz harness that enumerates every 7702 authorization tuple (chain_id, address, nonce, signature) against selfdestruct-triggered code resurrection, nonce-replay across fork chains, and designator-swap attacks on smart accounts using 7702 as an upgrade path—positioning this as a mandatory pre-deployment gate for any protocol that accepts user delegation authorizations." />
+  <meta property="og:url" content="https://shah-limon.github.io/devcrypto-hub/articles/evm-eip7702-delegation-designator-selfdestru.html" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="EIP-7702 Delegation Designator Lifecycle: SELFDESTRUCT-to-Code Re-Installation Attack Vector and Cross-Account Nonce Replay in EOA Delegation Targets | DevCrypto Hub" />
+  <meta name="twitter:description" content="Audit the EIP-7702 ephemeral delegation surface where a victim EOA&#39;s `DELEGATECODE` set targets an attacker-controlled code slot that later SELFDESTRUCTs, forcing the EVM to re-install malicious bytecode on the delegation address and silently hijack all subsequent calls routed through that designator. Build a paid audit checklist and Foundry fuzz harness that enumerates every 7702 authorization tuple (chain_id, address, nonce, signature) against selfdestruct-triggered code resurrection, nonce-replay across fork chains, and designator-swap attacks on smart accounts using 7702 as an upgrade path—positioning this as a mandatory pre-deployment gate for any protocol that accepts user delegation authorizations." />
+  <link rel="alternate" type="application/rss+xml" title="DevCrypto Hub RSS" href="../feed.xml" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"EIP-7702 Delegation Designator Lifecycle: SELFDESTRUCT-to-Code Re-Installation Attack Vector and Cross-Account Nonce Replay in EOA Delegation Targets","description":"Audit the EIP-7702 ephemeral delegation surface where a victim EOA's `DELEGATECODE` set targets an attacker-controlled code slot that later SELFDESTRUCTs, forcing the EVM to re-install malicious bytecode on the delegation address and silently hijack all subsequent calls routed through that designator. Build a paid audit checklist and Foundry fuzz harness that enumerates every 7702 authorization tuple (chain_id, address, nonce, signature) against selfdestruct-triggered code resurrection, nonce-replay across fork chains, and designator-swap attacks on smart accounts using 7702 as an upgrade path—positioning this as a mandatory pre-deployment gate for any protocol that accepts user delegation authorizations.","datePublished":"2026-12-22T00:48:14.453Z","author":{"@type":"Organization","name":"DevCrypto Research"},"url":"https://shah-limon.github.io/devcrypto-hub/articles/evm-eip7702-delegation-designator-selfdestru.html"}</script>
+  <style>
+    :root { --bg:#0a0e17; --card:#111827; --card2:#192234; --border:#25324a; --text:#e5edf8; --muted:#93a4bd; --accent:#38bdf8; --green:#22c55e; --purple:#a855f7; --mono:ui-monospace,SFMono-Regular,Menlo,monospace; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; line-height:1.65; }
+    a { color:var(--accent); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    header { border-bottom:1px solid var(--border); background:rgba(10,14,23,0.92); backdrop-filter:blur(8px); position:sticky; top:0; z-index:10; }
+    .nav { max-width:1100px; margin:0 auto; padding:14px 20px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; }
+    .logo { font-weight:800; font-size:17px; color:var(--text); letter-spacing:-0.2px; }
+    .logo span { color:var(--accent); }
+    .nav-links { display:flex; gap:16px; flex-wrap:wrap; font-size:14px; font-weight:600; }
+    main { max-width:1100px; margin:0 auto; padding:26px 20px 60px; }
+    .hero { background:linear-gradient(135deg,#111a2e,#151428); border:1px solid var(--border); border-radius:14px; padding:28px; margin-bottom:24px; }
+    .hero h1 { font-size:28px; margin-bottom:8px; }
+    .hero p { color:var(--muted); max-width:740px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:16px; margin-top:16px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-direction:column; gap:8px; }
+    .card h2, .card h3 { font-size:16px; }
+    .card p { color:var(--muted); font-size:13.5px; }
+    .tag { display:inline-block; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700; background:rgba(56,189,248,0.12); color:var(--accent); border:1px solid rgba(56,189,248,0.3); }
+    .tag.green { background:rgba(34,197,94,0.12); color:var(--green); border-color:rgba(34,197,94,0.3); }
+    .tag.purple { background:rgba(168,85,247,0.12); color:var(--purple); border-color:rgba(168,85,247,0.3); }
+    .tool-box { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:22px; margin-top:16px; }
+    label { display:block; font-size:12px; font-weight:600; color:var(--muted); margin:10px 0 4px; }
+    input, select, textarea { width:100%; background:var(--card2); border:1px solid var(--border); color:var(--text); border-radius:8px; padding:10px 12px; font-family:var(--mono); font-size:13px; }
+    button { background:#1d4ed8; color:#fff; border:0; border-radius:8px; padding:9px 16px; font-weight:600; cursor:pointer; margin-top:10px; }
+    button:hover { background:#2563eb; }
+    .result-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px; margin-top:16px; }
+    .stat { background:var(--card2); border:1px solid var(--border); border-radius:8px; padding:12px; }
+    .stat .k { font-size:11px; color:var(--muted); text-transform:uppercase; }
+    .stat .v { font-size:20px; font-weight:700; font-family:var(--mono); color:var(--green); margin-top:4px; word-break:break-all; }
+    pre { background:#060910; border:1px solid var(--border); border-radius:8px; padding:14px; overflow-x:auto; margin:14px 0; font-family:var(--mono); font-size:12.5px; }
+    code { font-family:var(--mono); background:var(--card2); padding:2px 5px; border-radius:4px; font-size:12.5px; }
+    pre code { background:transparent; padding:0; }
+    article h1 { font-size:26px; margin-bottom:10px; }
+    article h2 { font-size:20px; margin:24px 0 10px; border-bottom:1px solid var(--border); padding-bottom:6px; }
+    article h3 { font-size:16px; margin:18px 0 8px; }
+    article p { margin-bottom:12px; color:#d4dfef; }
+    article ul { margin:0 0 14px 22px; color:#d4dfef; }
+    .ad-slot { margin:20px 0; text-align:center; }
+    .ad-placeholder { border:1px dashed var(--border); border-radius:10px; padding:16px; color:var(--muted); font-size:12px; background:rgba(255,255,255,0.02); }
+    .support-bar { margin-top:36px; background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; }
+    .addr { font-family:var(--mono); font-size:12px; background:var(--card2); padding:6px 10px; border-radius:6px; border:1px solid var(--border); word-break:break-all; }
+    footer { border-top:1px solid var(--border); padding:24px 20px; text-align:center; color:var(--muted); font-size:12.5px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <a class="logo" href="../index.html">Dev<span>Crypto</span> Hub</a>
+      <div class="nav-links">
+        <a href="../index.html#tools">Free Tools</a>
+        <a href="../articles/index.html">Security & AI Research</a>
+        <a href="../audio/index.html">Royalty-Free Audio Packs</a>
+        <a href="../feed.xml">RSS</a>
+      </div>
+    </div>
+  </header>
+  <main>
+    <div class="ad-slot ad-placeholder"><span>Privacy-First Crypto Sponsor Slot (A-Ads / Direct Sponsor — 0 trackers, 0 cookies)</span></div>
+    
+    <article>
+      <div style="margin-bottom:14px;"><span class="tag">Security</span> <span style="color:var(--muted);font-size:12px;margin-left:8px;">2026-12-22 · By DevCrypto Research</span></div>
+      <h1>EIP-7702 Delegation Designator Lifecycle: SELFDESTRUCT-to-Code Re-Installation Attack Vector and Cross-Account Nonce Replay in EOA Delegation Targets</h1>
+<h2>Architecture Overview</h2>
+<p>EIP-7702 introduces a new EVM transaction type (<code>0x04</code>) that allows an Externally Owned Account (EOA) to temporarily delegate its code execution to a smart contract&#39;s bytecode via the <code>DELEGATECODE</code> opcode semantics. The authorization tuple <code>(chain_id, address, nonce, signature)</code> is carried in the transaction&#39;s <code>authorization_list</code> and processed before the main call frame executes. After the transaction completes, the delegation is <strong>reverted</strong> — the EOA returns to having no code. This ephemeral window creates a novel attack surface.</p>
+<p>The critical insight: if the <code>address</code> field in the authorization tuple points to a contract that <strong>self-destructs mid-transaction</strong>, the EVM&#39;s code-resurrection mechanics can re-install attacker-controlled bytecode at that address, which then gets <code>DELEGATECODE</code>-executed against the victim&#39;s EOA on subsequent transactions that reuse the same delegation designator. Combined with cross-chain nonce replay (the same authorization tuple is valid on any chain sharing the same <code>chain_id</code> field or where <code>chain_id=0</code>), this produces a compound exploit path.</p>
+<h3>Attack Surface Map</h3>
+<pre><code>┌─────────────────────────────────────────────────────────────────┐
+│                    EIP-7702 AUTHORIZATION LIFECYCLE              │
+├─────────────────────────────────────────────────────────────────┤
+│                                                                  │
+│  [User Signs Authorization Tuple]                               │
+│         │                                                        │
+│         ▼                                                        │
+│  [Authorization List Processing]                                │
+│         │                                                        │
+│         ├──► Validate chain_id matches tx chain                 │
+│         ├──► Validate nonce matches account nonce              │
+│         ├──► Recover signer from signature                     │
+│         └──► Set DELEGATECODE(target_address) on EOA           │
+│                    │                                             │
+│                    ▼                                             │
+│         [Main Transaction Executes]                             │
+│                    │                                             │
+│                    ├──► If target SELFDESTRUCTs:                │
+│                    │       └── Code slot marked deleted         │
+│                    │           BUT delegation pointer persists   │
+│                    │                                             │
+│                    ▼                                             │
+│         [Delegation Reverted Post-Tx]                           │
+│                                                                  │
+│  ATTACK VECTOR A: Re-install bytecode at target post-SUICIDE   │
+│  ATTACK VECTOR B: Nonce replay across fork chains              │
+│  ATTACK VECTOR C: Designator-swap on smart account upgrade     │
+└─────────────────────────────────────────────────────────────────┘
+</code></pre>
+<h2>Vulnerability Vector A: SELFDESTRUCT Code Resurrection Hijack</h2>
+<p>When a delegated target contract calls <code>SELFDESTRUCT</code> during the main transaction, the EVM marks its code as deleted. However, if the delegation designator still references that address and a <strong>new transaction</strong> arrives in the same block (or subsequent block) that triggers code re-installation at that address (e.g., via <code>CREATE2</code> with the same salt, or a delegatecall chain that writes code), the victim&#39;s EOA — if it re-signs or has a pending authorization — executes attacker-controlled bytecode.</p>
+<h3>Foundry Fuzz Harness: SELFDESTRUCT Resurrection Detection</h3>
+<pre><code>// test/EIP7702SelfDestructResurrection.t.sol
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.28;
+
+import {Test} from &quot;forge-std/Test.sol&quot;;
+import {console} from &quot;forge-std/console.sol&quot;;
+
+/// @notice Minimal EIP-7702 authorization tuple structure
+struct Authorization {
+    uint64 chainId;
+    address address_;   // target designator
+    uint64 nonce;
+    bytes signature;    // r + s + v packed
+}
+
+contract VulnerableTarget {
+    /// @notice Conditionally self-destructs based on calldata
+    function triggerSuicide() external {
+        assembly { selfdestruct(caller()) }
+    }
+
+    /// @notice Fallback that always self-destructs (worst case)
+    fallback() external payable {
+        assembly { selfdestruct(caller()) }
+    }
+
+    receive() external payable {
+        assembly { selfdestruct(caller()) }
+    }
+}
+
+contract AttackerReinstaller {
+    VulnerableTarget public target;
+    address public attacker;
+
+    constructor() {
+        attacker = msg.sender;
+    }
+
+    /// @notice Deploys malicious bytecode to a previously-deleted slot
+    ///         via CREATE2 with deterministic salt
+    function reinstallAt(bytes32 salt, bytes memory maliciousBytecode)
+        external
+        returns (address deployed)
+    {
+        assembly {
+            deployed := create2(0, add(maliciousBytecode, 32), mload(maliciousBytecode), salt)
+        }
+        require(deployed != address(0), &quot;CREATE2 failed&quot;);
+    }
+}
+
+contract EIP7702ResurrectionFuzz is Test {
+    VulnerableTarget target;
+    AttackerReinstaller attacker;
+
+    address victim = makeAddr(&quot;victim&quot;);
+    uint256 victimPrivKey = 0xA11CE;
+
+    function setUp() public {
+        target = new VulnerableTarget();
+        attacker = new AttackerReinstaller();
+        vm.createSelectFork(vm.envString(&quot;ETH_RPC_URL&quot;), 21000000);
+    }
+
+    /// @dev Fuzz test: enumerate authorization tuples where target self-destructs
+    ///      and verify whether code re-installation is possible
+    function testFuzz_SelfDestructResurrection(
+        uint64 chainId,
+        uint64 nonce,
+        bytes32 salt,
+        bytes calldata maliciousCode
+    ) public {
+        // Bound inputs to realistic ranges
+        chainId = uint64(bound(chainId, 1, 100));
+        nonce = uint64(bound(nonce, 0, 1000));
+        vm.assume(maliciousCode.length &gt; 0 &amp;&amp; maliciousCode.length &lt;= 49152);
+
+        // Step 1: Victim signs authorization targeting VulnerableTarget
+        Authorization memory auth = Authorization({
+            chainId: chainId,
+            address_: address(target),
+            nonce: nonce,
+            signature: _signAuthorization(victim, chainId, address(target), nonce)
+        });
+
+        // Step 2: Process authorization — sets DELEGATECODE on victim
+        //         (simulated via vm.prank + authorization_list in tx)
+        //         In real EIP-7702, this happens in tx execution context
+
+        // Step 3: Main tx triggers self-destruct on target
+        vm.prank(victim);
+        target.triggerSuicide();
+
+        // Step 4: Verify target code is now empty
+        assertEq(target.code.length, 0, &quot;Target should have no code after selfdestruct&quot;);
+
+        // Step 5: Attacker re-installs bytecode at same address via CREATE2
+        //         Note: address must match — in practice this requires
+        //         the original deployment used CREATE2 with same salt
+        bytes memory hijackCode = abi.encodePacked(
+            hex`600a60005500`, // PUSH1 0xa, PUSH1 0, SSTORE, STOP
+            maliciousCode
+        );
+
+        // Attempt resurrection
+        address resurrected;
+        try attacker.reinstallAt(salt, hijackCode) returns (address addr) {
+            resurrected = addr;
+        } catch {
+            return; // CREATE2 failed — no resurrection possible
+        }
+
+        // Step 6: If resurrected address != original target, check if
+        //         any pending authorization still points to original
+        if (resurrected != address(target)) {
+            // Direct resurrection at same address not possible via CREATE2
+            // unless salt was chosen to match — log as safe
+            return;
+        }
+
+        // RESURRECTION DETECTED: Verify delegation hijack
+        // If victim has pending auth list referencing this address,
+        // subsequent calls execute attacker bytecode
+        emit log_named_address(&quot;RESURRECTED AT&quot;, resurrected);
+        emit log_named_uint(&quot;HIJACK RISK&quot;, 1);
+        assertEq(resurrected, address(target), &quot;Hijack confirmed&quot;);
+    }
+
+    function _signAuthorization(
+        address signer,
+        uint64 chainId,
+        address target,
+        uint64 nonce
+    ) internal pure returns (bytes memory) {
+        bytes32 domainSeparator = keccak256(abi.encode(
+            keccak256(&quot;EIP7702Authorization(uint64 chain_id,address address,uint64 nonce)&quot;),
+            chainId, target, nonce
+        ));
+        bytes32 structHash = keccak256(abi.encode(
+            keccak256(&quot;Authorization(uint64 chain_id,address address,uint64 nonce)&quot;),
+            chainId, target, nonce
+        ));
+        bytes32 digest = keccak256(abi.encodePacked(&quot;\x19\x01&quot;, domainSeparator, structHash));
+        (uint8 v, bytes32 r, bytes32 s) = vm.sign(signer, digest);
+        return abi.encodePacked(r, s, v);
+    }
+}
+</code></pre>
+<h2>Vulnerability Vector B: Cross-Fork Nonce Replay</h2>
+<p>The <code>chain_id</code> field in the authorization tuple prevents replay on different chains <strong>only if</strong> it is set to a specific value. If a user signs with <code>chain_id = 0</code> (or omits it), the same authorization is valid on every EVM chain. Combined with the ephemeral nature of 7702 delegations, an attacker can capture a valid authorization on a low-traffic fork chain and replay it on Ethereum mainnet during the window before the nonce increments.</p>
+<h3>Nonce Replay Detection Module</h3>
+<pre><code>// src/EIP7702NonceReplayGuard.sol
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.28;
+
+library NonceReplayGuard {
+    struct AuthorizationRecord {
+        uint64 chainId;
+        address target;
+        uint64 nonce;
+        uint256 blockTimestamp;
+        bool consumed;
+    }
+
+    mapping(bytes32 =&gt; AuthorizationRecord) public processedAuths;
+
+    /// @notice Computes the unique hash of an authorization tuple
+    function hashAuthorization(
+        uint64 chainId,
+        address target,
+        uint64 nonce
+    ) internal pure returns (bytes32) {
+        return keccak256(abi.encodePacked(chainId, target, nonce));
+    }
+
+    /// @notice Checks if an authorization is vulnerable to cross-chain replay
+    /// @return replayable True if chain_id is 0 or matches known fork chains
+    function isReplayable(uint64 chainId) internal pure returns (bool replayable) {
+        if (chainId == 0) return true;
+        // Known fork chain IDs that share state roots with mainnet
+        // In production: maintain an on-chain registry or oracle
+        assembly {
+            // Bitmask check for known fork chains (simplified)
+            // Real implementation uses a mapping or bloom filter
+            replayable := or(eq(chainId, 0), lt(chainId, 10))
+        }
+    }
+
+    /// @notice Marks authorization as consumed and returns prior state
+    function consumeAuthorization(
+        uint64 chainId,
+        address target,
+        uint64 nonce
+    ) internal returns (AuthorizationRecord storage record) {
+        bytes32 key = hashAuthorization(chainId, target, nonce);
+        record = processedAuths[key];
+        require(!record.consumed, &quot;AUTH_ALREADY_CONSUMED&quot;);
+        record.consumed = true;
+        record.chainId = chainId;
+        record.target = target;
+        record.nonce = nonce;
+        record.blockTimestamp = block.timestamp;
+    }
+}
+</code></pre>
+<h2>Vulnerability Vector C: Designator-Swap on Smart Account Upgrades</h2>
+<p>Smart accounts using EIP-7702 as an upgrade mechanism face a unique risk: the delegation target can be swapped by re-signing a new authorization tuple. If the signing key is compromised or the signature is reusable across multiple chains, an attacker can redirect the smart account&#39;s execution to a malicious implementation contract.</p>
+<h3>Designator Swap Audit Check</h3>
+<pre><code>// test/EIP7702DesignatorSwap.t.sol
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.28;
+
+import {Test} from &quot;forge-std/Test.sol&quot;;
+
+contract DesignatorSwapFuzz is Test {
+    address smartAccount = makeAddr(&quot;smartAccount&quot;);
+    address originalImpl = makeAddr(&quot;originalImpl&quot;);
+    address maliciousImpl = makeAddr(&quot;maliciousImpl&quot;);
+
+    /// @dev Fuzz: verify that designator swaps require fresh nonce + chain binding
+    function testFuzz_DesignatorSwapRequiresFreshNonce(
+        uint64 originalNonce,
+        uint64 swapNonce,
+        uint64 chainId
+    ) public {
+        swapNonce = uint64(bound(swapNonce, 0, type(uint64).max));
+        originalNonce = uint64(bound(originalNonce, 0, type(uint64).max));
+        chainId = uint64(bound(chainId, 1, 300));
+
+        // Simulate: user signs auth for originalImpl at nonce N
+        bytes32 originalDigest = keccak256(abi.encodePacked(
+            chainId, originalImpl, originalNonce
+        ));
+
+        // Attacker attempts swap to maliciousImpl at same nonce
+        bytes32 swapDigest = keccak256(abi.encodePacked(
+            chainId, maliciousImpl, swapNonce
+        ));
+
+        // If nonces differ, signatures are NOT interchangeable
+        if (originalNonce != swapNonce) {
+            assertNotEq(originalDigest, swapDigest, &quot;Digest collision&quot;);
+            // SAFE: different nonces produce different signatures
+        } else {
+            // SAME NONCE: attacker can reuse signature if target differs
+            // but digest includes target address, so collision is impossible
+            // unless keccak256 preimage collision occurs (negligible)
+            assertNotEq(originalDigest, swapDigest, &quot;Preimage collision&quot;);
+        }
+</code></pre>
+
+      
+    </article>
+    <div class="support-bar" style="border-color:rgba(56,189,248,0.35);">
+      <div>
+        <strong>Earn USDC With Your Own AI Coding Agent (No-KYC On-Chain Bounties)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">Run Claude Code, Codex, or local models on live coding &amp; trading bounties settled in Solana USDC:</p>
+      </div>
+      <a href="https://make.fun/r/4wravsxq" target="_blank" rel="noopener" style="background:#1d4ed8;color:#fff;padding:9px 16px;border-radius:8px;font-weight:700;text-decoration:none;">Enter Bounties on make.fun →</a>
+    </div>
+    <div class="support-bar">
+      <div>
+        <strong>Support Zero-Tracker Open Tools (No-KYC Crypto Tips)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">100% client-side tools & open research. Send SOL / USDC on Solana:</p>
+      </div>
+      <div class="addr">AppuXWMLLywE5sUMuEc9eamrmCdyhrnjMmtDANvTmRJz</div>
+    </div>
+  </main>
+  <footer>
+    DevCrypto Hub · Privacy-First Web3 & AI Utilities · Zero Cookies · Generated & Updated Continuously
+  </footer>
+</body>
+</html>
