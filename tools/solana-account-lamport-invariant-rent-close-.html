@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Solana Account Lamport Invariant and Rent-Close Audit Checklist | DevCrypto Hub</title>
+  <meta name="description" content="Audit Solana account lamport conservation, rent-exemption state, close/delete semantics, and duplicate-writable edge cases for unsafe account-close and rent-reclaim paths." />
+  <link rel="canonical" href="https://shah-limon.github.io/devcrypto-hub/tools/solana-account-lamport-invariant-rent-close-.html" />
+  <meta property="og:title" content="Solana Account Lamport Invariant and Rent-Close Audit Checklist | DevCrypto Hub" />
+  <meta property="og:description" content="Audit Solana account lamport conservation, rent-exemption state, close/delete semantics, and duplicate-writable edge cases for unsafe account-close and rent-reclaim paths." />
+  <meta property="og:url" content="https://shah-limon.github.io/devcrypto-hub/tools/solana-account-lamport-invariant-rent-close-.html" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Solana Account Lamport Invariant and Rent-Close Audit Checklist | DevCrypto Hub" />
+  <meta name="twitter:description" content="Audit Solana account lamport conservation, rent-exemption state, close/delete semantics, and duplicate-writable edge cases for unsafe account-close and rent-reclaim paths." />
+  <link rel="alternate" type="application/rss+xml" title="DevCrypto Hub RSS" href="../feed.xml" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Solana Account Lamport Invariant and Rent-Close Audit Checklist","description":"Audit Solana account lamport conservation, rent-exemption state, close/delete semantics, and duplicate-writable edge cases for unsafe account-close and rent-reclaim paths.","applicationCategory":"DeveloperApplication","operatingSystem":"Web","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"url":"https://shah-limon.github.io/devcrypto-hub/tools/solana-account-lamport-invariant-rent-close-.html"}</script>
+  <style>
+    :root { --bg:#0a0e17; --card:#111827; --card2:#192234; --border:#25324a; --text:#e5edf8; --muted:#93a4bd; --accent:#38bdf8; --green:#22c55e; --purple:#a855f7; --mono:ui-monospace,SFMono-Regular,Menlo,monospace; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; line-height:1.65; }
+    a { color:var(--accent); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    header { border-bottom:1px solid var(--border); background:rgba(10,14,23,0.92); backdrop-filter:blur(8px); position:sticky; top:0; z-index:10; }
+    .nav { max-width:1100px; margin:0 auto; padding:14px 20px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; }
+    .logo { font-weight:800; font-size:17px; color:var(--text); letter-spacing:-0.2px; }
+    .logo span { color:var(--accent); }
+    .nav-links { display:flex; gap:16px; flex-wrap:wrap; font-size:14px; font-weight:600; }
+    main { max-width:1100px; margin:0 auto; padding:26px 20px 60px; }
+    .hero { background:linear-gradient(135deg,#111a2e,#151428); border:1px solid var(--border); border-radius:14px; padding:28px; margin-bottom:24px; }
+    .hero h1 { font-size:28px; margin-bottom:8px; }
+    .hero p { color:var(--muted); max-width:740px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:16px; margin-top:16px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-direction:column; gap:8px; }
+    .card h2, .card h3 { font-size:16px; }
+    .card p { color:var(--muted); font-size:13.5px; }
+    .tag { display:inline-block; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700; background:rgba(56,189,248,0.12); color:var(--accent); border:1px solid rgba(56,189,248,0.3); }
+    .tag.green { background:rgba(34,197,94,0.12); color:var(--green); border-color:rgba(34,197,94,0.3); }
+    .tag.purple { background:rgba(168,85,247,0.12); color:var(--purple); border-color:rgba(168,85,247,0.3); }
+    .tool-box { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:22px; margin-top:16px; }
+    label { display:block; font-size:12px; font-weight:600; color:var(--muted); margin:10px 0 4px; }
+    input, select, textarea { width:100%; background:var(--card2); border:1px solid var(--border); color:var(--text); border-radius:8px; padding:10px 12px; font-family:var(--mono); font-size:13px; }
+    button { background:#1d4ed8; color:#fff; border:0; border-radius:8px; padding:9px 16px; font-weight:600; cursor:pointer; margin-top:10px; }
+    button:hover { background:#2563eb; }
+    .result-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px; margin-top:16px; }
+    .stat { background:var(--card2); border:1px solid var(--border); border-radius:8px; padding:12px; }
+    .stat .k { font-size:11px; color:var(--muted); text-transform:uppercase; }
+    .stat .v { font-size:20px; font-weight:700; font-family:var(--mono); color:var(--green); margin-top:4px; word-break:break-all; }
+    pre { background:#060910; border:1px solid var(--border); border-radius:8px; padding:14px; overflow-x:auto; margin:14px 0; font-family:var(--mono); font-size:12.5px; }
+    code { font-family:var(--mono); background:var(--card2); padding:2px 5px; border-radius:4px; font-size:12.5px; }
+    pre code { background:transparent; padding:0; }
+    article h1 { font-size:26px; margin-bottom:10px; }
+    article h2 { font-size:20px; margin:24px 0 10px; border-bottom:1px solid var(--border); padding-bottom:6px; }
+    article h3 { font-size:16px; margin:18px 0 8px; }
+    article p { margin-bottom:12px; color:#d4dfef; }
+    article ul { margin:0 0 14px 22px; color:#d4dfef; }
+    .ad-slot { margin:20px 0; text-align:center; }
+    .ad-placeholder { border:1px dashed var(--border); border-radius:10px; padding:16px; color:var(--muted); font-size:12px; background:rgba(255,255,255,0.02); }
+    .support-bar { margin-top:36px; background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; }
+    .addr { font-family:var(--mono); font-size:12px; background:var(--card2); padding:6px 10px; border-radius:6px; border:1px solid var(--border); word-break:break-all; }
+    footer { border-top:1px solid var(--border); padding:24px 20px; text-align:center; color:var(--muted); font-size:12.5px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <a class="logo" href="../index.html">Dev<span>Crypto</span> Hub</a>
+      <div class="nav-links">
+        <a href="../index.html#tools">Free Tools</a>
+        <a href="../articles/index.html">Security & AI Research</a>
+        <a href="../audio/index.html">Royalty-Free Audio Packs</a>
+        <a href="../feed.xml">RSS</a>
+      </div>
+    </div>
+  </header>
+  <main>
+    <div class="ad-slot ad-placeholder"><span>Privacy-First Crypto Sponsor Slot (A-Ads / Direct Sponsor — 0 trackers, 0 cookies)</span></div>
+    <h1>Solana Account Lamport Invariant and Rent-Close Audit Checklist</h1>
+<p style="max-width:70ch">Audit Solana account lamport conservation, rent-exemption state, close/delete semantics, and duplicate-writable edge cases for unsafe account-close and rent-reclaim paths. Enter your account struct fields, instruction context, and runtime flags below — the tool computes the lamport invariant, rent-exemption status per account, and a prioritized P0–P3 findings list with remediation snippets.</p>
+
+<div class="tool-box">
+  <h2>1. Account Struct Fields</h2>
+  <p style="font-size:0.9em;opacity:0.8">One account per line: <code>label,lamports,data_len,owner,is_signer,is_writable,close_authority</code> (booleans as true/false).</p>
+  <textarea id="accounts" rows="6" style="width:100%;font-family:monospace">payer,5000000,0,11111111111111111111111111111111,true,true,none
+vault,2039280,165,TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA,false,true,authority
+vault,2039280,165,TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA,false,true,authority</textarea>
+
+  <h2>2. Instruction Context</h2>
+  <label>Pre-instruction total lamports (sum of all accounts)</label>
+  <input id="preLamports" type="number" value="9078560" style="width:100%">
+  <label>Post-instruction total lamports (sum of all accounts)</label>
+  <input id="postLamports" type="number" value="9078560" style="width:100%">
+  <label>Fee / rent delta (lamports, positive = burned/paid)</label>
+  <input id="feeDelta" type="number" value="0" style="width:100%">
+  <label>Duplicate account indexes (comma-separated, e.g. 1,1)</label>
+  <input id="dupIndexes" type="text" value="1,1" style="width:100%">
+  <label>CPI depth</label>
+  <input id="cpiDepth" type="number" value="1" style="width:100%">
+  <label>Uses rent sysvar</label>
+  <select id="rentSysvar"><option value="true">true</option><option value="false">false</option></select>
+
+  <h2>3. Runtime Flags</h2>
+  <label>rent_exempt_check</label>
+  <select id="rentExemptCheck"><option value="true">true</option><option value="false">false</option></select>
+  <label>close_allowed</label>
+  <select id="closeAllowed"><option value="true">true</option><option value="false">false</option></select>
+  <label>reassign_allowed</label>
+  <select id="reassignAllowed"><option value="true">true</option><option value="false">false</option></select>
+
+  <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap">
+    <button id="runAudit">Run Audit</button>
+    <button id="copyResult">Copy Result</button>
+    <button id="exportJson">Export JSON</button>
+    <button id="shareUrl">Share URL</button>
+  </div>
+</div>
+
+<div class="result-grid" id="results">
+  <div class="stat"><div class="k">Invariant</div><div class="v" id="invariantOut">—</div></div>
+  <div class="stat"><div class="k">Rent Status</div><div class="v" id="rentOut">—</div></div>
+  <div class="stat"><div class="k">Findings</div><div class="v" id="findingsOut">—</div></div>
+  <div class="stat"><div class="k">Highest Severity</div><div class="v" id="sevOut">—</div></div>
+</div>
+
+<div class="tool-box">
+  <h2>Prioritized Findings</h2>
+  <pre id="findingsList" style="white-space:pre-wrap;font-family:monospace;font-size:0.85em"></pre>
+  <h2>Markdown Audit Report</h2>
+  <textarea id="report" rows="14" style="width:100%;font-family:monospace;font-size:0.8em"></textarea>
+</div>
+
+<div class="tool-box" style="text-align:center">
+  <h2>Unlock Full Report — $9</h2>
+  <p>Get the complete remediation playbook, hardened close-account templates, and a CI-ready invariant test harness.</p>
+  <a href="https://gumroad.com/l/solana-lamport-audit" target="_blank" rel="noopener" style="display:inline-block;padding:12px 24px;background:#14f195;color:#000;font-weight:bold;border-radius:8px;text-decoration:none">Unlock Full Report — $9</a>
+</div>
+
+<p style="font-size:0.85em;opacity:0.8">Related tools: <a href="/tools/solana-rent-exemption-calculator">Solana Rent Exemption Calculator</a> · <a href="/tools/solana-account-close-audit">Solana Account Close Audit</a></p>
+
+<script>
+const RENT_PER_BYTE = 3480;
+const RENT_YEARS = 2;
+
+function parseAccounts(text) {
+  return text.split('\n').map(l => l.trim()).filter(Boolean).map(line => {
+    const p = line.split(',');
+    return {
+      label: p[0] || 'acct',
+      lamports: Number(p[1]) || 0,
+      data_len: Number(p[2]) || 0,
+      owner: (p[3] || '').trim(),
+      is_signer: (p[4] || '').trim() === 'true',
+      is_writable: (p[5] || '').trim() === 'true',
+      close_authority: (p[6] || 'none').trim()
+    };
+  });
+}
+
+function rentMin(dataLen) {
+  return (128 + dataLen) * RENT_PER_BYTE * RENT_YEARS;
+}
+
+function runAudit() {
+  const accounts = parseAccounts(document.getElementById('accounts').value);
+  const pre = Number(document.getElementById('preLamports').value) || 0;
+  const post = Number(document.getElementById('postLamports').value) || 0;
+  const feeDelta = Number(document.getElementById('feeDelta').value) || 0;
+  const dupRaw = document.getElementById('dupIndexes').value.trim();
+  const dupIndexes = dupRaw ? dupRaw.split(',').map(s => s.trim()).filter(Boolean) : [];
+  const cpiDepth = Number(document.getElementById('cpiDepth').value) || 0;
+  const rentSysvar = document.getElementById('rentSysvar').value === 'true';
+  const rentExemptCheck = document.getElementById('rentExemptCheck').value === 'true';
+  const closeAllowed = document.getElementById('closeAllowed').value === 'true';
+  const reassignAllowed = document.getElementById('reassignAllowed').value === 'true';
+
+  const findings = [];
+  const add = (sev, code, msg, fix) => findings.push({ sev, code, msg, fix });
+
+  // Invariant
+  const invariantOk = pre === post + feeDelta;
+  if (!invariantOk) {
+    add('P0', 'LAMPORT_INVARIANT', `Lamport conservation violated: pre=${pre}, post=${post}, feeDelta=${feeDelta} (expected post+feeDelta=${post + feeDelta}).`, 'Ensure every lamport debit has a matching credit; audit all lamport mutations and CPI transfers.');
+  }
+
+  // Rent status per account
+  const rentStatus = accounts.map(a => {
+    const min = rentMin(a.data_len);
+    const ok = a.lamports >= min;
+    if (!ok) {
+      add('P1', 'RENT_DEFICIENT', `Account "${a.label}" lamports=${a.lamports} < rent_min=${min} (data_len=${a.data_len}).`, 'Top up lamports or reduce data_len; enforce rent-exempt check before use.');
+    }
+    return { label: a.label, lamports: a.lamports, rent_min: min, ok };
+  });
+
+  // Close semantics
+  accounts.forEach(a => {
+    const isClosing = a.lamports === 0 || a.data_len === 0;
+    if (isClosing && a.data_len !== 0) {
+      add('P1', 'CLOSE_WITHOUT_ZERO_DATA', `Account "${a.label}" appears closed but data_len=${a.data_len} (must be 0).`, 'Zero the data buffer before closing; use AccountInfo::realloc(0).');
+    }
+    if (isClosing && a.close_authority === 'none') {
+      add('P1', 'CLOSE_WITHOUT_OWNER_CHECK', `Account "${a.label}" closed without an owner/close_authority check.`, 'Verify account.owner == program_id and close_authority signature before draining lamports.');
+    }
+    if (isClosing && !a.is_signer) {
+      add('P2', 'CLOSE_WITHOUT_SIGNER', `Account "${a.label}" closed without signer verification.`, 'Require is_signer on the close authority account.');
+    }
+  });
+
+  // Duplicate writable index
+  const dupCounts = {};
+  dupIndexes.forEach(i => dupCounts[i] = (dupCounts[i] || 0) + 1);
+  Object.entries(dupCounts).forEach(([idx, c]) => {
+    if (c > 1) {
+      add('P0', 'DUPLICATE_WRITABLE', `Duplicate writable account index ${idx} appears ${c} times in the same transaction.`, 'Deduplicate account metas or use AccountMeta::new with unique keys; Solana rejects duplicate writable metas.');
+    }
+  });
+
+  // CPI close reentrancy
+  if (cpiDepth > 0 && closeAllowed) {
+    add('P2', 'CPI_CLOSE_REENTRANCY', `CPI depth=${cpiDepth} with close_allowed=true: callee may mutate lamports after close.`, 'Re-read lamports after CPI; guard against reentrancy with a closed flag.');
+  }
+
+  // Reassign-before-close ordering
+  if (reassignAllowed && closeAllowed) {
+    add('P3', 'REASSIGN_BEFORE_CLOSE', 'reassign_allowed and close_allowed both true: reassign-before-close ordering bug possible.', 'Enforce close before reassign, or reassign only after lamports are drained.');
+  }
+
+  // Runtime flag checks
+  if (!rentExemptCheck) {
+    add('P2', 'NO_RENT_EXEMPT_CHECK', 'rent_exempt_check is false: accounts may be used while rent-deficient.', 'Enable rent_exempt_check or explicitly verify lamports >= rent_min.');
+  }
+  if (!rentSysvar) {
+    add('P3', 'NO_RENT_SYSVAR', 'rent sysvar not used: rent_min computed from hardcoded approximation.', 'Use Rent::get() sysvar for accurate rent-exemption checks.');
+  }
+
+  // Sort by severity
+  const order = { P0: 0, P1: 1, P2: 2, P3: 3 };
+  findings.sort((a, b) => order[a.sev] - order[b.sev]);
+
+  // Render
+  document.getElementById('invariantOut').textContent = invariantOk ? 'PASS' : 'FAIL';
+  document.getElementById('rentOut').textContent = rentStatus.every(r => r.ok) ? 'ALL EXEMPT' : 'DEFICIENT';
+  document.getElementById('findingsOut').textContent = findings.length + ' finding(s)';
+  document.getElementById('sevOut').textContent = findings.length ? findings[0].sev : 'NONE';
+
+  const listEl = document.getElementById('findingsList');
+  listEl.textContent = findings.length
+    ? findings.map(f => `[${f.sev}] ${f.code}\n  ${f.msg}\n  Fix: ${f.fix}`).join('\n\n')
+    : 'No findings — all checks passed.';
+
+  // Markdown report
+  const md = [
+    '# Solana Account Lamport Invariant & Rent-Close Audit Report',
+    '',
+    `Generated: ${new Date().toISOString()}`,
+    '',
+    '## Invariant',
+    `- pre_lamports: ${pre}`,
+    `- post_lamports: ${post}`,
+    `- fee_or_rent_delta: ${feeDelta}`,
+    `- Result: ${invariantOk ? 'PASS' : 'FAIL'}`,
+    '',
+    '## Rent Status',
+    ...rentStatus.map(r => `- ${r.label}: lamports=${r.lamports}, rent_min=${r.rent_min}, ${r.ok ? 'EXEMPT' : 'DEFICIENT'}`),
+    '',
+    '## Findings',
+    ...(findings.length ? findings.map(f => `### [${f.sev}] ${f.code}\n${f.msg}\n\n**Remediation:** ${f.fix}`) : ['No findings.']),
+    '',
+    '## Runtime Flags',
+    `- rent_exempt_check: ${rentExemptCheck}`,
+    `- close_allowed: ${closeAllowed}`,
+    `- reassign_allowed: ${reassignAllowed}`,
+    `- cpi_depth: ${cpiDepth}`,
+    `- rent_sysvar: ${rentSysvar}`
+  ].join('\n');
+  document.getElementById('report').value = md;
+
+  return { invariantOk, rentStatus, findings, md };
+}
+
+document.getElementById('runAudit').addEventListener('click', runAudit);
+
+document.getElementById('copyResult').addEventListener('click', () => {
+  const r = runAudit();
+  navigator.clipboard.writeText(r.md).then(() => alert
+    <div class="support-bar" style="border-color:rgba(56,189,248,0.35);">
+      <div>
+        <strong>Earn USDC With Your Own AI Coding Agent (No-KYC On-Chain Bounties)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">Run Claude Code, Codex, or local models on live coding &amp; trading bounties settled in Solana USDC:</p>
+      </div>
+      <a href="https://make.fun/r/4wravsxq" target="_blank" rel="noopener" style="background:#1d4ed8;color:#fff;padding:9px 16px;border-radius:8px;font-weight:700;text-decoration:none;">Enter Bounties on make.fun →</a>
+    </div>
+    <div class="support-bar">
+      <div>
+        <strong>Support Zero-Tracker Open Tools (No-KYC Crypto Tips)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">100% client-side tools & open research. Send SOL / USDC on Solana:</p>
+      </div>
+      <div class="addr">AppuXWMLLywE5sUMuEc9eamrmCdyhrnjMmtDANvTmRJz</div>
+    </div>
+  </main>
+  <footer>
+    DevCrypto Hub · Privacy-First Web3 & AI Utilities · Zero Cookies · Generated & Updated Continuously
+  </footer>
+</body>
+</html>

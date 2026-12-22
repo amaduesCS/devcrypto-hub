@@ -4,9 +4,9 @@
 
 在线站点：**https://shah-limon.github.io/devcrypto-hub/** ｜ RSS：**https://shah-limon.github.io/devcrypto-hub/feed.xml** ｜ AI 索引：**https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **506 款免费开发/链上/AI 计算器**、**683 篇实战安全与无 KYC 变现蓝图**，以及 **23 套免版权游戏音乐与音效包**。
+> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **507 款免费开发/链上/AI 计算器**、**683 篇实战安全与无 KYC 变现蓝图**，以及 **23 套免版权游戏音乐与音效包**。
 
-## 免费在线工具（已上线 506 款）
+## 免费在线工具（已上线 507 款）
 | 工具名称 | 分类 | 在线直达 |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -179,6 +179,7 @@
 | **Solana Address Base58, Ed25519 On-Curve & PDA Off-Curve Verification Tool** | `Solana` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-address-base58-ed25519-pda-off-curve-.html) |
 | **Solana Account Rent Exemption Status Checker** | `DevTools` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-account-rent-exemption-status-checker.html) |
 | **Solana Account Rent-Exempt Balance & Storage Cost Calculator** | `Solana` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-account-rent-exempt-balance-calculato.html) |
+| **Solana Account Lamport Invariant and Rent-Close Audit Checklist** | `Solana` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-account-lamport-invariant-rent-close-.html) |
 | **Solana Account Data Size Rent-Exemption Lamport Top-Up Calculator** | `Solana` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-account-data-size-rent-exemption-lamp.html) |
 | **Solana Account Data Size & Discriminator Realloc Audit Calculator** | `Solana` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-account-data-size-discriminator-reall.html) |
 | **Solana Account Data Realloc Length Overflow/Underflow Audit Tool** | `Solana` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-account-data-len-realloc-overflow-und.html) |
