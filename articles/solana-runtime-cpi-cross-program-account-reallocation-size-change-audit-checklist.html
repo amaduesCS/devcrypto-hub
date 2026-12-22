@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Solana CPI Cross-Program Account Reallocation Size Change Corruption Audit Checklist | DevCrypto Hub</title>
+  <meta name="description" content="Audit Solana CPI account reallocation corruption: detect stale buffer reads, RefCell borrow conflicts, and silent state divergence when callee shrinks account size." />
+  <link rel="canonical" href="https://shah-limon.github.io/devcrypto-hub/articles/solana-runtime-cpi-cross-program-account-reallocation-size-change-audit-checklist.html" />
+  <meta property="og:title" content="Solana CPI Cross-Program Account Reallocation Size Change Corruption Audit Checklist | DevCrypto Hub" />
+  <meta property="og:description" content="Audit Solana CPI account reallocation corruption: detect stale buffer reads, RefCell borrow conflicts, and silent state divergence when callee shrinks account size." />
+  <meta property="og:url" content="https://shah-limon.github.io/devcrypto-hub/articles/solana-runtime-cpi-cross-program-account-reallocation-size-change-audit-checklist.html" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Solana CPI Cross-Program Account Reallocation Size Change Corruption Audit Checklist | DevCrypto Hub" />
+  <meta name="twitter:description" content="Audit Solana CPI account reallocation corruption: detect stale buffer reads, RefCell borrow conflicts, and silent state divergence when callee shrinks account size." />
+  <link rel="alternate" type="application/rss+xml" title="DevCrypto Hub RSS" href="../feed.xml" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Solana CPI Cross-Program Account Reallocation Size Change Corruption Audit Checklist","description":"Audit Solana CPI account reallocation corruption: detect stale buffer reads, RefCell borrow conflicts, and silent state divergence when callee shrinks account size.","datePublished":"2026-12-22T02:03:00.244Z","author":{"@type":"Organization","name":"DevCrypto Research"},"url":"https://shah-limon.github.io/devcrypto-hub/articles/solana-runtime-cpi-cross-program-account-reallocation-size-change-audit-checklist.html"}</script>
+  <style>
+    :root { --bg:#0a0e17; --card:#111827; --card2:#192234; --border:#25324a; --text:#e5edf8; --muted:#93a4bd; --accent:#38bdf8; --green:#22c55e; --purple:#a855f7; --mono:ui-monospace,SFMono-Regular,Menlo,monospace; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; line-height:1.65; }
+    a { color:var(--accent); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    header { border-bottom:1px solid var(--border); background:rgba(10,14,23,0.92); backdrop-filter:blur(8px); position:sticky; top:0; z-index:10; }
+    .nav { max-width:1100px; margin:0 auto; padding:14px 20px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; }
+    .logo { font-weight:800; font-size:17px; color:var(--text); letter-spacing:-0.2px; }
+    .logo span { color:var(--accent); }
+    .nav-links { display:flex; gap:16px; flex-wrap:wrap; font-size:14px; font-weight:600; }
+    main { max-width:1100px; margin:0 auto; padding:26px 20px 60px; }
+    .hero { background:linear-gradient(135deg,#111a2e,#151428); border:1px solid var(--border); border-radius:14px; padding:28px; margin-bottom:24px; }
+    .hero h1 { font-size:28px; margin-bottom:8px; }
+    .hero p { color:var(--muted); max-width:740px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:16px; margin-top:16px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-direction:column; gap:8px; }
+    .card h2, .card h3 { font-size:16px; }
+    .card p { color:var(--muted); font-size:13.5px; }
+    .tag { display:inline-block; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700; background:rgba(56,189,248,0.12); color:var(--accent); border:1px solid rgba(56,189,248,0.3); }
+    .tag.green { background:rgba(34,197,94,0.12); color:var(--green); border-color:rgba(34,197,94,0.3); }
+    .tag.purple { background:rgba(168,85,247,0.12); color:var(--purple); border-color:rgba(168,85,247,0.3); }
+    .tool-box { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:22px; margin-top:16px; }
+    label { display:block; font-size:12px; font-weight:600; color:var(--muted); margin:10px 0 4px; }
+    input, select, textarea { width:100%; background:var(--card2); border:1px solid var(--border); color:var(--text); border-radius:8px; padding:10px 12px; font-family:var(--mono); font-size:13px; }
+    button { background:#1d4ed8; color:#fff; border:0; border-radius:8px; padding:9px 16px; font-weight:600; cursor:pointer; margin-top:10px; }
+    button:hover { background:#2563eb; }
+    .result-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px; margin-top:16px; }
+    .stat { background:var(--card2); border:1px solid var(--border); border-radius:8px; padding:12px; }
+    .stat .k { font-size:11px; color:var(--muted); text-transform:uppercase; }
+    .stat .v { font-size:20px; font-weight:700; font-family:var(--mono); color:var(--green); margin-top:4px; word-break:break-all; }
+    pre { background:#060910; border:1px solid var(--border); border-radius:8px; padding:14px; overflow-x:auto; margin:14px 0; font-family:var(--mono); font-size:12.5px; }
+    code { font-family:var(--mono); background:var(--card2); padding:2px 5px; border-radius:4px; font-size:12.5px; }
+    pre code { background:transparent; padding:0; }
+    article h1 { font-size:26px; margin-bottom:10px; }
+    article h2 { font-size:20px; margin:24px 0 10px; border-bottom:1px solid var(--border); padding-bottom:6px; }
+    article h3 { font-size:16px; margin:18px 0 8px; }
+    article p { margin-bottom:12px; color:#d4dfef; }
+    article ul { margin:0 0 14px 22px; color:#d4dfef; }
+    .ad-slot { margin:20px 0; text-align:center; }
+    .ad-placeholder { border:1px dashed var(--border); border-radius:10px; padding:16px; color:var(--muted); font-size:12px; background:rgba(255,255,255,0.02); }
+    .support-bar { margin-top:36px; background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; }
+    .addr { font-family:var(--mono); font-size:12px; background:var(--card2); padding:6px 10px; border-radius:6px; border:1px solid var(--border); word-break:break-all; }
+    footer { border-top:1px solid var(--border); padding:24px 20px; text-align:center; color:var(--muted); font-size:12.5px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <a class="logo" href="../index.html">Dev<span>Crypto</span> Hub</a>
+      <div class="nav-links">
+        <a href="../index.html#tools">Free Tools</a>
+        <a href="../articles/index.html">Security & AI Research</a>
+        <a href="../audio/index.html">Royalty-Free Audio Packs</a>
+        <a href="../feed.xml">RSS</a>
+      </div>
+    </div>
+  </header>
+  <main>
+    <div class="ad-slot ad-placeholder"><span>Privacy-First Crypto Sponsor Slot (A-Ads / Direct Sponsor — 0 trackers, 0 cookies)</span></div>
+    
+    <article>
+      <div style="margin-bottom:14px;"><span class="tag">Security</span> <span style="color:var(--muted);font-size:12px;margin-left:8px;">2026-12-22 · By DevCrypto Research</span></div>
+      <h1>Solana CPI Cross-Program Account Reallocation Size Change Corruption Audit Checklist</h1>
+<h2>The Problem: Silent State Divergence Through CPI Reallocation Shrinking</h2>
+<p>When a Solana program invokes a Cross-Program Invocation (CPI) that reallocates an account to a <strong>smaller</strong> size, the calling program&#39;s in-memory references to the original account data become stale. The Solana runtime does not copy data back into the caller&#39;s <code>AccountInfo</code> buffer after reallocation—it modifies the underlying <code>AccountSharedData</code> length in-place. If the caller subsequently deserializes from its cached slice, it reads uninitialized or zeroed bytes, producing silent state corruption with no runtime panic.</p>
+<p>This is not a theoretical edge case. It has manifested in production audits where DeFi protocols assume fixed-size account layouts after CPI returns, leading to misread discriminators, corrupted vault balances, and exploitable deserialization boundaries.</p>
+<h2>Why This Happens: The Runtime Mechanics</h2>
+<h3>Account Data Lifecycle During CPI</h3>
+<p>When program A calls program B via CPI with a mutable account reference:</p>
+<p>1. The runtime passes a pointer to the account&#39;s <code>AccountSharedData</code> buffer.</p>
+<p>2. Program B calls <code>AccountInfo::realloc(new_size, zero_init)</code>.</p>
+<p>3. If <code>new_size &lt; original_size</code>, the runtime truncates the <code>AccountSharedData</code>&#39;s internal <code>Vec&lt;u8&gt;</code>.</p>
+<p>4. On CPI return, the runtime does <strong>not</strong> re-sync the caller&#39;s view of the data length.</p>
+<p>5. The caller&#39;s <code>&amp;mut [u8]</code> slice still points to the original allocation range, but the account&#39;s canonical length has shrunk.</p>
+<pre><code>// Caller (Program A) - holds reference to account data
+fn process_vault(ctx: Context&lt;Vault&gt;, data: &amp;[u8]) -&gt; Result&lt;()&gt; {
+    // Original size: 128 bytes
+    let original_len = ctx.accounts.vault.data_len();
+    
+    // CPI to Program B which reallocates vault to 64 bytes
+    CPI::shrink_vault(CpiContext::new(
+        ctx.accounts.program_b.to_account_info(),
+        ctx.accounts.vault.to_account_info(),
+    ))?;
+    
+    // BUG: Assumes original layout still valid
+    let state = VaultState::deserialize(&amp;ctx.accounts.vault.data_to_vec())?;
+    // If deserialize reads beyond 64 bytes, it reads zeros or panics
+    // depending on Borsh vs Anchor implementation
+    Ok(())
+}
+</code></pre>
+<h3>The Rent-Freeing Complication</h3>
+<p>When an account shrinks, the runtime recalculates the rent exemption threshold. If the new size requires less rent than currently locked, the difference is <strong>not</strong> automatically returned—the lamports remain in the account. However, if the calling program subsequently calls <code>AccountInfo::realloc</code> again or the account is closed, the accounting becomes inconsistent. Programs that track expected lamport balances per-account-size will diverge from on-chain reality.</p>
+<pre><code>Rent-exempt minimum = (ACCOUNT_BASE_SIZE + data_len) * RENT_LAMPORTS_PER_BYTE_YEAR / YEARS_PER_YEAR
+
+Where:
+  ACCOUNT_BASE_SIZE = 128 bytes (Solana protocol constant)
+  RENT_LAMPORTS_PER_BYTE_YEAR = 3_480 * 1_000_000_000 (current mainnet)
+  
+After shrink from 128 → 64 bytes:
+  Excess lamports = old_rent_exempt - new_rent_exempt  // stays in account
+  // Caller&#39;s internal accounting may not reflect this
+</code></pre>
+<h3>RefCell Borrow Conflicts During Reallocation</h3>
+<p>In Anchor-based programs, <code>AccountInfo</code> wraps data access through <code>&amp;mut RefCell&lt;Vec&lt;u8&gt;&gt;</code>. If the calling program holds an active borrow (e.g., mid-serialization) and the CPI callee triggers reallocation, the <code>RefCell</code> can panic at runtime with <code>BorrowMutError</code>. This is more common in Anchor 0.28+ where the <code>AccountInfo</code> deserialization path holds borrows across CPI boundaries.</p>
+<pre><code>// Anchor 0.28+ internal behavior (simplified)
+impl AccountInfo {
+    pub fn try_borrow_mut_data(&amp;self) -&gt; Result&lt;RefMut&lt;&amp;mut [u8]&gt;&gt; {
+        // If CPI callee already holds a mutable borrow during realloc,
+        // this panics: &quot;already mutably borrowed&quot;
+        self.data.try_borrow_mut()
+            .map_err(|_| ProgramError::BorrowMut)
+    }
+}
+</code></pre>
+<h2>Audit Checklist</h2>
+<p>Use this structured checklist when auditing programs that perform CPI calls with accounts subject to reallocation:</p>
+<p>| # | Check | Severity | Detection Method |</p>
+<p>|---|-------|----------|-----------------|</p>
+<p>| 1 | Does the CPI callee call <code>realloc</code> with a smaller size? | Critical | Grep for <code>realloc</code> in callee; trace size parameters |</p>
+<p>| 2 | Does the caller read account data <strong>after</strong> CPI return without re-checking length? | Critical | Audit all post-CPI deserialization paths |</p>
+<p>| 3 | Is the account data length validated against expected size post-CPI? | High | Look for <code>data_len()</code> assertions after CPI |</p>
+<p>| 4 | Does the caller use <code>data_to_vec()</code> or <code>try_borrow_mut_data()</code> post-CPI? | High | These clone/borrow from potentially stale state |</p>
+<p>| 5 | Are Borsh/Anchor discriminators at offsets that survive shrinking? | Medium | Map discriminator positions vs new size |</p>
+<p>| 6 | Does the program track lamport expectations that assume original size? | Medium | Audit lamport math for size-dependent assumptions |</p>
+<p>| 7 | Is there a <code>RefCell</code> borrow held across the CPI boundary? | High | Check for <code>let data = account.data.borrow()</code> before CPI |</p>
+<p>| 8 | Does the CPI use <code>CpiAccount::reload()</code> after the call? | Mitigation | <code>reload()</code> re-fetches from runtime—correct pattern |</p>
+<p>| 9 | Can an attacker force the shrink to a size that causes partial field reads? | Critical | Calculate minimum exploitable size for each field |</p>
+<p>| 10 | Is there a fallback or error path if post-CPI length &lt; expected? | Medium | Look for length guards or <code>ensure!</code> macros |</p>
+<h2>Correct Patterns</h2>
+<h3>Pattern 1: Explicit Length Guard Post-CPI</h3>
+<pre><code>fn safe_cpi_call(ctx: Context&lt;Vault&gt;) -&gt; Result&lt;()&gt; {
+    let expected_min_len = 64; // new minimum after shrink
+    
+    CPI::shrink_vault(cpi_context)?;
+    
+    let data = ctx.accounts.vault.data.borrow();
+    if data.len() &lt; expected_min_len {
+        return Err(VaultError::UnexpectedAccountSize {
+            got: data.len(),
+            expected_min: expected_min_len,
+        }.into());
+    }
+    
+    let state = VaultState::try_from_slice(&amp;data[..expected_min_len])?;
+    Ok(())
+}
+</code></pre>
+<h3>Pattern 2: Use CpiAccount with Reload</h3>
+<pre><code>// Anchor pattern - CpiAccount&lt;T&gt; with reload
+fn handler(ctx: Context&lt;UpdateVault&gt;) -&gt; Result&lt;()&gt; {
+    // Perform CPI that may shrink the account
+    anchor::cpi::shrink_vault(ctx.accounts.shrink_cpi)?;
+    
+    // CRITICAL: reload() re-fetches from runtime, not stale cache
+    ctx.accounts.vault.reload()?;
+    
+    // Now safe to deserialize with correct length
+    let state = &amp;ctx.accounts.vault;
+    // ...
+}
+</code></pre>
+<h3>Pattern 3: Pre-Compute Maximum Post-CPI Size</h3>
+<p>Before CPI, calculate the maximum possible size the callee can produce, then allocate a local buffer:</p>
+<pre><code>fn defensive_read(ctx: Context&lt;Vault&gt;) -&gt; Result&lt;VaultState&gt; {
+    // Snapshot data BEFORE CPI
+    let pre_cpi_data = ctx.accounts.vault.data.to_vec();
+    
+    CPI::shrink_vault(cpi_context)?;
+    
+    // Use post-CPI data but validate length
+    let post_cpi_data = ctx.accounts.vault.data.to_vec();
+    let new_len = post_cpi_data.len();
+    
+    // Verify shrink is within expected bounds
+    if new_len &gt; pre_cpi_data.len() {
+        return Err(VaultError::UnexpectedGrowth.into());
+    }
+    
+    VaultState::try_from_slice(&amp;post_cpi_data[..new_len])
+}
+</code></pre>
+<h2>Key Formulas for Audit Calculations</h2>
+<p><strong>Minimum safe post-shrink size for N fields:</strong></p>
+<pre><code>min_safe_size = Σ(field_size[i] for i in 0..N) + DISCRIMINATOR_SIZE
+              = Σ(field_size[i]) + 8  // Anchor discriminator
+
+If actual_data_len &lt; min_safe_size → deserialization reads uninitialized bytes
+</code></pre>
+<p><strong>Rent delta on shrink (lamports that remain in account):</strong></p>
+<pre><code>Δ_rent = (128 + old_len - 128 - new_len) * LAMPORTS_PER_RENT_EXEMPT
+       = (old_len - new_len) * 6960  // current mainnet lamports/byte/year equivalent
+
+// This delta stays locked in the account unless explicitly withdrawn
+// Programs tracking per-account balances must account for this
+</code></pre>
+<h2>Summary of Failure Modes</h2>
+<p>1. <strong>Stale slice reads</strong> — Caller deserializes from original-length buffer after shrink, reading zeros past the new boundary.</p>
+<p>2. <strong>RefCell panic</strong> — Borrow held across CPI boundary triggers <code>BorrowMutError</code> on reallocation.</p>
+<p>3. <strong>Lamport accounting drift</strong> — Internal state assumes old rent-exempt amount; post-shrink excess creates phantom balance.</p>
+<p>4. <strong>Discriminator collision</strong> — Shrunk data causes the 8-byte Anchor discriminator to overlap with payload fields, routing to wrong instruction handler on subsequent calls.</p>
+<p>5. <strong>Partial field read</strong> — Multi-field accounts where later fields fall beyond the new size boundary; <code>try_from_slice</code> may succeed but return zeroed values.</p>
+<p>Each of these failure modes is silent in the sense that the transaction does not necessarily fail—it succeeds with corrupted state, making post-hoc detection extremely difficult without explicit length assertions.</p>
+<h2>Final Recommendations</h2>
+<ul>
+<li><strong>Never assume account size post-CPI.</strong> Always re-read <code>data_len()</code> or use <code>CpiAccount::reload()</code>.</li>
+<li><strong>Enforce minimum size invariants</strong> with <code>assert!(data.len() &gt;= MIN_SIZE)</code> immediately after CPI return.</li>
+<li><strong>Audit the callee&#39;s realloc logic</strong> as if it were part of the caller&#39;s trust boundary—it is.</li>
+<li><strong>Test with fuzzed post-CPI sizes</strong> including edge cases where the account shrinks to exactly the discriminator size or below.</li>
+<li><strong>Document the expected post-CPI size</strong> in IDL comments and on-chain program documentation to prevent future integrators from making stale assumptions.</li>
+</ul>
+
+      
+    </article>
+    <div class="support-bar" style="border-color:rgba(56,189,248,0.35);">
+      <div>
+        <strong>Earn USDC With Your Own AI Coding Agent (No-KYC On-Chain Bounties)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">Run Claude Code, Codex, or local models on live coding &amp; trading bounties settled in Solana USDC:</p>
+      </div>
+      <a href="https://make.fun/r/4wravsxq" target="_blank" rel="noopener" style="background:#1d4ed8;color:#fff;padding:9px 16px;border-radius:8px;font-weight:700;text-decoration:none;">Enter Bounties on make.fun →</a>
+    </div>
+    <div class="support-bar">
+      <div>
+        <strong>Support Zero-Tracker Open Tools (No-KYC Crypto Tips)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">100% client-side tools & open research. Send SOL / USDC on Solana:</p>
+      </div>
+      <div class="addr">AppuXWMLLywE5sUMuEc9eamrmCdyhrnjMmtDANvTmRJz</div>
+    </div>
+  </main>
+  <footer>
+    DevCrypto Hub · Privacy-First Web3 & AI Utilities · Zero Cookies · Generated & Updated Continuously
+  </footer>
+</body>
+</html>
