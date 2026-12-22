@@ -4,9 +4,9 @@
 
 ライブサイト: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah-limon.github.io/devcrypto-hub/feed.xml** | AIインデックス: **https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% ブラウザ完結・登録不要・Cookieゼロ。**564 個の開発者ツール**、**746 本のセキュリティ・AI収益化ガイド**、**26 セットのロイヤリティフリー音源**を無料公開中。
+> 100% ブラウザ完結・登録不要・Cookieゼロ。**565 個の開発者ツール**、**746 本のセキュリティ・AI収益化ガイド**、**26 セットのロイヤリティフリー音源**を無料公開中。
 
-## インタラクティブツール一覧 (564)
+## インタラクティブツール一覧 (565)
 - **[Solana Lamports, SOL & Priority Fee Calculator](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html)** (`Solana`) — Convert SOL to Lamports, estimate Solana compute unit priority fees in micro-lamports, and calculate USD cost instantly.
 - **[EVM Wei / Gwei / ETH & Gas Cost Calculator](https://shah-limon.github.io/devcrypto-hub/tools/evm-gas-calculator.html)** (`EVM / Solidity`) — Convert Wei, Gwei, and ETH accurately and estimate EIP-1559 Ethereum, Base, and Arbitrum transaction gas costs.
 - **[DeFi Impermanent Loss & APY/APR Compounding Calculator](https://shah-limon.github.io/devcrypto-hub/tools/defi-il-calculator.html)** (`DeFi Math`) — Simulate Uniswap v2/v3 / Raydium 50-50 liquidity pool impermanent loss vs HODL and compute exact daily compounding APY.
@@ -268,6 +268,7 @@
 - **[Nostr NIP-44 Encrypted DM Envelope Inspector & NIP-17 Gift-Wrap Unwrapper](https://shah-limon.github.io/devcrypto-hub/tools/nostr-nip44-nip17-dm-decrypt-envelope-inspec.html)** (`DevTools`) — Decrypt and inspect Nostr NIP-44 encrypted payloads and NIP-17 gift-wrapped DMs entirely in your browser, verifying kind 1059 rumor structure, padding, and sender seals with zero backend.
 - **[Nostr DM Encryption Interop Tool (NIP-04 / NIP-44)](https://shah-limon.github.io/devcrypto-hub/tools/nostr-nip44-nip04-dm-encryption-decrypt-inte.html)** (`Security`) — Encrypt and decrypt Nostr direct messages client-side across NIP-04 and NIP-44 formats to verify key derivation, padding, and MAC interop.
 - **[Nostr NIP-44 DM Key Rotation & Conversation Migration Auditor](https://shah-limon.github.io/devcrypto-hub/tools/nostr-nip44-encrypted-dm-key-rotation-migrat.html)** (`Security`) — Client-side auditor that validates NIP-44 v2 encrypted DM payloads, checks key rotation continuity, and detects message replay or nonce reuse across rotated Nostr identities without any backend.
+- **[Nostr NIP-44 Encrypted DM Decrypt & Payload Inspector](https://shah-limon.github.io/devcrypto-hub/tools/nostr-nip44-encrypted-dm-decrypt-inspector.html)** (`Security`) — Decrypt and inspect NIP-44 v2 encrypted Nostr direct messages entirely client-side to verify sender, recipient, nonce, ciphertext, and plaintext payload integrity.
 - **[Nostr NIP-19 / NIP-05 / NIP-44 Key & Encoding Audit Tool](https://shah-limon.github.io/devcrypto-hub/tools/nostr-nip19-nip05-nip44-key-encoding-audit-t.html)** (`Security`) — Decode and audit Nostr bech32 NIP-19 entities, verify NIP-05 identifiers, and inspect NIP-44 v2 key derivation inputs entirely client-side.
 - **[Nostr NIP-19 Identifier & NIP-05 Verification Preview](https://shah-limon.github.io/devcrypto-hub/tools/nostr-nip19-nip05-identifier-decoder-verifie.html)** (`DevTools`) — Decode npub, nprofile, nevent, naddr, nsec and nrelay NIP-19 identifiers client-side, and resolve NIP-05 lightning addresses without any backend.
 - **[Nostr NIP-19 Entity Decoder & Validator (npub/note/nprofile/naddr/nrelay)](https://shah-limon.github.io/devcrypto-hub/tools/nostr-nip19-entity-decoder-nprofile-note-nad.html)** (`Nostr`) — Decode and validate Nostr NIP-19 bech32 entities (npub, note, nprofile, nevent, naddr, nrelay, nsec) entirely client-side with checksum, TLV parsing, and hex output.

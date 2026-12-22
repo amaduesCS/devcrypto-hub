@@ -6,7 +6,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 
 > 100% client-side developer calculators, smart contract security tools, x402 / MCP utilities, and royalty-free studio audio packs. Zero cookies, zero logins, zero trackers.
 
-## Interactive Tools (564 Live)
+## Interactive Tools (565 Live)
 | Tool | Category | Live Link |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -270,6 +270,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 | **Nostr NIP-44 Encrypted DM Envelope Inspector & NIP-17 Gift-Wrap Unwrapper** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/nostr-nip44-nip17-dm-decrypt-envelope-inspec.html) |
 | **Nostr DM Encryption Interop Tool (NIP-04 / NIP-44)** | `Security` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/nostr-nip44-nip04-dm-encryption-decrypt-inte.html) |
 | **Nostr NIP-44 DM Key Rotation & Conversation Migration Auditor** | `Security` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/nostr-nip44-encrypted-dm-key-rotation-migrat.html) |
+| **Nostr NIP-44 Encrypted DM Decrypt & Payload Inspector** | `Security` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/nostr-nip44-encrypted-dm-decrypt-inspector.html) |
 | **Nostr NIP-19 / NIP-05 / NIP-44 Key & Encoding Audit Tool** | `Security` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/nostr-nip19-nip05-nip44-key-encoding-audit-t.html) |
 | **Nostr NIP-19 Identifier & NIP-05 Verification Preview** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/nostr-nip19-nip05-identifier-decoder-verifie.html) |
 | **Nostr NIP-19 Entity Decoder & Validator (npub/note/nprofile/naddr/nrelay)** | `Nostr` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/nostr-nip19-entity-decoder-nprofile-note-nad.html) |
