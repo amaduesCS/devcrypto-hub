@@ -4,9 +4,9 @@
 
 在线站点：**https://shah-limon.github.io/devcrypto-hub/** ｜ RSS：**https://shah-limon.github.io/devcrypto-hub/feed.xml** ｜ AI 索引：**https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **688 款免费开发/链上/AI 计算器**、**877 篇实战安全与无 KYC 变现蓝图**，以及 **30 套免版权游戏音乐与音效包**。
+> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **689 款免费开发/链上/AI 计算器**、**877 篇实战安全与无 KYC 变现蓝图**，以及 **30 套免版权游戏音乐与音效包**。
 
-## 免费在线工具（已上线 688 款）
+## 免费在线工具（已上线 689 款）
 | 工具名称 | 分类 | 在线直达 |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -80,6 +80,7 @@
 | **x402 HTTP 402 Payment Header & WWW-Authenticate Negotiation Auditor** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/x402-402-payment-required-header-www-authent.html) |
 | **VPS供应商风控评分器 - 输入VPS商名称输出端口/邮件/IP风险评级** | `DevTools` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/vps-risk-scorer.html) |
 | **VPS Price/Performance Calculator - Compare VPS Deals by $/GB RAM** | `DevTools` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/vps-price-compare.html) |
+| **VPS Deal Alert** | `DevTools` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/vps-deal-alert.html) |
 | **VPS Cost per GB Calculator** | `DevTools` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/vps-cost-per-gb-calculator.html) |
 | **VPS Cost-per-Token Calculator for AI Workloads** | `DevTools` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/vps-cost-comparator.html) |
 | **VPS Cost Calculator for AI Fleets** | `DevTools` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/vps-cost-calculator.html) |
