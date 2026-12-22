@@ -4,9 +4,9 @@
 
 라이브 사이트: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah-limon.github.io/devcrypto-hub/feed.xml** | AI 인덱스: **https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% 브라우저 로컬 실행 · 로그인/쿠키 없음. **746개 개발자 유틸리티**, **953개 보안·AI 수익화 가이드**, **33개 로열티 프리 오디오 팩** 무료 제공.
+> 100% 브라우저 로컬 실행 · 로그인/쿠키 없음. **747개 개발자 유틸리티**, **953개 보안·AI 수익화 가이드**, **33개 로열티 프리 오디오 팩** 무료 제공.
 
-## 무료 온라인 도구 (746개 라이브)
+## 무료 온라인 도구 (747개 라이브)
 - **[Solana Lamports, SOL & Priority Fee Calculator](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html)** (`Solana`) — Convert SOL to Lamports, estimate Solana compute unit priority fees in micro-lamports, and calculate USD cost instantly.
 - **[EVM Wei / Gwei / ETH & Gas Cost Calculator](https://shah-limon.github.io/devcrypto-hub/tools/evm-gas-calculator.html)** (`EVM / Solidity`) — Convert Wei, Gwei, and ETH accurately and estimate EIP-1559 Ethereum, Base, and Arbitrum transaction gas costs.
 - **[DeFi Impermanent Loss & APY/APR Compounding Calculator](https://shah-limon.github.io/devcrypto-hub/tools/defi-il-calculator.html)** (`DeFi Math`) — Simulate Uniswap v2/v3 / Raydium 50-50 liquidity pool impermanent loss vs HODL and compute exact daily compounding APY.
@@ -706,6 +706,7 @@
 - **[Anchor IDL 8-Byte Discriminator & CPI Cross-Program Serialization Mismatch Checker](https://shah-limon.github.io/devcrypto-hub/tools/anchor-idl-discriminator-8-byte-prefix-cpi-c.html)** (`DevTools`) — Generate and compare Anchor 8-byte instruction discriminators, account struct discriminators, and CPI event discriminators between paired IDL files to detect silent cross-program serialization mismatches before deployment.
 - **[AI Year in Review Roast Generator - 让AI毒舌总结你的一年](https://shah-limon.github.io/devcrypto-hub/tools/ai-year-roast.html)** (`AI Agents`) — 输入个人信息让AI生成犀利毒舌年度总结,支持中英双语,零后端纯前端
 - **[AI Skill Supply-Chain Auditor & Malicious Config Scanner](https://shah-limon.github.io/devcrypto-hub/tools/ai-skill-supply-chain-auditor.html)** (`AI Agents`) — Scan your local AI skill folders and agent config files for poisoned skills, fake installs, and malicious CLAUDE.md/AGENTS.md/.cursorrules payloads.
+- **[AI Refusal Fallback Router Cost & Latency Simulator](https://shah-limon.github.io/devcrypto-hub/tools/ai-refusal-fallback-router-cost-simulator.html)** (`AI Agents`) — Simulate multi-provider LLM fallback routing costs, latency, and refusal rates before deploying an unrefuse-style router in production.
 - **[AI Model Fingerprint Checker](https://shah-limon.github.io/devcrypto-hub/tools/ai-model-fingerprint-checker.html)** (`AI Agents`) — Detect if an API endpoint is secretly downgrading your LLM model by comparing response fingerprints.
 - **[AI Model Cost-per-Task Comparator & Budget Planner](https://shah-limon.github.io/devcrypto-hub/tools/ai-model-cost-per-task-comparator.html)** (`DevTools`) — Compare AI model pricing (Claude, GPT, Gemini, Kimi) by cost-per-task with your real token volumes—get exact monthly budgets, savings estimates, and model switch recommendations instantly.
 - **[AI Model Cost Calculator - Compare GPT/Claude/Gemini API Pricing](https://shah-limon.github.io/devcrypto-hub/tools/ai-model-cost-compare.html)** (`DevTools`) — 输入预估token量，实时对比各模型API调用成本，帮助选择最优性价比模型
