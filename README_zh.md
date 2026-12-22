@@ -4,9 +4,9 @@
 
 在线站点：**https://shah-limon.github.io/devcrypto-hub/** ｜ RSS：**https://shah-limon.github.io/devcrypto-hub/feed.xml** ｜ AI 索引：**https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **795 款免费开发/链上/AI 计算器**、**1030 篇实战安全与无 KYC 变现蓝图**，以及 **38 套免版权游戏音乐与音效包**。
+> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **796 款免费开发/链上/AI 计算器**、**1030 篇实战安全与无 KYC 变现蓝图**，以及 **39 套免版权游戏音乐与音效包**。
 
-## 免费在线工具（已上线 795 款）
+## 免费在线工具（已上线 796 款）
 | 工具名称 | 分类 | 在线直达 |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -322,6 +322,7 @@
 | **Perpetual Funding Rate PnL Calculator & APR Equivalent Tool** | `DeFi` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/perp-funding-rate-pnl-accumulation-calculato.html) |
 | **Perpetual Funding Rate Carry Trade APY/APR Calculator** | `DeFi` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/perp-funding-rate-carry-trade-calculator-apy.html) |
 | **Perpetual Funding Rate PnL Calculator & Liquidation Distance Estimator** | `DeFi` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/perp-funding-rate-calculator-liquidation-dis.html) |
+| **OTLP Trace Viewer — 本地AI Agent调用链可视化** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/otlp-trace-viewer.html) |
 | **Ollama MCP Tool Call Schema Validator** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/ollama-mcp-tool-call-schema-validator-audit.html) |
 | **Ollama MCP Server Tool Schema Compatibility Audit** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/ollama-mcp-server-tool-schema-compatibility-.html) |
 | **Ollama MCP Local Server Context Window Budget Audit** | `DevTools` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/ollama-mcp-local-server-context-window-budge.html) |
@@ -832,7 +833,7 @@
 - **[x402 Payment Channel State Machine Race Condition: Concurrent Close Demand Atomic Settlement Bypass Audit](https://shah-limon.github.io/devcrypto-hub/articles/x402-payment-channel-state-channel-closing-r.html)** (`Security`) — Audit the x402 protocol's off-chain payment channel lifecycle where an AI agent can trigger a unilateral channel close with a stale balance proof while the counterparty simultaneously submits a newer close, creating a double-settlement window on-chain; build an automated EVM state-transition fuzzer that interleaves close demands and challenge windows to surface exploitable finality gaps before agents open funded channels.
 - **[HTTP 402 Payment Channel Premature Close and Timeout Griefing Attack Surface for AI Agent Microtransactions](https://shah-limon.github.io/devcrypto-hub/articles/x402-payment-channel-state-channel-close-ear.html)** (`AI Agents`) — Audit x402 payment channel implementations where an AI agent or merchant can force-close a channel with a stale state commitment, exploiting the dispute timeout window to claim more funds than legitimately earned across thousands of micro-purchases. Build a reference audit checklist covering channel state signature sequencing, timeout boundary conditions, and nonce exhaustion that directly translates into a paid security review service for x402 payment channel providers.
 
-## 免版权 AI 工作室音频与游戏音效包（38 套）
+## 免版权 AI 工作室音频与游戏音效包（39 套）
 在线试听 CC0 音频或通过 Solana USDC 解锁商业授权：[音频商店 →](https://shah-limon.github.io/devcrypto-hub/audio/)
 
 ## 用 AI 编程 Agent 赚取 Solana USDC（0 KYC 链上悬赏）

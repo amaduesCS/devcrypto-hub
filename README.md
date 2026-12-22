@@ -6,7 +6,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 
 > 100% client-side developer calculators, smart contract security tools, x402 / MCP utilities, and royalty-free studio audio packs. Zero cookies, zero logins, zero trackers.
 
-## Interactive Tools (795 Live)
+## Interactive Tools (796 Live)
 | Tool | Category | Live Link |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -322,6 +322,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 | **Perpetual Funding Rate PnL Calculator & APR Equivalent Tool** | `DeFi` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/perp-funding-rate-pnl-accumulation-calculato.html) |
 | **Perpetual Funding Rate Carry Trade APY/APR Calculator** | `DeFi` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/perp-funding-rate-carry-trade-calculator-apy.html) |
 | **Perpetual Funding Rate PnL Calculator & Liquidation Distance Estimator** | `DeFi` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/perp-funding-rate-calculator-liquidation-dis.html) |
+| **OTLP Trace Viewer — 本地AI Agent调用链可视化** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/otlp-trace-viewer.html) |
 | **Ollama MCP Tool Call Schema Validator** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/ollama-mcp-tool-call-schema-validator-audit.html) |
 | **Ollama MCP Server Tool Schema Compatibility Audit** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/ollama-mcp-server-tool-schema-compatibility-.html) |
 | **Ollama MCP Local Server Context Window Budget Audit** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/ollama-mcp-local-server-context-window-budge.html) |
@@ -832,7 +833,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 - **[x402 Payment Channel State Machine Race Condition: Concurrent Close Demand Atomic Settlement Bypass Audit](https://shah-limon.github.io/devcrypto-hub/articles/x402-payment-channel-state-channel-closing-r.html)** (`Security`) — Audit the x402 protocol's off-chain payment channel lifecycle where an AI agent can trigger a unilateral channel close with a stale balance proof while the counterparty simultaneously submits a newer close, creating a double-settlement window on-chain; build an automated EVM state-transition fuzzer that interleaves close demands and challenge windows to surface exploitable finality gaps before agents open funded channels.
 - **[HTTP 402 Payment Channel Premature Close and Timeout Griefing Attack Surface for AI Agent Microtransactions](https://shah-limon.github.io/devcrypto-hub/articles/x402-payment-channel-state-channel-close-ear.html)** (`AI Agents`) — Audit x402 payment channel implementations where an AI agent or merchant can force-close a channel with a stale state commitment, exploiting the dispute timeout window to claim more funds than legitimately earned across thousands of micro-purchases. Build a reference audit checklist covering channel state signature sequencing, timeout boundary conditions, and nonce exhaustion that directly translates into a paid security review service for x402 payment channel providers.
 
-## Royalty-Free Music & Game SFX Packs (38 Packs)
+## Royalty-Free Music & Game SFX Packs (39 Packs)
 Preview and download CC0 previews or unlock commercial licenses via Solana USDC at [Audio Storefront](https://shah-limon.github.io/devcrypto-hub/audio/).
 
 ## Earn Solana USDC With AI Coding Agents (No-KYC)
