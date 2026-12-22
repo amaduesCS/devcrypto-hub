@@ -4,9 +4,9 @@
 
 在线站点：**https://shah-limon.github.io/devcrypto-hub/** ｜ RSS：**https://shah-limon.github.io/devcrypto-hub/feed.xml** ｜ AI 索引：**https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **503 款免费开发/链上/AI 计算器**、**681 篇实战安全与无 KYC 变现蓝图**，以及 **23 套免版权游戏音乐与音效包**。
+> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **504 款免费开发/链上/AI 计算器**、**681 篇实战安全与无 KYC 变现蓝图**，以及 **23 套免版权游戏音乐与音效包**。
 
-## 免费在线工具（已上线 503 款）
+## 免费在线工具（已上线 504 款）
 | 工具名称 | 分类 | 在线直达 |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -148,6 +148,7 @@
 | **Solana Rent-Exempt Lamport Calculator** | `Solana` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-rent-exempt-lamport-calculator-accoun.html) |
 | **Solana Regex Greedy Alternation Catastrophic Backtracking Audit** | `Security` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-regex-greedy-alternation-catastrophic.html) |
 | **Solana Priority Fee Sandwich Breakeven Calculator** | `DeFi` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-priority-fee-trilemma-sandwich-cost-b.html) |
+| **Solana Priority Fee & Jito Tip MEV Bundle PnL Simulator** | `DeFi` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-priority-fee-tip-jito-bundle-mev-pnl-.html) |
 | **Solana Post-Quantum Anchor Migration Validator — Check TxV2 & Off-Curve ATA Compatibility** | `Solana` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-post-quantum-anchor-migration-validator.html) |
 | **Solana MEV Priority Fee & Jito Tip Breakeven Calculator** | `DeFi` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-mev-priority-fee-tip-breakeven-calcul.html) |
 | **Solana MEV Bundle Profit & Tip Calculator** | `DeFi` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-mev-jito-tip-floor-priority-fee-bundl.html) |
