@@ -4,9 +4,9 @@
 
 在线站点：**https://shah-limon.github.io/devcrypto-hub/** ｜ RSS：**https://shah-limon.github.io/devcrypto-hub/feed.xml** ｜ AI 索引：**https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **865 款免费开发/链上/AI 计算器**、**1162 篇实战安全与无 KYC 变现蓝图**，以及 **65 套免版权游戏音乐与音效包**。
+> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **866 款免费开发/链上/AI 计算器**、**1162 篇实战安全与无 KYC 变现蓝图**，以及 **66 套免版权游戏音乐与音效包**。
 
-## 免费在线工具（已上线 865 款）
+## 免费在线工具（已上线 866 款）
 | 工具名称 | 分类 | 在线直达 |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -296,6 +296,7 @@
 | **AI Skill Supply Chain Poison Checker** | `Security` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/skill-poison-checker.html) |
 | **Semiconductor Supply Chain Explorer** | `DevTools` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/semiconductor-supply-map.html) |
 | **Safe Bash Validator - AI Agent命令安全检测** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/safe-bash-validator.html) |
+| **Robots.txt Generator & Validator** | `DevTools` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/robots-txt-generator.html) |
 | **Regex to TypeScript/Zod Runtime Validator Generator** | `DevTools` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/regex-to-typescript-zod-runtime-type-validat.html) |
 | **Regex ReDoS Catastrophic Backtracking Tester** | `DevTools` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/regex-redos-catastrophic-backtracking-tester.html) |
 | **Regex ReDoS Catastrophic Backtracking Fuzzer (Client-Side)** | `DevTools` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/regex-redos-catastrophic-backtracking-fuzzer.html) |
@@ -902,7 +903,7 @@
 - **[Build x402 Payment Channel Streaming for AI Inference APIs with Zero-KYC Passive Revenue](https://shah-limon.github.io/devcrypto-hub/articles/x402-payment-channel-streaming-micropayments.html)** (`AI Agents`) — Build x402 Solana payment-channel AI inference APIs with Anchor escrow, FastAPI metering, sub-cent micropayments, zero KYC, and 6-week payback.
 - **[Implementing x402 Protocol Payment Channels for Streaming AI Inference Micropayments with On-Chain Settlement](https://shah-limon.github.io/devcrypto-hub/articles/x402-payment-channel-streaming-micropayments-o1z.html)** (`AI Agents`) — Build a middleware layer that combines x402 HTTP 402 payment negotiation with persistent payment channels, enabling AI agents to stream token-by-token inference responses while settling micro-charges on-chain only at channel close. This eliminates per-request gas overhead, making sub-cent per-token billing economically viable and creating a zero-KYC pay-per-inference monetization rail for any model behind an API.
 
-## 免版权 AI 工作室音频与游戏音效包（65 套）
+## 免版权 AI 工作室音频与游戏音效包（66 套）
 在线试听 CC0 音频或通过 Solana USDC 解锁商业授权：[音频商店 →](https://shah-limon.github.io/devcrypto-hub/audio/)
 
 ## 用 AI 编程 Agent 赚取 Solana USDC（0 KYC 链上悬赏）
