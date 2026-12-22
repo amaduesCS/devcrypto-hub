@@ -6,7 +6,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 
 > 100% client-side developer calculators, smart contract security tools, x402 / MCP utilities, and royalty-free studio audio packs. Zero cookies, zero logins, zero trackers.
 
-## Interactive Tools (864 Live)
+## Interactive Tools (865 Live)
 | Tool | Category | Live Link |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -783,6 +783,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 | **AIRC-20 Inscription Mint Cost & Profitability Calculator** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/airc20-inscription-mint-cost-calculator.html) |
 | **AI Year in Review Roast Generator - 让AI毒舌总结你的一年** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/ai-year-roast.html) |
 | **AI TTS Provider Cost & Latency Comparator (2024)** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/ai-tts-provider-cost-latency-comparator.html) |
+| **AI Token Counter - Count GPT/Claude Tokens Free** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/ai-token-counter.html) |
 | **AI Skill Supply-Chain Auditor & Malicious Config Scanner** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/ai-skill-supply-chain-auditor.html) |
 | **AI Skill Pack Marketplace Pricing & Revenue Calculator** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/ai-skill-pack-marketplace-pricing-calculator.html) |
 | **AI Search API Free-Tier Quota Optimizer & Router Config Generator** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/ai-search-api-free-tier-quota-optimizer.html) |
