@@ -6,7 +6,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 
 > 100% client-side developer calculators, smart contract security tools, x402 / MCP utilities, and royalty-free studio audio packs. Zero cookies, zero logins, zero trackers.
 
-## Interactive Tools (895 Live)
+## Interactive Tools (896 Live)
 | Tool | Category | Live Link |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -774,6 +774,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 | **LTV Health Factor & Liquidation Distance Calculator** | `DeFi` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/defi-borrow-ltv-health-factor-liquidation-di.html) |
 | **CVE Priority Scorer – CISA KEV + EPSS Quick Triage** | `Security` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/cve-priority-scorer.html) |
 | **Tokenomics Vesting, Cliff & Unlock Schedule Simulator** | `DeFi Math` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/crypto-token-vesting-cliff-simulator.html) |
+| **Crypto Scam Detector - 本地AI检测可疑交易/消息** | `Security` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/crypto-scam-detector.html) |
 | **Cron Expression & CRON_TZ Next-Runs Visualizer** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/cron-expression-timezone-visualizer.html) |
 | **Content Slop Score — Instant AI Content Quality Checker** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/content-slop-score.html) |
 | **Free Content Pipeline Builder - Auto-Configure OSS Tool Stacks** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/content-pipeline-configurator.html) |
