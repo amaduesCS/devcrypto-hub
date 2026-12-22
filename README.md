@@ -6,7 +6,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 
 > 100% client-side developer calculators, smart contract security tools, x402 / MCP utilities, and royalty-free studio audio packs. Zero cookies, zero logins, zero trackers.
 
-## Interactive Tools (629 Live)
+## Interactive Tools (630 Live)
 | Tool | Category | Live Link |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -424,6 +424,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 | **Foundry Fork Storage Layout Diff & UUPS Upgradeability Audit Tool** | `Security` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/foundry-fork-storage-layout-diff-upgradeabil.html) |
 | **Foundry Forge Test Generator: Invariant & Fuzz Assertion Builder** | `Security` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/foundry-forge-test-assertion-generator-invar.html) |
 | **Foundry Calldata ABI Encoding & Function Selector Collision Auditor** | `EVM` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/foundry-calldata-abi-encoding-selector-colli.html) |
+| **Foundry/Anchor Account Constraint Verifier** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/foundry-anchor-idl-account-constraint-verify.html) |
 | **Foundry ABI Encode/Decode Calldata Visual Inspector** | `Security` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/foundry-abi-encode-decode-calldata-visual-in.html) |
 | **Flash Loan Attack Simulator – DeFi Price Oracle Stress Test** | `DeFi` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/flash-loan-attack-simulator.html) |
 | **Uniswap v3 Concentrated Liquidity Position Calculator (IL & Fee Yield)** | `DeFi` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/evm-uniswap-v3-liquidity-position-il-imperma.html) |
