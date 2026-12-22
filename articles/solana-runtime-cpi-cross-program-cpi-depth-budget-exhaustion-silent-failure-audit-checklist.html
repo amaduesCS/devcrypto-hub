@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Solana CPI Depth Budget Exhaustion: Silent Instruction Drop in Nested Cross-Program Invocation Chains | DevCrypto Hub</title>
+  <meta name="description" content="Deep-dive into Solana&#39;s 64-level CPI depth limit causing silent instruction drops in nested cross-program calls, with runtime internals and safe patterns." />
+  <link rel="canonical" href="https://shah-limon.github.io/devcrypto-hub/articles/solana-runtime-cpi-cross-program-cpi-depth-budget-exhaustion-silent-failure-audit-checklist.html" />
+  <meta property="og:title" content="Solana CPI Depth Budget Exhaustion: Silent Instruction Drop in Nested Cross-Program Invocation Chains | DevCrypto Hub" />
+  <meta property="og:description" content="Deep-dive into Solana&#39;s 64-level CPI depth limit causing silent instruction drops in nested cross-program calls, with runtime internals and safe patterns." />
+  <meta property="og:url" content="https://shah-limon.github.io/devcrypto-hub/articles/solana-runtime-cpi-cross-program-cpi-depth-budget-exhaustion-silent-failure-audit-checklist.html" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Solana CPI Depth Budget Exhaustion: Silent Instruction Drop in Nested Cross-Program Invocation Chains | DevCrypto Hub" />
+  <meta name="twitter:description" content="Deep-dive into Solana&#39;s 64-level CPI depth limit causing silent instruction drops in nested cross-program calls, with runtime internals and safe patterns." />
+  <link rel="alternate" type="application/rss+xml" title="DevCrypto Hub RSS" href="../feed.xml" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Solana CPI Depth Budget Exhaustion: Silent Instruction Drop in Nested Cross-Program Invocation Chains","description":"Deep-dive into Solana's 64-level CPI depth limit causing silent instruction drops in nested cross-program calls, with runtime internals and safe patterns.","datePublished":"2026-12-22T17:06:03.653Z","author":{"@type":"Organization","name":"DevCrypto Research"},"url":"https://shah-limon.github.io/devcrypto-hub/articles/solana-runtime-cpi-cross-program-cpi-depth-budget-exhaustion-silent-failure-audit-checklist.html"}</script>
+  <style>
+    :root { --bg:#0a0e17; --card:#111827; --card2:#192234; --border:#25324a; --text:#e5edf8; --muted:#93a4bd; --accent:#38bdf8; --green:#22c55e; --purple:#a855f7; --mono:ui-monospace,SFMono-Regular,Menlo,monospace; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; line-height:1.65; }
+    a { color:var(--accent); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    header { border-bottom:1px solid var(--border); background:rgba(10,14,23,0.92); backdrop-filter:blur(8px); position:sticky; top:0; z-index:10; }
+    .nav { max-width:1100px; margin:0 auto; padding:14px 20px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; }
+    .logo { font-weight:800; font-size:17px; color:var(--text); letter-spacing:-0.2px; }
+    .logo span { color:var(--accent); }
+    .nav-links { display:flex; gap:16px; flex-wrap:wrap; font-size:14px; font-weight:600; }
+    main { max-width:1100px; margin:0 auto; padding:26px 20px 60px; }
+    .hero { background:linear-gradient(135deg,#111a2e,#151428); border:1px solid var(--border); border-radius:14px; padding:28px; margin-bottom:24px; }
+    .hero h1 { font-size:28px; margin-bottom:8px; }
+    .hero p { color:var(--muted); max-width:740px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:16px; margin-top:16px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-direction:column; gap:8px; }
+    .card h2, .card h3 { font-size:16px; }
+    .card p { color:var(--muted); font-size:13.5px; }
+    .tag { display:inline-block; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700; background:rgba(56,189,248,0.12); color:var(--accent); border:1px solid rgba(56,189,248,0.3); }
+    .tag.green { background:rgba(34,197,94,0.12); color:var(--green); border-color:rgba(34,197,94,0.3); }
+    .tag.purple { background:rgba(168,85,247,0.12); color:var(--purple); border-color:rgba(168,85,247,0.3); }
+    .tool-box { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:22px; margin-top:16px; }
+    label { display:block; font-size:12px; font-weight:600; color:var(--muted); margin:10px 0 4px; }
+    input, select, textarea { width:100%; background:var(--card2); border:1px solid var(--border); color:var(--text); border-radius:8px; padding:10px 12px; font-family:var(--mono); font-size:13px; }
+    button { background:#1d4ed8; color:#fff; border:0; border-radius:8px; padding:9px 16px; font-weight:600; cursor:pointer; margin-top:10px; }
+    button:hover { background:#2563eb; }
+    .result-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px; margin-top:16px; }
+    .stat { background:var(--card2); border:1px solid var(--border); border-radius:8px; padding:12px; }
+    .stat .k { font-size:11px; color:var(--muted); text-transform:uppercase; }
+    .stat .v { font-size:20px; font-weight:700; font-family:var(--mono); color:var(--green); margin-top:4px; word-break:break-all; }
+    pre { background:#060910; border:1px solid var(--border); border-radius:8px; padding:14px; overflow-x:auto; margin:14px 0; font-family:var(--mono); font-size:12.5px; }
+    code { font-family:var(--mono); background:var(--card2); padding:2px 5px; border-radius:4px; font-size:12.5px; }
+    pre code { background:transparent; padding:0; }
+    article h1 { font-size:26px; margin-bottom:10px; }
+    article h2 { font-size:20px; margin:24px 0 10px; border-bottom:1px solid var(--border); padding-bottom:6px; }
+    article h3 { font-size:16px; margin:18px 0 8px; }
+    article p { margin-bottom:12px; color:#d4dfef; }
+    article ul { margin:0 0 14px 22px; color:#d4dfef; }
+    .ad-slot { margin:20px 0; text-align:center; }
+    .ad-placeholder { border:1px dashed var(--border); border-radius:10px; padding:16px; color:var(--muted); font-size:12px; background:rgba(255,255,255,0.02); }
+    .support-bar { margin-top:36px; background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; }
+    .addr { font-family:var(--mono); font-size:12px; background:var(--card2); padding:6px 10px; border-radius:6px; border:1px solid var(--border); word-break:break-all; }
+    footer { border-top:1px solid var(--border); padding:24px 20px; text-align:center; color:var(--muted); font-size:12.5px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <a class="logo" href="../index.html">Dev<span>Crypto</span> Hub</a>
+      <div class="nav-links">
+        <a href="../games/index.html" style="color:#f472b6;">🎮 Arcade Games</a>
+        <a href="../index.html#tools">Free Tools</a>
+        <a href="../articles/index.html">Security & AI Research</a>
+        <a href="../audio/index.html">Audio Packs</a>
+        <a href="../store/index.html" style="color:var(--green);">Pro Kits &amp; x402 API</a>
+        <a href="../feed.xml">RSS</a>
+      </div>
+    </div>
+  </header>
+  <main>
+    <div class="ad-slot ad-placeholder"><span>Privacy-First Crypto Sponsor Slot (A-Ads / Direct Sponsor — 0 trackers, 0 cookies)</span></div>
+    
+    <article>
+      <div style="margin-bottom:14px;"><span class="tag">Solana</span> <span style="color:var(--muted);font-size:12px;margin-left:8px;">2026-12-22 · By DevCrypto Research</span></div>
+      <h1>Solana CPI Depth Budget Exhaustion: Silent Instruction Drop in Nested Cross-Program Invocation Chains</h1>
+<h2>Understanding the CPI Depth Budget</h2>
+<p>Every Solana transaction executes within a bounded invocation stack. The runtime enforces two hard limits that interact in ways that routinely catch program authors off guard:</p>
+<ul>
+<li><strong>Maximum invocation depth</strong>: 64 nested CPI levels (hardcoded in <code>solana_program_runtime</code>)</li>
+<li><strong>Compute unit budget</strong>: 1,400,000 CU per transaction (as of recent feature gates), consumed across all nested calls</li>
+</ul>
+<p>The critical failure mode: when the invocation stack reaches depth 64, the runtime does <strong>not</strong> return a standard <code>ProgramError</code>. It returns a <code>InstructionError::GenericError</code> with a message like <code>&quot;Cross-program invocation stack overflow&quot;</code>. However, in many program patterns, this error is swallowed by intermediate CPI callers that use <code>try_invoke</code> semantics or manually constructed account checks that don&#39;t validate the full propagation chain.</p>
+<h2>The Runtime Bookkeeping Path</h2>
+<p>When a program calls <code>invoke</code> or <code>invoke_signed</code>, the runtime performs these operations:</p>
+<pre><code>// Simplified from solana_program_runtime/src/loaded_programs.rs
+fn process_cross_program_invoke(
+    cpi_context: &amp;mut CpiContext,
+    instruction: &amp;Instruction,
+    program_id: &amp;Pubkey,
+) -&gt; Result&lt;()&gt; {
+    // 1. Push new stack frame
+    if cpi_context.stack_frame_depth &gt;= MAX_INVOCATION_STACK_DEPTH {
+        return Err(InstructionError::GenericError(
+            &quot;Cross-program invocation stack overflow&quot;.to_string()
+        ));
+    }
+
+    // 2. Increment depth counter
+    cpi_context.stack_frame_depth += 1;
+
+    // 3. Execute inner instruction
+    let result = process_instruction(
+        program_id,
+        instruction.accounts,
+        instruction.data,
+        cpi_context,
+    );
+
+    // 4. Pop stack frame (ALWAYS, even on error)
+    cpi_context.stack_frame_depth -= 1;
+
+    // 5. Propagate error to caller
+    result?;
+
+    Ok(())
+}
+</code></pre>
+<p>The stack frame struct (<code>CpiContext</code> internal representation) carries:</p>
+<pre><code>struct CpiContext {
+    // Current depth in the invocation stack
+    stack_frame_depth: usize,
+    // Heap region for CPI account reallocation
+    heap: Vec&lt;u8&gt;,
+    // Return data buffer
+    return_data: Option&lt;ReturnData&gt;,
+    // Program heap cost tracker
+    heap_cost: u64,
+    // Depth budget consumed counter
+    depth_budget_consumed: u64,
+}
+</code></pre>
+<p>The depth check formula is straightforward:</p>
+<pre><code>if current_depth + 1 &gt; MAX_DEPTH (64) → reject
+</code></pre>
+<p>But the <strong>compute budget</strong> check is more insidious. Each nested invocation consumes CU for:</p>
+<ul>
+<li>Account serialization/deserialization: ~100 CU per account</li>
+<li>Instruction data copy: ~1 CU per byte</li>
+<li>Syscall overhead per inner instruction: ~1000 CU baseline</li>
+<li>Program-specific computation</li>
+</ul>
+<h2>The Silent Drop Pattern</h2>
+<p>The dangerous scenario emerges when intermediate programs in a CPI chain use error-handling patterns that don&#39;t propagate failures upward. Consider this architecture:</p>
+<pre><code>Top-Level Program (depth 0)
+  └─ CPI → Router Program (depth 1)
+       └─ CPI → Aggregator Program (depth 2)
+            └─ CPI → Strategy A (depth 3)
+            └─ CPI → Strategy B (depth 4)
+            └─ ... (fan-out pattern)
+                 └─ Each strategy makes 5-10 sub-CPIs
+</code></pre>
+<p>A fan-out aggregator that calls 10 strategies, each making 6 sub-CPIs, reaches depth 60+ trivially. If any strategy hits depth 64 and fails, the aggregator may still consider the overall operation &quot;successful&quot; if it uses a pattern like:</p>
+<pre><code>// DANGEROUS PATTERN: Aggregator doesn&#39;t check inner results
+fn execute_strategies(ctx: Context&lt;Aggregator&gt;, strategies: Vec&lt;Strategy&gt;) {
+    for strategy in strategies {
+        // This uses try_invoke pattern - errors are collected, not propagated
+        let result = try_cpi_invoke(&amp;strategy.instruction);
+        
+        // Only logs the failure, doesn&#39;t abort
+        if result.is_err() {
+            msg!(&quot;Strategy {} failed, continuing&quot;, strategy.id);
+            continue;
+        }
+        
+        // Accumulate results from successful strategies
+        ctx.accounts.results.push(result.unwrap());
+    }
+    
+    // Top-level caller sees: SUCCESS with partial results
+    // But some strategies silently dropped due to depth exhaustion
+}
+</code></pre>
+<p>The top-level program receives <code>Ok(())</code> from the aggregator and assumes all strategies executed. State mutations from successful strategies are committed; failed ones are invisible.</p>
+<h2>Detection Checklist</h2>
+<p>| Pattern | Risk Level | Detection Method |</p>
+<p>|---------|-----------|-----------------|</p>
+<p>| Fan-out CPI with <code>try_invoke</code> | HIGH | Audit all error branches for depth-specific handling |</p>
+<p>| Recursive CPI (e.g., tree structures) | HIGH | Calculate max depth from data structure bounds |</p>
+<p>| Proxy patterns with fallback CPI | MEDIUM | Trace maximum possible chain length |</p>
+<p>| Single-level CPI with error swallowing | MEDIUM | Check if error codes distinguish depth overflow |</p>
+<p>| CPI chains &gt; 3 levels deep | LOW-MEDIUM | Map full call graph, count depth per path |</p>
+<h2>Safe Patterns</h2>
+<p><strong>1. Depth-Aware CPI Wrapper:</strong></p>
+<pre><code>fn safe_nested_invoke(
+    cpi_context: &amp;CpiContext,
+    instruction: &amp;Instruction,
+    max_safe_depth: usize,
+) -&gt; Result&lt;()&gt; {
+    let current_depth = cpi_context.get_depth();
+    
+    if current_depth &gt;= max_safe_depth {
+        return Err(ProgramError::Custom(DEPTH_BUDGET_EXCEEDED));
+    }
+    
+    invoke(instruction)?;
+    Ok(())
+}
+</code></pre>
+<p><strong>2. Result Aggregation with Failure Counting:</strong></p>
+<pre><code>struct ExecutionReport {
+    succeeded: usize,
+    failed: usize,
+    depth_exhausted: usize,
+}
+
+fn execute_with_report(ctx: Context&lt;Aggregator&gt;) -&gt; Result&lt;ExecutionReport&gt; {
+    let mut report = ExecutionReport { succeeded: 0, failed: 0, depth_exhausted: 0 };
+    
+    for strategy in &amp;ctx.accounts.strategies {
+        match try_cpi_invoke(&amp;strategy.instruction) {
+            Ok(_) =&gt; report.succeeded += 1,
+            Err(e) if is_depth_error(&amp;e) =&gt; report.depth_exhausted += 1,
+            Err(_) =&gt; report.failed += 1,
+        }
+    }
+    
+    // Enforce minimum success threshold
+    if report.depth_exhausted &gt; 0 {
+        return Err(ProgramError::Custom(PARTIAL_EXECUTION_FAILURE));
+    }
+    
+    Ok(report)
+}
+</code></pre>
+<h2>Key Takeaways</h2>
+<p>1. <strong>Depth 64 is a hard ceiling</strong> — no feature gate raises it. Design your CPI chains to stay under 30 levels for safety margin.</p>
+<p>2. <strong>Error propagation is manual</strong> — the runtime propagates errors, but your program logic can swallow them with <code>try_invoke</code> patterns.</p>
+<p>3. <strong>CU exhaustion and depth exhaustion produce different errors</strong> — but both result in inner instructions not executing. Audit for both.</p>
+<p>4. <strong>Test with adversarial nesting</strong> — simulate worst-case CPI chain depth in your test suite by constructing deeply nested account hierarchies.</p>
+<p>The silent drop isn&#39;t truly silent if you instrument correctly — but it requires explicit depth accounting at every CPI call site, not just at the top level.</p>
+
+      
+    </article>
+    <div class="support-bar" style="border-color:rgba(56,189,248,0.35);">
+      <div>
+        <strong>Earn USDC With Your Own AI Coding Agent (No-KYC On-Chain Bounties)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">Run Claude Code, Codex, or local models on live coding &amp; trading bounties settled in Solana USDC:</p>
+      </div>
+      <a href="https://make.fun/r/4wravsxq" target="_blank" rel="noopener" style="background:#1d4ed8;color:#fff;padding:9px 16px;border-radius:8px;font-weight:700;text-decoration:none;">Enter Bounties on make.fun →</a>
+    </div>
+    <div class="support-bar">
+      <div>
+        <strong>Support Zero-Tracker Open Tools (No-KYC Crypto Tips)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">100% client-side tools & open research. Send SOL / USDC on Solana:</p>
+      </div>
+      <div class="addr">AppuXWMLLywE5sUMuEc9eamrmCdyhrnjMmtDANvTmRJz</div>
+    </div>
+  </main>
+  <footer>
+    DevCrypto Hub · Privacy-First Web3 & AI Utilities · Zero Cookies · Generated & Updated Continuously
+  </footer>
+</body>
+</html>
