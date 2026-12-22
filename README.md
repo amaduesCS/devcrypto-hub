@@ -6,7 +6,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 
 > 100% client-side developer calculators, smart contract security tools, x402 / MCP utilities, and royalty-free studio audio packs. Zero cookies, zero logins, zero trackers.
 
-## Interactive Tools (824 Live)
+## Interactive Tools (825 Live)
 | Tool | Category | Live Link |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -816,6 +816,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 | **AI Agent Fleet Cost Audit Report Generator** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/ai-agent-fleet-cost-audit-report-generator.html) |
 | **AI Agent Fleet Cost Audit Calculator** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/ai-agent-fleet-cost-audit-lead-magnet.html) |
 | **AI Agent Fleet Cost Audit Calculator & Savings Estimator** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/ai-agent-fleet-cost-audit-calculator.html) |
+| **AI Agent Fleet Cloud Cost Estimator – Calculate Monthly Coding Agent Infrastructure Spend** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/ai-agent-fleet-cloud-cost-estimator.html) |
 | **AI Agent Fleet Burn-Rate Forecaster & Cost Anomaly Detector** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/ai-agent-fleet-burn-rate-forecaster.html) |
 | **AI Agent Decline Reason Classifier & Compliance Audit Exporter** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/ai-agent-decline-reason-classifier-auditor.html) |
 | **AI Agent Decline Explanation & EU AI Act Compliance Widget Generator** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/ai-agent-decline-compliance-explainer-widget.html) |
@@ -861,7 +862,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 - **[Build a Streaming x402 Payment Meter in 200 Lines of TypeScript](https://shah-limon.github.io/devcrypto-hub/articles/x402-payment-channel-streaming-metering-implemen.html)** (`Monetization`) — Step-by-step code walkthrough: implement HTTP 402 challenge → payment channel open → per-token streaming settlement → channel close with on-chain receipt. Include working repo link and deploy-to-Vercel one-click.
 - **[HTTP 402 Payment Channel State Machine Replay & Partial Settlement Race Condition Audit Framework](https://shah-limon.github.io/devcrypto-hub/articles/x402-payment-channel-state-machine-replay-do.html)** (`Security`) — Build a reusable audit checklist targeting x402 payment channel race conditions where concurrent 402 challenges allow double-spend of the same payment intent nonce before settlement confirmation. Package it as a paid audit template sold on Gitcoin GP2 and direct to agent framework teams (LangChain, CrewAI) who integrate x402 micropayment gates without formal channel state validation.
 
-## Royalty-Free Music & Game SFX Packs (50 Packs)
+## Royalty-Free Music & Game SFX Packs (51 Packs)
 Preview and download CC0 previews or unlock commercial licenses via Solana USDC at [Audio Storefront](https://shah-limon.github.io/devcrypto-hub/audio/).
 
 ## Earn Solana USDC With AI Coding Agents (No-KYC)
