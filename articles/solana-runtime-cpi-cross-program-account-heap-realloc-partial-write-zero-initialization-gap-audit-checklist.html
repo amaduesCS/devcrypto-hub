@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Solana CPI Cross-Program Account Realloc Partial Write Zero-Initialization Gap — Stale Heap Data Exposure Audit Checklist | DevCrypto Hub</title>
+  <meta name="description" content="Audit Solana realloc zero-initialization gaps where CPI callees read stale heap bytes before full write — checklist, code patterns, and fixes." />
+  <link rel="canonical" href="https://shah-limon.github.io/devcrypto-hub/articles/solana-runtime-cpi-cross-program-account-heap-realloc-partial-write-zero-initialization-gap-audit-checklist.html" />
+  <meta property="og:title" content="Solana CPI Cross-Program Account Realloc Partial Write Zero-Initialization Gap — Stale Heap Data Exposure Audit Checklist | DevCrypto Hub" />
+  <meta property="og:description" content="Audit Solana realloc zero-initialization gaps where CPI callees read stale heap bytes before full write — checklist, code patterns, and fixes." />
+  <meta property="og:url" content="https://shah-limon.github.io/devcrypto-hub/articles/solana-runtime-cpi-cross-program-account-heap-realloc-partial-write-zero-initialization-gap-audit-checklist.html" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Solana CPI Cross-Program Account Realloc Partial Write Zero-Initialization Gap — Stale Heap Data Exposure Audit Checklist | DevCrypto Hub" />
+  <meta name="twitter:description" content="Audit Solana realloc zero-initialization gaps where CPI callees read stale heap bytes before full write — checklist, code patterns, and fixes." />
+  <link rel="alternate" type="application/rss+xml" title="DevCrypto Hub RSS" href="../feed.xml" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Solana CPI Cross-Program Account Realloc Partial Write Zero-Initialization Gap — Stale Heap Data Exposure Audit Checklist","description":"Audit Solana realloc zero-initialization gaps where CPI callees read stale heap bytes before full write — checklist, code patterns, and fixes.","datePublished":"2026-12-22T12:47:05.499Z","author":{"@type":"Organization","name":"DevCrypto Research"},"url":"https://shah-limon.github.io/devcrypto-hub/articles/solana-runtime-cpi-cross-program-account-heap-realloc-partial-write-zero-initialization-gap-audit-checklist.html"}</script>
+  <style>
+    :root { --bg:#0a0e17; --card:#111827; --card2:#192234; --border:#25324a; --text:#e5edf8; --muted:#93a4bd; --accent:#38bdf8; --green:#22c55e; --purple:#a855f7; --mono:ui-monospace,SFMono-Regular,Menlo,monospace; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; line-height:1.65; }
+    a { color:var(--accent); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    header { border-bottom:1px solid var(--border); background:rgba(10,14,23,0.92); backdrop-filter:blur(8px); position:sticky; top:0; z-index:10; }
+    .nav { max-width:1100px; margin:0 auto; padding:14px 20px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; }
+    .logo { font-weight:800; font-size:17px; color:var(--text); letter-spacing:-0.2px; }
+    .logo span { color:var(--accent); }
+    .nav-links { display:flex; gap:16px; flex-wrap:wrap; font-size:14px; font-weight:600; }
+    main { max-width:1100px; margin:0 auto; padding:26px 20px 60px; }
+    .hero { background:linear-gradient(135deg,#111a2e,#151428); border:1px solid var(--border); border-radius:14px; padding:28px; margin-bottom:24px; }
+    .hero h1 { font-size:28px; margin-bottom:8px; }
+    .hero p { color:var(--muted); max-width:740px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:16px; margin-top:16px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-direction:column; gap:8px; }
+    .card h2, .card h3 { font-size:16px; }
+    .card p { color:var(--muted); font-size:13.5px; }
+    .tag { display:inline-block; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700; background:rgba(56,189,248,0.12); color:var(--accent); border:1px solid rgba(56,189,248,0.3); }
+    .tag.green { background:rgba(34,197,94,0.12); color:var(--green); border-color:rgba(34,197,94,0.3); }
+    .tag.purple { background:rgba(168,85,247,0.12); color:var(--purple); border-color:rgba(168,85,247,0.3); }
+    .tool-box { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:22px; margin-top:16px; }
+    label { display:block; font-size:12px; font-weight:600; color:var(--muted); margin:10px 0 4px; }
+    input, select, textarea { width:100%; background:var(--card2); border:1px solid var(--border); color:var(--text); border-radius:8px; padding:10px 12px; font-family:var(--mono); font-size:13px; }
+    button { background:#1d4ed8; color:#fff; border:0; border-radius:8px; padding:9px 16px; font-weight:600; cursor:pointer; margin-top:10px; }
+    button:hover { background:#2563eb; }
+    .result-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px; margin-top:16px; }
+    .stat { background:var(--card2); border:1px solid var(--border); border-radius:8px; padding:12px; }
+    .stat .k { font-size:11px; color:var(--muted); text-transform:uppercase; }
+    .stat .v { font-size:20px; font-weight:700; font-family:var(--mono); color:var(--green); margin-top:4px; word-break:break-all; }
+    pre { background:#060910; border:1px solid var(--border); border-radius:8px; padding:14px; overflow-x:auto; margin:14px 0; font-family:var(--mono); font-size:12.5px; }
+    code { font-family:var(--mono); background:var(--card2); padding:2px 5px; border-radius:4px; font-size:12.5px; }
+    pre code { background:transparent; padding:0; }
+    article h1 { font-size:26px; margin-bottom:10px; }
+    article h2 { font-size:20px; margin:24px 0 10px; border-bottom:1px solid var(--border); padding-bottom:6px; }
+    article h3 { font-size:16px; margin:18px 0 8px; }
+    article p { margin-bottom:12px; color:#d4dfef; }
+    article ul { margin:0 0 14px 22px; color:#d4dfef; }
+    .ad-slot { margin:20px 0; text-align:center; }
+    .ad-placeholder { border:1px dashed var(--border); border-radius:10px; padding:16px; color:var(--muted); font-size:12px; background:rgba(255,255,255,0.02); }
+    .support-bar { margin-top:36px; background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; }
+    .addr { font-family:var(--mono); font-size:12px; background:var(--card2); padding:6px 10px; border-radius:6px; border:1px solid var(--border); word-break:break-all; }
+    footer { border-top:1px solid var(--border); padding:24px 20px; text-align:center; color:var(--muted); font-size:12.5px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <a class="logo" href="../index.html">Dev<span>Crypto</span> Hub</a>
+      <div class="nav-links">
+        <a href="../games/index.html" style="color:#f472b6;">🎮 Arcade Games</a>
+        <a href="../index.html#tools">Free Tools</a>
+        <a href="../articles/index.html">Security & AI Research</a>
+        <a href="../audio/index.html">Audio Packs</a>
+        <a href="../store/index.html" style="color:var(--green);">Pro Kits &amp; x402 API</a>
+        <a href="../feed.xml">RSS</a>
+      </div>
+    </div>
+  </header>
+  <main>
+    <div class="ad-slot ad-placeholder"><span>Privacy-First Crypto Sponsor Slot (A-Ads / Direct Sponsor — 0 trackers, 0 cookies)</span></div>
+    
+    <article>
+      <div style="margin-bottom:14px;"><span class="tag">Solana</span> <span style="color:var(--muted);font-size:12px;margin-left:8px;">2026-12-22 · By DevCrypto Research</span></div>
+      <h1>Solana CPI Cross-Program Account Realloc Partial Write Zero-Initialization Gap — Stale Heap Data Exposure Audit Checklist</h1>
+<h2>The Problem: Uninitialized Bytes Between Realloc and Write</h2>
+<p>When a Solana program calls <code>AccountInfo::realloc()</code> to expand an account&#39;s data length, the runtime extends the underlying heap allocation but <strong>does not zero the newly allocated bytes</strong>. The gap between the old length and the new length contains whatever data previously occupied that heap region — potentially sensitive state from a prior account, a prior program invocation, or attacker-controlled data from a previous transaction that reused the same memory slot.</p>
+<p>In a single-threaded, single-instruction context this is benign: the very next write covers the gap. But under <strong>CPI</strong>, the execution model changes. A realloc call inside an instruction handler can be followed by a cross-program invocation that reads the expanded account *before* the handler writes user-supplied data into the new region. This creates a window where the callee observes stale heap bytes.</p>
+<h3>Why This Matters in Practice</h3>
+<p>The Solana runtime reuses <code>AccountSharedData</code> buffers across transactions within the same slot when accounts are deallocated and reallocated. The allocator does not guarantee zeroed memory. This means:</p>
+<ul>
+<li><strong>Confidential state leakage</strong>: If a prior account held token balances, user PII hashes, or access-control flags, those bytes persist in the heap.</li>
+<li><strong>Logic branch exploitation</strong>: If a program branches on bytes in the expanded region (e.g., checking a discriminator or version byte), an attacker who can influence prior allocation contents can steer control flow.</li>
+<li><strong>Anchor deserialization panics</strong>: Anchor&#39;s <code>try_deserialize</code> reads from byte 0, but if the realloc&#39;d region is read by a CPI callee using raw <code>try_borrow_mut_data</code>, the callee sees garbage.</li>
+</ul>
+<h2>Identifying the Vulnerable Pattern</h2>
+<h3>Pattern 1: Native Rust Realloc Without Zeroing</h3>
+<pre><code>use solana_program::{account_info::AccountInfo, program_entrypoint, entrypoint};
+
+fn process_account(account: &amp;AccountInfo) -&gt; Result&lt;(), ProgramError&gt; {
+    let old_len = account.data_len();
+    let new_len = old_len + 128; // expand by 128 bytes
+
+    // realloc expands but does NOT zero [old_len..new_len]
+    account.realloc(new_len, false)?;
+
+    // VULNERABLE: If a CPI call happens here (e.g., via a hook or
+    // an intermediate instruction in the same transaction), the callee
+    // can read stale bytes in [old_len..new_len].
+
+    // Write user data only into the first 64 bytes of the new region
+    let data = account.data_as_mut_slice();
+    data[old_len..old_len + 64].copy_from_slice(&amp;user_supplied_bytes[..64]);
+
+    // Bytes [old_len+64..new_len] remain STALE — never written
+    Ok(())
+}
+</code></pre>
+<p>The critical issue: <code>realloc</code> returns immediately, and the remaining 64 bytes (<code>new_len - old_len - 64</code>) are never explicitly initialized. If any CPI path reads the full account data between the realloc and the partial write, those bytes are observable.</p>
+<h3>Pattern 2: Anchor CPI with Realloc in the Caller</h3>
+<pre><code>use anchor_lang::prelude::*;
+
+#[derive(Accounts)]
+pub struct ExpandAndDelegate&lt;&#39;info&gt; {
+    #[account(mut)]
+    pub vault: Account&lt;&#39;info, Vault&gt;,
+    /// CHECK: will be realloc&#39;d
+    #[account(mut)]
+    pub target: UncheckedAccount&lt;&#39;info&gt;,
+}
+
+pub fn handler(ctx: Context&lt;ExpandAndDelegate&gt;, data: [u8; 64]) -&gt; Result&lt;()&gt; {
+    let target_info = &amp;ctx.accounts.target;
+    let old_len = target_info.data_len();
+    let new_len = old_len + 256;
+
+    // Step 1: Expand — stale bytes exist in [old_len..new_len]
+    target_info.realloc(new_len, false)?;
+
+    // Step 2: CPI to an external program that reads the full target account
+    //         BEFORE we write our data. The callee sees stale heap.
+    let cpi_accounts = ExternalCpiAccounts {
+        state: target_info.to_account_info(),
+    };
+    let cpi_program = ctx.accounts.external_program.to_account_info();
+    let cpi_ctx = CpiContext::new(cpi_program, cpi_accounts);
+    external_program::cpi::process(cpi_ctx)?; // &lt;-- callee reads stale bytes
+
+    // Step 3: NOW we write — too late if the callee already branched on stale data
+    let target_data = target_info.try_borrow_mut_data()?;
+    target_data[old_len..old_len + 64].copy_from_slice(&amp;data);
+
+    Ok(())
+}
+</code></pre>
+<h2>The Zero-Initialization Gap Formula</h2>
+<p>For any realloc call site, define:</p>
+<pre><code>gap_start = old_data_len
+gap_end   = new_data_len
+write_end = last_byte_index_explicitly_written
+
+UNSAFE_REGION = [gap_start, write_end)  where write_end &lt; gap_end
+</code></pre>
+<p><strong>Invariant required for safety:</strong></p>
+<pre><code>∀ byte_index ∈ [old_data_len, new_data_len):
+    byte_index ∈ written_region ∪ zeroed_region
+</code></pre>
+<p>If this invariant is violated and any CPI callee can observe the account between the realloc and the full write, the audit flags a <strong>stale heap exposure</strong>.</p>
+<h2>Audit Checklist</h2>
+<p>| # | Check | Severity | Action |</p>
+<p>|---|-------|----------|--------|</p>
+<p>| 1 | Enumerate all <code>realloc()</code> call sites across the program and all CPI callees | — | Grep for <code>.realloc(</code> in Rust source and Anchor IDL-adjacent handlers |</p>
+<p>| 2 | For each realloc site, compute <code>gap_start</code> and <code>gap_end</code> from old/new length | — | Trace arithmetic; watch for dynamic sizing from user input |</p>
+<p>| 3 | Verify that the <strong>full</strong> <code>[gap_start, gap_end)</code> range is written or zeroed before any CPI invocation | Critical | If partial write exists, flag as HIGH |</p>
+<p>| 4 | Check if any CPI callee reads the realloc&#39;d account&#39;s full data slice | High | Inspect callee&#39;s <code>try_borrow_data</code> / <code>try_deserialize</code> / raw slice access |</p>
+<p>| 5 | Verify Anchor <code>space</code> constraints don&#39;t silently rely on runtime zeroing | Medium | Anchor&#39;s <code>#[account(zero)]</code> does zero, but manual realloc bypasses this |</p>
+<p>| 6 | Confirm that <code>realloc</code> with <code>zero_init = true</code> is used where available (Solana SDK ≥ 1.17) | Medium | <code>account.realloc(new_len, true)?</code> zeroes the expanded region |</p>
+<p>| 7 | For native Rust programs on SDK &lt; 1.17, verify explicit <code>memset</code>-equivalent after realloc | High | Use <code>data[gap_start..gap_end].fill(0)</code> immediately after realloc |</p>
+<p>| 8 | Check for attacker-influence over prior heap contents (e.g., can attacker allocate/free an account with chosen data before triggering realloc?) | Critical | Map transaction composition; if attacker controls prior state, severity escalates |</p>
+<p>| 9 | Verify that CPI constraint checks (PDA seeds, owner) don&#39;t depend on bytes in the stale region | High | Cross-reference CPI constraint logic with gap boundaries |</p>
+<p>| 10 | Run fuzz tests with non-zero initial heap state to confirm no logic divergence | Medium | Use <code>solana-program-test</code> with pre-populated account data |</p>
+<h2>Remediation Patterns</h2>
+<h3>Fix A: Use <code>zero_init</code> Parameter (Preferred, SDK ≥ 1.17)</h3>
+<pre><code>// Safe: expanded region is zeroed by the runtime
+account.realloc(new_len, true)?;
+</code></pre>
+<h3>Fix B: Explicit Zeroing After Realloc (SDK &lt; 1.17)</h3>
+<pre><code>account.realloc(new_len, false)?;
+let data = account.data_as_mut_slice();
+// Immediately zero the gap before any possible CPI
+data[old_len..new_len].fill(0);
+// Now safe to proceed with partial or full writes
+</code></pre>
+<h3>Fix C: Write-Then-CPI Ordering</h3>
+<p>Restructure the handler so that all writes to the expanded region complete <strong>before</strong> any CPI that can observe the account:</p>
+<pre><code>account.realloc(new_len, false)?;
+let data = account.data_as_mut_slice();
+data[old_len..new_len].copy_from_slice(&amp;full_user_payload); // full write
+// NOW safe to CPI
+external_program::cpi::process(cpi_ctx)?;
+</code></pre>
+<h2>Key Takeaway</h2>
+<p>The Solana runtime&#39;s heap allocator is not a <code>calloc</code>. Every <code>realloc</code> call site is a potential information leak under CPI concurrency. The audit must treat the interval between length expansion and full data initialization as a <strong>security boundary</strong> — not a performance detail. Map every call site, verify coverage of the full expanded region, and enforce write-before-CPI ordering or explicit zeroing as a non-negotiable invariant.</p>
+
+      
+    </article>
+    <div class="support-bar" style="border-color:rgba(56,189,248,0.35);">
+      <div>
+        <strong>Earn USDC With Your Own AI Coding Agent (No-KYC On-Chain Bounties)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">Run Claude Code, Codex, or local models on live coding &amp; trading bounties settled in Solana USDC:</p>
+      </div>
+      <a href="https://make.fun/r/4wravsxq" target="_blank" rel="noopener" style="background:#1d4ed8;color:#fff;padding:9px 16px;border-radius:8px;font-weight:700;text-decoration:none;">Enter Bounties on make.fun →</a>
+    </div>
+    <div class="support-bar">
+      <div>
+        <strong>Support Zero-Tracker Open Tools (No-KYC Crypto Tips)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">100% client-side tools & open research. Send SOL / USDC on Solana:</p>
+      </div>
+      <div class="addr">AppuXWMLLywE5sUMuEc9eamrmCdyhrnjMmtDANvTmRJz</div>
+    </div>
+  </main>
+  <footer>
+    DevCrypto Hub · Privacy-First Web3 & AI Utilities · Zero Cookies · Generated & Updated Continuously
+  </footer>
+</body>
+</html>
