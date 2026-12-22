@@ -4,9 +4,9 @@
 
 在线站点：**https://shah-limon.github.io/devcrypto-hub/** ｜ RSS：**https://shah-limon.github.io/devcrypto-hub/feed.xml** ｜ AI 索引：**https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **631 款免费开发/链上/AI 计算器**、**810 篇实战安全与无 KYC 变现蓝图**，以及 **28 套免版权游戏音乐与音效包**。
+> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **632 款免费开发/链上/AI 计算器**、**810 篇实战安全与无 KYC 变现蓝图**，以及 **28 套免版权游戏音乐与音效包**。
 
-## 免费在线工具（已上线 631 款）
+## 免费在线工具（已上线 632 款）
 | 工具名称 | 分类 | 在线直达 |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -210,6 +210,7 @@
 | **Solana Compute Unit Budget Calculator & Optimization Checker** | `Solana` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-compute-unit-limit-budget-calculator-.html) |
 | **Solana Compute Unit Budget Simulator & Transaction Cost Estimator** | `Solana` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-compute-unit-budget-simulator-transac.html) |
 | **Solana Compute Unit Budget Estimator & Fee Optimizer** | `Solana` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-compute-unit-budget-estimator-transac.html) |
+| **Solana Compute Unit Budget Calculator & Instruction Cost Estimator** | `DevTools` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-compute-unit-budget-calculator-simula.html) |
 | **Solana Compute Unit Budget Calculator & Pre-Flight Simulator** | `Solana` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-compute-unit-budget-calculator-pre-fl.html) |
 | **Solana Compute Unit Budget & Instruction Cost Estimator** | `Solana` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-compute-unit-budget-calculator-instru.html) |
 | **Solana Compute Budget & Priority Fee Optimizer** | `Solana` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-compute-budget-unit-price-priority-fe.html) |
