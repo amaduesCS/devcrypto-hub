@@ -4,9 +4,9 @@
 
 在线站点：**https://shah-limon.github.io/devcrypto-hub/** ｜ RSS：**https://shah-limon.github.io/devcrypto-hub/feed.xml** ｜ AI 索引：**https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **696 款免费开发/链上/AI 计算器**、**890 篇实战安全与无 KYC 变现蓝图**，以及 **32 套免版权游戏音乐与音效包**。
+> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **697 款免费开发/链上/AI 计算器**、**890 篇实战安全与无 KYC 变现蓝图**，以及 **33 套免版权游戏音乐与音效包**。
 
-## 免费在线工具（已上线 696 款）
+## 免费在线工具（已上线 697 款）
 | 工具名称 | 分类 | 在线直达 |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -366,6 +366,7 @@
 | **MIT-NC License Generator (No-AI Clause)** | `DevTools` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/mitnc-license-generator.html) |
 | **MEV Sandwich Profit & Slippage Calculator for Constant-Product AMMs** | `DeFi` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/mev-sandwich-profit-slippage-calculator-amms.html) |
 | **MEV Sandwich & Backrun Profit Calculator** | `DeFi` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/mev-bundle-profit-sandwich-backrun-calculato.html) |
+| **MEV Bribe Profitability Simulator** | `EVM` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/mev-bribe-profitability-simulator.html) |
 | **MEV Bribe Profitability Calculator & Simulator** | `EVM` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/mev-bribe-profitability-calculator.html) |
 | **MCP Tool Schema Validator & JSON Schema Linter** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/mcp-tool-schema-validator.html) |
 | **MCP Tool Schema Token Cost & Context Window Overflow Estimator** | `DevTools` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/mcp-tool-schema-token-cost-estimator-context.html) |
@@ -733,7 +734,7 @@
 - **[Build an x402 Payment-Gated MCP Tool Gateway That Rents AI Capabilities Per-Call to Autonomous Agents](https://shah-limon.github.io/devcrypto-hub/articles/x402-payment-channel-ai-agent-micro-task-arb.html)** (`AI Agents`) — Deploy a Solana-based x402 HTTP 402 payment gateway in front of a curated MCP tool server catalog (code review, data extraction, sentiment analysis), where each tool invocation returns a 402 payment requirement with a machine-readable price oracle, and autonomous agents pay per-call via ephemeral payment channels — eliminating API key management and KYC while earning a spread between wholesale compute costs and retail per-call pricing. Monetization is fully passive after deployment: the gateway auto-routes agent requests to cheapest backend providers (local LLM, cloud APIs, on-chain oracles), keeping the margin, with revenue settleable in SOL/USDC every block.
 - **[x402 Streaming Micro-Payment Protocol: Building Usage-Checkpointed Metered Billing for AI Agent API Calls](https://shah-limon.github.io/devcrypto-hub/articles/x402-mpp-streaming-usage-checkpoint-billing.html)** (`Monetization`) — Design and deploy a middleware billing gateway that wraps any OpenAI-compatible endpoint with x402 402-payment challenges, issuing per-increment usage checkpoints (token counts, latency, tool calls) as verifiable payment receipts so agents pay proportionally via streaming micro-settlements instead of upfront subscriptions. Ship it as a standalone MCP-compatible server with a public demo agent that exhausts a budget cap in real time, then monetize via a 1.5% take on settled payment volume plus a hosted dashboard tier for API providers who want to accept x402 without writing payment logic.
 
-## 免版权 AI 工作室音频与游戏音效包（32 套）
+## 免版权 AI 工作室音频与游戏音效包（33 套）
 在线试听 CC0 音频或通过 Solana USDC 解锁商业授权：[音频商店 →](https://shah-limon.github.io/devcrypto-hub/audio/)
 
 ## 用 AI 编程 Agent 赚取 Solana USDC（0 KYC 链上悬赏）
