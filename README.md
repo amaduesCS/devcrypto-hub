@@ -6,7 +6,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 
 > 100% client-side developer calculators, smart contract security tools, x402 / MCP utilities, and royalty-free studio audio packs. Zero cookies, zero logins, zero trackers.
 
-## Interactive Tools (653 Live)
+## Interactive Tools (655 Live)
 | Tool | Category | Live Link |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -271,6 +271,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 | **Perpetual Funding Rate & Cumulative Payment Calculator** | `DeFi` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/perpetual-funding-rate-predictor-cumulative-.html) |
 | **Perpetual Funding Rate Prediction Calculator** | `DeFi` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/perpetual-funding-rate-prediction-calc.html) |
 | **Perpetual Funding Rate P&L Calculator** | `DeFi` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/perpetual-funding-rate-pnl-prediction-calcul.html) |
+| **Perpetual Funding Rate PnL & Break-Even Calculator** | `DeFi` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/perpetual-funding-rate-pnl-prediction-break-.html) |
 | **Perpetual Funding Rate PnL Decay Calculator** | `DeFi` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/perpetual-funding-rate-pnl-decay-calculator.html) |
 | **Perpetual Funding Rate PnL & APY Decay Calculator** | `DeFi` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/perpetual-funding-rate-pnl-calculator-apy-de.html) |
 | **Perpetual Funding Rate P&L and Breakeven Calculator** | `DeFi` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/perpetual-funding-rate-pnl-breakeven-calcula.html) |
@@ -551,6 +552,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 | **EVM Calldata ABI Encoder & Function Selector Collision Auditor** | `EVM` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/evm-calldata-abi-encoder-selector-collision-.html) |
 | **EVM Calldata & 4-Byte Selector Decoder** | `EVM` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/evm-calldata-4byte-selector-decoder.html) |
 | **ERC-20 Approve Race Condition Risk Checker** | `Security` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/ethereum-erc20-approve-race-condition-front-.html) |
+| **EIP-4844 Blob Gas Fee Calculator (L1 + Blob Cost Comparator)** | `EVM` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/eth-blob-gas-fee-calculator-eip-4844-blob-ba.html) |
 | **ERC-4337 Account Abstraction Gas Cost vs EOA Comparison Simulator** | `EVM` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/eth-account-abstraction-erc4337-gas-cost-com.html) |
 | **ERC-8004 On-Chain Agent Identity Registry & DID Resolver Validator** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/erc8004-onchain-agent-identity-did-resolver-.html) |
 | **ERC-4626 Vault Cost Basis & Tax Lot Profit Calculator** | `DeFi` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/erc4626-vault-shares-cost-basis-tax-lot-prof.html) |
