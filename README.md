@@ -6,7 +6,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 
 > 100% client-side developer calculators, smart contract security tools, x402 / MCP utilities, and royalty-free studio audio packs. Zero cookies, zero logins, zero trackers.
 
-## Interactive Tools (821 Live)
+## Interactive Tools (822 Live)
 | Tool | Category | Live Link |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -765,6 +765,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 | **AI Model Cost-per-Task Comparator & Budget Planner** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/ai-model-cost-per-task-comparator.html) |
 | **AI Model Cost Calculator - Compare GPT/Claude/Gemini API Pricing** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/ai-model-cost-compare.html) |
 | **AI模型能力对比测试工具** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/ai-model-compare.html) |
+| **AI Guardrail False-Decline Revenue Loss Calculator** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/ai-guardrail-false-decline-revenue-loss-calculat.html) |
 | **AI Decline Reason Audit Trail Generator & Compliance Exporter** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/ai-decline-reason-audit-generator.html) |
 | **AI Decline Proof Audit Document Generator – EU AI Act Compliance Export** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/ai-decline-proof-audit-document-generator.html) |
 | **AI Decline Explanation Compliance Report Generator (EU AI Act Ready)** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/ai-decline-explanation-compliance-exporter.html) |
