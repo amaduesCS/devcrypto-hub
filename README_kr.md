@@ -4,9 +4,9 @@
 
 라이브 사이트: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah-limon.github.io/devcrypto-hub/feed.xml** | AI 인덱스: **https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% 브라우저 로컬 실행 · 로그인/쿠키 없음. **636개 개발자 유틸리티**, **815개 보안·AI 수익화 가이드**, **28개 로열티 프리 오디오 팩** 무료 제공.
+> 100% 브라우저 로컬 실행 · 로그인/쿠키 없음. **637개 개발자 유틸리티**, **815개 보안·AI 수익화 가이드**, **28개 로열티 프리 오디오 팩** 무료 제공.
 
-## 무료 온라인 도구 (636개 라이브)
+## 무료 온라인 도구 (637개 라이브)
 - **[Solana Lamports, SOL & Priority Fee Calculator](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html)** (`Solana`) — Convert SOL to Lamports, estimate Solana compute unit priority fees in micro-lamports, and calculate USD cost instantly.
 - **[EVM Wei / Gwei / ETH & Gas Cost Calculator](https://shah-limon.github.io/devcrypto-hub/tools/evm-gas-calculator.html)** (`EVM / Solidity`) — Convert Wei, Gwei, and ETH accurately and estimate EIP-1559 Ethereum, Base, and Arbitrum transaction gas costs.
 - **[DeFi Impermanent Loss & APY/APR Compounding Calculator](https://shah-limon.github.io/devcrypto-hub/tools/defi-il-calculator.html)** (`DeFi Math`) — Simulate Uniswap v2/v3 / Raydium 50-50 liquidity pool impermanent loss vs HODL and compute exact daily compounding APY.
@@ -488,6 +488,7 @@
 - **[EVM Slot Number to Block Timestamp Converter](https://shah-limon.github.io/devcrypto-hub/tools/evm-slot-number-to-block-timestamp-converter.html)** (`DevTools`) — Instantly convert EVM slot numbers to estimated block timestamps across Ethereum, Arbitrum, Optimism, Base, and Polygon chains using per-chain block time calculations.
 - **[EVM Slippage & Gas Price Transaction Failure Simulator](https://shah-limon.github.io/devcrypto-hub/tools/evm-slippage-tx-failure-simulator-gas-price-.html)** (`EVM`) — Simulate whether your EVM swap transaction will revert based on slippage tolerance, gas price, and liquidity depth before submitting on-chain.
 - **[EVM Proxy Storage Slot Collision & Upgrade Safety Calculator](https://shah-limon.github.io/devcrypto-hub/tools/evm-proxy-storage-slot-collision-audit-calcu.html)** (`EVM`) — Compute EIP-1967 and custom storage slots, detect collisions between implementation, admin, beacon, and user-declared variable layouts, and flag unsafe upgradeable proxy storage layouts.
+- **[Proxy Storage Slot Collision Detector](https://shah-limon.github.io/devcrypto-hub/tools/evm-proxy-contract-storage-slot-collision-ca.html)** (`EVM`) — Paste a proxy contract's storage layout and implementation contracts to instantly detect storage slot collisions, overwritten variables, and inheritance chain misalignment across upgradeable proxy patterns.
 - **[Perpetual Funding Rate Prediction Calculator](https://shah-limon.github.io/devcrypto-hub/tools/evm-perpetual-funding-rate-prediction-calcul.html)** (`DeFi`) — Calculate predicted funding rate payments, estimate APR from funding rates, and compare funding costs across perpetual DEX protocols like Hyperliquid, dYdX, GMX, and Binance.
 - **[Perpetual Funding Rate PnL & Liquidation Calculator](https://shah-limon.github.io/devcrypto-hub/tools/evm-perp-funding-rate-pnl-liquidation-calcul.html)** (`DeFi`) — Calculate cumulative funding rate payments, estimated liquidation price, and net PnL for perpetual futures positions across GMX, Hyperliquid, dYdX, and CEX venues.
 - **[Perpetual Funding Rate & PnL Calculator](https://shah-limon.github.io/devcrypto-hub/tools/evm-perp-funding-rate-pnl-liquidation-calcul-ike.html)** (`DeFi`) — Calculate cumulative funding rate payments, mark price deviation, and liquidation price for perpetual futures positions on GMX, Hyperliquid, or dYdX using live-style math.
