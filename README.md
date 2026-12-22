@@ -6,7 +6,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 
 > 100% client-side developer calculators, smart contract security tools, x402 / MCP utilities, and royalty-free studio audio packs. Zero cookies, zero logins, zero trackers.
 
-## Interactive Tools (787 Live)
+## Interactive Tools (788 Live)
 | Tool | Category | Live Link |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -273,6 +273,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 | **Solana Account Data Borsh Deserialization Offset & Length Validation Audit** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-account-data-borsh-deserialization-of.html) |
 | **Solana Account Closure Rent Lamport Consistency Audit** | `Security` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-account-closure-rent-lamport-rent-rec.html) |
 | **Solana Account-Close Rent Reclaim Simulator** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-account-close-rent-reclaim-drain-cpi-.html) |
+| **DeFi Smart Contract Risk Matrix - Visual Audit Checklist** | `Security` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/smart-contract-risk-matrix.html) |
 | **Small VPS OOM Prevention Calculator - Swap/zram Sizing Tool** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/small-vps-oom-prevention-calculator.html) |
 | **Skills.sh Poisoning Scanner — Detect Fake AI Agent Skills** | `Security` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/skills-sh-poisoning-scanner.html) |
 | **Skill Dependency Supply Chain Risk Checker** | `Security` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/skill-supply-chain-checker.html) |

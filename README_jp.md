@@ -4,9 +4,9 @@
 
 ライブサイト: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah-limon.github.io/devcrypto-hub/feed.xml** | AIインデックス: **https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% ブラウザ完結・登録不要・Cookieゼロ。**787 個の開発者ツール**、**1013 本のセキュリティ・AI収益化ガイド**、**35 セットのロイヤリティフリー音源**を無料公開中。
+> 100% ブラウザ完結・登録不要・Cookieゼロ。**788 個の開発者ツール**、**1013 本のセキュリティ・AI収益化ガイド**、**35 セットのロイヤリティフリー音源**を無料公開中。
 
-## インタラクティブツール一覧 (787)
+## インタラクティブツール一覧 (788)
 - **[Solana Lamports, SOL & Priority Fee Calculator](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html)** (`Solana`) — Convert SOL to Lamports, estimate Solana compute unit priority fees in micro-lamports, and calculate USD cost instantly.
 - **[EVM Wei / Gwei / ETH & Gas Cost Calculator](https://shah-limon.github.io/devcrypto-hub/tools/evm-gas-calculator.html)** (`EVM / Solidity`) — Convert Wei, Gwei, and ETH accurately and estimate EIP-1559 Ethereum, Base, and Arbitrum transaction gas costs.
 - **[DeFi Impermanent Loss & APY/APR Compounding Calculator](https://shah-limon.github.io/devcrypto-hub/tools/defi-il-calculator.html)** (`DeFi Math`) — Simulate Uniswap v2/v3 / Raydium 50-50 liquidity pool impermanent loss vs HODL and compute exact daily compounding APY.
@@ -271,6 +271,7 @@
 - **[Solana Account Data Borsh Deserialization Offset & Length Validation Audit](https://shah-limon.github.io/devcrypto-hub/tools/solana-account-data-borsh-deserialization-of.html)** (`Solana`) — Audit Solana account data deserialization for Borsh offset, length, discriminator, and bounds-validation bugs entirely client-side in your browser.
 - **[Solana Account Closure Rent Lamport Consistency Audit](https://shah-limon.github.io/devcrypto-hub/tools/solana-account-closure-rent-lamport-rent-rec.html)** (`Security`) — Audit Solana account-closure flows for rent-reclaim lamport consistency, close-account double-credit, and drain-after-close vulnerabilities.
 - **[Solana Account-Close Rent Reclaim Simulator](https://shah-limon.github.io/devcrypto-hub/tools/solana-account-close-rent-reclaim-drain-cpi-.html)** (`Solana`) — Simulate Solana account closures, rent reclaim, signer/writable/owner checks, and CPI account creation to detect drain or double-close vulnerabilities before deploying.
+- **[DeFi Smart Contract Risk Matrix - Visual Audit Checklist](https://shah-limon.github.io/devcrypto-hub/tools/smart-contract-risk-matrix.html)** (`Security`) — Interactive risk matrix that maps common DeFi attack vectors to severity/likelihood for quick contract review
 - **[Small VPS OOM Prevention Calculator - Swap/zram Sizing Tool](https://shah-limon.github.io/devcrypto-hub/tools/small-vps-oom-prevention-calculator.html)** (`DevTools`) — Calculate optimal swap size, swappiness, and zram config for 1-2GB VPS running Docker containers
 - **[Skills.sh Poisoning Scanner — Detect Fake AI Agent Skills](https://shah-limon.github.io/devcrypto-hub/tools/skills-sh-poisoning-scanner.html)** (`Security`) — Paste a skills.sh skill manifest or repo URL to score poisoning risk (typosquat, hidden instructions, permission scope) and get a remediation checklist.
 - **[Skill Dependency Supply Chain Risk Checker](https://shah-limon.github.io/devcrypto-hub/tools/skill-supply-chain-checker.html)** (`Security`) — Paste a skills.sh or npm package name to check known malicious versions and risk score
