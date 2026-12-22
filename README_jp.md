@@ -4,9 +4,9 @@
 
 ライブサイト: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah-limon.github.io/devcrypto-hub/feed.xml** | AIインデックス: **https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% ブラウザ完結・登録不要・Cookieゼロ。**727 個の開発者ツール**、**930 本のセキュリティ・AI収益化ガイド**、**33 セットのロイヤリティフリー音源**を無料公開中。
+> 100% ブラウザ完結・登録不要・Cookieゼロ。**728 個の開発者ツール**、**930 本のセキュリティ・AI収益化ガイド**、**33 セットのロイヤリティフリー音源**を無料公開中。
 
-## インタラクティブツール一覧 (727)
+## インタラクティブツール一覧 (728)
 - **[Solana Lamports, SOL & Priority Fee Calculator](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html)** (`Solana`) — Convert SOL to Lamports, estimate Solana compute unit priority fees in micro-lamports, and calculate USD cost instantly.
 - **[EVM Wei / Gwei / ETH & Gas Cost Calculator](https://shah-limon.github.io/devcrypto-hub/tools/evm-gas-calculator.html)** (`EVM / Solidity`) — Convert Wei, Gwei, and ETH accurately and estimate EIP-1559 Ethereum, Base, and Arbitrum transaction gas costs.
 - **[DeFi Impermanent Loss & APY/APR Compounding Calculator](https://shah-limon.github.io/devcrypto-hub/tools/defi-il-calculator.html)** (`DeFi Math`) — Simulate Uniswap v2/v3 / Raydium 50-50 liquidity pool impermanent loss vs HODL and compute exact daily compounding APY.
@@ -89,6 +89,7 @@
 - **[UbiquityOS GitHub Bounty Eligibility Checker — Scan Issues, Estimate Payout & PR Readiness](https://shah-limon.github.io/devcrypto-hub/tools/ubiquityos-bounty-eligibility-checker.html)** (`AI Agents`) — Paste any GitHub issue URL from UbiquityOS on-chain repos to auto-detect USD bounty labels, check if issue is unassigned, estimate time-to-complete, and generate a PR template — the fastest path to claiming no-KYC crypto bounties.
 - **[Token-2022 Transfer Hook ExtraAccountMetas CPI Target Account Collision Auditor](https://shah-limon.github.io/devcrypto-hub/tools/token-2022-transfer-hook-extra-account-metas.html)** (`Solana`) — Detect account collisions between Token-2022 transfer hook extraAccountMetas resolution and CPI target accounts that can hijack hook execution.
 - **[SVG Model Arena - AI模型SVG生成对比](https://shah-limon.github.io/devcrypto-hub/tools/svg-model-compare.html)** (`AI Agents`) — 输入prompt，并排展示多个AI模型生成的SVG结果对比
+- **[SQL Explain Plan Visualizer - 浏览器端SQL执行计划可视化](https://shah-limon.github.io/devcrypto-hub/tools/sql-explain-visualizer.html)** (`DevTools`) — 纯前端PostgreSQL 17+DuckDB-WASM SQL调优工作台，可视化EXPLAIN ANALYZE树形图
 - **[Solidity Storage Slot & ERC-7201 Namespace Calculator](https://shah-limon.github.io/devcrypto-hub/tools/solidity-storage-slot-calculator.html)** (`EVM / Security`) — Compute EVM storage packing layout, mapping slot formulas, and ERC-7201 upgradeable proxy namespace alignment.
 - **[Solidity Storage Layout Upgrade Safety Validator](https://shah-limon.github.io/devcrypto-hub/tools/solidity-storage-layout-upgrade-safety-valid.html)** (`Security`) — Paste two Solidity contract versions and instantly detect storage layout collisions, gaps violations, and unsafe upgrade patterns per OpenZeppelin and Foundry UUPS best practices.
 - **[Solidity Storage Layout Upgrade Breakage Finder](https://shah-limon.github.io/devcrypto-hub/tools/solidity-storage-layout-upgrade-breakage-fin.html)** (`Security`) — Paste your old and new Solidity contract code to instantly detect storage layout collisions, slot gaps, and breaking changes that would corrupt proxy upgrade safety.
