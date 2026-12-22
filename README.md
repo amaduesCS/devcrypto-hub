@@ -6,7 +6,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 
 > 100% client-side developer calculators, smart contract security tools, x402 / MCP utilities, and royalty-free studio audio packs. Zero cookies, zero logins, zero trackers.
 
-## Interactive Tools (611 Live)
+## Interactive Tools (612 Live)
 | Tool | Category | Live Link |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -495,6 +495,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 | **EIP-7702 Delegation Authorization Signature & Replay Audit** | `EVM` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/evm-eip7702-delegation-authorization-signatu-iaa.html) |
 | **EIP-7702 Delegation Authorization Replay & Chain-ID Audit** | `EVM` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/evm-eip7702-delegation-authorization-replay-.html) |
 | **EIP-7702 Delegation Authorization Replay & Chain-ID Audit Checklist** | `Security` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/evm-eip7702-delegation-authorization-replay--nic.html) |
+| **EIP-7702 Authorization Gas Cost & Delegation Security Audit Tool** | `EVM` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/evm-eip7702-delegation-authorization-gas-cos.html) |
 | **EIP-7702 Authorization List Nonce & Delegation Conflict Audit** | `EVM` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/evm-eip7702-authorization-list-nonce-code-de.html) |
 | **EIP-1967 Proxy Storage Slot Collision & Admin Slot Auditor** | `Security` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/evm-eip1967-proxy-storage-slot-collision-aud.html) |
 | **EIP-7702 Delegation Authorization Code, Chain ID and Nonce Recovery Auditor** | `EVM` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/evm-eip-7702-delegation-authorization-code-r.html) |

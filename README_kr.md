@@ -4,9 +4,9 @@
 
 라이브 사이트: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah-limon.github.io/devcrypto-hub/feed.xml** | AI 인덱스: **https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% 브라우저 로컬 실행 · 로그인/쿠키 없음. **611개 개발자 유틸리티**, **791개 보안·AI 수익화 가이드**, **27개 로열티 프리 오디오 팩** 무료 제공.
+> 100% 브라우저 로컬 실행 · 로그인/쿠키 없음. **612개 개발자 유틸리티**, **791개 보안·AI 수익화 가이드**, **27개 로열티 프리 오디오 팩** 무료 제공.
 
-## 무료 온라인 도구 (611개 라이브)
+## 무료 온라인 도구 (612개 라이브)
 - **[Solana Lamports, SOL & Priority Fee Calculator](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html)** (`Solana`) — Convert SOL to Lamports, estimate Solana compute unit priority fees in micro-lamports, and calculate USD cost instantly.
 - **[EVM Wei / Gwei / ETH & Gas Cost Calculator](https://shah-limon.github.io/devcrypto-hub/tools/evm-gas-calculator.html)** (`EVM / Solidity`) — Convert Wei, Gwei, and ETH accurately and estimate EIP-1559 Ethereum, Base, and Arbitrum transaction gas costs.
 - **[DeFi Impermanent Loss & APY/APR Compounding Calculator](https://shah-limon.github.io/devcrypto-hub/tools/defi-il-calculator.html)** (`DeFi Math`) — Simulate Uniswap v2/v3 / Raydium 50-50 liquidity pool impermanent loss vs HODL and compute exact daily compounding APY.
@@ -493,6 +493,7 @@
 - **[EIP-7702 Delegation Authorization Signature & Replay Audit](https://shah-limon.github.io/devcrypto-hub/tools/evm-eip7702-delegation-authorization-signatu-iaa.html)** (`EVM`) — Offline decoder and replay-risk checker for EIP-7702 delegation authorizations: recovers the authority signer, validates chain_id/nonce/address fields, and flags cross-chain or duplicate-nonce replay exposure.
 - **[EIP-7702 Delegation Authorization Replay & Chain-ID Audit](https://shah-limon.github.io/devcrypto-hub/tools/evm-eip7702-delegation-authorization-replay-.html)** (`EVM`) — Check EIP-7702 set-code authorization tuples for chain-ID, nonce, and authority-signature replay risks before delegating an EOA.
 - **[EIP-7702 Delegation Authorization Replay & Chain-ID Audit Checklist](https://shah-limon.github.io/devcrypto-hub/tools/evm-eip7702-delegation-authorization-replay--nic.html)** (`Security`) — Client-side checklist that detects EIP-7702 delegation-designator replay, chain-ID, nonce, and authority-binding weaknesses in Solidity smart accounts.
+- **[EIP-7702 Authorization Gas Cost & Delegation Security Audit Tool](https://shah-limon.github.io/devcrypto-hub/tools/evm-eip7702-delegation-authorization-gas-cos.html)** (`EVM`) — Calculate EIP-7702 setCode/executeAuthorization gas overhead, validate authorization tuple constraints, and flag delegation security risks for ERC-4337 smart accounts.
 - **[EIP-7702 Authorization List Nonce & Delegation Conflict Audit](https://shah-limon.github.io/devcrypto-hub/tools/evm-eip7702-authorization-list-nonce-code-de.html)** (`EVM`) — Offline EIP-7702 tool to detect nonce collisions, duplicate authority entries, and delegation code conflicts across authorization lists before transaction signing.
 - **[EIP-1967 Proxy Storage Slot Collision & Admin Slot Auditor](https://shah-limon.github.io/devcrypto-hub/tools/evm-eip1967-proxy-storage-slot-collision-aud.html)** (`Security`) — Paste any proxy and implementation bytecode to detect EIP-1967 admin/implementation/beacon slot collisions, overlapping storage layouts, and unsafe upgrade patterns completely client-side.
 - **[EIP-7702 Delegation Authorization Code, Chain ID and Nonce Recovery Auditor](https://shah-limon.github.io/devcrypto-hub/tools/evm-eip-7702-delegation-authorization-code-r.html)** (`EVM`) — Paste an EIP-7702 authorization tuple and recover its signing payload, authority address, chain ID, nonce and delegation code while flagging replay, zero-address and malformed-designator risks.
