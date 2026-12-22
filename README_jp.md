@@ -4,9 +4,9 @@
 
 ライブサイト: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah-limon.github.io/devcrypto-hub/feed.xml** | AIインデックス: **https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% ブラウザ完結・登録不要・Cookieゼロ。**859 個の開発者ツール**、**1152 本のセキュリティ・AI収益化ガイド**、**63 セットのロイヤリティフリー音源**を無料公開中。
+> 100% ブラウザ完結・登録不要・Cookieゼロ。**860 個の開発者ツール**、**1152 本のセキュリティ・AI収益化ガイド**、**63 セットのロイヤリティフリー音源**を無料公開中。
 
-## インタラクティブツール一覧 (859)
+## インタラクティブツール一覧 (860)
 - **[Solana Lamports, SOL & Priority Fee Calculator](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html)** (`Solana`) — Convert SOL to Lamports, estimate Solana compute unit priority fees in micro-lamports, and calculate USD cost instantly.
 - **[EVM Wei / Gwei / ETH & Gas Cost Calculator](https://shah-limon.github.io/devcrypto-hub/tools/evm-gas-calculator.html)** (`EVM / Solidity`) — Convert Wei, Gwei, and ETH accurately and estimate EIP-1559 Ethereum, Base, and Arbitrum transaction gas costs.
 - **[DeFi Impermanent Loss & APY/APR Compounding Calculator](https://shah-limon.github.io/devcrypto-hub/tools/defi-il-calculator.html)** (`DeFi Math`) — Simulate Uniswap v2/v3 / Raydium 50-50 liquidity pool impermanent loss vs HODL and compute exact daily compounding APY.
@@ -311,6 +311,7 @@
 - **[Regex Backreference Catastrophic Backtracking (ReDoS) Audit](https://shah-limon.github.io/devcrypto-hub/tools/regex-backreference-catastrophic-backtrackin.html)** (`Security`) — Detect explosive quantifier nesting, overlapping alternation, and backreference-driven catastrophic backtracking in JavaScript regex patterns with live step-count probing.
 - **[Quantum Readiness Risk Checker for Chains](https://shah-limon.github.io/devcrypto-hub/tools/quantum-chain-risk-checker.html)** (`Security`) — Input a chain name to see its quantum exposure status, key exposure timeline, and proposed post-quantum migration scheme from DefiLlama data
 - **[Prompt Injection Attack Surface Tester & Scorer (Free)](https://shah-limon.github.io/devcrypto-hub/tools/prompt-injection-surface-tester.html)** (`AI Agents`) — Test your AI agent's system prompt against 20+ categorized prompt injection attacks instantly. Get a security score and hardening recommendations—free, no signup, runs in your browser.
+- **[Prompt Injection Scanner - Detect Hidden Instructions in Emails & Documents](https://shah-limon.github.io/devcrypto-hub/tools/prompt-injection-scanner.html)** (`AI Agents`) — Client-side tool that scans email/document text for common prompt injection patterns and outputs a risk score with highlighted suspicious segments
 - **[Perpetual Funding Rate PnL & Profit Balancer Calculator](https://shah-limon.github.io/devcrypto-hub/tools/perps-funding-rate-pnl-calculator-profit-bal.html)** (`DeFi`) — Calculate accumulated funding rate PnL across multiple periods for any perp position size, simulate compound funding scenarios, and preview the profit-balancer mechanism used by GMX and similar protocols.
 - **[Perpetual Funding Rate PnL & Liquidation Distance Calculator](https://shah-limon.github.io/devcrypto-hub/tools/perps-funding-rate-pnl-calculator-cross-marg.html)** (`DeFi`) — Calculate accumulated funding rate payments, effective borrow cost, and liquidation distance for perpetual futures positions across Binance, Bybit, GMX, and Hyperliquid with multi-period compounding.
 - **[Perps Funding Rate PnL & Breakeven Profit Calculator](https://shah-limon.github.io/devcrypto-hub/tools/perps-funding-rate-pnl-breakeven-profit-calc.html)** (`DeFi`) — Calculate cumulative funding rate payments, breakeven funding rate, and net PnL for perpetual futures positions across DEX protocols like Hyperliquid, GMX, and dYdX.
