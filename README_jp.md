@@ -4,9 +4,9 @@
 
 ライブサイト: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah-limon.github.io/devcrypto-hub/feed.xml** | AIインデックス: **https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% ブラウザ完結・登録不要・Cookieゼロ。**781 個の開発者ツール**、**1000 本のセキュリティ・AI収益化ガイド**、**33 セットのロイヤリティフリー音源**を無料公開中。
+> 100% ブラウザ完結・登録不要・Cookieゼロ。**782 個の開発者ツール**、**1000 本のセキュリティ・AI収益化ガイド**、**33 セットのロイヤリティフリー音源**を無料公開中。
 
-## インタラクティブツール一覧 (781)
+## インタラクティブツール一覧 (782)
 - **[Solana Lamports, SOL & Priority Fee Calculator](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html)** (`Solana`) — Convert SOL to Lamports, estimate Solana compute unit priority fees in micro-lamports, and calculate USD cost instantly.
 - **[EVM Wei / Gwei / ETH & Gas Cost Calculator](https://shah-limon.github.io/devcrypto-hub/tools/evm-gas-calculator.html)** (`EVM / Solidity`) — Convert Wei, Gwei, and ETH accurately and estimate EIP-1559 Ethereum, Base, and Arbitrum transaction gas costs.
 - **[DeFi Impermanent Loss & APY/APR Compounding Calculator](https://shah-limon.github.io/devcrypto-hub/tools/defi-il-calculator.html)** (`DeFi Math`) — Simulate Uniswap v2/v3 / Raydium 50-50 liquidity pool impermanent loss vs HODL and compute exact daily compounding APY.
@@ -440,6 +440,7 @@
 - **[MCP Local LLM Server Context Window & Token Budget Calculator](https://shah-limon.github.io/devcrypto-hub/tools/mcp-local-llm-server-context-window-token-bu.html)** (`AI Agents`) — Calculate MCP tool-schema, system-prompt, RAG, and conversation token budgets against a local LLM's context window to prevent silent truncation and overflow errors.
 - **[MCP Tool Schema & Token Budget Auditor](https://shah-limon.github.io/devcrypto-hub/tools/mcp-llm-tool-schema-token-budget-auditor.html)** (`AI Agents`) — Paste an MCP server tool manifest to measure schema token overhead, flag oversized descriptions, and estimate per-call LLM context cost before wiring it into an agent.
 - **[MCP App Security Posture Scanner & Manifest Risk Scorer](https://shah-limon.github.io/devcrypto-hub/tools/mcp-app-security-posture-scanner.html)** (`AI Agents`) — Scan an MCP app manifest and tool schema client-side to score prompt-injection, over-permission, and data-exfiltration risk with concrete fixes.
+- **[MCP App Security Audit Report Generator](https://shah-limon.github.io/devcrypto-hub/tools/mcp-app-security-audit-report-generator.html)** (`AI Agents`) — Generate a comprehensive security audit report for your MCP app based on manifest and permission analysis.
 - **[MCP App Revenue Simulator & Manifest-to-Earnings Calculator](https://shah-limon.github.io/devcrypto-hub/tools/mcp-app-revenue-simulator.html)** (`x402`) — Simulate revenue for your MCP app under x402 micropayments, subscriptions, and usage-based pricing—paste your manifest, set pricing tiers, and see projected MRR instantly.
 - **[MCP App Permission Risk Scanner & Manifest Auditor](https://shah-limon.github.io/devcrypto-hub/tools/mcp-app-permission-risk-scanner.html)** (`AI Agents`) — Scan an MCP app manifest for over-privileged permissions, risky scopes, and missing security declarations in seconds.
 - **[MCP App Manifest & OAuth Scope Validator](https://shah-limon.github.io/devcrypto-hub/tools/mcp-app-manifest-validator.html)** (`AI Agents`) — Validate MCP App manifests, OAuth scopes, and tool schemas client-side to catch security and compatibility issues before deployment.
