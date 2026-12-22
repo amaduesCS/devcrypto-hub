@@ -4,9 +4,9 @@
 
 ライブサイト: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah-limon.github.io/devcrypto-hub/feed.xml** | AIインデックス: **https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% ブラウザ完結・登録不要・Cookieゼロ。**771 個の開発者ツール**、**980 本のセキュリティ・AI収益化ガイド**、**33 セットのロイヤリティフリー音源**を無料公開中。
+> 100% ブラウザ完結・登録不要・Cookieゼロ。**772 個の開発者ツール**、**980 本のセキュリティ・AI収益化ガイド**、**33 セットのロイヤリティフリー音源**を無料公開中。
 
-## インタラクティブツール一覧 (771)
+## インタラクティブツール一覧 (772)
 - **[Solana Lamports, SOL & Priority Fee Calculator](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html)** (`Solana`) — Convert SOL to Lamports, estimate Solana compute unit priority fees in micro-lamports, and calculate USD cost instantly.
 - **[EVM Wei / Gwei / ETH & Gas Cost Calculator](https://shah-limon.github.io/devcrypto-hub/tools/evm-gas-calculator.html)** (`EVM / Solidity`) — Convert Wei, Gwei, and ETH accurately and estimate EIP-1559 Ethereum, Base, and Arbitrum transaction gas costs.
 - **[DeFi Impermanent Loss & APY/APR Compounding Calculator](https://shah-limon.github.io/devcrypto-hub/tools/defi-il-calculator.html)** (`DeFi Math`) — Simulate Uniswap v2/v3 / Raydium 50-50 liquidity pool impermanent loss vs HODL and compute exact daily compounding APY.
@@ -724,6 +724,7 @@
 - **[AI Year in Review Roast Generator - 让AI毒舌总结你的一年](https://shah-limon.github.io/devcrypto-hub/tools/ai-year-roast.html)** (`AI Agents`) — 输入个人信息让AI生成犀利毒舌年度总结,支持中英双语,零后端纯前端
 - **[AI Skill Supply-Chain Auditor & Malicious Config Scanner](https://shah-limon.github.io/devcrypto-hub/tools/ai-skill-supply-chain-auditor.html)** (`AI Agents`) — Scan your local AI skill folders and agent config files for poisoned skills, fake installs, and malicious CLAUDE.md/AGENTS.md/.cursorrules payloads.
 - **[AI Refusal Pattern Analyzer & Fallback Config Generator](https://shah-limon.github.io/devcrypto-hub/tools/ai-refusal-pattern-analyzer-config-generator.html)** (`AI Agents`) — Paste your AI agent conversation logs to detect refusal triggers, classify refusal types, and auto-generate a fallback model routing config — free, client-side, no signup.
+- **[AI Model Refusal Fallback Switch Config Generator (Claude / GPT / OpenCode)](https://shah-limon.github.io/devcrypto-hub/tools/ai-refusal-fallback-switch-config-generator.html)** (`AI Agents`) — Generate a production-ready refusal fallback routing config for Claude Code, OpenCode, or custom AI agent stacks — input your models, get an auto-wired fallback chain with cost estimates.
 - **[AI Refusal Fallback Router Cost & Latency Simulator](https://shah-limon.github.io/devcrypto-hub/tools/ai-refusal-fallback-router-cost-simulator.html)** (`AI Agents`) — Simulate multi-provider LLM fallback routing costs, latency, and refusal rates before deploying an unrefuse-style router in production.
 - **[AI Model Fingerprint Checker](https://shah-limon.github.io/devcrypto-hub/tools/ai-model-fingerprint-checker.html)** (`AI Agents`) — Detect if an API endpoint is secretly downgrading your LLM model by comparing response fingerprints.
 - **[AI Model Cost-per-Task Comparator & Budget Planner](https://shah-limon.github.io/devcrypto-hub/tools/ai-model-cost-per-task-comparator.html)** (`DevTools`) — Compare AI model pricing (Claude, GPT, Gemini, Kimi) by cost-per-task with your real token volumes—get exact monthly budgets, savings estimates, and model switch recommendations instantly.
