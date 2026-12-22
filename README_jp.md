@@ -4,9 +4,9 @@
 
 ライブサイト: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah-limon.github.io/devcrypto-hub/feed.xml** | AIインデックス: **https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% ブラウザ完結・登録不要・Cookieゼロ。**739 個の開発者ツール**、**945 本のセキュリティ・AI収益化ガイド**、**33 セットのロイヤリティフリー音源**を無料公開中。
+> 100% ブラウザ完結・登録不要・Cookieゼロ。**740 個の開発者ツール**、**945 本のセキュリティ・AI収益化ガイド**、**33 セットのロイヤリティフリー音源**を無料公開中。
 
-## インタラクティブツール一覧 (739)
+## インタラクティブツール一覧 (740)
 - **[Solana Lamports, SOL & Priority Fee Calculator](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html)** (`Solana`) — Convert SOL to Lamports, estimate Solana compute unit priority fees in micro-lamports, and calculate USD cost instantly.
 - **[EVM Wei / Gwei / ETH & Gas Cost Calculator](https://shah-limon.github.io/devcrypto-hub/tools/evm-gas-calculator.html)** (`EVM / Solidity`) — Convert Wei, Gwei, and ETH accurately and estimate EIP-1559 Ethereum, Base, and Arbitrum transaction gas costs.
 - **[DeFi Impermanent Loss & APY/APR Compounding Calculator](https://shah-limon.github.io/devcrypto-hub/tools/defi-il-calculator.html)** (`DeFi Math`) — Simulate Uniswap v2/v3 / Raydium 50-50 liquidity pool impermanent loss vs HODL and compute exact daily compounding APY.
@@ -446,6 +446,7 @@
 - **[LLM Model Capability Comparison Matrix](https://shah-limon.github.io/devcrypto-hub/tools/llm-model-compare.html)** (`AI Agents`) — Client-side tool to compare LLM model specs, pricing, and community-reported quality scores side-by-side
 - **[LLM API Cost Multiplier Comparator](https://shah-limon.github.io/devcrypto-hub/tools/llm-cost-multiplier-compare.html)** (`AI Agents`) — Compare effective per-token costs across proxy providers by inputting multiplier rates and base prices
 - **[LLM API Cost Estimator - Estimate Monthly AI Fleet Spend](https://shah-limon.github.io/devcrypto-hub/tools/llm-cost-estimator.html)** (`AI Agents`) — Input daily request volume and token counts per model to estimate monthly API costs across providers
+- **[LLM API Cost Calculator — 多模型Token成本实时对比](https://shah-limon.github.io/devcrypto-hub/tools/llm-cost-comparison-calculator.html)** (`DevTools`) — Compare per-request costs across Claude, GPT, Gemini, and relay providers with configurable token ratios
 - **[LLM API Cost & Efficiency Comparator](https://shah-limon.github.io/devcrypto-hub/tools/llm-cost-comparator.html)** (`AI Agents`) — Compare token pricing, effective cost per task, and token efficiency across Gemini 4 Helium, Claude Opus 5.6, GPT models to pick cheapest for workload
 - **[Multi-LLM API Cost Calculator - Compare Token Pricing](https://shah-limon.github.io/devcrypto-hub/tools/llm-cost-calculator.html)** (`AI Agents`) — Compare input/output token costs across Qwen4-max, GPT-4o, Claude, and free-tier APIs to optimize AI fleet spending
 - **[LLM Context Window Token Budget & KV-Cache VRAM Calculator](https://shah-limon.github.io/devcrypto-hub/tools/llm-context-window-token-budget-calculator-g.html)** (`Local LLM Ops`) — Calculate whether a local LLM fits in your GPU VRAM by estimating KV-cache size, context budget, and max batch/context tradeoffs for Llama, Qwen, DeepSeek, and Mistral architectures.
