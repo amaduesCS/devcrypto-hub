@@ -4,9 +4,9 @@
 
 ライブサイト: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah-limon.github.io/devcrypto-hub/feed.xml** | AIインデックス: **https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% ブラウザ完結・登録不要・Cookieゼロ。**663 個の開発者ツール**、**848 本のセキュリティ・AI収益化ガイド**、**29 セットのロイヤリティフリー音源**を無料公開中。
+> 100% ブラウザ完結・登録不要・Cookieゼロ。**664 個の開発者ツール**、**848 本のセキュリティ・AI収益化ガイド**、**29 セットのロイヤリティフリー音源**を無料公開中。
 
-## インタラクティブツール一覧 (663)
+## インタラクティブツール一覧 (664)
 - **[Solana Lamports, SOL & Priority Fee Calculator](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html)** (`Solana`) — Convert SOL to Lamports, estimate Solana compute unit priority fees in micro-lamports, and calculate USD cost instantly.
 - **[EVM Wei / Gwei / ETH & Gas Cost Calculator](https://shah-limon.github.io/devcrypto-hub/tools/evm-gas-calculator.html)** (`EVM / Solidity`) — Convert Wei, Gwei, and ETH accurately and estimate EIP-1559 Ethereum, Base, and Arbitrum transaction gas costs.
 - **[DeFi Impermanent Loss & APY/APR Compounding Calculator](https://shah-limon.github.io/devcrypto-hub/tools/defi-il-calculator.html)** (`DeFi Math`) — Simulate Uniswap v2/v3 / Raydium 50-50 liquidity pool impermanent loss vs HODL and compute exact daily compounding APY.
@@ -452,6 +452,7 @@
 - **[EVM Storage Slot Packing Optimizer](https://shah-limon.github.io/devcrypto-hub/tools/evm-storage-slot-packed-struct-optimizer.html)** (`EVM`) — Visualize and optimize Solidity contract storage layout by packing multiple struct fields into 32-byte slots, detect wasteful gaps, and estimate gas savings from reordering declarations.
 - **[EVM Storage Slot Packer & Solidity Layout Visualizer](https://shah-limon.github.io/devcrypto-hub/tools/evm-storage-slot-packed-struct-mapping-bit-l.html)** (`DevTools`) — Calculate exact EVM storage slot offsets for packed structs, arrays, and mappings in Solidity contracts to verify storage layouts, audit upgrade safety, and debug assembly-level storage reads.
 - **[EVM Storage Slot Packed Struct Layout Optimizer](https://shah-limon.github.io/devcrypto-hub/tools/evm-storage-slot-packed-struct-layout-optimi.html)** (`Security`) — Visualize and optimize Solidity storage slot packing for structs, detect wasteful unpacked layouts, and audit proxy storage collision risks with interactive slot-by-slot mapping.
+- **[EVM Storage Slot Packed Struct Layout Optimizer](https://shah-limon.github.io/devcrypto-hub/tools/evm-storage-slot-packed-struct-layout-optimi-vq4.html)** (`EVM`) — Visualize and optimize Solidity contract storage layout across slots, detect packing inefficiencies, and calculate exact storage cost savings before deploying to mainnet.
 - **[EVM Packed Storage Slot Layout Inspector](https://shah-limon.github.io/devcrypto-hub/tools/evm-storage-slot-packed-struct-layout-inspec.html)** (`DevTools`) — Visualize how Solidity structs, mappings, and primitive types are packed into 256-bit EVM storage slots, detect layout collisions, and compute exact slot offsets for upgrade-safe contract storage design.
 - **[EVM Packed Storage Slot & Field Offset Calculator](https://shah-limon.github.io/devcrypto-hub/tools/evm-storage-slot-packed-struct-field-offset-.html)** (`DevTools`) — Calculate exact storage slot positions, byte offsets, and packing boundaries for Solidity structs, arrays, and mappings in contract storage layout.
 - **[EVM Storage Slot Packed Struct Decomposer](https://shah-limon.github.io/devcrypto-hub/tools/evm-storage-slot-packed-struct-decomposition.html)** (`EVM`) — Interactively decompose and re-pack Solidity storage slots into typed struct fields with byte offsets to detect layout collisions, proxy upgrade breaks, and packing waste.
