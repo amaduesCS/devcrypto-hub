@@ -4,9 +4,9 @@
 
 라이브 사이트: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah-limon.github.io/devcrypto-hub/feed.xml** | AI 인덱스: **https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% 브라우저 로컬 실행 · 로그인/쿠키 없음. **644개 개발자 유틸리티**, **833개 보안·AI 수익화 가이드**, **29개 로열티 프리 오디오 팩** 무료 제공.
+> 100% 브라우저 로컬 실행 · 로그인/쿠키 없음. **645개 개발자 유틸리티**, **833개 보안·AI 수익화 가이드**, **29개 로열티 프리 오디오 팩** 무료 제공.
 
-## 무료 온라인 도구 (644개 라이브)
+## 무료 온라인 도구 (645개 라이브)
 - **[Solana Lamports, SOL & Priority Fee Calculator](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html)** (`Solana`) — Convert SOL to Lamports, estimate Solana compute unit priority fees in micro-lamports, and calculate USD cost instantly.
 - **[EVM Wei / Gwei / ETH & Gas Cost Calculator](https://shah-limon.github.io/devcrypto-hub/tools/evm-gas-calculator.html)** (`EVM / Solidity`) — Convert Wei, Gwei, and ETH accurately and estimate EIP-1559 Ethereum, Base, and Arbitrum transaction gas costs.
 - **[DeFi Impermanent Loss & APY/APR Compounding Calculator](https://shah-limon.github.io/devcrypto-hub/tools/defi-il-calculator.html)** (`DeFi Math`) — Simulate Uniswap v2/v3 / Raydium 50-50 liquidity pool impermanent loss vs HODL and compute exact daily compounding APY.
@@ -514,6 +514,7 @@
 - **[EIP-7702 Delegation Scope Safety Simulator](https://shah-limon.github.io/devcrypto-hub/tools/evm-eip7702-delegation-scope-safety-simulato.html)** (`EVM`) — Simulate EIP-7702 delegation authorization to detect dangerous contract scopes, re-delegation loops, and privilege escalation risks before signing.
 - **[EIP-7702 Delegation Gas Cost Savings Calculator](https://shah-limon.github.io/devcrypto-hub/tools/evm-eip7702-delegation-gas-cost-savings-calc.html)** (`EVM`) — Calculate exact gas savings and ROI from setting an EIP-7702 delegation on an Ethereum account by comparing per-operation costs with and without delegated code.
 - **[EIP-7702 Delegation Designator & Authority Account Audit](https://shah-limon.github.io/devcrypto-hub/tools/evm-eip7702-delegation-designator-code-appro.html)** (`EVM`) — Analyze EIP-7702 authorization tuples, delegation designators, and delegated EOAs for address derivation, chainId, nonce replay, and 0xef0100 code-prefix risk issues.
+- **[EIP-7702 Delegation Designation Storage Slot Collision Checker](https://shah-limon.github.io/devcrypto-hub/tools/evm-eip7702-delegation-designation-storage-s-2uy.html)** (`Security`) — Free browser tool that computes EIP-7702 delegation designated addresses, checks for storage slot collisions with known contracts (WETH, ERC-4337, Safe), and flags dangerous code-vs-storage overwrite scenarios.
 - **[EIP-7702 Delegation Designation Gas Cost Calculator](https://shah-limon.github.io/devcrypto-hub/tools/evm-eip7702-delegation-designation-gas-cost-.html)** (`EVM`) — Calculate the exact gas overhead, effective balance impact, and net ETH cost of setting or revoking EIP-7702 delegation designations on EOAs before you sign a transaction.
 - **[EIP-7702 Delegation Gas & Cost Estimator](https://shah-limon.github.io/devcrypto-hub/tools/evm-eip7702-delegation-code-gas-estimation-c.html)** (`EVM`) — Estimate the exact gas overhead, storage costs, and total ETH expense of setting, executing via, and revoking EIP-7702 type-4 transaction delegations on Ethereum.
 - **[EIP-7702 Delegation Code Gas Cost Calculator](https://shah-limon.github.io/devcrypto-hub/tools/evm-eip7702-delegation-code-gas-cost-calcula.html)** (`DevTools`) — Calculate exact gas costs for EIP-7702 delegated transactions including delegation designator, code deposit, and execution overhead with per-field breakdown.
