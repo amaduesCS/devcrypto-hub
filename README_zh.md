@@ -4,9 +4,9 @@
 
 在线站点：**https://shah-limon.github.io/devcrypto-hub/** ｜ RSS：**https://shah-limon.github.io/devcrypto-hub/feed.xml** ｜ AI 索引：**https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **804 款免费开发/链上/AI 计算器**、**1045 篇实战安全与无 KYC 变现蓝图**，以及 **41 套免版权游戏音乐与音效包**。
+> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **805 款免费开发/链上/AI 计算器**、**1045 篇实战安全与无 KYC 变现蓝图**，以及 **42 套免版权游戏音乐与音效包**。
 
-## 免费在线工具（已上线 804 款）
+## 免费在线工具（已上线 805 款）
 | 工具名称 | 分类 | 在线直达 |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -808,6 +808,7 @@
 | **AI Agent Attention Cost Visualizer & ROI Calculator** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/ai-agent-attention-cost-visualizer.html) |
 | **AI Agent Attention Cost Calculator & ROI Estimator** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/ai-agent-attention-cost-calculator.html) |
 | **EU AI Act Art.50 Disclosure Badge Generator** | `DevTools` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/ai-act-disclosure-badge.html) |
+| **AI代理购物风险评分器** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/agentic-commerce-risk-scorer.html) |
 | **AI Agent Swarm Task Visualizer - Multi-Agent Coordination Demo** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/agent-swarm-visualizer.html) |
 | **Agent Skill Pay-Per-Use Pricing Calculator & Revenue Simulator** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/agent-skill-pay-per-use-pricing-calculator.html) |
 | **AI Agent Memory Graph Visualizer** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/agent-memory-visualizer.html) |
@@ -841,7 +842,7 @@
 - **[x402 Payment Channel State Machine Escrow: Audit Race Windows Between HTTP 402 Challenge and On-Chain Settlement on Solana](https://shah-limon.github.io/devcrypto-hub/articles/x402-payment-channel-state-machine-escrow-so.html)** (`Security`) — Build a reference open-source x402 payment-channel library for Solana that uses a deterministic state machine (challenge → signed commitment → on-chain settle → receipt) with enforced epoch deadlines and cryptographic refund paths, then publish a formal audit checklist covering the five critical race windows: channel close before settlement, double-spend across concurrent HTTP requests, stale nonce reuse after channel timeout, settlement on a stale slot, and griefing via dust-channel flooding. Monetize by offering a paid tier of the audit checklist and a hosted verification endpoint that AI agents can call to confirm channel integrity before releasing API credits, creating a zero-KYC passive income stream from every agent-to-agent transaction that requires trustless micro-billing.
 - **[HTTP 402 Payment Channel State Desync and Timeout Race Condition Audit Checklist for AI Agent Micropayment Streams](https://shah-limon.github.io/devcrypto-hub/articles/x402-payment-channel-state-channel-micropaym.html)** (`Security`) — Audit off-chain payment channel implementations used in x402 agent-to-agent billing for state desync during channel close races, double-spend via concurrent refund transactions, and timeout oracle manipulation. Provide a tokenized security checklist covering channel funding validation, challenge-period bypass vectors, and multi-party channel topology griefing for autonomous AI service billing layers.
 
-## 免版权 AI 工作室音频与游戏音效包（41 套）
+## 免版权 AI 工作室音频与游戏音效包（42 套）
 在线试听 CC0 音频或通过 Solana USDC 解锁商业授权：[音频商店 →](https://shah-limon.github.io/devcrypto-hub/audio/)
 
 ## 用 AI 编程 Agent 赚取 Solana USDC（0 KYC 链上悬赏）

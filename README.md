@@ -6,7 +6,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 
 > 100% client-side developer calculators, smart contract security tools, x402 / MCP utilities, and royalty-free studio audio packs. Zero cookies, zero logins, zero trackers.
 
-## Interactive Tools (804 Live)
+## Interactive Tools (805 Live)
 | Tool | Category | Live Link |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -808,6 +808,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 | **AI Agent Attention Cost Visualizer & ROI Calculator** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/ai-agent-attention-cost-visualizer.html) |
 | **AI Agent Attention Cost Calculator & ROI Estimator** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/ai-agent-attention-cost-calculator.html) |
 | **EU AI Act Art.50 Disclosure Badge Generator** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/ai-act-disclosure-badge.html) |
+| **AI代理购物风险评分器** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/agentic-commerce-risk-scorer.html) |
 | **AI Agent Swarm Task Visualizer - Multi-Agent Coordination Demo** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/agent-swarm-visualizer.html) |
 | **Agent Skill Pay-Per-Use Pricing Calculator & Revenue Simulator** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/agent-skill-pay-per-use-pricing-calculator.html) |
 | **AI Agent Memory Graph Visualizer** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/agent-memory-visualizer.html) |
@@ -841,7 +842,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 - **[x402 Payment Channel State Machine Escrow: Audit Race Windows Between HTTP 402 Challenge and On-Chain Settlement on Solana](https://shah-limon.github.io/devcrypto-hub/articles/x402-payment-channel-state-machine-escrow-so.html)** (`Security`) — Build a reference open-source x402 payment-channel library for Solana that uses a deterministic state machine (challenge → signed commitment → on-chain settle → receipt) with enforced epoch deadlines and cryptographic refund paths, then publish a formal audit checklist covering the five critical race windows: channel close before settlement, double-spend across concurrent HTTP requests, stale nonce reuse after channel timeout, settlement on a stale slot, and griefing via dust-channel flooding. Monetize by offering a paid tier of the audit checklist and a hosted verification endpoint that AI agents can call to confirm channel integrity before releasing API credits, creating a zero-KYC passive income stream from every agent-to-agent transaction that requires trustless micro-billing.
 - **[HTTP 402 Payment Channel State Desync and Timeout Race Condition Audit Checklist for AI Agent Micropayment Streams](https://shah-limon.github.io/devcrypto-hub/articles/x402-payment-channel-state-channel-micropaym.html)** (`Security`) — Audit off-chain payment channel implementations used in x402 agent-to-agent billing for state desync during channel close races, double-spend via concurrent refund transactions, and timeout oracle manipulation. Provide a tokenized security checklist covering channel funding validation, challenge-period bypass vectors, and multi-party channel topology griefing for autonomous AI service billing layers.
 
-## Royalty-Free Music & Game SFX Packs (41 Packs)
+## Royalty-Free Music & Game SFX Packs (42 Packs)
 Preview and download CC0 previews or unlock commercial licenses via Solana USDC at [Audio Storefront](https://shah-limon.github.io/devcrypto-hub/audio/).
 
 ## Earn Solana USDC With AI Coding Agents (No-KYC)
