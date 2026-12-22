@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Solana CPI Cross-Program Account Owner Preimage Cache Invalidation After Owner Change: Stale Dispatch Handler and Incorrect Constraint Evaluation Audit Checklist | DevCrypto Hub</title>
+  <meta name="description" content="Audit guide for Solana CPI stale owner preimage cache bugs — covers runtime cache invalidation gaps, Anchor constraint bypass, token-2022 interop risks, and mitigation patterns." />
+  <link rel="canonical" href="https://shah-limon.github.io/devcrypto-hub/articles/solana-runtime-cpi-cross-program-account-owner-preimage-cache-invalidation-stale-dispatch-audit-checklist.html" />
+  <meta property="og:title" content="Solana CPI Cross-Program Account Owner Preimage Cache Invalidation After Owner Change: Stale Dispatch Handler and Incorrect Constraint Evaluation Audit Checklist | DevCrypto Hub" />
+  <meta property="og:description" content="Audit guide for Solana CPI stale owner preimage cache bugs — covers runtime cache invalidation gaps, Anchor constraint bypass, token-2022 interop risks, and mitigation patterns." />
+  <meta property="og:url" content="https://shah-limon.github.io/devcrypto-hub/articles/solana-runtime-cpi-cross-program-account-owner-preimage-cache-invalidation-stale-dispatch-audit-checklist.html" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Solana CPI Cross-Program Account Owner Preimage Cache Invalidation After Owner Change: Stale Dispatch Handler and Incorrect Constraint Evaluation Audit Checklist | DevCrypto Hub" />
+  <meta name="twitter:description" content="Audit guide for Solana CPI stale owner preimage cache bugs — covers runtime cache invalidation gaps, Anchor constraint bypass, token-2022 interop risks, and mitigation patterns." />
+  <link rel="alternate" type="application/rss+xml" title="DevCrypto Hub RSS" href="../feed.xml" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Solana CPI Cross-Program Account Owner Preimage Cache Invalidation After Owner Change: Stale Dispatch Handler and Incorrect Constraint Evaluation Audit Checklist","description":"Audit guide for Solana CPI stale owner preimage cache bugs — covers runtime cache invalidation gaps, Anchor constraint bypass, token-2022 interop risks, and mitigation patterns.","datePublished":"2026-12-22T19:28:53.630Z","author":{"@type":"Organization","name":"DevCrypto Research"},"url":"https://shah-limon.github.io/devcrypto-hub/articles/solana-runtime-cpi-cross-program-account-owner-preimage-cache-invalidation-stale-dispatch-audit-checklist.html"}</script>
+  <style>
+    :root { --bg:#0a0e17; --card:#111827; --card2:#192234; --border:#25324a; --text:#e5edf8; --muted:#93a4bd; --accent:#38bdf8; --green:#22c55e; --purple:#a855f7; --mono:ui-monospace,SFMono-Regular,Menlo,monospace; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; line-height:1.65; }
+    a { color:var(--accent); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    header { border-bottom:1px solid var(--border); background:rgba(10,14,23,0.92); backdrop-filter:blur(8px); position:sticky; top:0; z-index:10; }
+    .nav { max-width:1100px; margin:0 auto; padding:14px 20px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; }
+    .logo { font-weight:800; font-size:17px; color:var(--text); letter-spacing:-0.2px; }
+    .logo span { color:var(--accent); }
+    .nav-links { display:flex; gap:16px; flex-wrap:wrap; font-size:14px; font-weight:600; }
+    main { max-width:1100px; margin:0 auto; padding:26px 20px 60px; }
+    .hero { background:linear-gradient(135deg,#111a2e,#151428); border:1px solid var(--border); border-radius:14px; padding:28px; margin-bottom:24px; }
+    .hero h1 { font-size:28px; margin-bottom:8px; }
+    .hero p { color:var(--muted); max-width:740px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:16px; margin-top:16px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-direction:column; gap:8px; }
+    .card h2, .card h3 { font-size:16px; }
+    .card p { color:var(--muted); font-size:13.5px; }
+    .tag { display:inline-block; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700; background:rgba(56,189,248,0.12); color:var(--accent); border:1px solid rgba(56,189,248,0.3); }
+    .tag.green { background:rgba(34,197,94,0.12); color:var(--green); border-color:rgba(34,197,94,0.3); }
+    .tag.purple { background:rgba(168,85,247,0.12); color:var(--purple); border-color:rgba(168,85,247,0.3); }
+    .tool-box { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:22px; margin-top:16px; }
+    label { display:block; font-size:12px; font-weight:600; color:var(--muted); margin:10px 0 4px; }
+    input, select, textarea { width:100%; background:var(--card2); border:1px solid var(--border); color:var(--text); border-radius:8px; padding:10px 12px; font-family:var(--mono); font-size:13px; }
+    button { background:#1d4ed8; color:#fff; border:0; border-radius:8px; padding:9px 16px; font-weight:600; cursor:pointer; margin-top:10px; }
+    button:hover { background:#2563eb; }
+    .result-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px; margin-top:16px; }
+    .stat { background:var(--card2); border:1px solid var(--border); border-radius:8px; padding:12px; }
+    .stat .k { font-size:11px; color:var(--muted); text-transform:uppercase; }
+    .stat .v { font-size:20px; font-weight:700; font-family:var(--mono); color:var(--green); margin-top:4px; word-break:break-all; }
+    pre { background:#060910; border:1px solid var(--border); border-radius:8px; padding:14px; overflow-x:auto; margin:14px 0; font-family:var(--mono); font-size:12.5px; }
+    code { font-family:var(--mono); background:var(--card2); padding:2px 5px; border-radius:4px; font-size:12.5px; }
+    pre code { background:transparent; padding:0; }
+    article h1 { font-size:26px; margin-bottom:10px; }
+    article h2 { font-size:20px; margin:24px 0 10px; border-bottom:1px solid var(--border); padding-bottom:6px; }
+    article h3 { font-size:16px; margin:18px 0 8px; }
+    article p { margin-bottom:12px; color:#d4dfef; }
+    article ul { margin:0 0 14px 22px; color:#d4dfef; }
+    .ad-slot { margin:20px 0; text-align:center; }
+    .ad-placeholder { border:1px dashed var(--border); border-radius:10px; padding:16px; color:var(--muted); font-size:12px; background:rgba(255,255,255,0.02); }
+    .support-bar { margin-top:36px; background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; }
+    .addr { font-family:var(--mono); font-size:12px; background:var(--card2); padding:6px 10px; border-radius:6px; border:1px solid var(--border); word-break:break-all; }
+    footer { border-top:1px solid var(--border); padding:24px 20px; text-align:center; color:var(--muted); font-size:12.5px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <a class="logo" href="../index.html">Dev<span>Crypto</span> Hub</a>
+      <div class="nav-links">
+        <a href="../games/index.html" style="color:#f472b6;">🎮 Arcade Games</a>
+        <a href="../index.html#tools">Free Tools</a>
+        <a href="../articles/index.html">Security & AI Research</a>
+        <a href="../audio/index.html">Audio Packs</a>
+        <a href="../store/index.html" style="color:var(--green);">Pro Kits &amp; x402 API</a>
+        <a href="../feed.xml">RSS</a>
+      </div>
+    </div>
+  </header>
+  <main>
+    <div class="ad-slot ad-placeholder"><span>Privacy-First Crypto Sponsor Slot (A-Ads / Direct Sponsor — 0 trackers, 0 cookies)</span></div>
+    
+    <article>
+      <div style="margin-bottom:14px;"><span class="tag">Security</span> <span style="color:var(--muted);font-size:12px;margin-left:8px;">2026-12-22 · By DevCrypto Research</span></div>
+      <h1>Solana CPI Cross-Program Account Owner Preimage Cache Invalidation After Owner Change: Stale Dispatch Handler and Incorrect Constraint Evaluation Audit Checklist</h1>
+<h2>The Problem: Stale Owner Data After CPI Ownership Transfers</h2>
+<p>The Solana runtime maintains an <strong>account preimage cache</strong> during transaction processing. When an instruction is dispatched, the runtime resolves the account&#39;s owner (the program ID responsible for its data layout) from this cache before routing execution. Under normal conditions, this is safe. But when a <strong>Cross-Program Invocation (CPI)</strong> transfers ownership of an account mid-instruction, the preimage cache may still hold the <strong>pre-CPI owner</strong> for the remainder of the current instruction&#39;s processing context.</p>
+<p>This creates two distinct failure modes:</p>
+<p>1. <strong>Stale Dispatch Routing</strong>: Subsequent instruction handlers in the same transaction route based on the old owner, invoking the wrong program&#39;s entrypoint.</p>
+<p>2. <strong>Incorrect Constraint Evaluation</strong>: Anchor&#39;s <code>#[account(owner = ...)]</code> and <code>has_one</code> constraint macros read the cached owner rather than the live on-chain state, producing false passes or false rejections.</p>
+<p>The risk surfaces most acutely in <strong>token-2022 interop</strong>, <strong>custom vault patterns</strong>, and any architecture where a CPI call invokes a program that calls <code>SystemProgram::transfer</code> or a token program&#39;s internal ownership transfer on an account your program subsequently reads.</p>
+<h2>How the Runtime Cache Creates Stale Reads</h2>
+<h3>Instruction Processing Pipeline</h3>
+<p>When the runtime processes a transaction, it performs account resolution in a specific order:</p>
+<pre><code>1. Deserialize transaction → collect account metas
+2. Pre-load accounts into runtime cache (owner, lamports, data, executable flag)
+3. For each instruction in the transaction:
+   a. Resolve owner from cache → dispatch to program entrypoint
+   b. Program executes (may include CPIs)
+   c. CPIs modify account state in the bank&#39;s write set
+   d. Post-instruction: runtime commits write set, but does NOT
+      re-resolve owners already cached for this instruction&#39;s context
+</code></pre>
+<p>The critical gap is step 3d. The runtime&#39;s write-set commit updates lamports, data, and the actual <code>AccountSharedData</code> objects, but the <strong>instruction dispatch context</strong> for the current instruction retains the owner resolved in step 3a. Any code path within that instruction that reads <code>account.owner</code> from the runtime&#39;s account info structure sees the stale value.</p>
+<h3>Formula: When Stale Reads Occur</h3>
+<p>A stale owner read occurs when all three conditions hold:</p>
+<pre><code>STALE_READ_CONDITIONS:
+  1. account.owner_before_CPI ≠ account.owner_after_CPI
+  2. The CPI that changed ownership occurs within instruction I_k
+  3. Any code after the CPI within I_k reads account.owner
+     from the pre-loaded AccountInfo rather than re-fetching
+
+Risk = P(1) ∧ P(2) ∧ P(3)
+</code></pre>
+<p>In practice, condition (1) is rare in standard SPL Token operations but common in:</p>
+<ul>
+<li><strong>Token-2022 transfer hooks</strong> that delegate authority to a new mint authority</li>
+<li><strong>Custom vault programs</strong> that transfer the vault PDA&#39;s ownership to a new program on withdrawal</li>
+<li><strong>Account rent exemption reclamation</strong> patterns that close and re-create accounts under a different owner</li>
+</ul>
+<h2>Real-World Failure Scenarios</h2>
+<h3>Scenario 1: Token-2022 Transfer Hook With Owner Delegation</h3>
+<pre><code>// vault_program.rs
+pub fn process_withdraw(ctx: Context&lt;Withdraw&gt;, amount: u64) -&gt; Result&lt;()&gt; {
+    // Step 1: CPI to token-2022 to transfer tokens
+    // The token-2022 transfer hook delegates the vault account&#39;s
+    // authority to the destination program
+    cpi::transfer_hook_delegate(
+        ctx.accounts.token_program,
+        &amp;ctx.accounts.vault,
+        &amp;ctx.accounts.destination,
+        amount,
+    )?;
+
+    // Step 2: Read vault owner to verify delegation succeeded
+    // BUG: This reads the PRE-CPI owner from cache
+    let vault_owner = ctx.accounts.vault.owner;
+    require!(
+        *vault_owner == ID,  // May FAIL because cache is stale
+        ErrorCode::DelegationFailed
+    );
+
+    Ok(())
+}
+</code></pre>
+<p>The fix requires re-reading the account from the bank&#39;s committed state or using <code>AccountLoader</code> syscalls to bypass the cache:</p>
+<pre><code>// FIXED: Re-read owner after CPI
+let vault_account = AccountLoader::try_from(ctx.accounts.vault.to_account_info())?;
+let actual_owner = vault_account.to_account_info().owner;
+// If the runtime still returns stale data, use raw sysvar:
+let owner_bytes = ctx.accounts.vault.owner; // Still potentially stale!
+// Correct approach: use solana_program::account_info::AccountInfo
+// and force a re-read via the runtime&#39;s updated state
+</code></pre>
+<h3>Scenario 2: Anchor Constraint Evaluates Stale Owner</h3>
+<pre><code>#[derive(Accounts)]
+pub struct CloseVault&lt;&#39;info&gt; {
+    #[account(
+        has_one = authority @ ErrorCode::WrongAuthority,
+        owner = program::id()  // Anchor generates: require(account.owner == &amp;program_id)
+    )]
+    pub vault: AccountInfo,
+}
+
+// If a prior CPI in the same instruction transferred vault ownership
+// away from this program, the constraint may still PASS because
+// Anchor reads the cached owner, not the post-CPI owner.
+</code></pre>
+<p>Anchor&#39;s constraint macros operate on the deserialized <code>AccountInfo</code> provided by the Anchor framework, which is populated during account resolution <strong>before</strong> the instruction handler runs. Any CPI that changes ownership within the handler does not retroactively update these structures.</p>
+<h2>Audit Checklist</h2>
+<p>Use this checklist when auditing Solana programs that perform CPI calls potentially changing account ownership:</p>
+<p>| # | Audit Step | Risk if Missed | Severity |</p>
+<p>|---|-----------|----------------|----------|</p>
+<p>| 1 | <strong>Identify all CPI calls</strong> that invoke token-2022, System Program, or custom programs capable of changing account ownership | Undetected stale reads | Critical |</p>
+<p>| 2 | <strong>Trace account owner reads</strong> after each identified CPI — does the code read <code>account.owner</code> or use <code>AccountInfo::owner</code> from the original context? | Constraint bypass | Critical |</p>
+<p>| 3 | <strong>Verify Anchor constraint timing</strong> — are <code>owner</code>, <code>has_one</code>, or <code>raw</code> constraints evaluated before or after CPIs in the same instruction? | False positive security guarantees | High |</p>
+<p>| 4 | <strong>Check for close-and-recreate patterns</strong> where an account is closed and re-created under a new owner within a single instruction | Dispatch to wrong program | High |</p>
+<p>| 5 | <strong>Test with token-2022 extensions</strong> (transfer hooks, transfer fees, permanent delegates) that may indirectly change ownership semantics | Edge case bypass | Medium |</p>
+<p>| 6 | <strong>Audit custom vault PDAs</strong> — does any withdrawal or migration path transfer the PDA&#39;s owner to a different program? | Fund loss via wrong handler | Critical |</p>
+<p>| 7 | <strong>Run integration tests</strong> that assert post-CPI owner state by re-fetching accounts via RPC after transaction confirmation | Silent cache staleness | High |</p>
+<p>| 8 | <strong>Review CPI ordering</strong> — can you restructure so that owner-dependent logic runs in a <strong>separate instruction</strong> after the ownership-changing CPI commits? | Architectural fix | Medium |</p>
+<h2>Mitigation Patterns</h2>
+<h3>Pattern A: Instruction Separation (Preferred)</h3>
+<p>Split ownership-changing CPIs and owner-dependent reads into separate instructions within the same transaction. The runtime re-resolves owners at instruction boundaries:</p>
+<pre><code>// Instruction 1: Transfer ownership via CPI
+pub fn transfer_vault_ownership(ctx: Context&lt;TransferOwnership&gt;) -&gt; Result&lt;()&gt; {
+    cpi_transfer(ctx)?;
+    Ok(())
+}
+
+// Instruction 2: Now safe to read owner — runtime re-resolves
+pub fn verify_and_close(ctx: Context&lt;VerifyAndClose&gt;) -&gt; Result&lt;()&gt; {
+    require!(ctx.accounts.vault.owner == &amp;new_owner, ErrorCode::WrongOwner);
+    Ok(())
+}
+</code></pre>
+<h3>Pattern B: Explicit Re-read via Raw Syscall</h3>
+<p>When instruction separation is impossible, bypass the cached <code>AccountInfo</code> by reading owner bytes directly from the account&#39;s serialized state using the runtime&#39;s updated <code>AccountSharedData</code>:</p>
+<pre><code>// Force re-read of account metadata post-CPI
+let post_cpi_owner = ctx.accounts.vault.to_account_info().owner;
+// Note: In current Solana runtime versions, this may still return
+// the cached value. Validate against your runtime version.
+// Safest: use separate instructions (Pattern A).
+</code></pre>
+<h3>Pattern C: Assert Owner Invariant Pre-CPI</h3>
+<p>If the expected post-CPI owner is deterministic, assert it <strong>before</strong> the CPI and skip the post-CPI check entirely:</p>
+<pre><code>// Pre-condition: vault is owned by this program
+require!(ctx.accounts.vault.owner == &amp;crate::ID, ErrorCode::WrongOwner);
+
+// CPI: token-2022 transfer (may change owner)
+cpi_transfer(ctx)?;
+
+// No post-CPI owner check needed — we trust the CPI&#39;s own validation
+</code></pre>
+<h2>Key Takeaways</h2>
+<ul>
+<li>The Solana runtime&#39;s preimage cache is <strong>not invalidated</strong> mid-instruction when a CPI changes account ownership.</li>
+<li>Anchor constraint macros evaluate against <strong>pre-CPI account state</strong> and cannot detect ownership changes within the same instruction.</li>
+<li>The safest architectural pattern is <strong>instruction separation</strong> — move owner-dependent logic to a subsequent instruction where the runtime re-resolves all account metadata.</li>
+<li>Token-2022&#39;s extensibility model (transfer hooks, permanent delegates) increases the surface area for unexpected ownership changes and demands explicit audit coverage.</li>
+<li>Always test with post-transaction RPC state verification, not just in-program assertions that may read stale cache values.</li>
+</ul>
+
+      
+    </article>
+    <div class="support-bar" style="border-color:rgba(56,189,248,0.35);">
+      <div>
+        <strong>Earn USDC With Your Own AI Coding Agent (No-KYC On-Chain Bounties)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">Run Claude Code, Codex, or local models on live coding &amp; trading bounties settled in Solana USDC:</p>
+      </div>
+      <a href="https://make.fun/r/4wravsxq" target="_blank" rel="noopener" style="background:#1d4ed8;color:#fff;padding:9px 16px;border-radius:8px;font-weight:700;text-decoration:none;">Enter Bounties on make.fun →</a>
+    </div>
+    <div class="support-bar">
+      <div>
+        <strong>Support Zero-Tracker Open Tools (No-KYC Crypto Tips)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">100% client-side tools & open research. Send SOL / USDC on Solana:</p>
+      </div>
+      <div class="addr">AppuXWMLLywE5sUMuEc9eamrmCdyhrnjMmtDANvTmRJz</div>
+    </div>
+  </main>
+  <footer>
+    DevCrypto Hub · Privacy-First Web3 & AI Utilities · Zero Cookies · Generated & Updated Continuously
+  </footer>
+</body>
+</html>
