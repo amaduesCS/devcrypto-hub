@@ -4,9 +4,9 @@
 
 ライブサイト: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah-limon.github.io/devcrypto-hub/feed.xml** | AIインデックス: **https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% ブラウザ完結・登録不要・Cookieゼロ。**854 個の開発者ツール**、**1139 本のセキュリティ・AI収益化ガイド**、**61 セットのロイヤリティフリー音源**を無料公開中。
+> 100% ブラウザ完結・登録不要・Cookieゼロ。**855 個の開発者ツール**、**1139 本のセキュリティ・AI収益化ガイド**、**61 セットのロイヤリティフリー音源**を無料公開中。
 
-## インタラクティブツール一覧 (854)
+## インタラクティブツール一覧 (855)
 - **[Solana Lamports, SOL & Priority Fee Calculator](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html)** (`Solana`) — Convert SOL to Lamports, estimate Solana compute unit priority fees in micro-lamports, and calculate USD cost instantly.
 - **[EVM Wei / Gwei / ETH & Gas Cost Calculator](https://shah-limon.github.io/devcrypto-hub/tools/evm-gas-calculator.html)** (`EVM / Solidity`) — Convert Wei, Gwei, and ETH accurately and estimate EIP-1559 Ethereum, Base, and Arbitrum transaction gas costs.
 - **[DeFi Impermanent Loss & APY/APR Compounding Calculator](https://shah-limon.github.io/devcrypto-hub/tools/defi-il-calculator.html)** (`DeFi Math`) — Simulate Uniswap v2/v3 / Raydium 50-50 liquidity pool impermanent loss vs HODL and compute exact daily compounding APY.
@@ -737,6 +737,7 @@
 - **[Jito MEV Sandwich Profit & Slippage Break-Even Calculator](https://shah-limon.github.io/devcrypto-hub/tools/defi-mev-jito-sandwich-profit-slippage-break.html)** (`DeFi`) — Client-side calculator for Solana Jito bundle sandwich profitability, accounting for tip, fees, slippage, and break-even price impact.
 - **[DeFi MEV Sandwich Profit & Slippage Calculator](https://shah-limon.github.io/devcrypto-hub/tools/defi-mev-builder-sandwich-profit-slippage-ca.html)** (`DeFi`) — Calculate optimal sandwich front-run size, victim slippage, and net MEV profit after gas and builder fees from AMM reserves and victim trade parameters.
 - **[Multi-Pool Liquidation Price Calculator (Aave / Compound / Morpho)](https://shah-limon.github.io/devcrypto-hub/tools/defi-liquidation-price-calculator-multi-lend.html)** (`DeFi`) — Calculate exact liquidation prices, liquidation penalties, and safe debt levels across Aave V3, Compound V3, and Morpho Blue pools with real-time health factor breakdowns.
+- **[DeFi Hack Postmortem Generator - Auto-classify Attack Vector](https://shah-limon.github.io/devcrypto-hub/tools/defi-hack-postmortem-generator.html)** (`Security`) — Input hack description, output structured postmortem with attack vector classification and Solidity fix pattern
 - **[DeFi DCA Gamification Reward Calculator](https://shah-limon.github.io/devcrypto-hub/tools/defi-gamify-dca.html)** (`DeFi`) — Simulate gamified DCA with loot-box rewards based on historical returns for engagement
 - **[Funding Rate Predicted Premium & Perp Basis Calculator](https://shah-limon.github.io/devcrypto-hub/tools/defi-funding-rate-predicted-premium-perpetua.html)** (`DeFi`) — Calculate predicted 8-hour funding rate payments, annualized APR from basis, and funding breakeven for perpetual futures positions using entry price, index price, open interest, and funding rate inputs.
 - **[Funding Rate Arbitrage Profit Calculator (Perp vs Spot)](https://shah-limon.github.io/devcrypto-hub/tools/defi-funding-rate-arbitrage-profit-calculato.html)** (`DeFi`) — Calculate real-time funding rate arbitrage profits between perpetual futures and spot markets, including position sizing, APR, and breakeven duration across multiple exchanges.
