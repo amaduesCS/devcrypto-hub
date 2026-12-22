@@ -6,7 +6,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 
 > 100% client-side developer calculators, smart contract security tools, x402 / MCP utilities, and royalty-free studio audio packs. Zero cookies, zero logins, zero trackers.
 
-## Interactive Tools (731 Live)
+## Interactive Tools (732 Live)
 | Tool | Category | Live Link |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -87,6 +87,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 | **VPS Cost per GB Calculator** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/vps-cost-per-gb-calculator.html) |
 | **VPS Cost-per-Token Calculator for AI Workloads** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/vps-cost-comparator.html) |
 | **VPS Cost Calculator for AI Fleets** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/vps-cost-calculator.html) |
+| **VPS vs CDN 决策工具** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/vps-cdn-decision.html) |
 | **Ultra TTS Generator - 0.7MB Offline Text-to-Speech** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/ultra-tts-generator.html) |
 | **UGC Bot Vote Detector & Trust Score Calculator** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/ugc-bot-vote-detector.html) |
 | **UbiquityOS GitHub Bounty Eligibility Checker — Scan Issues, Estimate Payout & PR Readiness** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/ubiquityos-bounty-eligibility-checker.html) |
