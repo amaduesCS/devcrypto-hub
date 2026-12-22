@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Solana CPI Caller Account Owner Deserialization Space Overflow and Borrow Mut Audit Checklist | DevCrypto Hub</title>
+  <meta name="description" content="When a CPI callee deserializes accounts provided by the caller, the account owner field may not match the expected program, allowing a malicious caller to pass an account owned by a different program whose data layout differs from what the callee expects—causing space overflow during deserialization or silent misinterpretation of account state. This audit checklist systematically verifies that every CPI-invoked instruction validates account ownership, enforces correct data length bounds before deserialization, and prevents RefCell double-borrow violations when the same account is both read and written across the CPI boundary." />
+  <link rel="canonical" href="https://shah-limon.github.io/devcrypto-hub/articles/solana-cpi-caller-account-owner-deserialization-space-overflow-borrow-mut-audit-checklist.html" />
+  <meta property="og:title" content="Solana CPI Caller Account Owner Deserialization Space Overflow and Borrow Mut Audit Checklist | DevCrypto Hub" />
+  <meta property="og:description" content="When a CPI callee deserializes accounts provided by the caller, the account owner field may not match the expected program, allowing a malicious caller to pass an account owned by a different program whose data layout differs from what the callee expects—causing space overflow during deserialization or silent misinterpretation of account state. This audit checklist systematically verifies that every CPI-invoked instruction validates account ownership, enforces correct data length bounds before deserialization, and prevents RefCell double-borrow violations when the same account is both read and written across the CPI boundary." />
+  <meta property="og:url" content="https://shah-limon.github.io/devcrypto-hub/articles/solana-cpi-caller-account-owner-deserialization-space-overflow-borrow-mut-audit-checklist.html" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Solana CPI Caller Account Owner Deserialization Space Overflow and Borrow Mut Audit Checklist | DevCrypto Hub" />
+  <meta name="twitter:description" content="When a CPI callee deserializes accounts provided by the caller, the account owner field may not match the expected program, allowing a malicious caller to pass an account owned by a different program whose data layout differs from what the callee expects—causing space overflow during deserialization or silent misinterpretation of account state. This audit checklist systematically verifies that every CPI-invoked instruction validates account ownership, enforces correct data length bounds before deserialization, and prevents RefCell double-borrow violations when the same account is both read and written across the CPI boundary." />
+  <link rel="alternate" type="application/rss+xml" title="DevCrypto Hub RSS" href="../feed.xml" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Solana CPI Caller Account Owner Deserialization Space Overflow and Borrow Mut Audit Checklist","description":"When a CPI callee deserializes accounts provided by the caller, the account owner field may not match the expected program, allowing a malicious caller to pass an account owned by a different program whose data layout differs from what the callee expects—causing space overflow during deserialization or silent misinterpretation of account state. This audit checklist systematically verifies that every CPI-invoked instruction validates account ownership, enforces correct data length bounds before deserialization, and prevents RefCell double-borrow violations when the same account is both read and written across the CPI boundary.","datePublished":"2026-12-22T08:13:03.811Z","author":{"@type":"Organization","name":"DevCrypto Research"},"url":"https://shah-limon.github.io/devcrypto-hub/articles/solana-cpi-caller-account-owner-deserialization-space-overflow-borrow-mut-audit-checklist.html"}</script>
+  <style>
+    :root { --bg:#0a0e17; --card:#111827; --card2:#192234; --border:#25324a; --text:#e5edf8; --muted:#93a4bd; --accent:#38bdf8; --green:#22c55e; --purple:#a855f7; --mono:ui-monospace,SFMono-Regular,Menlo,monospace; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; line-height:1.65; }
+    a { color:var(--accent); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    header { border-bottom:1px solid var(--border); background:rgba(10,14,23,0.92); backdrop-filter:blur(8px); position:sticky; top:0; z-index:10; }
+    .nav { max-width:1100px; margin:0 auto; padding:14px 20px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; }
+    .logo { font-weight:800; font-size:17px; color:var(--text); letter-spacing:-0.2px; }
+    .logo span { color:var(--accent); }
+    .nav-links { display:flex; gap:16px; flex-wrap:wrap; font-size:14px; font-weight:600; }
+    main { max-width:1100px; margin:0 auto; padding:26px 20px 60px; }
+    .hero { background:linear-gradient(135deg,#111a2e,#151428); border:1px solid var(--border); border-radius:14px; padding:28px; margin-bottom:24px; }
+    .hero h1 { font-size:28px; margin-bottom:8px; }
+    .hero p { color:var(--muted); max-width:740px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:16px; margin-top:16px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-direction:column; gap:8px; }
+    .card h2, .card h3 { font-size:16px; }
+    .card p { color:var(--muted); font-size:13.5px; }
+    .tag { display:inline-block; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700; background:rgba(56,189,248,0.12); color:var(--accent); border:1px solid rgba(56,189,248,0.3); }
+    .tag.green { background:rgba(34,197,94,0.12); color:var(--green); border-color:rgba(34,197,94,0.3); }
+    .tag.purple { background:rgba(168,85,247,0.12); color:var(--purple); border-color:rgba(168,85,247,0.3); }
+    .tool-box { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:22px; margin-top:16px; }
+    label { display:block; font-size:12px; font-weight:600; color:var(--muted); margin:10px 0 4px; }
+    input, select, textarea { width:100%; background:var(--card2); border:1px solid var(--border); color:var(--text); border-radius:8px; padding:10px 12px; font-family:var(--mono); font-size:13px; }
+    button { background:#1d4ed8; color:#fff; border:0; border-radius:8px; padding:9px 16px; font-weight:600; cursor:pointer; margin-top:10px; }
+    button:hover { background:#2563eb; }
+    .result-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px; margin-top:16px; }
+    .stat { background:var(--card2); border:1px solid var(--border); border-radius:8px; padding:12px; }
+    .stat .k { font-size:11px; color:var(--muted); text-transform:uppercase; }
+    .stat .v { font-size:20px; font-weight:700; font-family:var(--mono); color:var(--green); margin-top:4px; word-break:break-all; }
+    pre { background:#060910; border:1px solid var(--border); border-radius:8px; padding:14px; overflow-x:auto; margin:14px 0; font-family:var(--mono); font-size:12.5px; }
+    code { font-family:var(--mono); background:var(--card2); padding:2px 5px; border-radius:4px; font-size:12.5px; }
+    pre code { background:transparent; padding:0; }
+    article h1 { font-size:26px; margin-bottom:10px; }
+    article h2 { font-size:20px; margin:24px 0 10px; border-bottom:1px solid var(--border); padding-bottom:6px; }
+    article h3 { font-size:16px; margin:18px 0 8px; }
+    article p { margin-bottom:12px; color:#d4dfef; }
+    article ul { margin:0 0 14px 22px; color:#d4dfef; }
+    .ad-slot { margin:20px 0; text-align:center; }
+    .ad-placeholder { border:1px dashed var(--border); border-radius:10px; padding:16px; color:var(--muted); font-size:12px; background:rgba(255,255,255,0.02); }
+    .support-bar { margin-top:36px; background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; }
+    .addr { font-family:var(--mono); font-size:12px; background:var(--card2); padding:6px 10px; border-radius:6px; border:1px solid var(--border); word-break:break-all; }
+    footer { border-top:1px solid var(--border); padding:24px 20px; text-align:center; color:var(--muted); font-size:12.5px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <a class="logo" href="../index.html">Dev<span>Crypto</span> Hub</a>
+      <div class="nav-links">
+        <a href="../index.html#tools">Free Tools</a>
+        <a href="../articles/index.html">Security & AI Research</a>
+        <a href="../audio/index.html">Audio Packs</a>
+        <a href="../store/index.html" style="color:var(--green);">Pro Kits &amp; x402 API</a>
+        <a href="../feed.xml">RSS</a>
+      </div>
+    </div>
+  </header>
+  <main>
+    <div class="ad-slot ad-placeholder"><span>Privacy-First Crypto Sponsor Slot (A-Ads / Direct Sponsor — 0 trackers, 0 cookies)</span></div>
+    
+    <article>
+      <div style="margin-bottom:14px;"><span class="tag">Solana</span> <span style="color:var(--muted);font-size:12px;margin-left:8px;">2026-12-22 · By DevCrypto Research</span></div>
+      <h1>Solana CPI Caller Account Owner Deserialization Space Overflow and Borrow Mut Audit Checklist</h1>
+<h2>The Cross-Program Deserialization Attack Surface</h2>
+<p>When a Solana program invokes a Cross-Program Invocation (CPI), the callee receives raw <code>AccountInfo</code> structs that the caller constructs and passes through. The Solana runtime validates that accounts are signer-authorized and that the callee&#39;s own program ID matches the invoked program, but it does <strong>not</strong> enforce that the data inside each account was written by the callee itself. This gap creates a class of vulnerabilities where a malicious caller substitutes an account owned by a different program—whose data layout is entirely different—into the callee&#39;s deserialization path.</p>
+<p>The consequences range from <strong>space overflow panics</strong> (when the foreign account is shorter than the expected struct) to <strong>silent state corruption</strong> (when the foreign account is longer and the callee reads garbage bytes as valid fields). In the worst case, an attacker crafts a PDA owned by a token program with a layout that, when reinterpreted as the callee&#39;s account struct, yields an arbitrary balance or authority field.</p>
+<h2>Understanding the Deserialization Boundary</h2>
+<h3>How Account Data Reaches the Callee</h3>
+<p>Inside a Solana program, <code>AccountInfo</code> exposes two critical fields:</p>
+<pre><code>pub struct AccountInfo {
+    pub key: Pubkey,
+    pub is_signer: bool,
+    pub is_writable: bool,
+    pub lamports: Box&lt;RefCell&lt;u64&gt;&gt;,
+    pub data: Box&lt;RefCell&lt;&amp;mut [u8]&gt;&gt;,  // raw bytes, no type info
+    pub owner: Pubkey,
+    pub rent_epoch: Epoch,
+    // ...
+}
+</code></pre>
+<p>The <code>data</code> field is a raw byte slice. The <code>owner</code> field tells you which program created the account. Neither field is validated against a callee&#39;s expectations by the runtime. If the callee does:</p>
+<pre><code>let account_data: MyAccount = bytemuck::from_bytes(&amp;account.data.borrow());
+</code></pre>
+<p>...and the account is actually owned by a different program with a 16-byte layout while <code>MyAccount</code> is 128 bytes, you get either a panic or an out-of-bounds read depending on the deserialization library.</p>
+<h3>The Space Overflow Condition</h3>
+<p>Formally, let <code>S_expected</code> be the byte length of the struct the callee attempts to deserialize, and <code>S_actual</code> be <code>account.data.borrow().len()</code>. The vulnerability exists when:</p>
+<pre><code>S_actual &lt; S_expected
+</code></pre>
+<p>and the deserialization code does not guard against this. With <code>bytemuck::from_bytes</code>, this triggers a <code>FromBytesError</code> or slice length mismatch panic. With manual <code>unsafe</code> pointer casts, it produces undefined behavior—reading uninitialized memory as valid state.</p>
+<p>The inverse condition <code>S_actual &gt; S_expected</code> is equally dangerous: the callee silently ignores trailing bytes that may contain attacker-controlled data, and if the struct contains variable-length fields (e.g., a vector offset), the extra bytes can be interpreted as valid field boundaries.</p>
+<h2>Audit Checklist: Systematic Verification</h2>
+<h3>1. Owner Validation at the Callee Boundary</h3>
+<p>Every CPI callee must verify that each account it deserializes is owned by the expected program. This check must occur <strong>before</strong> any deserialization.</p>
+<pre><code>// VULNERABLE: no owner check
+pub fn process_transfer(ctx: Context&lt;Transfer&gt;) -&gt; Result&lt;()&gt; {
+    let vault_data: VaultState = bytemuck::from_bytes(&amp;ctx.accounts.vault.data.borrow());
+    // ...
+}
+
+// SECURE: enforce owner before deserialization
+pub fn process_transfer(ctx: Context&lt;Transfer&gt;) -&gt; Result&lt;()&gt; {
+    let expected_owner = crate::id();
+    require_keys_eq!(
+        ctx.accounts.vault.owner(),
+        expected_owner,
+        ErrorCode::InvalidAccountOwner
+    );
+    let vault_data: VaultState = bytemuck::from_bytes(&amp;ctx.accounts.vault.data.borrow());
+    // ...
+}
+</code></pre>
+<p>In Anchor-based programs, the <code>has = &lt;constraint&gt;</code> and <code>owner = &lt;program&gt;</code> constraints handle this automatically. <strong>Audit finding</strong>: grep for every <code>from_bytes</code>, <code>try_from_bytes</code>, <code>unpack</code>, or <code>deserialize</code> call in CPI-reachable entrypoints and verify an owner constraint exists upstream.</p>
+<h3>2. Data Length Bounds Enforcement</h3>
+<p>Before deserialization, assert the account data length matches the expected struct size exactly:</p>
+<pre><code>pub fn safe_deserialize&lt;T: Pod&gt;(account: &amp;AccountInfo) -&gt; Result&lt;T&gt; {
+    let data = account.data.borrow();
+    let expected_len = std::mem::size_of::&lt;T&gt;();
+    if data.len() != expected_len {
+        return err!(MyError::InvalidAccountDataLength);
+    }
+    Ok(bytemuck::from_bytes(&amp;data))
+}
+</code></pre>
+<p><strong>Audit rule</strong>: For every deserialization of a CPI-passed account, verify a length check exists. The check must be <code>==</code> (exact match), not <code>&gt;=</code>. A length of <code>&gt;=</code> allows trailing garbage to be silently ignored, which can hide corrupted state or enable reinitialization attacks.</p>
+<h3>3. RefCell Borrow Conflict Detection</h3>
+<p>The <code>data</code> field uses <code>RefCell&lt;&amp;mut [u8]&gt;</code>, which enforces Rust&#39;s aliasing rules at runtime. A double-borrow panic occurs when the same account is borrowed immutably twice, or borrowed immutably while a mutable borrow is active. This is especially dangerous across CPI boundaries because the caller may hold a borrow while the callee attempts its own.</p>
+<pre><code>// VULNERABLE: double immutable borrow across read-then-write
+pub fn process(ctx: Context&lt;State&gt;) -&gt; Result&lt;()&gt; {
+    let data = ctx.accounts.state.data.borrow();        // borrow #1 (immutable)
+    let current = parse_value(&amp;data);
+    // ... CPI call that writes to ctx.accounts.state ...
+    ctx.accounts.state.data.borrow_mut().copy_from(&amp;new_data); // PANIC: still borrowed
+    Ok(())
+}
+
+// SECURE: scope immutable borrows explicitly
+pub fn process(ctx: Context&lt;State&gt;) -&gt; Result&lt;()&gt; {
+    let current = {
+        let data = ctx.accounts.state.data.borrow();
+        parse_value(&amp;data)
+    }; // borrow dropped here
+    // ... CPI call ...
+    ctx.accounts.state.data.borrow_mut().copy_from(&amp;new_data); // OK
+    Ok(())
+}
+</code></pre>
+<p><strong>Audit pattern</strong>: Search for all <code>.data.borrow()</code> calls that are not enclosed in a scoped block <code>{ }</code> and where the same account is subsequently written to—either directly or via a nested CPI. Flag any instance where the immutable borrow&#39;s lifetime could extend past a write operation.</p>
+<h3>4. Caller-Constructed AccountInfo Injection</h3>
+<p>When a caller builds <code>CpiAccount</code> or <code>AccountMeta</code> manually (without Anchor&#39;s type-safe wrappers), it can specify any account key. The callee must treat all inputs as untrusted:</p>
+<p>| Check | Anchor Auto-Enforces | Manual CPI Requires |</p>
+<p>|-------|---------------------|-------------------|</p>
+<p>| Account owner matches program | Yes (<code>owner</code> constraint) | Manual <code>require!</code> |</p>
+<p>| Data length matches struct size | Partial (PDA seed check) | Manual <code>size_of</code> assert |</p>
+<p>| No double-borrow across CPI | No | Developer responsibility |</p>
+<p>| PDA signer derived correctly | Yes (<code>seeds</code> + <code>bump</code>) | Manual <code>try_find_program_address</code> |</p>
+<p>| Writable flag matches mutation intent | Yes (IDL constraint) | Manual verification |</p>
+<h2>Comparison: Vulnerable vs. Hardened Callee</h2>
+<pre><code>// VULNERABLE CALLEE — accepts any account, no validation
+#[program]
+pub mod insecure_vault {
+    pub fn withdraw(ctx: Context&lt;Withdraw&gt;, amount: u64) -&gt; Result&lt;()&gt; {
+        // No owner check, no length check
+        let vault: &amp;mut VaultData = &amp;mut ctx.accounts.vault.load_init()?;
+        vault.balance -= amount; // underflow if data is garbage
+        Ok(())
+    }
+}
+
+// HARDENED CALLEE — validates ownership and data integrity
+#[program]
+pub mod hardened_vault {
+    pub fn withdraw(ctx: Context&lt;Withdraw&gt;, amount: u64) -&gt; Result&lt;()&gt; {
+        // 1. Owner check (Anchor enforces via constraint)
+        // 2. Data length implicitly enforced by Anchor&#39;s AccountDeserialize
+        let vault: &amp;mut VaultData = &amp;mut ctx.accounts.vault.load()?;
+        
+        // 3. Scoped borrow for read, then mutate
+        require!(vault.balance &gt;= amount, VaultError::InsufficientFunds);
+        vault.balance -= amount;
+        
+        // 4. If manual CPI follows, ensure no lingering borrows
+        Ok(())
+    }
+}
+
+#[derive(Accounts)]
+pub struct Withdraw&lt;&#39;info&gt; {
+    #[account(
+        mut,
+        owner = crate::id(),  // explicit owner enforcement
+        constraint = vault_data.len() == 32  // explicit length check
+    )]
+    vault: AccountInfo&lt;&#39;info&gt;,
+}
+</code></pre>
+<h2>Summary of Audit Actions</h2>
+<p>1. <strong>Enumerate all CPI entrypoints</strong> in the callee program. For each, trace every account that reaches a deserialization call.</p>
+<p>2. <strong>Verify owner constraint</strong> exists for each deserialized account—either via Anchor constraint or manual <code>require_keys_eq!</code>.</p>
+<p>3. <strong>Assert exact data length</strong> (<code>== size_of::&lt;T&gt;()</code>) before every <code>from_bytes</code> or <code>unpack</code> call.</p>
+<p>4. <strong>Scope all immutable borrows</strong> in <code>{ }</code> blocks to prevent RefCell panics across subsequent mutable writes or nested CPIs.</p>
+<p>5. <strong>Test with adversarial accounts</strong>: construct test cases where the caller passes an account owned by a different program with mismatched data length. Verify the callee rejects the transaction with a clear error.</p>
+<p>The combination of missing owner checks and unguarded deserialization is among the most exploitable CPI vulnerabilities in Solana because the attack requires only a malicious caller contract—no special runtime privileges, no rent subsidy tricks, and no clock manipulation. Treat every CPI boundary as a trust boundary and validate accordingly.</p>
+<p>SUMMARY: Audit Solana CPI callees for missing account owner checks, data length overflows, and RefCell double-borrow panics with code examples and checklist.&lt;/think&gt;# Solana CPI Caller Account Owner Deserialization Space Overflow and Borrow Mut Audit Checklist</p>
+<h2>The Core Problem: Untrusted Account Data Crossing CPI Boundaries</h2>
+<p>When a Solana program invokes a Cross-Program Invocation (CPI), the callee receives <code>AccountInfo</code> structs that the caller constructs and passes in. The Solana runtime validates that accounts are owned by the expected program <strong>only if the callee&#39;s program explicitly declares that constraint</strong> (e.g., via Anchor&#39;s <code>has = </code> or manual <code>assert!</code> checks). However, when a callee blindly deserializes account data without verifying ownership and length, a malicious caller can substitute accounts owned by entirely different programs.</p>
+<p>This creates two distinct failure modes:</p>
+<p>1. <strong>Space overflow during deserialization</strong> — the callee attempts to read a struct larger than the actual account data, causing a panic or silent data corruption.</p>
+<p>2. <strong>Silent misinterpretation</strong> — the account data is long enough but the layout differs, causing the callee to read garbage fields as valid state.</p>
+<p>Additionally, when the same account is both read and written across the CPI boundary, <code>RefCell</code> double-borrow violations can cause runtime panics that are difficult to reproduce in integration tests.</p>
+<h2>Attack Vector: Malicious Caller Substitution</h2>
+<p>Consider a callee program that expects a vault account with a known layout:</p>
+<pre><code>// CALLEE: expects its own account type
+#[account]
+pub struct Vault {
+    pub authority: Pubkey,   // 32 bytes
+    pub amount: u64,         // 8 bytes
+    pub bump: [u8; 32],      // 32 bytes (note: should be u8, but shows real bugs)
+}
+// Total expected: 8 (discriminator) + 32 + 8 + 32 = 80 bytes
+</code></pre>
+<p>A malicious caller can pass an account owned by, say, the Token Program, whose data layout is completely different. If the callee uses <code>try_deserialize</code> without checking <code>owner</code>, the Anchor deserializer may succeed on a sufficiently large foreign account but interpret the bytes incorrectly.</p>
+<h3>The Length Mismatch Formula</h3>
+<p>For a given account, the deserialization safety condition is:</p>
+<pre><code>actual_data_len &gt;= expected_struct_size
+</code></pre>
+<p>Where:</p>
+<pre><code>expected_struct_size = DISCRIMINATOR_LEN + sum(field_sizes)
+</code></pre>
+<p>If <code>actual_data_len &lt; expected_struct_size</code>, the deserialization panics. If <code>actual_data_len &gt;= expected_struct_size</code> but the account is owned by a different program, the bytes are reinterpreted silently.</p>
+<h2>Audit Checklist Item 1: Verify Account Owner Before Deserialization</h2>
+<p>Every CPI-invoked instruction that deserializes accounts must assert ownership <strong>before</strong> any <code>try_deserialize</code> or manual byte parsing.</p>
+<pre><code>// VULNERABLE: No owner check before deserialization
+pub fn handler(ctx: Context&lt;Withdraw&gt;) -&gt; Result&lt;()&gt; {
+    let vault: &amp;Account&lt;Vault&gt; = &amp;ctx.accounts.vault;
+    // Malicious caller passes a Token account here — deserialization
+    // may succeed if data is long enough, but fields are garbage
+    let amount = vault.amount;
+    Ok(())
+}
+
+// SECURE: Explicit owner assertion before deserialization
+pub fn handler(ctx: Context&lt;Withdraw&gt;) -&gt; Result&lt;()&gt; {
+    // Anchor&#39;s #[account] constraint with `has = ` already checks this,
+    // but for manual CPI callees without Anchor:
+    let vault_info = &amp;ctx.accounts.vault.to_account_info();
+    assert_eq!(
+        vault_info.owner,
+        &amp;crate::id(),
+        &quot;Vault account must be owned by this program&quot;
+    );
+    
+    let vault: &amp;Account&lt;Vault&gt; = &amp;ctx.accounts.vault;
+    let amount = vault.amount;
+    Ok(())
+}
+</code></pre>
+<p><strong>Audit action</strong>: For every instruction handler reachable via CPI, grep for <code>try_deserialize</code>, <code>unpack</code>, <code>from_bytes</code>, or <code>Account::&lt;T&gt;::try_from</code>. Verify each is preceded by an owner check against the expected program ID.</p>
+<h2>Audit Checklist Item 2: Enforce Data Length Bounds</h2>
+<p>Even with correct ownership, a program can resize its accounts (via <code>realloc</code>). A stale or partially-initialized account may have insufficient data length.</p>
+<pre><code>// Manual deserialization with length guard
+fn safe_deserialize&lt;T: AnchorDeserialize&gt;(
+    account_info: &amp;AccountInfo,
+    expected_program: &amp;Pubkey,
+) -&gt; Result&lt;T&gt; {
+    // 1. Owner check
+    if account_info.owner != expected_program {
+        return Err(ProgramError::InvalidArgument.into());
+    }
+    
+    // 2. Length check before deserialization
+    let data = account_info.try_b
+</code></pre>
+
+      
+    </article>
+    <div class="support-bar" style="border-color:rgba(56,189,248,0.35);">
+      <div>
+        <strong>Earn USDC With Your Own AI Coding Agent (No-KYC On-Chain Bounties)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">Run Claude Code, Codex, or local models on live coding &amp; trading bounties settled in Solana USDC:</p>
+      </div>
+      <a href="https://make.fun/r/4wravsxq" target="_blank" rel="noopener" style="background:#1d4ed8;color:#fff;padding:9px 16px;border-radius:8px;font-weight:700;text-decoration:none;">Enter Bounties on make.fun →</a>
+    </div>
+    <div class="support-bar">
+      <div>
+        <strong>Support Zero-Tracker Open Tools (No-KYC Crypto Tips)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">100% client-side tools & open research. Send SOL / USDC on Solana:</p>
+      </div>
+      <div class="addr">AppuXWMLLywE5sUMuEc9eamrmCdyhrnjMmtDANvTmRJz</div>
+    </div>
+  </main>
+  <footer>
+    DevCrypto Hub · Privacy-First Web3 & AI Utilities · Zero Cookies · Generated & Updated Continuously
+  </footer>
+</body>
+</html>
