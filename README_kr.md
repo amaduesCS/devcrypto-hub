@@ -4,9 +4,9 @@
 
 라이브 사이트: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah-limon.github.io/devcrypto-hub/feed.xml** | AI 인덱스: **https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% 브라우저 로컬 실행 · 로그인/쿠키 없음. **545개 개발자 유틸리티**, **734개 보안·AI 수익화 가이드**, **25개 로열티 프리 오디오 팩** 무료 제공.
+> 100% 브라우저 로컬 실행 · 로그인/쿠키 없음. **546개 개발자 유틸리티**, **734개 보안·AI 수익화 가이드**, **25개 로열티 프리 오디오 팩** 무료 제공.
 
-## 무료 온라인 도구 (545개 라이브)
+## 무료 온라인 도구 (546개 라이브)
 - **[Solana Lamports, SOL & Priority Fee Calculator](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html)** (`Solana`) — Convert SOL to Lamports, estimate Solana compute unit priority fees in micro-lamports, and calculate USD cost instantly.
 - **[EVM Wei / Gwei / ETH & Gas Cost Calculator](https://shah-limon.github.io/devcrypto-hub/tools/evm-gas-calculator.html)** (`EVM / Solidity`) — Convert Wei, Gwei, and ETH accurately and estimate EIP-1559 Ethereum, Base, and Arbitrum transaction gas costs.
 - **[DeFi Impermanent Loss & APY/APR Compounding Calculator](https://shah-limon.github.io/devcrypto-hub/tools/defi-il-calculator.html)** (`DeFi Math`) — Simulate Uniswap v2/v3 / Raydium 50-50 liquidity pool impermanent loss vs HODL and compute exact daily compounding APY.
@@ -238,6 +238,7 @@
 - **[Perpetual Funding Rate PnL Calculator & Liquidation Distance Estimator](https://shah-limon.github.io/devcrypto-hub/tools/perp-funding-rate-calculator-liquidation-dis.html)** (`DeFi`) — Calculate cumulative perp funding rate payments, breakeven holding duration, and liquidation distance with cross-margin or isolated-margin logic directly in your browser.
 - **[Ollama MCP Server Tool Schema Compatibility Audit](https://shah-limon.github.io/devcrypto-hub/tools/ollama-mcp-server-tool-schema-compatibility-.html)** (`AI Agents`) — Audit local LLM tool-calling schemas against Ollama and MCP server expectations to catch unsupported JSON Schema constructs before runtime failures.
 - **[Ollama MCP Local Server Context Window Budget Audit](https://shah-limon.github.io/devcrypto-hub/tools/ollama-mcp-local-server-context-window-budge.html)** (`DevTools`) — Audit how much of your local LLM context window an MCP server's tool schemas and responses consume before hitting Ollama truncation.
+- **[Nostr Zap Revenue-per-Character Optimizer](https://shah-limon.github.io/devcrypto-hub/tools/nostr-zap-sats-per-character-creator-revenue.html)** (`DevTools`) — Calculate optimal content length and pricing for Nostr zaps by modeling sats-per-character economics across follower tiers to maximize daily Lightning revenue as a zero-KYC creator.
 - **[Nostr Zap Sats-Per-Byte Fee Efficiency Scorer](https://shah-limon.github.io/devcrypto-hub/tools/nostr-zap-sats-per-byte-fee-efficiency-score.html)** (`DevTools`) — Calculate the on-chain Lightning fee ratio of any Nostr zap payment to measure whether a receiver's LNURL clamp settings are creator-friendly or fee-prohibitive.
 - **[Nostr Zap Sats-per-Byte Content Pricing Calculator](https://shah-limon.github.io/devcrypto-hub/tools/nostr-zap-sats-per-byte-content-pricing-calc.html)** (`DevTools`) — Calculate optimal sat per byte pricing for Nostr paid content using NIP-04/NIP-17 encryption overhead, Lightning routing fees, and minimum zap thresholds to maximize creator revenue on Nostr.
 - **[Nostr Zap Sats/USD & Lightning Fee Estimator](https://shah-limon.github.io/devcrypto-hub/tools/nostr-zap-sats-per-bitcoin-dollar-lightning-.html)** (`DevTools`) — Calculate real USD value of zap sats, estimate Lightning routing fees, and determine optimal zap amounts for Nostr creators accounting for LNURL fee floors.
