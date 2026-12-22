@@ -6,7 +6,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 
 > 100% client-side developer calculators, smart contract security tools, x402 / MCP utilities, and royalty-free studio audio packs. Zero cookies, zero logins, zero trackers.
 
-## Interactive Tools (832 Live)
+## Interactive Tools (833 Live)
 | Tool | Category | Live Link |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -462,6 +462,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 | **MCP App Security Audit Report Generator** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/mcp-app-security-audit-report-generator.html) |
 | **MCP App Security Audit & Lead Generator** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/mcp-app-security-audit-lead-generator.html) |
 | **MCP App Revenue Simulator & Manifest-to-Earnings Calculator** | `x402` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/mcp-app-revenue-simulator.html) |
+| **MCP App Revenue Readiness Score Calculator & Monetization Gap Analyzer** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/mcp-app-revenue-readiness-score-calculator.html) |
 | **MCP App Permission Risk Scanner & Manifest Auditor** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/mcp-app-permission-risk-scanner.html) |
 | **MCP App Manifest & OAuth Scope Validator** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/mcp-app-manifest-validator.html) |
 | **MCP App Manifest Auditor & Permission Risk Scanner** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/mcp-app-manifest-auditor.html) |
