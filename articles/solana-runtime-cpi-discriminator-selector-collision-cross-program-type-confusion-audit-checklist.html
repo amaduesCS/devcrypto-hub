@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Solana CPI Discriminator Selector Collision: Cross-Program Instruction Data Type Confusion Audit Checklist | DevCrypto Hub</title>
+  <meta name="description" content="Anchor&#39;s 8-byte instruction discriminator is derived from the first 8 bytes of sha256(&quot;global:&quot; + instruction_name), creating a deterministic collision surface where two distinct instructions from different programs can share the same discriminator if names produce a hash prefix match. This audit checklist systematically covers how an attacker can craft CPI calls with instruction data that satisfies one program&#39;s discriminator check but deserializes as a different instruction variant in the target program, enabling unintended state mutations, bypassed access controls, or silent account reinitialization across CPI boundaries." />
+  <link rel="canonical" href="https://shah-limon.github.io/devcrypto-hub/articles/solana-runtime-cpi-discriminator-selector-collision-cross-program-type-confusion-audit-checklist.html" />
+  <meta property="og:title" content="Solana CPI Discriminator Selector Collision: Cross-Program Instruction Data Type Confusion Audit Checklist | DevCrypto Hub" />
+  <meta property="og:description" content="Anchor&#39;s 8-byte instruction discriminator is derived from the first 8 bytes of sha256(&quot;global:&quot; + instruction_name), creating a deterministic collision surface where two distinct instructions from different programs can share the same discriminator if names produce a hash prefix match. This audit checklist systematically covers how an attacker can craft CPI calls with instruction data that satisfies one program&#39;s discriminator check but deserializes as a different instruction variant in the target program, enabling unintended state mutations, bypassed access controls, or silent account reinitialization across CPI boundaries." />
+  <meta property="og:url" content="https://shah-limon.github.io/devcrypto-hub/articles/solana-runtime-cpi-discriminator-selector-collision-cross-program-type-confusion-audit-checklist.html" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Solana CPI Discriminator Selector Collision: Cross-Program Instruction Data Type Confusion Audit Checklist | DevCrypto Hub" />
+  <meta name="twitter:description" content="Anchor&#39;s 8-byte instruction discriminator is derived from the first 8 bytes of sha256(&quot;global:&quot; + instruction_name), creating a deterministic collision surface where two distinct instructions from different programs can share the same discriminator if names produce a hash prefix match. This audit checklist systematically covers how an attacker can craft CPI calls with instruction data that satisfies one program&#39;s discriminator check but deserializes as a different instruction variant in the target program, enabling unintended state mutations, bypassed access controls, or silent account reinitialization across CPI boundaries." />
+  <link rel="alternate" type="application/rss+xml" title="DevCrypto Hub RSS" href="../feed.xml" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Solana CPI Discriminator Selector Collision: Cross-Program Instruction Data Type Confusion Audit Checklist","description":"Anchor's 8-byte instruction discriminator is derived from the first 8 bytes of sha256(\"global:\" + instruction_name), creating a deterministic collision surface where two distinct instructions from different programs can share the same discriminator if names produce a hash prefix match. This audit checklist systematically covers how an attacker can craft CPI calls with instruction data that satisfies one program's discriminator check but deserializes as a different instruction variant in the target program, enabling unintended state mutations, bypassed access controls, or silent account reinitialization across CPI boundaries.","datePublished":"2026-12-22T01:03:06.566Z","author":{"@type":"Organization","name":"DevCrypto Research"},"url":"https://shah-limon.github.io/devcrypto-hub/articles/solana-runtime-cpi-discriminator-selector-collision-cross-program-type-confusion-audit-checklist.html"}</script>
+  <style>
+    :root { --bg:#0a0e17; --card:#111827; --card2:#192234; --border:#25324a; --text:#e5edf8; --muted:#93a4bd; --accent:#38bdf8; --green:#22c55e; --purple:#a855f7; --mono:ui-monospace,SFMono-Regular,Menlo,monospace; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; line-height:1.65; }
+    a { color:var(--accent); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    header { border-bottom:1px solid var(--border); background:rgba(10,14,23,0.92); backdrop-filter:blur(8px); position:sticky; top:0; z-index:10; }
+    .nav { max-width:1100px; margin:0 auto; padding:14px 20px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; }
+    .logo { font-weight:800; font-size:17px; color:var(--text); letter-spacing:-0.2px; }
+    .logo span { color:var(--accent); }
+    .nav-links { display:flex; gap:16px; flex-wrap:wrap; font-size:14px; font-weight:600; }
+    main { max-width:1100px; margin:0 auto; padding:26px 20px 60px; }
+    .hero { background:linear-gradient(135deg,#111a2e,#151428); border:1px solid var(--border); border-radius:14px; padding:28px; margin-bottom:24px; }
+    .hero h1 { font-size:28px; margin-bottom:8px; }
+    .hero p { color:var(--muted); max-width:740px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:16px; margin-top:16px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-direction:column; gap:8px; }
+    .card h2, .card h3 { font-size:16px; }
+    .card p { color:var(--muted); font-size:13.5px; }
+    .tag { display:inline-block; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700; background:rgba(56,189,248,0.12); color:var(--accent); border:1px solid rgba(56,189,248,0.3); }
+    .tag.green { background:rgba(34,197,94,0.12); color:var(--green); border-color:rgba(34,197,94,0.3); }
+    .tag.purple { background:rgba(168,85,247,0.12); color:var(--purple); border-color:rgba(168,85,247,0.3); }
+    .tool-box { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:22px; margin-top:16px; }
+    label { display:block; font-size:12px; font-weight:600; color:var(--muted); margin:10px 0 4px; }
+    input, select, textarea { width:100%; background:var(--card2); border:1px solid var(--border); color:var(--text); border-radius:8px; padding:10px 12px; font-family:var(--mono); font-size:13px; }
+    button { background:#1d4ed8; color:#fff; border:0; border-radius:8px; padding:9px 16px; font-weight:600; cursor:pointer; margin-top:10px; }
+    button:hover { background:#2563eb; }
+    .result-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px; margin-top:16px; }
+    .stat { background:var(--card2); border:1px solid var(--border); border-radius:8px; padding:12px; }
+    .stat .k { font-size:11px; color:var(--muted); text-transform:uppercase; }
+    .stat .v { font-size:20px; font-weight:700; font-family:var(--mono); color:var(--green); margin-top:4px; word-break:break-all; }
+    pre { background:#060910; border:1px solid var(--border); border-radius:8px; padding:14px; overflow-x:auto; margin:14px 0; font-family:var(--mono); font-size:12.5px; }
+    code { font-family:var(--mono); background:var(--card2); padding:2px 5px; border-radius:4px; font-size:12.5px; }
+    pre code { background:transparent; padding:0; }
+    article h1 { font-size:26px; margin-bottom:10px; }
+    article h2 { font-size:20px; margin:24px 0 10px; border-bottom:1px solid var(--border); padding-bottom:6px; }
+    article h3 { font-size:16px; margin:18px 0 8px; }
+    article p { margin-bottom:12px; color:#d4dfef; }
+    article ul { margin:0 0 14px 22px; color:#d4dfef; }
+    .ad-slot { margin:20px 0; text-align:center; }
+    .ad-placeholder { border:1px dashed var(--border); border-radius:10px; padding:16px; color:var(--muted); font-size:12px; background:rgba(255,255,255,0.02); }
+    .support-bar { margin-top:36px; background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; }
+    .addr { font-family:var(--mono); font-size:12px; background:var(--card2); padding:6px 10px; border-radius:6px; border:1px solid var(--border); word-break:break-all; }
+    footer { border-top:1px solid var(--border); padding:24px 20px; text-align:center; color:var(--muted); font-size:12.5px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <a class="logo" href="../index.html">Dev<span>Crypto</span> Hub</a>
+      <div class="nav-links">
+        <a href="../index.html#tools">Free Tools</a>
+        <a href="../articles/index.html">Security & AI Research</a>
+        <a href="../audio/index.html">Royalty-Free Audio Packs</a>
+        <a href="../feed.xml">RSS</a>
+      </div>
+    </div>
+  </header>
+  <main>
+    <div class="ad-slot ad-placeholder"><span>Privacy-First Crypto Sponsor Slot (A-Ads / Direct Sponsor — 0 trackers, 0 cookies)</span></div>
+    
+    <article>
+      <div style="margin-bottom:14px;"><span class="tag">Security</span> <span style="color:var(--muted);font-size:12px;margin-left:8px;">2026-12-22 · By DevCrypto Research</span></div>
+      <h1>Solana CPI Discriminator Selector Collision: Cross-Program Instruction Data Type Confusion Audit Checklist</h1>
+<h2>The Collision Surface Nobody Talks About</h2>
+<p>Anchor&#39;s instruction dispatch relies on an 8-byte discriminator computed as:</p>
+<pre><code>discriminator = sha256(&quot;global:&quot; + instruction_name)[0..8]
+</code></pre>
+<p>This means every Anchor instruction in the Solana ecosystem has a deterministic, publicly computable 8-byte prefix. When Program A performs a Cross-Program Invocation (CPI) to Program B, the runtime passes raw instruction data bytes. If the calling program constructs or forwards instruction data without validating that the target program&#39;s discriminator space is fully controlled, you get a <strong>type confusion</strong> vector: bytes that satisfy one program&#39;s discriminator check can deserialize as a completely different instruction variant in the target program.</p>
+<p>The collision probability for a random pair is approximately <code>1/2^64</code> — negligible in isolation. But the attack surface expands dramatically when:</p>
+<p>1. <strong>Instruction names follow predictable patterns</strong> (<code>initialize</code>, <code>update</code>, <code>process</code>, <code>execute</code>) across different protocols.</p>
+<p>2. <strong>A proxy or router program forwards arbitrary user-supplied instruction data</strong> to multiple downstream programs.</p>
+<p>3. <strong>Developers reuse serialized instruction structs</strong> across CPI boundaries without re-wrapping with the correct discriminator.</p>
+<h2>How CPI Discriminator Confusion Works in Practice</h2>
+<h3>The Mechanism</h3>
+<p>When you call <code>invoke(&amp;instruction)</code> or <code>Cpi::new()</code> in Anchor, the Solana runtime does <strong>not</strong> verify that the instruction data was constructed by the calling program. It only checks that the target program owns the accounts and that the instruction data is valid for deserialization by the target&#39;s IDL-defined instruction enum.</p>
+<pre><code>// Vulnerable pattern: Router forwards user bytes directly to target
+pub fn route_instruction(ctx: Context&lt;Route&gt;, user_data: Vec&lt;u8&gt;) -&gt; Result&lt;()&gt; {
+    let target_program_id = ctx.accounts.target_program.key();
+    
+    // Attacker controls user_data entirely
+    let cpi_instruction = Instruction {
+        program_id: target_program_id,
+        accounts: ctx.remaining_accounts.to_vec(),
+        data: user_data, // No discriminator validation!
+    };
+    
+    invoke(&amp;cpi_instruction, &amp;[/* accounts */])?;
+    Ok(())
+}
+</code></pre>
+<p>If the router&#39;s own instruction enum contains <code>Process { ... }</code> and the target program also has an instruction named <code>process</code>, both share the discriminator <code>sha256(&quot;global:process&quot;)[0..8]</code>. The attacker crafts <code>user_data</code> with that discriminator followed by serialized accounts that satisfy the target&#39;s <code>process</code> handler but semantically mean something different to the router&#39;s post-CPI accounting logic.</p>
+<h3>Concrete Collision Example</h3>
+<pre><code>// Program A (Router)
+sha256(&quot;global:execute&quot;) = 0x4f3a2b1c8e7d6f5a...
+
+// Program B (Vault)  
+sha256(&quot;global:execute&quot;) = 0x4f3a2b1c8e7d6f5a...  // Same hash!
+
+// Program C (Staking)
+sha256(&quot;global:process_instruction&quot;) = 0x9c2e1d4b7a3f8e6c...
+// Different — no collision
+</code></pre>
+<p>When two programs share the same instruction name, their discriminators are <strong>identical by construction</strong>. This is not a hash collision in the birthday-problem sense — it&#39;s a deterministic namespace collision.</p>
+<h2>The Audit Checklist</h2>
+<h3>Phase 1: Discriminator Namespace Mapping</h3>
+<p>| Check | Severity | Description |</p>
+<p>|-------|----------|-------------|</p>
+<p>| D-01 | Critical | Identify all programs that perform CPI to external targets. Map every discriminator the target accepts. |</p>
+<p>| D-02 | Critical | For each CPI call site, verify the instruction data is constructed internally, not forwarded from user input. |</p>
+<p>| D-03 | High | Check if the calling program and target program share instruction names (producing identical discriminators). |</p>
+<p>| D-04 | High | Verify that account constraints in the target program cannot be satisfied by accounts intended for the caller&#39;s post-CPI logic. |</p>
+<p>| D-05 | Medium | Audit any PDA derivation that uses the instruction discriminator as part of the seed — collisions produce shared PDA state. |</p>
+<h3>Phase 2: Data Flow Validation</h3>
+<pre><code>// SAFE: Discriminator is hardcoded, not user-controlled
+pub fn handler(ctx: Context&lt;Handler&gt;) -&gt; Result&lt;()&gt; {
+    let ix_data = &amp;[(INITIALIZE_DISCRIMINATOR), seed.to_le_bytes()].concat();
+    invoke(&amp;Instruction {
+        program_id: target_key,
+        accounts: vec![/* explicit accounts */],
+        data: ix_data.clone(),
+    }, &amp;accounts)?;
+    Ok(())
+}
+
+// UNSAFE: Discriminator derived from external input
+pub fn handler(ctx: Context&lt;Handler&gt;, instruction_name: String) -&gt; Result&lt;()&gt; {
+    let mut data = sha256(format!(&quot;global:{}&quot;, instruction_name).as_bytes());
+    data.truncate(8);
+    data.extend_from_slice(&amp;payload);
+    // Attacker chooses instruction_name → chooses discriminator
+    invoke(&amp;Instruction { data, .. }, &amp;accounts)?;
+    Ok(())
+}
+</code></pre>
+<h3>Phase 3: State Mutation Boundaries</h3>
+<p>For every CPI call that crosses a trust boundary, verify:</p>
+<p>1. <strong>Post-CPI invariants hold</strong> — The calling program&#39;s state assumptions about the target&#39;s state after CPI are not violated by an alternative instruction variant executing instead.</p>
+<p>2. <strong>Account reinitialization is gated</strong> — If the target has an <code>initialize</code> instruction with a matching discriminator, confirm the target&#39;s accounts already have a valid discriminator prefix (preventing silent reinit).</p>
+<p>3. <strong>Signer propagation is correct</strong> — The target program&#39;s access control checks (e.g., <code>has_one</code>, <code>signer</code>) are not satisfiable by the wrong set of signers when the discriminator maps to a different instruction variant.</p>
+<h2>Formula: Collision Probability Under Naming Conventions</h2>
+<p>Given a set of N deployed Anchor programs with instruction names drawn from a vocabulary of size V (common names like <code>initialize</code>, <code>update</code>, <code>process</code>), the expected number of discriminator collisions across all program pairs is:</p>
+<pre><code>E[collisions] ≈ (N choose 2) × (k / 2^64)
+</code></pre>
+<p>Where <code>k</code> is the number of shared instruction names between any pair. However, when names are <strong>deterministically identical</strong> (same string), the collision probability is exactly 1.0 — the discriminators are the same bytes. The real risk is not probabilistic collision but <strong>namespace reuse</strong>: two independent teams choosing <code>initialize</code> for their program.</p>
+<pre><code>// Probability that two random 8-byte discriminators collide:
+P(collision) = 1 / 2^64 ≈ 5.42 × 10^-20
+
+// Probability two programs share an instruction NAME:
+// In practice, for common verbs: P ≈ 0.15 - 0.40 per pair
+// This makes NAME collision the dominant attack vector.
+</code></pre>
+<h2>Remediation Patterns</h2>
+<p>1. <strong>Namespace your instruction names</strong>: Use <code>vault_initialize</code>, <code>router_process</code>, <code>staking_claim</code> — never bare <code>initialize</code>.</p>
+<p>2. <strong>Never forward raw instruction bytes across CPI</strong>: Always deserialize, validate, then re-serialize with a known discriminator.</p>
+<p>3. <strong>Assert target program ID before CPI</strong>: Use <code>Instruction { program_id: EXPECTED_ID, ... }</code> with a compile-time or config-stored key, not a user-supplied address.</p>
+<p>4. <strong>Add a CPI wrapper struct</strong>: Define an explicit enum in your calling program that maps 1:1 to target instructions, making the mapping auditable.</p>
+<pre><code>#[derive(AnchorSerialize, AnchorDeserialize)]
+pub enum TargetInstruction {
+    // Explicit mapping — no ambiguity
+    #[mirror] InitializeVault { amount: u64 },
+    #[mirror] ProcessDeposit { amount: u64 },
+}
+</code></pre>
+<h2>Conclusion</h2>
+<p>CPI discriminator collision is not a theoretical hash-breaking concern — it&#39;s a <strong>namespace design failure</strong> that becomes exploitable when instruction data flows across program boundaries without validation. Every audit involving cross-program instructions should include a discriminator mapping pass, and every protocol that accepts user-controlled instruction data for CPI forwarding should be treated as high-risk until proven otherwise.</p>
+<p>SUMMARY: Audit Solana CPI discriminator collisions where identical Anchor instruction names across programs enable type confusion, bypassed access controls, and unintended state mutations.&lt;/think&gt;# Solana CPI Discriminator Selector Collision: Cross-Program Instruction Data Type Confusion Audit Checklist</p>
+<h2>The Anchor Discriminator Mechanism</h2>
+<p>Anchor derives an 8-byte instruction discriminator using a deterministic hash:</p>
+<pre><code>discriminator = sha256(&quot;global:&quot; + instruction_name)[0..8]
+</code></pre>
+<p>This means every instruction in the Solana ecosystem has a predictable, publicly computable 8-byte prefix. The collision surface emerges when two distinct instructions from <strong>different programs</strong> produce the same 8-byte discriminator — not through birthday paradox (2^64 space makes that negligible), but through <strong>deliberate name reuse</strong> or <strong>namespace overlap</strong> in cross-program invocation contexts.</p>
+<p>The real danger: when Program A performs a CPI to Program B, the instruction data bytes are opaque to Program A&#39;s runtime. If Program A constructs instruction data that happens to satisfy Program B&#39;s discriminator check but semantically maps to a different handler, you get <strong>type confusion across CPI boundaries</strong>.</p>
+<h2>How Discriminator Collision Enables Type Confusion</h2>
+<h3>The Collision Formula</h3>
+<pre><code>collision_probability ≈ (n * (n-1)) / 2^(65)
+
+Where n = total registered instruction names across all programs
+</code></pre>
+<p>For 100,000 instructions ecosystem-wide, this is ~2.7 × 10^-14 — negligible randomly. But the attack vector is <strong>not random</strong>. An attacker can:</p>
+<p>1. Enumerate all known instruction names across programs</p>
+<p>2. Identify name collisions or near-collisions</p>
+<p>3. Craft CPI payloads where the outer program&#39;s discriminator check passes while the inner program deserializes a different variant</p>
+<h3>Realistic Attack Scenario</h3>
+<pre><code>// Program A: &quot;vault&quot; program expects this instruction
+#[program]
+pub mod vault {
+    pub fn transfer(ctx: Context&lt;Transfer&gt;, amount: u64) -&gt; Result&lt;()&gt; {
+        // Expects: discriminator || amount (8 bytes + 8 bytes)
+        let amount = ctx.accounts.instruction_data[8..16];
+        // ... transfer logic
+    }
+}
+
+// Program B: &quot;router&quot; program has a DIFFERENT instruction
+// that happens to share the same discriminator
+// sha256(&quot;global:transfer&quot;)[0..8] == sha256(&quot;global:transfer&quot;)[0..8]
+// (Same name = guaranteed collision)
+
+// Attacker crafts CPI from Program C:
+// Calls Program A&#39;s &quot;transfer&quot; but with data structured for
+// Program B&#39;s &quot;transfer&quot; handler interpretation
+let malicious_data = [
+    &amp;sha256(&quot;global:transfer&quot;)[0..8],  // Valid discriminator for BOTH
+    &amp;recipient_bytes,                    // Interpreted as &#39;amount&#39; by A
+    &amp;amount_bytes,                       // Ignored by A, used by B
+];
+</code></pre>
+<h3>The Router Bypass Pattern</h3>
+<p>More critically, consider <strong>proxy/router patterns</strong> where a single program dispatches to multiple targets:</p>
+<pre><code>// Vulnerable router pattern
+pub fn route_instruction(ctx: Context&lt;Route&gt;, target: Pubkey, data: Vec&lt;u8&gt;) -&gt; Result&lt;()&gt; {
+    // Router only checks that data[0..8] matches a known set
+    let discriminator = &amp;data[0..8];
+    
+    if KNOWN_DISCRIMINATORS.contains(discriminator) {
+        // Passes raw bytes to target — no re-validation of semantics
+        invoke(&amp;Instruction {
+            program_id: target,
+            accounts: ctx.remaining_accounts.to_vec(),
+            data: data.clone(),  // Raw bytes forwarded
+        }, &amp;[])?;
+    }
+    Ok(())
+}
+</code></pre>
+<p>An attacker can supply instruction data that satisfies the router&#39;s discriminator whitelist but causes the target program to deserialize into an unintended instruction variant.</p>
+<h2>Audit Checklist</h2>
+<h3>Phase 1: Discriminator Mapping</h3>
+<p>| Check | Risk Level | Description |</p>
+<p>|-------|-----------|-------------|</p>
+<p>| Enumerate all instruction names across interacting programs | High | Identify name collisions between programs in CPI call chains |</p>
+<p>| Verify discriminator uniqueness within each program | Critical | Ensure no two instructions in the same program share a discriminator (Anchor guarantees this, but manual IDL implementations may not) |</p>
+<p>| Map cross-program discriminator overlaps | High | For each CPI boundary, check if the target program&#39;s discriminator space overlaps with the caller&#39;s expected instruction set |</p>
+<p>| Check for generic/common instruction names | Medium | Names like <code>initialize</code>, <code>execute</code>, <code>process</code>, <code>update</code> are high-collision candidates |</p>
+<h3>Phase 2: CPI Data Flow Analysis</h3>
+<p>| Check | Risk Level | Description |</p>
+<p>|-------|-----------|-------------|</p>
+<p>| Trace instruction data origin | Critical | Is the data user-supplied, derived from on-chain state, or hardcoded? |</p>
+<p>| Validate deserialization assumptions | Critical | Does the target program assume specific byte layouts after the discriminator? |</p>
+<p>| Check for unchecked account constraints | High | Can the attacker supply accounts that satisfy one variant but trigger different logic in another? |</p>
+<p>| Verify PDA signing context | High | Does the target program verify the CPI caller&#39;s identity, or just the discriminator? |</p>
+<h3>Phase 3: State Mutation Boundaries</h3>
+<p>| Check | Risk Level | Description |</p>
+<p>|-------|-----------|-------------|</p>
+<p>| Identify silent reinitialization paths | Critical | Can a colliding discriminator cause account re-init in the target? |</p>
+<p>| Verify access control binding | Critical | Is access control tied to the discriminator alone, or also to account state? |</p>
+<p>| Check for partial state writes | High | Can type confusion cause a handler to write to accounts meant for a different operation? |</p>
+<p>| Validate event/log emission assumptions | Low | Do downstream indexers rely on discriminator-to-semantics mapping? |</p>
+<h2>Concrete Collision Detection Script</h2>
+<pre><code>// Detect potential discriminator collisions across instruction sets
+use sha2::{Sha256, Digest};
+
+fn compute_discriminator(instruction_name: &amp;str) -&gt; [u8; 8] {
+    let mut hasher = Sha256::new();
+    hasher.update(format!(&quot;global:{}&quot;, instruction_name).as_bytes());
+    let hash = hasher.finalize();
+    hash[..8].try_into().unwrap()
+}
+
+fn detect_collisions(program_a_instructions: &amp;[&amp;str], program_b_instructions: &amp;[&amp;str]) -&gt; Vec&lt;([u8; 8], &amp;str, &amp;str)&gt; {
+    let mut collisions = Vec::new();
+    for name_a in program_a_instructions {
+        let disc
+</code></pre>
+
+      
+    </article>
+    <div class="support-bar" style="border-color:rgba(56,189,248,0.35);">
+      <div>
+        <strong>Earn USDC With Your Own AI Coding Agent (No-KYC On-Chain Bounties)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">Run Claude Code, Codex, or local models on live coding &amp; trading bounties settled in Solana USDC:</p>
+      </div>
+      <a href="https://make.fun/r/4wravsxq" target="_blank" rel="noopener" style="background:#1d4ed8;color:#fff;padding:9px 16px;border-radius:8px;font-weight:700;text-decoration:none;">Enter Bounties on make.fun →</a>
+    </div>
+    <div class="support-bar">
+      <div>
+        <strong>Support Zero-Tracker Open Tools (No-KYC Crypto Tips)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">100% client-side tools & open research. Send SOL / USDC on Solana:</p>
+      </div>
+      <div class="addr">AppuXWMLLywE5sUMuEc9eamrmCdyhrnjMmtDANvTmRJz</div>
+    </div>
+  </main>
+  <footer>
+    DevCrypto Hub · Privacy-First Web3 & AI Utilities · Zero Cookies · Generated & Updated Continuously
+  </footer>
+</body>
+</html>
