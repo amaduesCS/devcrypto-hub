@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Solana Stake Program Delegation Warmup/Cooldown Withdrawal Race Condition Audit Checklist | DevCrypto Hub</title>
+  <meta name="description" content="Analyze how the Stake program&#39;s activation and deactivation epoch delays create exploitable windows where delegated stake can be simultaneously claimed for rewards and withdrawn, draining validator commission or staking pool payouts. Provide a systematic checklist covering staking pool implementations that fail to account for warmup/cooldown boundaries when computing available liquidity or when processing concurrent delegation and undelegation instructions in the same slot." />
+  <link rel="canonical" href="https://shah-limon.github.io/devcrypto-hub/articles/solana-stake-program-delegation-warmup-cooldown-withdrawal-race-audit-checklist.html" />
+  <meta property="og:title" content="Solana Stake Program Delegation Warmup/Cooldown Withdrawal Race Condition Audit Checklist | DevCrypto Hub" />
+  <meta property="og:description" content="Analyze how the Stake program&#39;s activation and deactivation epoch delays create exploitable windows where delegated stake can be simultaneously claimed for rewards and withdrawn, draining validator commission or staking pool payouts. Provide a systematic checklist covering staking pool implementations that fail to account for warmup/cooldown boundaries when computing available liquidity or when processing concurrent delegation and undelegation instructions in the same slot." />
+  <meta property="og:url" content="https://shah-limon.github.io/devcrypto-hub/articles/solana-stake-program-delegation-warmup-cooldown-withdrawal-race-audit-checklist.html" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Solana Stake Program Delegation Warmup/Cooldown Withdrawal Race Condition Audit Checklist | DevCrypto Hub" />
+  <meta name="twitter:description" content="Analyze how the Stake program&#39;s activation and deactivation epoch delays create exploitable windows where delegated stake can be simultaneously claimed for rewards and withdrawn, draining validator commission or staking pool payouts. Provide a systematic checklist covering staking pool implementations that fail to account for warmup/cooldown boundaries when computing available liquidity or when processing concurrent delegation and undelegation instructions in the same slot." />
+  <link rel="alternate" type="application/rss+xml" title="DevCrypto Hub RSS" href="../feed.xml" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Solana Stake Program Delegation Warmup/Cooldown Withdrawal Race Condition Audit Checklist","description":"Analyze how the Stake program's activation and deactivation epoch delays create exploitable windows where delegated stake can be simultaneously claimed for rewards and withdrawn, draining validator commission or staking pool payouts. Provide a systematic checklist covering staking pool implementations that fail to account for warmup/cooldown boundaries when computing available liquidity or when processing concurrent delegation and undelegation instructions in the same slot.","datePublished":"2026-12-22T09:15:22.840Z","author":{"@type":"Organization","name":"DevCrypto Research"},"url":"https://shah-limon.github.io/devcrypto-hub/articles/solana-stake-program-delegation-warmup-cooldown-withdrawal-race-audit-checklist.html"}</script>
+  <style>
+    :root { --bg:#0a0e17; --card:#111827; --card2:#192234; --border:#25324a; --text:#e5edf8; --muted:#93a4bd; --accent:#38bdf8; --green:#22c55e; --purple:#a855f7; --mono:ui-monospace,SFMono-Regular,Menlo,monospace; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; line-height:1.65; }
+    a { color:var(--accent); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    header { border-bottom:1px solid var(--border); background:rgba(10,14,23,0.92); backdrop-filter:blur(8px); position:sticky; top:0; z-index:10; }
+    .nav { max-width:1100px; margin:0 auto; padding:14px 20px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; }
+    .logo { font-weight:800; font-size:17px; color:var(--text); letter-spacing:-0.2px; }
+    .logo span { color:var(--accent); }
+    .nav-links { display:flex; gap:16px; flex-wrap:wrap; font-size:14px; font-weight:600; }
+    main { max-width:1100px; margin:0 auto; padding:26px 20px 60px; }
+    .hero { background:linear-gradient(135deg,#111a2e,#151428); border:1px solid var(--border); border-radius:14px; padding:28px; margin-bottom:24px; }
+    .hero h1 { font-size:28px; margin-bottom:8px; }
+    .hero p { color:var(--muted); max-width:740px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:16px; margin-top:16px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-direction:column; gap:8px; }
+    .card h2, .card h3 { font-size:16px; }
+    .card p { color:var(--muted); font-size:13.5px; }
+    .tag { display:inline-block; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700; background:rgba(56,189,248,0.12); color:var(--accent); border:1px solid rgba(56,189,248,0.3); }
+    .tag.green { background:rgba(34,197,94,0.12); color:var(--green); border-color:rgba(34,197,94,0.3); }
+    .tag.purple { background:rgba(168,85,247,0.12); color:var(--purple); border-color:rgba(168,85,247,0.3); }
+    .tool-box { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:22px; margin-top:16px; }
+    label { display:block; font-size:12px; font-weight:600; color:var(--muted); margin:10px 0 4px; }
+    input, select, textarea { width:100%; background:var(--card2); border:1px solid var(--border); color:var(--text); border-radius:8px; padding:10px 12px; font-family:var(--mono); font-size:13px; }
+    button { background:#1d4ed8; color:#fff; border:0; border-radius:8px; padding:9px 16px; font-weight:600; cursor:pointer; margin-top:10px; }
+    button:hover { background:#2563eb; }
+    .result-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px; margin-top:16px; }
+    .stat { background:var(--card2); border:1px solid var(--border); border-radius:8px; padding:12px; }
+    .stat .k { font-size:11px; color:var(--muted); text-transform:uppercase; }
+    .stat .v { font-size:20px; font-weight:700; font-family:var(--mono); color:var(--green); margin-top:4px; word-break:break-all; }
+    pre { background:#060910; border:1px solid var(--border); border-radius:8px; padding:14px; overflow-x:auto; margin:14px 0; font-family:var(--mono); font-size:12.5px; }
+    code { font-family:var(--mono); background:var(--card2); padding:2px 5px; border-radius:4px; font-size:12.5px; }
+    pre code { background:transparent; padding:0; }
+    article h1 { font-size:26px; margin-bottom:10px; }
+    article h2 { font-size:20px; margin:24px 0 10px; border-bottom:1px solid var(--border); padding-bottom:6px; }
+    article h3 { font-size:16px; margin:18px 0 8px; }
+    article p { margin-bottom:12px; color:#d4dfef; }
+    article ul { margin:0 0 14px 22px; color:#d4dfef; }
+    .ad-slot { margin:20px 0; text-align:center; }
+    .ad-placeholder { border:1px dashed var(--border); border-radius:10px; padding:16px; color:var(--muted); font-size:12px; background:rgba(255,255,255,0.02); }
+    .support-bar { margin-top:36px; background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; }
+    .addr { font-family:var(--mono); font-size:12px; background:var(--card2); padding:6px 10px; border-radius:6px; border:1px solid var(--border); word-break:break-all; }
+    footer { border-top:1px solid var(--border); padding:24px 20px; text-align:center; color:var(--muted); font-size:12.5px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <a class="logo" href="../index.html">Dev<span>Crypto</span> Hub</a>
+      <div class="nav-links">
+        <a href="../index.html#tools">Free Tools</a>
+        <a href="../articles/index.html">Security & AI Research</a>
+        <a href="../audio/index.html">Audio Packs</a>
+        <a href="../store/index.html" style="color:var(--green);">Pro Kits &amp; x402 API</a>
+        <a href="../feed.xml">RSS</a>
+      </div>
+    </div>
+  </header>
+  <main>
+    <div class="ad-slot ad-placeholder"><span>Privacy-First Crypto Sponsor Slot (A-Ads / Direct Sponsor — 0 trackers, 0 cookies)</span></div>
+    
+    <article>
+      <div style="margin-bottom:14px;"><span class="tag">Security</span> <span style="color:var(--muted);font-size:12px;margin-left:8px;">2026-12-22 · By DevCrypto Research</span></div>
+      <h1>Solana Stake Program Delegation Warmup/Cooldown Withdrawal Race Condition Audit Checklist</h1>
+<h2>Understanding the Epoch Boundary Problem</h2>
+<p>Solana&#39;s Stake program enforces asymmetric epoch delays on delegation state transitions. When a stake account is <strong>delegated</strong>, the activation does not take effect until the beginning of the next epoch. When a stake account is <strong>delegated and then deactivated</strong>, the deactivation does not take effect until the end of the current epoch plus one additional epoch boundary. These two delays—warmup and cooldown—create a multi-epoch window where the same lamports exist in contradictory logical states depending on which subsystem reads them.</p>
+<p>The core danger for staking pools and liquid staking protocols is this: <strong>reward distribution logic and withdrawal logic can observe inconsistent views of the same stake account within the same slot or across adjacent slots during epoch transitions.</strong> A user can simultaneously trigger a <code>Deactivate</code> instruction and have their stake counted in a reward snapshot, or a pool can compute available liquidity using <code>stake_activation_epoch</code> without accounting for the fact that recently-deactivated stake is still earning rewards until the cooldown completes.</p>
+<h2>The Epoch Delay Mechanics</h2>
+<p>The Stake program tracks state through the <code>Meta</code> and <code>Stake</code> structs stored in each stake account&#39;s data. The critical fields are:</p>
+<pre><code>struct StakeState {
+    meta: Meta {
+        rent_exempt_reserve: u64,
+        authorization: Authorization,
+        delegation: Option&lt;Delegation&gt;,
+    },
+    stake: Stake {
+        delegation: Delegation {
+            validator: Pubkey,
+            stake: u64,
+            activation_epoch: Epoch,  // When delegation became active
+            deactivation_epoch: Epoch, // Epoch::MAX if active
+        },
+        credits_observed: u64,
+    }
+}
+</code></pre>
+<p>The activation rule: when <code>DelegateStake</code> is called during epoch <code>E</code>, the <code>activation_epoch</code> is set to <code>E + 1</code>. The deactivation rule: when <code>Deactivate</code> is called during epoch <code>E</code>, the <code>deactivation_epoch</code> is set to <code>E + 1</code>, but the stake <strong>continues earning rewards</strong> until the end of epoch <code>E + 1</code>. This means a full two-epoch lifecycle exists between the instruction call and the point where rewards stop accruing.</p>
+<h2>The Race Condition Exploit Surface</h2>
+<h3>Exploit Vector 1: Double-Claim at Deactivation Boundary</h3>
+<p>A staking pool snapshots total stake at epoch boundary <code>E</code> to compute per-validator rewards. A user calls <code>Deactivate</code> during epoch <code>E</code>. The pool&#39;s snapshot includes this stake (correctly—it&#39;s still active). The pool then processes a withdrawal request in the same epoch, computing &quot;available&quot; balance as <code>total_stake - active_stake</code> where <code>active_stake</code> is read from on-chain state showing <code>deactivation_epoch = E + 1</code>. If the pool&#39;s internal accounting treats <code>deactivation_epoch &lt;= current_epoch</code> as inactive, the user&#39;s stake is counted as both <strong>reward-earning</strong> and <strong>withdrawable</strong>.</p>
+<pre><code># VULNERABLE: Pool computes available liquidity incorrectly
+def get_available_liquidity(stake_accounts, current_epoch):
+    available = 0
+    for acct in stake_accounts:
+        if acct.deactivation_epoch &lt;= current_epoch:
+            # BUG: This stake already earned rewards in this epoch&#39;s
+            # snapshot but is treated as &quot;free&quot; for withdrawal
+            available += acct.stake_lamports
+    return available
+</code></pre>
+<h3>Exploit Vector 2: Concurrent Delegation + Withdrawal in Same Slot</h3>
+<p>A user submits two instructions in one transaction: <code>DelegateStake</code> to validator A, and a pool-level withdrawal from validator B. The pool processes the withdrawal using the pre-delegation balance, but the reward distribution for the same epoch credits the newly-delegated stake to the user&#39;s account. The user extracted liquidity from one validator while simultaneously activating rewards on another.</p>
+<h3>Exploit Vector 3: Commission Drain via Rapid Re-delegation</h3>
+<p>A user delegates to a validator with high commission, waits for one epoch of activation, then immediately re-delegates to a lower-commission validator. The original validator&#39;s commission is earned on stake that was only active for one epoch, but the pool&#39;s reward accounting may have already redistributed that commission to the validator operator before the re-delegation takes effect.</p>
+<h2>Audit Checklist</h2>
+<p>| # | Check Item | Risk if Missing | Severity |</p>
+<p>|---|-----------|----------------|----------|</p>
+<p>| 1 | Pool uses <code>deactivation_epoch &gt; current_epoch + 1</code> (not <code>&gt;=</code>) to determine if stake is still reward-eligible | Double-claim of rewards and withdrawal | Critical |</p>
+<p>| 2 | Withdrawal processing reads <code>credits_observed</code> delta rather than raw lamport balance for payout computation | Overpayment from stale balance | High |</p>
+<p>| 3 | Reward snapshot epoch is strictly before any <code>Deactivate</code> instruction processed in the same slot | Stake counted in both reward and withdrawal | Critical |</p>
+<p>| 4 | Pool maintains a <code>cooldown_buffer</code> that excludes recently-deactivated stake from liquidity calculations for <code>N+1</code> epochs | Premature liquidity drain | High |</p>
+<p>| 5 | <code>DelegateStake</code> instructions are processed <strong>after</strong> withdrawal accounting in the same transaction batch | Concurrent delegation inflates reward base | Medium |</p>
+<p>| 6 | Pool validates that withdrawal amount ≤ <code>balance - (stake_still_active * epoch_weight)</code> where <code>epoch_weight</code> accounts for partial-epoch earning | Partial-epoch overpayment | High |</p>
+<p>| 7 | Re-delegation logic checks if previous epoch&#39;s rewards were already distributed before allowing validator switch | Commission leakage | Medium |</p>
+<p>| 8 | Pool uses <code>Clock::epoch</code> from the bank (not a cached value) for all epoch comparisons | Stale epoch during slot boundary | Medium |</p>
+<p>| 9 | Concurrent <code>Deactivate</code> + <code>Withdraw</code> instructions are serialized via PDA constraint or mutex account | Race condition in same slot | Critical |</p>
+<p>| 10 | Pool&#39;s <code>available_to_withdraw</code> formula subtracts stake with <code>activation_epoch == current_epoch</code> (not yet earning) | Overcounting available funds | High |</p>
+<h2>Correct Liquidity Computation Formula</h2>
+<p>A safe implementation must partition stake into three buckets at any given epoch <code>E</code>:</p>
+<pre><code>def compute_pool_liquidity(stake_accounts, current_epoch):
+    &quot;&quot;&quot;
+    Returns (withdrawable, locked_cooldown, earning) partition.
+    Stake is withdrawable ONLY if deactivation completed AND
+    rewards were already claimed in a prior distribution.
+    &quot;&quot;&quot;
+    withdrawable = 0
+    locked_cooldown = 0
+    earning = 0
+
+    for acct in stake_accounts:
+        activation = acct.activation_epoch
+        deactivation = acct.deactivation_epoch
+
+        if deactivation == Epoch::MAX:
+            # Fully active — earning rewards, NOT withdrawable
+            earning += acct.stake_lamports
+        elif deactivation == current_epoch:
+            # Deactivated THIS epoch — still earning until epoch end
+            # Locked for N+1 epochs, rewards pending
+            locked_cooldown += acct.stake_lamports
+        elif deactivation == current_epoch + 1:
+            # Cooldown period — NOT earning, but rewards not yet settled
+            # Must wait one more epoch for reward claim
+            locked_cooldown += acct.stake_lamports
+        else:
+            # Fully deactivated and settled — withdrawable
+            withdrawable += acct.stake_lamports
+
+    return withdrawable, locked_cooldown, earning
+</code></pre>
+<p>The invariant: <strong><code>withdrawable + locked_cooldown + earning == total_pool_stake</code></strong> must hold at all times, and no lamport may appear in both <code>withdrawable</code> and <code>earning</code> simultaneously.</p>
+<h2>Testing Strategy</h2>
+<p>For each checklist item, construct a test that:</p>
+<p>1. Establishes a known stake state at epoch boundary <code>E-1</code></p>
+<p>2. Executes the boundary instruction (<code>Delegate</code> or <code>Deactivate</code>) at epoch <code>E</code></p>
+<p>3. Immediately queries the pool&#39;s liquidity accounting</p>
+<p>4. Asserts the partition invariant holds and no double-counting occurs</p>
+<p>Use Solana&#39;s <code>Clock</code> sysvar manipulation (via bank forks in tests or Anchor&#39;s clock warp) to simulate adjacent epoch transitions within a single test suite. Pay particular attention to the slot where <code>Clock::epoch</code> increments—this is the exact moment where cached epoch values diverge from on-chain truth.</p>
+<h2>Summary of Critical Failure Mode</h2>
+<p>The fundamental audit principle: <strong>a stake account&#39;s lamports must never be simultaneously counted as reward-eligible and withdrawal-available.</strong> The epoch delay between <code>Deactivate</code> instruction execution and actual reward cessation is the window where this invariant is most likely violated. Every staking pool that reads <code>deactivation_epoch</code> without adding the <code>+1</code> safety margin is exploitable by a user who times their withdrawal to the epoch boundary.</p>
+<p>SUMMARY: Audit checklist for Solana stake program warmup/cooldown race conditions where delegated stake can be double-claimed for rewards and withdrawals simultaneously.&lt;/think&gt;# Solana Stake Program Delegation Warmup/Cooldown Withdrawal Race Condition Audit Checklist</p>
+<h2>The Epoch Boundary Problem</h2>
+<p>Solana&#39;s Stake program enforces asymmetric temporal boundaries on delegation state transitions. When stake is <strong>delegated</strong>, it enters a warmup phase where <code>activation_epoch</code> is set to <code>current_epoch + 1</code>. When stake is <strong>delegated and then deactivated</strong>, it enters a cooldown phase where <code>deactivation_epoch</code> is set to <code>current_epoch + 1</code>. These delays create exploitable windows where the same lamports exist in contradictory logical states depending on which subsystem reads them.</p>
+<p>The critical invariant violation: <strong>reward distribution logic and withdrawal logic can observe inconsistent views of the same stake account within the same slot or across adjacent slots during epoch transitions.</strong> A user can simultaneously trigger a <code>Deactivate</code> instruction and have their stake counted for rewards, or a pool can compute available liquidity using stale activation data.</p>
+<h2>Understanding the Stake Program Epoch Mechanics</h2>
+<p>The Stake program tracks state through the <code>Meta</code> and <code>Stake</code> structures within each stake account&#39;s data:</p>
+<pre><code>// Simplified from solana_program::stake::state
+pub struct Delegation {
+    pub validator: Pubkey,
+    pub stake: u64,
+    pub activation_epoch: Epoch,  // Epoch when delegation became effective
+    pub deactivation_epoch: Epoch, // Epoch::MAX if active, else cooldown epoch
+}
+
+pub enum StakeState {
+    Uninitialized,
+    Initialized(Meta),
+    Stake(Stake),      // Active delegation
+    Rewards(Rewards),  // Post-deactivation, awaiting withdrawal
+}
+</code></pre>
+<p>The temporal rules enforced by the runtime:</p>
+<p>| Action | Condition | Effect |</p>
+<p>|--------|-----------|--------|</p>
+<p>| <code>delegate</code> | <code>activation_epoch &gt;= current_epoch</code> | Stake activates at epoch boundary |</p>
+<p>| <code>deactivate</code> | <code>deactivation_epoch == Epoch::MAX</code> | Cooldown begins, stake frozen |</p>
+<p>| <code>withdraw</code> | <code>deactivation_epoch &lt; current_epoch</code> | Lamports become liquid |</p>
+<p>| <code>deactivate</code> (warmup) | <code>activation_epoch &gt; current_epoch</code> | Cancels pending activation |</p>
+<h2>The Race Condition Vector</h2>
+<h3>Exploit Scenario 1: Double-Claim at Deactivation Boundary</h3>
+<p>When a validator&#39;s stake is deactivated at epoch <code>N</code>, the stake continues earning rewards until the <strong>end</strong> of epoch <code>N+1</code>. However, a staking pool that computes available liquidity based on <code>deactivation_epoch &lt;= current_epoch</code> may treat the stake as withdrawable while the runtime still credits rewards to it.</p>
+<pre><code># VULNERABLE: Pool computes available liquidity incorrectly
+def get_available_liquidity(stake_accounts, current_epoch):
+    available = 0
+    for account in stake_accounts:
+        deactivation_epoch = account.delegation.deactivation_epoch
+        # BUG: This check passes during the cooldown epoch,
+        # but the stake is still earning rewards until epoch end
+        if deactivation_epoch &lt;= current_epoch:
+            available += account.stake_lamports
+    return available
+</code></pre>
+<p>The correct check must account for the fact that rewards are credited through the <strong>entire</strong> <code>deactivation_epoch</code>:</p>
+<pre><code># CORRECT: Account for full cooldown period
+def get_available_liquidity(stake_accounts, current_epoch):
+    available = 0
+    for account in stake_accounts:
+        deactivation_epoch = account.delegation.deactivation_epoch
+        # Stake is only truly liquid AFTER deactivation_epoch has passed
+        # i.e., current_epoch &gt; deactivation_epoch (strict inequality)
+        if deactivation_epoch != Epoch.MAX and current_epoch &gt; deactivation_epoch:
+            available += account.stake_lamports
+    return available
+</code></pre>
+<h3>Exploit Scenario 2: Concurrent Delegation and Undelegation in Same Slot</h3>
+<p>A user submits two instructions in a single transaction: <code>Deactivate</code> on stake account A, and <code>Delegate</code> on stake account B (same lamports, different accounts). If the pool processes these as independent operations without checking epoch boundaries, it may:</p>
+<p>1. Count account A&#39;s stake as &quot;deactivating&quot; (reducing available stake)</p>
+<p>2. Count account B&#39;s stake as &quot;activating&quot; (increasing available stake)</p>
+<p>3. Allow a withdrawal that double-counts the transition</p>
+<pre><code>Transaction atomicity ≠ logical consistency across epoch boundaries.
+</code></pre>
+<h3>Exploit Scenario 3: Commission Drain via Rapid Re-delegation</h3>
+<p>A staking pool allows users to switch validators. If the pool allows a user to <code>Deactivate</code> from Validator A and immediately <code>Delegate</code> to Validator B within the same epoch, and the pool&#39;s accounting credits the user with rewards from both validators during the transition window, the pool&#39;s commission revenue can be drained.</p>
+<p>The mathematical condition for the exploit:</p>
+<pre><code>exploitable_balance = Σ(stake_i) where:
+    deactivation_epoch_i == current_epoch  (still earning from old validator)
+    AND activation_epoch_j == current_epoch + 1  (earns from new validator next epoch)
+    AND pool_credit_i == pool_credit_j  (pool credits both)
+</code></pre>
+<h2>Audit Checklist</h2>
+<h3>Epoch Boundary Validation</h3>
+<ul>
+<li>[ ] <strong>Strict inequality on cooldown</strong>: Verify that liquidity calculations use <code>current_epoch &gt; deactivation_epoch</code> (not <code>&gt;=</code>) before marking stake as withdrawable</li>
+<li>[ ] <strong>Activation lag respected</strong>: Confirm that newly delegated stake is not counted toward available liquidity until <code>current_epoch &gt;= activation_epoch</code></li>
+<li>[ ] <strong>Epoch::MAX sentinel handled</strong>: Ensure code never compares against <code>Epoch::MAX</code> using arithmetic (overflow risk)</li>
+<li>[ ] <strong>Clock sysvar freshness</strong>: Verify the program reads <code>Clock</code> sysvar within the same transaction, not from a cached or stale account</li>
+</ul>
+<h3>Concurrent Instruction Processing</h3>
+<ul>
+<li>[ ] <strong>Same-transaction atomicity</strong>: Check that multiple stake instructions in one transaction are evaluated against the <strong>same</strong> epoch snapshot, not sequentially updated</li>
+<li>[ ] <strong>Cross-account consistency</strong>: If a user operates on multiple stake accounts pointing to the same validator, ensure aggregate calculations don&#39;t double-count warmup/cooldown states</li>
+<li>[ ]</li>
+</ul>
+
+      
+    </article>
+    <div class="support-bar" style="border-color:rgba(56,189,248,0.35);">
+      <div>
+        <strong>Earn USDC With Your Own AI Coding Agent (No-KYC On-Chain Bounties)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">Run Claude Code, Codex, or local models on live coding &amp; trading bounties settled in Solana USDC:</p>
+      </div>
+      <a href="https://make.fun/r/4wravsxq" target="_blank" rel="noopener" style="background:#1d4ed8;color:#fff;padding:9px 16px;border-radius:8px;font-weight:700;text-decoration:none;">Enter Bounties on make.fun →</a>
+    </div>
+    <div class="support-bar">
+      <div>
+        <strong>Support Zero-Tracker Open Tools (No-KYC Crypto Tips)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">100% client-side tools & open research. Send SOL / USDC on Solana:</p>
+      </div>
+      <div class="addr">AppuXWMLLywE5sUMuEc9eamrmCdyhrnjMmtDANvTmRJz</div>
+    </div>
+  </main>
+  <footer>
+    DevCrypto Hub · Privacy-First Web3 & AI Utilities · Zero Cookies · Generated & Updated Continuously
+  </footer>
+</body>
+</html>
