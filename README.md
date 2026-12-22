@@ -6,7 +6,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 
 > 100% client-side developer calculators, smart contract security tools, x402 / MCP utilities, and royalty-free studio audio packs. Zero cookies, zero logins, zero trackers.
 
-## Interactive Tools (540 Live)
+## Interactive Tools (541 Live)
 | Tool | Category | Live Link |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -102,6 +102,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 | **Solana Token-2022 Confidential Transfer Proof Verifier & Parameter Validator** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-token2022-confidential-transfer-proof.html) |
 | **Token-2022 Token Program Compatibility Checker** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-token2022-compatibility-checker-exten.html) |
 | **Token-2022 Account State Borsh Layout Visualizer & Extension Decoder** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-token2022-account-state-borsh-layout-.html) |
+| **Token-2022 Transfer Queue Throttling Drain Calculator** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-token-2022-transfer-queue-throttling-.html) |
 | **Token-2022 Transfer Fee Queue & Throttle Calculator** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-token-2022-transfer-queue-throttle-ca.html) |
 | **Token-2022 Transfer Hook Account Resolution Audit** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-token-2022-transfer-hook-account-reso.html) |
 | **Token-2022 Transfer Hook Account Resolution & PDA Seed Collision Auditor** | `Security` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-token-2022-transfer-hook-account-reso-e9y.html) |
