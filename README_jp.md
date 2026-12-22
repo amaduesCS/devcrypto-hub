@@ -4,9 +4,9 @@
 
 ライブサイト: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah-limon.github.io/devcrypto-hub/feed.xml** | AIインデックス: **https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% ブラウザ完結・登録不要・Cookieゼロ。**840 個の開発者ツール**、**1117 本のセキュリティ・AI収益化ガイド**、**57 セットのロイヤリティフリー音源**を無料公開中。
+> 100% ブラウザ完結・登録不要・Cookieゼロ。**841 個の開発者ツール**、**1117 本のセキュリティ・AI収益化ガイド**、**57 セットのロイヤリティフリー音源**を無料公開中。
 
-## インタラクティブツール一覧 (840)
+## インタラクティブツール一覧 (841)
 - **[Solana Lamports, SOL & Priority Fee Calculator](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html)** (`Solana`) — Convert SOL to Lamports, estimate Solana compute unit priority fees in micro-lamports, and calculate USD cost instantly.
 - **[EVM Wei / Gwei / ETH & Gas Cost Calculator](https://shah-limon.github.io/devcrypto-hub/tools/evm-gas-calculator.html)** (`EVM / Solidity`) — Convert Wei, Gwei, and ETH accurately and estimate EIP-1559 Ethereum, Base, and Arbitrum transaction gas costs.
 - **[DeFi Impermanent Loss & APY/APR Compounding Calculator](https://shah-limon.github.io/devcrypto-hub/tools/defi-il-calculator.html)** (`DeFi Math`) — Simulate Uniswap v2/v3 / Raydium 50-50 liquidity pool impermanent loss vs HODL and compute exact daily compounding APY.
@@ -709,6 +709,7 @@
 - **[DX Clock - Terminal World Clock for Ham Radio Operators](https://shah-limon.github.io/devcrypto-hub/tools/dx-clock.html)** (`DevTools`) — Client-side terminal-style world clock showing UTC, local time, and band propagation conditions for amateur radio operators
 - **[DraftBlind 盲选体育求解器](https://shah-limon.github.io/devcrypto-hub/tools/draftblind-solver.html)** (`DevTools`) — 客户端排列求解器，0.4ms内计算720种排列最优解
 - **[Douyin Mini-Station Interactive Game Template Generator](https://shah-limon.github.io/devcrypto-hub/tools/douyin-mini-station-game-template-generator.html)** (`AI Agents`) — Generate compliant interactive mini-game templates for Douyin Mini-Station with one click, ready for submission and monetization.
+- **[Distilled TTS Cost-Per-Character Benchmark](https://shah-limon.github.io/devcrypto-hub/tools/distilled-tts-cost-per-character-benchmark.html)** (`AI Agents`) — Compare monthly TTS costs across OpenAI, ElevenLabs, Kokoro, and Azure by character volume and latency tradeoffs.
 - **[Token Vesting Cliff & Linear Unlock Schedule Calculator](https://shah-limon.github.io/devcrypto-hub/tools/defi-token-vesting-cliff-schedule-calculator.html)** (`DeFi`) — Calculate token vesting schedules with cliff periods, linear unlocks, and TGE allocations to visualize and quantify emission timelines for DeFi tokenomics.
 - **[Stablecoin Depeg Probability & Historical Stress Test Calculator](https://shah-limon.github.io/devcrypto-hub/tools/defi-stablecoin-peg-depeg-historical-probabi.html)** (`DeFi`) — Calculate stablecoin depeg probability using historical deviation data, peg deviation history, and Monte Carlo simulation directly in your browser — no backend needed.
 - **[DeFi Protocol Risk Matrix - 跨协议集成风险评分卡](https://shah-limon.github.io/devcrypto-hub/tools/defi-protocol-risk-matrix.html)** (`DeFi`) — 输入协议名称和集成方式，输出基于已知事故模式的风险矩阵评分（源自Curve LlamaLend事件）
