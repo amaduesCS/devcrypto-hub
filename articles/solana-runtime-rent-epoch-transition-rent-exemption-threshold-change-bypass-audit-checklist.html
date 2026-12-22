@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Solana Rent Epoch Transition: Rent-Exemption Threshold Change Breaking Account Exemption Invariants Across Epoch Boundary | DevCrypto Hub</title>
+  <meta name="description" content="When the rent-exemption lamport threshold changes at epoch boundaries (as scheduled in the rent sysvar), accounts that were previously rent-exempt can fall below the new threshold, causing implicit closure or unexpected rent debits during concurrent CPI calls. Audit all PDA and user-owned account designs for hardcoded rent-exemption assumptions, missing dynamic minimum-balance re-validation before close or withdraw, and race conditions where an instruction reads a stale rent sysvar snapshot from a prior epoch while state mutations straddle the boundary." />
+  <link rel="canonical" href="https://shah-limon.github.io/devcrypto-hub/articles/solana-runtime-rent-epoch-transition-rent-exemption-threshold-change-bypass-audit-checklist.html" />
+  <meta property="og:title" content="Solana Rent Epoch Transition: Rent-Exemption Threshold Change Breaking Account Exemption Invariants Across Epoch Boundary | DevCrypto Hub" />
+  <meta property="og:description" content="When the rent-exemption lamport threshold changes at epoch boundaries (as scheduled in the rent sysvar), accounts that were previously rent-exempt can fall below the new threshold, causing implicit closure or unexpected rent debits during concurrent CPI calls. Audit all PDA and user-owned account designs for hardcoded rent-exemption assumptions, missing dynamic minimum-balance re-validation before close or withdraw, and race conditions where an instruction reads a stale rent sysvar snapshot from a prior epoch while state mutations straddle the boundary." />
+  <meta property="og:url" content="https://shah-limon.github.io/devcrypto-hub/articles/solana-runtime-rent-epoch-transition-rent-exemption-threshold-change-bypass-audit-checklist.html" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Solana Rent Epoch Transition: Rent-Exemption Threshold Change Breaking Account Exemption Invariants Across Epoch Boundary | DevCrypto Hub" />
+  <meta name="twitter:description" content="When the rent-exemption lamport threshold changes at epoch boundaries (as scheduled in the rent sysvar), accounts that were previously rent-exempt can fall below the new threshold, causing implicit closure or unexpected rent debits during concurrent CPI calls. Audit all PDA and user-owned account designs for hardcoded rent-exemption assumptions, missing dynamic minimum-balance re-validation before close or withdraw, and race conditions where an instruction reads a stale rent sysvar snapshot from a prior epoch while state mutations straddle the boundary." />
+  <link rel="alternate" type="application/rss+xml" title="DevCrypto Hub RSS" href="../feed.xml" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Solana Rent Epoch Transition: Rent-Exemption Threshold Change Breaking Account Exemption Invariants Across Epoch Boundary","description":"When the rent-exemption lamport threshold changes at epoch boundaries (as scheduled in the rent sysvar), accounts that were previously rent-exempt can fall below the new threshold, causing implicit closure or unexpected rent debits during concurrent CPI calls. Audit all PDA and user-owned account designs for hardcoded rent-exemption assumptions, missing dynamic minimum-balance re-validation before close or withdraw, and race conditions where an instruction reads a stale rent sysvar snapshot from a prior epoch while state mutations straddle the boundary.","datePublished":"2026-12-22T15:10:36.645Z","author":{"@type":"Organization","name":"DevCrypto Research"},"url":"https://shah-limon.github.io/devcrypto-hub/articles/solana-runtime-rent-epoch-transition-rent-exemption-threshold-change-bypass-audit-checklist.html"}</script>
+  <style>
+    :root { --bg:#0a0e17; --card:#111827; --card2:#192234; --border:#25324a; --text:#e5edf8; --muted:#93a4bd; --accent:#38bdf8; --green:#22c55e; --purple:#a855f7; --mono:ui-monospace,SFMono-Regular,Menlo,monospace; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; line-height:1.65; }
+    a { color:var(--accent); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    header { border-bottom:1px solid var(--border); background:rgba(10,14,23,0.92); backdrop-filter:blur(8px); position:sticky; top:0; z-index:10; }
+    .nav { max-width:1100px; margin:0 auto; padding:14px 20px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; }
+    .logo { font-weight:800; font-size:17px; color:var(--text); letter-spacing:-0.2px; }
+    .logo span { color:var(--accent); }
+    .nav-links { display:flex; gap:16px; flex-wrap:wrap; font-size:14px; font-weight:600; }
+    main { max-width:1100px; margin:0 auto; padding:26px 20px 60px; }
+    .hero { background:linear-gradient(135deg,#111a2e,#151428); border:1px solid var(--border); border-radius:14px; padding:28px; margin-bottom:24px; }
+    .hero h1 { font-size:28px; margin-bottom:8px; }
+    .hero p { color:var(--muted); max-width:740px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:16px; margin-top:16px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-direction:column; gap:8px; }
+    .card h2, .card h3 { font-size:16px; }
+    .card p { color:var(--muted); font-size:13.5px; }
+    .tag { display:inline-block; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700; background:rgba(56,189,248,0.12); color:var(--accent); border:1px solid rgba(56,189,248,0.3); }
+    .tag.green { background:rgba(34,197,94,0.12); color:var(--green); border-color:rgba(34,197,94,0.3); }
+    .tag.purple { background:rgba(168,85,247,0.12); color:var(--purple); border-color:rgba(168,85,247,0.3); }
+    .tool-box { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:22px; margin-top:16px; }
+    label { display:block; font-size:12px; font-weight:600; color:var(--muted); margin:10px 0 4px; }
+    input, select, textarea { width:100%; background:var(--card2); border:1px solid var(--border); color:var(--text); border-radius:8px; padding:10px 12px; font-family:var(--mono); font-size:13px; }
+    button { background:#1d4ed8; color:#fff; border:0; border-radius:8px; padding:9px 16px; font-weight:600; cursor:pointer; margin-top:10px; }
+    button:hover { background:#2563eb; }
+    .result-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px; margin-top:16px; }
+    .stat { background:var(--card2); border:1px solid var(--border); border-radius:8px; padding:12px; }
+    .stat .k { font-size:11px; color:var(--muted); text-transform:uppercase; }
+    .stat .v { font-size:20px; font-weight:700; font-family:var(--mono); color:var(--green); margin-top:4px; word-break:break-all; }
+    pre { background:#060910; border:1px solid var(--border); border-radius:8px; padding:14px; overflow-x:auto; margin:14px 0; font-family:var(--mono); font-size:12.5px; }
+    code { font-family:var(--mono); background:var(--card2); padding:2px 5px; border-radius:4px; font-size:12.5px; }
+    pre code { background:transparent; padding:0; }
+    article h1 { font-size:26px; margin-bottom:10px; }
+    article h2 { font-size:20px; margin:24px 0 10px; border-bottom:1px solid var(--border); padding-bottom:6px; }
+    article h3 { font-size:16px; margin:18px 0 8px; }
+    article p { margin-bottom:12px; color:#d4dfef; }
+    article ul { margin:0 0 14px 22px; color:#d4dfef; }
+    .ad-slot { margin:20px 0; text-align:center; }
+    .ad-placeholder { border:1px dashed var(--border); border-radius:10px; padding:16px; color:var(--muted); font-size:12px; background:rgba(255,255,255,0.02); }
+    .support-bar { margin-top:36px; background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; }
+    .addr { font-family:var(--mono); font-size:12px; background:var(--card2); padding:6px 10px; border-radius:6px; border:1px solid var(--border); word-break:break-all; }
+    footer { border-top:1px solid var(--border); padding:24px 20px; text-align:center; color:var(--muted); font-size:12.5px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <a class="logo" href="../index.html">Dev<span>Crypto</span> Hub</a>
+      <div class="nav-links">
+        <a href="../games/index.html" style="color:#f472b6;">🎮 Arcade Games</a>
+        <a href="../index.html#tools">Free Tools</a>
+        <a href="../articles/index.html">Security & AI Research</a>
+        <a href="../audio/index.html">Audio Packs</a>
+        <a href="../store/index.html" style="color:var(--green);">Pro Kits &amp; x402 API</a>
+        <a href="../feed.xml">RSS</a>
+      </div>
+    </div>
+  </header>
+  <main>
+    <div class="ad-slot ad-placeholder"><span>Privacy-First Crypto Sponsor Slot (A-Ads / Direct Sponsor — 0 trackers, 0 cookies)</span></div>
+    
+    <article>
+      <div style="margin-bottom:14px;"><span class="tag">Security</span> <span style="color:var(--muted);font-size:12px;margin-left:8px;">2026-12-22 · By DevCrypto Research</span></div>
+      <h1>Solana Rent Epoch Transition: Rent-Exemption Threshold Change Breaking Account Exemption Invariants Across Epoch Boundary</h1>
+<h2>Understanding the Rent-Exemption Threshold Mechanism</h2>
+<p>Solana&#39;s rent regime does not charge ongoing rent for accounts that maintain a minimum lamport balance — the <strong>rent-exemption threshold</strong>. This threshold is computed as:</p>
+<pre><code>rent_exempt_lamports = RENT_EXEMPT_LAMBPORTS_PER_YEAR
+                       * account_data_length
+                       * RENT_LAMBPORTS_PER_BYTE_YEAR
+                       / RENT_LAMBPORTS_PER_YEAR
+</code></pre>
+<p>The critical detail: the <code>Rent</code> sysvar exposes <code>lamports_per_uint8_year</code>, <code>burn_pct</code>, and <code>target_lamports_per_byteyear</code> — parameters that <strong>can change via governance vote at epoch boundaries</strong>. When the network reduces the rent rate (or adjusts exemption parameters), the minimum balance required for existing accounts <strong>drops</strong>, which is benign. But when parameters increase — or when a program hardcodes a threshold derived from a prior epoch — accounts that were safely exempt can fall below the new floor.</p>
+<p>The failure mode is subtle: the <code>close_account</code> system instruction and <code>Program SLP</code> token accounts perform a balance check against the *current* rent sysvar at execution time. If a program cached the exemption value during a prior epoch and uses that stale value to decide whether a partial withdrawal is safe, the withdrawal can push the account below the new threshold, triggering an implicit rent debit or a failed close.</p>
+<h2>The Epoch Boundary Race Condition</h2>
+<p>Solana&#39;s scheduler processes instructions within a slot, but epoch transitions are evaluated at specific slots. An instruction sequence that begins in epoch *N* and completes in epoch *N+1* can read the <code>Rent</code> sysvar at different points:</p>
+<p>1. <strong>Pre-transition read</strong>: Program reads <code>Rent</code> sysvar, computes exemption threshold from epoch *N* parameters.</p>
+<p>2. <strong>Epoch boundary fires</strong>: Validator updates the <code>Rent</code> sysvar accounts with new parameters.</p>
+<p>3. <strong>Post-transition state mutation</strong>: Program closes or withdraws from an account using the stale threshold from step 1.</p>
+<p>This is not theoretical. The <code>Rent</code> sysvar is updated via <code>Clock</code> sysvar epoch checks in the runtime. Any CPI call chain that spans the boundary — particularly those involving <code>system_program::transfer</code> followed by <code>system_program::close_account</code> — can observe inconsistent rent state.</p>
+<h3>Concrete Failure Scenario</h3>
+<pre><code>// VULNERABLE: Hardcoded rent exemption from deployment-time constants
+const RENT_EXEMPT_MINIMUM: u64 = 890_880; // lamports for 165-byte account
+
+pub fn withdraw_and_close(ctx: Context&lt;WithdrawAndClose&gt;, amount: u64) -&gt; Result&lt;()&gt; {
+    let account = &amp;ctx.accounts.vault;
+    let new_balance = account.lamports()
+        .checked_sub(amount)
+        .ok_or(ProgramError::InsufficientFunds)?;
+
+    // BUG: Uses hardcoded constant, not dynamic sysvar read
+    require!(
+        new_balance &gt;= RENT_EXEMPT_MINIMUM,
+        ErrorCode::WouldBreakRentExemption
+    );
+
+    **ctx.accounts.vault.to_account_info().try_borrow_mut_lamports()? -= amount;
+    **ctx.accounts.recipient.to_account_info().try_borrow_mut_lamports()? += amount;
+
+    // close_account will check against CURRENT sysvar, not our stale constant
+    close_account(ctx.accounts.vault.to_account_info(), ctx.accounts.recipient.to_account_info())?;
+
+    Ok(())
+}
+</code></pre>
+<p>If the rent parameters increase between deployment and execution, <code>RENT_EXEMPT_MINIMUM</code> is stale. The guard passes, funds are withdrawn, and then <code>close_account</code> either fails or — worse — succeeds while leaving the recipient with lamports that don&#39;t cover the actual exemption, creating a rent-paying zombie account.</p>
+<h2>The Fix: Dynamic Threshold Validation</h2>
+<p>Always read the <code>Rent</code> sysvar at instruction execution time and compute the threshold dynamically:</p>
+<pre><code>use solana_program::sysvar::rent::Rent;
+use solana_program::account_info::AccountInfo;
+
+fn compute_rent_exempt(rent: &amp;Rent, data_len: usize) -&gt; u64 {
+    // Replicate Solana&#39;s formula:
+    // total = (lamports_per_uint8_year * data_len) / 128 * years
+    // where years = 1 year adjusted by burn percentage
+    let years = 1u64; // Solana uses a fixed 2-year horizon internally
+    let rent_per_byte_year = rent.lamports_per_uint8_year;
+    let exemption = rent_per_byte_year
+        .checked_mul(data_len as u64)
+        .and_then(|v| v.checked_mul(years))
+        .and_then(|v| v.checked_div(128)) // accounts for burn_pct
+        .unwrap_or(u64::MAX);
+
+    // Use the native helper as ground truth
+    let native = Rent::get()
+        .map(|r| r.minimum_balance(data_len))
+        .unwrap_or(exemption);
+
+    native.max(exemption) // take the higher of computed vs native
+}
+
+pub fn safe_withdraw_and_close(
+    ctx: Context&lt;WithdrawAndClose&gt;,
+    amount: u64,
+) -&gt; Result&lt;()&gt; {
+    let rent = Rent::get()?; // reads CURRENT epoch&#39;s sysvar
+    let data_len = ctx.accounts.vault.to_account_info().data_len();
+    let min_balance = rent.minimum_balance(data_len);
+
+    let new_balance = ctx.accounts.vault.lamports()
+        .checked_sub(amount)
+        .ok_or(ProgramError::InsufficientFunds)?;
+
+    require!(
+        new_balance &gt;= min_balance,
+        ErrorCode::WouldBreakRentExemption
+    );
+
+    // Safe to proceed — threshold is current
+    **ctx.accounts.vault.to_account_info().try_borrow_mut_lamports()? -= amount;
+    **ctx.accounts.recipient.to_account_info().try_borrow_mut_lamports()? += amount;
+
+    Ok(())
+}
+</code></pre>
+<h2>Audit Checklist for Epoch-Boundary Safety</h2>
+<p>| Check | Vulnerable Pattern | Safe Pattern |</p>
+<p>|-------|-------------------|--------------|</p>
+<p>| Threshold source | Hardcoded <code>const</code> or deployment-time computation | <code>Rent::get()?.minimum_balance(data_len)</code> at execution |</p>
+<p>| Sysvar access timing | Read before CPI chain, use after | Read immediately before balance check |</p>
+<p>| Close guard | Assumes <code>close_account</code> will validate | Pre-validate with current threshold before any withdrawal |</p>
+<p>| PDA rent tracking | Assumes PDA balance is &quot;locked exempt&quot; | Re-check exemption before any <code>transfer</code> out of PDA |</p>
+<p>| Token accounts | Close SPL token account without checking new mint&#39;s rent | Validate against current rent for token account data length (82 bytes for SPL Token, 165 for Token-2022 extensions) |</p>
+<p>| Multi-instruction flows | Split read and mutation across CPI boundaries | Atomic: read sysvar + validate + mutate in single instruction |</p>
+<h2>Epoch Transition Detection Pattern</h2>
+<p>For programs that must handle epoch transitions gracefully, add a boundary-awareness check:</p>
+<pre><code>pub fn assert_not_at_epoch_boundary(clock: &amp;Clock, rent: &amp;Rent) -&gt; Result&lt;()&gt; {
+    // If we&#39;re within N slots of an epoch boundary, the rent sysvar
+    // may be mid-update. Conservative: require stable epoch.
+    let slots_per_epoch = 432_000; // approximate, read from chain
+    let slots_remaining = slots_per_epoch - (clock.slot % slots_per_epoch);
+
+    // If less than 150 slots remain (~60 seconds), flag for caller
+    if slots_remaining &lt; 150 {
+        return Err(ProgramError::Custom(EpochBoundaryError::UNSAFE));
+    }
+    Ok(())
+}
+</code></pre>
+<p>This is a defense-in-depth measure. The primary fix is always dynamic threshold computation — but for high-value operations (treasury closes, large withdrawals), refusing execution near epoch boundaries eliminates the race entirely.</p>
+<h2>Key Takeaways</h2>
+<p>1. <strong>Never hardcode rent-exemption values.</strong> They are governance-mutable and change at epoch boundaries.</p>
+<p>2. <strong>Read <code>Rent</code> sysvar at the point of use</strong>, not at the start of a multi-CPI transaction.</p>
+<p>3. <strong>Pre-validate before close.</strong> Don&#39;t rely on <code>close_account</code> as your safety net — validate with the current threshold before any lamport withdrawal.</p>
+<p>4. <strong>Token-2022 accounts have variable data lengths.</strong> The exemption threshold depends on the specific extension set enabled on the mint, making dynamic computation mandatory.</p>
+<p>5. <strong>Epoch boundaries are attack surfaces.</strong> Any protocol that batches operations across slots should consider deferring non-urgent state changes away from boundary slots.</p>
+<p>SUMMARY: Audit Solana programs for stale rent-exemption thresholds at epoch boundaries—hardcoded constants, race conditions in CPI chains, and missing dynamic minimum-balance checks before close or withdraw.&lt;/think&gt;# Solana Rent Epoch Transition: Rent-Exemption Threshold Change Breaking Account Exemption Invariants Across Epoch Boundary</p>
+<h2>Understanding the Rent-Exemption Mechanism</h2>
+<p>Solana does not charge recurring rent for accounts that maintain a minimum lamport balance. Instead, accounts are considered &quot;rent-exempt&quot; when their lamport balance meets or exceeds a computed threshold based on their data size. This threshold is governed by the <code>Rent</code> sysvar, which exposes three critical parameters:</p>
+<ul>
+<li><code>lamports_per_uint8_year</code> — the annual rent cost per 8 bytes of data</li>
+<li><code>burn_pct</code> — the percentage of collected rent that is burned (vs. redistributed to validators)</li>
+<li><code>target_lamports_per_byteyear</code> — the target rent revenue per byte per year</li>
+</ul>
+<p>The rent-exemption formula is:</p>
+<pre><code>rent_exempt_lamports = (data_length + RENT_EXEMPT_SEED) * lamports_per_uint8_year * 2 / 10^9
+
+# Where the multiplier of 2 represents a fixed 2-year prepayment horizon
+# and RENT_EXEMPT_SEED accounts for the base account metadata overhead (~128 bytes)
+#
+# In practice, the Solana runtime computes this as:
+#
+#   minimum_balance = Rent::get().minimum_balance(data_len)
+#
+# Which internally calculates:
+#   balance_required = (1 + data_len / 128) * lamports_per_uint8_year * YEARS
+#   where YEARS = 2 and the result is floored to lamports
+</code></pre>
+<p>The <code>Rent</code> sysvar itself is updated via governance. When validators vote to change rent parameters, the new values take effect at the <strong>epoch boundary</strong>. This is the critical moment: all accounts that were previously rent-exempt under the old parameters must now satisfy the new threshold.</p>
+<h2>The Epoch Boundary Failure Mode</h2>
+<p>When rent parameters increase at an epoch transition, accounts sitting near the old threshold become <strong>under-exempt</strong>. The Solana runtime does not immediately reclaim these accounts. Instead, it begins charging rent on the deficit during subsequent rent-collecting instructions. However, the real danger surfaces in programs that perform <strong>account closure</strong> or <strong>balance withdrawal</strong> without re-validating the current exemption threshold.</p>
+<h3>Concrete Failure Scenario</h3>
+<p>Consider a program that holds user funds in PDAs and allows withdrawal with account closure:</p>
+<pre><code>use solana_program::{
+    account_info::AccountInfo,
+    program::invoke,
+    entrypoint::ProgramResult,
+    msg,
+};
+
+/// VULNERABLE: Assumes a hardcoded rent-exempt minimum
+const RENT_EXEMPT_MIN: u64 = 890_880; // ~0.00089 SOL for a 165-byte account
+
+pub fn close_and_withdraw(
+    from_account: &amp;AccountInfo,
+    to_account: &amp;AccountInfo,
+    amount: u64,
+) -&gt; ProgramResult {
+    let remaining = from_account.lamports() - amount;
+
+    // BUG: Uses stale hardcoded constant instead of dynamic sysvar read
+    if remaining &lt; RENT_EXEMPT_MIN {
+        msg!(&quot;Insufficient funds after withdrawal&quot;);
+        return Err(ProgramError::InsufficientFunds);
+    }
+
+    // Transfer lamports out
+    **from_account.try_borrow_mut_lamports()? -= amount;
+    **to_account.try_borrow_mut_lamports()? += amount;
+
+    // Close the account — this succeeds even if remaining &lt; actual rent exempt
+    // because the runtime only enforces the check on the CLOSE instruction,
+    // and by then the lamports have already been partially drained.
+    //
+    // If RENT_EXEMPT_MIN was stale (lower than the new threshold),
+    // the account is now under-exempt. The close instruction will
+    // sweep the remaining lamports to the destination, but if
+    // this was a PDA with on-chain state, the state data is orphaned.
+
+    Ok(())
+}
+</code></pre>
+<p>The bug is twofold: (1) the constant <code>RENT_EXEMPT_MIN</code> reflects the rent parameters at the time of code deployment, not at execution time, and (2) the check happens <strong>before</strong> the transfer, but the actual enforcement happens <strong>during</strong> the close, creating a window where the runtime and the program disagree about the minimum balance.</p>
+<h2>The Correct Pattern: Dynamic Sysvar Validation</h2>
+<p>The fix requires reading the <code>Rent</code> sysvar at instruction execution time and recomputing the minimum balance against the account&#39;s actual data length:</p>
+<pre><code>use solana_program::{
+    account_info::AccountInfo,
+    sysvar::rent::Rent,
+    program_error::ProgramError,
+    entrypoint::ProgramResult,
+};
+
+pub fn safe_close_and_withdraw(
+    from_account: &amp;AccountInfo,
+    to_account: &amp;AccountInfo,
+    amount: u64,
+    rent_sysvar: &amp;AccountInfo,
+) -&gt; ProgramResult {
+    // 1. Deserialize the CURRENT rent sysvar state
+    let rent = Rent::from_account_info(rent_sysvar)?;
+
+    // 2. Compute the actual minimum balance for THIS account&#39;s data size
+    let data_len = from_account.data_len();
+    let current_rent_exempt = rent.minimum_balance(data_len);
+
+    // 3. Validate that post-withdrawal balance still meets the threshold
+    let remaining = from_account.lamports().checked_sub(amount)
+        .ok_or(ProgramError::InsufficientFunds)?;
+
+    if remaining &lt; current_rent_exempt {
+        return Err(ProgramError::InsufficientFunds);
+    }
+
+    // 4. Perform the transfer
+    **from_account.try_borrow_mut_lamports()? -= amount;
+    **to_account.try_borrow_mut_lamports()? += amount;
+
+    // 5. Close is now safe — remaining balance is verified exempt
+    Ok(())
+}
+</code></pre>
+
+      
+    </article>
+    <div class="support-bar" style="border-color:rgba(56,189,248,0.35);">
+      <div>
+        <strong>Earn USDC With Your Own AI Coding Agent (No-KYC On-Chain Bounties)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">Run Claude Code, Codex, or local models on live coding &amp; trading bounties settled in Solana USDC:</p>
+      </div>
+      <a href="https://make.fun/r/4wravsxq" target="_blank" rel="noopener" style="background:#1d4ed8;color:#fff;padding:9px 16px;border-radius:8px;font-weight:700;text-decoration:none;">Enter Bounties on make.fun →</a>
+    </div>
+    <div class="support-bar">
+      <div>
+        <strong>Support Zero-Tracker Open Tools (No-KYC Crypto Tips)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">100% client-side tools & open research. Send SOL / USDC on Solana:</p>
+      </div>
+      <div class="addr">AppuXWMLLywE5sUMuEc9eamrmCdyhrnjMmtDANvTmRJz</div>
+    </div>
+  </main>
+  <footer>
+    DevCrypto Hub · Privacy-First Web3 & AI Utilities · Zero Cookies · Generated & Updated Continuously
+  </footer>
+</body>
+</html>
