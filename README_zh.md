@@ -4,9 +4,9 @@
 
 在线站点：**https://shah-limon.github.io/devcrypto-hub/** ｜ RSS：**https://shah-limon.github.io/devcrypto-hub/feed.xml** ｜ AI 索引：**https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **723 款免费开发/链上/AI 计算器**、**924 篇实战安全与无 KYC 变现蓝图**，以及 **33 套免版权游戏音乐与音效包**。
+> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **724 款免费开发/链上/AI 计算器**、**924 篇实战安全与无 KYC 变现蓝图**，以及 **33 套免版权游戏音乐与音效包**。
 
-## 免费在线工具（已上线 723 款）
+## 免费在线工具（已上线 724 款）
 | 工具名称 | 分类 | 在线直达 |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -433,6 +433,7 @@
 | **Markdown to Nostr NIP-23 Event JSON & Tag Builder** | `Web3 / Nostr` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/markdown-to-nostr-nip23-formatter.html) |
 | **Lockfree Programming Mental Model Visualizer** | `DevTools` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/lockfree-visualizer.html) |
 | **Local LLM VRAM & KV Cache Budget Calculator** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/local-llm-vram-kv-cache-quantization-memory-.html) |
+| **Local LLM Quantization ROI Calculator** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/local-llm-quantization-roi-calculator.html) |
 | **Local LLM MCP Server Stdio Frame & stderr Buffer Deadlock Auditor** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/local-llm-mcp-server-jsonrpc-stdio-frame-std.html) |
 | **LNURL + Nostr Zap Memo Length Safety Checker** | `DevTools` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/lnurl-nostr-zap-memo-length-limit-safety-che.html) |
 | **LLM Token Cost Comparator - Compare API Pricing** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/llm-token-cost-compare.html) |
