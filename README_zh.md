@@ -4,9 +4,9 @@
 
 在线站点：**https://shah-limon.github.io/devcrypto-hub/** ｜ RSS：**https://shah-limon.github.io/devcrypto-hub/feed.xml** ｜ AI 索引：**https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **835 款免费开发/链上/AI 计算器**、**1111 篇实战安全与无 KYC 变现蓝图**，以及 **56 套免版权游戏音乐与音效包**。
+> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **836 款免费开发/链上/AI 计算器**、**1111 篇实战安全与无 KYC 变现蓝图**，以及 **56 套免版权游戏音乐与音效包**。
 
-## 免费在线工具（已上线 835 款）
+## 免费在线工具（已上线 836 款）
 | 工具名称 | 分类 | 在线直达 |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -759,6 +759,7 @@
 | **反重力加密货币价格预测器** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/antigravity-price-predictor.html) |
 | **Anchor IDL to TypeScript Client Generator** | `Solana` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/anchor-idl-to-typescript-client-generator.html) |
 | **Anchor IDL 8-Byte Discriminator & CPI Cross-Program Serialization Mismatch Checker** | `DevTools` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/anchor-idl-discriminator-8-byte-prefix-cpi-c.html) |
+| **AIRC-20 Mint Prompt Generator & Cost Estimator** | `Solana` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/airc20-mint-prompt-generator.html) |
 | **AIRC-20 Inscription Mint Cost & Profitability Calculator** | `Solana` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/airc20-inscription-mint-cost-calculator.html) |
 | **AI Year in Review Roast Generator - 让AI毒舌总结你的一年** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/ai-year-roast.html) |
 | **AI Skill Supply-Chain Auditor & Malicious Config Scanner** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/ai-skill-supply-chain-auditor.html) |
