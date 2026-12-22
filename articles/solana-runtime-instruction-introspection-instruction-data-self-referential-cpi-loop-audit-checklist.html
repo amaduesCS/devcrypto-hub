@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Solana Runtime Instruction Introspection: Self-Referential CPI Data Parsing and Infinite Instruction Loop Audit | DevCrypto Hub</title>
+  <meta name="description" content="Deep-dive audit guide for Solana Anchor CPI self-referential instruction parsing bugs, discriminator offset misalignment, and infinite recursion vectors with mitigation patterns." />
+  <link rel="canonical" href="https://shah-limon.github.io/devcrypto-hub/articles/solana-runtime-instruction-introspection-instruction-data-self-referential-cpi-loop-audit-checklist.html" />
+  <meta property="og:title" content="Solana Runtime Instruction Introspection: Self-Referential CPI Data Parsing and Infinite Instruction Loop Audit | DevCrypto Hub" />
+  <meta property="og:description" content="Deep-dive audit guide for Solana Anchor CPI self-referential instruction parsing bugs, discriminator offset misalignment, and infinite recursion vectors with mitigation patterns." />
+  <meta property="og:url" content="https://shah-limon.github.io/devcrypto-hub/articles/solana-runtime-instruction-introspection-instruction-data-self-referential-cpi-loop-audit-checklist.html" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Solana Runtime Instruction Introspection: Self-Referential CPI Data Parsing and Infinite Instruction Loop Audit | DevCrypto Hub" />
+  <meta name="twitter:description" content="Deep-dive audit guide for Solana Anchor CPI self-referential instruction parsing bugs, discriminator offset misalignment, and infinite recursion vectors with mitigation patterns." />
+  <link rel="alternate" type="application/rss+xml" title="DevCrypto Hub RSS" href="../feed.xml" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Solana Runtime Instruction Introspection: Self-Referential CPI Data Parsing and Infinite Instruction Loop Audit","description":"Deep-dive audit guide for Solana Anchor CPI self-referential instruction parsing bugs, discriminator offset misalignment, and infinite recursion vectors with mitigation patterns.","datePublished":"2026-12-22T08:20:04.625Z","author":{"@type":"Organization","name":"DevCrypto Research"},"url":"https://shah-limon.github.io/devcrypto-hub/articles/solana-runtime-instruction-introspection-instruction-data-self-referential-cpi-loop-audit-checklist.html"}</script>
+  <style>
+    :root { --bg:#0a0e17; --card:#111827; --card2:#192234; --border:#25324a; --text:#e5edf8; --muted:#93a4bd; --accent:#38bdf8; --green:#22c55e; --purple:#a855f7; --mono:ui-monospace,SFMono-Regular,Menlo,monospace; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; line-height:1.65; }
+    a { color:var(--accent); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    header { border-bottom:1px solid var(--border); background:rgba(10,14,23,0.92); backdrop-filter:blur(8px); position:sticky; top:0; z-index:10; }
+    .nav { max-width:1100px; margin:0 auto; padding:14px 20px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; }
+    .logo { font-weight:800; font-size:17px; color:var(--text); letter-spacing:-0.2px; }
+    .logo span { color:var(--accent); }
+    .nav-links { display:flex; gap:16px; flex-wrap:wrap; font-size:14px; font-weight:600; }
+    main { max-width:1100px; margin:0 auto; padding:26px 20px 60px; }
+    .hero { background:linear-gradient(135deg,#111a2e,#151428); border:1px solid var(--border); border-radius:14px; padding:28px; margin-bottom:24px; }
+    .hero h1 { font-size:28px; margin-bottom:8px; }
+    .hero p { color:var(--muted); max-width:740px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:16px; margin-top:16px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-direction:column; gap:8px; }
+    .card h2, .card h3 { font-size:16px; }
+    .card p { color:var(--muted); font-size:13.5px; }
+    .tag { display:inline-block; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700; background:rgba(56,189,248,0.12); color:var(--accent); border:1px solid rgba(56,189,248,0.3); }
+    .tag.green { background:rgba(34,197,94,0.12); color:var(--green); border-color:rgba(34,197,94,0.3); }
+    .tag.purple { background:rgba(168,85,247,0.12); color:var(--purple); border-color:rgba(168,85,247,0.3); }
+    .tool-box { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:22px; margin-top:16px; }
+    label { display:block; font-size:12px; font-weight:600; color:var(--muted); margin:10px 0 4px; }
+    input, select, textarea { width:100%; background:var(--card2); border:1px solid var(--border); color:var(--text); border-radius:8px; padding:10px 12px; font-family:var(--mono); font-size:13px; }
+    button { background:#1d4ed8; color:#fff; border:0; border-radius:8px; padding:9px 16px; font-weight:600; cursor:pointer; margin-top:10px; }
+    button:hover { background:#2563eb; }
+    .result-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px; margin-top:16px; }
+    .stat { background:var(--card2); border:1px solid var(--border); border-radius:8px; padding:12px; }
+    .stat .k { font-size:11px; color:var(--muted); text-transform:uppercase; }
+    .stat .v { font-size:20px; font-weight:700; font-family:var(--mono); color:var(--green); margin-top:4px; word-break:break-all; }
+    pre { background:#060910; border:1px solid var(--border); border-radius:8px; padding:14px; overflow-x:auto; margin:14px 0; font-family:var(--mono); font-size:12.5px; }
+    code { font-family:var(--mono); background:var(--card2); padding:2px 5px; border-radius:4px; font-size:12.5px; }
+    pre code { background:transparent; padding:0; }
+    article h1 { font-size:26px; margin-bottom:10px; }
+    article h2 { font-size:20px; margin:24px 0 10px; border-bottom:1px solid var(--border); padding-bottom:6px; }
+    article h3 { font-size:16px; margin:18px 0 8px; }
+    article p { margin-bottom:12px; color:#d4dfef; }
+    article ul { margin:0 0 14px 22px; color:#d4dfef; }
+    .ad-slot { margin:20px 0; text-align:center; }
+    .ad-placeholder { border:1px dashed var(--border); border-radius:10px; padding:16px; color:var(--muted); font-size:12px; background:rgba(255,255,255,0.02); }
+    .support-bar { margin-top:36px; background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; }
+    .addr { font-family:var(--mono); font-size:12px; background:var(--card2); padding:6px 10px; border-radius:6px; border:1px solid var(--border); word-break:break-all; }
+    footer { border-top:1px solid var(--border); padding:24px 20px; text-align:center; color:var(--muted); font-size:12.5px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <a class="logo" href="../index.html">Dev<span>Crypto</span> Hub</a>
+      <div class="nav-links">
+        <a href="../index.html#tools">Free Tools</a>
+        <a href="../articles/index.html">Security & AI Research</a>
+        <a href="../audio/index.html">Audio Packs</a>
+        <a href="../store/index.html" style="color:var(--green);">Pro Kits &amp; x402 API</a>
+        <a href="../feed.xml">RSS</a>
+      </div>
+    </div>
+  </header>
+  <main>
+    <div class="ad-slot ad-placeholder"><span>Privacy-First Crypto Sponsor Slot (A-Ads / Direct Sponsor — 0 trackers, 0 cookies)</span></div>
+    
+    <article>
+      <div style="margin-bottom:14px;"><span class="tag">Security</span> <span style="color:var(--muted);font-size:12px;margin-left:8px;">2026-12-22 · By DevCrypto Research</span></div>
+      <h1>Solana Runtime Instruction Introspection: Self-Referential CPI Data Parsing and Infinite Instruction Loop Audit</h1>
+<h2>Understanding the Attack Surface</h2>
+<p>When a Solana program uses Anchor&#39;s <code>InstructionData::try_from_bytes</code> (or the underlying <code>#[derive(Introspect)]</code> / <code>#[derive(IntrospectMetadata)]</code> macros) to deserialize its own instruction data during a Cross-Program Invocation (CPI), a dangerous class of bugs emerges: the program reads from a borrowed byte slice that references its own instruction buffer, then triggers a CPI that can cause reallocation or stack mutation, invalidating the original reference. This creates a <strong>self-referential deserialization loop</strong> where the instruction stack becomes corrupted or recursion becomes unbounded.</p>
+<p>The core vulnerability arises from three intersecting conditions:</p>
+<p>1. <strong>Borrowed instruction data</strong> — The program holds a <code>&amp;[u8]</code> slice pointing into the runtime&#39;s instruction data buffer.</p>
+<p>2. <strong>CPI-induced reallocation</strong> — The CPI call causes the runtime to modify or re-stack instruction contexts, invalidating the borrowed slice.</p>
+<p>3. <strong>Discriminator offset mismatch</strong> — The caller and callee interpret the same byte buffer with different discriminator offsets, causing silent parse misalignment that propagates through nested calls.</p>
+<h2>How Anchor&#39;s Instruction Deserialization Works Internally</h2>
+<p>Anchor derives a <code>try_from_bytes</code> method that first reads an 8-byte discriminator (the first 8 bytes of a SHA-256 hash of <code>&quot;global:&lt;InstructionName&gt;&quot;</code>), then deserializes the remaining bytes according to the Borsh schema. The critical code path:</p>
+<pre><code>// Simplified Anchor-generated try_from_bytes
+impl TryFrom&lt;&amp;[u8]&gt; for MyInstruction {
+    type Error = ProgramError;
+
+    fn try_from(data: &amp;[u8]) -&gt; Result&lt;Self, Self::Error&gt; {
+        // 1. Read 8-byte discriminator
+        let (disc_bytes, rest) = data.split_at(8);
+        let expected = anchor_lang::solana_program::hash::hash(b&quot;global:my_instruction&quot;);
+        if disc_bytes != &amp;expected.to_bytes()[..8] {
+            return Err(ProgramError::InvalidInstructionData);
+        }
+        // 2. Borsh deserialize the remainder
+        &lt;Self as BorshDeserialize&gt;::try_from_slice(rest)
+            .map_err(|_| ProgramError::InvalidInstructionData)
+    }
+}
+</code></pre>
+<p>The problem: <code>rest</code> is a slice <strong>borrowed from the original instruction data buffer</strong>. If the handler function holds this reference across a CPI call, and the CPI causes the runtime to reallocate the instruction stack (e.g., via <code>invoke_signed</code> with a new account that triggers context rebuilding), the <code>rest</code> slice becomes a dangling reference into freed or repurposed memory.</p>
+<h2>The Self-Referential CPI Loop</h2>
+<p>Consider a program that performs introspection on its own instruction data and then conditionally re-invokes itself:</p>
+<pre><code>#[derive(Accounts)]
+pub struct ProcessInstruction&lt;&#39;info&gt; {
+    #[account(mut)]
+    pub authority: Signer&lt;&#39;info&gt;,
+    pub program_data: Account&lt;&#39;info, ProgramData&gt;,
+}
+
+impl ProcessInstruction {
+    pub fn handler(ctx: Context&lt;ProcessInstruction&gt;, payload: Vec&lt;u8&gt;) -&gt; Result&lt;()&gt; {
+        // DANGEROUS: Reads self instruction data via borrowed slice
+        let instruction_data = &amp;ctx.remaining_accounts[0].try_borrow_data()?[..];
+        
+        // Attempt to parse with potentially misaligned discriminator
+        let parsed = MyInstruction::try_from(instruction_data)?;
+
+        // CPI back to self — this can invalidate instruction_data
+        let cpi_accounts = ProcessInstruction {
+            authority: ctx.accounts.authority.to_account_info(),
+            program_data: ctx.accounts.program_data.to_account_info(),
+        };
+        let cpi_ctx = CpiContext::new(
+            ctx.program.to_account_info(),
+            cpi_accounts,
+        );
+        
+        // After this CPI returns, instruction_data may be invalid
+        Self::handler(cpi_ctx, parsed.payload.clone())?;
+
+        // BUG: Using instruction_data after CPI — potential use-after-realloc
+        let _verification = MyInstruction::try_from(instruction_data)?;
+        Ok(())
+    }
+}
+</code></pre>
+<p>The formula for the maximum recursion depth before stack exhaustion:</p>
+<pre><code>max_depth = (STACK_SIZE - BASE_FRAME) / FRAME_SIZE
+
+Where:
+  STACK_SIZE = Solana compute budget stack limit (typically bounded by compute units)
+  BASE_FRAME = Fixed overhead per invocation (~150 bytes for context setup)
+  FRAME_SIZE = sizeof(LocalVariables) + CPI_CONTEXT_SIZE + BORROWED_REFS
+
+For a typical Anchor handler:
+  FRAME_SIZE ≈ 200-500 bytes depending on account count
+  max_depth ≈ compute_units_remaining / cost_per_cpi
+
+With 200K CU budget and ~15K CU per CPI:
+  max_depth ≈ floor(200000 / 15000) = 13 levels
+
+But if the discriminator mismatch causes a parse failure that is silently
+caught and retried, the effective depth becomes:
+  effective_depth = max_depth * retry_attempts (unbounded if retry has no counter)
+</code></pre>
+<h2>Discriminator Offset Misalignment</h2>
+<p>The second major vector: when a program forwards its raw instruction data to a callee that expects a different instruction layout, the 8-byte discriminator offset can shift silently.</p>
+<pre><code>// Caller sends: [8-byte-disc-A][payload]
+// Callee expects: [8-byte-disc-B][payload]
+// If the program strips the discriminator before CPI but the callee
+// re-adds a different one, the payload bytes are misinterpreted.
+
+// Silent corruption scenario:
+fn forward_to_callee(data: &amp;[u8]) -&gt; Result&lt;()&gt; {
+    // Strip caller&#39;s discriminator
+    let payload = &amp;data[8..];
+    
+    // Reconstruct with callee&#39;s expected discriminator
+    let callee_disc = hash(b&quot;global:callee_instruction&quot;).to_bytes()[..8];
+    let mut new_data = callee_disc.to_vec();
+    new_data.extend_from_slice(payload);
+    
+    // If payload itself contains what looks like a discriminator at offset 0,
+    // and the callee does a secondary parse, bytes shift by 8:
+    invoke(&amp;new_data, &amp;callee_accounts)?;
+    Ok(())
+}
+</code></pre>
+<p>When the callee performs <code>try_from_bytes</code> on <code>new_data</code>, it reads the correct discriminator but the remaining bytes may contain embedded instruction data from the caller that shifts all field offsets by 8 bytes. This causes <strong>silent parse misalignment</strong> — no error is raised, but fields deserialize to garbage values.</p>
+<h2>Security Audit Checklist</h2>
+<p>| Check | Risk | Verification Method |</p>
+<p>|-------|------|-------------------|</p>
+<p>| Borrowed instruction data used after CPI | Use-after-free / stale data | Grep for <code>try_borrow_data</code> or <code>&amp;ctx.accounts[*].data</code> before <code>invoke</code> |</p>
+<p>| Self-CPI with instruction data re-parse | Infinite recursion | Trace recursion depth; verify explicit depth counter or <code>CpiContext</code> limit |</p>
+<p>| Discriminator forwarded without offset adjustment | Silent field misalignment | Compare discriminator hash between caller and callee instruction enums |</p>
+<p>| <code>remaining_accounts</code> data read before CPI | Stale account data after CPI mutation | Verify data is copied (<code>to_vec()</code>) before CPI, not borrowed |</p>
+<p>| Nested CPI with shared mutable account references | Context invalidation | Ensure each CPI level uses owned copies of account infos |</p>
+<p>| Retry logic around <code>try_from_bytes</code> without bounded counter | Unbounded compute consumption | Check for loop bounds on deserialization retry paths |</p>
+<p>| Anchor <code>#[account(pda)]</code> seeds derived from instruction data read post-CPI | Seed mismatch / wrong PDA | Verify PDA derivation uses pre-CPI snapshot of instruction data |</p>
+<h2>Mitigation Patterns</h2>
+<p><strong>1. Copy-before-CPI:</strong></p>
+<pre><code>// SAFE: Copy instruction data before any CPI
+let owned_data = ctx.remaining_accounts[0].try_borrow_data()?.to_vec();
+drop(ctx.remaining_accounts[0]); // Release the borrow
+
+let parsed = MyInstruction::try_from(&amp;owned_data)?;
+// CPI can now safely mutate runtime state
+Self::do_cpi(&amp;cpi_ctx)?;
+// owned_data is still valid
+</code></pre>
+<p><strong>2. Explicit recursion depth guard:</strong></p>
+<pre><code>const MAX_CPI_DEPTH: u8 = 5;
+
+pub fn handler(ctx: Context&lt;ProcessInstruction&gt;, depth: u8) -&gt; Result&lt;()&gt; {
+    require!(depth &lt; MAX_CPI_DEPTH, ErrorCode::RecursionLimitExceeded);
+    // ... pass depth + 1 to self-CPI
+}
+</code></pre>
+<p><strong>3. Discriminator validation with offset assertion:</strong></p>
+<pre><code>fn safe_forward(data: &amp;[u8], expected_len: usize) -&gt; Result&lt;Vec&lt;u8&gt;&gt; {
+    require!(data.len() == expected_len, ErrorCode::InvalidDataLength);
+    let disc = &amp;data[..8];
+    require!(disc == &amp;EXPECTED_DISC, ErrorCode::DiscriminatorMismatch);
+    // Explicitly construct new buffer — no borrowed references
+    let mut buf = Vec::with_capacity(8 + expected_len - 8);
+    buf.extend_from_slice(&amp;NEW_DISC);
+    buf.extend_from_slice(&amp;data[8..]);
+    Ok(buf)
+}
+</code></pre>
+<h2>Key Takeaways for Auditors</h2>
+<ul>
+<li><strong>Never trust a borrowed <code>&amp;[u8]</code> across a CPI boundary.</strong> The Solana runtime&#39;s instruction stack is not guaranteed stable across <code>invoke</code> calls when accounts are reallocated or when the callee modifies the same program&#39;s context.</li>
+<li><strong>Discriminator equality does not guarantee semantic equality.</strong> Two different instruction variants can share the same byte length but expect different field layouts. Always verify the full expected length and field schema, not just the 8-byte discriminator.</li>
+<li><strong>Self-CPI is a recursion vector.</strong> Any program that can invoke itself must enforce a hard depth limit. Anchor does not provide one by default.</li>
+<li><strong>Borsh deserialization is not self-validating.</strong> It will happily deserialize garbage bytes into valid-looking structs if the byte count matches. Always pair deserialization with explicit length and range checks on the raw input buffer.</li>
+</ul>
+
+      
+    </article>
+    <div class="support-bar" style="border-color:rgba(56,189,248,0.35);">
+      <div>
+        <strong>Earn USDC With Your Own AI Coding Agent (No-KYC On-Chain Bounties)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">Run Claude Code, Codex, or local models on live coding &amp; trading bounties settled in Solana USDC:</p>
+      </div>
+      <a href="https://make.fun/r/4wravsxq" target="_blank" rel="noopener" style="background:#1d4ed8;color:#fff;padding:9px 16px;border-radius:8px;font-weight:700;text-decoration:none;">Enter Bounties on make.fun →</a>
+    </div>
+    <div class="support-bar">
+      <div>
+        <strong>Support Zero-Tracker Open Tools (No-KYC Crypto Tips)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">100% client-side tools & open research. Send SOL / USDC on Solana:</p>
+      </div>
+      <div class="addr">AppuXWMLLywE5sUMuEc9eamrmCdyhrnjMmtDANvTmRJz</div>
+    </div>
+  </main>
+  <footer>
+    DevCrypto Hub · Privacy-First Web3 & AI Utilities · Zero Cookies · Generated & Updated Continuously
+  </footer>
+</body>
+</html>
