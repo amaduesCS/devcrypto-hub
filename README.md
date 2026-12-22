@@ -6,7 +6,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 
 > 100% client-side developer calculators, smart contract security tools, x402 / MCP utilities, and royalty-free studio audio packs. Zero cookies, zero logins, zero trackers.
 
-## Interactive Tools (559 Live)
+## Interactive Tools (561 Live)
 | Tool | Category | Live Link |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -186,6 +186,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 | **Solana Compute Unit Budget Simulator & Transaction Cost Estimator** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-compute-unit-budget-simulator-transac.html) |
 | **Solana Compute Unit Budget Estimator & Fee Optimizer** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-compute-unit-budget-estimator-transac.html) |
 | **Solana Compute Unit Budget Calculator & Pre-Flight Simulator** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-compute-unit-budget-calculator-pre-fl.html) |
+| **Solana Compute Budget & Priority Fee Optimizer** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-compute-budget-unit-price-priority-fe.html) |
 | **Solana Compute Budget & Fee Optimizer** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-compute-budget-unit-price-lamport-fee.html) |
 | **Solana Compute Unit Budget Estimator & Callback Exhaustion Analyzer** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-compute-budget-cu-estimator-callback-.html) |
 | **Solana Compute Budget & Unit Price Calculator** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-compute-budget-calculator-fund-transa.html) |
@@ -451,6 +452,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 | **EVM Gas Cost Calculator & ERC-20 Operation Budget Optimizer** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/evm-erc20-gas-cost-calculator-optimization.html) |
 | **EIP-7702 Delegation Scope Safety Simulator** | `EVM` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/evm-eip7702-delegation-scope-safety-simulato.html) |
 | **EIP-7702 Delegation Gas Cost Savings Calculator** | `EVM` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/evm-eip7702-delegation-gas-cost-savings-calc.html) |
+| **EIP-7702 Delegation Designator & Authority Account Audit** | `EVM` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/evm-eip7702-delegation-designator-code-appro.html) |
 | **EIP-7702 Delegation Designation Gas Cost Calculator** | `EVM` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/evm-eip7702-delegation-designation-gas-cost-.html) |
 | **EIP-7702 Delegation Gas & Cost Estimator** | `EVM` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/evm-eip7702-delegation-code-gas-estimation-c.html) |
 | **EIP-7702 Delegation & ERC-4337 UserOp Calldata Auditor** | `EVM` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/evm-eip7702-delegation-code-4337-userop-call.html) |
