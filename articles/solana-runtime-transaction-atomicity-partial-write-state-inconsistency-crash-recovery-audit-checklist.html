@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Solana Runtime Transaction Atomicity Guarantee Failure: Partial State Writes During Instruction-Segment Revert and Crash Recovery | DevCrypto Hub</title>
+  <meta name="description" content="Deep analysis of Solana transaction atomicity failures during CPI boundary reverts, crash recovery, and reallocation fragmentation with validation checklists." />
+  <link rel="canonical" href="https://shah-limon.github.io/devcrypto-hub/articles/solana-runtime-transaction-atomicity-partial-write-state-inconsistency-crash-recovery-audit-checklist.html" />
+  <meta property="og:title" content="Solana Runtime Transaction Atomicity Guarantee Failure: Partial State Writes During Instruction-Segment Revert and Crash Recovery | DevCrypto Hub" />
+  <meta property="og:description" content="Deep analysis of Solana transaction atomicity failures during CPI boundary reverts, crash recovery, and reallocation fragmentation with validation checklists." />
+  <meta property="og:url" content="https://shah-limon.github.io/devcrypto-hub/articles/solana-runtime-transaction-atomicity-partial-write-state-inconsistency-crash-recovery-audit-checklist.html" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Solana Runtime Transaction Atomicity Guarantee Failure: Partial State Writes During Instruction-Segment Revert and Crash Recovery | DevCrypto Hub" />
+  <meta name="twitter:description" content="Deep analysis of Solana transaction atomicity failures during CPI boundary reverts, crash recovery, and reallocation fragmentation with validation checklists." />
+  <link rel="alternate" type="application/rss+xml" title="DevCrypto Hub RSS" href="../feed.xml" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Solana Runtime Transaction Atomicity Guarantee Failure: Partial State Writes During Instruction-Segment Revert and Crash Recovery","description":"Deep analysis of Solana transaction atomicity failures during CPI boundary reverts, crash recovery, and reallocation fragmentation with validation checklists.","datePublished":"2026-12-22T19:43:09.132Z","author":{"@type":"Organization","name":"DevCrypto Research"},"url":"https://shah-limon.github.io/devcrypto-hub/articles/solana-runtime-transaction-atomicity-partial-write-state-inconsistency-crash-recovery-audit-checklist.html"}</script>
+  <style>
+    :root { --bg:#0a0e17; --card:#111827; --card2:#192234; --border:#25324a; --text:#e5edf8; --muted:#93a4bd; --accent:#38bdf8; --green:#22c55e; --purple:#a855f7; --mono:ui-monospace,SFMono-Regular,Menlo,monospace; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; line-height:1.65; }
+    a { color:var(--accent); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    header { border-bottom:1px solid var(--border); background:rgba(10,14,23,0.92); backdrop-filter:blur(8px); position:sticky; top:0; z-index:10; }
+    .nav { max-width:1100px; margin:0 auto; padding:14px 20px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; }
+    .logo { font-weight:800; font-size:17px; color:var(--text); letter-spacing:-0.2px; }
+    .logo span { color:var(--accent); }
+    .nav-links { display:flex; gap:16px; flex-wrap:wrap; font-size:14px; font-weight:600; }
+    main { max-width:1100px; margin:0 auto; padding:26px 20px 60px; }
+    .hero { background:linear-gradient(135deg,#111a2e,#151428); border:1px solid var(--border); border-radius:14px; padding:28px; margin-bottom:24px; }
+    .hero h1 { font-size:28px; margin-bottom:8px; }
+    .hero p { color:var(--muted); max-width:740px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:16px; margin-top:16px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-direction:column; gap:8px; }
+    .card h2, .card h3 { font-size:16px; }
+    .card p { color:var(--muted); font-size:13.5px; }
+    .tag { display:inline-block; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700; background:rgba(56,189,248,0.12); color:var(--accent); border:1px solid rgba(56,189,248,0.3); }
+    .tag.green { background:rgba(34,197,94,0.12); color:var(--green); border-color:rgba(34,197,94,0.3); }
+    .tag.purple { background:rgba(168,85,247,0.12); color:var(--purple); border-color:rgba(168,85,247,0.3); }
+    .tool-box { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:22px; margin-top:16px; }
+    label { display:block; font-size:12px; font-weight:600; color:var(--muted); margin:10px 0 4px; }
+    input, select, textarea { width:100%; background:var(--card2); border:1px solid var(--border); color:var(--text); border-radius:8px; padding:10px 12px; font-family:var(--mono); font-size:13px; }
+    button { background:#1d4ed8; color:#fff; border:0; border-radius:8px; padding:9px 16px; font-weight:600; cursor:pointer; margin-top:10px; }
+    button:hover { background:#2563eb; }
+    .result-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px; margin-top:16px; }
+    .stat { background:var(--card2); border:1px solid var(--border); border-radius:8px; padding:12px; }
+    .stat .k { font-size:11px; color:var(--muted); text-transform:uppercase; }
+    .stat .v { font-size:20px; font-weight:700; font-family:var(--mono); color:var(--green); margin-top:4px; word-break:break-all; }
+    pre { background:#060910; border:1px solid var(--border); border-radius:8px; padding:14px; overflow-x:auto; margin:14px 0; font-family:var(--mono); font-size:12.5px; }
+    code { font-family:var(--mono); background:var(--card2); padding:2px 5px; border-radius:4px; font-size:12.5px; }
+    pre code { background:transparent; padding:0; }
+    article h1 { font-size:26px; margin-bottom:10px; }
+    article h2 { font-size:20px; margin:24px 0 10px; border-bottom:1px solid var(--border); padding-bottom:6px; }
+    article h3 { font-size:16px; margin:18px 0 8px; }
+    article p { margin-bottom:12px; color:#d4dfef; }
+    article ul { margin:0 0 14px 22px; color:#d4dfef; }
+    .ad-slot { margin:20px 0; text-align:center; }
+    .ad-placeholder { border:1px dashed var(--border); border-radius:10px; padding:16px; color:var(--muted); font-size:12px; background:rgba(255,255,255,0.02); }
+    .support-bar { margin-top:36px; background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; }
+    .addr { font-family:var(--mono); font-size:12px; background:var(--card2); padding:6px 10px; border-radius:6px; border:1px solid var(--border); word-break:break-all; }
+    footer { border-top:1px solid var(--border); padding:24px 20px; text-align:center; color:var(--muted); font-size:12.5px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <a class="logo" href="../index.html">Dev<span>Crypto</span> Hub</a>
+      <div class="nav-links">
+        <a href="../games/index.html" style="color:#f472b6;">🎮 Arcade Games</a>
+        <a href="../index.html#tools">Free Tools</a>
+        <a href="../articles/index.html">Security & AI Research</a>
+        <a href="../audio/index.html">Audio Packs</a>
+        <a href="../store/index.html" style="color:var(--green);">Pro Kits &amp; x402 API</a>
+        <a href="../feed.xml">RSS</a>
+      </div>
+    </div>
+  </header>
+  <main>
+    <div class="ad-slot ad-placeholder"><span>Privacy-First Crypto Sponsor Slot (A-Ads / Direct Sponsor — 0 trackers, 0 cookies)</span></div>
+    
+    <article>
+      <div style="margin-bottom:14px;"><span class="tag">Security</span> <span style="color:var(--muted);font-size:12px;margin-left:8px;">2026-12-22 · By DevCrypto Research</span></div>
+      <h1>Solana Runtime Transaction Atomicity Guarantee Failure: Partial State Writes During Instruction-Segment Revert and Crash Recovery</h1>
+<p>Solana&#39;s transaction model advertises atomicity—either all instructions succeed or all state changes revert. In practice, the runtime&#39;s implementation deviates from strict atomicity in several edge cases involving CPI boundaries, reallocation, and crash recovery. Understanding these deviations is critical for protocol engineers who assume Solana provides EVM-equivalent transaction atomicity.</p>
+<h2>The Atomicity Model: What Solana Actually Guarantees</h2>
+<p>The Solana runtime processes transactions through a pipeline that loads accounts, executes instructions sequentially, and commits or reverts state. The documented guarantee is:</p>
+<p>&gt; If any instruction in a transaction fails, all state changes made by prior instructions in that transaction are reverted.</p>
+<p>This guarantee holds under the <strong>normal execution path</strong> where the runtime catches errors via <code>Result&lt;T, TransactionError&gt;</code>. However, the guarantee has three categories of failure:</p>
+<p>1. <strong>CPI partial-write exposure during nested instruction execution</strong></p>
+<p>2. <strong>Crash recovery after runtime abort (non-catchable failures)</strong></p>
+<p>3. <strong>Reallocation-induced state fragmentation across failed CPI chains</strong></p>
+<h2>Category 1: CPI Partial Writes Before Parent Success Check</h2>
+<p>When an instruction performs a Cross-Program Invocation (CPI), the callee program executes within the same transaction context. The callee can write to accounts it has been granted access to. If the parent instruction subsequently fails *after* the CPI returns successfully, the runtime reverts the parent&#39;s changes—but the question is whether the callee&#39;s writes are also reverted.</p>
+<h3>How the Runtime Handles CPI Writes</h3>
+<p>The Solana runtime uses a <strong>write-duplication strategy</strong> for CPI. When a CPI occurs, the runtime clones the relevant account data into a temporary buffer for the callee. The callee writes to this buffer. On successful CPI return, the buffer is merged back into the parent&#39;s account state. On CPI failure, the buffer is discarded.</p>
+<pre><code>// Simplified runtime CPI execution flow (from solana-program-runtime)
+fn process_cross_program_instruction(
+    &amp;mut self,
+    program_id: &amp;Pubkey,
+    instruction: &amp;Instruction,
+    accounts: &amp;mut [Account],
+) -&gt; Result&lt;()&gt; {
+    // Clone account data for the callee&#39;s working set
+    let mut callee_accounts: Vec&lt;ModifiedAccount&gt; = accounts
+        .iter_mut()
+        .map(|acc| acc.to_modified())
+        .collect();
+
+    // Execute the CPI — callee writes to callee_accounts
+    let invoke_result = self.invoke(program_id, instruction, &amp;mut callee_accounts);
+
+    match invoke_result {
+        Ok(()) =&gt; {
+            // Merge callee writes back into parent state
+            for (i, modified) in callee_accounts.iter().enumerate() {
+                accounts[i].apply_modified(modified);
+            }
+            Ok(())
+        }
+        Err(e) =&gt; {
+            // Discard all callee writes — parent state untouched
+            Err(e)
+        }
+    }
+}
+</code></pre>
+<p><strong>The edge case arises when the parent instruction succeeds at the CPI call but fails on a subsequent operation within the same instruction.</strong> In this scenario:</p>
+<ul>
+<li>The CPI completes successfully → callee writes are merged into parent state</li>
+<li>The parent instruction then panics or returns an error on a later operation</li>
+<li>The runtime reverts the *entire instruction&#39;s* state changes</li>
+</ul>
+<p>The revert correctly undoes the merged CPI writes because the runtime tracks modifications at the instruction level, not the CPI level. However, this guarantee depends on the runtime correctly maintaining the instruction-level modification journal. If an account is <strong>reallocated</strong> during the CPI (e.g., via <code>SystemProgram::allocate</code> within a CPI chain), the revert logic must handle the size change correctly.</p>
+<h3>The Reallocation Fragmentation Problem</h3>
+<p>When a CPI callee reallocates an account (changes its data length), the runtime must track both the original size and the new size for potential reversion. The state fragmentation occurs when:</p>
+<pre><code>Instruction A:
+  ├── CPI to Program X → reallocates Account P from 100 bytes to 256 bytes
+  ├── CPI to Program Y → writes to Account P at offset 200
+  └── Instruction A fails
+      └── Revert must: restore P to 100 bytes AND discard Y&#39;s write at offset 200
+</code></pre>
+<p>If the revert logic processes operations in the wrong order (e.g., truncates P before discarding Y&#39;s write), the runtime can panic during revert itself, leaving the account in an indeterminate state.</p>
+<h2>Category 2: Crash Recovery and Non-Catchable Failures</h2>
+<p>The Solana runtime runs on a single-threaded executor per shard. When the process crashes (OOM, segfault, or explicit abort), the runtime cannot execute its normal revert path. State is persisted via <strong>snapshotting</strong> at epoch boundaries and <strong>incremental ledger writes</strong> per slot.</p>
+<p>The failure mode:</p>
+<p>1. A transaction begins execution and writes partial state to accounts in the write-back cache</p>
+<p>2. The process crashes before the slot is finalized</p>
+<p>3. On recovery, the runtime replays from the last snapshot + ledger entries</p>
+<p>4. If the ledger entry for the partial transaction was written but not marked complete, replay may apply partial state</p>
+<p>Solana mitigates this through <strong>bank hashing</strong> and <strong>frozen ledger verification</strong>, but the window between writing an entry and marking it frozen is the vulnerability surface.</p>
+<h2>Category 3: Rent-Exemption Invariant Violations After Partial Revert</h2>
+<p>When a transaction partially reverts, accounts may end up with data sizes that violate rent exemption if the revert doesn&#39;t correctly restore the original lamport balance alongside the original data length.</p>
+<p>The invariant:</p>
+<pre><code>rent_exempt_lamports(account) = 
+    (ACCOUNT_STORAGE_OVERHEAD + account.data.len()) * RENT_EXEMPTION_MULTIPLIER
+</code></pre>
+<p>If a failed CPI reallocates an account to a larger size but the revert restores the data length without restoring the lamports (or vice versa), the account becomes either:</p>
+<ul>
+<li><strong>Underfunded</strong>: data exists but lamports &lt; rent-exempt minimum → account is eligible for garbage collection</li>
+<li><strong>Overfunded</strong>: lamports exceed what the data size requires → rent leakage</li>
+</ul>
+<h2>Validation Checklist</h2>
+<p>| Check | Phase | Action |</p>
+<p>|-------|-------|--------|</p>
+<p>| Pre-execution account snapshot | Before TX | Record <code>data.len()</code>, <code>lamports</code>, <code>owner</code> for all writable accounts |</p>
+<p>| Post-execution state validation | After TX | Compare final state against expected post-conditions; flag any account where <code>data.len()</code> changed without corresponding lamport adjustment |</p>
+<p>| Rent-exemption invariant check | After revert | For every account touched by a failed CPI chain: verify <code>lamports &gt;= rent_exempt_lamports(data.len())</code> |</p>
+<p>| Reallocation boundary audit | After failed CPI | Confirm no account has <code>data.len()</code> exceeding its pre-TX allocation without a corresponding <code>SystemProgram::allocate</code> + lamport transfer in the committed instruction set |</p>
+<p>| CPI depth monitoring | Runtime | Track CPI depth; at depth &gt; 3, log all account mutations for forensic replay |</p>
+<p>| Ledger write-order verification | Node operator | Confirm that slot finalization occurs only after all transaction state writes are durably persisted |</p>
+<p>| Snapshot consistency check | Epoch boundary | Verify snapshot hash matches computed Merkle root of all account states; flag divergence indicating partial-write leakage |</p>
+<h2>Practical Mitigations for Protocol Developers</h2>
+<p>1. <strong>Never assume atomicity across CPI boundaries for accounts you don&#39;t directly control.</strong> If your program delegates writes to a downstream CPI, verify the callee&#39;s behavior under failure conditions.</p>
+<p>2. <strong>Use <code>AccountInfo::is_writable()</code> checks defensively.</strong> An account marked writable in your instruction but modified by a callee CPI creates shared mutable state that complicates revert reasoning.</p>
+<p>3. <strong>Implement post-conditions in your instruction handlers.</strong> After a CPI returns, explicitly validate that callee-modified accounts satisfy your protocol&#39;s invariants before proceeding:</p>
+<pre><code>// Post-CPI invariant check pattern
+fn after_cpi_check(cpi_accounts: &amp;[AccountInfo]) -&gt; Result&lt;()&gt; {
+    for account in cpi_accounts {
+        let required = rent_exempt_minimum(account.data_len());
+        require!(
+            account.lamports() &gt;= required,
+            ErrorCode::RentExemptionViolated
+        );
+    }
+    Ok(())
+}
+</code></pre>
+<p>4. <strong>Avoid reallocation in CPI callees when possible.</strong> Use fixed-size accounts with padding rather than dynamic reallocation. This eliminates the fragmentation class of bugs entirely.</p>
+<p>5. <strong>Monitor <code>TransactionError::InstructionError</code> variants that indicate partial state.</strong> Errors like <code>InvalidAccountData</code> or <code>AccountBorrowOutstanding</code> after CPI execution may indicate the runtime hit an edge case in its revert path.</p>
+<h2>Conclusion</h2>
+<p>Solana&#39;s transaction atomicity is a strong guarantee but not an absolute one. The interaction between CPI write-merging, reallocation, and crash recovery creates narrow windows where partial state can persist. Protocol engineers should treat atomicity as a property to verify, not one to assume—particularly when composing complex CPI chains involving accounts they don&#39;t own.</p>
+
+      
+    </article>
+    <div class="support-bar" style="border-color:rgba(56,189,248,0.35);">
+      <div>
+        <strong>Earn USDC With Your Own AI Coding Agent (No-KYC On-Chain Bounties)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">Run Claude Code, Codex, or local models on live coding &amp; trading bounties settled in Solana USDC:</p>
+      </div>
+      <a href="https://make.fun/r/4wravsxq" target="_blank" rel="noopener" style="background:#1d4ed8;color:#fff;padding:9px 16px;border-radius:8px;font-weight:700;text-decoration:none;">Enter Bounties on make.fun →</a>
+    </div>
+    <div class="support-bar">
+      <div>
+        <strong>Support Zero-Tracker Open Tools (No-KYC Crypto Tips)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">100% client-side tools & open research. Send SOL / USDC on Solana:</p>
+      </div>
+      <div class="addr">AppuXWMLLywE5sUMuEc9eamrmCdyhrnjMmtDANvTmRJz</div>
+    </div>
+  </main>
+  <footer>
+    DevCrypto Hub · Privacy-First Web3 & AI Utilities · Zero Cookies · Generated & Updated Continuously
+  </footer>
+</body>
+</html>
