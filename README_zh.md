@@ -4,9 +4,9 @@
 
 在线站点：**https://shah-limon.github.io/devcrypto-hub/** ｜ RSS：**https://shah-limon.github.io/devcrypto-hub/feed.xml** ｜ AI 索引：**https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **742 款免费开发/链上/AI 计算器**、**949 篇实战安全与无 KYC 变现蓝图**，以及 **33 套免版权游戏音乐与音效包**。
+> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **743 款免费开发/链上/AI 计算器**、**949 篇实战安全与无 KYC 变现蓝图**，以及 **33 套免版权游戏音乐与音效包**。
 
-## 免费在线工具（已上线 742 款）
+## 免费在线工具（已上线 743 款）
 | 工具名称 | 分类 | 在线直达 |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -463,6 +463,7 @@
 | **JSON to TypeScript Interface & Zod Schema Generator** | `DevTools` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/json-schema-typescript-converter.html) |
 | **GitHub Bounty Regression Test Checklist Generator** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/github-bounty-regression-test-checklist-generato.html) |
 | **GitHub Bounty Qualifier Scorer — Is This Issue Actually Funded?** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/github-bounty-qualifier-scorer.html) |
+| **GitHub Bounty EV/Hour Ranker — Filter Unassigned Priced Issues** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/github-bounty-ev-per-hour-ranker.html) |
 | **GCP Region Price Lookup by Account Region** | `DevTools` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/gcp-region-price-lookup.html) |
 | **Free AI API Quota Tracker & Expiry Countdown** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/free-ai-quota-tracker.html) |
 | **Foundry Test Selector Differential Fuzz Regression Generator** | `Security` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/foundry-test-selector-differential-fuzz-regr.html) |

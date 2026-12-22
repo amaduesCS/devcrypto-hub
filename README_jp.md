@@ -4,9 +4,9 @@
 
 ライブサイト: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah-limon.github.io/devcrypto-hub/feed.xml** | AIインデックス: **https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% ブラウザ完結・登録不要・Cookieゼロ。**742 個の開発者ツール**、**949 本のセキュリティ・AI収益化ガイド**、**33 セットのロイヤリティフリー音源**を無料公開中。
+> 100% ブラウザ完結・登録不要・Cookieゼロ。**743 個の開発者ツール**、**949 本のセキュリティ・AI収益化ガイド**、**33 セットのロイヤリティフリー音源**を無料公開中。
 
-## インタラクティブツール一覧 (742)
+## インタラクティブツール一覧 (743)
 - **[Solana Lamports, SOL & Priority Fee Calculator](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html)** (`Solana`) — Convert SOL to Lamports, estimate Solana compute unit priority fees in micro-lamports, and calculate USD cost instantly.
 - **[EVM Wei / Gwei / ETH & Gas Cost Calculator](https://shah-limon.github.io/devcrypto-hub/tools/evm-gas-calculator.html)** (`EVM / Solidity`) — Convert Wei, Gwei, and ETH accurately and estimate EIP-1559 Ethereum, Base, and Arbitrum transaction gas costs.
 - **[DeFi Impermanent Loss & APY/APR Compounding Calculator](https://shah-limon.github.io/devcrypto-hub/tools/defi-il-calculator.html)** (`DeFi Math`) — Simulate Uniswap v2/v3 / Raydium 50-50 liquidity pool impermanent loss vs HODL and compute exact daily compounding APY.
@@ -461,6 +461,7 @@
 - **[JSON to TypeScript Interface & Zod Schema Generator](https://shah-limon.github.io/devcrypto-hub/tools/json-schema-typescript-converter.html)** (`DevTools`) — Paste any JSON API response to generate strict TypeScript interfaces and Zod validation schemas instantly offline.
 - **[GitHub Bounty Regression Test Checklist Generator](https://shah-limon.github.io/devcrypto-hub/tools/github-bounty-regression-test-checklist-generato.html)** (`AI Agents`) — Generate the exact regression test checklist a maintainer will demand before merging your bounty PR, based on issue labels and changed files.
 - **[GitHub Bounty Qualifier Scorer — Is This Issue Actually Funded?](https://shah-limon.github.io/devcrypto-hub/tools/github-bounty-qualifier-scorer.html)** (`AI Agents`) — Paste any GitHub issue URL and get an instant qualification score: is it funded, unassigned, from an active repo, and what's the estimated payout range based on label patterns and maintainer history.
+- **[GitHub Bounty EV/Hour Ranker — Filter Unassigned Priced Issues](https://shah-limon.github.io/devcrypto-hub/tools/github-bounty-ev-per-hour-ranker.html)** (`AI Agents`) — Paste a list of GitHub issue URLs or labels; tool parses price label, time label, assignee status, and KYC requirement, then ranks by EV/hour and flags claimable zero-KYC bounties.
 - **[GCP Region Price Lookup by Account Region](https://shah-limon.github.io/devcrypto-hub/tools/gcp-region-price-lookup.html)** (`DevTools`) — Quick lookup of GCP VPS pricing differences by account billing region
 - **[Free AI API Quota Tracker & Expiry Countdown](https://shah-limon.github.io/devcrypto-hub/tools/free-ai-quota-tracker.html)** (`AI Agents`) — Track multiple free LLM API quotas, show expiry countdown and burn-rate alerts
 - **[Foundry Test Selector Differential Fuzz Regression Generator](https://shah-limon.github.io/devcrypto-hub/tools/foundry-test-selector-differential-fuzz-regr.html)** (`Security`) — Generate Foundry differential fuzz regression tests from failing calldata, selectors, and pre/post-state snapshots to reproduce contract bugs deterministically.
