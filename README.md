@@ -6,7 +6,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 
 > 100% client-side developer calculators, smart contract security tools, x402 / MCP utilities, and royalty-free studio audio packs. Zero cookies, zero logins, zero trackers.
 
-## Interactive Tools (679 Live)
+## Interactive Tools (680 Live)
 | Tool | Category | Live Link |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -58,6 +58,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 | **x402 HTTP 402 Payment-Required Header & Payment-Signature Builder** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/x402-http-402-payment-required-header-builde.html) |
 | **x402 HTTP 402 Payment-Required Header Builder & Verifier** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/x402-http-402-payment-required-header-builde-lc3.html) |
 | **x402 HTTP 402 Payment-Required Header & Agent Budget Simulator** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/x402-http-402-payment-required-header-budget.html) |
+| **x402 HTTP 402 Payment-Gated API Cost Estimator** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/x402-http-402-payment-required-cost-estimato.html) |
 | **x402 HTTP 402 Payment-Required Header & AI Agent Billing Audit Checklist** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/x402-http-402-payment-required-ai-agent-bill.html) |
 | **x402 HTTP 402 Payment-Required & AI Agent Billing Idempotency Audit** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/x402-http-402-payment-required-ai-agent-bill-sva.html) |
 | **x402 HTTP 402 Payment-Required AI Agent Billing Audit Checklist** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/x402-http-402-payment-required-ai-agent-bill-1fl.html) |
