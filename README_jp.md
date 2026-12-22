@@ -4,9 +4,9 @@
 
 ライブサイト: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah-limon.github.io/devcrypto-hub/feed.xml** | AIインデックス: **https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% ブラウザ完結・登録不要・Cookieゼロ。**830 個の開発者ツール**、**1102 本のセキュリティ・AI収益化ガイド**、**54 セットのロイヤリティフリー音源**を無料公開中。
+> 100% ブラウザ完結・登録不要・Cookieゼロ。**831 個の開発者ツール**、**1102 本のセキュリティ・AI収益化ガイド**、**54 セットのロイヤリティフリー音源**を無料公開中。
 
-## インタラクティブツール一覧 (830)
+## インタラクティブツール一覧 (831)
 - **[Solana Lamports, SOL & Priority Fee Calculator](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html)** (`Solana`) — Convert SOL to Lamports, estimate Solana compute unit priority fees in micro-lamports, and calculate USD cost instantly.
 - **[EVM Wei / Gwei / ETH & Gas Cost Calculator](https://shah-limon.github.io/devcrypto-hub/tools/evm-gas-calculator.html)** (`EVM / Solidity`) — Convert Wei, Gwei, and ETH accurately and estimate EIP-1559 Ethereum, Base, and Arbitrum transaction gas costs.
 - **[DeFi Impermanent Loss & APY/APR Compounding Calculator](https://shah-limon.github.io/devcrypto-hub/tools/defi-il-calculator.html)** (`DeFi Math`) — Simulate Uniswap v2/v3 / Raydium 50-50 liquidity pool impermanent loss vs HODL and compute exact daily compounding APY.
@@ -470,6 +470,7 @@
 - **[Local LLM Quantization ROI Calculator](https://shah-limon.github.io/devcrypto-hub/tools/local-llm-quantization-roi-calculator.html)** (`AI Agents`) — Calculate VRAM usage, tokens/sec, and cloud cost savings for running quantized LLMs locally on consumer GPUs.
 - **[Local LLM MCP Server Stdio Frame & stderr Buffer Deadlock Auditor](https://shah-limon.github.io/devcrypto-hub/tools/local-llm-mcp-server-jsonrpc-stdio-frame-std.html)** (`AI Agents`) — Audit a local MCP server's JSON-RPC over stdio framing, stderr backpressure, and buffered-write limits to find deadlocks and message corruption before deployment.
 - **[LNURL + Nostr Zap Memo Length Safety Checker](https://shah-limon.github.io/devcrypto-hub/tools/lnurl-nostr-zap-memo-length-limit-safety-che.html)** (`DevTools`) — Paste a Nostr event or LNURL-pay callback to verify whether zap receipt memos, message fields, and no-relay URLs stay within BOLT11, LNURL, and Nostr protocol byte limits before signing.
+- **[LLM VRAM & RAM Estimator - Calculate GPU/Mac Memory for Any Model](https://shah-limon.github.io/devcrypto-hub/tools/llm-vram-estimator.html)** (`DevTools`) — Client-side calculator that estimates VRAM/RAM needed to run any LLM at various quantization levels on consumer hardware
 - **[LLM Token Cost Comparator - Compare API Pricing](https://shah-limon.github.io/devcrypto-hub/tools/llm-token-cost-compare.html)** (`AI Agents`) — Client-side tool to compare token costs across Claude/GPT/Gemini models for same prompt
 - **[LLM中转站掺水检测器 - 输入API响应批量检测模型一致性](https://shah-limon.github.io/devcrypto-hub/tools/llm-relay-watermark-detector.html)** (`AI Agents`) — 粘贴多组LLM API响应，客户端JS分析token分布/响应模式差异，判断是否被中转站掺入低质量模型
 - **[LLM Subscription Region Risk Checker](https://shah-limon.github.io/devcrypto-hub/tools/llm-region-risk-checker.html)** (`DevTools`) — Input a Google/OpenAI subscription region + payment method type, output risk score for regional cancellation based on known purge patterns

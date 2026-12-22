@@ -4,9 +4,9 @@
 
 在线站点：**https://shah-limon.github.io/devcrypto-hub/** ｜ RSS：**https://shah-limon.github.io/devcrypto-hub/feed.xml** ｜ AI 索引：**https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **830 款免费开发/链上/AI 计算器**、**1102 篇实战安全与无 KYC 变现蓝图**，以及 **54 套免版权游戏音乐与音效包**。
+> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **831 款免费开发/链上/AI 计算器**、**1102 篇实战安全与无 KYC 变现蓝图**，以及 **54 套免版权游戏音乐与音效包**。
 
-## 免费在线工具（已上线 830 款）
+## 免费在线工具（已上线 831 款）
 | 工具名称 | 分类 | 在线直达 |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -472,6 +472,7 @@
 | **Local LLM Quantization ROI Calculator** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/local-llm-quantization-roi-calculator.html) |
 | **Local LLM MCP Server Stdio Frame & stderr Buffer Deadlock Auditor** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/local-llm-mcp-server-jsonrpc-stdio-frame-std.html) |
 | **LNURL + Nostr Zap Memo Length Safety Checker** | `DevTools` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/lnurl-nostr-zap-memo-length-limit-safety-che.html) |
+| **LLM VRAM & RAM Estimator - Calculate GPU/Mac Memory for Any Model** | `DevTools` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/llm-vram-estimator.html) |
 | **LLM Token Cost Comparator - Compare API Pricing** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/llm-token-cost-compare.html) |
 | **LLM中转站掺水检测器 - 输入API响应批量检测模型一致性** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/llm-relay-watermark-detector.html) |
 | **LLM Subscription Region Risk Checker** | `DevTools` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/llm-region-risk-checker.html) |
