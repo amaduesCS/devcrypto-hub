@@ -6,7 +6,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 
 > 100% client-side developer calculators, smart contract security tools, x402 / MCP utilities, and royalty-free studio audio packs. Zero cookies, zero logins, zero trackers.
 
-## Interactive Tools (639 Live)
+## Interactive Tools (640 Live)
 | Tool | Category | Live Link |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -120,6 +120,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 | **Token-2022 Transfer Hook Account Resolution Audit** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-token-2022-transfer-hook-account-reso.html) |
 | **Token-2022 Transfer Hook Account Resolution & PDA Seed Collision Auditor** | `Security` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-token-2022-transfer-hook-account-reso-e9y.html) |
 | **Token-2022 Transfer Hook Account Data Versioning & Migration Audit** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-token-2022-transfer-hook-account-data.html) |
+| **Token-2022 Transfer Fee Withheld Self-Transfer Net Delta Audit** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-token-2022-transfer-fee-withheld-self.html) |
 | **Token-2022 Transfer Fee Withheld Amount Calculator & Audit** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-token-2022-transfer-fee-withheld-amou.html) |
 | **Token-2022 Transfer Fee Withheld Amount & Pending Claim CPI Accounting Audit** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-token-2022-transfer-fee-withheld-amou-v8z.html) |
 | **Solana Token-2022 Transfer Fee & Interest-Bearing Supply Calculator** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-token-2022-transfer-fee-staking-calc.html) |

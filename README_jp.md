@@ -4,9 +4,9 @@
 
 ライブサイト: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah-limon.github.io/devcrypto-hub/feed.xml** | AIインデックス: **https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% ブラウザ完結・登録不要・Cookieゼロ。**639 個の開発者ツール**、**824 本のセキュリティ・AI収益化ガイド**、**28 セットのロイヤリティフリー音源**を無料公開中。
+> 100% ブラウザ完結・登録不要・Cookieゼロ。**640 個の開発者ツール**、**824 本のセキュリティ・AI収益化ガイド**、**28 セットのロイヤリティフリー音源**を無料公開中。
 
-## インタラクティブツール一覧 (639)
+## インタラクティブツール一覧 (640)
 - **[Solana Lamports, SOL & Priority Fee Calculator](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html)** (`Solana`) — Convert SOL to Lamports, estimate Solana compute unit priority fees in micro-lamports, and calculate USD cost instantly.
 - **[EVM Wei / Gwei / ETH & Gas Cost Calculator](https://shah-limon.github.io/devcrypto-hub/tools/evm-gas-calculator.html)** (`EVM / Solidity`) — Convert Wei, Gwei, and ETH accurately and estimate EIP-1559 Ethereum, Base, and Arbitrum transaction gas costs.
 - **[DeFi Impermanent Loss & APY/APR Compounding Calculator](https://shah-limon.github.io/devcrypto-hub/tools/defi-il-calculator.html)** (`DeFi Math`) — Simulate Uniswap v2/v3 / Raydium 50-50 liquidity pool impermanent loss vs HODL and compute exact daily compounding APY.
@@ -118,6 +118,7 @@
 - **[Token-2022 Transfer Hook Account Resolution Audit](https://shah-limon.github.io/devcrypto-hub/tools/solana-token-2022-transfer-hook-account-reso.html)** (`Solana`) — Audit Token-2022 transfer-hook extra-account metas and PDA validation to catch missing-account, wrong-seed, and authority-confusion bugs before deployment.
 - **[Token-2022 Transfer Hook Account Resolution & PDA Seed Collision Auditor](https://shah-limon.github.io/devcrypto-hub/tools/solana-token-2022-transfer-hook-account-reso-e9y.html)** (`Security`) — Detect PDA seed collisions and account-resolution mismatches in Token-2022 transfer hook implementations where hook PDAs may be confused with source/mint/authority accounts.
 - **[Token-2022 Transfer Hook Account Data Versioning & Migration Audit](https://shah-limon.github.io/devcrypto-hub/tools/solana-token-2022-transfer-hook-account-data.html)** (`Solana`) — Audit Token-2022 transfer hook account data layouts for missing version discriminators, unsafe migrations, and deserialization mismatches across extension state.
+- **[Token-2022 Transfer Fee Withheld Self-Transfer Net Delta Audit](https://shah-limon.github.io/devcrypto-hub/tools/solana-token-2022-transfer-fee-withheld-self.html)** (`Solana`) — Compute the exact Token-2022 transfer-fee withheld amount and net balance delta for self-transfers and same-owner CPI transfers so you can spot fee-only draining and rent-exempt violations.
 - **[Token-2022 Transfer Fee Withheld Amount Calculator & Audit](https://shah-limon.github.io/devcrypto-hub/tools/solana-token-2022-transfer-fee-withheld-amou.html)** (`Solana`) — Calculate Token-2022 transfer fees, withheld amounts on recipient accounts, and epoch-bound fee harvesting risk across transfer-hook and fee-config combinations.
 - **[Token-2022 Transfer Fee Withheld Amount & Pending Claim CPI Accounting Audit](https://shah-limon.github.io/devcrypto-hub/tools/solana-token-2022-transfer-fee-withheld-amou-v8z.html)** (`Solana`) — Calculate and audit Token-2022 transfer-fee withheld balances, pending claimable amounts, and CPI post-transfer accounting discrepancies for recipient and mint accounts.
 - **[Solana Token-2022 Transfer Fee & Interest-Bearing Supply Calculator](https://shah-limon.github.io/devcrypto-hub/tools/solana-token-2022-transfer-fee-staking-calc.html)** (`Solana`) — Calculate Token-2022 transfer fees, net received amounts, and interest-bearing token balances with configurable fee rates and epoch compounding.
