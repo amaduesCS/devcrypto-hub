@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Solana Account Data Discriminator Collision: Cross-Program Instruction Routing Bypass via Shared PDA Space | DevCrypto Hub</title>
+  <meta name="description" content="Audit Solana PDA discriminator collisions across programs — byte offsets, seed overlaps, owner checks, and upgrade migration pitfalls that enable cross-program state misinterpretation." />
+  <link rel="canonical" href="https://shah-limon.github.io/devcrypto-hub/articles/solana-account-data-account-discriminator-collision-cross-program-instruction-routing-audit-checklist.html" />
+  <meta property="og:title" content="Solana Account Data Discriminator Collision: Cross-Program Instruction Routing Bypass via Shared PDA Space | DevCrypto Hub" />
+  <meta property="og:description" content="Audit Solana PDA discriminator collisions across programs — byte offsets, seed overlaps, owner checks, and upgrade migration pitfalls that enable cross-program state misinterpretation." />
+  <meta property="og:url" content="https://shah-limon.github.io/devcrypto-hub/articles/solana-account-data-account-discriminator-collision-cross-program-instruction-routing-audit-checklist.html" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Solana Account Data Discriminator Collision: Cross-Program Instruction Routing Bypass via Shared PDA Space | DevCrypto Hub" />
+  <meta name="twitter:description" content="Audit Solana PDA discriminator collisions across programs — byte offsets, seed overlaps, owner checks, and upgrade migration pitfalls that enable cross-program state misinterpretation." />
+  <link rel="alternate" type="application/rss+xml" title="DevCrypto Hub RSS" href="../feed.xml" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Solana Account Data Discriminator Collision: Cross-Program Instruction Routing Bypass via Shared PDA Space","description":"Audit Solana PDA discriminator collisions across programs — byte offsets, seed overlaps, owner checks, and upgrade migration pitfalls that enable cross-program state misinterpretation.","datePublished":"2026-12-22T07:45:15.869Z","author":{"@type":"Organization","name":"DevCrypto Research"},"url":"https://shah-limon.github.io/devcrypto-hub/articles/solana-account-data-account-discriminator-collision-cross-program-instruction-routing-audit-checklist.html"}</script>
+  <style>
+    :root { --bg:#0a0e17; --card:#111827; --card2:#192234; --border:#25324a; --text:#e5edf8; --muted:#93a4bd; --accent:#38bdf8; --green:#22c55e; --purple:#a855f7; --mono:ui-monospace,SFMono-Regular,Menlo,monospace; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; line-height:1.65; }
+    a { color:var(--accent); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    header { border-bottom:1px solid var(--border); background:rgba(10,14,23,0.92); backdrop-filter:blur(8px); position:sticky; top:0; z-index:10; }
+    .nav { max-width:1100px; margin:0 auto; padding:14px 20px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; }
+    .logo { font-weight:800; font-size:17px; color:var(--text); letter-spacing:-0.2px; }
+    .logo span { color:var(--accent); }
+    .nav-links { display:flex; gap:16px; flex-wrap:wrap; font-size:14px; font-weight:600; }
+    main { max-width:1100px; margin:0 auto; padding:26px 20px 60px; }
+    .hero { background:linear-gradient(135deg,#111a2e,#151428); border:1px solid var(--border); border-radius:14px; padding:28px; margin-bottom:24px; }
+    .hero h1 { font-size:28px; margin-bottom:8px; }
+    .hero p { color:var(--muted); max-width:740px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:16px; margin-top:16px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-direction:column; gap:8px; }
+    .card h2, .card h3 { font-size:16px; }
+    .card p { color:var(--muted); font-size:13.5px; }
+    .tag { display:inline-block; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700; background:rgba(56,189,248,0.12); color:var(--accent); border:1px solid rgba(56,189,248,0.3); }
+    .tag.green { background:rgba(34,197,94,0.12); color:var(--green); border-color:rgba(34,197,94,0.3); }
+    .tag.purple { background:rgba(168,85,247,0.12); color:var(--purple); border-color:rgba(168,85,247,0.3); }
+    .tool-box { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:22px; margin-top:16px; }
+    label { display:block; font-size:12px; font-weight:600; color:var(--muted); margin:10px 0 4px; }
+    input, select, textarea { width:100%; background:var(--card2); border:1px solid var(--border); color:var(--text); border-radius:8px; padding:10px 12px; font-family:var(--mono); font-size:13px; }
+    button { background:#1d4ed8; color:#fff; border:0; border-radius:8px; padding:9px 16px; font-weight:600; cursor:pointer; margin-top:10px; }
+    button:hover { background:#2563eb; }
+    .result-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px; margin-top:16px; }
+    .stat { background:var(--card2); border:1px solid var(--border); border-radius:8px; padding:12px; }
+    .stat .k { font-size:11px; color:var(--muted); text-transform:uppercase; }
+    .stat .v { font-size:20px; font-weight:700; font-family:var(--mono); color:var(--green); margin-top:4px; word-break:break-all; }
+    pre { background:#060910; border:1px solid var(--border); border-radius:8px; padding:14px; overflow-x:auto; margin:14px 0; font-family:var(--mono); font-size:12.5px; }
+    code { font-family:var(--mono); background:var(--card2); padding:2px 5px; border-radius:4px; font-size:12.5px; }
+    pre code { background:transparent; padding:0; }
+    article h1 { font-size:26px; margin-bottom:10px; }
+    article h2 { font-size:20px; margin:24px 0 10px; border-bottom:1px solid var(--border); padding-bottom:6px; }
+    article h3 { font-size:16px; margin:18px 0 8px; }
+    article p { margin-bottom:12px; color:#d4dfef; }
+    article ul { margin:0 0 14px 22px; color:#d4dfef; }
+    .ad-slot { margin:20px 0; text-align:center; }
+    .ad-placeholder { border:1px dashed var(--border); border-radius:10px; padding:16px; color:var(--muted); font-size:12px; background:rgba(255,255,255,0.02); }
+    .support-bar { margin-top:36px; background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; }
+    .addr { font-family:var(--mono); font-size:12px; background:var(--card2); padding:6px 10px; border-radius:6px; border:1px solid var(--border); word-break:break-all; }
+    footer { border-top:1px solid var(--border); padding:24px 20px; text-align:center; color:var(--muted); font-size:12.5px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <a class="logo" href="../index.html">Dev<span>Crypto</span> Hub</a>
+      <div class="nav-links">
+        <a href="../index.html#tools">Free Tools</a>
+        <a href="../articles/index.html">Security & AI Research</a>
+        <a href="../audio/index.html">Audio Packs</a>
+        <a href="../store/index.html" style="color:var(--green);">Pro Kits &amp; x402 API</a>
+        <a href="../feed.xml">RSS</a>
+      </div>
+    </div>
+  </header>
+  <main>
+    <div class="ad-slot ad-placeholder"><span>Privacy-First Crypto Sponsor Slot (A-Ads / Direct Sponsor — 0 trackers, 0 cookies)</span></div>
+    
+    <article>
+      <div style="margin-bottom:14px;"><span class="tag">Security</span> <span style="color:var(--muted);font-size:12px;margin-left:8px;">2026-12-22 · By DevCrypto Research</span></div>
+      <h1>Solana Account Data Discriminator Collision: Cross-Program Instruction Routing Bypass via Shared PDA Space</h1>
+<h2>The Structural Root Cause</h2>
+<p>Solana&#39;s account model stores arbitrary byte data at PDA-derived addresses. Programs that use Anchor-style discriminators write an 8-byte prefix (first 8 bytes of <code>blake3(&quot;account:&lt;StructName&gt;&quot;)</code>) to tag account state. When two independent programs derive PDAs using overlapping seed prefixes — or worse, identical seed structures — they can produce the same PDA address. If both programs also use discriminators at offset 0, the second program&#39;s instruction handler will read the first program&#39;s discriminator bytes, and if those bytes happen to collide (or if the handler lacks a program-id enforcement step), state is misinterpreted.</p>
+<p>The collision surface expands when protocols share common seed patterns like <code>b&quot;vault&quot;</code>, <code>b&quot;pool&quot;</code>, <code>b&quot;user_state&quot;</code>, or bump-derived layouts that don&#39;t include the program ID as a seed component.</p>
+<h2>Anatomy of a Vulnerable PDA Derivation</h2>
+<pre><code>// VULNERABLE: Two programs using identical seed structure
+// Program A (lending protocol)
+let vault_pda = Pubkey::find_program_address(
+    &amp;[b&quot;vault&quot;, &amp;pool_seed, &amp;token_mint.to_bytes()],
+    &amp;program_a_id,
+).0;
+
+// Program B (insurance protocol) — same seed pattern
+let vault_pda = Pubkey::find_program_address(
+    &amp;[b&quot;vault&quot;, &amp;pool_seed, &amp;token_mint.to_bytes()],
+    &amp;program_b_id,
+).0;
+</code></pre>
+<p>These produce <strong>different</strong> PDAs because <code>find_program_address</code> appends the program ID to the seed list internally. However, the collision risk emerges in <strong>manual PDA construction</strong> where developers cache or reconstruct addresses without the program-id suffix:</p>
+<pre><code>// DANGEROUS: Address reconstruction from raw bytes without program context
+// If a CPI target receives a raw Pubkey without verifying owner:
+let account_data = ctx.accounts.vault.try_borrow_data()?;
+let discriminator: [u8; 8] = account_data[0..8].try_into()?;
+
+// NO CHECK: Does account_data belong to THIS program?
+if discriminator == VAULT_DISCRIMINATOR {
+    // Processes state assuming it&#39;s our vault — but it might be another program&#39;s account
+    process_withdrawal(&amp;mut state)?;
+}
+</code></pre>
+<h2>The Discriminator Collision Formula</h2>
+<p>For two struct names <code>S_a</code> and <code>S_b</code>, the discriminator collision condition is:</p>
+<pre><code>collision(S_a, S_b) = (blake3(&quot;account:&quot; + S_a)[0..8] == blake3(&quot;account:&quot; + S_b)[0..8])
+</code></pre>
+<p>While a direct 8-byte collision has probability ≈ 2⁻⁶⁴, <strong>structural misinterpretation</strong> occurs far more frequently when:</p>
+<p>1. Both discriminators are non-zero but the handler only checks &quot;is first 8 bytes non-zero&quot; rather than exact match</p>
+<p>2. A program reads a discriminator at a <strong>wrong offset</strong> due to layout mismatch (e.g., offset 8 vs offset 0)</p>
+<p>3. An account is <strong>reassigned</strong> between programs during upgrades without data migration</p>
+<h2>Audit Checklist: Discriminator Collision Prevention</h2>
+<p>| # | Check | Severity | Action |</p>
+<p>|---|-------|----------|--------|</p>
+<p>| 1 | Verify every PDA seed includes <code>program_id.as_ref()</code> as a component | Critical | Add program ID as first or last seed |</p>
+<p>| 2 | Confirm instruction handlers validate <code>account.owner == program.id</code> before reading data | Critical | Add explicit owner check |</p>
+<p>| 3 | Audit discriminator offsets — ensure no handler reads at offset ≠ 0 without prior length validation | High | Enforce <code>data.len() &gt;= 8</code> before slice |</p>
+<p>| 4 | Check CPI call sites: does the callee verify it&#39;s the intended <code>program_id</code>? | High | Use <code>cpi::accounts</code> with owner constraint |</p>
+<p>| 5 | Review upgrade migrations: do discriminator values change between versions? | Medium | Maintain backward-compatible discriminator or version field |</p>
+<p>| 6 | Enumerate all PDA derivations across the codebase for seed prefix overlap | Medium | Grep for shared string literals in seed arrays |</p>
+<p>| 7 | Test with accounts pre-initialized by a different program at the same address | Medium | Write integration test with foreign account injection |</p>
+<h2>Validating Owner Checks in Instruction Handlers</h2>
+<p>The canonical fix enforces ownership <strong>before</strong> any discriminator read:</p>
+<pre><code>pub fn process_instruction(ctx: Context&lt;ProcessVault&gt;) -&gt; Result&lt;()&gt; {
+    let vault_account = &amp;ctx.accounts.vault;
+
+    // CRITICAL: Verify this account is owned by THIS program
+    require!(
+        vault_account.owner == &amp;crate::ID,
+        ErrorCode::InvalidAccountOwner
+    );
+
+    // NOW safe to read discriminator
+    let data = vault_account.try_borrow_data()?;
+    require!(data.len() &gt;= 8, ErrorCode::AccountTooSmall);
+
+    let disc: [u8; 8] = data[0..8].try_into().unwrap();
+    require!(
+        disc == VaultDiscriminator::DEFAULT,
+        ErrorCode::InvalidDiscriminator
+    );
+
+    // Safe to deserialize remaining bytes
+    let vault_state = VaultState::deserialize(&amp;data[8..])?;
+    // ...
+}
+</code></pre>
+<h2>Edge Case: Program Upgrade Changing Discriminators</h2>
+<p>When a protocol upgrades and changes its discriminator (e.g., renaming a struct from <code>VaultV1</code> to <code>VaultV2</code>), already-deployed accounts retain the <strong>old</strong> discriminator bytes. A new handler that only checks the new discriminator will reject valid accounts, or worse, a fallback path might skip the check:</p>
+<pre><code>// UPGRADE HAZARD: Version migration without discriminator update
+pub fn process(ctx: Context&lt;MigrateVault&gt;) -&gt; Result&lt;()&gt; {
+    let data = ctx.accounts.vault.try_borrow_mut_data()?;
+
+    // Old accounts have DISC_V1, new code expects DISC_V2
+    // If migration logic doesn&#39;t rewrite the first 8 bytes:
+    if data[0..8] == DISC_V1 {
+        // Migrate state layout but FORGET to update discriminator
+        let old_state = VaultV1::deserialize(&amp;data[8..])?;
+        let new_state = VaultV2::from(old_state);
+        new_state.serialize(&amp;mut data[8..])?;
+        // data[0..8] still contains DISC_V1 — next call will fail or misroute
+    }
+
+    Ok(())
+}
+</code></pre>
+<p><strong>Fix</strong>: Always rewrite the discriminator during migration:</p>
+<pre><code>data[0..8].copy_from_slice(&amp;DISC_V2);
+</code></pre>
+<h2>Cross-Program Invocation Routing Bypass</h2>
+<p>The most severe exploit vector occurs when Program A performs a CPI to Program B, passing an account that Program B trusts based solely on PDA derivation — without checking the account&#39;s owner:</p>
+<pre><code>// Program A calls Program B via CPI
+let cpi_accounts = ProgramB::cpi::accounts::ExecuteAction {
+    state_account: program_a_state.to_account_info(), // Program A&#39;s account
+    // ...
+};
+
+// Program B&#39;s handler:
+pub fn execute_action(ctx: Context&lt;ExecuteAction&gt;) -&gt; Result&lt;()&gt; {
+    // Reads discriminator at offset 0 — but this is Program A&#39;s account!
+    let data = ctx.accounts.state_account.try_borrow_data()?;
+    if data[0..8] == SOME_COMMON_PREFIX {
+        // Misinterprets Program A&#39;s state as its own
+    }
+    Ok(())
+}
+</code></pre>
+<p><strong>Mitigation</strong>: Program B must assert <code>ctx.accounts.state_account.owner == &amp;program_b::ID</code> or use Anchor&#39;s <code>#[account(owner = ...)]</code> constraint which compiles to an owner check at deserialization time.</p>
+<h2>Detection Methodology</h2>
+<p>To systematically find discriminator collision risks across a codebase:</p>
+<p>1. Extract all <code>find_program_address</code> and <code>create_program_address</code> calls</p>
+<p>2. Normalize seed arrays — strip bump, identify shared string/byte literals</p>
+<p>3. For each shared seed prefix, compute whether different program IDs could produce colliding addresses under manual reconstruction</p>
+<p>4. For each PDA-consuming handler, verify an owner check exists <strong>before</strong> the first <code>try_borrow_data()</code> call</p>
+<p>5. Run <code>blake3</code> on all discriminator strings to detect actual 8-byte collisions (unlikely but deterministic)</p>
+<p>The combination of missing owner constraints and overlapping seed namespaces remains one of the most exploitable patterns in Solana&#39;s composable DeFi ecosystem. Treat every cross-program account reference as untrusted until ownership is cryptographically verified.</p>
+
+      
+    </article>
+    <div class="support-bar" style="border-color:rgba(56,189,248,0.35);">
+      <div>
+        <strong>Earn USDC With Your Own AI Coding Agent (No-KYC On-Chain Bounties)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">Run Claude Code, Codex, or local models on live coding &amp; trading bounties settled in Solana USDC:</p>
+      </div>
+      <a href="https://make.fun/r/4wravsxq" target="_blank" rel="noopener" style="background:#1d4ed8;color:#fff;padding:9px 16px;border-radius:8px;font-weight:700;text-decoration:none;">Enter Bounties on make.fun →</a>
+    </div>
+    <div class="support-bar">
+      <div>
+        <strong>Support Zero-Tracker Open Tools (No-KYC Crypto Tips)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">100% client-side tools & open research. Send SOL / USDC on Solana:</p>
+      </div>
+      <div class="addr">AppuXWMLLywE5sUMuEc9eamrmCdyhrnjMmtDANvTmRJz</div>
+    </div>
+  </main>
+  <footer>
+    DevCrypto Hub · Privacy-First Web3 & AI Utilities · Zero Cookies · Generated & Updated Continuously
+  </footer>
+</body>
+</html>
