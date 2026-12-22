@@ -4,9 +4,9 @@
 
 在线站点：**https://shah-limon.github.io/devcrypto-hub/** ｜ RSS：**https://shah-limon.github.io/devcrypto-hub/feed.xml** ｜ AI 索引：**https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **557 款免费开发/链上/AI 计算器**、**744 篇实战安全与无 KYC 变现蓝图**，以及 **26 套免版权游戏音乐与音效包**。
+> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **558 款免费开发/链上/AI 计算器**、**744 篇实战安全与无 KYC 变现蓝图**，以及 **26 套免版权游戏音乐与音效包**。
 
-## 免费在线工具（已上线 557 款）
+## 免费在线工具（已上线 558 款）
 | 工具名称 | 分类 | 在线直达 |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -453,6 +453,7 @@
 | **EIP-7702 Delegation Designation Gas Cost Calculator** | `EVM` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/evm-eip7702-delegation-designation-gas-cost-.html) |
 | **EIP-7702 Delegation Gas & Cost Estimator** | `EVM` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/evm-eip7702-delegation-code-gas-estimation-c.html) |
 | **EIP-7702 Delegation & ERC-4337 UserOp Calldata Auditor** | `EVM` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/evm-eip7702-delegation-code-4337-userop-call.html) |
+| **EIP-7702 Delegation Authorization Tuple Replay & Chain-ID Audit** | `EVM` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/evm-eip7702-delegation-calldata-authorizatio.html) |
 | **EIP-7702 Delegation Authorization Signature & Replay Audit Checker** | `EVM` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/evm-eip7702-delegation-authorization-signatu.html) |
 | **EIP-7702 Delegation Authorization Replay & Chain-ID Audit** | `EVM` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/evm-eip7702-delegation-authorization-replay-.html) |
 | **EIP-7702 Delegation Authorization Replay & Chain-ID Audit Checklist** | `Security` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/evm-eip7702-delegation-authorization-replay--nic.html) |
