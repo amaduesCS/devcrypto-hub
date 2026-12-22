@@ -4,9 +4,9 @@
 
 在线站点：**https://shah-limon.github.io/devcrypto-hub/** ｜ RSS：**https://shah-limon.github.io/devcrypto-hub/feed.xml** ｜ AI 索引：**https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **584 款免费开发/链上/AI 计算器**、**764 篇实战安全与无 KYC 变现蓝图**，以及 **26 套免版权游戏音乐与音效包**。
+> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **585 款免费开发/链上/AI 计算器**、**764 篇实战安全与无 KYC 变现蓝图**，以及 **26 套免版权游戏音乐与音效包**。
 
-## 免费在线工具（已上线 584 款）
+## 免费在线工具（已上线 585 款）
 | 工具名称 | 分类 | 在线直达 |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -178,6 +178,7 @@
 | **Solana Jito Bundle Tip Floor & Bribe Yield Calculator** | `DeFi` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-jito-bundle-tip-floor-bribe-yield-cal.html) |
 | **Solana Instruction Data Discriminator Converter (Base58 / Base64 / Hex)** | `Solana` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-instruction-data-discriminator-base58.html) |
 | **Solana Instruction Data Borsh Layout Parser & Anchor Discriminator Auditor** | `Solana` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-instruction-data-borsh-layout-parse-a.html) |
+| **Solana CPI Return Data Length & Truncation Audit Tool** | `Solana` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-cpi-return-data-max-length-truncation.html) |
 | **Solana CPI Inner Instruction Account Write-Lock Escalation Audit** | `Solana` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-cpi-inner-instruction-account-write-l.html) |
 | **Solana CPI Account Meta Writable Signer Escalation Audit** | `Solana` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-cpi-account-meta-writable-signer-esca.html) |
 | **Solana CPI Account Meta Privilege Escalation Audit Simulator** | `Solana` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-cpi-account-meta-privilege-escalation.html) |
