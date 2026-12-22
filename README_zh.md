@@ -4,9 +4,9 @@
 
 在线站点：**https://shah-limon.github.io/devcrypto-hub/** ｜ RSS：**https://shah-limon.github.io/devcrypto-hub/feed.xml** ｜ AI 索引：**https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **825 款免费开发/链上/AI 计算器**、**1091 篇实战安全与无 KYC 变现蓝图**，以及 **51 套免版权游戏音乐与音效包**。
+> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **826 款免费开发/链上/AI 计算器**、**1091 篇实战安全与无 KYC 变现蓝图**，以及 **51 套免版权游戏音乐与音效包**。
 
-## 免费在线工具（已上线 825 款）
+## 免费在线工具（已上线 826 款）
 | 工具名称 | 分类 | 在线直达 |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -726,6 +726,7 @@
 | **Jito MEV Sandwich Profit & Slippage Break-Even Calculator** | `DeFi` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/defi-mev-jito-sandwich-profit-slippage-break.html) |
 | **DeFi MEV Sandwich Profit & Slippage Calculator** | `DeFi` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/defi-mev-builder-sandwich-profit-slippage-ca.html) |
 | **Multi-Pool Liquidation Price Calculator (Aave / Compound / Morpho)** | `DeFi` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/defi-liquidation-price-calculator-multi-lend.html) |
+| **DeFi DCA Gamification Reward Calculator** | `DeFi` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/defi-gamify-dca.html) |
 | **Funding Rate Predicted Premium & Perp Basis Calculator** | `DeFi` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/defi-funding-rate-predicted-premium-perpetua.html) |
 | **Funding Rate Arbitrage Profit Calculator (Perp vs Spot)** | `DeFi` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/defi-funding-rate-arbitrage-profit-calculato.html) |
 | **Perp DEX Funding Rate APR & Basis Arbitrage Calculator** | `DeFi Math` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/defi-funding-rate-apr-calculator.html) |
