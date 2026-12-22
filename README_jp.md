@@ -4,9 +4,9 @@
 
 ライブサイト: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah-limon.github.io/devcrypto-hub/feed.xml** | AIインデックス: **https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% ブラウザ完結・登録不要・Cookieゼロ。**887 個の開発者ツール**、**1187 本のセキュリティ・AI収益化ガイド**、**71 セットのロイヤリティフリー音源**を無料公開中。
+> 100% ブラウザ完結・登録不要・Cookieゼロ。**888 個の開発者ツール**、**1187 本のセキュリティ・AI収益化ガイド**、**71 セットのロイヤリティフリー音源**を無料公開中。
 
-## インタラクティブツール一覧 (887)
+## インタラクティブツール一覧 (888)
 - **[Solana Lamports, SOL & Priority Fee Calculator](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html)** (`Solana`) — Convert SOL to Lamports, estimate Solana compute unit priority fees in micro-lamports, and calculate USD cost instantly.
 - **[EVM Wei / Gwei / ETH & Gas Cost Calculator](https://shah-limon.github.io/devcrypto-hub/tools/evm-gas-calculator.html)** (`EVM / Solidity`) — Convert Wei, Gwei, and ETH accurately and estimate EIP-1559 Ethereum, Base, and Arbitrum transaction gas costs.
 - **[DeFi Impermanent Loss & APY/APR Compounding Calculator](https://shah-limon.github.io/devcrypto-hub/tools/defi-il-calculator.html)** (`DeFi Math`) — Simulate Uniswap v2/v3 / Raydium 50-50 liquidity pool impermanent loss vs HODL and compute exact daily compounding APY.
@@ -732,6 +732,7 @@
 - **[EIP-7702 Delegation Authorization Replay & Nonce Audit Tool](https://shah-limon.github.io/devcrypto-hub/tools/eip-7702-delegation-authorization-replay-aud-996.html)** (`EVM`) — Check EIP-7702 delegation authorizations for chain-ID, nonce, and signature-replay hazards across 7702-designated EOAs and 4337 bundler flows.
 - **[EIP-7702 Delegation Authorization ChainID & Replay Guard Calculator](https://shah-limon.github.io/devcrypto-hub/tools/eip-7702-delegation-authorization-chainid-re.html)** (`EVM`) — Compute and validate EIP-7702 delegation authorization tuples (chain_id, nonce, address, yParity, r, s) client-side to detect cross-chain replay and nonce reuse risks in 7702-enabled accounts.
 - **[EIP-7702 Delegation Authorization ChainID & Nonce Replay Audit](https://shah-limon.github.io/devcrypto-hub/tools/eip-7702-delegation-authorization-chainid-no.html)** (`EVM`) — Paste EIP-7702 authorization tuples and detect chain ID mismatches, nonce reuse, delegatee collisions, and signature malleability risks that enable cross-chain or replay takeover of an EOA.
+- **[Free .edu Email Perk Stack ROI Calculator](https://shah-limon.github.io/devcrypto-hub/tools/edu-email-perk-stack-calculator.html)** (`DevTools`) — Calculate the total value of student perks unlocked by a free .edu email and estimate net ROI after application effort.
 - **[Edu Email Perk Eligibility & Value Calculator](https://shah-limon.github.io/devcrypto-hub/tools/edu-email-perk-eligibility-calculator.html)** (`DevTools`) — Estimate the total value of student-only perks unlocked by a verified .edu email and check eligibility requirements for free noncredit enrollment.
 - **[DX Clock - Terminal World Clock for Ham Radio Operators](https://shah-limon.github.io/devcrypto-hub/tools/dx-clock.html)** (`DevTools`) — Client-side terminal-style world clock showing UTC, local time, and band propagation conditions for amateur radio operators
 - **[DraftBlind 盲选体育求解器](https://shah-limon.github.io/devcrypto-hub/tools/draftblind-solver.html)** (`DevTools`) — 客户端排列求解器，0.4ms内计算720种排列最优解
