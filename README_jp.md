@@ -4,9 +4,9 @@
 
 ライブサイト: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah-limon.github.io/devcrypto-hub/feed.xml** | AIインデックス: **https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% ブラウザ完結・登録不要・Cookieゼロ。**572 個の開発者ツール**、**752 本のセキュリティ・AI収益化ガイド**、**26 セットのロイヤリティフリー音源**を無料公開中。
+> 100% ブラウザ完結・登録不要・Cookieゼロ。**573 個の開発者ツール**、**752 本のセキュリティ・AI収益化ガイド**、**26 セットのロイヤリティフリー音源**を無料公開中。
 
-## インタラクティブツール一覧 (572)
+## インタラクティブツール一覧 (573)
 - **[Solana Lamports, SOL & Priority Fee Calculator](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html)** (`Solana`) — Convert SOL to Lamports, estimate Solana compute unit priority fees in micro-lamports, and calculate USD cost instantly.
 - **[EVM Wei / Gwei / ETH & Gas Cost Calculator](https://shah-limon.github.io/devcrypto-hub/tools/evm-gas-calculator.html)** (`EVM / Solidity`) — Convert Wei, Gwei, and ETH accurately and estimate EIP-1559 Ethereum, Base, and Arbitrum transaction gas costs.
 - **[DeFi Impermanent Loss & APY/APR Compounding Calculator](https://shah-limon.github.io/devcrypto-hub/tools/defi-il-calculator.html)** (`DeFi Math`) — Simulate Uniswap v2/v3 / Raydium 50-50 liquidity pool impermanent loss vs HODL and compute exact daily compounding APY.
@@ -146,6 +146,7 @@
 - **[Solana Stake Account Rent & Delegation Optimizer](https://shah-limon.github.io/devcrypto-hub/tools/solana-stake-account-rent-delegation-optimiz.html)** (`Solana`) — Calculate optimal SOL stake amounts, rent-exemption minimums, and delegate activation timelines for Solana stake accounts with Token-2022 native stake support.
 - **[Solana Slot Clock Drift & Transaction Confirmation Timing Estimator](https://shah-limon.github.io/devcrypto-hub/tools/solana-slot-clock-drift-latency-estimator-co.html)** (`Solana`) — Client-side calculator that estimates Solana transaction inclusion time by combining local clock drift, cluster slot time, priority fee tiers, and ledger commitment levels to predict real confirmation latency.
 - **[Solana CPI Signer Privilege Escalation Readonly-Signer Account Audit](https://shah-limon.github.io/devcrypto-hub/tools/solana-runtime-cpi-signer-privilege-escalati.html)** (`Solana`) — Audit whether a Solana program's CPI invocations can escalate signer privileges on read-only signer accounts through account-meta merging and duplicate account keys.
+- **[Solana CPI Reentrancy Guard Bypass & Account State Audit](https://shah-limon.github.io/devcrypto-hub/tools/solana-runtime-cpi-reentrancy-guard-bypass-a.html)** (`Security`) — Detect CPI reentrancy guard bypasses where a program's mutable account state can be re-entered mid-instruction before guards commit, enabling double-spend or stale-read corruption.
 - **[Solana Rent-Exempt Lamport Cost Calculator — Account Storage & Token Accounts](https://shah-limon.github.io/devcrypto-hub/tools/solana-rent-exemption-lamport-cost-calculato.html)** (`Solana`) — Calculate the exact lamport balance required for rent-exempt status on any Solana account type (system-owned, token, token-2022, ATA) with real-time data-length and cost breakdown.
 - **[Solana Rent-Exemption & Account Lifecycle Cost Calculator](https://shah-limon.github.io/devcrypto-hub/tools/solana-rent-exemption-lamport-calculator-anc.html)** (`DevTools`) — Calculate exact SOL rent-exemption deposits, rent rebates on account close, and total TCO for Solana accounts over time including ancient account fees and PDA storage costs.
 - **[Solana Rent-Exempt Lamport Calculator — Account Storage Cost Estimator](https://shah-limon.github.io/devcrypto-hub/tools/solana-rent-exemption-lamport-calculator-acc.html)** (`Solana`) — Calculate the exact minimum lamport balance (rent-exempt reserve) needed to create or store a Solana account based on data size, accounting for recent rent schedule changes and token extensions overhead.

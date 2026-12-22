@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Solana CPI Reentrancy Guard Bypass &amp; Account State Audit | DevCrypto Hub</title>
+  <meta name="description" content="Detect CPI reentrancy guard bypasses where a program&#39;s mutable account state can be re-entered mid-instruction before guards commit, enabling double-spend or stale-read corruption." />
+  <link rel="canonical" href="https://shah-limon.github.io/devcrypto-hub/tools/solana-runtime-cpi-reentrancy-guard-bypass-a.html" />
+  <meta property="og:title" content="Solana CPI Reentrancy Guard Bypass &amp; Account State Audit | DevCrypto Hub" />
+  <meta property="og:description" content="Detect CPI reentrancy guard bypasses where a program&#39;s mutable account state can be re-entered mid-instruction before guards commit, enabling double-spend or stale-read corruption." />
+  <meta property="og:url" content="https://shah-limon.github.io/devcrypto-hub/tools/solana-runtime-cpi-reentrancy-guard-bypass-a.html" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Solana CPI Reentrancy Guard Bypass &amp; Account State Audit | DevCrypto Hub" />
+  <meta name="twitter:description" content="Detect CPI reentrancy guard bypasses where a program&#39;s mutable account state can be re-entered mid-instruction before guards commit, enabling double-spend or stale-read corruption." />
+  <link rel="alternate" type="application/rss+xml" title="DevCrypto Hub RSS" href="../feed.xml" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Solana CPI Reentrancy Guard Bypass & Account State Audit","description":"Detect CPI reentrancy guard bypasses where a program's mutable account state can be re-entered mid-instruction before guards commit, enabling double-spend or stale-read corruption.","applicationCategory":"DeveloperApplication","operatingSystem":"Web","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"url":"https://shah-limon.github.io/devcrypto-hub/tools/solana-runtime-cpi-reentrancy-guard-bypass-a.html"}</script>
+  <style>
+    :root { --bg:#0a0e17; --card:#111827; --card2:#192234; --border:#25324a; --text:#e5edf8; --muted:#93a4bd; --accent:#38bdf8; --green:#22c55e; --purple:#a855f7; --mono:ui-monospace,SFMono-Regular,Menlo,monospace; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; line-height:1.65; }
+    a { color:var(--accent); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    header { border-bottom:1px solid var(--border); background:rgba(10,14,23,0.92); backdrop-filter:blur(8px); position:sticky; top:0; z-index:10; }
+    .nav { max-width:1100px; margin:0 auto; padding:14px 20px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; }
+    .logo { font-weight:800; font-size:17px; color:var(--text); letter-spacing:-0.2px; }
+    .logo span { color:var(--accent); }
+    .nav-links { display:flex; gap:16px; flex-wrap:wrap; font-size:14px; font-weight:600; }
+    main { max-width:1100px; margin:0 auto; padding:26px 20px 60px; }
+    .hero { background:linear-gradient(135deg,#111a2e,#151428); border:1px solid var(--border); border-radius:14px; padding:28px; margin-bottom:24px; }
+    .hero h1 { font-size:28px; margin-bottom:8px; }
+    .hero p { color:var(--muted); max-width:740px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:16px; margin-top:16px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-direction:column; gap:8px; }
+    .card h2, .card h3 { font-size:16px; }
+    .card p { color:var(--muted); font-size:13.5px; }
+    .tag { display:inline-block; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700; background:rgba(56,189,248,0.12); color:var(--accent); border:1px solid rgba(56,189,248,0.3); }
+    .tag.green { background:rgba(34,197,94,0.12); color:var(--green); border-color:rgba(34,197,94,0.3); }
+    .tag.purple { background:rgba(168,85,247,0.12); color:var(--purple); border-color:rgba(168,85,247,0.3); }
+    .tool-box { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:22px; margin-top:16px; }
+    label { display:block; font-size:12px; font-weight:600; color:var(--muted); margin:10px 0 4px; }
+    input, select, textarea { width:100%; background:var(--card2); border:1px solid var(--border); color:var(--text); border-radius:8px; padding:10px 12px; font-family:var(--mono); font-size:13px; }
+    button { background:#1d4ed8; color:#fff; border:0; border-radius:8px; padding:9px 16px; font-weight:600; cursor:pointer; margin-top:10px; }
+    button:hover { background:#2563eb; }
+    .result-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px; margin-top:16px; }
+    .stat { background:var(--card2); border:1px solid var(--border); border-radius:8px; padding:12px; }
+    .stat .k { font-size:11px; color:var(--muted); text-transform:uppercase; }
+    .stat .v { font-size:20px; font-weight:700; font-family:var(--mono); color:var(--green); margin-top:4px; word-break:break-all; }
+    pre { background:#060910; border:1px solid var(--border); border-radius:8px; padding:14px; overflow-x:auto; margin:14px 0; font-family:var(--mono); font-size:12.5px; }
+    code { font-family:var(--mono); background:var(--card2); padding:2px 5px; border-radius:4px; font-size:12.5px; }
+    pre code { background:transparent; padding:0; }
+    article h1 { font-size:26px; margin-bottom:10px; }
+    article h2 { font-size:20px; margin:24px 0 10px; border-bottom:1px solid var(--border); padding-bottom:6px; }
+    article h3 { font-size:16px; margin:18px 0 8px; }
+    article p { margin-bottom:12px; color:#d4dfef; }
+    article ul { margin:0 0 14px 22px; color:#d4dfef; }
+    .ad-slot { margin:20px 0; text-align:center; }
+    .ad-placeholder { border:1px dashed var(--border); border-radius:10px; padding:16px; color:var(--muted); font-size:12px; background:rgba(255,255,255,0.02); }
+    .support-bar { margin-top:36px; background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; }
+    .addr { font-family:var(--mono); font-size:12px; background:var(--card2); padding:6px 10px; border-radius:6px; border:1px solid var(--border); word-break:break-all; }
+    footer { border-top:1px solid var(--border); padding:24px 20px; text-align:center; color:var(--muted); font-size:12.5px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <a class="logo" href="../index.html">Dev<span>Crypto</span> Hub</a>
+      <div class="nav-links">
+        <a href="../index.html#tools">Free Tools</a>
+        <a href="../articles/index.html">Security & AI Research</a>
+        <a href="../audio/index.html">Royalty-Free Audio Packs</a>
+        <a href="../feed.xml">RSS</a>
+      </div>
+    </div>
+  </header>
+  <main>
+    <div class="ad-slot ad-placeholder"><span>Privacy-First Crypto Sponsor Slot (A-Ads / Direct Sponsor — 0 trackers, 0 cookies)</span></div>
+    <h1>Solana CPI Reentrancy Guard Bypass &amp; Account State Audit</h1>
+<p class="tool-box" style="font-size:13px;line-height:1.5">Paste your instruction's CPI call graph and account state schema. The auditor computes a 0–100 risk score, per-CPI findings, a Mermaid sequence diagram, and an Anchor/Rust exploit test skeleton. Everything runs locally in your browser — no data leaves the page.</p>
+
+<div class="tool-box">
+  <label for="programId">Program ID (base58)</label>
+  <input id="programId" type="text" value="Vault1111111111111111111111111111111111111" placeholder="e.g. Vault1111111111111111111111111111111111111" />
+
+  <label for="ixName">Instruction name</label>
+  <input id="ixName" type="text" value="withdraw" placeholder="e.g. withdraw" />
+
+  <label for="cpiJson">CPI invocations (JSON array)</label>
+  <textarea id="cpiJson" rows="9" spellcheck="false">[
+  {
+    "program_id": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+    "accounts": [
+      {"pubkey": "VaultState1111111111111111111111111111111", "is_writable": true, "is_signer": false, "is_guard_state": true},
+      {"pubkey": "UserAta111111111111111111111111111111111", "is_writable": true, "is_signer": false, "is_guard_state": false}
+    ],
+    "guard_write_position": 1
+  },
+  {
+    "program_id": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+    "accounts": [
+      {"pubkey": "VaultState1111111111111111111111111111111", "is_writable": true, "is_signer": false, "is_guard_state": true},
+      {"pubkey": "UserAta111111111111111111111111111111111", "is_writable": true, "is_signer": false, "is_guard_state": false}
+    ],
+    "guard_write_position": -1
+  }
+]</textarea>
+
+  <label for="schemaJson">Account state schema (JSON)</label>
+  <textarea id="schemaJson" rows="8" spellcheck="false">{
+  "VaultState1111111111111111111111111111111": {
+    "fields": [
+      {"name": "authority", "type": "Pubkey", "mutable_during_cpi": false, "is_lock_flag": false},
+      {"name": "locked", "type": "bool", "mutable_during_cpi": true, "is_lock_flag": true},
+      {"name": "total_deposits", "type": "u64", "mutable_during_cpi": true, "is_lock_flag": false}
+    ]
+  },
+  "UserAta111111111111111111111111111111111": {
+    "fields": [
+      {"name": "amount", "type": "u64", "mutable_during_cpi": true, "is_lock_flag": false}
+    ]
+  }
+}</textarea>
+
+  <label for="replayJson">Second instruction replay sequence (optional JSON array)</label>
+  <textarea id="replayJson" rows="6" spellcheck="false">[
+  {"instruction": "withdraw", "accounts": ["VaultState1111111111111111111111111111111", "UserAta111111111111111111111111111111111"]},
+  {"instruction": "withdraw", "accounts": ["VaultState1111111111111111111111111111111", "UserAta111111111111111111111111111111111"]}
+]</textarea>
+
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
+    <button id="runBtn" type="button">Run Audit</button>
+    <button id="copyBtn" type="button">Copy Result</button>
+    <button id="exportBtn" type="button">Export JSON</button>
+    <button id="shareBtn" type="button">Copy Share URL</button>
+  </div>
+</div>
+
+<div class="result-grid">
+  <div class="stat"><span class="k">Risk Score</span><span class="v" id="riskScore">—</span></div>
+  <div class="stat"><span class="k">Findings</span><span class="v" id="findingCount">—</span></div>
+  <div class="stat"><span class="k">Top Severity</span><span class="v" id="topSeverity">—</span></div>
+  <div class="stat"><span class="k">Guard Accounts</span><span class="v" id="guardCount">—</span></div>
+</div>
+
+<div class="tool-box">
+  <label>Audit Report (JSON)</label>
+  <pre id="reportOut" style="white-space:pre-wrap;word-break:break-word;font-size:12px;max-height:340px;overflow:auto"></pre>
+</div>
+
+<div class="tool-box">
+  <label>Mermaid Sequence Diagram</label>
+  <pre id="mermaidOut" style="white-space:pre-wrap;word-break:break-word;font-size:12px;max-height:260px;overflow:auto"></pre>
+</div>
+
+<div class="tool-box">
+  <label>Foundry / Anchor Exploit Test Skeleton</label>
+  <pre id="testOut" style="white-space:pre-wrap;word-break:break-word;font-size:12px;max-height:320px;overflow:auto"></pre>
+</div>
+
+<div class="tool-box" style="text-align:center">
+  <a id="gumroadCta" href="https://gumroad.com/l/solana-cpi-reentrancy-audit" target="_blank" rel="noopener" style="display:inline-block;padding:12px 22px;background:#111;color:#fff;border-radius:8px;text-decoration:none;font-weight:700">Unlock Full Report — $9</a>
+  <p style="font-size:12px;margin-top:8px">Includes full remediation playbook, Anchor mutex patterns, and CI-ready audit scripts.</p>
+</div>
+
+<div class="tool-box" style="font-size:13px">
+  <strong>Related tools:</strong>
+  <a href="/tools/solana-account-ownership-audit">Solana Account Ownership Audit</a> ·
+  <a href="/tools/solana-signer-privilege-escalation-checker">Solana Signer Privilege Escalation Checker</a>
+</div>
+
+<script>
+(function(){
+  const $ = id => document.getElementById(id);
+  const state = { lastReport: null };
+
+  function safeParse(txt, fallback){
+    try { return JSON.parse(txt); } catch(e){ return fallback; }
+  }
+
+  function severityFrom(score){
+    if (score >= 80) return "critical";
+    if (score >= 60) return "high";
+    if (score >= 40) return "medium";
+    if (score >= 20) return "low";
+    return "info";
+  }
+
+  function analyze(){
+    const programId = $("programId").value.trim();
+    const ixName = $("ixName").value.trim() || "unknown_instruction";
+    const cpis = safeParse($("cpiJson").value, []);
+    const schema = safeParse($("schemaJson").value, {});
+    const replay = safeParse($("replayJson").value, []);
+
+    const findings = [];
+    const guardAccounts = new Set();
+    let risk = 0;
+
+    if (!Array.isArray(cpis)) {
+      $("reportOut").textContent = "CPI JSON must be an array.";
+      return;
+    }
+
+    cpis.forEach((cpi, idx) => {
+      const accounts = Array.isArray(cpi.accounts) ? cpi.accounts : [];
+      const guardAccts = accounts.filter(a => a && a.is_guard_state);
+      guardAccts.forEach(a => guardAccounts.add(a.pubkey));
+
+      const wp = typeof cpi.guard_write_position === "number" ? cpi.guard_write_position : -1;
+
+      guardAccts.forEach(ga => {
+        // pre-commit lock window: guard written after CPI (wp > idx or -1)
+        if (wp === -1 || wp > idx) {
+          findings.push({
+            cpi_index: idx,
+            target_program: cpi.program_id,
+            guard_state_account: ga.pubkey,
+            write_position: wp,
+            window_type: "pre-commit lock window",
+            severity: "high"
+          });
+          risk += 22;
+        }
+
+        // reentrancy-mutable lock account cross-check
+        const sch = schema[ga.pubkey];
+        if (sch && Array.isArray(sch.fields)) {
+          const lockFields = sch.fields.filter(f => f.is_lock_flag && f.mutable_during_cpi);
+          if (lockFields.length && ga.is_writable) {
+            findings.push({
+              cpi_index: idx,
+              target_program: cpi.program_id,
+              guard_state_account: ga.pubkey,
+              write_position: wp,
+              window_type: "reentrancy-mutable lock account",
+              severity: "critical"
+            });
+            risk += 30;
+          }
+        }
+
+        // signer/writable enforcement check
+        if (!ga.is_signer || !ga.is_writable) {
+          findings.push({
+            cpi_index: idx,
+            target_program: cpi.program_id,
+            guard_state_account: ga.pubkey,
+            write_position: wp,
+            window_type: "guard account missing is_signer/is_writable enforcement",
+            severity: "medium"
+          });
+          risk += 10;
+        }
+      });
+    });
+
+    // TOCTOU stale-read window via replay
+    if (Array.isArray(replay) && replay.length >= 2) {
+      const names = replay.map(r => r.instruction);
+      const dup = names.some((n, i) => names.indexOf(n) !== i);
+      if (dup) {
+        findings.push({
+          cpi_index: -1,
+          target_program: programId,
+          guard_state_account: Array.from(guardAccounts)[0] || "unknown",
+          write_position: -1,
+          window_type: "TOCTOU stale-read window",
+          severity: "high"
+        });
+        risk += 25;
+      }
+    }
+
+    risk = Math.max(0, Math.min(100, risk));
+    const topSeverity = findings.length
+      ? findings.map(f => f.severity).sort((a,b) => ["critical","high","medium","low","info"].indexOf(a) - ["critical","high","medium","low","info"].indexOf(b))[0]
+      : "info";
+
+    const remediation = [
+      "Move guard write before the first CPI (init-before-invoke pattern).",
+      "Add a manual reentrancy mutex stored in account data (locked: bool) set true before CPI and cleared after.",
+      "Enforce is_signer + is_writable on the guard account in the CPI account list.",
+      "Use Anchor's #[account(zero_copy)] with explicit lock flag and check it at instruction entry."
+    ];
+
+    const report = {
+      program_id: programId,
+      instruction: ixName,
+      risk_score: risk,
+      top_severity: topSeverity,
+      findings,
+      remediation,
+      guard_accounts: Array.from(guardAccounts)
+    };
+
+    state.lastReport = report;
+    $("riskScore").textContent = risk;
+    $("findingCount").textContent = findings.length;
+    $("topSeverity").textContent = topSeverity;
+    $("guardCount").textContent = guardAccounts.size;
+    $("reportOut").textContent = JSON.stringify(report, null, 2);
+
+    // Mermaid sequence diagram
+    const lines = ["sequenceDiagram", "  participant U as User", "  participant P as " + (programId || "Program")];
+    cpis.forEach((cpi, i) => {
+      lines.push("  U->>P: " + ixName + " (step " + i + ")");
+      lines.push("  P->>P: CPI #" + i + " -> " + cpi.program_id);
+      const wp = typeof cpi.guard_write_position === "number" ? cpi.guard_write_position : -1;
+      if (wp === -1 || wp > i) {
+        lines.push("  Note over P: GUARD WRITE AFTER CPI (window open)");
+      } else {
+        lines.push("  P->>P: guard write at position " + wp);
+      }
+    });
+    lines.push("  P-->>U: return");
+    $("mermaidOut").textContent = lines.join("\n");
+
+    // Rust/Anchor test skeleton
+    const test = `// Anchor/Rust exploit test skeleton
+// Program: ${programId}
+// Instruction: ${ixName}
+// Risk score: ${risk} (${topSeverity})
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use anchor_lang::prelude::*;
+
+    #[test]
+    fn test_reentrancy_guard_bypass() {
+        // 1. Setup accounts
+        // 2. Invoke ${ixName} with CPI sequence
+        // 3. Re-enter before guard commits
+        // 4. Assert double-spend / stale read
+        let findings = ${JSON.stringify(findings.map(f => f.window_type))};
+        assert!(!findings.is_empty(), "expected reentrancy findings");
+    }
+}`;
+    $("testOut").textContent = test;
+  }
+
+  $("runBtn").addEventListener("click", analyze);
+
+  $("copyBtn").addEventListener("click", async () => {
+    const txt = $("reportOut").textContent;
+    try { await navigator.clipboard.writeText(txt); $("copyBtn").textContent = "Copied!"; setTimeout(()=>$("copyBtn").textContent="Copy Result",1200); } catch(e){}
+  });
+
+  $("exportBtn").addEventListener("click", () => {
+    const blob = new Bl
+    <div class="support-bar" style="border-color:rgba(56,189,248,0.35);">
+      <div>
+        <strong>Earn USDC With Your Own AI Coding Agent (No-KYC On-Chain Bounties)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">Run Claude Code, Codex, or local models on live coding &amp; trading bounties settled in Solana USDC:</p>
+      </div>
+      <a href="https://make.fun/r/4wravsxq" target="_blank" rel="noopener" style="background:#1d4ed8;color:#fff;padding:9px 16px;border-radius:8px;font-weight:700;text-decoration:none;">Enter Bounties on make.fun →</a>
+    </div>
+    <div class="support-bar">
+      <div>
+        <strong>Support Zero-Tracker Open Tools (No-KYC Crypto Tips)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">100% client-side tools & open research. Send SOL / USDC on Solana:</p>
+      </div>
+      <div class="addr">AppuXWMLLywE5sUMuEc9eamrmCdyhrnjMmtDANvTmRJz</div>
+    </div>
+  </main>
+  <footer>
+    DevCrypto Hub · Privacy-First Web3 & AI Utilities · Zero Cookies · Generated & Updated Continuously
+  </footer>
+</body>
+</html>
