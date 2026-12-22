@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Solana Rent-Paying Account Lamport Dust Accumulation and Unclosable Balance Audit Checklist | DevCrypto Hub</title>
+  <meta name="description" content="Audit how repeated partial token burns, swap remainders, and micro-transfer fees accumulate non-zero lamport dust in rent-paying SPL token accounts, making close_account economically irrational while permanently locking rent-exempt capital across thousands of user PDAs. Cover detection strategies using account rent-state enumeration, dust threshold estimation heuristics, and programmatic sweep patterns that consolidate sub-rent dust into closable aggregate balances without triggering additional rent-exemption shortfalls." />
+  <link rel="canonical" href="https://shah-limon.github.io/devcrypto-hub/articles/solana-runtime-rent-paying-account-lamport-dust-accumulation-unclosable-balance-audit-checklist.html" />
+  <meta property="og:title" content="Solana Rent-Paying Account Lamport Dust Accumulation and Unclosable Balance Audit Checklist | DevCrypto Hub" />
+  <meta property="og:description" content="Audit how repeated partial token burns, swap remainders, and micro-transfer fees accumulate non-zero lamport dust in rent-paying SPL token accounts, making close_account economically irrational while permanently locking rent-exempt capital across thousands of user PDAs. Cover detection strategies using account rent-state enumeration, dust threshold estimation heuristics, and programmatic sweep patterns that consolidate sub-rent dust into closable aggregate balances without triggering additional rent-exemption shortfalls." />
+  <meta property="og:url" content="https://shah-limon.github.io/devcrypto-hub/articles/solana-runtime-rent-paying-account-lamport-dust-accumulation-unclosable-balance-audit-checklist.html" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Solana Rent-Paying Account Lamport Dust Accumulation and Unclosable Balance Audit Checklist | DevCrypto Hub" />
+  <meta name="twitter:description" content="Audit how repeated partial token burns, swap remainders, and micro-transfer fees accumulate non-zero lamport dust in rent-paying SPL token accounts, making close_account economically irrational while permanently locking rent-exempt capital across thousands of user PDAs. Cover detection strategies using account rent-state enumeration, dust threshold estimation heuristics, and programmatic sweep patterns that consolidate sub-rent dust into closable aggregate balances without triggering additional rent-exemption shortfalls." />
+  <link rel="alternate" type="application/rss+xml" title="DevCrypto Hub RSS" href="../feed.xml" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Solana Rent-Paying Account Lamport Dust Accumulation and Unclosable Balance Audit Checklist","description":"Audit how repeated partial token burns, swap remainders, and micro-transfer fees accumulate non-zero lamport dust in rent-paying SPL token accounts, making close_account economically irrational while permanently locking rent-exempt capital across thousands of user PDAs. Cover detection strategies using account rent-state enumeration, dust threshold estimation heuristics, and programmatic sweep patterns that consolidate sub-rent dust into closable aggregate balances without triggering additional rent-exemption shortfalls.","datePublished":"2026-12-22T19:21:54.198Z","author":{"@type":"Organization","name":"DevCrypto Research"},"url":"https://shah-limon.github.io/devcrypto-hub/articles/solana-runtime-rent-paying-account-lamport-dust-accumulation-unclosable-balance-audit-checklist.html"}</script>
+  <style>
+    :root { --bg:#0a0e17; --card:#111827; --card2:#192234; --border:#25324a; --text:#e5edf8; --muted:#93a4bd; --accent:#38bdf8; --green:#22c55e; --purple:#a855f7; --mono:ui-monospace,SFMono-Regular,Menlo,monospace; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; line-height:1.65; }
+    a { color:var(--accent); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    header { border-bottom:1px solid var(--border); background:rgba(10,14,23,0.92); backdrop-filter:blur(8px); position:sticky; top:0; z-index:10; }
+    .nav { max-width:1100px; margin:0 auto; padding:14px 20px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; }
+    .logo { font-weight:800; font-size:17px; color:var(--text); letter-spacing:-0.2px; }
+    .logo span { color:var(--accent); }
+    .nav-links { display:flex; gap:16px; flex-wrap:wrap; font-size:14px; font-weight:600; }
+    main { max-width:1100px; margin:0 auto; padding:26px 20px 60px; }
+    .hero { background:linear-gradient(135deg,#111a2e,#151428); border:1px solid var(--border); border-radius:14px; padding:28px; margin-bottom:24px; }
+    .hero h1 { font-size:28px; margin-bottom:8px; }
+    .hero p { color:var(--muted); max-width:740px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:16px; margin-top:16px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-direction:column; gap:8px; }
+    .card h2, .card h3 { font-size:16px; }
+    .card p { color:var(--muted); font-size:13.5px; }
+    .tag { display:inline-block; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700; background:rgba(56,189,248,0.12); color:var(--accent); border:1px solid rgba(56,189,248,0.3); }
+    .tag.green { background:rgba(34,197,94,0.12); color:var(--green); border-color:rgba(34,197,94,0.3); }
+    .tag.purple { background:rgba(168,85,247,0.12); color:var(--purple); border-color:rgba(168,85,247,0.3); }
+    .tool-box { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:22px; margin-top:16px; }
+    label { display:block; font-size:12px; font-weight:600; color:var(--muted); margin:10px 0 4px; }
+    input, select, textarea { width:100%; background:var(--card2); border:1px solid var(--border); color:var(--text); border-radius:8px; padding:10px 12px; font-family:var(--mono); font-size:13px; }
+    button { background:#1d4ed8; color:#fff; border:0; border-radius:8px; padding:9px 16px; font-weight:600; cursor:pointer; margin-top:10px; }
+    button:hover { background:#2563eb; }
+    .result-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px; margin-top:16px; }
+    .stat { background:var(--card2); border:1px solid var(--border); border-radius:8px; padding:12px; }
+    .stat .k { font-size:11px; color:var(--muted); text-transform:uppercase; }
+    .stat .v { font-size:20px; font-weight:700; font-family:var(--mono); color:var(--green); margin-top:4px; word-break:break-all; }
+    pre { background:#060910; border:1px solid var(--border); border-radius:8px; padding:14px; overflow-x:auto; margin:14px 0; font-family:var(--mono); font-size:12.5px; }
+    code { font-family:var(--mono); background:var(--card2); padding:2px 5px; border-radius:4px; font-size:12.5px; }
+    pre code { background:transparent; padding:0; }
+    article h1 { font-size:26px; margin-bottom:10px; }
+    article h2 { font-size:20px; margin:24px 0 10px; border-bottom:1px solid var(--border); padding-bottom:6px; }
+    article h3 { font-size:16px; margin:18px 0 8px; }
+    article p { margin-bottom:12px; color:#d4dfef; }
+    article ul { margin:0 0 14px 22px; color:#d4dfef; }
+    .ad-slot { margin:20px 0; text-align:center; }
+    .ad-placeholder { border:1px dashed var(--border); border-radius:10px; padding:16px; color:var(--muted); font-size:12px; background:rgba(255,255,255,0.02); }
+    .support-bar { margin-top:36px; background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; }
+    .addr { font-family:var(--mono); font-size:12px; background:var(--card2); padding:6px 10px; border-radius:6px; border:1px solid var(--border); word-break:break-all; }
+    footer { border-top:1px solid var(--border); padding:24px 20px; text-align:center; color:var(--muted); font-size:12.5px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <a class="logo" href="../index.html">Dev<span>Crypto</span> Hub</a>
+      <div class="nav-links">
+        <a href="../games/index.html" style="color:#f472b6;">🎮 Arcade Games</a>
+        <a href="../index.html#tools">Free Tools</a>
+        <a href="../articles/index.html">Security & AI Research</a>
+        <a href="../audio/index.html">Audio Packs</a>
+        <a href="../store/index.html" style="color:var(--green);">Pro Kits &amp; x402 API</a>
+        <a href="../feed.xml">RSS</a>
+      </div>
+    </div>
+  </header>
+  <main>
+    <div class="ad-slot ad-placeholder"><span>Privacy-First Crypto Sponsor Slot (A-Ads / Direct Sponsor — 0 trackers, 0 cookies)</span></div>
+    
+    <article>
+      <div style="margin-bottom:14px;"><span class="tag">Security</span> <span style="color:var(--muted);font-size:12px;margin-left:8px;">2026-12-22 · By DevCrypto Research</span></div>
+      <h1>Solana Rent-Paying Account Lamport Dust Accumulation and Unclosable Balance Audit Checklist</h1>
+<h2>The Dust Problem in Rent-Paying SPL Token Accounts</h2>
+<p>Every SPL token account on Solana requires a rent-exempt lamport balance to exist. When a token account&#39;s balance reaches zero, the account owner can call <code>close_account</code> to reclaim that rent. But when even a single lamport of an SPL token remains—dust from partial burns, swap remainders, or rounding in micro-transfers—the account becomes economically irrational to close. The rent reclaim (typically ~2.04M lamports for a 82-byte token account at current rent rates) is real, but the operational cost of identifying, batching, and closing thousands of sub-dust accounts can exceed the reclaim value when gas and compute unit budgets are considered.</p>
+<p>This article provides a systematic audit methodology for detecting, quantifying, and programmatically sweeping lamport dust across user-derived PDAs in production Solana programs.</p>
+<h2>How Dust Accumulates</h2>
+<p>Three primary mechanisms create non-zero token balances that resist closure:</p>
+<h3>1. Partial Token Burns</h3>
+<p>When a program burns tokens using <code>token::burn</code>, the instruction requires the source token account to hold sufficient balance. If a user authorizes a burn for a rounded amount (e.g., burning 99.9999% of their balance to avoid triggering a full-close edge case), the residual 0.0001% remains as dust.</p>
+<h3>2. Swap Remainders in AMM Integrations</h3>
+<p>Programs that integrate with Serum/OpenBook or Raydium via CPI often receive output tokens in amounts that don&#39;t perfectly divide into the user&#39;s expected denomination. A swap requesting 1.5 SOL worth of an SPL token might return 1,499,999,999 lamports-equivalent of tokens, leaving 1 unit unswapped due to price impact calculations.</p>
+<h3>3. Micro-Transfer Fee Rounding</h3>
+<p>SPL Token program&#39;s <code>transfer</code> instruction moves exact amounts. However, when a program splits a transfer across multiple recipients (e.g., fee distribution), integer division truncation leaves remainders:</p>
+<pre><code>fn distribute_fees(total: u64, num_recipients: u16) -&gt; Vec&lt;u64&gt; {
+    let per_recipient = total / num_recipients as u64;
+    let remainder = total % num_recipients as u64;
+    // remainder lamports stay in the source account as dust
+    let mut distributions = vec![per_recipient; num_recipients as usize];
+    // remainder is NOT distributed — it accumulates
+    distributions
+}
+</code></pre>
+<p>Over thousands of operations, these remainders compound into meaningful locked capital.</p>
+<h2>Quantifying the Dust Burden</h2>
+<p>The total locked rent across dust accounts follows:</p>
+<pre><code>TotalLockedRent = N_dust_accounts × RENT_EXEMPT_MIN
+
+Where:
+  RENT_EXEMPT_MIN = get_rent(LAYOUT_82_BYTES).lamports
+  N_dust_accounts = count(accounts where 0 &lt; token_amount &lt; DUST_THRESHOLD)
+
+At current mainnet rent (as of 2024):
+  RENT_EXEMPT_MIN ≈ 2,039,280 lamports per token account
+  10,000 dust accounts → ~20.39 SOL locked (≈ $3,000+ at $150/SOL)
+</code></pre>
+<p>The economic breakeven for closing a dust account:</p>
+<pre><code>Profit_per_close = RENT_EXEMPT_MIN - (COMPUTE_BUDGET_COST + TX_FEE)
+
+Where:
+  COMPUTE_BUDGET_COST = CU_consumed × CU_PRICE (typical: 100K CU × 5000 lamports/CU = 0.5 lamports)
+  TX_FEE = 5000 lamports (base fee)
+
+Net profit per account ≈ 2,034,280 lamports (effectively the full rent)
+</code></pre>
+<p>This makes sweeping profitable even at scale—provided you can batch efficiently.</p>
+<h2>Detection Strategy: Account Rent-State Enumeration</h2>
+<h3>Step 1: Enumerate All Token Accounts Owned by Target PDAs</h3>
+<pre><code>use solana_program::account_info::AccountInfo;
+use spl_token::state::Account as TokenAccount;
+
+fn audit_dust_accounts(
+    token_program: &amp;AccountInfo,
+    candidate_accounts: &amp;[AccountInfo],
+    dust_threshold: u64, // e.g., 1000 token units
+) -&gt; Vec&lt;DustReport&gt; {
+    let mut dust_reports = Vec::new();
+
+    for account_info in candidate_accounts {
+        let token_data = TokenAccount::unpack(&amp;account_info.data.borrow())
+            .expect(&quot;failed to unpack token account&quot;);
+
+        // Check: account is initialized, has non-zero amount,
+        // but amount is below meaningful threshold
+        if token_data.state == AccountState::Initialized
+            &amp;&amp; token_data.amount &gt; 0
+            &amp;&amp; token_data.amount &lt; dust_threshold
+        {
+            let rent_exempt = Rent::get()
+                .unwrap()
+                .minimum_balance(account_info.data_len());
+
+            dust_reports.push(DustReport {
+                pubkey: *account_info.key,
+                token_amount: token_data.amount,
+                lamport_balance: account_info.lamports(),
+                rent_exempt_required: rent_exempt,
+                reclaimable: account_info.lamports() - rent_exempt,
+            });
+        }
+    }
+
+    dust_reports
+}
+</code></pre>
+<h3>Step 2: Estimate Aggregate Dust Threshold</h3>
+<p>Define <code>DUST_THRESHOLD</code> based on your token&#39;s decimals and economic significance:</p>
+<pre><code>DUST_THRESHOLD = 10^(decimals - 2)
+
+Example:
+  USDC (6 decimals): threshold = 10^4 = 10,000 units = $0.01
+  BONK (5 decimals): threshold = 10^3 = 1,000 units
+</code></pre>
+<p>Accounts below this threshold hold less economic value than the transaction cost to individually close them—but aggregated, they represent reclaimable rent.</p>
+<h2>Programmatic Sweep Pattern</h2>
+<p>The sweep consolidates dust into a single target account, then closes the emptied source accounts:</p>
+<pre><code>/// Sweep instruction: transfers dust to a vault, then closes the source.
+/// Must be called once per dust account (or batched via CPI in a single TX
+/// up to the 64-write-lock / 1232-byte transaction size limits).
+pub fn sweep_dust_accounts(
+    ctx: Context&lt;SweepDust&gt;,
+) -&gt; Result&lt;()&gt; {
+    let source = &amp;ctx.accounts.source_token_account;
+    let vault = &amp;ctx.accounts.vault_token_account;
+    let authority = &amp;ctx.accounts.authority;
+
+    // 1. Transfer entire dust balance to vault
+    token::transfer(
+        CpiContext::new(
+            ctx.accounts.token_program.to_account_info(),
+            token::Transfer {
+                from: source.to_account_info(),
+                to: vault.to_account_info(),
+                authority: authority.to_account_info(),
+            },
+        ),
+        source.amount,
+    )?;
+
+    // 2. Close the now-empty source account, reclaiming rent
+    token::close_account(CpiContext::new(
+        ctx.accounts.token_program.to_account_info(),
+        token::CloseAccount {
+            account: source.to_account_info(),
+            destination: ctx.accounts.rent_destination.to_account_info(),
+            authority: authority.to_account_info(),
+        },
+    ))?;
+
+    Ok(())
+}
+</code></pre>
+<h3>Batch Optimization</h3>
+<p>For thousands of accounts, batch 20-30 close operations per transaction (respecting the 64 writable account limit and 1232-byte transaction size). Use a client-side scheduler:</p>
+<pre><code># Pseudocode for off-chain sweep scheduler
+MAX_ACCOUNTS_PER_TX = 28  # conservative: 28 token accounts + vault + authority + rent_dest + program
+
+def schedule_sweeps(dust_accounts: list[str], vault_pubkey: str):
+    for i in range(0, len(dust_accounts), MAX_ACCOUNTS_PER_TX):
+        batch = dust_accounts[i:i + MAX_ACCOUNTS_PER_TX]
+        ix = build_sweep_batch(batch, vault_pubkey)
+        tx = build_transaction(ix, priority_fee=compute_priority_fee(batch))
+        send_and_confirm(tx)
+</code></pre>
+<h2>Audit Checklist</h2>
+<p>| Check | Description | Severity |</p>
+<p>|-------|-------------|----------|</p>
+<p>| <strong>Dust accumulation audit</strong> | Verify all token burn/transfer paths handle remainders explicitly | High |</p>
+<p>| <strong>Rent-state enumeration</strong> | On-chain or off-chain scan for initialized accounts with <code>0 &lt; amount &lt; threshold</code> | High |</p>
+<p>| <strong>Close authority correctness</strong> | Ensure the program (not a user) holds close authority for PDAs | Critical |</p>
+<p>| <strong>Sweep idempotency</strong> | Re-running sweep on already-closed accounts must not panic | Medium |</p>
+<p>| <strong>Vault rent sufficiency</strong> | The destination vault must remain rent-exempt after receiving dust | High |</p>
+<p>| <strong>Compute budget per batch</strong> | Measure CU consumption per close; ensure &lt; 200K CU per instruction | Medium |</p>
+<p>| <strong>Token program compatibility</strong> | Test sweep against both SPL Token and Token-2022 (extensions may add close restrictions) | High |</p>
+<p>| <strong>PDA seed enumeration</strong> | Confirm all possible PDA seeds are covered in the off-chain indexer | High |</p>
+<p>| <strong>Economic viability gate</strong> | If <code>reclaimable_lamports &lt; estimated_tx_cost</code>, skip the account | Low |</p>
+<h2>Key Takeaways</h2>
+<p>1. <strong>Dust is not free.</strong> Even 1 lamport of token balance locks ~2M lamports of rent indefinitely. Across 10K users, this is millions of SOL in locked capital.</p>
+<p>2. <strong>Design for closure from day one.</strong> Every token operation that might leave a remainder should either round to zero or explicitly route remainders to a dust-collection account.</p>
+<p>3. <strong>Sweep early, sweep often.</strong> Schedule periodic off-chain sweeps (daily or per-epoch) rather than waiting for accounts to accumulate. The earlier you consolidate, the less compute you spend on enumeration.</p>
+<p>4. <strong>Token-2022 adds complexity.</strong> Transfer fees, transfer hooks, and permanent delegates can make <code>close_account</code> fail or require additional CPI calls. Audit these paths explicitly.</p>
+<p>5. <strong>The math always favors sweeping.</strong> At 2M lamports reclaimable per account versus negligible transaction costs, any dust account is profitable to close—provided you batch efficiently.</p>
+<p>SUMMARY: Audit Solana SPL token dust accumulation from partial burns and swap remainders. Learn detection, threshold heuristics, and batch sweep patterns to reclaim locked rent-exempt lamports.&lt;/think&gt;# Solana Rent-Paying Account Lamport Dust Accumulation and Unclosable Balance Audit Checklist</p>
+<h2>The Problem: Dust That Locks Capital Permanently</h2>
+<p>On Solana, every SPL token account must hold a rent-exempt lamport balance to remain valid on-chain. When a token account&#39;s balance reaches zero, the owner can call <code>close_account</code> and reclaim that rent. But when even a <strong>single lamport of token units</strong> remains—whether from a partial burn, a swap remainder, or a micro-transfer fee—the account cannot be closed. The rent-exempt lamports (typically ~2.04M lamports for a standard 82-byte SPL token account) become permanently locked.</p>
+<p>At scale, this creates a silent capital drain. A protocol with 10,000 user PDAs each holding 1 unit of dust has approximately <strong>20.4 SOL</strong> locked in unclosable accounts. Multiply across thousands of deployments and the aggregate waste becomes material.</p>
+<h2>How Dust Accumulates</h2>
+<h3>1. Partial Token Burns</h3>
+<p>When a user burns a portion of their token balance, the SPL Token program debits the exact amount. If the burn amount is less than the total supply in that account, the remainder persists:</p>
+<pre><code>remaining_balance = total_balance - burn_amount
+</code></pre>
+<p>If <code>remaining_balance &gt; 0</code> but is economically negligible (e.g., 1 lamport of a 6-decimal token = 0.000001 tokens), the account stays open indefinitely.</p>
+<h3>2. Swap Remainders</h3>
+<p>DEX aggregators and AMM routers often split orders across pools. Integer division in amount calculations leaves residual tokens:</p>
+<pre><code>output_amount = (input_amount * reserve_in) / reserve_out
+// Integer truncation: if input_amount = 1001 and ratio is 1:1,
+// you get 1001 tokens out but may need 1001.0001 from liquidity
+// The router may leave 0.0001 tokens unswapped in the source account
+</code></pre>
+<h3>3. Micro-Transfer Fee Residuals</h3>
+<p>Some programs charge fees in the transferred token. If fee calculation uses integer math:</p>
+<pre><code>let fee = (amount * fee_basis_points) / 10_000;
+let transfer_amount = amount - fee;
+// If amount = 1 and fee_basis_points = 1, then fee = 0
+// but if amount = 10001 and fee = 100, remainder = 9901
+// Edge case: repeated small transfers accumulate rounding dust
+</code></pre>
+<h2>Detection Strategy: Account Rent-State Enumeration</h2>
+<h3>Scanning for Dust Accounts</h3>
+<p>The first step is identifying all rent-paying token accounts with non-zero but economically insignificant balances.</p>
+<pre><code>use solana_program::account_info::AccountInfo;
+use spl_token::state::Account as TokenAccount;
+use solana_rent_debit::Rent;
+
+/// Identifies SPL token accounts with dust balances below a threshold.
+/// Returns accounts where:
+///   - The account is initialized (not closed)
+///   - The token balance is &gt; 0 but &lt; dust_threshold
+///   - The account holds rent-exempt lamports
+fn identify_dust_accounts(
+    accounts: &amp;[AccountInfo],
+    dust_threshold: u64, // e.g., 1 token unit in base denomination
+) -&gt; Vec&lt;DustAccount&gt; {
+    let mut dust_accounts = Vec::new();
+
+    for account_info in accounts {
+        // Attempt to deserialize as SPL Token account
+        let token_account = TokenAccount::unpack(&amp;account_info.data.borrow());
+        
+        if let Ok(token_data) = token_account {
+            if token_data.amount &gt; 0 &amp;&amp; token_data.amount &lt; dust_threshold {
+                let rent_exempt = Rent::default().minimum_balance(account_info.data_len());
+                dust_accounts.push(DustAccount {
+                    pubkey: *account_info.key,
+                    mint: token_data.mint,
+                    owner: token_data.owner,
+                    token_amount: token_data.amount,
+                    lamport_balance: account_info.lamports(),
+</code></pre>
+
+      
+    </article>
+    <div class="support-bar" style="border-color:rgba(56,189,248,0.35);">
+      <div>
+        <strong>Earn USDC With Your Own AI Coding Agent (No-KYC On-Chain Bounties)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">Run Claude Code, Codex, or local models on live coding &amp; trading bounties settled in Solana USDC:</p>
+      </div>
+      <a href="https://make.fun/r/4wravsxq" target="_blank" rel="noopener" style="background:#1d4ed8;color:#fff;padding:9px 16px;border-radius:8px;font-weight:700;text-decoration:none;">Enter Bounties on make.fun →</a>
+    </div>
+    <div class="support-bar">
+      <div>
+        <strong>Support Zero-Tracker Open Tools (No-KYC Crypto Tips)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">100% client-side tools & open research. Send SOL / USDC on Solana:</p>
+      </div>
+      <div class="addr">AppuXWMLLywE5sUMuEc9eamrmCdyhrnjMmtDANvTmRJz</div>
+    </div>
+  </main>
+  <footer>
+    DevCrypto Hub · Privacy-First Web3 & AI Utilities · Zero Cookies · Generated & Updated Continuously
+  </footer>
+</body>
+</html>
