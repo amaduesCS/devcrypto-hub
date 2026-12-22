@@ -4,9 +4,9 @@
 
 在线站点：**https://shah-limon.github.io/devcrypto-hub/** ｜ RSS：**https://shah-limon.github.io/devcrypto-hub/feed.xml** ｜ AI 索引：**https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **872 款免费开发/链上/AI 计算器**、**1174 篇实战安全与无 KYC 变现蓝图**，以及 **67 套免版权游戏音乐与音效包**。
+> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **873 款免费开发/链上/AI 计算器**、**1174 篇实战安全与无 KYC 变现蓝图**，以及 **68 套免版权游戏音乐与音效包**。
 
-## 免费在线工具（已上线 872 款）
+## 免费在线工具（已上线 873 款）
 | 工具名称 | 分类 | 在线直达 |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -486,6 +486,7 @@
 | **Local LLM MCP Server Stdio Frame & stderr Buffer Deadlock Auditor** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/local-llm-mcp-server-jsonrpc-stdio-frame-std.html) |
 | **LNURL + Nostr Zap Memo Length Safety Checker** | `DevTools` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/lnurl-nostr-zap-memo-length-limit-safety-che.html) |
 | **LLM VRAM & RAM Estimator - Calculate GPU/Mac Memory for Any Model** | `DevTools` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/llm-vram-estimator.html) |
+| **LLM Token Cost Estimator - 估算AI API调用成本** | `DevTools` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/llm-token-cost-estimator.html) |
 | **LLM Token Cost Comparator - Compare API Pricing** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/llm-token-cost-compare.html) |
 | **LLM API Token Budget Planner - Estimate Monthly AI Costs** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/llm-token-budget.html) |
 | **LLM中转站掺水检测器 - 输入API响应批量检测模型一致性** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/llm-relay-watermark-detector.html) |
@@ -909,7 +910,7 @@
 - **[Build x402 Payment Channel Streaming for AI Inference APIs with Zero-KYC Passive Revenue](https://shah-limon.github.io/devcrypto-hub/articles/x402-payment-channel-streaming-micropayments.html)** (`AI Agents`) — Build x402 Solana payment-channel AI inference APIs with Anchor escrow, FastAPI metering, sub-cent micropayments, zero KYC, and 6-week payback.
 - **[Implementing x402 Protocol Payment Channels for Streaming AI Inference Micropayments with On-Chain Settlement](https://shah-limon.github.io/devcrypto-hub/articles/x402-payment-channel-streaming-micropayments-o1z.html)** (`AI Agents`) — Build a middleware layer that combines x402 HTTP 402 payment negotiation with persistent payment channels, enabling AI agents to stream token-by-token inference responses while settling micro-charges on-chain only at channel close. This eliminates per-request gas overhead, making sub-cent per-token billing economically viable and creating a zero-KYC pay-per-inference monetization rail for any model behind an API.
 
-## 免版权 AI 工作室音频与游戏音效包（67 套）
+## 免版权 AI 工作室音频与游戏音效包（68 套）
 在线试听 CC0 音频或通过 Solana USDC 解锁商业授权：[音频商店 →](https://shah-limon.github.io/devcrypto-hub/audio/)
 
 ## 用 AI 编程 Agent 赚取 Solana USDC（0 KYC 链上悬赏）
