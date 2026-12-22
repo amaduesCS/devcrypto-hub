@@ -4,9 +4,9 @@
 
 ライブサイト: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah-limon.github.io/devcrypto-hub/feed.xml** | AIインデックス: **https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% ブラウザ完結・登録不要・Cookieゼロ。**881 個の開発者ツール**、**1184 本のセキュリティ・AI収益化ガイド**、**70 セットのロイヤリティフリー音源**を無料公開中。
+> 100% ブラウザ完結・登録不要・Cookieゼロ。**882 個の開発者ツール**、**1184 本のセキュリティ・AI収益化ガイド**、**70 セットのロイヤリティフリー音源**を無料公開中。
 
-## インタラクティブツール一覧 (881)
+## インタラクティブツール一覧 (882)
 - **[Solana Lamports, SOL & Priority Fee Calculator](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html)** (`Solana`) — Convert SOL to Lamports, estimate Solana compute unit priority fees in micro-lamports, and calculate USD cost instantly.
 - **[EVM Wei / Gwei / ETH & Gas Cost Calculator](https://shah-limon.github.io/devcrypto-hub/tools/evm-gas-calculator.html)** (`EVM / Solidity`) — Convert Wei, Gwei, and ETH accurately and estimate EIP-1559 Ethereum, Base, and Arbitrum transaction gas costs.
 - **[DeFi Impermanent Loss & APY/APR Compounding Calculator](https://shah-limon.github.io/devcrypto-hub/tools/defi-il-calculator.html)** (`DeFi Math`) — Simulate Uniswap v2/v3 / Raydium 50-50 liquidity pool impermanent loss vs HODL and compute exact daily compounding APY.
@@ -769,6 +769,7 @@
 - **[CLMM Liquidity Range IL & Fee Yield Calculator](https://shah-limon.github.io/devcrypto-hub/tools/clmm-liquidity-range-il-fee-yield-calculator.html)** (`DeFi`) — Compute impermanent loss, fee APR, and net yield for any concentrated liquidity range in Uniswap v3-style pools.
 - **[Claude Quota Tracker](https://shah-limon.github.io/devcrypto-hub/tools/claude-quota-tracker.html)** (`AI Agents`) — Track Claude API usage and reset times client-side to avoid overage.
 - **[Claude API Quota & Cost Calculator](https://shah-limon.github.io/devcrypto-hub/tools/claude-quota-calculator.html)** (`AI Agents`) — 计算Claude Pro/Max用户月度token配额、重置卡价值及升级ROI
+- **[Claude Code Wrapped - Year in Review Generator](https://shah-limon.github.io/devcrypto-hub/tools/claude-code-wrapped.html)** (`DevTools`) — Paste your Claude Code session logs and get a visual year-in-review card with stats, top commands, and shareable image
 - **[Claude Code Multi-Window Quota Calculator](https://shah-limon.github.io/devcrypto-hub/tools/claude-code-quota-calculator.html)** (`AI Agents`) — 计算多窗口并行时的最优任务分配策略
 - **[Claude Code / OpenClaw / Local LLM Proxy & Env One-Click Config Generator](https://shah-limon.github.io/devcrypto-hub/tools/claude-code-openclaw-proxy-config-generator.html)** (`AI Agents`) — Generate ready-to-paste macOS/Linux/Windows shell scripts, NO_PROXY bypass rules, and local MLX/vLLM/OpenRouter configs for Claude Code, OpenClaw, and Pi.
 - **[Claude Code Autosteer](https://shah-limon.github.io/devcrypto-hub/tools/claude-code-autosteer.html)** (`AI Agents`) — Client-side tool to generate autosteer configs for Claude Code.
