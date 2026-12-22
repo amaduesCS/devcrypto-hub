@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Solana Precompile and BPF Syscall Untrusted Input Validation: Missing Bounds Checks on AltBN128, Secp256k1, and Poseidion Verification Audit Checklist | DevCrypto Hub</title>
+  <meta name="description" content="Systematically audit every Solana precompile program (alt_bn128, secp25519, secp256k1, poseidon) for missing or insufficient input validation on curve point coordinates, scalar field elements, and proof lengths that can cause silent verification bypasses, out-of-gas miscalculation, or invalid signature acceptance when crafted inputs pass on-chain syscall boundaries. The checklist covers concrete byte-level constraints each precompile must enforce—subgroup membership, canonical scalar encoding, and proof component length—alongside BPF syscall return-value handling where programs fail to check non-zero error codes from syscalls like sys_validate_entry, leading to undefined behavior in downstream CPI calls." />
+  <link rel="canonical" href="https://shah-limon.github.io/devcrypto-hub/articles/solana-runtime-precompile-bpf-syscall-untrusted-input-validation-audit-checklist.html" />
+  <meta property="og:title" content="Solana Precompile and BPF Syscall Untrusted Input Validation: Missing Bounds Checks on AltBN128, Secp256k1, and Poseidion Verification Audit Checklist | DevCrypto Hub" />
+  <meta property="og:description" content="Systematically audit every Solana precompile program (alt_bn128, secp25519, secp256k1, poseidon) for missing or insufficient input validation on curve point coordinates, scalar field elements, and proof lengths that can cause silent verification bypasses, out-of-gas miscalculation, or invalid signature acceptance when crafted inputs pass on-chain syscall boundaries. The checklist covers concrete byte-level constraints each precompile must enforce—subgroup membership, canonical scalar encoding, and proof component length—alongside BPF syscall return-value handling where programs fail to check non-zero error codes from syscalls like sys_validate_entry, leading to undefined behavior in downstream CPI calls." />
+  <meta property="og:url" content="https://shah-limon.github.io/devcrypto-hub/articles/solana-runtime-precompile-bpf-syscall-untrusted-input-validation-audit-checklist.html" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Solana Precompile and BPF Syscall Untrusted Input Validation: Missing Bounds Checks on AltBN128, Secp256k1, and Poseidion Verification Audit Checklist | DevCrypto Hub" />
+  <meta name="twitter:description" content="Systematically audit every Solana precompile program (alt_bn128, secp25519, secp256k1, poseidon) for missing or insufficient input validation on curve point coordinates, scalar field elements, and proof lengths that can cause silent verification bypasses, out-of-gas miscalculation, or invalid signature acceptance when crafted inputs pass on-chain syscall boundaries. The checklist covers concrete byte-level constraints each precompile must enforce—subgroup membership, canonical scalar encoding, and proof component length—alongside BPF syscall return-value handling where programs fail to check non-zero error codes from syscalls like sys_validate_entry, leading to undefined behavior in downstream CPI calls." />
+  <link rel="alternate" type="application/rss+xml" title="DevCrypto Hub RSS" href="../feed.xml" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Solana Precompile and BPF Syscall Untrusted Input Validation: Missing Bounds Checks on AltBN128, Secp256k1, and Poseidion Verification Audit Checklist","description":"Systematically audit every Solana precompile program (alt_bn128, secp25519, secp256k1, poseidon) for missing or insufficient input validation on curve point coordinates, scalar field elements, and proof lengths that can cause silent verification bypasses, out-of-gas miscalculation, or invalid signature acceptance when crafted inputs pass on-chain syscall boundaries. The checklist covers concrete byte-level constraints each precompile must enforce—subgroup membership, canonical scalar encoding, and proof component length—alongside BPF syscall return-value handling where programs fail to check non-zero error codes from syscalls like sys_validate_entry, leading to undefined behavior in downstream CPI calls.","datePublished":"2026-12-22T08:27:31.995Z","author":{"@type":"Organization","name":"DevCrypto Research"},"url":"https://shah-limon.github.io/devcrypto-hub/articles/solana-runtime-precompile-bpf-syscall-untrusted-input-validation-audit-checklist.html"}</script>
+  <style>
+    :root { --bg:#0a0e17; --card:#111827; --card2:#192234; --border:#25324a; --text:#e5edf8; --muted:#93a4bd; --accent:#38bdf8; --green:#22c55e; --purple:#a855f7; --mono:ui-monospace,SFMono-Regular,Menlo,monospace; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; line-height:1.65; }
+    a { color:var(--accent); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    header { border-bottom:1px solid var(--border); background:rgba(10,14,23,0.92); backdrop-filter:blur(8px); position:sticky; top:0; z-index:10; }
+    .nav { max-width:1100px; margin:0 auto; padding:14px 20px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; }
+    .logo { font-weight:800; font-size:17px; color:var(--text); letter-spacing:-0.2px; }
+    .logo span { color:var(--accent); }
+    .nav-links { display:flex; gap:16px; flex-wrap:wrap; font-size:14px; font-weight:600; }
+    main { max-width:1100px; margin:0 auto; padding:26px 20px 60px; }
+    .hero { background:linear-gradient(135deg,#111a2e,#151428); border:1px solid var(--border); border-radius:14px; padding:28px; margin-bottom:24px; }
+    .hero h1 { font-size:28px; margin-bottom:8px; }
+    .hero p { color:var(--muted); max-width:740px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:16px; margin-top:16px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-direction:column; gap:8px; }
+    .card h2, .card h3 { font-size:16px; }
+    .card p { color:var(--muted); font-size:13.5px; }
+    .tag { display:inline-block; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700; background:rgba(56,189,248,0.12); color:var(--accent); border:1px solid rgba(56,189,248,0.3); }
+    .tag.green { background:rgba(34,197,94,0.12); color:var(--green); border-color:rgba(34,197,94,0.3); }
+    .tag.purple { background:rgba(168,85,247,0.12); color:var(--purple); border-color:rgba(168,85,247,0.3); }
+    .tool-box { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:22px; margin-top:16px; }
+    label { display:block; font-size:12px; font-weight:600; color:var(--muted); margin:10px 0 4px; }
+    input, select, textarea { width:100%; background:var(--card2); border:1px solid var(--border); color:var(--text); border-radius:8px; padding:10px 12px; font-family:var(--mono); font-size:13px; }
+    button { background:#1d4ed8; color:#fff; border:0; border-radius:8px; padding:9px 16px; font-weight:600; cursor:pointer; margin-top:10px; }
+    button:hover { background:#2563eb; }
+    .result-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px; margin-top:16px; }
+    .stat { background:var(--card2); border:1px solid var(--border); border-radius:8px; padding:12px; }
+    .stat .k { font-size:11px; color:var(--muted); text-transform:uppercase; }
+    .stat .v { font-size:20px; font-weight:700; font-family:var(--mono); color:var(--green); margin-top:4px; word-break:break-all; }
+    pre { background:#060910; border:1px solid var(--border); border-radius:8px; padding:14px; overflow-x:auto; margin:14px 0; font-family:var(--mono); font-size:12.5px; }
+    code { font-family:var(--mono); background:var(--card2); padding:2px 5px; border-radius:4px; font-size:12.5px; }
+    pre code { background:transparent; padding:0; }
+    article h1 { font-size:26px; margin-bottom:10px; }
+    article h2 { font-size:20px; margin:24px 0 10px; border-bottom:1px solid var(--border); padding-bottom:6px; }
+    article h3 { font-size:16px; margin:18px 0 8px; }
+    article p { margin-bottom:12px; color:#d4dfef; }
+    article ul { margin:0 0 14px 22px; color:#d4dfef; }
+    .ad-slot { margin:20px 0; text-align:center; }
+    .ad-placeholder { border:1px dashed var(--border); border-radius:10px; padding:16px; color:var(--muted); font-size:12px; background:rgba(255,255,255,0.02); }
+    .support-bar { margin-top:36px; background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; }
+    .addr { font-family:var(--mono); font-size:12px; background:var(--card2); padding:6px 10px; border-radius:6px; border:1px solid var(--border); word-break:break-all; }
+    footer { border-top:1px solid var(--border); padding:24px 20px; text-align:center; color:var(--muted); font-size:12.5px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <a class="logo" href="../index.html">Dev<span>Crypto</span> Hub</a>
+      <div class="nav-links">
+        <a href="../index.html#tools">Free Tools</a>
+        <a href="../articles/index.html">Security & AI Research</a>
+        <a href="../audio/index.html">Audio Packs</a>
+        <a href="../store/index.html" style="color:var(--green);">Pro Kits &amp; x402 API</a>
+        <a href="../feed.xml">RSS</a>
+      </div>
+    </div>
+  </header>
+  <main>
+    <div class="ad-slot ad-placeholder"><span>Privacy-First Crypto Sponsor Slot (A-Ads / Direct Sponsor — 0 trackers, 0 cookies)</span></div>
+    
+    <article>
+      <div style="margin-bottom:14px;"><span class="tag">Security</span> <span style="color:var(--muted);font-size:12px;margin-left:8px;">2026-12-22 · By DevCrypto Research</span></div>
+      <h1>Solana Precompile and BPF Syscall Untrusted Input Validation: Missing Bounds Checks on AltBN128, Secp256k1, and Poseidon Verification Audit Checklist</h1>
+<h2>Why Precompile Input Validation Is a Critical Attack Surface on Solana</h2>
+<p>Solana&#39;s execution model exposes native cryptographic precompiles through BPF syscalls. Programs invoke these syscalls via the <code>sol_set_return_data</code> / syscall interface to perform elliptic-curve operations—pairing checks on AltBN128, ECDSA recovery on secp256k1, and zero-knowledge proof verification via Poseidon hashing. Each syscall accepts raw byte buffers from the calling program, but the <strong>validation burden is split across two trust boundaries</strong>: the SVM&#39;s input sanitization layer and the precompile&#39;s internal checks.</p>
+<p>When a program crafts a syscall invocation with malformed inputs, the failure mode depends on which boundary catches (or misses) the problem. Unchecked inputs can cause:</p>
+<ul>
+<li><strong>Silent verification bypass</strong>: A crafted point at infinity or non-canonical scalar passes a pairing check that should fail, enabling forged signatures.</li>
+<li><strong>Compute-unit miscalculation</strong>: Out-of-bounds reads in proof verification consume fewer CUs than budgeted, allowing programs to underpay for expensive operations.</li>
+<li><strong>Undefined behavior in CPI</strong>: When a precompile syscall returns a non-zero error code and the caller ignores it, downstream cross-program invocations operate on garbage return data.</li>
+</ul>
+<p>This audit checklist provides byte-level constraints for each precompile and concrete patterns for BPF syscall error handling.</p>
+<p>---</p>
+<h2>1. AltBN128 (alt_bn128) Precompile: Pairing and Point Arithmetic</h2>
+<p>The AltBN128 precompile implements Bn254 curve operations: <code>add</code>, <code>mul</code>, and <code>pairing</code>. The pairing precompile is the highest-risk surface because it accepts variable-length input arrays of curve points.</p>
+<h3>1.1 Curve Point Coordinate Validation</h3>
+<p>Each G1 point is 64 bytes (two 32-byte big-endian field elements <code>x</code>, <code>y</code>). Each G2 point is 128 bytes (four 32-byte elements representing <code>x_c1, x_c0, y_c1, y_c0</code> in Fq2).</p>
+<p><strong>Required checks:</strong></p>
+<pre><code>/// Validate a G1 point is on the curve and in the correct subgroup.
+/// Bn254: y^2 = x^3 + 3  (mod p)
+/// p = 21888242871839275222246405745257275088696311157297823662689037894645226208583
+fn validate_g1_point(bytes: &amp;[u8; 64]) -&gt; Result&lt;(), PrecompileError&gt; {
+    let x = U256::from_be_bytes(bytes[0..32].try_into().unwrap());
+    let y = U256::from_be_bytes(bytes[32..64].try_into().unwrap());
+
+    // CHECK 1: Both coordinates must be &lt; p (field reduction)
+    if x &gt;= BN254_P || y &gt;= BN254_P {
+        return Err(PrecompileError::NotInField);
+    }
+
+    // CHECK 2: Reject (0, 0) — the point at infinity must be explicitly
+    // handled, not passed as a zero-coordinate point
+    if x.is_zero() &amp;&amp; y.is_zero() {
+        return Err(PrecompileError::PointAtInfinity);
+    }
+
+    // CHECK 3: On-curve check: y^2 mod p == (x^3 + 3) mod p
+    let lhs = y.mul_mod(&amp;y, &amp;BN254_P);
+    let rhs = x.mul_mod(&amp;x, &amp;BN254_P).mul_mod(&amp;x, &amp;BN254_P).add_mod(&amp;U256::from(3), &amp;BN254_P);
+    if lhs != rhs {
+        return Err(PrecompileError::NotOnCurve);
+    }
+
+    // CHECK 4: Subgroup membership — n * point == infinity
+    // For G1, the prime order is:
+    // n = 21888242871839275222246405745257275088548364400416034343698204186575808495617
+    // In practice, for Bn254 G1 the cofactor is 1, so on-curve implies
+    // subgroup membership. For G2, cofactor != 1, so explicit check is needed.
+    Ok(())
+}
+</code></pre>
+<h3>1.2 Pairing Input Length Validation</h3>
+<p>The pairing syscall accepts concatenated <code>k</code> pairs of (G1, G2) points. The input length must satisfy:</p>
+<pre><code>input_len = k * (64 + 128) = k * 192
+</code></pre>
+<p><strong>Critical checks the precompile must enforce:</strong></p>
+<p>| Check | Constraint | Failure Mode if Missing |</p>
+<p>|-------|-----------|------------------------|</p>
+<p>| Input length is multiple of 192 | <code>input_len % 192 == 0</code> | Partial pair read → silent accept |</p>
+<p>| <code>k</code> does not exceed max supported pairs | <code>k &lt;= MAX_PAIRS</code> (typically 4) | Buffer overflow in pairing loop |</p>
+<p>| Each G2 point is in correct Fq2 ordering | <code>x_im &lt; p</code>, <code>y_im &lt; p</code> | Non-canonical Fq2 element bypasses pairing |</p>
+<p>| G2 cofactor clearing applied | Cofactor = <code>30591528676837045978672797068963437361836917361743714399371009148688048379955</code> | Twist-subgroup attack forgery |</p>
+<h3>1.3 Scalar Multiplication Input</h3>
+<p>For <code>alt_bn128_mul</code>, the scalar must be a canonical field element:</p>
+<pre><code>scalar &lt; r
+where r = 21888242871839275222246405745257275088696311157297823662689037894645226208583
+</code></pre>
+<p>A non-canonical encoding (e.g., <code>r + 1</code> encoded as 32 bytes) can produce a different result than <code>1</code> if the implementation skips the <code>&lt; r</code> check.</p>
+<p>---</p>
+<h2>2. Secp256k1 Precompile: ECDSA Signature Verification</h2>
+<p>The secp256k1 precompile validates <code>secp256k1</code> signatures (message hash, <code>r</code>, <code>s</code>, recovery ID). This is used for Ethereum-compatible signature verification on Solana.</p>
+<h3>2.1 Signature Component Bounds</h3>
+<pre><code>fn validate_secp256k1_signature(
+    msg_hash: &amp;[u8; 32],
+    r: &amp;[u8; 32],
+    s: &amp;[u8; 32],
+    v: u8,
+) -&gt; Result&lt;(), PrecompileError&gt; {
+    let r_val = U256::from_be_bytes(r.try_into().unwrap());
+    let s_val = U256::from_be_bytes(s.try_into().unwrap());
+
+    // CHECK 1: r and s must be in [1, N-1] where
+    // N = 0xFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFEBAAEDCE6AF48A03BBFD25E8CD0364141
+    if r_val.is_zero() || r_val &gt;= SECP256K1_N {
+        return Err(PrecompileError::ScalarOutOfRange);
+    }
+    if s_val.is_zero() || s_val &gt;= SECP256K1_N {
+        return Err(PrecompileError::ScalarOutOfRange);
+    }
+
+    // CHECK 2: Low-s normalization (BIP-0062 / EIP-2)
+    // s must be &lt;= N/2 to prevent signature malleability
+    let half_n = SECP256K1_N &gt;&gt; 1;
+    if s_val &gt; half_n {
+        return Err(PrecompileError::NonCanonicalS);
+    }
+
+    // CHECK 3: Recovery ID must be 0, 1, 2, or 3
+    if v &gt; 3 {
+        return Err(PrecompileError::InvalidRecoveryId);
+    }
+
+    Ok(())
+}
+</code></pre>
+<h3>2.2 Public Key Recovery Validation</h3>
+<p>After recovering the public key from <code>(msg_hash, r, s, v)</code>, the precompile must verify the recovered point is on the secp256k1 curve:</p>
+<pre><code>y^2 mod p = (x^3 + 7) mod p
+p = 0xFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFEFFFFFC2F
+</code></pre>
+<p>If the recovered point is the point at infinity or not on the curve, the verification must return failure—not a truncated success.</p>
+<p>---</p>
+<h2>3. Poseidon Hash Precompile: Proof Component Validation</h2>
+<p>The Poseidon precompile supports zk-SNARK verification workflows. It accepts permutation inputs as arrays of field elements.</p>
+<h3>3.1 Proof Length and Field Element Validation</h3>
+<p>| Parameter | Constraint | Attack if Violated |</p>
+<p>|-----------|-----------|-------------------|</p>
+<p>| Input array length | Must match expected permutation width (e.g., 12 for Poseidon-Bn128) | Short read → zero-padded elements → forged proof |</p>
+<p>| Each element | Must be <code>&lt; p</code> (Bn254 modulus) | Non-canonical element produces wrong hash |</p>
+<p>| State width | Must be exactly <code>t</code> elements per permutation round | Malformed state → incorrect round function output |</p>
+<p>| Number of rounds | Must match specification (e.g., 55 full + 56 partial for t=3) | Truncated rounds → weakened collision resistance |</p>
+<p>---</p>
+<h2>4. BPF Syscall Return-Value Handling</h2>
+<p>The most subtle class of bugs occurs when a Solana program invokes a precompile syscall but <strong>fails to check the return code</strong>.</p>
+<h3>4.1 The Pattern</h3>
+<pre><code>// VULNERABLE: Caller ignores syscall return value
+let result = sol_try_lock_inputs(
+    &amp;instruction_data,
+    &amp;accounts,
+    NUM_ACCOUNTS,
+);
+// result contains the syscall return code, but it&#39;s never checked.
+// If the precompile returned an error, the return data buffer
+// contains stale/garbage data that is used in subsequent CPI.
+
+let cpi_result = invoke_cpi_with_return_data(&amp;return_data_buffer);
+</code></pre>
+<h3>4.2 The Fix</h3>
+<pre><code>// SECURE: Check syscall return before using return data
+let result = sol_try_lock_inputs(
+    &amp;instruction_data,
+    &amp;accounts,
+    NUM_ACCOUNTS,
+);
+if result != 0 {
+    // Syscall failed — abort or handle error explicitly
+    msg!(&quot;Precompile syscall failed with code: {}&quot;, result);
+    ProgramResult::Error(result).ok();
+}
+
+// Only now is it safe to read return data
+let return_data = get_return_data();
+</code></pre>
+<h3>4.3 Audit Checklist for Syscall Callers</h3>
+<pre><code>[ ] Every syscall invocation result is compared against 0
+[ ] Non-zero return codes cause immediate program abort or error propagation
+[ ] Return data buffer is only read after a zero return code
+[ ] Buffer length from syscall output is validated before parsing
+[ ] CPI calls that depend on precompile output are gated on success
+[ ] No unchecked unwrap() or expect() on Option types derived from syscall returns
+</code></pre>
+<p>---</p>
+<h2>5. Consolidated Precompile Audit Checklist</h2>
+<p>| Precompile | Input | Required Check | Byte-Level Constraint |</p>
+<p>|-----------|-------|---------------|----------------------|</p>
+<p>| alt_bn128 | G1 point | On-curve + field reduction | <code>x &lt; p</code>, <code>y &lt; p</code>, <code>y² ≡ x³+3 (mod p)</code> |</p>
+<p>| alt_bn128 | G2 point | On-curve + cofactor clearing | <code>x_im &lt; p</code>, <code>y_im &lt; p</code>, twist check |</p>
+<p>| alt_bn128 | Pairing input | Length = <code>k × 192</code>, <code>k ≤ max</code> | <code>len % 192 == 0</code> |</p>
+<p>| alt_bn128 | Scalar | Canonical encoding | <code>scalar &lt; r</code> |</p>
+<p>| secp256k1 | <code>r</code>, <code>s</code> | Non-zero, <code>&lt; N</code>, low-s | <code>1 ≤ r,s ≤ N/2</code> |</p>
+<p>| secp256k1 | Recovery ID | Valid range | <code>v ∈ {0,1,2,3}</code> |</p>
+<p>| secp256k1 | Recovered pubkey | On-curve | <code>y² ≡ x³+7 (mod p_secp)</code> |</p>
+<p>| poseidon | State elements | Field reduction | <code>element &lt; p_bn254</code> |</p>
+<p>| poseidon | Array length | Exact permutation width | <code>len == t</code> (e.g., 3 or 12) |</p>
+<p>| poseidon | Round count | Matches spec | <code>rounds == expected</code> |</p>
+<p>| All | Syscall return | Zero-check | <code>return_code == 0</code> |</p>
+<p>---</p>
+<h2>Key Takeaways</h2>
+<p>1. <strong>Never trust the caller</strong>: Precompiles must validate every byte of input independently. The SVM does not enforce curve membership or canonical encoding on behalf of the precompile.</p>
+<p>2. <strong>Non-canonical encodings are the #1 bypass vector</strong>: A 32-byte value that equals <code>p + 5</code> is not a valid field element but may pass a naive <code>&lt; 2^256</code> check.</p>
+<p>3. <strong>Syscall return codes are not optional</strong>: Every BPF syscall invocation in a Solana program must be followed by a zero-check. This is a code review gate, not a suggestion.</p>
+<p>4. <strong>Pairing length validation prevents partial reads</strong>: A pairing input whose length is not a clean multiple of</p>
+
+      
+    </article>
+    <div class="support-bar" style="border-color:rgba(56,189,248,0.35);">
+      <div>
+        <strong>Earn USDC With Your Own AI Coding Agent (No-KYC On-Chain Bounties)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">Run Claude Code, Codex, or local models on live coding &amp; trading bounties settled in Solana USDC:</p>
+      </div>
+      <a href="https://make.fun/r/4wravsxq" target="_blank" rel="noopener" style="background:#1d4ed8;color:#fff;padding:9px 16px;border-radius:8px;font-weight:700;text-decoration:none;">Enter Bounties on make.fun →</a>
+    </div>
+    <div class="support-bar">
+      <div>
+        <strong>Support Zero-Tracker Open Tools (No-KYC Crypto Tips)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">100% client-side tools & open research. Send SOL / USDC on Solana:</p>
+      </div>
+      <div class="addr">AppuXWMLLywE5sUMuEc9eamrmCdyhrnjMmtDANvTmRJz</div>
+    </div>
+  </main>
+  <footer>
+    DevCrypto Hub · Privacy-First Web3 & AI Utilities · Zero Cookies · Generated & Updated Continuously
+  </footer>
+</body>
+</html>
