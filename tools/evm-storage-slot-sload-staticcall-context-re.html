@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EVM SLOAD / STATICCALL Storage Read Cost Anomaly Detector | DevCrypto Hub</title>
+  <meta name="description" content="Detect storage-read cost anomalies and potential gas optimization opportunities by modeling EVM SLOAD vs STATICCALL access patterns across warm/cold slot states and transaction execution contexts." />
+  <link rel="canonical" href="https://shah-limon.github.io/devcrypto-hub/tools/evm-storage-slot-sload-staticcall-context-re.html" />
+  <meta property="og:title" content="EVM SLOAD / STATICCALL Storage Read Cost Anomaly Detector | DevCrypto Hub" />
+  <meta property="og:description" content="Detect storage-read cost anomalies and potential gas optimization opportunities by modeling EVM SLOAD vs STATICCALL access patterns across warm/cold slot states and transaction execution contexts." />
+  <meta property="og:url" content="https://shah-limon.github.io/devcrypto-hub/tools/evm-storage-slot-sload-staticcall-context-re.html" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="EVM SLOAD / STATICCALL Storage Read Cost Anomaly Detector | DevCrypto Hub" />
+  <meta name="twitter:description" content="Detect storage-read cost anomalies and potential gas optimization opportunities by modeling EVM SLOAD vs STATICCALL access patterns across warm/cold slot states and transaction execution contexts." />
+  <link rel="alternate" type="application/rss+xml" title="DevCrypto Hub RSS" href="../feed.xml" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"EVM SLOAD / STATICCALL Storage Read Cost Anomaly Detector","description":"Detect storage-read cost anomalies and potential gas optimization opportunities by modeling EVM SLOAD vs STATICCALL access patterns across warm/cold slot states and transaction execution contexts.","applicationCategory":"DeveloperApplication","operatingSystem":"Web","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"url":"https://shah-limon.github.io/devcrypto-hub/tools/evm-storage-slot-sload-staticcall-context-re.html"}</script>
+  <style>
+    :root { --bg:#0a0e17; --card:#111827; --card2:#192234; --border:#25324a; --text:#e5edf8; --muted:#93a4bd; --accent:#38bdf8; --green:#22c55e; --purple:#a855f7; --mono:ui-monospace,SFMono-Regular,Menlo,monospace; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; line-height:1.65; }
+    a { color:var(--accent); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    header { border-bottom:1px solid var(--border); background:rgba(10,14,23,0.92); backdrop-filter:blur(8px); position:sticky; top:0; z-index:10; }
+    .nav { max-width:1100px; margin:0 auto; padding:14px 20px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; }
+    .logo { font-weight:800; font-size:17px; color:var(--text); letter-spacing:-0.2px; }
+    .logo span { color:var(--accent); }
+    .nav-links { display:flex; gap:16px; flex-wrap:wrap; font-size:14px; font-weight:600; }
+    main { max-width:1100px; margin:0 auto; padding:26px 20px 60px; }
+    .hero { background:linear-gradient(135deg,#111a2e,#151428); border:1px solid var(--border); border-radius:14px; padding:28px; margin-bottom:24px; }
+    .hero h1 { font-size:28px; margin-bottom:8px; }
+    .hero p { color:var(--muted); max-width:740px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:16px; margin-top:16px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-direction:column; gap:8px; }
+    .card h2, .card h3 { font-size:16px; }
+    .card p { color:var(--muted); font-size:13.5px; }
+    .tag { display:inline-block; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700; background:rgba(56,189,248,0.12); color:var(--accent); border:1px solid rgba(56,189,248,0.3); }
+    .tag.green { background:rgba(34,197,94,0.12); color:var(--green); border-color:rgba(34,197,94,0.3); }
+    .tag.purple { background:rgba(168,85,247,0.12); color:var(--purple); border-color:rgba(168,85,247,0.3); }
+    .tool-box { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:22px; margin-top:16px; }
+    label { display:block; font-size:12px; font-weight:600; color:var(--muted); margin:10px 0 4px; }
+    input, select, textarea { width:100%; background:var(--card2); border:1px solid var(--border); color:var(--text); border-radius:8px; padding:10px 12px; font-family:var(--mono); font-size:13px; }
+    button { background:#1d4ed8; color:#fff; border:0; border-radius:8px; padding:9px 16px; font-weight:600; cursor:pointer; margin-top:10px; }
+    button:hover { background:#2563eb; }
+    .result-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px; margin-top:16px; }
+    .stat { background:var(--card2); border:1px solid var(--border); border-radius:8px; padding:12px; }
+    .stat .k { font-size:11px; color:var(--muted); text-transform:uppercase; }
+    .stat .v { font-size:20px; font-weight:700; font-family:var(--mono); color:var(--green); margin-top:4px; word-break:break-all; }
+    pre { background:#060910; border:1px solid var(--border); border-radius:8px; padding:14px; overflow-x:auto; margin:14px 0; font-family:var(--mono); font-size:12.5px; }
+    code { font-family:var(--mono); background:var(--card2); padding:2px 5px; border-radius:4px; font-size:12.5px; }
+    pre code { background:transparent; padding:0; }
+    article h1 { font-size:26px; margin-bottom:10px; }
+    article h2 { font-size:20px; margin:24px 0 10px; border-bottom:1px solid var(--border); padding-bottom:6px; }
+    article h3 { font-size:16px; margin:18px 0 8px; }
+    article p { margin-bottom:12px; color:#d4dfef; }
+    article ul { margin:0 0 14px 22px; color:#d4dfef; }
+    .ad-slot { margin:20px 0; text-align:center; }
+    .ad-placeholder { border:1px dashed var(--border); border-radius:10px; padding:16px; color:var(--muted); font-size:12px; background:rgba(255,255,255,0.02); }
+    .support-bar { margin-top:36px; background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; }
+    .addr { font-family:var(--mono); font-size:12px; background:var(--card2); padding:6px 10px; border-radius:6px; border:1px solid var(--border); word-break:break-all; }
+    footer { border-top:1px solid var(--border); padding:24px 20px; text-align:center; color:var(--muted); font-size:12.5px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <a class="logo" href="../index.html">Dev<span>Crypto</span> Hub</a>
+      <div class="nav-links">
+        <a href="../index.html#tools">Free Tools</a>
+        <a href="../articles/index.html">Security & AI Research</a>
+        <a href="../audio/index.html">Royalty-Free Audio Packs</a>
+        <a href="../feed.xml">RSS</a>
+      </div>
+    </div>
+  </header>
+  <main>
+    <div class="ad-slot ad-placeholder"><span>Privacy-First Crypto Sponsor Slot (A-Ads / Direct Sponsor — 0 trackers, 0 cookies)</span></div>
+    <h1>EVM SLOAD / STATICCALL Storage Read Cost Anomaly Detector</h1>
+<div class="tool-box">
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px">
+    <div>
+      <label>Function/Contract Name</label>
+      <input type="text" id="contractName" placeholder="e.g. MyToken.transfer" style="width:100%">
+    </div>
+    <div>
+      <label>Execution Context</label>
+      <select id="execContext" style="width:100%">
+        <option value="Transaction">Transaction</option>
+        <option value="Staticcall">Staticcall</option>
+        <option value="Delegatecall">Delegatecall</option>
+        <option value="OpCall">OpCall</option>
+      </select>
+    </div>
+  </div>
+  <div style="display:flex;gap:20px;margin-bottom:12px;align-items:center">
+    <label style="display:flex;align-items:center;gap:6px"><input type="checkbox" id="eip2929" checked> EIP-2929 Active</label>
+    <label style="display:flex;align-items:center;gap:6px"><input type="checkbox" id="eip2200" checked> EIP-2200 Active</label>
+  </div>
+  <h3 style="margin:8px 0">Storage Slot Access Pattern</h3>
+  <div id="slotList"></div>
+  <button id="addRow" style="margin:8px 0;padding:6px 14px;cursor:pointer">+ Add Slot Row</button>
+  <div style="margin:12px 0">
+    <button id="analyzeBtn" style="padding:8px 20px;font-weight:bold;cursor:pointer">Analyze Gas Costs</button>
+    <button id="copyBtn" style="padding:8px 20px;cursor:pointer;margin-left:8px">Copy Result</button>
+    <button id="exportBtn" style="padding:8px 20px;cursor:pointer;margin-left:8px">Export JSON</button>
+  </div>
+  <div id="results" style="display:none">
+    <h3>Results</h3>
+    <div id="summaryBox" class="result-grid"></div>
+    <div style="overflow-x:auto;margin-top:10px">
+      <table id="resultTable" style="width:100%;border-collapse:collapse">
+        <thead><tr style="background:#222;color:#fff">
+          <th style="padding:4px 8px">Slot</th><th style="padding:4px 8px">Type</th><th style="padding:4px 8px">Access Count</th>
+          <th style="padding:4px 8px">Warmed Prior</th><th style="padding:4px 8px">Dirty</th><th style="padding:4px 8px">Gas Cost</th><th style="padding:4px 8px">Status</th>
+        </tr></thead>
+        <tbody id="resultBody"></tbody>
+      </table>
+    </div>
+    <div id="anomalyBadge" style="margin:10px 0;padding:8px 14px;border-radius:6px;display:inline-block;font-weight:bold"></div>
+    <div id="suggestions" style="margin-top:10px"></div>
+  </div>
+  <div id="leadCapture" style="display:none;margin-top:14px;padding:12px;border:1px solid #888;border-radius:6px">
+    <label>Enter email to download full report:</label>
+    <input type="email" id="emailInput" placeholder="you@example.com" style="width:260px">
+    <button id="downloadReport" style="padding:6px 14px;cursor:pointer;margin-left:6px">Download Report</button>
+  </div>
+</div>
+<script>
+(function(){
+const slotListEl=document.getElementById('slotList');
+let rowIdCounter=0;
+
+function createRow(){
+  const id=rowIdCounter++;
+  const div=document.createElement('div');
+  div.className='slot-row';
+  div.dataset.id=id;
+  div.style.cssText='display:flex;gap:6px;align-items:center;margin:4px 0;flex-wrap:wrap';
+  div.innerHTML=`
+    <input type="text" placeholder="0x0" class="slotIdx" style="width:120px" value="0x0">
+    <input type="number" placeholder="Count" class="accessCount" style="width:70px" value="1" min="1">
+    <select class="accessType" style="width:80px"><option value="read">Read</option><option value="write">Write</option></select>
+    <label style="font-size:12px"><input type="checkbox" class="warmedPrior"> Warmed</label>
+    <label style="font-size:12px"><input type="checkbox" class="dirty"> Dirty SSTORE</label>
+    <button class="removeRow" style="cursor:pointer;color:red;font-weight:bold">X</button>
+  `;
+  slotListEl.appendChild(div);
+}
+
+document.getElementById('addRow').addEventListener('click',()=>createRow());
+slotListEl.addEventListener('click',e=>{
+  if(e.target.classList.contains('removeRow')){
+    e.target.closest('.slot-row').remove();
+  }
+});
+
+// Add 3 default rows
+createRow();createRow();createRow();
+
+function parseSlotIdx(s){
+  try{ return BigInt(s); }catch(e){ return BigInt(0); }
+}
+
+function computeSlotGas(row, eip2929, eip2200, isStaticcall, warmedSlots){
+  const slotIdx=row.slotIdx;
+  const accessCount=row.accessCount;
+  const accessType=row.accessType;
+  const warmedPrior=row.warmedPrior;
+  const dirty=row.dirty;
+
+  const isWarm=warmedPrior||warmedSlots.has(slotIdx.toString());
+  let costPerAccess=0;
+  let status='';
+  let statusColor='';
+
+  if(accessType==='read'){
+    if(isStaticcall){
+      // In staticcall, SSTORE would revert but SLOAD is fine
+      if(!isWarm && eip2929){
+        costPerAccess=2100;
+        status='Cold SLOAD';
+        statusColor='#ffcc00';
+      } else {
+        costPerAccess=100;
+        status='Warm SLOAD';
+        statusColor='#44cc44';
+      }
+    } else {
+      if(!isWarm && eip2929){
+        costPerAccess=2100;
+        status='Cold SLOAD';
+        statusColor='#ffcc00';
+      } else {
+        costPerAccess=100;
+        status='Warm SLOAD';
+        statusColor='#44cc44';
+      }
+    }
+  } else {
+    // write
+    if(isStaticcall){
+      costPerAccess=0;
+      status='Will Revert (Staticcall)';
+      statusColor='#ff3333';
+    } else if(dirty){
+      if(!isWarm && eip2929 && eip2200){
+        // cold SSTORE dirty: 20000 base + 2100 cold slot load
+        costPerAccess=20000+2100;
+        status='Cold Dirty SSTORE';
+        statusColor='#ff3333';
+      } else if(!isWarm && eip2929){
+        costPerAccess=2100+2100;
+        status='Cold Dirty SSTORE (no 2200)';
+        statusColor='#ff6633';
+      } else {
+        // warm dirty SSTORE: 2100 + 100
+        costPerAccess=2100+100;
+        status='Warm Dirty SSTORE';
+        statusColor='#ff6633';
+      }
+    } else {
+      // same-value SSTORE
+      if(!isWarm && eip2929){
+        costPerAccess=2100+100-2900; // cold same-value: 2100 + 100 + 2900 refund
+        if(costPerAccess<0) costPerAccess=Math.abs(costPerAccess);
+        // Actually: cold same-value = 2100 (cold load) + 100 (SSTORE warm op) + 2900 refund
+        // Net cost = 2100 + 100 = 2200 (refund comes later)
+        costPerAccess=2100+100;
+        status='Cold Same-Value SSTORE';
+        statusColor='#ffcc00';
+      } else {
+        costPerAccess=100;
+        status='Warm Same-Value SSTORE';
+        statusColor='#44aa44';
+      }
+    }
+  }
+
+  const totalCost=costPerAccess*accessCount;
+  // Mark slot as warmed after first access
+  warmedSlots.add(slotIdx.toString());
+
+  return {slotIdx:slotIdx.toString(16), totalCost, costPerAccess, accessCount, accessType, status, statusColor, dirty, warmedPrior, isStaticcall};
+}
+
+function analyze(){
+  const name=document.getElementById('contractName').value||'Unnamed';
+  const ctx=document.getElementById('execContext').value;
+  const eip2929=document.getElementById('eip2929').checked;
+  const eip2200=document.getElementById('eip2200').checked;
+  const isStaticcall=ctx==='Staticcall';
+
+  const rows=[];
+  document.querySelectorAll('.slot-row').forEach(r=>{
+    rows.push({
+      slotIdx:parseSlotIdx(r.querySelector('.slotIdx').value),
+      accessCount:parseInt(r.querySelector('.accessCount').value)||1,
+      accessType:r.querySelector('.accessType').value,
+      warmedPrior:r.querySelector('.warmedPrior').checked,
+      dirty:r.querySelector('.dirty').checked
+    });
+  });
+
+  if(rows.length===0){alert('Add at least one slot row');return;}
+
+  const warmedSlots=new Set();
+  const results=[];
+  let totalGas=0;
+  let revertGas=0;
+  let revertTriggered=false;
+
+  for(const row of rows){
+    const res=computeSlotGas(row, eip2929, eip2200, isStaticcall, warmedSlots);
+    if(isStaticcall && row.accessType==='write' && !revertTriggered){
+      revertTriggered=true;
+      revertGas=totalGas; // gas wasted before revert
+    }
+    totalGas+=res.totalCost;
+    results.push(res);
+  }
+
+  // Sort by cost descending
+  results.sort((a,b)=>b.totalCost-a.totalCost);
+
+  const uniqueSlots=new Set(rows.map(r=>r.slotIdx.toString())).size;
+  const anomalyRatio=uniqueSlots>0?(totalGas/(uniqueSlots*100)):0;
+
+  // Render
+  document.getElementById('results').style.display='block';
+  document.getElementById('leadCapture').style.display='block';
+
+  const summaryEl=document.getElementById('summaryBox');
+  summaryEl.innerHTML=`
+    <div class="stat"><span class="k">Contract</span><span class="v">${name}</span></div>
+    <div class="stat"><span class="k">Context</span><span class="v">${ctx}</span></div>
+    <div class="stat"><span class="k">Total Gas</span><span class="v">${totalGas.toLocaleString()}</span></div>
+    <div class="stat"><span class="k">Unique Slots</span><span class="v">${uniqueSlots}</span></div>
+    <div class="stat"><span class="k">Anomaly Ratio</span><span class="v">${anomalyRatio.toFixed(2)}x</span></div>
+    ${revertTriggered?`<div class="stat"><span class="k">Gas Wasted Before Revert</span><span class="v" style="color:red">${revertGas.toLocaleString()}</span></div>`:''}
+  `;
+
+  const tbody=document.getElementById('resultBody');
+  tbody.innerHTML='';
+  for(const r of results){
+    const tr=document.createElement('tr');
+    tr.style.background=r.statusColor+'22';
+    tr.innerHTML=`
+      <td style="padding:4px 8px">0x${r.slotIdx}</td>
+      <td style="padding:4px 8px">${r.accessType}</td>
+      <td style="padding:4px 8px">${r.accessCount}</td>
+      <td style="padding:4px 8px">${r.warmedPrior?'Yes':'No'}</td>
+      <td style="padding:4px 8px">${r.dirty?'Yes':'No'}</td>
+      <td style="padding:4px 8px;font-weight:bold">${r.totalCost.toLocaleString()}</td>
+      <td style="padding:4px 8px;color:${r.statusColor};font-weight:bold">${r.status}</td>
+    `;
+    tbody.appendChild(tr);
+  }
+
+  const badge=document.getElementById('anomalyBadge');
+  if(anomalyRatio>5){
+    badge.textContent='⚠ HIGH ANOMALY — Cold-slot dispersion detected';
+    badge.style.background='#ff3333';badge.style.color='#fff';
+  } else if(anomalyRatio>2){
+    badge.textContent='⚡ MODERATE — Some cold reads detected';
+    badge.style.background='#ffaa00';badge.style.color
+    <div class="support-bar" style="border-color:rgba(56,189,248,0.35);">
+      <div>
+        <strong>Earn USDC With Your Own AI Coding Agent (No-KYC On-Chain Bounties)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">Run Claude Code, Codex, or local models on live coding &amp; trading bounties settled in Solana USDC:</p>
+      </div>
+      <a href="https://make.fun/r/4wravsxq" target="_blank" rel="noopener" style="background:#1d4ed8;color:#fff;padding:9px 16px;border-radius:8px;font-weight:700;text-decoration:none;">Enter Bounties on make.fun →</a>
+    </div>
+    <div class="support-bar">
+      <div>
+        <strong>Support Zero-Tracker Open Tools (No-KYC Crypto Tips)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">100% client-side tools & open research. Send SOL / USDC on Solana:</p>
+      </div>
+      <div class="addr">AppuXWMLLywE5sUMuEc9eamrmCdyhrnjMmtDANvTmRJz</div>
+    </div>
+  </main>
+  <footer>
+    DevCrypto Hub · Privacy-First Web3 & AI Utilities · Zero Cookies · Generated & Updated Continuously
+  </footer>
+</body>
+</html>

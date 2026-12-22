@@ -6,7 +6,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 
 > 100% client-side developer calculators, smart contract security tools, x402 / MCP utilities, and royalty-free studio audio packs. Zero cookies, zero logins, zero trackers.
 
-## Interactive Tools (680 Live)
+## Interactive Tools (681 Live)
 | Tool | Category | Live Link |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -459,6 +459,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 | **EVM Storage Slot & Variable Layout Calculator** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/evm-storage-slot-variable-layout-calculator-.html) |
 | **EVM Storage Slot & Struct Layout Simulator** | `EVM` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/evm-storage-slot-struct-layout-simulator.html) |
 | **EVM Storage Slot Layout Calculator** | `EVM` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/evm-storage-slot-struct-array-mapping-layout.html) |
+| **EVM SLOAD / STATICCALL Storage Read Cost Anomaly Detector** | `Security` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/evm-storage-slot-sload-staticcall-context-re.html) |
 | **EVM Storage Slot & Scarb Computation Debugger** | `EVM` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/evm-storage-slot-scarb-mapping-computation-d.html) |
 | **EVM Storage Slot Packing Optimizer** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/evm-storage-slot-packing-optimizer-visualize.html) |
 | **EVM Storage Slot Packing Optimizer** | `EVM` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/evm-storage-slot-packed-struct-optimizer.html) |
