@@ -6,7 +6,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 
 > 100% client-side developer calculators, smart contract security tools, x402 / MCP utilities, and royalty-free studio audio packs. Zero cookies, zero logins, zero trackers.
 
-## Interactive Tools (565 Live)
+## Interactive Tools (566 Live)
 | Tool | Category | Live Link |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -282,6 +282,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 | **Nostr NIP-05 Identifier & Lightning Address Client-Side Verification Checker** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/nostr-nip05-lightning-address-verification-c.html) |
 | **Nostr NIP-05 Identifier & Lightning Address NIP-57 Zap Endpoint Consistency Audit** | `Security` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/nostr-nip05-lightning-address-nip57-zap-endp.html) |
 | **Nostr NIP-05 DNS Verification Validator** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/nostr-nip05-dns-verification-validator.html) |
+| **Nostr NIP-04/NIP-44 Event Decrypt & Republish Key-Reuse Audit** | `Security` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/nostr-nip04-nip44-event-decrypt-republish-ve.html) |
 | **Nostr NIP-04/NIP-44 Ciphertext Replay & Decryption Safety Auditor** | `Security` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/nostr-nip04-nip44-encryption-decrypt-replay-.html) |
 | **Nostr NIP-04/NIP-44 Encrypt-Decrypt & NIP-05 Verification Client Tool** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/nostr-nip04-nip44-encrypt-decrypt-nip05-veri.html) |
 | **Nostr NIP-04 vs NIP-44 DM Encryption Round-Trip Tester** | `Security` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/nostr-nip04-nip44-dm-encryption-roundtrip-te.html) |
