@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Solana CPI Account Realloc Data Length Pre-Allocation Size Bypass Leading to Heap Out-of-Bounds Write | DevCrypto Hub</title>
+  <meta name="description" content="Audit guide for Solana CPI realloc integer overflow causing heap OOB write — covers checked arithmetic, stale slice refs, and post-CPI validation patterns." />
+  <link rel="canonical" href="https://shah-limon.github.io/devcrypto-hub/articles/solana-runtime-cpi-account-realloc-data-length-pre-allocation-size-bypass-audit-checklist.html" />
+  <meta property="og:title" content="Solana CPI Account Realloc Data Length Pre-Allocation Size Bypass Leading to Heap Out-of-Bounds Write | DevCrypto Hub" />
+  <meta property="og:description" content="Audit guide for Solana CPI realloc integer overflow causing heap OOB write — covers checked arithmetic, stale slice refs, and post-CPI validation patterns." />
+  <meta property="og:url" content="https://shah-limon.github.io/devcrypto-hub/articles/solana-runtime-cpi-account-realloc-data-length-pre-allocation-size-bypass-audit-checklist.html" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Solana CPI Account Realloc Data Length Pre-Allocation Size Bypass Leading to Heap Out-of-Bounds Write | DevCrypto Hub" />
+  <meta name="twitter:description" content="Audit guide for Solana CPI realloc integer overflow causing heap OOB write — covers checked arithmetic, stale slice refs, and post-CPI validation patterns." />
+  <link rel="alternate" type="application/rss+xml" title="DevCrypto Hub RSS" href="../feed.xml" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Solana CPI Account Realloc Data Length Pre-Allocation Size Bypass Leading to Heap Out-of-Bounds Write","description":"Audit guide for Solana CPI realloc integer overflow causing heap OOB write — covers checked arithmetic, stale slice refs, and post-CPI validation patterns.","datePublished":"2026-12-22T12:04:15.322Z","author":{"@type":"Organization","name":"DevCrypto Research"},"url":"https://shah-limon.github.io/devcrypto-hub/articles/solana-runtime-cpi-account-realloc-data-length-pre-allocation-size-bypass-audit-checklist.html"}</script>
+  <style>
+    :root { --bg:#0a0e17; --card:#111827; --card2:#192234; --border:#25324a; --text:#e5edf8; --muted:#93a4bd; --accent:#38bdf8; --green:#22c55e; --purple:#a855f7; --mono:ui-monospace,SFMono-Regular,Menlo,monospace; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; line-height:1.65; }
+    a { color:var(--accent); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    header { border-bottom:1px solid var(--border); background:rgba(10,14,23,0.92); backdrop-filter:blur(8px); position:sticky; top:0; z-index:10; }
+    .nav { max-width:1100px; margin:0 auto; padding:14px 20px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; }
+    .logo { font-weight:800; font-size:17px; color:var(--text); letter-spacing:-0.2px; }
+    .logo span { color:var(--accent); }
+    .nav-links { display:flex; gap:16px; flex-wrap:wrap; font-size:14px; font-weight:600; }
+    main { max-width:1100px; margin:0 auto; padding:26px 20px 60px; }
+    .hero { background:linear-gradient(135deg,#111a2e,#151428); border:1px solid var(--border); border-radius:14px; padding:28px; margin-bottom:24px; }
+    .hero h1 { font-size:28px; margin-bottom:8px; }
+    .hero p { color:var(--muted); max-width:740px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:16px; margin-top:16px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-direction:column; gap:8px; }
+    .card h2, .card h3 { font-size:16px; }
+    .card p { color:var(--muted); font-size:13.5px; }
+    .tag { display:inline-block; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700; background:rgba(56,189,248,0.12); color:var(--accent); border:1px solid rgba(56,189,248,0.3); }
+    .tag.green { background:rgba(34,197,94,0.12); color:var(--green); border-color:rgba(34,197,94,0.3); }
+    .tag.purple { background:rgba(168,85,247,0.12); color:var(--purple); border-color:rgba(168,85,247,0.3); }
+    .tool-box { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:22px; margin-top:16px; }
+    label { display:block; font-size:12px; font-weight:600; color:var(--muted); margin:10px 0 4px; }
+    input, select, textarea { width:100%; background:var(--card2); border:1px solid var(--border); color:var(--text); border-radius:8px; padding:10px 12px; font-family:var(--mono); font-size:13px; }
+    button { background:#1d4ed8; color:#fff; border:0; border-radius:8px; padding:9px 16px; font-weight:600; cursor:pointer; margin-top:10px; }
+    button:hover { background:#2563eb; }
+    .result-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px; margin-top:16px; }
+    .stat { background:var(--card2); border:1px solid var(--border); border-radius:8px; padding:12px; }
+    .stat .k { font-size:11px; color:var(--muted); text-transform:uppercase; }
+    .stat .v { font-size:20px; font-weight:700; font-family:var(--mono); color:var(--green); margin-top:4px; word-break:break-all; }
+    pre { background:#060910; border:1px solid var(--border); border-radius:8px; padding:14px; overflow-x:auto; margin:14px 0; font-family:var(--mono); font-size:12.5px; }
+    code { font-family:var(--mono); background:var(--card2); padding:2px 5px; border-radius:4px; font-size:12.5px; }
+    pre code { background:transparent; padding:0; }
+    article h1 { font-size:26px; margin-bottom:10px; }
+    article h2 { font-size:20px; margin:24px 0 10px; border-bottom:1px solid var(--border); padding-bottom:6px; }
+    article h3 { font-size:16px; margin:18px 0 8px; }
+    article p { margin-bottom:12px; color:#d4dfef; }
+    article ul { margin:0 0 14px 22px; color:#d4dfef; }
+    .ad-slot { margin:20px 0; text-align:center; }
+    .ad-placeholder { border:1px dashed var(--border); border-radius:10px; padding:16px; color:var(--muted); font-size:12px; background:rgba(255,255,255,0.02); }
+    .support-bar { margin-top:36px; background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; }
+    .addr { font-family:var(--mono); font-size:12px; background:var(--card2); padding:6px 10px; border-radius:6px; border:1px solid var(--border); word-break:break-all; }
+    footer { border-top:1px solid var(--border); padding:24px 20px; text-align:center; color:var(--muted); font-size:12.5px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <a class="logo" href="../index.html">Dev<span>Crypto</span> Hub</a>
+      <div class="nav-links">
+        <a href="../games/index.html" style="color:#f472b6;">🎮 Arcade Games</a>
+        <a href="../index.html#tools">Free Tools</a>
+        <a href="../articles/index.html">Security & AI Research</a>
+        <a href="../audio/index.html">Audio Packs</a>
+        <a href="../store/index.html" style="color:var(--green);">Pro Kits &amp; x402 API</a>
+        <a href="../feed.xml">RSS</a>
+      </div>
+    </div>
+  </header>
+  <main>
+    <div class="ad-slot ad-placeholder"><span>Privacy-First Crypto Sponsor Slot (A-Ads / Direct Sponsor — 0 trackers, 0 cookies)</span></div>
+    
+    <article>
+      <div style="margin-bottom:14px;"><span class="tag">Security</span> <span style="color:var(--muted);font-size:12px;margin-left:8px;">2026-12-22 · By DevCrypto Research</span></div>
+      <h1>Solana CPI Account Realloc Data Length Pre-Allocation Size Bypass Leading to Heap Out-of-Bounds Write</h1>
+<h2>Understanding the Vulnerability Surface</h2>
+<p>Cross-program invocation (CPI) in Solana allows one program to call another with borrowed account references. When the callee performs <code>realloc</code> on an account originally owned by the caller, the runtime enforces size constraints against the <strong>originally allocated</strong> account data. However, a subtle interaction between integer overflow in size delta calculations and stale slice references can produce a heap out-of-bounds write that corrupts adjacent program-derived address (PDA) memory or runtime-managed structures.</p>
+<p>This article dissects the exact conditions that trigger this class of bug, demonstrates the overflow mechanics with concrete Rust code, and provides an audit-grade checklist for remediation.</p>
+<h2>Root Cause: Integer Overflow in Realloc Size Computation</h2>
+<p>The Solana runtime&#39;s <code>realloc</code> syscall accepts a <code>new_length: u64</code>. When a program computes the target size as an addition of the current length and a user-controlled delta, a malicious or malformed delta can cause the <code>u64</code> addition to wrap:</p>
+<pre><code>// VULNERABLE PATTERN
+fn handle_realloc(ctx: Context&lt;ReallocInstruction&gt;, delta: u64) -&gt; Result&lt;()&gt; {
+    let account = &amp;mut ctx.accounts.vault;
+    let current_len = account.data().len() as u64;
+
+    // Overflow: if delta = u64::MAX - current_len + 1,
+    // this wraps to 0, passing runtime size checks
+    let new_size = current_len + delta; // unchecked addition
+
+    account.realloc(new_size as usize, false)?;
+
+    // Runtime sees new_size == 0 (wrapped), allocates 0 bytes
+    // but the program&#39;s internal state tracker still believes
+    // the account is `current_len + delta` bytes for serialization
+    let state = VaultState {
+        data_len: new_size as usize,
+        payload: vec![0u8; new_size as usize],
+    };
+
+    // Borsh serialization writes beyond committed heap region
+    let serialized = state.try_to_vec()?;
+    account.set_data(&amp;serialized); // OOB WRITE
+    Ok(())
+}
+</code></pre>
+<p>The formula for the overflow condition is:</p>
+<pre><code>overflow_triggered = (current_len + delta) mod 2^64 &lt; current_len
+                   ≡ delta &gt; u64::MAX - current_len
+</code></pre>
+<p>When this condition holds, <code>new_size</code> wraps to a small value. The runtime&#39;s <code>realloc</code> succeeds because the new size is within the account&#39;s lamport-backed allocation limit. But the program&#39;s logical state — computed from the *unwrapped* intent — writes <code>serialized</code> data into the account&#39;s data pointer, which now points to a buffer smaller than the write length.</p>
+<h2>Why CPI Amplifies the Risk</h2>
+<p>In a direct (non-CPI) instruction, the runtime re-validates account data lengths at the end of the syscall boundary. During CPI, however, the callee&#39;s <code>realloc</code> modifies the account&#39;s internal <code>Data</code> struct (the <code>Vec&lt;u8&gt;</code> backing the account data) <strong>within the same runtime frame</strong>. The caller&#39;s instruction handler may hold a reference to the pre-realloc slice:</p>
+<pre><code>// CALLER PROGRAM
+fn execute_cpi(ctx: Context&lt;CpiCaller&gt;) -&gt; Result&lt;()&gt; {
+    let pre_realloc_data = ctx.accounts.vault.data().to_vec(); // snapshot
+
+    invoke(
+        &amp;cpi::HandleRealloc { delta: user_delta },
+        &amp;[ctx.accounts.vault.to_account_info()],
+    )?;
+
+    // BUG: pre_realloc_data was captured BEFORE realloc.
+    // If the callee grew the account, this stale reference
+    // is used to compute offsets for a subsequent write.
+    let offset = pre_realloc_data.len(); // stale length
+    let post_data = ctx.accounts.vault.data_mut();
+    post_data[offset..offset + NEW_FIELD_SIZE].copy_from_slice(&amp;new_field);
+    // If realloc SHRANK the account (overflow case), this panics or
+    // writes past the Vec&#39;s capacity into freed heap memory.
+    Ok(())
+}
+</code></pre>
+<p>The runtime does not re-validate the caller&#39;s slice bounds after CPI returns. The <code>AccountInfo</code>&#39;s data pointer is updated by the callee&#39;s realloc, but any raw pointer arithmetic or slice indexing the caller performed using pre-CPI lengths operates on the new (potentially smaller) allocation.</p>
+<h2>Exploitation Scenario: Heap Corruption via Adjacent PDA</h2>
+<p>An attacker constructs a transaction where:</p>
+<p>1. A PDA account is allocated with exactly <code>N</code> bytes (minimum rent-exempt for <code>N</code>).</p>
+<p>2. The CPI target program performs <code>realloc</code> with a delta that causes <code>new_size</code> to wrap to <code>0</code>.</p>
+<p>3. The runtime zeroes the account data (since <code>realloc</code> to 0 effectively deallocates the content).</p>
+<p>4. The program then Borsh-serializes a struct whose <code>data_len</code> field was computed from the *intended* (non-wrapped) size, writing far beyond the 0-byte committed region.</p>
+<p>5. Adjacent heap memory — potentially another PDA&#39;s metadata, a token account&#39;s mint authority field, or runtime allocator metadata — is overwritten.</p>
+<h2>Audit Checklist and Remediation</h2>
+<p>| Check | Vulnerable Pattern | Secure Pattern |</p>
+<p>|-------|-------------------|----------------|</p>
+<p>| Size arithmetic | <code>current + delta</code> | <code>current.checked_add(delta).ok_or(Error::MathOverflow)?</code> |</p>
+<p>| Post-realloc reference | Uses pre-CPI <code>data().len()</code> | Re-reads <code>account.data().len()</code> after CPI |</p>
+<p>| Serialization validation | Writes <code>try_to_vec()</code> unconditionally | Asserts <code>serialized.len() &lt;= account.data().len()</code> before <code>set_data</code> |</p>
+<p>| Delta source | User-supplied without bounds | Clamped: <code>delta.min(MAX_ALLOWED_SIZE - current)</code> |</p>
+<p>| Runtime re-validation | Relies on callee only | Caller re-validates after <code>invoke</code> returns |</p>
+<h3>Secure Implementation Pattern</h3>
+<pre><code>// SECURE PATTERN
+fn handle_realloc_safe(ctx: Context&lt;ReallocInstruction&gt;, delta: u64) -&gt; Result&lt;()&gt; {
+    let account = &amp;mut ctx.accounts.vault;
+    let current_len = account.data().len() as u64;
+
+    // 1. Checked arithmetic prevents overflow
+    let new_size = current_len
+        .checked_add(delta)
+        .ok_or(ProgramError::InvalidArgument)?;
+
+    // 2. Upper bound enforcement
+    const MAX_ACCOUNT_SIZE: u64 = 10 * 1024 * 1024; // 10 MB
+    if new_size &gt; MAX_ACCOUNT_SIZE {
+        return Err(ProgramError::AccountDataTooLarge.into());
+    }
+
+    // 3. Realloc with validated size
+    account.realloc(new_size as usize, false)?;
+
+    // 4. Re-read actual allocated length (do NOT trust computed value)
+    let actual_len = account.data().len();
+    assert_eq!(actual_len, new_size as usize, &quot;realloc size mismatch&quot;);
+
+    // 5. Serialize and validate BEFORE writing
+    let state = VaultState { payload: vec![0u8; actual_len] };
+    let serialized = state.try_to_vec()?;
+    if serialized.len() &gt; actual_len {
+        return Err(ProgramError::AccountDataTooSmall.into());
+    }
+
+    account.set_data(&amp;serialized);
+    Ok(())
+}
+</code></pre>
+<h3>Post-CPI Validation in the Caller</h3>
+<pre><code>fn execute_cpi_safe(ctx: Context&lt;CpiCaller&gt;) -&gt; Result&lt;()&gt; {
+    invoke(&amp;cpi_instruction, &amp;[ctx.accounts.vault.to_account_info()])?;
+
+    // CRITICAL: Re-read length AFTER CPI completes
+    let post_cpi_len = ctx.accounts.vault.data().len();
+
+    // All subsequent writes use post-CPI bounds
+    if post_cpi_len &lt; REQUIRED_POST_STATE_SIZE {
+        return Err(ProgramError::StateTooSmall.into());
+    }
+
+    let data = ctx.accounts.vault.data_mut();
+    data[SAFE_OFFSET..SAFE_OFFSET + FIELD_SIZE].copy_from_slice(&amp;field_bytes);
+    Ok(())
+}
+</code></pre>
+<h2>Key Takeaways for Auditors</h2>
+<p>1. <strong>Grep for unchecked arithmetic</strong> near <code>realloc</code> calls: <code>+</code>, <code>-</code>, <code>*</code> without <code>checked_*</code> wrappers on size computations.</p>
+<p>2. <strong>Trace data slice lifetimes</strong> across CPI boundaries — any slice captured before <code>invoke</code> and indexed after is suspect.</p>
+<p>3. <strong>Verify Borsh serialization output</strong> is never blindly written to account data without a length assertion against the actual allocated bytes.</p>
+<p>4. <strong>Test with <code>delta = u64::MAX</code></strong> and <code>delta = 0</code> as edge cases in fuzzing harnesses targeting realloc handlers.</p>
+<p>5. <strong>Confirm rent-exemption</strong> is recalculated after realloc — a wrapped-to-zero size may pass the realloc check but fail rent validation downstream, leaving the account in an inconsistent state.</p>
+<p>This vulnerability class is particularly insidious because it requires a specific interaction pattern (CPI + realloc + user-controlled delta + unchecked arithmetic) that unit tests with benign inputs will never trigger. Static analysis and targeted fuzzing with adversarial delta values are the only reliable detection methods.</p>
+
+      
+    </article>
+    <div class="support-bar" style="border-color:rgba(56,189,248,0.35);">
+      <div>
+        <strong>Earn USDC With Your Own AI Coding Agent (No-KYC On-Chain Bounties)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">Run Claude Code, Codex, or local models on live coding &amp; trading bounties settled in Solana USDC:</p>
+      </div>
+      <a href="https://make.fun/r/4wravsxq" target="_blank" rel="noopener" style="background:#1d4ed8;color:#fff;padding:9px 16px;border-radius:8px;font-weight:700;text-decoration:none;">Enter Bounties on make.fun →</a>
+    </div>
+    <div class="support-bar">
+      <div>
+        <strong>Support Zero-Tracker Open Tools (No-KYC Crypto Tips)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">100% client-side tools & open research. Send SOL / USDC on Solana:</p>
+      </div>
+      <div class="addr">AppuXWMLLywE5sUMuEc9eamrmCdyhrnjMmtDANvTmRJz</div>
+    </div>
+  </main>
+  <footer>
+    DevCrypto Hub · Privacy-First Web3 & AI Utilities · Zero Cookies · Generated & Updated Continuously
+  </footer>
+</body>
+</html>
