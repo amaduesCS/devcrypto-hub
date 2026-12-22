@@ -4,9 +4,9 @@
 
 在线站点：**https://shah-limon.github.io/devcrypto-hub/** ｜ RSS：**https://shah-limon.github.io/devcrypto-hub/feed.xml** ｜ AI 索引：**https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **711 款免费开发/链上/AI 计算器**、**909 篇实战安全与无 KYC 变现蓝图**，以及 **33 套免版权游戏音乐与音效包**。
+> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **712 款免费开发/链上/AI 计算器**、**909 篇实战安全与无 KYC 变现蓝图**，以及 **33 套免版权游戏音乐与音效包**。
 
-## 免费在线工具（已上线 711 款）
+## 免费在线工具（已上线 712 款）
 | 工具名称 | 分类 | 在线直达 |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -422,6 +422,7 @@
 | **MCP Tool Schema & Token Budget Auditor** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/mcp-llm-tool-schema-token-budget-auditor.html) |
 | **MCP App Security Posture Scanner & Manifest Risk Scorer** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/mcp-app-security-posture-scanner.html) |
 | **MCP App Revenue Simulator & Manifest-to-Earnings Calculator** | `x402` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/mcp-app-revenue-simulator.html) |
+| **MCP App Permission Risk Scanner & Manifest Auditor** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/mcp-app-permission-risk-scanner.html) |
 | **MCP App Manifest & OAuth Scope Validator** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/mcp-app-manifest-validator.html) |
 | **MCP App Manifest Auditor & Permission Risk Scanner** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/mcp-app-manifest-auditor.html) |
 | **MCP App Live Demo Security Auditor & Manifest Hardener** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/mcp-app-live-demo-security-auditor.html) |
