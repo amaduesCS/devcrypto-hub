@@ -4,9 +4,9 @@
 
 ライブサイト: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah-limon.github.io/devcrypto-hub/feed.xml** | AIインデックス: **https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% ブラウザ完結・登録不要・Cookieゼロ。**837 個の開発者ツール**、**1115 本のセキュリティ・AI収益化ガイド**、**57 セットのロイヤリティフリー音源**を無料公開中。
+> 100% ブラウザ完結・登録不要・Cookieゼロ。**838 個の開発者ツール**、**1115 本のセキュリティ・AI収益化ガイド**、**57 セットのロイヤリティフリー音源**を無料公開中。
 
-## インタラクティブツール一覧 (837)
+## インタラクティブツール一覧 (838)
 - **[Solana Lamports, SOL & Priority Fee Calculator](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html)** (`Solana`) — Convert SOL to Lamports, estimate Solana compute unit priority fees in micro-lamports, and calculate USD cost instantly.
 - **[EVM Wei / Gwei / ETH & Gas Cost Calculator](https://shah-limon.github.io/devcrypto-hub/tools/evm-gas-calculator.html)** (`EVM / Solidity`) — Convert Wei, Gwei, and ETH accurately and estimate EIP-1559 Ethereum, Base, and Arbitrum transaction gas costs.
 - **[DeFi Impermanent Loss & APY/APR Compounding Calculator](https://shah-limon.github.io/devcrypto-hub/tools/defi-il-calculator.html)** (`DeFi Math`) — Simulate Uniswap v2/v3 / Raydium 50-50 liquidity pool impermanent loss vs HODL and compute exact daily compounding APY.
@@ -760,6 +760,7 @@
 - **[AIRC-20 Mint Prompt Generator & Cost Estimator](https://shah-limon.github.io/devcrypto-hub/tools/airc20-mint-prompt-generator.html)** (`Solana`) — Generate the exact Claude prompt to mint free AIRC-20 inscriptions to your Solana wallet and estimate your Claude session cost.
 - **[AIRC-20 Inscription Mint Cost & Profitability Calculator](https://shah-limon.github.io/devcrypto-hub/tools/airc20-inscription-mint-cost-calculator.html)** (`Solana`) — Calculate the SOL cost, token yield, and break-even price for minting AIRC-20 inscriptions via AI agents.
 - **[AI Year in Review Roast Generator - 让AI毒舌总结你的一年](https://shah-limon.github.io/devcrypto-hub/tools/ai-year-roast.html)** (`AI Agents`) — 输入个人信息让AI生成犀利毒舌年度总结,支持中英双语,零后端纯前端
+- **[AI TTS Provider Cost & Latency Comparator (2024)](https://shah-limon.github.io/devcrypto-hub/tools/ai-tts-provider-cost-latency-comparator.html)** (`DevTools`) — Compare TTS API costs, latency, and quality across OpenAI, ElevenLabs, Azure, Google, and lightweight models like Kokoro to find the cheapest option for your monthly character volume.
 - **[AI Skill Supply-Chain Auditor & Malicious Config Scanner](https://shah-limon.github.io/devcrypto-hub/tools/ai-skill-supply-chain-auditor.html)** (`AI Agents`) — Scan your local AI skill folders and agent config files for poisoned skills, fake installs, and malicious CLAUDE.md/AGENTS.md/.cursorrules payloads.
 - **[AI Refusal Pattern Analyzer & Fallback Config Generator](https://shah-limon.github.io/devcrypto-hub/tools/ai-refusal-pattern-analyzer-config-generator.html)** (`AI Agents`) — Paste your AI agent conversation logs to detect refusal triggers, classify refusal types, and auto-generate a fallback model routing config — free, client-side, no signup.
 - **[AI Model Refusal Fallback Switch Config Generator (Claude / GPT / OpenCode)](https://shah-limon.github.io/devcrypto-hub/tools/ai-refusal-fallback-switch-config-generator.html)** (`AI Agents`) — Generate a production-ready refusal fallback routing config for Claude Code, OpenCode, or custom AI agent stacks — input your models, get an auto-wired fallback chain with cost estimates.
