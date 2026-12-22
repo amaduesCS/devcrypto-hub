@@ -4,9 +4,9 @@
 
 在线站点：**https://shah-limon.github.io/devcrypto-hub/** ｜ RSS：**https://shah-limon.github.io/devcrypto-hub/feed.xml** ｜ AI 索引：**https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **843 款免费开发/链上/AI 计算器**、**1121 篇实战安全与无 KYC 变现蓝图**，以及 **58 套免版权游戏音乐与音效包**。
+> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **844 款免费开发/链上/AI 计算器**、**1121 篇实战安全与无 KYC 变现蓝图**，以及 **58 套免版权游戏音乐与音效包**。
 
-## 免费在线工具（已上线 843 款）
+## 免费在线工具（已上线 844 款）
 | 工具名称 | 分类 | 在线直达 |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -803,6 +803,7 @@
 | **AI Agent Sandbox Resource Estimator - Size Your Agent Fleet** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/ai-agent-sandbox-estimator.html) |
 | **AI Agent Revenue Model Picker & Monetization Simulator** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/ai-agent-revenue-model-picker.html) |
 | **AI Agent Revenue Case Study Extractor & Monetization Model Analyzer** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/ai-agent-revenue-case-study-extractor.html) |
+| **AI Agent Refusal Switch Plugin Config Generator** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/ai-agent-refusal-switch-plugin-config-generator.html) |
 | **AI Agent Refusal-Switch Cost Savings Estimator** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/ai-agent-refusal-switch-cost-savings-estimator.html) |
 | **AI Agent Refusal Switch Cost Calculator** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/ai-agent-refusal-switch-cost-calculator.html) |
 | **AI Agent Refusal Pattern Analyzer & Fallback Config Generator** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/ai-agent-refusal-pattern-analyzer.html) |
