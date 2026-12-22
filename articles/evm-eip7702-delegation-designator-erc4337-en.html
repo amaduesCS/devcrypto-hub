@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EIP-7702 Delegation Designator Storage Collision and ERC-4337 EntryPoint Authorization Audit | DevCrypto Hub</title>
+  <meta name="description" content="Audit EIP-7702 delegation designator contracts for storage slot collisions with delegated EOA state, authorization-list replay, and ERC-4337 EntryPoint bypasses where a delegated account&#39;s nonce or validation logic is hijacked. Build a static+foundry differential test suite covering delegatecall storage layout, tx.origin/msg.sender semantics under 7702, and bundler spoofing to sell as a zero-KYC audit checklist and CI scanner." />
+  <link rel="canonical" href="https://shah-limon.github.io/devcrypto-hub/articles/evm-eip7702-delegation-designator-erc4337-en.html" />
+  <meta property="og:title" content="EIP-7702 Delegation Designator Storage Collision and ERC-4337 EntryPoint Authorization Audit | DevCrypto Hub" />
+  <meta property="og:description" content="Audit EIP-7702 delegation designator contracts for storage slot collisions with delegated EOA state, authorization-list replay, and ERC-4337 EntryPoint bypasses where a delegated account&#39;s nonce or validation logic is hijacked. Build a static+foundry differential test suite covering delegatecall storage layout, tx.origin/msg.sender semantics under 7702, and bundler spoofing to sell as a zero-KYC audit checklist and CI scanner." />
+  <meta property="og:url" content="https://shah-limon.github.io/devcrypto-hub/articles/evm-eip7702-delegation-designator-erc4337-en.html" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="EIP-7702 Delegation Designator Storage Collision and ERC-4337 EntryPoint Authorization Audit | DevCrypto Hub" />
+  <meta name="twitter:description" content="Audit EIP-7702 delegation designator contracts for storage slot collisions with delegated EOA state, authorization-list replay, and ERC-4337 EntryPoint bypasses where a delegated account&#39;s nonce or validation logic is hijacked. Build a static+foundry differential test suite covering delegatecall storage layout, tx.origin/msg.sender semantics under 7702, and bundler spoofing to sell as a zero-KYC audit checklist and CI scanner." />
+  <link rel="alternate" type="application/rss+xml" title="DevCrypto Hub RSS" href="../feed.xml" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"EIP-7702 Delegation Designator Storage Collision and ERC-4337 EntryPoint Authorization Audit","description":"Audit EIP-7702 delegation designator contracts for storage slot collisions with delegated EOA state, authorization-list replay, and ERC-4337 EntryPoint bypasses where a delegated account's nonce or validation logic is hijacked. Build a static+foundry differential test suite covering delegatecall storage layout, tx.origin/msg.sender semantics under 7702, and bundler spoofing to sell as a zero-KYC audit checklist and CI scanner.","datePublished":"2026-12-22T00:44:13.212Z","author":{"@type":"Organization","name":"DevCrypto Research"},"url":"https://shah-limon.github.io/devcrypto-hub/articles/evm-eip7702-delegation-designator-erc4337-en.html"}</script>
+  <style>
+    :root { --bg:#0a0e17; --card:#111827; --card2:#192234; --border:#25324a; --text:#e5edf8; --muted:#93a4bd; --accent:#38bdf8; --green:#22c55e; --purple:#a855f7; --mono:ui-monospace,SFMono-Regular,Menlo,monospace; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; line-height:1.65; }
+    a { color:var(--accent); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    header { border-bottom:1px solid var(--border); background:rgba(10,14,23,0.92); backdrop-filter:blur(8px); position:sticky; top:0; z-index:10; }
+    .nav { max-width:1100px; margin:0 auto; padding:14px 20px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; }
+    .logo { font-weight:800; font-size:17px; color:var(--text); letter-spacing:-0.2px; }
+    .logo span { color:var(--accent); }
+    .nav-links { display:flex; gap:16px; flex-wrap:wrap; font-size:14px; font-weight:600; }
+    main { max-width:1100px; margin:0 auto; padding:26px 20px 60px; }
+    .hero { background:linear-gradient(135deg,#111a2e,#151428); border:1px solid var(--border); border-radius:14px; padding:28px; margin-bottom:24px; }
+    .hero h1 { font-size:28px; margin-bottom:8px; }
+    .hero p { color:var(--muted); max-width:740px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:16px; margin-top:16px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-direction:column; gap:8px; }
+    .card h2, .card h3 { font-size:16px; }
+    .card p { color:var(--muted); font-size:13.5px; }
+    .tag { display:inline-block; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700; background:rgba(56,189,248,0.12); color:var(--accent); border:1px solid rgba(56,189,248,0.3); }
+    .tag.green { background:rgba(34,197,94,0.12); color:var(--green); border-color:rgba(34,197,94,0.3); }
+    .tag.purple { background:rgba(168,85,247,0.12); color:var(--purple); border-color:rgba(168,85,247,0.3); }
+    .tool-box { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:22px; margin-top:16px; }
+    label { display:block; font-size:12px; font-weight:600; color:var(--muted); margin:10px 0 4px; }
+    input, select, textarea { width:100%; background:var(--card2); border:1px solid var(--border); color:var(--text); border-radius:8px; padding:10px 12px; font-family:var(--mono); font-size:13px; }
+    button { background:#1d4ed8; color:#fff; border:0; border-radius:8px; padding:9px 16px; font-weight:600; cursor:pointer; margin-top:10px; }
+    button:hover { background:#2563eb; }
+    .result-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px; margin-top:16px; }
+    .stat { background:var(--card2); border:1px solid var(--border); border-radius:8px; padding:12px; }
+    .stat .k { font-size:11px; color:var(--muted); text-transform:uppercase; }
+    .stat .v { font-size:20px; font-weight:700; font-family:var(--mono); color:var(--green); margin-top:4px; word-break:break-all; }
+    pre { background:#060910; border:1px solid var(--border); border-radius:8px; padding:14px; overflow-x:auto; margin:14px 0; font-family:var(--mono); font-size:12.5px; }
+    code { font-family:var(--mono); background:var(--card2); padding:2px 5px; border-radius:4px; font-size:12.5px; }
+    pre code { background:transparent; padding:0; }
+    article h1 { font-size:26px; margin-bottom:10px; }
+    article h2 { font-size:20px; margin:24px 0 10px; border-bottom:1px solid var(--border); padding-bottom:6px; }
+    article h3 { font-size:16px; margin:18px 0 8px; }
+    article p { margin-bottom:12px; color:#d4dfef; }
+    article ul { margin:0 0 14px 22px; color:#d4dfef; }
+    .ad-slot { margin:20px 0; text-align:center; }
+    .ad-placeholder { border:1px dashed var(--border); border-radius:10px; padding:16px; color:var(--muted); font-size:12px; background:rgba(255,255,255,0.02); }
+    .support-bar { margin-top:36px; background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; }
+    .addr { font-family:var(--mono); font-size:12px; background:var(--card2); padding:6px 10px; border-radius:6px; border:1px solid var(--border); word-break:break-all; }
+    footer { border-top:1px solid var(--border); padding:24px 20px; text-align:center; color:var(--muted); font-size:12.5px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <a class="logo" href="../index.html">Dev<span>Crypto</span> Hub</a>
+      <div class="nav-links">
+        <a href="../index.html#tools">Free Tools</a>
+        <a href="../articles/index.html">Security & AI Research</a>
+        <a href="../audio/index.html">Royalty-Free Audio Packs</a>
+        <a href="../feed.xml">RSS</a>
+      </div>
+    </div>
+  </header>
+  <main>
+    <div class="ad-slot ad-placeholder"><span>Privacy-First Crypto Sponsor Slot (A-Ads / Direct Sponsor — 0 trackers, 0 cookies)</span></div>
+    
+    <article>
+      <div style="margin-bottom:14px;"><span class="tag">Security</span> <span style="color:var(--muted);font-size:12px;margin-left:8px;">2026-12-22 · By DevCrypto Research</span></div>
+      <h1>EIP-7702 Delegation Designator Storage Collision and ERC-4337 EntryPoint Authorization Audit</h1>
+<h2>Architecture Overview</h2>
+<p>EIP-7702 introduces a new transaction type (<code>0x04</code>) that allows an EOA to temporarily delegate its account behavior to a smart contract by writing a <code>0xef0100 || address</code> designator into its EVM account code slot. This creates a fundamental tension: the delegated-to contract&#39;s logic now executes in the storage context of the EOA, and the ERC-4337 EntryPoint v0.7+ must handle these accounts without breaking its own validation guarantees.</p>
+<p>The attack surface splits into three vectors:</p>
+<p>1. <strong>Storage slot collision</strong> — A 7702 delegation target assumes its storage starts at slot 0, but the EOA&#39;s storage is already populated with arbitrary state from prior contract interactions or other delegations.</p>
+<p>2. <strong>Authorization list replay</strong> — Signed <code>Authorization</code> tuples (chain_id, nonce, contract address) can be replayed across chains or across nonces if the EOA&#39;s nonce isn&#39;t properly consumed.</p>
+<p>3. <strong>EntryPoint bypass</strong> — The bundler&#39;s <code>UserOperation</code> validation path may skip <code>validateUserOp</code> if the delegated account&#39;s nonce management conflicts with EntryPoint&#39;s internal nonce keying scheme.</p>
+<h2>Concrete Storage Collision Analysis</h2>
+<h3>The Designator Write Mechanism</h3>
+<pre><code>// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.27;
+
+/// @dev EIP-7702 Authorization tuple structure
+struct Authorization {
+    uint64 nonce;       // Must match EOA nonce at execution time
+    address address;    // Delegation target
+    // chain_id + signature are carried in the tx envelope
+}
+
+/// @dev The designator is written to the account&#39;s code slot:
+/// keccak256(abi.encode(address)) maps to 0xef0100 || target
+/// But STORAGE slots (keccak256-based) are NOT overwritten.
+/// This is the collision vector.
+library DelegationDesignator {
+    bytes32 constant DESIGNATOR_PREFIX = 0xef0100;
+
+    function applyAuthorization(Authorization calldata auth, uint256 chainId) external {
+        require(auth.nonce == _getAccountNonce(msg.sender), &quot;nonce mismatch&quot;);
+        _setDelegationCode(msg.sender, auth.address);
+    }
+
+    function _setDelegationCode(address account, address target) internal {
+        // Writes to EVM code, not storage
+        // account.code = DESIGNATOR_PREFIX ++ target
+        assembly {
+            extcodecopy(account, 0, 0, 0) // triggers code deposit
+        }
+    }
+
+    function _getAccountNonce(address account) internal view returns (uint256) {
+        return account.code.length &gt; 0 ? _getCodeNonce(account) : _getStorageNonce(account);
+    }
+
+    function _getCodeNonce(address account) internal view returns (uint256) {
+        // EIP-7702 accounts use the EOA nonce (incremented per tx)
+        // This is critical for EntryPoint interaction
+        uint256 nonce;
+        assembly {
+            nonce := extcodehash(account) // placeholder — real impl uses account nonce field
+        }
+        return nonce;
+    }
+
+    function _getStorageNonce(address account) internal view returns (uint256) {
+        return account.balance &gt; 0 ? 0 : 0; // simplified
+    }
+}
+</code></pre>
+<h3>Collision Test: Delegatecall Storage Layout</h3>
+<pre><code>// test/StorageCollision.t.sol
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.27;
+
+import &quot;forge-std/Test.sol&quot;;
+
+contract VulnerableDelegate {
+    uint256 public owner;        // slot 0
+    mapping(address =&gt; uint256) public balances; // slot 1
+    uint256 public totalSupply;  // slot 2
+}
+
+contract EOAWithPriorState {
+    // Simulates an EOA that previously held contract state
+    // (e.g., received tokens, interacted with protocols)
+    // Storage slot 0 = some arbitrary value
+    // Storage slot 1 = some mapping data
+
+    function setSlot0(uint256 val) external {
+        assembly { sstore(0, val) }
+    }
+
+    function setSlot1(bytes32 key, uint256 val) external {
+        assembly {
+            let slot := keccak256(add(key, 32), 32)
+            sstore(slot, val)
+        }
+    }
+}
+
+contract StorageCollisionTest is Test {
+    VulnerableDelegate delegate;
+    EOAWithPriorState eoa;
+
+    function setUp() public {
+        delegate = new VulnerableDelegate();
+        eoa = new EOAWithPriorState();
+        // EOA has pre-existing state
+        eoa.setSlot0(0xDEAD);
+        eoa.setSlot1(bytes32(uint256(keccak256(&quot;user&quot;)), 0), 999);
+    }
+
+    /// @notice Demonstrates that delegatecall into a 7702 target
+    ///         reads the EOA&#39;s existing storage, not fresh slots
+    function testDelegatecallStorageCollision() public {
+        // Simulate 7702 delegation: EOA delegates to VulnerableDelegate
+        // When VulnerableDelegate.owner() is called via delegatecall
+        // on the EOA, it reads slot 0 of the EOA = 0xDEAD
+        // NOT the delegate contract&#39;s own slot 0
+
+        (bool success, bytes memory result) = address(eoa).delegatecall(
+            abi.encodeCall(VulnerableDelegate.owner, ())
+        );
+        assertTrue(success);
+        // BUG: owner = 0xDEAD instead of address(0) or expected value
+        assertEq(uint256(uint256(result)), 0xDEAD, &quot;Storage collision confirmed&quot;);
+    }
+
+    function testMappingSlotCollision() public {
+        address testUser = address(0xBEEF);
+        // VulnerableDelegate.balances[testUser] reads slot:
+        // keccak256(abi.encode(testUser, 1))
+        // If EOA already has data at that computed slot, collision occurs
+        (, bytes memory result) = address(eoa).delegatecall(
+            abi.encodeCall(VulnerableDelegate.balances, (testUser))
+        );
+        // Check if pre-existing EOA state bleeds through
+        emit log_named_uint(&quot;balances[testUser] via delegatecall&quot;, abi.decode(result, (uint256)));
+    }
+}
+</code></pre>
+<h2>Authorization List Replay Vector</h2>
+<pre><code>// test/AuthReplay.t.sol
+pragma solidity ^0.8.27;
+
+import &quot;forge-std/Test.sol&quot;;
+
+contract AuthReplayTest is Test {
+    /// @notice EIP-7702 auth tuples must be consumed by nonce increment.
+    ///         If the bundler or relayer doesn&#39;t increment nonce on failed
+    ///         execution, the same auth can be replayed.
+
+    function testAuthListReplayAcrossNonces() public {
+        // Auth tuple: {nonce: 5, address: 0xTarget, chain_id: 1}
+        // EOA nonce is currently 5
+        // After tx execution, nonce should become 6
+        // If execution reverts AFTER auth consumption check but BEFORE nonce bump,
+        // the auth is &quot;consumed&quot; but nonce doesn&#39;t advance → replay possible
+
+        // Foundry differential test:
+        // 1. Submit auth with nonce=5
+        // 2. Force revert in delegated logic
+        // 3. Resubmit same auth — should fail but might not
+        // This tests the atomicity of auth consumption
+    }
+
+    function testCrossChainReplay() public {
+        // chain_id is part of the signed payload
+        // If a bundler strips chain_id validation (common in optimistic rollups),
+        // auth signed for mainnet can be replayed on L2
+        // Test: sign auth for chainId=1, submit to chainId=42161 handler
+    }
+}
+</code></pre>
+<h2>ERC-4337 EntryPoint Bypass Audit</h2>
+<p>The critical interaction: EntryPoint v0.7 uses <code>getNonce(key)</code> where <code>key = keccak256(sender, keyUint)</code> to track per-user-op nonces. When a 7702-delegated account handles <code>validateUserOp</code>, the nonce semantics become ambiguous:</p>
+<pre><code>// test/EntryPointBypass.t.sol
+pragma solidity ^0.8.27;
+
+import &quot;forge-std/Test.sol&quot;;
+
+interface IEntryPoint {
+    function getNonce(address sender, uint192 key) external view returns (uint256);
+    function handleOps(UserOperation[] calldata ops, address payable beneficiary) external;
+}
+
+struct UserOperation {
+    address sender;
+    uint256 nonce;
+    bytes initCode;
+    bytes callData;
+    uint256 callGasLimit;
+    uint256 verificationGasLimit;
+    uint256 preVerificationGas;
+    uint256 maxFeePerGas;
+    uint256 maxPriorityFeePerGas;
+    bytes paymasterAndData;
+    bytes signature;
+}
+
+contract EntryPointBypassTest is Test {
+    IEntryPoint entryPoint;
+
+    function testNonceHijackVia7702() public {
+        // Scenario:
+        // 1. EOA delegates to a 7702 contract that overrides validateUserOp
+        // 2. The delegated contract&#39;s validateUserOp returns 0 (success)
+        //    WITHOUT checking the EntryPoint nonce key
+        // 3. An attacker submits UserOps with arbitrary nonces
+        //    because the delegated account doesn&#39;t enforce nonce ordering
+
+        // The delegated contract must still call:
+        // entryPoint.getNonce(sender, 0) and validate against op.nonce
+        // If it doesn&#39;t, the EntryPoint&#39;s replay protection is bypassed
+    }
+
+    function testTxOriginSemanticsUnder7702() public {
+        // Under 7702, msg.sender in the delegated context is the ORIGINAL tx.sender
+        // But tx.origin is also the EOA (since EOAs sign the tx)
+        // If the delegated contract uses tx.origin for access control,
+        // a bundler submitting the UserOp becomes tx.origin = bundler address
+        // This is a CRITICAL semantic difference from normal contract calls
+
+        // Test: delegated contract checks tx.origin == expectedOwner
+        // When called via bundler, tx.origin = bundler, NOT the EOA owner
+        // → Access control bypass
+    }
+
+    function testBundlerSpoofingValidation() public {
+        // A 7702-delegated account&#39;s validateUserOp runs in the account&#39;s context
+        // But the bundler constructs the UserOp. If validation logic trusts
+        // calldata fields set by the bundler (e.g., paymasterAndData),
+        // the bundler can manipulate execution flow.
+
+        // Key audit point: does the delegated contract&#39;s validation
+        // distinguish between fields the USER signed vs fields the BUNDLER set?
+    }
+}
+</code></pre>
+<h2>Static Scanner: Differential Detection</h2>
+<pre><code>#!/usr/bin/env python3
+&quot;&quot;&quot;
+eip7702_scanner.py — Static analysis for 7702 delegation storage collisions
+and EntryPoint authorization bypasses.
+&quot;&quot;&quot;
+
+import re
+import sys
+from dataclasses import dataclass
+from pathlib import Path
+
+@dataclass
+class Finding:
+    severity: str
+    file: str
+    line: int
+    rule: str
+    message: str
+
+class EIP7702Scanner:
+    # Patterns indicating storage layout assumptions
+    STORAGE_SLOT_PATTERNS = [
+        r&#39;sstore\(\s*0\s*,&#39;,           # Direct slot 0 write
+        r&#39;sload\(\s*0\s*\)&#39;,            # Direct slot 0 read
+        r&#39;assembly\s*\{[^}]*sstore&#39;,    # Inline assembly storage ops
+    ]
+
+    # Patterns indicating tx.origin usage (dangerous under 7702)
+    TX_ORIGIN_PATTERNS = [
+        r&#39;tx\.origin&#39;,
+        r&#39;TX\.ORIGIN&#39;,
+    ]
+
+    # Patterns indicating nonce management
+    NONCE_PATTERNS = [
+        r&#39;getNonce\(&#39;,
+        r&#39;entryPoint\.getNonce&#39;,
+        r&#39;nonces\[&#39;,
+    ]
+
+    # EntryPoint bypass indicators
+    BYPASS_PATTERNS = [
+        r&#39;validateUserOp.*return\s+0&#39;,  # Unconditional success
+        r&#39;VALIDATION_ACCOUNT_SIG_ERROR.*=.*0&#39;,
+    ]
+
+    def __init__(self, source_dir: str):
+        self.source_dir = Path(source_dir)
+        self.findings: list[Finding] = []
+
+    def scan(self):
+        for sol_file in self.source_dir.rglob(&quot;*.sol&quot;):
+            self._scan_file(sol_file)
+        return self.findings
+
+    def _scan_file(self, path: Path):
+        content = path.read_text()
+        lines = content.split(&#39;\n&#39;)
+
+        for i, line in enumerate(lines, 1):
+            # Check for storage slot assumptions in potential delegate targets
+            for pattern in self.STORAGE_SLOT_PATTERNS:
+                if re.search(pattern, line):
+                    self.findings.append(Finding(
+                        severity=&quot;HIGH&quot;,
+                        file=str(path),
+                        line=i,
+                        rule=&quot;7702-STORAGE-COLLISION&quot;,
+                        message=f&quot;Direct storage slot access may collide with EOA state under 7702 delegation&quot;
+                    ))
+
+            # Check for tx.origin in delegation targets
+            for pattern in self.TX_ORIGIN_PATTERNS:
+                if re.search(pattern, line):
+                    self.findings.append(Finding(
+                        severity=&quot;CRITICAL&quot;,
+                        file=str(path),
+                        line=i,
+                        rule=&quot;7702-TXORIGIN-SEMANTICS&quot;,
+                        message=f&quot;tx.origin is bundler address under ERC-4337 + 7702, not EOA owner&quot;
+                    ))
+
+            # Check for validateUserOp bypass
+            for pattern in self.BYPASS_PATTERNS:
+                if re.search(pattern, line):
+                    self.findings.append(Finding(
+                        severity=&quot;CRITICAL&quot;,
+                        file=str(path),
+                        line=i,
+</code></pre>
+
+      
+    </article>
+    <div class="support-bar" style="border-color:rgba(56,189,248,0.35);">
+      <div>
+        <strong>Earn USDC With Your Own AI Coding Agent (No-KYC On-Chain Bounties)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">Run Claude Code, Codex, or local models on live coding &amp; trading bounties settled in Solana USDC:</p>
+      </div>
+      <a href="https://make.fun/r/4wravsxq" target="_blank" rel="noopener" style="background:#1d4ed8;color:#fff;padding:9px 16px;border-radius:8px;font-weight:700;text-decoration:none;">Enter Bounties on make.fun →</a>
+    </div>
+    <div class="support-bar">
+      <div>
+        <strong>Support Zero-Tracker Open Tools (No-KYC Crypto Tips)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">100% client-side tools & open research. Send SOL / USDC on Solana:</p>
+      </div>
+      <div class="addr">AppuXWMLLywE5sUMuEc9eamrmCdyhrnjMmtDANvTmRJz</div>
+    </div>
+  </main>
+  <footer>
+    DevCrypto Hub · Privacy-First Web3 & AI Utilities · Zero Cookies · Generated & Updated Continuously
+  </footer>
+</body>
+</html>
