@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Solana CPI Caller Context AccountInfo Mutation and Cross-Program State Corruption Audit | DevCrypto Hub</title>
+  <meta name="description" content="Audit how Solana CPI passes mutable AccountInfo references, causing callers to use stale validated state post-invocation. Includes Anchor vs native SDK comparison." />
+  <link rel="canonical" href="https://shah-limon.github.io/devcrypto-hub/articles/solana-runtime-cpi-caller-context-account-info-mutation-cross-program-state-corruption-audit.html" />
+  <meta property="og:title" content="Solana CPI Caller Context AccountInfo Mutation and Cross-Program State Corruption Audit | DevCrypto Hub" />
+  <meta property="og:description" content="Audit how Solana CPI passes mutable AccountInfo references, causing callers to use stale validated state post-invocation. Includes Anchor vs native SDK comparison." />
+  <meta property="og:url" content="https://shah-limon.github.io/devcrypto-hub/articles/solana-runtime-cpi-caller-context-account-info-mutation-cross-program-state-corruption-audit.html" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Solana CPI Caller Context AccountInfo Mutation and Cross-Program State Corruption Audit | DevCrypto Hub" />
+  <meta name="twitter:description" content="Audit how Solana CPI passes mutable AccountInfo references, causing callers to use stale validated state post-invocation. Includes Anchor vs native SDK comparison." />
+  <link rel="alternate" type="application/rss+xml" title="DevCrypto Hub RSS" href="../feed.xml" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Solana CPI Caller Context AccountInfo Mutation and Cross-Program State Corruption Audit","description":"Audit how Solana CPI passes mutable AccountInfo references, causing callers to use stale validated state post-invocation. Includes Anchor vs native SDK comparison.","datePublished":"2026-12-22T00:05:01.430Z","author":{"@type":"Organization","name":"DevCrypto Research"},"url":"https://shah-limon.github.io/devcrypto-hub/articles/solana-runtime-cpi-caller-context-account-info-mutation-cross-program-state-corruption-audit.html"}</script>
+  <style>
+    :root { --bg:#0a0e17; --card:#111827; --card2:#192234; --border:#25324a; --text:#e5edf8; --muted:#93a4bd; --accent:#38bdf8; --green:#22c55e; --purple:#a855f7; --mono:ui-monospace,SFMono-Regular,Menlo,monospace; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; line-height:1.65; }
+    a { color:var(--accent); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    header { border-bottom:1px solid var(--border); background:rgba(10,14,23,0.92); backdrop-filter:blur(8px); position:sticky; top:0; z-index:10; }
+    .nav { max-width:1100px; margin:0 auto; padding:14px 20px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; }
+    .logo { font-weight:800; font-size:17px; color:var(--text); letter-spacing:-0.2px; }
+    .logo span { color:var(--accent); }
+    .nav-links { display:flex; gap:16px; flex-wrap:wrap; font-size:14px; font-weight:600; }
+    main { max-width:1100px; margin:0 auto; padding:26px 20px 60px; }
+    .hero { background:linear-gradient(135deg,#111a2e,#151428); border:1px solid var(--border); border-radius:14px; padding:28px; margin-bottom:24px; }
+    .hero h1 { font-size:28px; margin-bottom:8px; }
+    .hero p { color:var(--muted); max-width:740px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:16px; margin-top:16px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-direction:column; gap:8px; }
+    .card h2, .card h3 { font-size:16px; }
+    .card p { color:var(--muted); font-size:13.5px; }
+    .tag { display:inline-block; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700; background:rgba(56,189,248,0.12); color:var(--accent); border:1px solid rgba(56,189,248,0.3); }
+    .tag.green { background:rgba(34,197,94,0.12); color:var(--green); border-color:rgba(34,197,94,0.3); }
+    .tag.purple { background:rgba(168,85,247,0.12); color:var(--purple); border-color:rgba(168,85,247,0.3); }
+    .tool-box { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:22px; margin-top:16px; }
+    label { display:block; font-size:12px; font-weight:600; color:var(--muted); margin:10px 0 4px; }
+    input, select, textarea { width:100%; background:var(--card2); border:1px solid var(--border); color:var(--text); border-radius:8px; padding:10px 12px; font-family:var(--mono); font-size:13px; }
+    button { background:#1d4ed8; color:#fff; border:0; border-radius:8px; padding:9px 16px; font-weight:600; cursor:pointer; margin-top:10px; }
+    button:hover { background:#2563eb; }
+    .result-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px; margin-top:16px; }
+    .stat { background:var(--card2); border:1px solid var(--border); border-radius:8px; padding:12px; }
+    .stat .k { font-size:11px; color:var(--muted); text-transform:uppercase; }
+    .stat .v { font-size:20px; font-weight:700; font-family:var(--mono); color:var(--green); margin-top:4px; word-break:break-all; }
+    pre { background:#060910; border:1px solid var(--border); border-radius:8px; padding:14px; overflow-x:auto; margin:14px 0; font-family:var(--mono); font-size:12.5px; }
+    code { font-family:var(--mono); background:var(--card2); padding:2px 5px; border-radius:4px; font-size:12.5px; }
+    pre code { background:transparent; padding:0; }
+    article h1 { font-size:26px; margin-bottom:10px; }
+    article h2 { font-size:20px; margin:24px 0 10px; border-bottom:1px solid var(--border); padding-bottom:6px; }
+    article h3 { font-size:16px; margin:18px 0 8px; }
+    article p { margin-bottom:12px; color:#d4dfef; }
+    article ul { margin:0 0 14px 22px; color:#d4dfef; }
+    .ad-slot { margin:20px 0; text-align:center; }
+    .ad-placeholder { border:1px dashed var(--border); border-radius:10px; padding:16px; color:var(--muted); font-size:12px; background:rgba(255,255,255,0.02); }
+    .support-bar { margin-top:36px; background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; }
+    .addr { font-family:var(--mono); font-size:12px; background:var(--card2); padding:6px 10px; border-radius:6px; border:1px solid var(--border); word-break:break-all; }
+    footer { border-top:1px solid var(--border); padding:24px 20px; text-align:center; color:var(--muted); font-size:12.5px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <a class="logo" href="../index.html">Dev<span>Crypto</span> Hub</a>
+      <div class="nav-links">
+        <a href="../index.html#tools">Free Tools</a>
+        <a href="../articles/index.html">Security & AI Research</a>
+        <a href="../audio/index.html">Royalty-Free Audio Packs</a>
+        <a href="../feed.xml">RSS</a>
+      </div>
+    </div>
+  </header>
+  <main>
+    <div class="ad-slot ad-placeholder"><span>Privacy-First Crypto Sponsor Slot (A-Ads / Direct Sponsor — 0 trackers, 0 cookies)</span></div>
+    
+    <article>
+      <div style="margin-bottom:14px;"><span class="tag">Solana</span> <span style="color:var(--muted);font-size:12px;margin-left:8px;">2026-12-22 · By DevCrypto Research</span></div>
+      <h1>Solana CPI Caller Context AccountInfo Mutation and Cross-Program State Corruption Audit</h1>
+<h2>The Core Problem: Shared Mutable References Across CPI Boundaries</h2>
+<p>When a Solana program invokes a Cross-Program Invocation (CPI), the runtime passes account references by shared pointer semantics—not by value. This means any <code>AccountInfo</code> the callee receives points to the same underlying memory buffer the caller holds. If the callee writes to an account&#39;s data, those mutations are immediately visible to the caller after the CPI returns.</p>
+<p>This is not a bug—it&#39;s the runtime&#39;s intended behavior. The danger arises when a caller validates account state <strong>before</strong> the CPI, then assumes that state remains valid <strong>after</strong> the CPI returns, without re-reading. The callee (intentionally or through a vulnerability in a downstream program) can mutate fields the caller already checked, creating a window where invariants silently break.</p>
+<pre><code>Caller validates: account.data.balance &gt;= amount
+Caller invokes CPI (callee debits account)
+Caller reads: account.data.balance  // now stale or reduced
+Caller proceeds with logic assuming balance &gt;= amount  // CORRUPTION
+</code></pre>
+<h2>Anchor vs Native SDK: Divergence in Reference Semantics</h2>
+<p>The Anchor framework abstracts away raw <code>AccountInfo</code> access behind <code>Context&lt;T&gt;</code> and <code>Accounts</code> structs. This abstraction creates a false sense of safety. Understanding the divergence is critical for auditors.</p>
+<h3>Native Solana SDK Behavior</h3>
+<p>In native programs, you receive <code>&amp;[AccountInfo]</code> directly. The <code>try_invoke</code> or <code>invoke</code> call passes these references through. After the CPI returns, the <code>AccountInfo</code> structs still point to the same memory—the data has been mutated in-place by the callee.</p>
+<pre><code>// Native SDK - caller context
+fn process_instruction(
+    program_id: &amp;Pubkey,
+    accounts: &amp;[AccountInfo],
+    data: &amp;[u8],
+) -&gt; ProgramResult {
+    let account_info_iter = &amp;mut accounts.iter();
+    let vault = next_account_info(account_info_iter)?;
+    let user_token_account = next_account_info(account_info_iter)?;
+
+    // PRE-CPI VALIDATION
+    let vault_data = Account::&lt;TokenAccount&gt;::try_from(vault.data.clone())?;
+    if vault_data.amount &lt; transfer_amount {
+        return Err(ProgramError::InsufficientFunds);
+    }
+
+    // CPI: callee may mutate vault.data.amount
+    invoke(&amp;instruction, &amp;[vault.clone(), user_token_account.clone()])?;
+
+    // POST-CPI: vault.data.amount is whatever the callee left it as
+    // If caller doesn&#39;t re-read, it uses stale validation logic
+    let post_vault_data = Account::&lt;TokenAccount&gt;::try_from(vault.data.clone())?;
+    // Auditors must verify this re-read actually happens and is checked
+    Ok(())
+}
+</code></pre>
+<h3>Anchor&#39;s Abstraction Layer</h3>
+<p>Anchor deserializes accounts into typed structs at handler entry. These deserialized copies are <strong>value types</strong>—they snapshot the data at deserialization time. However, Anchor also passes the raw <code>AccountInfo</code> references into the CPI via <code>CpiContext</code>. This creates a dangerous asymmetry:</p>
+<pre><code>// Anchor handler
+#[derive(Accounts)]
+pub struct ExecuteWithdrawal&lt;&#39;info&gt; {
+    #[account(mut)]
+    pub vault: Account&lt;&#39;info, TokenAccount&gt;,
+    #[account(mut)]
+    pub user: Account&lt;&#39;info, UserState&gt;,
+}
+
+pub fn withdraw(ctx: Context&lt;ExecuteWithdrawal&gt;, amount: u64) -&gt; Result&lt;()&gt; {
+    // ctx.accounts.vault.amount is a DESERIALIZED COPY (value type)
+    let current_balance = ctx.accounts.vault.amount;
+
+    // Validation passes against the snapshot
+    require!(current_balance &gt;= amount, ErrorCode::InsufficientFunds);
+
+    // CPI passes raw AccountInfo references to callee
+    let cpi_accounts = Transfer {
+        from: ctx.accounts.vault.to_account_info(),
+        to: ctx.accounts.user_token.to_account_info(),
+        authority: ctx.accounts.authority.to_account_info(),
+    };
+    CpiContext::new(token_program, cpi_accounts).transfer(amount)?;
+
+    // DANGER: ctx.accounts.vault.amount still holds the PRE-CPI value
+    // But the on-chain account data has been mutated
+    // If handler logic reads ctx.accounts.vault.amount again, it&#39;s stale
+    msg!(&quot;Vault balance after: {}&quot;, ctx.accounts.vault.amount); // STALE!
+    Ok(())
+}
+</code></pre>
+<p>The critical insight: <strong>Anchor&#39;s <code>Account&lt;T&gt;</code> is a snapshot, not a live reference.</strong> After a CPI mutates the underlying account data, the deserialized struct in <code>ctx.accounts</code> does not automatically refresh. Developers who rely on <code>ctx.accounts.vault.amount</code> post-CPI are reading a stale value.</p>
+<h2>Comparison Table: Mutation Visibility</h2>
+<p>| Aspect | Native SDK | Anchor |</p>
+<p>|--------|-----------|--------|</p>
+<p>| Pre-CPI data access | Direct <code>AccountInfo</code> buffer read | Deserialized <code>Account&lt;T&gt;</code> snapshot |</p>
+<p>| Post-CPI raw data | Same <code>AccountInfo</code> buffer (mutated) | Same underlying buffer (mutated) |</p>
+<p>| Post-CPI typed access | Must re-deserialize manually | <code>ctx.accounts.T.amount</code> is STALE |</p>
+<p>| Auto-refresh after CPI | N/A (always reads raw) | Does NOT auto-refresh |</p>
+<p>| Common audit finding | Missing re-validation | Stale struct field reads |</p>
+<h2>Real-World Corruption Scenario: Lending Protocol</h2>
+<p>Consider a lending protocol that validates collateral ratio, then calls a price oracle program via CPI. If the oracle is upgradeable and returns a manipulated price, the caller&#39;s collateral check is already committed:</p>
+<pre><code>fn validate_and_update(
+    program_id: &amp;Pubkey,
+    accounts: &amp;[AccountInfo],
+    collateral_amount: u64,
+) -&gt; ProgramResult {
+    let position = &amp;accounts[0];
+    let oracle = &amp;accounts[1];
+
+    // Step 1: Validate collateral ratio with CURRENT price
+    let pos_data = PositionData::deserialize(&amp;mut position.data.borrow())?;
+    let current_price = get_price_from_oracle(oracle)?;
+    let health_factor = (pos_data.collateral_value * current_price) / pos_data.debt;
+    if health_factor &lt; 1_000_000 { // 1.0x with 6 decimals
+        return Err(ErrorCode::UnsafeHealthFactor.into());
+    }
+
+    // Step 2: CPI to oracle program (which may update its own state)
+    invoke(&amp;update_prices_ix, &amp;[oracle.clone()])?;
+
+    // Step 3: Re-read oracle for NEW price and re-validate
+    // If this step is MISSING, the position was validated against
+    // a price that no longer exists after the oracle CPI
+    let new_price = get_price_from_oracle(oracle)?;
+    let new_health = (pos_data.collateral_value * new_price) / pos_data.debt;
+    require!(new_health &gt;= 1_000_000, ErrorCode::UnsafeHealthFactor);
+
+    Ok(())
+}
+</code></pre>
+<h2>Post-CPI Re-Validation Checklist</h2>
+<p>Use this checklist during audits to identify cross-program state corruption vulnerabilities:</p>
+<p>| # | Check | Severity |</p>
+<p>|---|-------|----------|</p>
+<p>| 1 | Identify every CPI call in the program | — |</p>
+<p>| 2 | List all accounts passed into the CPI that are also used in caller logic post-return | — |</p>
+<p>| 3 | Verify the caller <strong>re-reads</strong> account data from the raw <code>AccountInfo</code> buffer after CPI return | HIGH |</p>
+<p>| 4 | In Anchor programs, verify the caller does NOT rely on <code>ctx.accounts.T.field</code> values after CPI without re-fetching | HIGH |</p>
+<p>| 5 | Check if the callee has write access to accounts the caller validated (balance, state flags, authority checks) | CRITICAL |</p>
+<p>| 6 | Verify that arithmetic invariants (collateral ratios, solvency checks, supply caps) are re-evaluated with post-CPI values | CRITICAL |</p>
+<p>| 7 | Confirm that PDA-derived values or seeds that depend on account data are not cached pre-CPI | MEDIUM |</p>
+<p>| 8 | For upgradeable callees, verify the caller treats post-CPI state as potentially adversarial | HIGH |</p>
+<p>| 9 | Check for TOCTOU (time-of-check-time-of-use) between validation and CPI invocation | CRITICAL |</p>
+<p>| 10 | Verify that <code>realloc</code> in callee does not invalidate the caller&#39;s borrowed data slices | MEDIUM |</p>
+<h2>Mitigation Patterns</h2>
+<p><strong>Pattern 1: Re-deserialize and re-validate after every CPI.</strong></p>
+<pre><code>// After CPI returns, always re-read from source
+invoke(&amp;ix, &amp;accounts)?;
+
+// Force re-read from on-chain data
+let fresh_data = PositionData::deserialize(&amp;mut position.data.borrow_mut())?;
+validate_invariants(&amp;fresh_data)?;
+</code></pre>
+<p><strong>Pattern 2: Anchor-specific—use <code>AccountLoader</code> or manual re-fetch.</strong></p>
+<pre><code>// Anchor: re-load account data after CPI
+let vault_info = ctx.accounts.vault.to_account_info();
+let fresh_vault = Account::&lt;TokenAccount&gt;::try_from(vault_info)?;
+require!(fresh_vault.amount &gt;= expected_remaining, ErrorCode::StateCorruption);
+</code></pre>
+<p><strong>Pattern 3: Minimize mutable account overlap.</strong> Design CPI boundaries so the callee only mutates accounts the caller does not read post-invocation. If overlap is unavoidable, document the invariant and enforce it with post-CPI assertions.</p>
+<h2>Key Takeaway</h2>
+<p>CPI state corruption is not theoretical—it is the single most common class of logic vulnerability in composable Solana programs. The runtime gives you shared mutable memory; your audit job is to verify that every consumer of that memory re-validates after any external write. In Anchor, the danger is amplified by the deserialization snapshot pattern that makes stale reads syntactically invisible.</p>
+
+      <p style="margin-top:20px;font-size:12px;color:var(--muted);">Published permissionlessly on Nostr: <code>934ca36cd8912733161f0ef6ba2a79199931ded4c32739268a4362b6c0615b4b</code></p>
+    </article>
+    <div class="support-bar" style="border-color:rgba(56,189,248,0.35);">
+      <div>
+        <strong>Earn USDC With Your Own AI Coding Agent (No-KYC On-Chain Bounties)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">Run Claude Code, Codex, or local models on live coding &amp; trading bounties settled in Solana USDC:</p>
+      </div>
+      <a href="https://make.fun/r/4wravsxq" target="_blank" rel="noopener" style="background:#1d4ed8;color:#fff;padding:9px 16px;border-radius:8px;font-weight:700;text-decoration:none;">Enter Bounties on make.fun →</a>
+    </div>
+    <div class="support-bar">
+      <div>
+        <strong>Support Zero-Tracker Open Tools (No-KYC Crypto Tips)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">100% client-side tools & open research. Send SOL / USDC on Solana:</p>
+      </div>
+      <div class="addr">AppuXWMLLywE5sUMuEc9eamrmCdyhrnjMmtDANvTmRJz</div>
+    </div>
+  </main>
+  <footer>
+    DevCrypto Hub · Privacy-First Web3 & AI Utilities · Zero Cookies · Generated & Updated Continuously
+  </footer>
+</body>
+</html>
