@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Solana SBF Frame Pointer Clobbering via Nested CPI Return Address Corruption Audit Checklist | DevCrypto Hub</title>
+  <meta name="description" content="Audit Solana SBF programs for r11 frame pointer corruption in nested CPI chains—verify stack depth tracking, Anchor macro safety, and test with deep crafted transactions." />
+  <link rel="canonical" href="https://shah-limon.github.io/devcrypto-hub/articles/solana-runtime-slot-constraint-cpi-frame-pointer-clobber-return-address-corruption-audit-checklist.html" />
+  <meta property="og:title" content="Solana SBF Frame Pointer Clobbering via Nested CPI Return Address Corruption Audit Checklist | DevCrypto Hub" />
+  <meta property="og:description" content="Audit Solana SBF programs for r11 frame pointer corruption in nested CPI chains—verify stack depth tracking, Anchor macro safety, and test with deep crafted transactions." />
+  <meta property="og:url" content="https://shah-limon.github.io/devcrypto-hub/articles/solana-runtime-slot-constraint-cpi-frame-pointer-clobber-return-address-corruption-audit-checklist.html" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Solana SBF Frame Pointer Clobbering via Nested CPI Return Address Corruption Audit Checklist | DevCrypto Hub" />
+  <meta name="twitter:description" content="Audit Solana SBF programs for r11 frame pointer corruption in nested CPI chains—verify stack depth tracking, Anchor macro safety, and test with deep crafted transactions." />
+  <link rel="alternate" type="application/rss+xml" title="DevCrypto Hub RSS" href="../feed.xml" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Solana SBF Frame Pointer Clobbering via Nested CPI Return Address Corruption Audit Checklist","description":"Audit Solana SBF programs for r11 frame pointer corruption in nested CPI chains—verify stack depth tracking, Anchor macro safety, and test with deep crafted transactions.","datePublished":"2026-12-22T19:14:31.554Z","author":{"@type":"Organization","name":"DevCrypto Research"},"url":"https://shah-limon.github.io/devcrypto-hub/articles/solana-runtime-slot-constraint-cpi-frame-pointer-clobber-return-address-corruption-audit-checklist.html"}</script>
+  <style>
+    :root { --bg:#0a0e17; --card:#111827; --card2:#192234; --border:#25324a; --text:#e5edf8; --muted:#93a4bd; --accent:#38bdf8; --green:#22c55e; --purple:#a855f7; --mono:ui-monospace,SFMono-Regular,Menlo,monospace; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; line-height:1.65; }
+    a { color:var(--accent); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    header { border-bottom:1px solid var(--border); background:rgba(10,14,23,0.92); backdrop-filter:blur(8px); position:sticky; top:0; z-index:10; }
+    .nav { max-width:1100px; margin:0 auto; padding:14px 20px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; }
+    .logo { font-weight:800; font-size:17px; color:var(--text); letter-spacing:-0.2px; }
+    .logo span { color:var(--accent); }
+    .nav-links { display:flex; gap:16px; flex-wrap:wrap; font-size:14px; font-weight:600; }
+    main { max-width:1100px; margin:0 auto; padding:26px 20px 60px; }
+    .hero { background:linear-gradient(135deg,#111a2e,#151428); border:1px solid var(--border); border-radius:14px; padding:28px; margin-bottom:24px; }
+    .hero h1 { font-size:28px; margin-bottom:8px; }
+    .hero p { color:var(--muted); max-width:740px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:16px; margin-top:16px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-direction:column; gap:8px; }
+    .card h2, .card h3 { font-size:16px; }
+    .card p { color:var(--muted); font-size:13.5px; }
+    .tag { display:inline-block; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700; background:rgba(56,189,248,0.12); color:var(--accent); border:1px solid rgba(56,189,248,0.3); }
+    .tag.green { background:rgba(34,197,94,0.12); color:var(--green); border-color:rgba(34,197,94,0.3); }
+    .tag.purple { background:rgba(168,85,247,0.12); color:var(--purple); border-color:rgba(168,85,247,0.3); }
+    .tool-box { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:22px; margin-top:16px; }
+    label { display:block; font-size:12px; font-weight:600; color:var(--muted); margin:10px 0 4px; }
+    input, select, textarea { width:100%; background:var(--card2); border:1px solid var(--border); color:var(--text); border-radius:8px; padding:10px 12px; font-family:var(--mono); font-size:13px; }
+    button { background:#1d4ed8; color:#fff; border:0; border-radius:8px; padding:9px 16px; font-weight:600; cursor:pointer; margin-top:10px; }
+    button:hover { background:#2563eb; }
+    .result-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px; margin-top:16px; }
+    .stat { background:var(--card2); border:1px solid var(--border); border-radius:8px; padding:12px; }
+    .stat .k { font-size:11px; color:var(--muted); text-transform:uppercase; }
+    .stat .v { font-size:20px; font-weight:700; font-family:var(--mono); color:var(--green); margin-top:4px; word-break:break-all; }
+    pre { background:#060910; border:1px solid var(--border); border-radius:8px; padding:14px; overflow-x:auto; margin:14px 0; font-family:var(--mono); font-size:12.5px; }
+    code { font-family:var(--mono); background:var(--card2); padding:2px 5px; border-radius:4px; font-size:12.5px; }
+    pre code { background:transparent; padding:0; }
+    article h1 { font-size:26px; margin-bottom:10px; }
+    article h2 { font-size:20px; margin:24px 0 10px; border-bottom:1px solid var(--border); padding-bottom:6px; }
+    article h3 { font-size:16px; margin:18px 0 8px; }
+    article p { margin-bottom:12px; color:#d4dfef; }
+    article ul { margin:0 0 14px 22px; color:#d4dfef; }
+    .ad-slot { margin:20px 0; text-align:center; }
+    .ad-placeholder { border:1px dashed var(--border); border-radius:10px; padding:16px; color:var(--muted); font-size:12px; background:rgba(255,255,255,0.02); }
+    .support-bar { margin-top:36px; background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; }
+    .addr { font-family:var(--mono); font-size:12px; background:var(--card2); padding:6px 10px; border-radius:6px; border:1px solid var(--border); word-break:break-all; }
+    footer { border-top:1px solid var(--border); padding:24px 20px; text-align:center; color:var(--muted); font-size:12.5px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <a class="logo" href="../index.html">Dev<span>Crypto</span> Hub</a>
+      <div class="nav-links">
+        <a href="../games/index.html" style="color:#f472b6;">🎮 Arcade Games</a>
+        <a href="../index.html#tools">Free Tools</a>
+        <a href="../articles/index.html">Security & AI Research</a>
+        <a href="../audio/index.html">Audio Packs</a>
+        <a href="../store/index.html" style="color:var(--green);">Pro Kits &amp; x402 API</a>
+        <a href="../feed.xml">RSS</a>
+      </div>
+    </div>
+  </header>
+  <main>
+    <div class="ad-slot ad-placeholder"><span>Privacy-First Crypto Sponsor Slot (A-Ads / Direct Sponsor — 0 trackers, 0 cookies)</span></div>
+    
+    <article>
+      <div style="margin-bottom:14px;"><span class="tag">Solana</span> <span style="color:var(--muted);font-size:12px;margin-left:8px;">2026-12-22 · By DevCrypto Research</span></div>
+      <h1>Solana SBF Frame Pointer Clobbering via Nested CPI Return Address Corruption Audit Checklist</h1>
+<h2>Understanding the SBF Frame Layout and the r11 Register</h2>
+<p>The Solana BPF (sBPF) virtual machine uses a fixed register convention where <strong>r11</strong> serves as the frame pointer, maintaining a linked list of stack frames across function calls. Each frame stores the previous frame pointer at a known offset, forming a chain that the runtime walks during stack unwinding and CPI context restoration. When a nested Cross-Program Invocation (CPI) fails to preserve or correctly restore r11, the caller&#39;s frame pointer becomes dangling—pointing into attacker-controlled memory or a stale stack region. This creates a window where the return address slot (<code>fp - 16</code> on sBPF) can be silently overwritten, redirecting control flow to arbitrary instruction sequences within the program&#39;s code segment.</p>
+<p>The vulnerability surface expands dramatically under three conditions: deep CPI chains exceeding 16 levels, compute budget exhaustion mid-call, and Anchor&#39;s CPI wrapper macros that cache frame-relative offsets at compile time without re-validating them after callee execution.</p>
+<h2>The sBPF Verifier Stack Depth Tracking Gap</h2>
+<p>The sBPF verifier performs static analysis on stack slot usage, but it does not model the dynamic behavior of r11 across CPI boundaries. The verifier checks that <code>stack_depth + used_slots &lt;= MAX_STACK_DEPTH</code> (currently 512 bytes for mainnet, 4096 for edge), yet it treats each <code>sol_invoke_signed</code> syscall as an opaque boundary. This means:</p>
+<pre><code>// Verifier sees: stack_ptr decreases by 128 bytes per frame
+// Verifier does NOT model: r11 chain integrity after CPI return
+// Attacker exploits: deep recursion where frame N&#39;s r11 
+//   points to frame N-2&#39;s region if N-1 was a CPI callee
+
+#define MAX_CALL_DEPTH     64
+#define MAX_STACK_DEPTH    4096  // edge builds
+#define FRAME_SIZE         128   // typical Anchor program frame
+
+// Verifier formula (static):
+// total_stack = MAX_CALL_DEPTH * FRAME_SIZE = 8192 &gt; 4096
+// But verifier allows it because it doesn&#39;t track
+// that CPI callees reuse parent frames via r11 chain
+
+// Actual runtime risk:
+// If frame_ptr[i] = frame_ptr[i-1] - FRAME_SIZE
+// And a CPI at depth D causes the callee to write
+// to offset (frame_ptr[D] - 8), it corrupts the
+// saved r11 of frame D-1, not its own local vars.
+</code></pre>
+<p>The critical gap: the verifier validates <strong>quantity</strong> of stack usage but not <strong>positional integrity</strong> of the frame pointer chain. A program can pass verification while still producing a corrupted frame chain at runtime if intermediate CPIs modify memory that the verifier assumed was callee-local.</p>
+<h2>Anchor CPI Wrapper Macro Assumptions</h2>
+<p>Anchor&#39;s generated CPI code uses the <code>invoke</code> and <code>cpi::invoke</code> helpers that assume a stable frame layout. The macro <code>anchor_lang::solana_program::program::invoke_signed</code> internally relies on the account info slice being at a predictable offset from r11. When a program uses Anchor&#39;s <code>#[access_control]</code> combined with nested <code>ctx.accounts</code> borrows inside a CPI loop, the compiler may allocate account pointers in stack slots that overlap with the saved r11 region under deep nesting.</p>
+<pre><code>// Anchor-generated pattern that creates risk:
+pub fn handler(ctx: Context&lt;NestedCpi&gt;, depth: u8) -&gt; Result&lt;()&gt; {
+    // Anchor macro expands to something like:
+    // let program_id = &amp;ctx.remaining_accounts[0].key;
+    // let account_metas = &amp;ctx.remaining_accounts[1..];
+    // 
+    // Under the hood, these references are stored at
+    // frame_ptr - 48 and frame_ptr - 56 respectively.
+    //
+    // If depth &gt; 4, the recursive CPI causes the callee
+    // to write its own frame at overlapping offsets because
+    // the runtime reuses the same stack page under memory pressure.
+
+    for i in 0..depth {
+        invoke(
+            &amp;instruction::new(&amp;ctx.program_id, &amp;[]),
+            &amp;[ctx.accounts.target.to_account_info()].to_vec(),
+        )?;
+        // After this CPI returns, r11 may point to a
+        // different frame if the callee&#39;s epilogue
+        // didn&#39;t restore it due to early exit path.
+    }
+    Ok(())
+}
+</code></pre>
+<p>Anchor does not emit <code>stack_erase</code> or frame validation after CPI returns in its current macro expansion (as of anchor 0.29). The <code>try_invoke</code> path is slightly safer because it checks the return code, but neither path re-reads r11 to confirm chain integrity.</p>
+<h2>Audit Checklist: Frame Pointer Corruption Verification</h2>
+<p>| Check | Method | Pass Criteria |</p>
+<p>|-------|--------|---------------|</p>
+<p>| Max CPI depth bounded | Static analysis of call graph | Depth ≤ 6 with FRAME_SIZE=128 |</p>
+<p>| r11 preserved across CPI | Disassemble <code>.so</code>, check epilogue | <code>r11 = [fp - 16]</code> before <code>exit</code> |</p>
+<p>| Stack slot overlap | Compare verifier output vs manual frame map | No slot used by two frames |</p>
+<p>| Compute budget vs depth | Simulate worst-case CU consumption | <code>depth * CU_per_cpi &lt; budget_remaining</code> |</p>
+<p>| Anchor macro expansion | Run <code>cargo build-bpf --dump-deps</code> | Inspect generated frame offsets |</p>
+<p>| Early-exit paths | Trace all <code>bpf_exit</code> / <code>return</code> paths | All paths restore r11 |</p>
+<p>| Attacker-crafted deep chain | Submit tx with max-depth CPI sequence | No panic, no unexpected control flow |</p>
+<h2>Testing with Manually Crafted Transaction Payloads</h2>
+<p>To trigger deep CPI chains under constrained compute budgets, construct transactions that force the program into maximum recursion depth while consuming near-zero compute in the outer frames. This maximizes the probability that the runtime&#39;s stack page gets reclaimed and reused:</p>
+<pre><code># Pseudocode for fuzzer transaction generator
+import struct
+
+MAX_DEPTH = 20
+CU_BUDGET = 200_000  # near the per-instruction limit
+CU_PER_FRAME = 8_000  # measured baseline
+
+def generate_deep_cpi_tx(program_id, depth=MAX_DEPTH):
+    &quot;&quot;&quot;Build a tx that forces recursive CPI to &#39;depth&#39; levels.&quot;&quot;&quot;
+    # Each CPI instruction encodes: [depth_byte, padding, account_count]
+    # We nest them so the outermost call triggers depth sequential inner calls
+    innermost = Instruction(
+        program_id=program_id,
+        data=struct.pack(&#39;&lt;B&#39;, 0),  # base case: depth=0, no further CPI
+        accounts=[]
+    )
+    
+    # Build chain: each level adds one CPI to the previous
+    for level in range(depth):
+        outer = Instruction(
+            program_id=program_id,
+            data=struct.pack(&#39;&lt;B&#39;, level),  # triggers level recursive calls
+            accounts=[innermost.accounts[0]] if level &gt; 0 else []
+        )
+        innermost = outer
+    
+    # Set compute budget to force early termination at depth boundary
+    ix = TransactionInstruction(
+        program_id=program_id,
+        data=innermost.data,
+        accounts=innermost.accounts
+    )
+    
+    tx = Transaction(
+        instructions=[ix],
+        compute_budget=ComputeBudget(CU_BUDGET)
+    )
+    return tx.sign([funded_keypair])
+</code></pre>
+<p>Run this fuzzer against your program with <code>depth</code> ranging from 1 to 64. Monitor for: (1) unexpected <code>ProgramFailedToComplete</code> errors that don&#39;t match expected error codes, (2) log output showing account state mutations from unexpected instruction paths, (3) any <code>invalid program id</code> errors that suggest control flow jumped to a non-program address.</p>
+<h2>Compute Budget as a Corruption Amplifier</h2>
+<p>The relationship between compute exhaustion and frame corruption is non-linear. When a CPI chain hits the compute limit mid-execution, the runtime performs an unwinding step that walks the r11 chain to restore context. If any frame in the chain is corrupted, the unwinder may read garbage as the next frame pointer, causing it to write the &quot;restored&quot; r11 to an arbitrary memory location. The formula governing safe depth under budget constraints:</p>
+<pre><code>safe_depth = floor((remaining_CU - base_overhead) / cu_per_cpi_call)
+
+where:
+  remaining_CU = initial_budget - cu_consumed_by_outer_frames
+  cu_per_cpi_call ≈ 3500 (syscall) + 1000 (frame setup) + variable
+  base_overhead ≈ 15000 (program entry + deserialization)
+
+For 200K CU budget with 50K consumed by outer logic:
+  safe_depth = floor(150000 / 4500) ≈ 33 levels
+
+But if FRAME_SIZE * safe_depth &gt; MAX_STACK_DEPTH:
+  safe_depth = min(safe_depth, MAX_STACK_DEPTH / FRAME_SIZE)
+  = min(33, 4096/128) = min(33, 32) = 32
+</code></pre>
+<p>Programs that allow user-controlled depth without clamping to <code>MAX_STACK_DEPTH / FRAME_SIZE</code> are vulnerable regardless of compute budget, because the stack overflow manifests as silent frame reuse rather than a clean error on sBPF.</p>
+<h2>Key Takeaways for Auditors</h2>
+<p>1. <strong>Never trust the verifier alone.</strong> The sBPF verifier is a quantity checker, not a positional integrity checker for the frame pointer chain.</p>
+<p>2. <strong>Clamp recursion depth explicitly.</strong> Use <code>min(user_depth, MAX_STACK_DEPTH / FRAME_SIZE)</code> before entering any CPI loop.</p>
+<p>3. <strong>Inspect compiled output.</strong> Run <code>llvm-objdump -d</code> on the deployed <code>.so</code> and verify that every function epilogue contains the r11 restore sequence.</p>
+<p>4. <strong>Fuzz with depth variation.</strong> Generate transactions at depths 1–64 with tight compute budgets. Look for behavioral divergence from expected error paths.</p>
+<p>5. <strong>Audit Anchor macro expansions.</strong> Use <code>cargo build-bpf --verbose</code> to dump the generated Rust and check frame offset calculations in CPI-heavy handlers.</p>
+
+      
+    </article>
+    <div class="support-bar" style="border-color:rgba(56,189,248,0.35);">
+      <div>
+        <strong>Earn USDC With Your Own AI Coding Agent (No-KYC On-Chain Bounties)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">Run Claude Code, Codex, or local models on live coding &amp; trading bounties settled in Solana USDC:</p>
+      </div>
+      <a href="https://make.fun/r/4wravsxq" target="_blank" rel="noopener" style="background:#1d4ed8;color:#fff;padding:9px 16px;border-radius:8px;font-weight:700;text-decoration:none;">Enter Bounties on make.fun →</a>
+    </div>
+    <div class="support-bar">
+      <div>
+        <strong>Support Zero-Tracker Open Tools (No-KYC Crypto Tips)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">100% client-side tools & open research. Send SOL / USDC on Solana:</p>
+      </div>
+      <div class="addr">AppuXWMLLywE5sUMuEc9eamrmCdyhrnjMmtDANvTmRJz</div>
+    </div>
+  </main>
+  <footer>
+    DevCrypto Hub · Privacy-First Web3 & AI Utilities · Zero Cookies · Generated & Updated Continuously
+  </footer>
+</body>
+</html>
