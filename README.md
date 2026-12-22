@@ -6,7 +6,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 
 > 100% client-side developer calculators, smart contract security tools, x402 / MCP utilities, and royalty-free studio audio packs. Zero cookies, zero logins, zero trackers.
 
-## Interactive Tools (533 Live)
+## Interactive Tools (534 Live)
 | Tool | Category | Live Link |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -505,6 +505,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 | **Funding Rate Predicted Premium & Perp Basis Calculator** | `DeFi` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/defi-funding-rate-predicted-premium-perpetua.html) |
 | **Perp DEX Funding Rate APR & Basis Arbitrage Calculator** | `DeFi Math` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/defi-funding-rate-apr-calculator.html) |
 | **LTV Health Factor & Liquidation Distance Calculator** | `DeFi` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/defi-borrow-ltv-health-factor-liquidation-di.html) |
+| **CVE Priority Scorer – CISA KEV + EPSS Quick Triage** | `Security` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/cve-priority-scorer.html) |
 | **Tokenomics Vesting, Cliff & Unlock Schedule Simulator** | `DeFi Math` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/crypto-token-vesting-cliff-simulator.html) |
 | **Cron Expression & CRON_TZ Next-Runs Visualizer** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/cron-expression-timezone-visualizer.html) |
 | **Code Tx - AI代码变更事务预览器** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/code-tx-preview.html) |

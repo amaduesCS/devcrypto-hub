@@ -4,9 +4,9 @@
 
 在线站点：**https://shah-limon.github.io/devcrypto-hub/** ｜ RSS：**https://shah-limon.github.io/devcrypto-hub/feed.xml** ｜ AI 索引：**https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **533 款免费开发/链上/AI 计算器**、**720 篇实战安全与无 KYC 变现蓝图**，以及 **25 套免版权游戏音乐与音效包**。
+> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **534 款免费开发/链上/AI 计算器**、**720 篇实战安全与无 KYC 变现蓝图**，以及 **25 套免版权游戏音乐与音效包**。
 
-## 免费在线工具（已上线 533 款）
+## 免费在线工具（已上线 534 款）
 | 工具名称 | 分类 | 在线直达 |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -505,6 +505,7 @@
 | **Funding Rate Predicted Premium & Perp Basis Calculator** | `DeFi` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/defi-funding-rate-predicted-premium-perpetua.html) |
 | **Perp DEX Funding Rate APR & Basis Arbitrage Calculator** | `DeFi Math` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/defi-funding-rate-apr-calculator.html) |
 | **LTV Health Factor & Liquidation Distance Calculator** | `DeFi` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/defi-borrow-ltv-health-factor-liquidation-di.html) |
+| **CVE Priority Scorer – CISA KEV + EPSS Quick Triage** | `Security` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/cve-priority-scorer.html) |
 | **Tokenomics Vesting, Cliff & Unlock Schedule Simulator** | `DeFi Math` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/crypto-token-vesting-cliff-simulator.html) |
 | **Cron Expression & CRON_TZ Next-Runs Visualizer** | `DevTools` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/cron-expression-timezone-visualizer.html) |
 | **Code Tx - AI代码变更事务预览器** | `DevTools` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/code-tx-preview.html) |
