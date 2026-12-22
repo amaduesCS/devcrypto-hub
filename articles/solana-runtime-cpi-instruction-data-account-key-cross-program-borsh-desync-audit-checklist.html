@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Solana CPI Instruction Data vs Account Key Cross-Program Borsh Desynchronization Audit Checklist | DevCrypto Hub</title>
+  <meta name="description" content="Audit Solana CPI Borsh deserialization against account key lists to catch post-upgrade desyncs where remaining_accounts fallback causes wrong PDA derivation and unauthorized state mutations." />
+  <link rel="canonical" href="https://shah-limon.github.io/devcrypto-hub/articles/solana-runtime-cpi-instruction-data-account-key-cross-program-borsh-desync-audit-checklist.html" />
+  <meta property="og:title" content="Solana CPI Instruction Data vs Account Key Cross-Program Borsh Desynchronization Audit Checklist | DevCrypto Hub" />
+  <meta property="og:description" content="Audit Solana CPI Borsh deserialization against account key lists to catch post-upgrade desyncs where remaining_accounts fallback causes wrong PDA derivation and unauthorized state mutations." />
+  <meta property="og:url" content="https://shah-limon.github.io/devcrypto-hub/articles/solana-runtime-cpi-instruction-data-account-key-cross-program-borsh-desync-audit-checklist.html" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Solana CPI Instruction Data vs Account Key Cross-Program Borsh Desynchronization Audit Checklist | DevCrypto Hub" />
+  <meta name="twitter:description" content="Audit Solana CPI Borsh deserialization against account key lists to catch post-upgrade desyncs where remaining_accounts fallback causes wrong PDA derivation and unauthorized state mutations." />
+  <link rel="alternate" type="application/rss+xml" title="DevCrypto Hub RSS" href="../feed.xml" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Solana CPI Instruction Data vs Account Key Cross-Program Borsh Desynchronization Audit Checklist","description":"Audit Solana CPI Borsh deserialization against account key lists to catch post-upgrade desyncs where remaining_accounts fallback causes wrong PDA derivation and unauthorized state mutations.","datePublished":"2026-12-22T08:05:18.779Z","author":{"@type":"Organization","name":"DevCrypto Research"},"url":"https://shah-limon.github.io/devcrypto-hub/articles/solana-runtime-cpi-instruction-data-account-key-cross-program-borsh-desync-audit-checklist.html"}</script>
+  <style>
+    :root { --bg:#0a0e17; --card:#111827; --card2:#192234; --border:#25324a; --text:#e5edf8; --muted:#93a4bd; --accent:#38bdf8; --green:#22c55e; --purple:#a855f7; --mono:ui-monospace,SFMono-Regular,Menlo,monospace; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; line-height:1.65; }
+    a { color:var(--accent); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    header { border-bottom:1px solid var(--border); background:rgba(10,14,23,0.92); backdrop-filter:blur(8px); position:sticky; top:0; z-index:10; }
+    .nav { max-width:1100px; margin:0 auto; padding:14px 20px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; }
+    .logo { font-weight:800; font-size:17px; color:var(--text); letter-spacing:-0.2px; }
+    .logo span { color:var(--accent); }
+    .nav-links { display:flex; gap:16px; flex-wrap:wrap; font-size:14px; font-weight:600; }
+    main { max-width:1100px; margin:0 auto; padding:26px 20px 60px; }
+    .hero { background:linear-gradient(135deg,#111a2e,#151428); border:1px solid var(--border); border-radius:14px; padding:28px; margin-bottom:24px; }
+    .hero h1 { font-size:28px; margin-bottom:8px; }
+    .hero p { color:var(--muted); max-width:740px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:16px; margin-top:16px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-direction:column; gap:8px; }
+    .card h2, .card h3 { font-size:16px; }
+    .card p { color:var(--muted); font-size:13.5px; }
+    .tag { display:inline-block; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700; background:rgba(56,189,248,0.12); color:var(--accent); border:1px solid rgba(56,189,248,0.3); }
+    .tag.green { background:rgba(34,197,94,0.12); color:var(--green); border-color:rgba(34,197,94,0.3); }
+    .tag.purple { background:rgba(168,85,247,0.12); color:var(--purple); border-color:rgba(168,85,247,0.3); }
+    .tool-box { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:22px; margin-top:16px; }
+    label { display:block; font-size:12px; font-weight:600; color:var(--muted); margin:10px 0 4px; }
+    input, select, textarea { width:100%; background:var(--card2); border:1px solid var(--border); color:var(--text); border-radius:8px; padding:10px 12px; font-family:var(--mono); font-size:13px; }
+    button { background:#1d4ed8; color:#fff; border:0; border-radius:8px; padding:9px 16px; font-weight:600; cursor:pointer; margin-top:10px; }
+    button:hover { background:#2563eb; }
+    .result-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px; margin-top:16px; }
+    .stat { background:var(--card2); border:1px solid var(--border); border-radius:8px; padding:12px; }
+    .stat .k { font-size:11px; color:var(--muted); text-transform:uppercase; }
+    .stat .v { font-size:20px; font-weight:700; font-family:var(--mono); color:var(--green); margin-top:4px; word-break:break-all; }
+    pre { background:#060910; border:1px solid var(--border); border-radius:8px; padding:14px; overflow-x:auto; margin:14px 0; font-family:var(--mono); font-size:12.5px; }
+    code { font-family:var(--mono); background:var(--card2); padding:2px 5px; border-radius:4px; font-size:12.5px; }
+    pre code { background:transparent; padding:0; }
+    article h1 { font-size:26px; margin-bottom:10px; }
+    article h2 { font-size:20px; margin:24px 0 10px; border-bottom:1px solid var(--border); padding-bottom:6px; }
+    article h3 { font-size:16px; margin:18px 0 8px; }
+    article p { margin-bottom:12px; color:#d4dfef; }
+    article ul { margin:0 0 14px 22px; color:#d4dfef; }
+    .ad-slot { margin:20px 0; text-align:center; }
+    .ad-placeholder { border:1px dashed var(--border); border-radius:10px; padding:16px; color:var(--muted); font-size:12px; background:rgba(255,255,255,0.02); }
+    .support-bar { margin-top:36px; background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; }
+    .addr { font-family:var(--mono); font-size:12px; background:var(--card2); padding:6px 10px; border-radius:6px; border:1px solid var(--border); word-break:break-all; }
+    footer { border-top:1px solid var(--border); padding:24px 20px; text-align:center; color:var(--muted); font-size:12.5px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <a class="logo" href="../index.html">Dev<span>Crypto</span> Hub</a>
+      <div class="nav-links">
+        <a href="../index.html#tools">Free Tools</a>
+        <a href="../articles/index.html">Security & AI Research</a>
+        <a href="../audio/index.html">Audio Packs</a>
+        <a href="../store/index.html" style="color:var(--green);">Pro Kits &amp; x402 API</a>
+        <a href="../feed.xml">RSS</a>
+      </div>
+    </div>
+  </header>
+  <main>
+    <div class="ad-slot ad-placeholder"><span>Privacy-First Crypto Sponsor Slot (A-Ads / Direct Sponsor — 0 trackers, 0 cookies)</span></div>
+    
+    <article>
+      <div style="margin-bottom:14px;"><span class="tag">Solana</span> <span style="color:var(--muted);font-size:12px;margin-left:8px;">2026-12-22 · By DevCrypto Research</span></div>
+      <h1>Solana CPI Instruction Data vs Account Key Cross-Program Borsh Desynchronization Audit Checklist</h1>
+<p>When a Solana program invokes a Cross-Program Invocation (CPI), the callee program receives two independent data streams: the <strong>instruction data</strong> (typically Borsh-serialized) and the <strong>account infos</strong> (the <code>AccountInfo</code> array derived from <code>AccountMeta</code> entries). A critical class of vulnerabilities emerges when these two streams become desynchronized after a program upgrade—where the caller&#39;s instruction data layout no longer matches the account key list the callee expects, or where Anchor&#39;s <code>remaining_accounts</code> fallback silently absorbs accounts meant for different PDA derivations.</p>
+<p>This audit checklist identifies the patterns, provides the formulas for detecting misalignment, and delivers a repeatable process for catching silent state corruption before it reaches mainnet.</p>
+<h2>The Desynchronization Vector</h2>
+<p>In a well-formed CPI, the callee&#39;s deserialization logic operates on a strict contract:</p>
+<pre><code>∀ CPI call: |instruction_data_fields| ↔ |account_metas| must satisfy callee&#39;s expected schema
+</code></pre>
+<p>After an upgrade, three failure modes emerge:</p>
+<p>1. <strong>Count divergence</strong>: Caller passes N accounts; callee&#39;s new version expects N+K.</p>
+<p>2. <strong>Order divergence</strong>: Accounts are present but in a different positional order than the callee&#39;s <code>accounts</code> struct expects.</p>
+<p>3. <strong>Semantic divergence</strong>: The Borsh instruction data encodes a discriminator or enum variant that routes the callee to a different account layout than what was actually passed.</p>
+<p>The most dangerous case involves Anchor&#39;s <code>remaining_accounts</code> fallback. When a caller constructs a <code>CpiContext</code> with fewer accounts than the callee declares, Anchor does not panic at the call site—it passes whatever accounts remain in the caller&#39;s own <code>remaining_accounts</code> slice. The callee then deserializes these accounts as if they were the intended ones, derives PDAs from wrong seeds, and mutates state it should not own.</p>
+<h2>Code Pattern: Silent PDA Misalignment via remaining_accounts</h2>
+<h3>Caller (Post-Upgrade, Intentionally or Not)</h3>
+<pre><code>// Caller constructs CPI with only 2 of the 4 accounts the callee expects
+let cpi_accounts = CalleeAccounts {
+    authority: caller_authority.to_account_info(),
+    vault: caller_vault.to_account_info(),
+};
+
+// remaining_accounts from caller&#39;s own instruction contains
+// accounts meant for a DIFFERENT callee in a multi-instruction tx
+let cpi_ctx = CpiContext::new(callee_program, cpi_accounts);
+
+// Anchor&#39;s generated invoke() will look for system_program, token_program,
+// and a state PDA in remaining_accounts—but finds unrelated accounts instead
+callee::cpi::transfer(cpi_ctx, amount)?;
+</code></pre>
+<h3>Callee (Expects 4 Accounts in Strict Order)</h3>
+<pre><code>#[derive(Accounts)]
+pub struct Transfer&lt;&#39;info&gt; {
+    #[account(
+        seeds = [b&quot;vault&quot;, config.key().as_ref()],
+        bump
+    )]
+    pub vault: Account&lt;&#39;info, Vault&gt;,
+
+    pub authority: Signer&lt;&#39;info&gt;,
+
+    /// CHECK: token mint — callee derives this to validate
+    #[account(address = expected_mint)]
+    pub mint: UncheckedAccount&lt;&#39;info&gt;,
+
+    pub token_program: Program&lt;&#39;info, Token&gt;,
+}
+</code></pre>
+<p>If the caller&#39;s <code>remaining_accounts</code> contains <code>[system_program, token_program, some_unrelated_pda]</code>, the callee will:</p>
+<ul>
+<li>Parse <code>mint</code> from <code>some_unrelated_pda</code>&#39;s key</li>
+<li>Derive the vault PDA using <code>config.key()</code> where <code>config</code> is resolved from a wrong account</li>
+<li>Pass the <code>expected_mint</code> constraint check only by coincidence or not at all</li>
+</ul>
+<h2>Detection Formulas</h2>
+<p>During audit, compute the following for every CPI call site:</p>
+<pre><code>// For each CPI invocation:
+caller_account_count = len(cpi_accounts_struct_fields)
+callee_account_count = len(callee_accounts_struct_fields)
+delta = callee_account_count - caller_account_count
+
+// If delta &gt; 0, the callee will consume from caller&#39;s remaining_accounts:
+consumed_from_remaining = delta
+available_remaining = len(caller.remaining_accounts)
+
+// Safety condition:
+IF consumed_from_remaining &gt; available_remaining → Hard failure (CPI error)
+IF consumed_from_remaining &lt;= available_remaining → SILENT MISALIGNMENT RISK
+</code></pre>
+<p>Additionally, verify PDA derivation consistency:</p>
+<pre><code>// For each PDA in callee&#39;s #[account(seeds = [...])] constraints:
+derived_pda = Pubkey::find_program_address(callee_seeds, callee_program_id)
+expected_pda = account_key_at_position_in_cpi_context
+
+ASSERT derived_pda == expected_pda
+// If this fails, the callee will either reject the account (good)
+// or use a different account entirely if the constraint is #[account(...)] unchecked
+</code></pre>
+<h2>Audit Checklist</h2>
+<p>| # | Check | Severity | Detection Method |</p>
+<p>|---|-------|----------|-----------------|</p>
+<p>| 1 | Compare <code>CpiContext</code> account struct field count against callee&#39;s <code>#[derive(Accounts)]</code> struct field count | Critical | Static diff of both structs post-upgrade |</p>
+<p>| 2 | Trace <code>remaining_accounts</code> origin—verify no cross-instruction contamination in multi-instruction transactions | Critical | Transaction-level simulation with known account ordering |</p>
+<p>| 3 | Verify all PDA seeds in callee resolve to the account at the expected index in the CPI account list | High | Manual PDA derivation with actual account keys |</p>
+<p>| 4 | Confirm Borsh instruction data discriminators match the callee&#39;s current enum/struct variants | High | Deserialize instruction data against both old and new schemas |</p>
+<p>| 5 | Check for <code>UncheckedAccount</code> fields in callee that accept accounts from <code>remaining_accounts</code> without address constraints | High | Grep for <code>/// CHECK:</code> comments without corresponding <code>#[account(address = ...)]</code> |</p>
+<p>| 6 | Validate that program upgrade did not reorder fields in the callee&#39;s account struct (Anchor uses field order for deserialization) | Critical | Git diff of <code>#[derive(Accounts)]</code> structs across versions |</p>
+<p>| 7 | Simulate CPI with minimal account set to confirm no silent fallback to unrelated accounts | Medium | Integration test with controlled <code>remaining_accounts</code> |</p>
+<p>| 8 | Verify <code>seeds::program</code> constraints reference the correct program ID after any program-derived-address migration | Medium | Compare <code>seeds::program = x</code> against actual callee program ID |</p>
+<h2>Upgrade-Specific Risk: Field Reordering</h2>
+<p>Anchor deserializes account structs <strong>by field declaration order</strong>. If a developer adds a new account field in the middle of a struct during an upgrade:</p>
+<pre><code>// V1
+pub struct Handler&lt;&#39;info&gt; {
+    pub user: Signer&lt;&#39;info&gt;,
+    pub state: Account&lt;&#39;info, State&gt;,
+    pub system_program: Program&lt;&#39;info, System&gt;,
+}
+
+// V2 — added &#39;clock&#39; between user and state
+pub struct Handler&lt;&#39;info&gt; {
+    pub user: Signer&lt;&#39;info&gt;,
+    pub clock: Sysvar&lt;&#39;info, Clock&gt;,       // NEW — shifts all subsequent positions
+    pub state: Account&lt;&#39;info, State&gt;,
+    pub system_program: Program&lt;&#39;info, System&gt;,
+}
+</code></pre>
+<p>Any existing caller that passes <code>[user, state, system_program]</code> without the new <code>clock</code> account will cause the callee to interpret <code>state</code> as <code>clock</code> and <code>system_program</code> as <code>state</code>. Since <code>Sysvar</code> and <code>Account</code> have different constraint checks, this may not always panic—it depends on whether the type-level deserialization catches the mismatch before constraint evaluation.</p>
+<h2>Mitigation Patterns</h2>
+<p>1. <strong>Explicit account enumeration in callers</strong>: Never rely on <code>remaining_accounts</code> for callee accounts. Always pass the full set explicitly.</p>
+<p>2. <strong>Discriminator-based routing</strong>: Use <code>#[account(discriminator = ...)]</code> on callee accounts so that positional misalignment causes an immediate deserialization failure rather than silent misinterpretation.</p>
+<p>3. <strong>Version-gated CPI paths</strong>: If the callee&#39;s account layout changes, the caller must check the callee&#39;s program version and branch accordingly.</p>
+<p>4. <strong>Integration tests with exact account lists</strong>: Write tests that construct the full <code>AccountMeta</code> list explicitly and assert PDA derivations match expected addresses.</p>
+<h2>Summary of Audit Process</h2>
+<p>1. Diff all <code>#[derive(Accounts)]</code> structs between old and new program versions.</p>
+<p>2. For every CPI call site, enumerate the exact <code>AccountMeta</code> list passed.</p>
+<p>3. Compute positional alignment between caller&#39;s account list and callee&#39;s expected schema.</p>
+<p>4. Derive all PDAs independently and assert they match the account at the expected position.</p>
+<p>5. Simulate with controlled <code>remaining_accounts</code> to detect silent fallback behavior.</p>
+<p>The root cause is always the same: the assumption that instruction data and account keys are independently validated. They are not. They are positionally coupled, and any upgrade that breaks that coupling creates a silent state corruption vector that no runtime check will catch.</p>
+
+      <p style="margin-top:20px;font-size:12px;color:var(--muted);">Published permissionlessly on Nostr: <code>d5134b013da4edd9116f7d755302748b70f6fae61766aa04a92fe170e6b62a8a</code></p>
+    </article>
+    <div class="support-bar" style="border-color:rgba(56,189,248,0.35);">
+      <div>
+        <strong>Earn USDC With Your Own AI Coding Agent (No-KYC On-Chain Bounties)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">Run Claude Code, Codex, or local models on live coding &amp; trading bounties settled in Solana USDC:</p>
+      </div>
+      <a href="https://make.fun/r/4wravsxq" target="_blank" rel="noopener" style="background:#1d4ed8;color:#fff;padding:9px 16px;border-radius:8px;font-weight:700;text-decoration:none;">Enter Bounties on make.fun →</a>
+    </div>
+    <div class="support-bar">
+      <div>
+        <strong>Support Zero-Tracker Open Tools (No-KYC Crypto Tips)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">100% client-side tools & open research. Send SOL / USDC on Solana:</p>
+      </div>
+      <div class="addr">AppuXWMLLywE5sUMuEc9eamrmCdyhrnjMmtDANvTmRJz</div>
+    </div>
+  </main>
+  <footer>
+    DevCrypto Hub · Privacy-First Web3 & AI Utilities · Zero Cookies · Generated & Updated Continuously
+  </footer>
+</body>
+</html>
