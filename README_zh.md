@@ -4,9 +4,9 @@
 
 在线站点：**https://shah-limon.github.io/devcrypto-hub/** ｜ RSS：**https://shah-limon.github.io/devcrypto-hub/feed.xml** ｜ AI 索引：**https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **758 款免费开发/链上/AI 计算器**、**967 篇实战安全与无 KYC 变现蓝图**，以及 **33 套免版权游戏音乐与音效包**。
+> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **763 款免费开发/链上/AI 计算器**、**972 篇实战安全与无 KYC 变现蓝图**，以及 **33 套免版权游戏音乐与音效包**。
 
-## 免费在线工具（已上线 758 款）
+## 免费在线工具（已上线 763 款）
 | 工具名称 | 分类 | 在线直达 |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -452,6 +452,7 @@
 | **Multi-LLM Free Quota Optimizer** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/llm-quota-optimizer.html) |
 | **LLM API Quota & Cost Calculator** | `DevTools` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/llm-quota-calculator.html) |
 | **LLM Model Capability Comparison Matrix** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/llm-model-compare.html) |
+| **LLM .env Secret Leak Scanner - 检测AI配置中泄露的API Key** | `Security` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/llm-env-leak-scanner.html) |
 | **LLM API Cost Multiplier Comparator** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/llm-cost-multiplier-compare.html) |
 | **LLM API Cost Estimator - Estimate Monthly AI Fleet Spend** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/llm-cost-estimator.html) |
 | **LLM API Cost Calculator — 多模型Token成本实时对比** | `DevTools` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/llm-cost-comparison-calculator.html) |
@@ -670,10 +671,12 @@
 | **EIP-7702 Delegation Authorization Replay & Nonce Audit Tool** | `EVM` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/eip-7702-delegation-authorization-replay-aud-996.html) |
 | **EIP-7702 Delegation Authorization ChainID & Replay Guard Calculator** | `EVM` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/eip-7702-delegation-authorization-chainid-re.html) |
 | **EIP-7702 Delegation Authorization ChainID & Nonce Replay Audit** | `EVM` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/eip-7702-delegation-authorization-chainid-no.html) |
+| **Edu Email Perk Eligibility & Value Calculator** | `DevTools` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/edu-email-perk-eligibility-calculator.html) |
 | **DX Clock - Terminal World Clock for Ham Radio Operators** | `DevTools` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/dx-clock.html) |
 | **Douyin Mini-Station Interactive Game Template Generator** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/douyin-mini-station-game-template-generator.html) |
 | **Token Vesting Cliff & Linear Unlock Schedule Calculator** | `DeFi` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/defi-token-vesting-cliff-schedule-calculator.html) |
 | **Stablecoin Depeg Probability & Historical Stress Test Calculator** | `DeFi` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/defi-stablecoin-peg-depeg-historical-probabi.html) |
+| **DeFi Protocol Risk Matrix - 跨协议集成风险评分卡** | `DeFi` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/defi-protocol-risk-matrix.html) |
 | **Perpetual Funding Rate PnL Calculator** | `DeFi` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/defi-perpetual-funding-rate-pnl-profit-calcu.html) |
 | **Perpetual Funding Rate & PnL Simulator** | `DeFi` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/defi-perpetual-funding-rate-pnl-prediction-s.html) |
 | **Perpetual Funding Rate PnL & Net Yield Calculator** | `DeFi` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/defi-perpetual-funding-rate-pnl-calculator.html) |
@@ -733,10 +736,12 @@
 | **AI Agent Token Cost Per User Journey Mapper & Optimizer** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/ai-agent-token-cost-per-user-journey-mapper.html) |
 | **AI Agent Token Cost Calculator – Compare OpenAI, Anthropic & Gemini API Pricing** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/ai-agent-token-cost-calculator-openai-anthro.html) |
 | **AI Agent Skill Monetization Calculator & Pricing Simulator** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/ai-agent-skill-monetization-calculator.html) |
+| **AI Agent Sandbox Resource Estimator - Size Your Agent Fleet** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/ai-agent-sandbox-estimator.html) |
 | **AI Agent Revenue Model Picker & Monetization Simulator** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/ai-agent-revenue-model-picker.html) |
 | **AI Agent Revenue Case Study Extractor & Monetization Model Analyzer** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/ai-agent-revenue-case-study-extractor.html) |
 | **AI Agent Refusal-Switch Cost Savings Estimator** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/ai-agent-refusal-switch-cost-savings-estimator.html) |
 | **AI Agent Refusal Switch Cost Calculator** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/ai-agent-refusal-switch-cost-calculator.html) |
+| **AI Agent Refusal Pattern Analyzer & Fallback Config Generator** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/ai-agent-refusal-pattern-analyzer.html) |
 | **AI Agent Refusal Fallback Router Config Generator** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/ai-agent-refusal-fallback-router-config-generato.html) |
 | **AI Agent Refusal Fallback Cost Optimizer** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/ai-agent-refusal-fallback-cost-optimizer.html) |
 | **AI Agent Prompt Injection Tester & Vulnerability Scanner** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/ai-agent-prompt-injection-tester.html) |
@@ -768,7 +773,7 @@
 | **AI Agent Memory Graph Visualizer** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/agent-memory-visualizer.html) |
 | **AI Agent Capability Matcher - Find Compatible Agent Pairs** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/agent-capability-matcher.html) |
 
-## 深度安全研究与 AI 自动化变现蓝图（已发布 967 篇）
+## 深度安全研究与 AI 自动化变现蓝图（已发布 972 篇）
 - **[Zero-KYC GitHub Bounty Winning Playbook: From Discovery to Payout](https://shah-limon.github.io/devcrypto-hub/articles/zero-kyc-github-bounty-winning-playbook-2026.html)** (`Monetization`) — Automate GitHub bounty discovery, scoring, claiming, PR delivery, and Permit2 payouts on Ubiquity/Opire — zero KYC, $0 startup, 3% end-to-end conversion.
 - **[Zero-KYC GitHub Bounty Winning Playbook 2026 (Updated)](https://shah-limon.github.io/devcrypto-hub/articles/zero-kyc-github-bounty-winning-playbook-2026-upd.html)** (`Monetization`) — Step-by-step guide to claim UbiquityOS and other on-chain USD bounties via Permit2, including PR templates, time-boxing, and payout verification.
 - **[Zero-KYC GitHub Bounty PR Execution Playbook: From Scan to Permit2 Claim in 4 Hours](https://shah-limon.github.io/devcrypto-hub/articles/zero-kyc-bounty-pr-execution-playbook-2026.html)** (`Monetization`) — Code-rich walkthrough: (1) filter issues by 'Price: X USD' + 'Time: <1 Day' + unassigned via GitHub API query, (2) clone + reproduce + minimal diff, (3) PR template with issue link and test evidence, (4) Permit2 on-chain claim flow with exact contract calls and gas estimates, (5) dedup cache to avoid rescanning same 16 bounties. Include runnable script snippets for scan, rank, and claim.

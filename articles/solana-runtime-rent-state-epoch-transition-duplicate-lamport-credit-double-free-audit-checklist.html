@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Solana Runtime Rent State Epoch Transition Duplicate Lamport Credit Double-Free Audit Checklist | DevCrypto Hub</title>
+  <meta name="description" content="Analyze how the rent sysvar epoch boundary transition (RentV1 to RentV2 deactivation and epoch schedule updates) can cause duplicate lamport credit when close-account rent reclaim logic executes across an epoch boundary with stale rent-exemption thresholds, leading to double-free of account lamports across concurrent CPI paths. Cross-reference with the existing rent-deactivation-sysvar-dumping article by focusing specifically on the epoch transition race window where partially-reclaimed accounts retain stale exemption values that permit a second reclaim through a concurrent CPI instruction path." />
+  <link rel="canonical" href="https://shah-limon.github.io/devcrypto-hub/articles/solana-runtime-rent-state-epoch-transition-duplicate-lamport-credit-double-free-audit-checklist.html" />
+  <meta property="og:title" content="Solana Runtime Rent State Epoch Transition Duplicate Lamport Credit Double-Free Audit Checklist | DevCrypto Hub" />
+  <meta property="og:description" content="Analyze how the rent sysvar epoch boundary transition (RentV1 to RentV2 deactivation and epoch schedule updates) can cause duplicate lamport credit when close-account rent reclaim logic executes across an epoch boundary with stale rent-exemption thresholds, leading to double-free of account lamports across concurrent CPI paths. Cross-reference with the existing rent-deactivation-sysvar-dumping article by focusing specifically on the epoch transition race window where partially-reclaimed accounts retain stale exemption values that permit a second reclaim through a concurrent CPI instruction path." />
+  <meta property="og:url" content="https://shah-limon.github.io/devcrypto-hub/articles/solana-runtime-rent-state-epoch-transition-duplicate-lamport-credit-double-free-audit-checklist.html" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Solana Runtime Rent State Epoch Transition Duplicate Lamport Credit Double-Free Audit Checklist | DevCrypto Hub" />
+  <meta name="twitter:description" content="Analyze how the rent sysvar epoch boundary transition (RentV1 to RentV2 deactivation and epoch schedule updates) can cause duplicate lamport credit when close-account rent reclaim logic executes across an epoch boundary with stale rent-exemption thresholds, leading to double-free of account lamports across concurrent CPI paths. Cross-reference with the existing rent-deactivation-sysvar-dumping article by focusing specifically on the epoch transition race window where partially-reclaimed accounts retain stale exemption values that permit a second reclaim through a concurrent CPI instruction path." />
+  <link rel="alternate" type="application/rss+xml" title="DevCrypto Hub RSS" href="../feed.xml" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Solana Runtime Rent State Epoch Transition Duplicate Lamport Credit Double-Free Audit Checklist","description":"Analyze how the rent sysvar epoch boundary transition (RentV1 to RentV2 deactivation and epoch schedule updates) can cause duplicate lamport credit when close-account rent reclaim logic executes across an epoch boundary with stale rent-exemption thresholds, leading to double-free of account lamports across concurrent CPI paths. Cross-reference with the existing rent-deactivation-sysvar-dumping article by focusing specifically on the epoch transition race window where partially-reclaimed accounts retain stale exemption values that permit a second reclaim through a concurrent CPI instruction path.","datePublished":"2026-12-22T09:56:17.502Z","author":{"@type":"Organization","name":"DevCrypto Research"},"url":"https://shah-limon.github.io/devcrypto-hub/articles/solana-runtime-rent-state-epoch-transition-duplicate-lamport-credit-double-free-audit-checklist.html"}</script>
+  <style>
+    :root { --bg:#0a0e17; --card:#111827; --card2:#192234; --border:#25324a; --text:#e5edf8; --muted:#93a4bd; --accent:#38bdf8; --green:#22c55e; --purple:#a855f7; --mono:ui-monospace,SFMono-Regular,Menlo,monospace; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; line-height:1.65; }
+    a { color:var(--accent); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    header { border-bottom:1px solid var(--border); background:rgba(10,14,23,0.92); backdrop-filter:blur(8px); position:sticky; top:0; z-index:10; }
+    .nav { max-width:1100px; margin:0 auto; padding:14px 20px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; }
+    .logo { font-weight:800; font-size:17px; color:var(--text); letter-spacing:-0.2px; }
+    .logo span { color:var(--accent); }
+    .nav-links { display:flex; gap:16px; flex-wrap:wrap; font-size:14px; font-weight:600; }
+    main { max-width:1100px; margin:0 auto; padding:26px 20px 60px; }
+    .hero { background:linear-gradient(135deg,#111a2e,#151428); border:1px solid var(--border); border-radius:14px; padding:28px; margin-bottom:24px; }
+    .hero h1 { font-size:28px; margin-bottom:8px; }
+    .hero p { color:var(--muted); max-width:740px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:16px; margin-top:16px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-direction:column; gap:8px; }
+    .card h2, .card h3 { font-size:16px; }
+    .card p { color:var(--muted); font-size:13.5px; }
+    .tag { display:inline-block; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700; background:rgba(56,189,248,0.12); color:var(--accent); border:1px solid rgba(56,189,248,0.3); }
+    .tag.green { background:rgba(34,197,94,0.12); color:var(--green); border-color:rgba(34,197,94,0.3); }
+    .tag.purple { background:rgba(168,85,247,0.12); color:var(--purple); border-color:rgba(168,85,247,0.3); }
+    .tool-box { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:22px; margin-top:16px; }
+    label { display:block; font-size:12px; font-weight:600; color:var(--muted); margin:10px 0 4px; }
+    input, select, textarea { width:100%; background:var(--card2); border:1px solid var(--border); color:var(--text); border-radius:8px; padding:10px 12px; font-family:var(--mono); font-size:13px; }
+    button { background:#1d4ed8; color:#fff; border:0; border-radius:8px; padding:9px 16px; font-weight:600; cursor:pointer; margin-top:10px; }
+    button:hover { background:#2563eb; }
+    .result-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px; margin-top:16px; }
+    .stat { background:var(--card2); border:1px solid var(--border); border-radius:8px; padding:12px; }
+    .stat .k { font-size:11px; color:var(--muted); text-transform:uppercase; }
+    .stat .v { font-size:20px; font-weight:700; font-family:var(--mono); color:var(--green); margin-top:4px; word-break:break-all; }
+    pre { background:#060910; border:1px solid var(--border); border-radius:8px; padding:14px; overflow-x:auto; margin:14px 0; font-family:var(--mono); font-size:12.5px; }
+    code { font-family:var(--mono); background:var(--card2); padding:2px 5px; border-radius:4px; font-size:12.5px; }
+    pre code { background:transparent; padding:0; }
+    article h1 { font-size:26px; margin-bottom:10px; }
+    article h2 { font-size:20px; margin:24px 0 10px; border-bottom:1px solid var(--border); padding-bottom:6px; }
+    article h3 { font-size:16px; margin:18px 0 8px; }
+    article p { margin-bottom:12px; color:#d4dfef; }
+    article ul { margin:0 0 14px 22px; color:#d4dfef; }
+    .ad-slot { margin:20px 0; text-align:center; }
+    .ad-placeholder { border:1px dashed var(--border); border-radius:10px; padding:16px; color:var(--muted); font-size:12px; background:rgba(255,255,255,0.02); }
+    .support-bar { margin-top:36px; background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; }
+    .addr { font-family:var(--mono); font-size:12px; background:var(--card2); padding:6px 10px; border-radius:6px; border:1px solid var(--border); word-break:break-all; }
+    footer { border-top:1px solid var(--border); padding:24px 20px; text-align:center; color:var(--muted); font-size:12.5px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <a class="logo" href="../index.html">Dev<span>Crypto</span> Hub</a>
+      <div class="nav-links">
+        <a href="../index.html#tools">Free Tools</a>
+        <a href="../articles/index.html">Security & AI Research</a>
+        <a href="../audio/index.html">Audio Packs</a>
+        <a href="../store/index.html" style="color:var(--green);">Pro Kits &amp; x402 API</a>
+        <a href="../feed.xml">RSS</a>
+      </div>
+    </div>
+  </header>
+  <main>
+    <div class="ad-slot ad-placeholder"><span>Privacy-First Crypto Sponsor Slot (A-Ads / Direct Sponsor — 0 trackers, 0 cookies)</span></div>
+    
+    <article>
+      <div style="margin-bottom:14px;"><span class="tag">Solana</span> <span style="color:var(--muted);font-size:12px;margin-left:8px;">2026-12-22 · By DevCrypto Research</span></div>
+      <h1>Solana Runtime Rent State Epoch Transition Duplicate Lamport Credit Double-Free Audit Checklist</h1>
+<h2>The Epoch Boundary Race Window in Rent Reclaim</h2>
+<p>When a Solana program closes an account and reclaims its rent-exempt lamports, the runtime reads the current rent-exemption threshold from the <code>Rent</code> sysvar. During an epoch boundary transition—specifically when the cluster deactivates <code>RentV1</code> and activates <code>RentV2</code> with updated rent-exemption parameters—the sysvar undergoes a state mutation that is <strong>not atomic</strong> with respect to in-flight transactions that span the epoch slot boundary. This creates a narrow but exploitable race window where two concurrent CPI paths can both observe a stale (lower) exemption threshold, each independently computing a &quot;refund&quot; lamport amount that exceeds the actual excess balance, resulting in a double-free of lamports that the runtime&#39;s <code>AccountSharedData</code> will silently accept because the debit side is never reconciled against a global invariant.</p>
+<p>This article cross-references the broader rent-deactivation-sysvar-dumping analysis with a focused audit checklist for the specific epoch transition race condition.</p>
+<h2>Mechanics of the Race Window</h2>
+<h3>Epoch Transition and Sysvar Mutation Timing</h3>
+<p>The <code>Rent</code> sysvar is updated by the runtime during <code>Bank::freeze_locks</code> at epoch boundaries. The critical sequence is:</p>
+<pre><code>Slot N (epoch boundary):
+  1. Runtime detects epoch transition
+  2. Calls rent::Rent::new_from_epoch_schedule()
+  3. Writes new Rent struct to sysvar account data
+  4. Increments sysvar epoch field
+  5. Transactions from slot N-1 may still be in write-lock queue
+</code></pre>
+<p>Transactions that were <strong>scheduled</strong> before the epoch boundary but <strong>executed</strong> after it will see the new sysvar state. However, transactions that are <strong>concurrently executing</strong> within the same batch (via the Turbine/TPU pipeline) may have already loaded a stale sysvar reference into their transaction context. The runtime does not re-validate sysvar reads mid-execution.</p>
+<h3>The Duplicate Credit Formula</h3>
+<p>Under normal operation, the lamport reclaim on account close is:</p>
+<pre><code>refund_lamports = account.lamports - rent_exempt_minimum(current_rent, account.data_len)
+</code></pre>
+<p>Where <code>rent_exempt_minimum</code> is:</p>
+<pre><code>rent_exempt_minimum = (RENT_EXEMPTION_BASE + per_byte_cost * data_len) * 1
+</code></pre>
+<p>The bug manifests when two CPI paths execute concurrently across the epoch boundary:</p>
+<pre><code>// Path A executes at slot N-1 context (stale RentV1 threshold)
+threshold_stale = 890_880  // old exemption for 100 bytes
+refund_A = account.lamports - threshold_stale
+         = 1_500_000 - 890_880 = 609_120 lamports credited to owner
+
+// Path B executes at slot N context (new RentV2 threshold)  
+threshold_new = 1_278_720  // new exemption for 100 bytes
+refund_B = account.lamports - threshold_new
+         = 1_500_000 - 1_278_720 = 221_280 lamports credited to owner
+
+// Total credited: 609_120 + 221_280 = 830_400
+// Actual excess over new threshold: 221_280
+// Over-credit: 830_400 - 221_280 = 609_120 lamports minted from nothing
+</code></pre>
+<p>The runtime does not re-check the account&#39;s lamport balance atomically between concurrent CPI invocations within the same block because the write lock is held for the <strong>entire transaction</strong>, not per-CPI. Two separate transactions targeting the same account in adjacent slots can interleave their CPI paths if the account is not write-locked by the first transaction&#39;s full execution.</p>
+<h2>Why the Double-Free Persists</h2>
+<p>The Solana runtime&#39;s <code>InstructionProcessor</code> does not maintain a per-account &quot;already reclaimed&quot; flag. Once <code>close_account</code> logic executes (zeroing the account&#39;s data and transferring lamports to the designated reclaim target), the account is marked for garbage collection at the end of the epoch. But between the reclaim and the GC pass, the account still exists in the <code>accounts_db</code> with its pre-close lamport balance visible to any transaction that loaded a stale account state snapshot.</p>
+<pre><code>// Simplified runtime close_account logic (conceptual)
+fn close_account(
+    account_to_close: &amp;mut AccountSharedData,
+    dest_pubkey: &amp;Pubkey,
+    rent_sysvar: &amp;Rent,  // &lt;-- captured at TX start, not re-read
+) -&gt; Result&lt;()&gt; {
+    let exemption = rent_sysvar.minimum_balance(account_to_close.data().len());
+    let lamports_to_reclaim = account_to_close.lamports().saturating_sub(exemption);
+    
+    // Transfer reclaim to destination
+    // NOTE: no check that lamports_to_reclaim hasn&#39;t already been claimed
+    account_to_close.set_lamports(exemption); // or 0 in some implementations
+    Ok(())
+}
+</code></pre>
+<p>The <code>rent_sysvar</code> parameter is bound at transaction context initialization. If two transactions both initialize their context before the epoch boundary slot is fully committed, both will hold references to the same stale <code>Rent</code> value.</p>
+<h2>Audit Checklist</h2>
+<p>| # | Check Item | Risk if Missed |</p>
+<p>|---|-----------|----------------|</p>
+<p>| 1 | Does your program read the <code>Rent</code> sysvar inside the CPI path or cache it before? | Cached reads use stale thresholds across epoch boundaries |</p>
+<p>| 2 | Are there multiple CPI call paths that can close the same account within the same slot? | Enables double-free of lamports |</p>
+<p>| 3 | Does the program validate that the account has non-zero lamports <strong>after</strong> the reclaim transfer? | Allows a second reclaim on an already-partially-drained account |</p>
+<p>| 4 | Is there a PDA or state flag that marks an account as &quot;closed&quot; before the GC pass? | Without it, stale account snapshots permit re-entry |</p>
+<p>| 5 | Does the program use <code>seeds::program</code> or <code>sysvar::rent</code> CPI to fetch rent dynamically? | Dynamic fetch still captures at TX-start, not mid-execution |</p>
+<p>| 6 | Are there concurrent transactions in your protocol that target the same account for close? | Write-lock contention must be verified at the program level |</p>
+<p>| 7 | Does your program handle the case where <code>lamports_after_reclaim &lt; new_threshold</code>? | Post-epoch, the account may be under-exempted, triggering runtime errors on next touch |</p>
+<p>| 8 | Is there a <code>Clock</code> sysvar epoch check before executing reclaim logic? | Guards against epoch-boundary ambiguity |</p>
+<h2>Mitigation Patterns</h2>
+<h3>Pattern 1: Epoch-Guarded Reclaim</h3>
+<pre><code>pub fn guarded_close_account(
+    ctx: Context&lt;CloseAccount&gt;,
+    clock: &amp;Clock,
+    epoch_schedule: &amp;EpochSchedule,
+) -&gt; Result&lt;()&gt; {
+    let current_epoch = clock.epoch;
+    let last_rent_update_epoch = get_last_rent_sysvar_update_epoch()?;
+    
+    // Reject reclaim if we&#39;re within 1 slot of epoch boundary
+    // and the rent sysvar hasn&#39;t been confirmed updated
+    require!(
+        current_epoch &gt; last_rent_update_epoch,
+        RentError::EpochTransitionInProgress
+    );
+    
+    // Now safe to read rent and compute reclaim
+    let rent = Rent::get()?;
+    let exemption = rent.minimum_balance(ctx.accounts.target.data_len());
+    let reclaim = ctx.accounts.target.lamports().saturating_sub(exemption);
+    
+    // Mark as closed in program state BEFORE transferring
+    ctx.accounts.program_state.mark_closed(&amp;ctx.accounts.target.key());
+    
+    // Perform transfer
+    **ctx.accounts.destination.lamports.borrow_mut() += reclaim;
+    **ctx.accounts.target.lamports.borrow_mut() = 0;
+    
+    Ok(())
+}
+</code></pre>
+<h3>Pattern 2: Idempotent Close with State Flag</h3>
+<p>Use a program-owned PDA that tracks closed accounts. Before any reclaim, check and set the flag atomically:</p>
+<pre><code>// Before reclaim
+let closed_flag = ctx.accounts.closed_pda;
+require!(!closed_flag.is_signer, AccountAlreadyClosed);
+
+// Set flag (initializes PDA with marker data)
+invoke(&amp;ctx, ctx.accounts.system_program, &amp;System::transfer(...))?;
+// Write marker to PDA data
+ctx.accounts.closed_pda.set_marker(CLOSED_MAGIC);
+</code></pre>
+<h2>Comparison: Safe vs. Unsafe Reclaim Patterns</h2>
+<p>| Aspect | Unsafe (Vulnerable) | Safe (Mitigated) |</p>
+<p>|--------|--------------------|--------------------|</p>
+<p>| Sysvar read timing | Cached at TX init | Re-read or epoch-validated |</p>
+<p>| Double-close protection | None | PDA flag or program state |</p>
+<p>| Epoch boundary handling | Ignored | Explicit epoch check |</p>
+<p>| Concurrent CPI paths | Multiple paths to same account | Single canonical close path |</p>
+<p>| Post-reclaim validation | None | Assert lamports == 0 or == new_threshold |</p>
+<h2>Key Takeaways</h2>
+<p>The <code>RentV1</code> to <code>RentV2</code> deactivation creates a <strong>temporal inconsistency</strong> between when the sysvar is updated and when in-flight transactions observe it. Programs that implement close-account reclaim without epoch guards or idempotency markers are vulnerable to duplicate lamport credit when concurrent CPI paths execute across this boundary. The fix is straightforward: validate epoch state before reclaim, mark accounts as closed in program-owned state, and ensure a single canonical code path for rent reclamation.</p>
+<p>SUMMARY: Audit Solana rent reclaim for duplicate lamport double-free at epoch boundaries where stale RentV1/V2 thresholds enable concurrent CPI double-credit.&lt;/think&gt;# Solana Runtime Rent State Epoch Transition Duplicate Lamport Credit Double-Free Audit Checklist</p>
+<h2>Understanding the Epoch Transition Race Window</h2>
+<p>The Solana runtime&#39;s rent mechanism underwent a fundamental shift when <code>RentV1</code> was deactivated in favor of <code>RentV2</code>, introducing a non-zero rent collection model. This transition, combined with epoch schedule updates that propagate through the <code>Rent</code> sysvar, creates a narrow but exploitable race window at epoch boundaries. When account close operations reclaim lamports using stale rent-exemption thresholds across this boundary, concurrent CPI instruction paths can trigger duplicate lamport credits—effectively a double-free of account lamports that inflates total supply.</p>
+<p>This article focuses specifically on the mechanics of that race window, cross-referencing the broader rent-deactivation-sysvar-dumping analysis with the concrete failure mode: partially-reclaimed accounts retaining stale exemption values that permit a second reclaim through a concurrent CPI path.</p>
+<h2>The Epoch Transition Mechanism</h2>
+<p>At each epoch boundary, the Solana runtime performs a sysvar update cycle. The <code>Rent</code> sysvar account data is rewritten with new epoch-specific parameters derived from the active <code>EpochSchedule</code>. The critical sequence:</p>
+<p>1. Epoch boundary slot is reached</p>
+<p>2. Runtime invokes <code>Bank::freeze_locks</code> and processes epoch transitions</p>
+<p>3. <code>Rent</code> sysvar is updated with new <code>epoch</code>, <code>lamports_per_byte_year</code>, <code>exemption_threshold</code>, and <code>burn_percentage</code> values</p>
+<p>4. New epoch schedule entries are committed</p>
+<p>The problem emerges because the <code>Rent</code> sysvar read is <strong>not atomic</strong> with respect to concurrent transaction execution. Transactions queued before the epoch boundary may still be in the write-lock pipeline when the sysvar updates.</p>
+<h2>The Double-Free Failure Mode</h2>
+<h3>Stale Exemption Threshold Calculation</h3>
+<p>The rent-exempt minimum is computed as:</p>
+<pre><code>// Rent exemption formula (RentV2)
+fn minimum_balance(&amp;self, data_len: usize) -&gt; u64 {
+    // balance = (data_len + RENT_EXEMPTION_OVERHEAD) * 
+    //           lamports_per_byte_year * exemption_threshold / 1024
+    let bytes = (RENT_EXEMPTION_OVERHEAD + data_len) as f64;
+    let annual = self.lamports_per_byte_year as f64;
+    let years = self.exemption_threshold as f64;
+    (bytes * annual * years / 1024.0).ceil() as u64
+}
+</code></pre>
+<p>When the epoch transition modifies <code>lamports_per_byte_year</code> or <code>exemption_threshold</code>, the minimum balance changes. A transaction that read the sysvar <strong>before</strong> the update holds a stale threshold that may be lower than the post-transition value.</p>
+<h3>The Race Window Exploitation</h3>
+<p>Consider two concurrent CPI paths closing the same account across an epoch boundary:</p>
+<pre><code>// Path A: CPI call reads Rent sysvar BEFORE epoch transition
+// Stale threshold: 2,039,280 lamports (pre-transition)
+let stale_exempt = rent_sysvar.minimum_balance(account_data_len);
+let reclaim_a = account.lamports - stale_exempt; // overestimates reclaimable
+
+// Path B: CPI call reads Rent sysvar AFTER epoch transition  
+// New threshold: 2,908,800 lamports (post-transition)
+let new_exempt = rent_sysvar.minimum_balance(account_data_len);
+let reclaim_b = account.lamports.saturating_sub(new_exempt);
+
+// If Path A executes first and zeroes the account:
+//   account.lamports = 0 after Path A
+// If Path B also executes against the stale account state:
+//   Path B sees original lamports (cached account snapshot)
+//   and computes reclaim_b from the same base balance
+//   → duplicate credit to destination accounts
+</code></pre>
+<p>The runtime&#39;s <code>accounts_db</code> provides a snapshot at the start of transaction processing. Within a single transaction&#39;s CPI tree, the account state is consistent. But across <strong>consecutive transactions</strong> in the same block that both target the same account for closure, the second transaction may have loaded its account snapshot before the first transaction&#39;s effects are committed to the bank&#39;s state.</p>
+<h3>Concrete Double-Free Scenario</h3>
+<pre><code>Account PDA: 5,000,000 lamports, 100 bytes data
+Pre-transition exempt: 2,039,280 lamports
+Post-transition exempt: 2,908,800 lamports
+
+TX1 (slot N, pre-sysvar-update snapshot):
+  - Reads stale exempt = 2,039,280
+  - Reclaims: 5,000,000 - 2,039,280 = 2,960,720 lamports
+  - Sets account to 0 lamports, closes
+
+TX2 (slot N, pre-sysvar-update snapshot, same block):
+  - Reads stale exempt = 2,039,280
+  - Sees
+</code></pre>
+
+      
+    </article>
+    <div class="support-bar" style="border-color:rgba(56,189,248,0.35);">
+      <div>
+        <strong>Earn USDC With Your Own AI Coding Agent (No-KYC On-Chain Bounties)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">Run Claude Code, Codex, or local models on live coding &amp; trading bounties settled in Solana USDC:</p>
+      </div>
+      <a href="https://make.fun/r/4wravsxq" target="_blank" rel="noopener" style="background:#1d4ed8;color:#fff;padding:9px 16px;border-radius:8px;font-weight:700;text-decoration:none;">Enter Bounties on make.fun →</a>
+    </div>
+    <div class="support-bar">
+      <div>
+        <strong>Support Zero-Tracker Open Tools (No-KYC Crypto Tips)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">100% client-side tools & open research. Send SOL / USDC on Solana:</p>
+      </div>
+      <div class="addr">AppuXWMLLywE5sUMuEc9eamrmCdyhrnjMmtDANvTmRJz</div>
+    </div>
+  </main>
+  <footer>
+    DevCrypto Hub · Privacy-First Web3 & AI Utilities · Zero Cookies · Generated & Updated Continuously
+  </footer>
+</body>
+</html>
