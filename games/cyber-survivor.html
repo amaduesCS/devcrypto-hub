@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Cyber Swarm Survivor — Free HTML5 Roguelite Arcade | DevCrypto Games</title>
+<meta name="description" content="Survive endless neon drone waves in this fast 60fps HTML5 Vampire-Survivors roguelite with auto-fire upgrades, boss waves, and WebAudio SFX.">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;user-select:none;}
+body{background:#050811;color:#f1f5f9;font-family:system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;min-height:100vh;padding:12px;}
+.hud{width:100%;max-width:720px;display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-size:13px;gap:8px;flex-wrap:wrap;}
+.hud a{color:#38bdf8;text-decoration:none;font-weight:700;}
+.pills{display:flex;gap:8px;flex-wrap:wrap;}
+.pill{background:#111827;border:1px solid #1e293b;padding:4px 10px;border-radius:8px;font-weight:700;}
+.wrap{position:relative;width:100%;max-width:720px;aspect-ratio:16/10;border:2px solid #1e3a5f;border-radius:14px;overflow:hidden;box-shadow:0 20px 50px rgba(0,0,0,.6);background:#070d1c;}
+canvas{width:100%;height:100%;display:block;touch-action:none;}
+.modal{position:absolute;inset:0;background:rgba(5,8,17,.88);display:none;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:20px;text-align:center;backdrop-filter:blur(4px);}
+.modal.show{display:flex;}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;width:100%;max-width:560px;}
+.card{background:#111c33;border:1px solid #334155;border-radius:12px;padding:14px;cursor:pointer;transition:.15s;text-align:left;}
+.card:hover{border-color:#38bdf8;transform:translateY(-2px);background:#162442;}
+.card b{color:#38bdf8;display:block;margin-bottom:4px;font-size:14px;}
+.card small{color:#94a3b8;font-size:12px;}
+button{background:linear-gradient(90deg,#0284c7,#7c3aed);border:none;color:#fff;padding:10px 24px;border-radius:10px;font-weight:800;cursor:pointer;font-size:14px;}
+.foot{margin-top:10px;font-size:12px;color:#94a3b8;display:flex;gap:14px;flex-wrap:wrap;justify-content:center;}
+.foot a{color:#22c55e;font-weight:700;text-decoration:none;}
+</style>
+</head>
+<body>
+<div class="hud">
+  <a href="index.html">← All Games</a>
+  <div class="pills">
+    <span class="pill">HP <b id="hp" style="color:#22c55e">100</b></span>
+    <span class="pill">LVL <b id="lvl" style="color:#38bdf8">1</b></span>
+    <span class="pill">KILLS <b id="kills" style="color:#f472b6">0</b></span>
+    <span class="pill">TIME <b id="time">0:00</b></span>
+    <span class="pill">BEST <b id="best" style="color:#facc15">0</b></span>
+  </div>
+</div>
+<div class="wrap">
+  <canvas id="c" width="720" height="450"></canvas>
+  <div id="lvlModal" class="modal">
+    <h2 style="color:#38bdf8;">LEVEL UP! Choose Upgrade</h2>
+    <div id="cards" class="cards"></div>
+  </div>
+  <div id="overModal" class="modal show">
+    <h1 id="overTitle" style="font-size:28px;background:linear-gradient(90deg,#38bdf8,#f472b6);-webkit-background-clip:text;-webkit-text-fill-color:transparent;">CYBER SWARM SURVIVOR</h1>
+    <p id="overSub" style="color:#94a3b8;max-width:440px;">Move with WASD / Arrows or drag on touch screen. Your plasma turrets fire automatically — collect XP gems and survive the boss waves!</p>
+    <button id="startBtn">LAUNCH MISSION</button>
+  </div>
+</div>
+<div class="foot">
+  <span>WASD / Arrows / Touch Drag · Zero Trackers</span>
+  <a href="https://ourano.us/devcrypto/store/" target="_blank">Get Commercial Source Kit →</a>
+  <a href="https://make.fun/r/4wravsxq" target="_blank">Earn USDC AI Bounties →</a>
+</div>
+<script>
+const cv=document.getElementById('c'),g=cv.getContext('2d'),W=720,H=450;
+const hpEl=document.getElementById('hp'),lvlEl=document.getElementById('lvl'),kEl=document.getElementById('kills'),tEl=document.getElementById('time'),bEl=document.getElementById('best');
+const lvlM=document.getElementById('lvlModal'),cardsEl=document.getElementById('cards'),overM=document.getElementById('overModal'),overT=document.getElementById('overTitle'),overS=document.getElementById('overSub');
+let best=Number(localStorage.getItem('cyber_surv_best')||0);bEl.textContent=best;
+let state=null,keys={},ptr=null,actx=null;
+function tone(f,d=0.05,t='square'){try{if(!actx)actx=new(window.AudioContext||window.webkitAudioContext)();const o=actx.createOscillator(),gn=actx.createGain();o.type=t;o.frequency.value=f;gn.gain.setValueAtTime(0.04,actx.currentTime);gn.gain.exponentialRampToValueAtTime(0.001,actx.currentTime+d);o.connect(gn);gn.connect(actx.destination);o.start();o.stop(actx.currentTime+d);}catch{}}
+const UPGRADES=[
+  {name:'Multi-Barrel',desc:'+1 plasma bolt per volley',apply:p=>p.bolts++},
+  {name:'Overclock Fire',desc:'22% faster fire rate',apply:p=>p.fireDelay=Math.max(7,p.fireDelay*0.78)},
+  {name:'Hyper Core',desc:'+35% bolt damage & pierce',apply:p=>{p.dmg+=14;p.pierce++;}},
+  {name:'Orbital Shield',desc:'Adds spinning defense drone',apply:p=>p.orbs++},
+  {name:'Nano Repair',desc:'+35 HP & +15% move speed',apply:p=>{p.hp=Math.min(p.maxHp,p.hp+35);p.spd=Math.min(5.2,p.spd+0.45);}},
+  {name:'Magnet Field',desc:'+60% XP pickup radius',apply:p=>p.mag+=35},
+];
+function reset(){
+  state={running:true,paused:false,tick:0,kills:0,p:{x:W/2,y:H/2,hp:100,maxHp:100,spd:2.9,lvl:1,xp:0,nextXp:8,bolts:1,fireDelay:26,cd:0,dmg:22,pierce:1,orbs:0,mag:55,inv:0},enemies:[],bullets:[],gems:[],parts:[]};
+  overM.classList.remove('show');lvlM.classList.remove('show');
+}
+function spawnEnemy(boss=false){
+  const side=Math.floor(Math.random()*4);
+  let x=side===0?0:side===1?W:Math.random()*W,y=side===2?0:side===3?H:Math.random()*H;
+  const scale=1+state.tick/2200;
+  state.enemies.push({x,y,r:boss?22:10+Math.random()*5,hp:(boss?220:26)*scale,maxHp:(boss?220:26)*scale,spd:(boss?1.15:1.1+Math.random()*0.65)*Math.min(1.8,1+state.tick/6000),boss,col:boss?'#facc15':Math.random()<0.3?'#f472b6':'#fb7185'});
+}
+function showLevelUp(){
+  state.paused=true;cardsEl.innerHTML='';
+  const picks=[...UPGRADES].sort(()=>Math.random()-0.5).slice(0,3);
+  picks.forEach(u=>{const d=document.createElement('div');d.className='card';d.innerHTML=`<b>${u.name}</b><small>${u.desc}</small>`;d.onclick=()=>{u.apply(state.p);lvlM.classList.remove('show');state.paused=false;tone(660,0.12,'triangle');};cardsEl.appendChild(d);});
+  lvlM.classList.add('show');tone(520,0.16,'sine');
+}
+function boom(x,y,col,n=8){for(let i=0;i<n;i++){const a=Math.random()*Math.PI*2,s=1+Math.random()*3;state.parts.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:22,col});}}
+function step(){
+  requestAnimationFrame(step);
+  if(!state||!state.running||state.paused)return;
+  const p=state.p;state.tick++;
+  // Move
+  let mx=(keys.ArrowRight||keys.d||keys.D?1:0)-(keys.ArrowLeft||keys.a||keys.A?1:0);
+  let my=(keys.ArrowDown||keys.s||keys.S?1:0)-(keys.ArrowUp||keys.w||keys.W?1:0);
+  if(ptr){const dx=ptr.x-p.x,dy=ptr.y-p.y,d=Math.hypot(dx,dy);if(d>12){mx=dx/d;my=dy/d;}}
+  const ml=Math.hypot(mx,my)||1;p.x=Math.max(14,Math.min(W-14,p.x+(mx/ml)*p.spd));p.y=Math.max(14,Math.min(H-14,p.y+(my/ml)*p.spd));
+  if(p.inv>0)p.inv--;
+  // Spawn waves
+  const rate=Math.max(14,55-Math.floor(state.tick/180));
+  if(state.tick%rate===0)spawnEnemy(false);
+  if(state.tick%900===0)spawnEnemy(true);
+  // Auto-fire at nearest enemy
+  p.cd--;
+  if(p.cd<=0&&state.enemies.length){
+    let near=state.enemies[0],bd=1e9;
+    for(const e of state.enemies){const d=Math.hypot(e.x-p.x,e.y-p.y);if(d<bd){bd=d;near=e;}}
+    const baseA=Math.atan2(near.y-p.y,near.x-p.x);
+    for(let i=0;i<p.bolts;i++){
+      const a=baseA+(i-(p.bolts-1)/2)*0.16;
+      state.bullets.push({x:p.x,y:p.y,vx:Math.cos(a)*7.5,vy:Math.sin(a)*7.5,dmg:p.dmg,pierce:p.pierce,life:70});
+    }
+    p.cd=p.fireDelay;tone(420,0.03,'triangle');
+  }
+  // Bullets
+  for(let i=state.bullets.length-1;i>=0;i--){
+    const b=state.bullets[i];b.x+=b.vx;b.y+=b.vy;b.life--;
+    if(b.life<=0||b.x<0||b.x>W||b.y<0||b.y>H){state.bullets.splice(i,1);continue;}
+    for(let j=state.enemies.length-1;j>=0;j--){
+      const e=state.enemies[j];
+      if(Math.hypot(b.x-e.x,b.y-e.y)<e.r+4){
+        e.hp-=b.dmg;b.pierce--;boom(b.x,b.y,'#38bdf8',3);
+        if(e.hp<=0){state.kills++;boom(e.x,e.y,e.col,e.boss?20:8);state.gems.push({x:e.x,y:e.y,val:e.boss?8:1});state.enemies.splice(j,1);tone(240,0.04,'sine');}
+        if(b.pierce<=0){state.bullets.splice(i,1);break;}
+      }
+    }
+  }
+  // Orbs + enemies
+  for(let j=state.enemies.length-1;j>=0;j--){
+    const e=state.enemies[j],a=Math.atan2(p.y-e.y,p.x-e.x);
+    e.x+=Math.cos(a)*e.spd;e.y+=Math.sin(a)*e.spd;
+    for(let k=0;k<p.orbs;k++){
+      const oa=state.tick*0.07+(k*Math.PI*2/p.orbs),ox=p.x+Math.cos(oa)*46,oy=p.y+Math.sin(oa)*46;
+      if(Math.hypot(ox-e.x,oy-e.y)<e.r+8){e.hp-=2.4;if(e.hp<=0){state.kills++;boom(e.x,e.y,e.col,8);state.gems.push({x:e.x,y:e.y,val:1});state.enemies.splice(j,1);break;}}
+    }
+    if(state.enemies[j]&&Math.hypot(p.x-e.x,p.y-e.y)<e.r+11&&p.inv<=0){
+      p.hp-=e.boss?22:10;p.inv=25;boom(p.x,p.y,'#ef4444',10);tone(110,0.12,'sawtooth');
+      if(p.hp<=0){
+        state.running=false;
+        if(state.kills>best){best=state.kills;localStorage.setItem('cyber_surv_best',best);bEl.textContent=best;}
+        overT.textContent='MISSION ENDED';overS.textContent=`Survived ${Math.floor(state.tick/60)}s · Kills: ${state.kills} · Level: ${p.lvl} (Best: ${best})`;overM.classList.add('show');
+      }
+    }
+  }
+  // XP gems
+  for(let i=state.gems.length-1;i>=0;i--){
+    const gm=state.gems[i],d=Math.hypot(p.x-gm.x,p.y-gm.y);
+    if(d<p.mag){gm.x+=(p.x-gm.x)*0.18;gm.y+=(p.y-gm.y)*0.18;}
+    if(d<15){p.xp+=gm.val;state.gems.splice(i,1);if(p.xp>=p.nextXp){p.xp-=p.nextXp;p.lvl++;p.nextXp=Math.round(p.nextXp*1.45+3);showLevelUp();}}
+  }
+  // Draw
+  g.fillStyle='#070d1c';g.fillRect(0,0,W,H);
+  g.strokeStyle='rgba(56,189,248,0.06)';g.lineWidth=1;
+  for(let x=0;x<W;x+=36){g.beginPath();g.moveTo(x,0);g.lineTo(x,H);g.stroke();}
+  for(let y=0;y<H;y+=36){g.beginPath();g.moveTo(0,y);g.lineTo(W,y);g.stroke();}
+  state.gems.forEach(gm=>{g.fillStyle='#22c55e';g.beginPath();g.arc(gm.x,gm.y,gm.val>1?6:3.5,0,Math.PI*2);g.fill();});
+  state.bullets.forEach(b=>{g.fillStyle='#38bdf8';g.beginPath();g.arc(b.x,b.y,4,0,Math.PI*2);g.fill();});
+  state.enemies.forEach(e=>{g.fillStyle=e.col;g.beginPath();g.arc(e.x,e.y,e.r,0,Math.PI*2);g.fill();if(e.boss){g.fillStyle='#000';g.fillRect(e.x-18,e.y-e.r-8,36,4);g.fillStyle='#facc15';g.fillRect(e.x-18,e.y-e.r-8,36*(e.hp/e.maxHp),4);}});
+  for(let i=state.parts.length-1;i>=0;i--){const pt=state.parts[i];pt.x+=pt.vx;pt.y+=pt.vy;pt.life--;g.fillStyle=pt.col;g.globalAlpha=pt.life/22;g.fillRect(pt.x,pt.y,3,3);g.globalAlpha=1;if(pt.life<=0)state.parts.splice(i,1);}
+  for(let k=0;k<p.orbs;k++){const oa=state.tick*0.07+(k*Math.PI*2/p.orbs);g.fillStyle='#c084fc';g.beginPath();g.arc(p.x+Math.cos(oa)*46,p.y+Math.sin(oa)*46,7,0,Math.PI*2);g.fill();}
+  g.fillStyle=p.inv%4>1?'#fff':'#38bdf8';g.beginPath();g.arc(p.x,p.y,11,0,Math.PI*2);g.fill();
+  g.fillStyle='#1e293b';g.fillRect(0,H-5,W,5);g.fillStyle='#22c55e';g.fillRect(0,H-5,W*(p.xp/p.nextXp),5);
+  hpEl.textContent=Math.max(0,Math.round(p.hp));lvlEl.textContent=p.lvl;kEl.textContent=state.kills;
+  const sec=Math.floor(state.tick/60);tEl.textContent=`${Math.floor(sec/60)}:${String(sec%60).padStart(2,'0')}`;
+}
+document.addEventListener('keydown',e=>{keys[e.key]=true;});document.addEventListener('keyup',e=>{keys[e.key]=false;});
+function setPtr(e){const r=cv.getBoundingClientRect(),t=e.touches?e.touches[0]:e;ptr={x:(t.clientX-r.left)*(W/r.width),y:(t.clientY-r.top)*(H/r.height)};}
+cv.addEventListener('pointerdown',setPtr);cv.addEventListener('pointermove',e=>{if(ptr)setPtr(e);});window.addEventListener('pointerup',()=>{ptr=null;});
+document.getElementById('startBtn').onclick=reset;
+requestAnimationFrame(step);
+</script>
+</body>
+</html>
