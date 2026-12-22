@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NIP-47 WalletConnect + L402 Lightning Paywall Architecture for Zero-KYC Relay-Gated Content Monetization | DevCrypto Hub</title>
+  <meta name="description" content="Build a self-hosted relay-side paywall daemon that intercepts kind-402 event requests, issues short-lived L402 macaroon credentials over NIP-47 WalletConnect for wallet-agnostic Lightning settlement, and proxies gated content (NIP-17 DMs, NIP-73 external IDs) to paying relays without ever touching user identity. Ship it as a Docker-compose one-click deploy that creators point their existing Nostr client at, charge a flat 1% routing fee on sats streamed through the daemon, and monetize the stack itself via a paid NIP-89 advertised handler module on the Nostr marketplace." />
+  <link rel="canonical" href="https://shah-limon.github.io/devcrypto-hub/articles/nostr-nwc-lnurl-paywall-metered-relay-conten.html" />
+  <meta property="og:title" content="NIP-47 WalletConnect + L402 Lightning Paywall Architecture for Zero-KYC Relay-Gated Content Monetization | DevCrypto Hub" />
+  <meta property="og:description" content="Build a self-hosted relay-side paywall daemon that intercepts kind-402 event requests, issues short-lived L402 macaroon credentials over NIP-47 WalletConnect for wallet-agnostic Lightning settlement, and proxies gated content (NIP-17 DMs, NIP-73 external IDs) to paying relays without ever touching user identity. Ship it as a Docker-compose one-click deploy that creators point their existing Nostr client at, charge a flat 1% routing fee on sats streamed through the daemon, and monetize the stack itself via a paid NIP-89 advertised handler module on the Nostr marketplace." />
+  <meta property="og:url" content="https://shah-limon.github.io/devcrypto-hub/articles/nostr-nwc-lnurl-paywall-metered-relay-conten.html" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="NIP-47 WalletConnect + L402 Lightning Paywall Architecture for Zero-KYC Relay-Gated Content Monetization | DevCrypto Hub" />
+  <meta name="twitter:description" content="Build a self-hosted relay-side paywall daemon that intercepts kind-402 event requests, issues short-lived L402 macaroon credentials over NIP-47 WalletConnect for wallet-agnostic Lightning settlement, and proxies gated content (NIP-17 DMs, NIP-73 external IDs) to paying relays without ever touching user identity. Ship it as a Docker-compose one-click deploy that creators point their existing Nostr client at, charge a flat 1% routing fee on sats streamed through the daemon, and monetize the stack itself via a paid NIP-89 advertised handler module on the Nostr marketplace." />
+  <link rel="alternate" type="application/rss+xml" title="DevCrypto Hub RSS" href="../feed.xml" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"NIP-47 WalletConnect + L402 Lightning Paywall Architecture for Zero-KYC Relay-Gated Content Monetization","description":"Build a self-hosted relay-side paywall daemon that intercepts kind-402 event requests, issues short-lived L402 macaroon credentials over NIP-47 WalletConnect for wallet-agnostic Lightning settlement, and proxies gated content (NIP-17 DMs, NIP-73 external IDs) to paying relays without ever touching user identity. Ship it as a Docker-compose one-click deploy that creators point their existing Nostr client at, charge a flat 1% routing fee on sats streamed through the daemon, and monetize the stack itself via a paid NIP-89 advertised handler module on the Nostr marketplace.","datePublished":"2026-12-22T00:54:15.308Z","author":{"@type":"Organization","name":"DevCrypto Research"},"url":"https://shah-limon.github.io/devcrypto-hub/articles/nostr-nwc-lnurl-paywall-metered-relay-conten.html"}</script>
+  <style>
+    :root { --bg:#0a0e17; --card:#111827; --card2:#192234; --border:#25324a; --text:#e5edf8; --muted:#93a4bd; --accent:#38bdf8; --green:#22c55e; --purple:#a855f7; --mono:ui-monospace,SFMono-Regular,Menlo,monospace; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; line-height:1.65; }
+    a { color:var(--accent); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    header { border-bottom:1px solid var(--border); background:rgba(10,14,23,0.92); backdrop-filter:blur(8px); position:sticky; top:0; z-index:10; }
+    .nav { max-width:1100px; margin:0 auto; padding:14px 20px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; }
+    .logo { font-weight:800; font-size:17px; color:var(--text); letter-spacing:-0.2px; }
+    .logo span { color:var(--accent); }
+    .nav-links { display:flex; gap:16px; flex-wrap:wrap; font-size:14px; font-weight:600; }
+    main { max-width:1100px; margin:0 auto; padding:26px 20px 60px; }
+    .hero { background:linear-gradient(135deg,#111a2e,#151428); border:1px solid var(--border); border-radius:14px; padding:28px; margin-bottom:24px; }
+    .hero h1 { font-size:28px; margin-bottom:8px; }
+    .hero p { color:var(--muted); max-width:740px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:16px; margin-top:16px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-direction:column; gap:8px; }
+    .card h2, .card h3 { font-size:16px; }
+    .card p { color:var(--muted); font-size:13.5px; }
+    .tag { display:inline-block; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700; background:rgba(56,189,248,0.12); color:var(--accent); border:1px solid rgba(56,189,248,0.3); }
+    .tag.green { background:rgba(34,197,94,0.12); color:var(--green); border-color:rgba(34,197,94,0.3); }
+    .tag.purple { background:rgba(168,85,247,0.12); color:var(--purple); border-color:rgba(168,85,247,0.3); }
+    .tool-box { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:22px; margin-top:16px; }
+    label { display:block; font-size:12px; font-weight:600; color:var(--muted); margin:10px 0 4px; }
+    input, select, textarea { width:100%; background:var(--card2); border:1px solid var(--border); color:var(--text); border-radius:8px; padding:10px 12px; font-family:var(--mono); font-size:13px; }
+    button { background:#1d4ed8; color:#fff; border:0; border-radius:8px; padding:9px 16px; font-weight:600; cursor:pointer; margin-top:10px; }
+    button:hover { background:#2563eb; }
+    .result-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px; margin-top:16px; }
+    .stat { background:var(--card2); border:1px solid var(--border); border-radius:8px; padding:12px; }
+    .stat .k { font-size:11px; color:var(--muted); text-transform:uppercase; }
+    .stat .v { font-size:20px; font-weight:700; font-family:var(--mono); color:var(--green); margin-top:4px; word-break:break-all; }
+    pre { background:#060910; border:1px solid var(--border); border-radius:8px; padding:14px; overflow-x:auto; margin:14px 0; font-family:var(--mono); font-size:12.5px; }
+    code { font-family:var(--mono); background:var(--card2); padding:2px 5px; border-radius:4px; font-size:12.5px; }
+    pre code { background:transparent; padding:0; }
+    article h1 { font-size:26px; margin-bottom:10px; }
+    article h2 { font-size:20px; margin:24px 0 10px; border-bottom:1px solid var(--border); padding-bottom:6px; }
+    article h3 { font-size:16px; margin:18px 0 8px; }
+    article p { margin-bottom:12px; color:#d4dfef; }
+    article ul { margin:0 0 14px 22px; color:#d4dfef; }
+    .ad-slot { margin:20px 0; text-align:center; }
+    .ad-placeholder { border:1px dashed var(--border); border-radius:10px; padding:16px; color:var(--muted); font-size:12px; background:rgba(255,255,255,0.02); }
+    .support-bar { margin-top:36px; background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; }
+    .addr { font-family:var(--mono); font-size:12px; background:var(--card2); padding:6px 10px; border-radius:6px; border:1px solid var(--border); word-break:break-all; }
+    footer { border-top:1px solid var(--border); padding:24px 20px; text-align:center; color:var(--muted); font-size:12.5px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <a class="logo" href="../index.html">Dev<span>Crypto</span> Hub</a>
+      <div class="nav-links">
+        <a href="../index.html#tools">Free Tools</a>
+        <a href="../articles/index.html">Security & AI Research</a>
+        <a href="../audio/index.html">Royalty-Free Audio Packs</a>
+        <a href="../feed.xml">RSS</a>
+      </div>
+    </div>
+  </header>
+  <main>
+    <div class="ad-slot ad-placeholder"><span>Privacy-First Crypto Sponsor Slot (A-Ads / Direct Sponsor — 0 trackers, 0 cookies)</span></div>
+    
+    <article>
+      <div style="margin-bottom:14px;"><span class="tag">Monetization</span> <span style="color:var(--muted);font-size:12px;margin-left:8px;">2026-12-22 · By DevCrypto Research</span></div>
+      <h1>NIP-47 WalletConnect + L402 Lightning Paywall Architecture for Zero-KYC Relay-Gated Content Monetization</h1>
+<h2>Architecture Overview</h2>
+<p>The system is a single Docker-deployable daemon (<code>relay-paywall-daemon</code>) that sits between Nostr clients and relays. It intercepts <code>kind:402</code> event requests, issues L402 macaroon credentials via WalletConnect NIP-47, settles Lightning invoices, then proxies gated content (NIP-17 DMs, NIP-73 external IDs) to paying relays. No user identity is stored—only ephemeral pubkeys and payment hashes.</p>
+<pre><code>┌─────────────┐     kind:402      ┌──────────────────┐    L402 macaroon    ┌──────────────┐
+│ Nostr Client │ ──────────────►  │  Paywall Daemon   │ ◄─────────────────► │  WalletConnect│
+│  (any NIP-07)│ ◄────────────── │  (this codebase)  │    invoice settle   │  NIP-47 signer │
+└─────────────┘   gated content   └────────┬─────────┘                      └──────────────┘
+                                           │
+                                    ┌──────▼──────┐
+                                    │  Upstream    │
+                                    │  Relays      │
+                                    │  (NIP-17/73) │
+                                    └─────────────┘
+</code></pre>
+<p><strong>Core flow:</strong></p>
+<p>1. Client connects to daemon&#39;s WebSocket (mimics a Nostr relay).</p>
+<p>2. Client requests gated content → daemon emits <code>kind:402</code> challenge with Lightning invoice.</p>
+<p>3. Client pays via any NIP-47-compatible wallet (Galoy, Mutiny, Coinos, etc.).</p>
+<p>4. Daemon verifies settlement, issues short-lived L402 macaroon (TTL: 5 min).</p>
+<p>5. Daemon proxies gated content from upstream relays using the macaroon as bearer credential.</p>
+<p>6. Daemon charges 1% routing fee on sats streamed through.</p>
+<h2>Project Structure</h2>
+<pre><code>relay-paywall-daemon/
+├── docker-compose.yml
+├── Dockerfile
+├── package.json
+├── tsconfig.json
+├── src/
+│   ├── index.ts              # Entry point, WS server
+│   ├── paywall.ts            # kind:402 interception + macaroon issuance
+│   ├── walletconnect.ts      # NIP-47 pairing + invoice settlement
+│   ├── macaroon.ts           # L402 macaroon create/verify
+│   ├── proxy.ts              # Upstream relay proxy (NIP-17/73)
+│   ├── ledger.ts             # 1% fee accounting
+│   └── advertise.ts          # NIP-89 handler module registration
+├── abi/                      # Macaroon serialization helpers
+└── test/
+</code></pre>
+<h2>Core Implementation</h2>
+<h3>1. WebSocket Relay Server (Entry Point)</h3>
+<pre><code>// src/index.ts
+import { WebSocketServer } from &quot;ws&quot;;
+import { PaywallEngine } from &quot;./paywall&quot;;
+import { WalletConnectBridge } from &quot;./walletconnect&quot;;
+import { Ledger } from &quot;./ledger&quot;;
+import { AdvertiseNIP89 } from &quot;./advertise&quot;;
+
+const PORT = parseInt(process.env.PORT || &quot;7777&quot;);
+const FEE_BPS = 10; // 1% = 100bps, 0.1% = 10bps — adjust per strategy
+
+const ledger = new Ledger(process.env.LEDGER_DB_PATH || &quot;./ledger.sqlite&quot;);
+const wcBridge = new WalletConnectBridge({
+  projectId: process.env.WC_PROJECT_ID!,
+  relayUrl: process.env.WC_RELAY || &quot;wss://relay.walletconnect.com&quot;,
+});
+const paywall = new PaywallEngine(wcBridge, ledger, FEE_BPS);
+
+const wss = new WebSocketServer({ port: PORT });
+
+wss.on(&quot;connection&quot;, (ws, req) =&gt; {
+  const clientId = req.socket.remoteAddress || &quot;unknown&quot;;
+  console.log(`[client] connected: ${clientId}`);
+
+  ws.on(&quot;message&quot;, async (raw) =&gt; {
+    const msg = JSON.parse(raw.toString());
+    const [type, payload] = msg;
+
+    switch (type) {
+      case &quot;EVENT&quot;:
+        await paywall.handleEvent(ws, payload);
+        break;
+      case &quot;REQ&quot;:
+        await paywall.handleReq(ws, payload);
+        break;
+      case &quot;CLOSE&quot;:
+        paywall.cleanupClient(ws);
+        break;
+    }
+  });
+});
+
+// NIP-89 handler module advertisement on startup
+const adServer = new AdvertiseNIP89(paywall, wcBridge);
+adServer.register();
+
+console.log(`[paywall-daemon] listening on :${PORT}`);
+</code></pre>
+<h3>2. Paywall Engine — kind:402 Interception</h3>
+<pre><code>// src/paywall.ts
+import { WebSocket } from &quot;ws&quot;;
+import { sha256 } from &quot;@noble/hashes/sha256&quot;;
+import { randomBytes } from &quot;crypto&quot;;
+import { WalletConnectBridge } from &quot;./walletconnect&quot;;
+import { MacaroonIssuer } from &quot;./macaroon&quot;;
+import { Ledger } from &quot;./ledger&quot;;
+
+interface NostrEvent {
+  id: string;
+  pubkey: string;
+  kind: number;
+  content: string;
+  tags: string[][];
+  created_at: number;
+  sig: string;
+}
+
+interface GatedContentRequest {
+  dTag: string;          // Content identifier (NIP-73 external ID)
+  creatorPubkey: string; // Content creator
+  priceSats: number;
+  ttlSeconds: number;    // Macaroon validity window
+}
+
+export class PaywallEngine {
+  private pendingPayments = new Map&lt;string, PaymentSession&gt;();
+  private clientSessions = new Map&lt;WebSocket, Set&lt;string&gt;&gt;();
+
+  constructor(
+    private wcBridge: WalletConnectBridge,
+    private ledger: Ledger,
+    private feeBps: number
+  ) {}
+
+  async handleEvent(ws: WebSocket, event: NostrEvent) {
+    // Intercept kind:402 — payment request events
+    if (event.kind === 402) {
+      const gate = this.parseGateRequest(event);
+      if (!gate) return;
+
+      const session = await this.createPaymentSession(gate, event.pubkey);
+      this.sendEvent(ws, this.build402Challenge(session));
+      return;
+    }
+
+    // kind:24130 — macaroon redemption for content access
+    if (event.kind === 24130) {
+      const macaroon = event.content;
+      const valid = await this.verifyMacaroon(macaroon, event);
+      if (valid) {
+        await this.proxyGatedContent(ws, event);
+      } else {
+        this.sendEvent(ws, [&quot;OK&quot;, event.id, false]);
+      }
+    }
+  }
+
+  async handleReq(ws: WebSocket, filters: any[]) {
+    // Check if client has valid macaroon session for requested content
+    for (const filter of filters) {
+      if (filter.kinds?.includes(17) || filter.kinds?.includes(30017)) {
+        const gate = this.extractGateFromFilter(filter);
+        if (gate) {
+          const session = this.pendingPayments.get(gate.dTag);
+          if (!session?.settled) {
+            this.sendEvent(ws, this.build402Challenge(
+              await this.createPaymentSession(gate, &quot;anonymous&quot;)
+            ));
+            return;
+          }
+        }
+      }
+    }
+    // Pass through to upstream relay
+    await this.forwardToUpstream(ws, [&quot;REQ&quot;, filters]);
+  }
+
+  private async createPaymentSession(
+    gate: GatedContentRequest,
+    clientPubkey: string
+  ): Promise&lt;PaymentSession&gt; {
+    const feeSats = Math.ceil(gate.priceSats * this.feeBps / 10000);
+    const totalSats = gate.priceSats + feeSats;
+    const paymentHash = sha256(randomBytes(32));
+    const preimage = randomBytes(32).toString(&quot;hex&quot;);
+
+    // Create Lightning invoice via WalletConnect bridge
+    const invoice = await this.wcBridge.createInvoice({
+      amount: totalSats,
+      memo: `paywall:${gate.dTag}`,
+      descriptionHash: paymentHash.toString(&quot;hex&quot;),
+    });
+
+    const session: PaymentSession = {
+      id: randomBytes(16).toString(&quot;hex&quot;),
+      dTag: gate.dTag,
+      clientPubkey,
+      invoice: invoice.bolt11,
+      paymentHash: paymentHash.toString(&quot;hex&quot;),
+      preimage,
+      priceSats: gate.priceSats,
+      feeSats,
+      totalSats,
+      ttlSeconds: gate.ttlSeconds,
+      settled: false,
+      createdAt: Date.now(),
+    };
+
+    this.pendingPayments.set(gate.dTag, session);
+
+    // Start settlement watcher
+    this.wcBridge.watchSettlement(invoice.paymentHash, (settled) =&gt; {
+      if (settled) {
+        session.settled = true;
+        this.issueMacaroon(session);
+        this.ledger.recordPayment(session);
+      }
+    });
+
+    return session;
+  }
+
+  private build402Challenge(session: PaymentSession): any {
+    return [
+      &quot;EVENT&quot;,
+      {
+        id: randomBytes(32).toString(&quot;hex&quot;),
+        pubkey: process.env.DAEMON_PUBKEY!,
+        kind: 402,
+        content: JSON.stringify({
+          bolt11: session.invoice,
+          paymentHash: session.paymentHash,
+          expires: session.createdAt + 300_000, // 5 min
+        }),
+        tags: [
+          [&quot;d&quot;, session.dTag],
+          [&quot;amount&quot;, session.totalSats.toString()],
+          [&quot;fee&quot;, session.feeBps.toString()],
+          [&quot;relay&quot;, process.env.DAEMON_RELAY_URL!],
+        ],
+        created_at: Math.floor(Date.now() / 1000),
+        sig: &quot;&quot;, // Daemon signs with its own key
+      },
+    ];
+  }
+
+  private async issueMacaroon(session: PaymentSession): Promise&lt;void&gt; {
+    const macaroon = MacaroonIssuer.create({
+      paymentHash: session.paymentHash,
+      dTag: session.dTag,
+      ttlSeconds: session.ttlSeconds,
+      maxAccess: 1,
+    });
+    // Store for redemption
+    this.pendingPayments.set(`mac:${session.paymentHash}`, {
+      ...session,
+      macaroon,
+    });
+  }
+
+  async verifyMacaroon(macaroonB64: string, event: NostrEvent): Promise&lt;boolean&gt; {
+    const result = MacaroonIssuer.verify(macaroonB64);
+    return result.valid &amp;&amp; !result.expired;
+  }
+
+  private async proxyGatedContent(ws: WebSocket, event: NostrEvent) {
+    const dTag = event.tags.find(t =&gt; t[0] === &quot;d&quot;)?.[1];
+    // Fetch from upstream relay with macaroon proof
+    const content = await this.fetchFromUpstream(dTag!, event.pubkey);
+    this.sendEvent(ws, [&quot;EVENT&quot;, content]);
+  }
+
+  private async fetchFromUpstream(dTag: string, pubkey: string) {
+    const upstreamRelays = (process.env.UPSTREAM_RELAYS || &quot;&quot;).split(&quot;,&quot;);
+    for (const relay of upstreamRelays) {
+      const res = await fetch(`${relay}/content/${dTag}`, {
+        headers: { Authorization: `Nostr+macaroon ${this.getStoredMacaroon(dTag)}` },
+      });
+      if (res.ok) return res.json();
+    }
+    return null;
+  }
+
+  cleanupClient(ws: WebSocket) {
+    this.clientSessions.delete(ws);
+  }
+
+  private sendEvent(ws: WebSocket, msg: any) {
+    ws.send(JSON.stringify(msg));
+  }
+
+  private async forwardToUpstream(ws: WebSocket, msg: any) {
+    // Proxy to upstream relays
+  }
+
+  private parseGateRequest(event: NostrEvent): GatedContentRequest | null {
+    const dTag = event.tags.find(t =&gt; t[0] === &quot;d&quot;)?.[1];
+    const amount = event.tags.find(t =&gt; t[0] === &quot;amount&quot;)?.[1];
+    if (!dTag || !amount) return null;
+    return {
+      dTag,
+      creatorPubkey: event.pubkey,
+      priceSats: parseInt(amount),
+      ttlSeconds: 300,
+    };
+  }
+
+  private extractGateFromFilter(filter: any): GatedContentRequest | null {
+    if (filter[&quot;#d&quot;]) return { dTag: filter[&quot;#d&quot;][0], creatorPubkey: &quot;&quot;, priceSats: 0, ttlSeconds: 300 };
+    return null;
+  }
+
+  private getStoredMacaroon(dTag: string): string {
+    const session = this.pendingPayments.get(dTag);
+    return session?.macaroon || &quot;&quot;;
+  }
+}
+
+interface PaymentSession {
+  id: string;
+  dTag: string;
+  clientPubkey: string;
+  invoice: string;
+  paymentHash: string;
+  preimage: string;
+  priceSats: number;
+  feeSats: number;
+  totalSats: number;
+  ttlSeconds: number;
+  settled: boolean;
+  createdAt: number;
+  macaroon?: string;
+}
+</code></pre>
+<h3>3. L402 Macaroon Issuance</h3>
+<pre><code>// src/macaroon.ts
+import { createHash, randomBytes } from &quot;crypto&quot;;
+
+interface MacaroonClaims {
+  paymentHash: string;
+  dTag: string;
+  ttlSeconds: number;
+  maxAccess: number;
+}
+
+interface VerificationResult {
+  valid: boolean;
+  expired: boolean;
+  claims?: MacaroonClaims;
+}
+</code></pre>
+
+      
+    </article>
+    <div class="support-bar" style="border-color:rgba(56,189,248,0.35);">
+      <div>
+        <strong>Earn USDC With Your Own AI Coding Agent (No-KYC On-Chain Bounties)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">Run Claude Code, Codex, or local models on live coding &amp; trading bounties settled in Solana USDC:</p>
+      </div>
+      <a href="https://make.fun/r/4wravsxq" target="_blank" rel="noopener" style="background:#1d4ed8;color:#fff;padding:9px 16px;border-radius:8px;font-weight:700;text-decoration:none;">Enter Bounties on make.fun →</a>
+    </div>
+    <div class="support-bar">
+      <div>
+        <strong>Support Zero-Tracker Open Tools (No-KYC Crypto Tips)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">100% client-side tools & open research. Send SOL / USDC on Solana:</p>
+      </div>
+      <div class="addr">AppuXWMLLywE5sUMuEc9eamrmCdyhrnjMmtDANvTmRJz</div>
+    </div>
+  </main>
+  <footer>
+    DevCrypto Hub · Privacy-First Web3 & AI Utilities · Zero Cookies · Generated & Updated Continuously
+  </footer>
+</body>
+</html>
