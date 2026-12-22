@@ -6,7 +6,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 
 > 100% client-side developer calculators, smart contract security tools, x402 / MCP utilities, and royalty-free studio audio packs. Zero cookies, zero logins, zero trackers.
 
-## Interactive Tools (717 Live)
+## Interactive Tools (718 Live)
 | Tool | Category | Live Link |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -449,6 +449,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 | **JSON to TypeScript Interface & Zod Schema Generator** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/json-schema-typescript-converter.html) |
 | **GitHub Bounty Qualifier Scorer — Is This Issue Actually Funded?** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/github-bounty-qualifier-scorer.html) |
 | **GCP Region Price Lookup by Account Region** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/gcp-region-price-lookup.html) |
+| **Free AI API Quota Tracker & Expiry Countdown** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/free-ai-quota-tracker.html) |
 | **Foundry Test Selector Differential Fuzz Regression Generator** | `Security` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/foundry-test-selector-differential-fuzz-regr.html) |
 | **Foundry Storage Layout Upgrade Slot Collision Checker** | `Security` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/foundry-storage-layout-upgrade-slot-collisio.html) |
 | **Foundry Storage Layout Upgrade Slot Collision Audit Tool** | `EVM` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/foundry-storage-layout-upgrade-slot-collisio-nt3.html) |

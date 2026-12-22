@@ -4,9 +4,9 @@
 
 라이브 사이트: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah-limon.github.io/devcrypto-hub/feed.xml** | AI 인덱스: **https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% 브라우저 로컬 실행 · 로그인/쿠키 없음. **717개 개발자 유틸리티**, **921개 보안·AI 수익화 가이드**, **33개 로열티 프리 오디오 팩** 무료 제공.
+> 100% 브라우저 로컬 실행 · 로그인/쿠키 없음. **718개 개발자 유틸리티**, **921개 보안·AI 수익화 가이드**, **33개 로열티 프리 오디오 팩** 무료 제공.
 
-## 무료 온라인 도구 (717개 라이브)
+## 무료 온라인 도구 (718개 라이브)
 - **[Solana Lamports, SOL & Priority Fee Calculator](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html)** (`Solana`) — Convert SOL to Lamports, estimate Solana compute unit priority fees in micro-lamports, and calculate USD cost instantly.
 - **[EVM Wei / Gwei / ETH & Gas Cost Calculator](https://shah-limon.github.io/devcrypto-hub/tools/evm-gas-calculator.html)** (`EVM / Solidity`) — Convert Wei, Gwei, and ETH accurately and estimate EIP-1559 Ethereum, Base, and Arbitrum transaction gas costs.
 - **[DeFi Impermanent Loss & APY/APR Compounding Calculator](https://shah-limon.github.io/devcrypto-hub/tools/defi-il-calculator.html)** (`DeFi Math`) — Simulate Uniswap v2/v3 / Raydium 50-50 liquidity pool impermanent loss vs HODL and compute exact daily compounding APY.
@@ -447,6 +447,7 @@
 - **[JSON to TypeScript Interface & Zod Schema Generator](https://shah-limon.github.io/devcrypto-hub/tools/json-schema-typescript-converter.html)** (`DevTools`) — Paste any JSON API response to generate strict TypeScript interfaces and Zod validation schemas instantly offline.
 - **[GitHub Bounty Qualifier Scorer — Is This Issue Actually Funded?](https://shah-limon.github.io/devcrypto-hub/tools/github-bounty-qualifier-scorer.html)** (`AI Agents`) — Paste any GitHub issue URL and get an instant qualification score: is it funded, unassigned, from an active repo, and what's the estimated payout range based on label patterns and maintainer history.
 - **[GCP Region Price Lookup by Account Region](https://shah-limon.github.io/devcrypto-hub/tools/gcp-region-price-lookup.html)** (`DevTools`) — Quick lookup of GCP VPS pricing differences by account billing region
+- **[Free AI API Quota Tracker & Expiry Countdown](https://shah-limon.github.io/devcrypto-hub/tools/free-ai-quota-tracker.html)** (`AI Agents`) — Track multiple free LLM API quotas, show expiry countdown and burn-rate alerts
 - **[Foundry Test Selector Differential Fuzz Regression Generator](https://shah-limon.github.io/devcrypto-hub/tools/foundry-test-selector-differential-fuzz-regr.html)** (`Security`) — Generate Foundry differential fuzz regression tests from failing calldata, selectors, and pre/post-state snapshots to reproduce contract bugs deterministically.
 - **[Foundry Storage Layout Upgrade Slot Collision Checker](https://shah-limon.github.io/devcrypto-hub/tools/foundry-storage-layout-upgrade-slot-collisio.html)** (`Security`) — Compare two Solidity contract storage layouts from forge inspect output to detect slot collisions, shifted offsets, and packed-variable overwrites before upgrading a proxy.
 - **[Foundry Storage Layout Upgrade Slot Collision Audit Tool](https://shah-limon.github.io/devcrypto-hub/tools/foundry-storage-layout-upgrade-slot-collisio-nt3.html)** (`EVM`) — Compare two Foundry storage layout JSON exports to detect slot collisions, type changes, and unsafe proxy upgrade storage shifts.
