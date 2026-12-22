@@ -4,9 +4,9 @@
 
 在线站点：**https://shah-limon.github.io/devcrypto-hub/** ｜ RSS：**https://shah-limon.github.io/devcrypto-hub/feed.xml** ｜ AI 索引：**https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **745 款免费开发/链上/AI 计算器**、**950 篇实战安全与无 KYC 变现蓝图**，以及 **33 套免版权游戏音乐与音效包**。
+> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **746 款免费开发/链上/AI 计算器**、**950 篇实战安全与无 KYC 变现蓝图**，以及 **33 套免版权游戏音乐与音效包**。
 
-## 免费在线工具（已上线 745 款）
+## 免费在线工具（已上线 746 款）
 | 工具名称 | 分类 | 在线直达 |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -89,6 +89,7 @@
 | **VPS Cost-per-Token Calculator for AI Workloads** | `DevTools` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/vps-cost-comparator.html) |
 | **VPS Cost Calculator for AI Fleets** | `DevTools` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/vps-cost-calculator.html) |
 | **VPS vs CDN 决策工具** | `DevTools` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/vps-cdn-decision.html) |
+| **Video Frame Extractor** | `DevTools` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/video-frame-extractor.html) |
 | **Ultra TTS Generator - 0.7MB Offline Text-to-Speech** | `DevTools` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/ultra-tts-generator.html) |
 | **UGC Bot Vote Detector & Trust Score Calculator** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/ugc-bot-vote-detector.html) |
 | **UbiquityOS GitHub Bounty Eligibility Checker — Scan Issues, Estimate Payout & PR Readiness** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/ubiquityos-bounty-eligibility-checker.html) |
