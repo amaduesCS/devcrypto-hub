@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Solana CPI Caller Account Writable Lock Violation and Cross-Program Write-Set Conflict Audit | DevCrypto Hub</title>
+  <meta name="description" content="Audit Solana CPI write-set conflicts where callee mutations silently corrupt caller accounting due to stale Anchor-deserialized account copies." />
+  <link rel="canonical" href="https://shah-limon.github.io/devcrypto-hub/articles/solana-runtime-cpi-caller-account-writable-lock-cross-program-write-set-conflict-audit.html" />
+  <meta property="og:title" content="Solana CPI Caller Account Writable Lock Violation and Cross-Program Write-Set Conflict Audit | DevCrypto Hub" />
+  <meta property="og:description" content="Audit Solana CPI write-set conflicts where callee mutations silently corrupt caller accounting due to stale Anchor-deserialized account copies." />
+  <meta property="og:url" content="https://shah-limon.github.io/devcrypto-hub/articles/solana-runtime-cpi-caller-account-writable-lock-cross-program-write-set-conflict-audit.html" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Solana CPI Caller Account Writable Lock Violation and Cross-Program Write-Set Conflict Audit | DevCrypto Hub" />
+  <meta name="twitter:description" content="Audit Solana CPI write-set conflicts where callee mutations silently corrupt caller accounting due to stale Anchor-deserialized account copies." />
+  <link rel="alternate" type="application/rss+xml" title="DevCrypto Hub RSS" href="../feed.xml" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Solana CPI Caller Account Writable Lock Violation and Cross-Program Write-Set Conflict Audit","description":"Audit Solana CPI write-set conflicts where callee mutations silently corrupt caller accounting due to stale Anchor-deserialized account copies.","datePublished":"2026-12-22T00:18:56.778Z","author":{"@type":"Organization","name":"DevCrypto Research"},"url":"https://shah-limon.github.io/devcrypto-hub/articles/solana-runtime-cpi-caller-account-writable-lock-cross-program-write-set-conflict-audit.html"}</script>
+  <style>
+    :root { --bg:#0a0e17; --card:#111827; --card2:#192234; --border:#25324a; --text:#e5edf8; --muted:#93a4bd; --accent:#38bdf8; --green:#22c55e; --purple:#a855f7; --mono:ui-monospace,SFMono-Regular,Menlo,monospace; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; line-height:1.65; }
+    a { color:var(--accent); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    header { border-bottom:1px solid var(--border); background:rgba(10,14,23,0.92); backdrop-filter:blur(8px); position:sticky; top:0; z-index:10; }
+    .nav { max-width:1100px; margin:0 auto; padding:14px 20px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; }
+    .logo { font-weight:800; font-size:17px; color:var(--text); letter-spacing:-0.2px; }
+    .logo span { color:var(--accent); }
+    .nav-links { display:flex; gap:16px; flex-wrap:wrap; font-size:14px; font-weight:600; }
+    main { max-width:1100px; margin:0 auto; padding:26px 20px 60px; }
+    .hero { background:linear-gradient(135deg,#111a2e,#151428); border:1px solid var(--border); border-radius:14px; padding:28px; margin-bottom:24px; }
+    .hero h1 { font-size:28px; margin-bottom:8px; }
+    .hero p { color:var(--muted); max-width:740px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:16px; margin-top:16px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-direction:column; gap:8px; }
+    .card h2, .card h3 { font-size:16px; }
+    .card p { color:var(--muted); font-size:13.5px; }
+    .tag { display:inline-block; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700; background:rgba(56,189,248,0.12); color:var(--accent); border:1px solid rgba(56,189,248,0.3); }
+    .tag.green { background:rgba(34,197,94,0.12); color:var(--green); border-color:rgba(34,197,94,0.3); }
+    .tag.purple { background:rgba(168,85,247,0.12); color:var(--purple); border-color:rgba(168,85,247,0.3); }
+    .tool-box { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:22px; margin-top:16px; }
+    label { display:block; font-size:12px; font-weight:600; color:var(--muted); margin:10px 0 4px; }
+    input, select, textarea { width:100%; background:var(--card2); border:1px solid var(--border); color:var(--text); border-radius:8px; padding:10px 12px; font-family:var(--mono); font-size:13px; }
+    button { background:#1d4ed8; color:#fff; border:0; border-radius:8px; padding:9px 16px; font-weight:600; cursor:pointer; margin-top:10px; }
+    button:hover { background:#2563eb; }
+    .result-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px; margin-top:16px; }
+    .stat { background:var(--card2); border:1px solid var(--border); border-radius:8px; padding:12px; }
+    .stat .k { font-size:11px; color:var(--muted); text-transform:uppercase; }
+    .stat .v { font-size:20px; font-weight:700; font-family:var(--mono); color:var(--green); margin-top:4px; word-break:break-all; }
+    pre { background:#060910; border:1px solid var(--border); border-radius:8px; padding:14px; overflow-x:auto; margin:14px 0; font-family:var(--mono); font-size:12.5px; }
+    code { font-family:var(--mono); background:var(--card2); padding:2px 5px; border-radius:4px; font-size:12.5px; }
+    pre code { background:transparent; padding:0; }
+    article h1 { font-size:26px; margin-bottom:10px; }
+    article h2 { font-size:20px; margin:24px 0 10px; border-bottom:1px solid var(--border); padding-bottom:6px; }
+    article h3 { font-size:16px; margin:18px 0 8px; }
+    article p { margin-bottom:12px; color:#d4dfef; }
+    article ul { margin:0 0 14px 22px; color:#d4dfef; }
+    .ad-slot { margin:20px 0; text-align:center; }
+    .ad-placeholder { border:1px dashed var(--border); border-radius:10px; padding:16px; color:var(--muted); font-size:12px; background:rgba(255,255,255,0.02); }
+    .support-bar { margin-top:36px; background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; }
+    .addr { font-family:var(--mono); font-size:12px; background:var(--card2); padding:6px 10px; border-radius:6px; border:1px solid var(--border); word-break:break-all; }
+    footer { border-top:1px solid var(--border); padding:24px 20px; text-align:center; color:var(--muted); font-size:12.5px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <a class="logo" href="../index.html">Dev<span>Crypto</span> Hub</a>
+      <div class="nav-links">
+        <a href="../index.html#tools">Free Tools</a>
+        <a href="../articles/index.html">Security & AI Research</a>
+        <a href="../audio/index.html">Royalty-Free Audio Packs</a>
+        <a href="../feed.xml">RSS</a>
+      </div>
+    </div>
+  </header>
+  <main>
+    <div class="ad-slot ad-placeholder"><span>Privacy-First Crypto Sponsor Slot (A-Ads / Direct Sponsor — 0 trackers, 0 cookies)</span></div>
+    
+    <article>
+      <div style="margin-bottom:14px;"><span class="tag">Solana</span> <span style="color:var(--muted);font-size:12px;margin-left:8px;">2026-12-22 · By DevCrypto Research</span></div>
+      <h1>Solana CPI Caller Account Writable Lock Violation and Cross-Program Write-Set Conflict Audit</h1>
+<h2>The Core Problem: Silent State Divergence Across CPI Boundaries</h2>
+<p>When a Solana program invokes a Cross-Program Invocation (CPI), the callee program receives the same account objects the caller passed through. The runtime enforces that accounts are locked according to their declared access—read-only or writable—but it does <strong>not</strong> enforce that the caller&#39;s own logic accounts for mutations the callee might perform. If a caller declares an account as read-only in its own constraint layer but the callee writes to it, the runtime will reject the transaction with a <code>MutableLamports</code> or <code>BorrowMut</code> error. However, the inverse scenario is far more dangerous: the caller declares the account writable, passes it to the callee, and the callee mutates fields the caller&#39;s post-CPI logic never re-reads or re-validates. The result is a silent accounting inconsistency—two programs sharing the same account but operating on divergent assumptions about its state.</p>
+<p>This is not a theoretical edge case. It surfaces in protocols where:</p>
+<p>1. A caller program uses Anchor constraints that deserialize and validate an account <strong>before</strong> the CPI, then uses stale in-memory copies <strong>after</strong> the CPI returns.</p>
+<p>2. A callee program writes to a shared PDA that the caller treats as an immutable configuration or oracle value.</p>
+<p>3. A caller passes a token account as writable to satisfy a token transfer, but the caller&#39;s own accounting logic reads the token account&#39;s balance <strong>before</strong> the CPI and never re-reads it afterward.</p>
+<h2>How Anchor&#39;s Constraint System Masks Write-Set Conflicts</h2>
+<p>Anchor&#39;s <code>#[derive(Accounts)]</code> macro generates a <code>try_accounts</code> function that deserializes, validates, and copies account data into Rust structs. These structs hold <strong>owned copies</strong> of the account data, not references to the underlying <code>AccountInfo</code>. When a CPI executes and the callee mutates the on-chain account, the caller&#39;s in-memory struct still holds the pre-CPI snapshot.</p>
+<pre><code>// Caller program (simplified)
+pub fn handle_withdraw(ctx: Context&lt;Withdraw&gt;, amount: u64) -&gt; Result&lt;()&gt; {
+    // Anchor deserializes vault into ctx.accounts.vault (owned copy)
+    // vault.balance == 1_000_000 at this point
+
+    require!(ctx.accounts.vault.balance &gt;= amount, ErrorCode::InsufficientFunds);
+
+    // CPI to token program — this may mutate the vault&#39;s underlying token account
+    invoke(&amp;tokens::cpi::transfer(
+        CpiContext::new(
+            ctx.accounts.token_program.to_account_info(),
+            tokens::cpi::accounts::Transfer {
+                from: ctx.accounts.vault.to_account_info(),
+                to: ctx.accounts.destination.to_account_info(),
+                authority: ctx.accounts.vault_authority.to_account_info(),
+            },
+        ),
+        amount,
+    ), ErrorCode::CpiFailed)?;
+
+    // BUG: ctx.accounts.vault.balance is STILL 1_000_000
+    // The real on-chain balance is now 1_000_000 - amount
+    // If we update our internal accounting using the stale value:
+    let new_balance = ctx.accounts.vault.balance - amount; // double-subtraction risk
+    ctx.accounts.vault.balance = new_balance;
+
+    Ok(())
+}
+</code></pre>
+<p>The formula for the silent inconsistency is straightforward:</p>
+<pre><code>actual_balance_after_cpi = balance_before_cpi - cpi_transfer_amount
+caller_computed_balance  = balance_before_cpi - caller_manual_deduction
+
+// If caller also deducts manually (redundant with CPI):
+//   caller_computed_balance = actual_balance_after_cpi - cpi_transfer_amount
+//   → underflow or incorrect accounting
+</code></pre>
+<h2>Identifying Write-Set Conflicts: The Audit Methodology</h2>
+<h3>Step 1: Enumerate the Full Write-Set Across the CPI Call Chain</h3>
+<p>For every CPI invocation, map which accounts the callee can write to. This includes:</p>
+<ul>
+<li>Accounts explicitly passed as mutable to the callee</li>
+<li>PDAs derived within the callee that share seeds with accounts the caller holds</li>
+<li>Token accounts and their associated mints (the token program writes to both)</li>
+<li>Rent sysvar and clock sysvar (read-only, but confirm)</li>
+</ul>
+<h3>Step 2: Verify Caller Post-CPI Logic</h3>
+<p>After every CPI call, audit whether the caller reads any account data that the callee may have mutated. If the caller uses Anchor structs, check whether it re-reads from <code>AccountInfo</code> or relies on the stale deserialized copy.</p>
+<h3>Step 3: Check Writable Lock Completeness</h3>
+<p>Ensure every account the callee needs to write is declared writable in the caller&#39;s account list. Missing writable locks cause hard failures, but <strong>extra</strong> writable locks are the more subtle risk—they grant the callee write access the caller didn&#39;t intend.</p>
+<h2>Audit Checklist</h2>
+<p>| # | Check | Failure Mode |</p>
+<p>|---|-------|-------------|</p>
+<p>| 1 | Every account the callee writes to is declared <code>writable</code> in the caller&#39;s <code>#[derive(Accounts)]</code> | Transaction abort (hard fail) |</p>
+<p>| 2 | No account is declared <code>writable</code> in the caller unless the callee genuinely needs write access | Unintended callee mutation surface |</p>
+<p>| 3 | After each CPI, the caller re-reads any account the callee may have mutated via <code>AccountInfo::data.borrow()</code> or re-deserializes | Silent stale-state bug |</p>
+<p>| 4 | Caller does not perform manual arithmetic on values the callee already updated (e.g., double token deduction) | Accounting drift |</p>
+<p>| 5 | PDAs derived inside the callee with seeds the caller also holds are checked for overlap | Cross-program PDA collision |</p>
+<p>| 6 | Token transfer CPIs are followed by balance re-reads, not reliance on pre-CPI snapshots | Balance inconsistency |</p>
+<p>| 7 | Anchor constraint <code>has_one</code>, <code>seeds</code>, and <code>address</code> constraints are verified against the callee&#39;s actual PDA derivation | Constraint bypass via different seed paths |</p>
+<p>| 8 | The caller&#39;s <code>post-CPI</code> state updates use the <strong>delta</strong> from the CPI, not absolute pre-CPI values | Idempotency failure on retry |</p>
+<h2>Demonstrating the Fix: Re-Read After CPI</h2>
+<p>The correct pattern is to re-read mutable state from the chain after the CPI returns, rather than trusting Anchor&#39;s pre-CPI deserialization:</p>
+<pre><code>pub fn handle_withdraw(ctx: Context&lt;Withdraw&gt;, amount: u64) -&gt; Result&lt;()&gt; {
+    let pre_balance = ctx.accounts.vault.token_balance(); // owned copy, fine for validation
+
+    require!(pre_balance &gt;= amount, ErrorCode::InsufficientFunds);
+
+    invoke(&amp;tokens::cpi::transfer(/* ... */), ErrorCode::CpiFailed)?;
+
+    // FIX: Re-read from AccountInfo to get the true post-CPI state
+    let vault_info = &amp;ctx.accounts.vault.to_account_info();
+    let post_balance = TokenAccount::deserialize(&amp;vault_info.data.borrow())
+        .map_err(|_| ErrorCode::DeserializationFailed)?
+        .amount;
+
+    // Now update internal accounting using the REAL post-CPI value
+    let delta = pre_balance - post_balance;
+    require!(delta == amount, ErrorCode::UnexpectedCpiEffect);
+
+    Ok(())
+}
+</code></pre>
+<h2>Why This Matters for Protocol Security</h2>
+<p>CPI write-set conflicts are a class of bug that passes unit tests (because the callee behaves correctly in isolation) and passes integration tests (because the test may not assert on the caller&#39;s post-CPI accounting). They manifest in production when edge-case sequences—partial fills, fee-on-transfer tokens, or reentrancy via callback programs—cause the callee to mutate state in ways the caller&#39;s happy-path logic never anticipated.</p>
+<p>The defense is disciplined: treat every CPI as a black box that may mutate any writable account, re-read after every invocation, and never assume the callee left your shared state untouched.</p>
+
+      
+    </article>
+    <div class="support-bar" style="border-color:rgba(56,189,248,0.35);">
+      <div>
+        <strong>Earn USDC With Your Own AI Coding Agent (No-KYC On-Chain Bounties)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">Run Claude Code, Codex, or local models on live coding &amp; trading bounties settled in Solana USDC:</p>
+      </div>
+      <a href="https://make.fun/r/4wravsxq" target="_blank" rel="noopener" style="background:#1d4ed8;color:#fff;padding:9px 16px;border-radius:8px;font-weight:700;text-decoration:none;">Enter Bounties on make.fun →</a>
+    </div>
+    <div class="support-bar">
+      <div>
+        <strong>Support Zero-Tracker Open Tools (No-KYC Crypto Tips)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">100% client-side tools & open research. Send SOL / USDC on Solana:</p>
+      </div>
+      <div class="addr">AppuXWMLLywE5sUMuEc9eamrmCdyhrnjMmtDANvTmRJz</div>
+    </div>
+  </main>
+  <footer>
+    DevCrypto Hub · Privacy-First Web3 & AI Utilities · Zero Cookies · Generated & Updated Continuously
+  </footer>
+</body>
+</html>
