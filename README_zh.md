@@ -4,9 +4,9 @@
 
 在线站点：**https://shah-limon.github.io/devcrypto-hub/** ｜ RSS：**https://shah-limon.github.io/devcrypto-hub/feed.xml** ｜ AI 索引：**https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **596 款免费开发/链上/AI 计算器**、**774 篇实战安全与无 KYC 变现蓝图**，以及 **27 套免版权游戏音乐与音效包**。
+> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **597 款免费开发/链上/AI 计算器**、**774 篇实战安全与无 KYC 变现蓝图**，以及 **27 套免版权游戏音乐与音效包**。
 
-## 免费在线工具（已上线 596 款）
+## 免费在线工具（已上线 597 款）
 | 工具名称 | 分类 | 在线直达 |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -47,6 +47,7 @@
 | **x402 HTTP 402 Payment-Required Header Negotiation & Agent Billing Audit** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/x402-http-402-payment-required-header-negoti-o0d.html) |
 | **x402 HTTP 402 Payment-Required Header & Agent Billing Audit Tool** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/x402-http-402-payment-required-header-negoti-itu.html) |
 | **x402 HTTP 402 Payment-Required Header Negotiation & Agent Billing Audit** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/x402-http-402-payment-required-header-negoti-92t.html) |
+| **x402 HTTP 402 Payment-Required Response & AI Agent Billing Budget Auditor** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/x402-http-402-payment-required-header-llm-ag.html) |
 | **x402 HTTP 402 Payment Required Challenge Builder & Price Tag Auditor** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/x402-http-402-payment-required-header-challe.html) |
 | **x402 HTTP 402 Payment-Required Challenge Audit Calculator** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/x402-http-402-payment-required-header-challe-d62.html) |
 | **x402 HTTP 402 Payment-Required Header & Payment-Signature Builder** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/x402-http-402-payment-required-header-builde.html) |
