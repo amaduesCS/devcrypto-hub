@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Solana Token-2022 Transfer Fee &amp; Burn Basis-Point Rounding Manipulation Audit Checklist | DevCrypto Hub</title>
+  <meta name="description" content="Analyze how Token-2022&#39;s transfer-fee and burn-extension basis-point rounding (integer division truncation) enables systematic value leakage through repeated micro-transfers, where each transfer rounds the fee down to zero on small amounts while cumulative fees drain long-tail holders. Provide an audit checklist covering cross-decimal precision loss between fee and burn rate configurations, dust-account fee accumulation bypass, and the interaction of transfer-fee rounding with transfer-hook reentrancy windows." />
+  <link rel="canonical" href="https://shah-limon.github.io/devcrypto-hub/articles/solana-token-2022-transfer-fees-burn-basis-point-rounding-manipulation-audit-checklist.html" />
+  <meta property="og:title" content="Solana Token-2022 Transfer Fee &amp; Burn Basis-Point Rounding Manipulation Audit Checklist | DevCrypto Hub" />
+  <meta property="og:description" content="Analyze how Token-2022&#39;s transfer-fee and burn-extension basis-point rounding (integer division truncation) enables systematic value leakage through repeated micro-transfers, where each transfer rounds the fee down to zero on small amounts while cumulative fees drain long-tail holders. Provide an audit checklist covering cross-decimal precision loss between fee and burn rate configurations, dust-account fee accumulation bypass, and the interaction of transfer-fee rounding with transfer-hook reentrancy windows." />
+  <meta property="og:url" content="https://shah-limon.github.io/devcrypto-hub/articles/solana-token-2022-transfer-fees-burn-basis-point-rounding-manipulation-audit-checklist.html" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Solana Token-2022 Transfer Fee &amp; Burn Basis-Point Rounding Manipulation Audit Checklist | DevCrypto Hub" />
+  <meta name="twitter:description" content="Analyze how Token-2022&#39;s transfer-fee and burn-extension basis-point rounding (integer division truncation) enables systematic value leakage through repeated micro-transfers, where each transfer rounds the fee down to zero on small amounts while cumulative fees drain long-tail holders. Provide an audit checklist covering cross-decimal precision loss between fee and burn rate configurations, dust-account fee accumulation bypass, and the interaction of transfer-fee rounding with transfer-hook reentrancy windows." />
+  <link rel="alternate" type="application/rss+xml" title="DevCrypto Hub RSS" href="../feed.xml" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Solana Token-2022 Transfer Fee & Burn Basis-Point Rounding Manipulation Audit Checklist","description":"Analyze how Token-2022's transfer-fee and burn-extension basis-point rounding (integer division truncation) enables systematic value leakage through repeated micro-transfers, where each transfer rounds the fee down to zero on small amounts while cumulative fees drain long-tail holders. Provide an audit checklist covering cross-decimal precision loss between fee and burn rate configurations, dust-account fee accumulation bypass, and the interaction of transfer-fee rounding with transfer-hook reentrancy windows.","datePublished":"2026-12-22T14:05:46.996Z","author":{"@type":"Organization","name":"DevCrypto Research"},"url":"https://shah-limon.github.io/devcrypto-hub/articles/solana-token-2022-transfer-fees-burn-basis-point-rounding-manipulation-audit-checklist.html"}</script>
+  <style>
+    :root { --bg:#0a0e17; --card:#111827; --card2:#192234; --border:#25324a; --text:#e5edf8; --muted:#93a4bd; --accent:#38bdf8; --green:#22c55e; --purple:#a855f7; --mono:ui-monospace,SFMono-Regular,Menlo,monospace; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; line-height:1.65; }
+    a { color:var(--accent); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    header { border-bottom:1px solid var(--border); background:rgba(10,14,23,0.92); backdrop-filter:blur(8px); position:sticky; top:0; z-index:10; }
+    .nav { max-width:1100px; margin:0 auto; padding:14px 20px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; }
+    .logo { font-weight:800; font-size:17px; color:var(--text); letter-spacing:-0.2px; }
+    .logo span { color:var(--accent); }
+    .nav-links { display:flex; gap:16px; flex-wrap:wrap; font-size:14px; font-weight:600; }
+    main { max-width:1100px; margin:0 auto; padding:26px 20px 60px; }
+    .hero { background:linear-gradient(135deg,#111a2e,#151428); border:1px solid var(--border); border-radius:14px; padding:28px; margin-bottom:24px; }
+    .hero h1 { font-size:28px; margin-bottom:8px; }
+    .hero p { color:var(--muted); max-width:740px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:16px; margin-top:16px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-direction:column; gap:8px; }
+    .card h2, .card h3 { font-size:16px; }
+    .card p { color:var(--muted); font-size:13.5px; }
+    .tag { display:inline-block; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700; background:rgba(56,189,248,0.12); color:var(--accent); border:1px solid rgba(56,189,248,0.3); }
+    .tag.green { background:rgba(34,197,94,0.12); color:var(--green); border-color:rgba(34,197,94,0.3); }
+    .tag.purple { background:rgba(168,85,247,0.12); color:var(--purple); border-color:rgba(168,85,247,0.3); }
+    .tool-box { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:22px; margin-top:16px; }
+    label { display:block; font-size:12px; font-weight:600; color:var(--muted); margin:10px 0 4px; }
+    input, select, textarea { width:100%; background:var(--card2); border:1px solid var(--border); color:var(--text); border-radius:8px; padding:10px 12px; font-family:var(--mono); font-size:13px; }
+    button { background:#1d4ed8; color:#fff; border:0; border-radius:8px; padding:9px 16px; font-weight:600; cursor:pointer; margin-top:10px; }
+    button:hover { background:#2563eb; }
+    .result-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px; margin-top:16px; }
+    .stat { background:var(--card2); border:1px solid var(--border); border-radius:8px; padding:12px; }
+    .stat .k { font-size:11px; color:var(--muted); text-transform:uppercase; }
+    .stat .v { font-size:20px; font-weight:700; font-family:var(--mono); color:var(--green); margin-top:4px; word-break:break-all; }
+    pre { background:#060910; border:1px solid var(--border); border-radius:8px; padding:14px; overflow-x:auto; margin:14px 0; font-family:var(--mono); font-size:12.5px; }
+    code { font-family:var(--mono); background:var(--card2); padding:2px 5px; border-radius:4px; font-size:12.5px; }
+    pre code { background:transparent; padding:0; }
+    article h1 { font-size:26px; margin-bottom:10px; }
+    article h2 { font-size:20px; margin:24px 0 10px; border-bottom:1px solid var(--border); padding-bottom:6px; }
+    article h3 { font-size:16px; margin:18px 0 8px; }
+    article p { margin-bottom:12px; color:#d4dfef; }
+    article ul { margin:0 0 14px 22px; color:#d4dfef; }
+    .ad-slot { margin:20px 0; text-align:center; }
+    .ad-placeholder { border:1px dashed var(--border); border-radius:10px; padding:16px; color:var(--muted); font-size:12px; background:rgba(255,255,255,0.02); }
+    .support-bar { margin-top:36px; background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; }
+    .addr { font-family:var(--mono); font-size:12px; background:var(--card2); padding:6px 10px; border-radius:6px; border:1px solid var(--border); word-break:break-all; }
+    footer { border-top:1px solid var(--border); padding:24px 20px; text-align:center; color:var(--muted); font-size:12.5px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <a class="logo" href="../index.html">Dev<span>Crypto</span> Hub</a>
+      <div class="nav-links">
+        <a href="../games/index.html" style="color:#f472b6;">🎮 Arcade Games</a>
+        <a href="../index.html#tools">Free Tools</a>
+        <a href="../articles/index.html">Security & AI Research</a>
+        <a href="../audio/index.html">Audio Packs</a>
+        <a href="../store/index.html" style="color:var(--green);">Pro Kits &amp; x402 API</a>
+        <a href="../feed.xml">RSS</a>
+      </div>
+    </div>
+  </header>
+  <main>
+    <div class="ad-slot ad-placeholder"><span>Privacy-First Crypto Sponsor Slot (A-Ads / Direct Sponsor — 0 trackers, 0 cookies)</span></div>
+    
+    <article>
+      <div style="margin-bottom:14px;"><span class="tag">Security</span> <span style="color:var(--muted);font-size:12px;margin-left:8px;">2026-12-22 · By DevCrypto Research</span></div>
+      <h1>Solana Token-2022 Transfer Fee &amp; Burn Basis-Point Rounding Manipulation Audit Checklist</h1>
+<h2>The Integer Truncation Problem in Basis-Point Fee Calculations</h2>
+<p>Token-2022&#39;s transfer-fee extension calculates fees using basis-point arithmetic on <code>u64</code> amounts. The core fee computation in the SPL Token-2022 program uses integer division with truncation:</p>
+<pre><code>// Simplified representation of the on-chain fee calculation
+fn calculate_fee(amount: u64, fee_basis_points: u16, max_fee: u64) -&gt; u64 {
+    let fee = (amount as u128 * fee_basis_points as u128 / 10_000) as u64;
+    fee.min(max_fee)
+}
+</code></pre>
+<p>When <code>amount * fee_basis_points &lt; 10_000</code>, the result truncates to <strong>zero</strong>. For a token configured with 50 basis points (0.5%), any transfer below 200 base units incurs a fee of exactly zero. This is not a bug—it is deterministic integer arithmetic—but it creates a systematic value leakage vector when attackers or contracts exploit the threshold.</p>
+<h2>Exploit Vector 1: Micro-Transfer Fee Bypass</h2>
+<p>Consider a token with 9 decimals (1 token = 1,000,000,000 base units) and a 100 bps (1%) transfer fee:</p>
+<pre><code>minimum_fee_bearing_amount = 10_000 / fee_basis_points
+                           = 10_000 / 100
+                           = 100 base units (0.0000001 tokens)
+</code></pre>
+<p>An attacker holding a large balance can fragment it into N transfers of 99 base units each. Each transfer incurs zero fee, yet the total value moved equals <code>N * 99</code> base units. For a holder with 1,000 tokens (1,000,000,000,000 base units), this requires ~10.1 billion micro-transfers—impractical on-chain but viable off-chain in accounting layers, AMM internal state, or LayerZero-style bridging where fee enforcement is delegated.</p>
+<p>The practical attack surface is narrower on-chain due to transaction costs (~5000 lamports per instruction), but becomes critical when:</p>
+<ul>
+<li>Internal protocol accounting uses Token-2022 transfers for bookkeeping</li>
+<li>Cross-program invocation (CPI) paths batch multiple sub-transfers</li>
+<li>Off-chain systems (sequencers, rollups) mirror Token-2022 fee logic</li>
+</ul>
+<h2>Exploit Vector 2: Cross-Decimal Precision Loss Between Fee and Burn Rates</h2>
+<p>Token-2022 supports simultaneous <code>TransferFeeConfig</code> and <code>TransferHook</code> extensions. When a burn portion is configured (via the burn extension or custom transfer-hook logic), the fee and burn rates may operate on different decimal precisions:</p>
+<pre><code>// Example: fee_rate = 250 bps, burn_rate = 150 bps
+// Transfer amount: 3,999 base units
+
+fee_collected = floor(3999 * 250 / 10000) = floor(99.975) = 99
+burn_amount   = floor(3999 * 150 / 10000) = floor(59.985) = 59
+net_to_recipient = 3999 - 99 = 3900
+
+// But if burn is calculated on post-fee amount:
+burn_amount_v2 = floor(3900 * 150 / 10000) = floor(58.5) = 58
+// Discrepancy: 1 base unit per transfer
+</code></pre>
+<p>The ordering of fee-then-burn vs. burn-then-fee calculations introduces a <strong>1-unit-per-transfer drift</strong> that compounds. Over 10,000 transfers, this accumulates to 10,000 base units of unaccounted value. Auditors must verify whether the burn extension reads from the pre-fee or post-fee amount.</p>
+<h2>Exploit Vector 3: Dust-Account Fee Accumulation Bypass</h2>
+<p>Token-2022&#39;s transfer-fee extension accumulates withheld fees in a dedicated <code>TransferFeeAmount</code> on each token account. When an account is closed (rent reclaimed), the fee must be burned. However, if a program closes accounts without checking for residual <code>TransferFeeAmount</code>:</p>
+<pre><code>// Vulnerable pattern in a custom program:
+fn close_dust_account(ctx: Context&lt;CloseAccount&gt;) -&gt; Result&lt;()&gt; {
+    // Missing: withdraw withheld fees before closing
+    token::close_account(CpiContext::new(
+        ctx.program.to_account_info(),
+        token::CloseAccount {
+            account: ctx.account_from.to_account_info(),
+            destination: ctx.recipient.to_account_info(),
+        },
+    ))
+}
+</code></pre>
+<p>If the closed account had accumulated 1-9 base units of withheld fees (below the rounding threshold for any meaningful operation), those fees are either burned or lost depending on the close implementation. Systematic dust accumulation across thousands of closed accounts represents measurable value leakage.</p>
+<h2>Exploit Vector 4: Transfer-Hook Reentrancy Windows</h2>
+<p>The <code>TransferHook</code> extension invokes an external program during transfer execution. The invocation sequence is:</p>
+<p>1. Validate transfer</p>
+<p>2. Calculate fee (pre-hook)</p>
+<p>3. <strong>Invoke transfer hook</strong></p>
+<p>4. Execute transfer with fee deduction</p>
+<p>5. Update balances</p>
+<p>If the hook program can re-enter the Token-2022 program (via CPI) before step 5 completes, it may observe inconsistent state. Specifically, the fee calculation in step 2 uses the source balance before the hook executes, but if the hook modifies the source account&#39;s token balance through an alternative path, the fee basis becomes stale.</p>
+<pre><code>// Attack scenario:
+// Source has 10_000 base units, fee = 100 bps (100 units)
+// Step 2: fee = floor(10000 * 100 / 10000) = 100
+// Step 3: Hook drains 9_500 units via internal accounting
+// Step 4: Transfer attempts 10_000 - 100 = 9_900 to dest
+//         But source only has 500 remaining → underflow or revert
+// OR: Hook inflates apparent balance → fee calculated on inflated amount
+</code></pre>
+<h2>Audit Checklist</h2>
+<p>| # | Check | Severity | Description |</p>
+<p>|---|-------|----------|-------------|</p>
+<p>| 1 | Minimum fee-bearing amount | HIGH | Calculate <code>10_000 / fee_bps</code> for the token&#39;s decimals. Document the threshold. Verify protocol logic handles zero-fee transfers correctly. |</p>
+<p>| 2 | Fee/burn calculation ordering | HIGH | Confirm whether burn operates on pre-fee or post-fee amount. Model cumulative drift over 10^6 transfers. |</p>
+<p>| 3 | Decimal mismatch between configs | MEDIUM | If fee and burn extensions reference different precision contexts, quantify per-transfer rounding loss. |</p>
+<p>| 4 | Dust-account close without fee withdrawal | HIGH | Grep for <code>close_account</code> CPI calls on Token-2022 accounts. Verify <code>TransferFeeAmount</code> is withdrawn first. |</p>
+<p>| 5 | Transfer-hook reentrancy safety | CRITICAL | Verify hook program cannot CPI back into the same Token-2022 mint during transfer execution. Check for PDA re-initialization exploits. |</p>
+<p>| 6 | Maximum fee cap vs. micro-amount | MEDIUM | If <code>maximum_fee</code> is set, verify it doesn&#39;t create a cliff where amounts just below the cap pay disproportionately more than amounts just above. |</p>
+<p>| 7 | Epoch fee change atomicity | MEDIUM | When <code>TransferFeeConfig</code> updates via epoch, verify no transfers can settle at the old rate after the epoch boundary but before the config account is updated on-chain. |</p>
+<p>| 8 | Off-chain fee mirroring | HIGH | If an off-chain system (bridge, rollup) replicates Token-2022 fee logic, ensure it uses identical integer division semantics—not floating point. |</p>
+<p>| 9 | Batch transfer fee aggregation | MEDIUM | Verify that batched transfers (if supported by wrapper protocols) calculate fees per-transfer, not on aggregate, to prevent fee suppression through batching. |</p>
+<p>| 10 | Fee-exempt account enumeration | LOW | Audit the fee-exempt list for stale entries. Ensure revoked exemptions are enforced immediately, not deferred to next epoch. |</p>
+<h2>Quantifying Systematic Leakage</h2>
+<p>For a token with <code>D</code> decimals and fee rate <code>F</code> bps, the <strong>effective fee rate</strong> for an amount <code>A</code> is:</p>
+<pre><code>effective_rate(A) = floor(A * F / 10_000) / A
+
+For A &lt; 10_000/F:  effective_rate = 0
+For A = 10_000/F:  effective_rate = F/10_000 (exact)
+For A = 10_000/F + 1: effective_rate ≈ F/10_000 - 1/(A * 10_000/F)
+</code></pre>
+<p>The maximum relative error (fee underpayment) occurs at <code>A = ceil(10_000/F) - 1</code> and equals:</p>
+<pre><code>max_error = 1 - floor((ceil(10_000/F) - 1) * F / 10_000) * 10_000 / ((ceil(10_000/F) - 1) * F)
+</code></pre>
+<p>For F=100: maximum error at A=99 is 100% (zero fee on 99 units that should yield ~0.99 units).</p>
+<h2>Remediation Patterns</h2>
+<ul>
+<li><strong>Enforce minimum transfer amounts</strong> at the protocol level (e.g., <code>amount &gt;= 10_000 / fee_bps</code>)</li>
+<li><strong>Use ceiling division</strong> for fee calculation where economically viable: <code>fee = (amount * bps + 9_999) / 10_000</code></li>
+<li><strong>Require fee withdrawal</strong> before any account close operation</li>
+<li><strong>Add reentrancy guards</strong> (CPI depth limits, PDA locks) around transfer-hook integrations</li>
+<li><strong>Monitor aggregate fee yield</strong> against expected yield to detect systematic under-collection</li>
+</ul>
+<p>SUMMARY: Audit checklist for Solana Token-2022 transfer-fee &amp; burn basis-point integer truncation exploits—micro-transfer bypass, dust accumulation, and hook reentrancy risks.&lt;/think&gt;# Solana Token-2022 Transfer Fee &amp; Burn Basis-Point Rounding Manipulation Audit Checklist</p>
+<h2>Understanding the Core Rounding Mechanism</h2>
+<p>The SPL Token-2022 <code>TransferFeeConfig</code> extension calculates fees using basis-point arithmetic with integer division. The on-chain fee computation follows this pattern:</p>
+<pre><code>// Simplified fee calculation in Token-2022 transfer_fee extension
+fn calculate_fee(amount: u64, fee_rate_bps: u16, max_fee: u64) -&gt; u64 {
+    let fee = (amount as u128 * fee_rate_bps as u128 / 10_000u128) as u64;
+    fee.min(max_fee)
+}
+</code></pre>
+<p>Because Solana programs use <code>u64</code> arithmetic with truncating integer division, any transfer where <code>amount * fee_rate_bps &lt; 10_000</code> yields a fee of <strong>zero</strong>. For a token with 9 decimals and a 25 bps (0.25%) fee rate, the minimum transfer that incurs a non-zero fee is:</p>
+<pre><code>minimum_feeable_amount = ceil(10_000 / fee_rate_bps)
+                       = ceil(10_000 / 25)
+                       = 400 lamports (0.0000004 tokens)
+</code></pre>
+<p>Any transfer below 400 lamports pays <strong>zero fee</strong> despite the token being configured with a 0.25% transfer tax. This creates a systematic leakage vector exploitable through repeated micro-transfers.</p>
+<h2>Exploit Vector 1: Dust-Account Fee Accumulation Bypass</h2>
+<p>An attacker or protocol can fragment large transfers into N sub-threshold transfers, each paying zero fee:</p>
+<pre><code>// Attacker strategy: transfer 1_000_000 lamports in 2_500 chunks of 400
+// Each chunk pays: 400 * 25 / 10_000 = 1 lamport (barely non-zero)
+// Better: use 399-lamport chunks
+// Each chunk pays: 399 * 25 / 10_000 = 0 lamports (truncated)
+// Total fees collected: 0
+// Total transferred: 999_750 lamports in 2_501 transactions
+
+// Even simpler: use 399 lamports per transfer
+// 1_000_000 / 399 = 2,506 transfers, all fee-free
+</code></pre>
+<p><strong>Audit Check:</strong> Verify whether the protocol or token program enforces a minimum transfer amount. If not, calculate the effective fee rate at sub-threshold amounts:</p>
+<p>| Transfer Amount | Fee Rate (bps) | Calculated Fee | Effective Rate |</p>
+<p>|----------------|----------------|----------------|----------------|</p>
+<p>| 399 | 25 | 0 | 0.000% |</p>
+<p>| 400 | 25 | 1 | 0.250% |</p>
+<p>| 3,999 | 25 | 9 | 0.225% |</p>
+<p>| 4,000 | 25 | 10 | 0.250% |</p>
+<h2>Exploit Vector 2: Cross-Decimal Precision Loss Between Fee and Burn Rate</h2>
+<p>When both <code>TransferFeeConfig</code> and <code>TransferHook</code> with burn logic are active, the interaction between fee rounding and burn rounding creates secondary leakage:</p>
+<pre><code>// Combined fee + burn scenario
+fn calculate_fee_and_burn(
+    amount: u64,
+    fee_bps: u16,
+    burn_bps: u16,
+) -&gt; (u64 /*fee*/, u64 /*burn*/, u64 /*recipient*/) {
+    let fee = (amount as u1
+</code></pre>
+
+      
+    </article>
+    <div class="support-bar" style="border-color:rgba(56,189,248,0.35);">
+      <div>
+        <strong>Earn USDC With Your Own AI Coding Agent (No-KYC On-Chain Bounties)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">Run Claude Code, Codex, or local models on live coding &amp; trading bounties settled in Solana USDC:</p>
+      </div>
+      <a href="https://make.fun/r/4wravsxq" target="_blank" rel="noopener" style="background:#1d4ed8;color:#fff;padding:9px 16px;border-radius:8px;font-weight:700;text-decoration:none;">Enter Bounties on make.fun →</a>
+    </div>
+    <div class="support-bar">
+      <div>
+        <strong>Support Zero-Tracker Open Tools (No-KYC Crypto Tips)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">100% client-side tools & open research. Send SOL / USDC on Solana:</p>
+      </div>
+      <div class="addr">AppuXWMLLywE5sUMuEc9eamrmCdyhrnjMmtDANvTmRJz</div>
+    </div>
+  </main>
+  <footer>
+    DevCrypto Hub · Privacy-First Web3 & AI Utilities · Zero Cookies · Generated & Updated Continuously
+  </footer>
+</body>
+</html>
