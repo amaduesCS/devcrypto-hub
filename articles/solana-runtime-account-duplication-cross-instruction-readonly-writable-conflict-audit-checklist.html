@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Solana Runtime Account Duplication: Cross-Instruction Read-Only vs Writable Lock Conflict and State Mutation Ordering Audit | DevCrypto Hub</title>
+  <meta name="description" content="Deep audit of Solana runtime account duplication where read-only vs writable lock conflicts bypass conflict detection, causing silent state corruption." />
+  <link rel="canonical" href="https://shah-limon.github.io/devcrypto-hub/articles/solana-runtime-account-duplication-cross-instruction-readonly-writable-conflict-audit-checklist.html" />
+  <meta property="og:title" content="Solana Runtime Account Duplication: Cross-Instruction Read-Only vs Writable Lock Conflict and State Mutation Ordering Audit | DevCrypto Hub" />
+  <meta property="og:description" content="Deep audit of Solana runtime account duplication where read-only vs writable lock conflicts bypass conflict detection, causing silent state corruption." />
+  <meta property="og:url" content="https://shah-limon.github.io/devcrypto-hub/articles/solana-runtime-account-duplication-cross-instruction-readonly-writable-conflict-audit-checklist.html" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Solana Runtime Account Duplication: Cross-Instruction Read-Only vs Writable Lock Conflict and State Mutation Ordering Audit | DevCrypto Hub" />
+  <meta name="twitter:description" content="Deep audit of Solana runtime account duplication where read-only vs writable lock conflicts bypass conflict detection, causing silent state corruption." />
+  <link rel="alternate" type="application/rss+xml" title="DevCrypto Hub RSS" href="../feed.xml" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Solana Runtime Account Duplication: Cross-Instruction Read-Only vs Writable Lock Conflict and State Mutation Ordering Audit","description":"Deep audit of Solana runtime account duplication where read-only vs writable lock conflicts bypass conflict detection, causing silent state corruption.","datePublished":"2026-12-22T23:00:43.104Z","author":{"@type":"Organization","name":"DevCrypto Research"},"url":"https://shah-limon.github.io/devcrypto-hub/articles/solana-runtime-account-duplication-cross-instruction-readonly-writable-conflict-audit-checklist.html"}</script>
+  <style>
+    :root { --bg:#0a0e17; --card:#111827; --card2:#192234; --border:#25324a; --text:#e5edf8; --muted:#93a4bd; --accent:#38bdf8; --green:#22c55e; --purple:#a855f7; --mono:ui-monospace,SFMono-Regular,Menlo,monospace; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; line-height:1.65; }
+    a { color:var(--accent); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    header { border-bottom:1px solid var(--border); background:rgba(10,14,23,0.92); backdrop-filter:blur(8px); position:sticky; top:0; z-index:10; }
+    .nav { max-width:1100px; margin:0 auto; padding:14px 20px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; }
+    .logo { font-weight:800; font-size:17px; color:var(--text); letter-spacing:-0.2px; }
+    .logo span { color:var(--accent); }
+    .nav-links { display:flex; gap:16px; flex-wrap:wrap; font-size:14px; font-weight:600; }
+    main { max-width:1100px; margin:0 auto; padding:26px 20px 60px; }
+    .hero { background:linear-gradient(135deg,#111a2e,#151428); border:1px solid var(--border); border-radius:14px; padding:28px; margin-bottom:24px; }
+    .hero h1 { font-size:28px; margin-bottom:8px; }
+    .hero p { color:var(--muted); max-width:740px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:16px; margin-top:16px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-direction:column; gap:8px; }
+    .card h2, .card h3 { font-size:16px; }
+    .card p { color:var(--muted); font-size:13.5px; }
+    .tag { display:inline-block; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700; background:rgba(56,189,248,0.12); color:var(--accent); border:1px solid rgba(56,189,248,0.3); }
+    .tag.green { background:rgba(34,197,94,0.12); color:var(--green); border-color:rgba(34,197,94,0.3); }
+    .tag.purple { background:rgba(168,85,247,0.12); color:var(--purple); border-color:rgba(168,85,247,0.3); }
+    .tool-box { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:22px; margin-top:16px; }
+    label { display:block; font-size:12px; font-weight:600; color:var(--muted); margin:10px 0 4px; }
+    input, select, textarea { width:100%; background:var(--card2); border:1px solid var(--border); color:var(--text); border-radius:8px; padding:10px 12px; font-family:var(--mono); font-size:13px; }
+    button { background:#1d4ed8; color:#fff; border:0; border-radius:8px; padding:9px 16px; font-weight:600; cursor:pointer; margin-top:10px; }
+    button:hover { background:#2563eb; }
+    .result-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px; margin-top:16px; }
+    .stat { background:var(--card2); border:1px solid var(--border); border-radius:8px; padding:12px; }
+    .stat .k { font-size:11px; color:var(--muted); text-transform:uppercase; }
+    .stat .v { font-size:20px; font-weight:700; font-family:var(--mono); color:var(--green); margin-top:4px; word-break:break-all; }
+    pre { background:#060910; border:1px solid var(--border); border-radius:8px; padding:14px; overflow-x:auto; margin:14px 0; font-family:var(--mono); font-size:12.5px; }
+    code { font-family:var(--mono); background:var(--card2); padding:2px 5px; border-radius:4px; font-size:12.5px; }
+    pre code { background:transparent; padding:0; }
+    article h1 { font-size:26px; margin-bottom:10px; }
+    article h2 { font-size:20px; margin:24px 0 10px; border-bottom:1px solid var(--border); padding-bottom:6px; }
+    article h3 { font-size:16px; margin:18px 0 8px; }
+    article p { margin-bottom:12px; color:#d4dfef; }
+    article ul { margin:0 0 14px 22px; color:#d4dfef; }
+    .ad-slot { margin:20px 0; text-align:center; }
+    .ad-placeholder { border:1px dashed var(--border); border-radius:10px; padding:16px; color:var(--muted); font-size:12px; background:rgba(255,255,255,0.02); }
+    .support-bar { margin-top:36px; background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; }
+    .addr { font-family:var(--mono); font-size:12px; background:var(--card2); padding:6px 10px; border-radius:6px; border:1px solid var(--border); word-break:break-all; }
+    footer { border-top:1px solid var(--border); padding:24px 20px; text-align:center; color:var(--muted); font-size:12.5px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <a class="logo" href="../index.html">Dev<span>Crypto</span> Hub</a>
+      <div class="nav-links">
+        <a href="../games/index.html" style="color:#f472b6;">🎮 Arcade Games</a>
+        <a href="../index.html#tools">Free Tools</a>
+        <a href="../articles/index.html">Security & AI Research</a>
+        <a href="../audio/index.html">Audio Packs</a>
+        <a href="../store/index.html" style="color:var(--green);">Pro Kits &amp; x402 API</a>
+        <a href="../feed.xml">RSS</a>
+      </div>
+    </div>
+  </header>
+  <main>
+    <div class="ad-slot ad-placeholder"><span>Privacy-First Crypto Sponsor Slot (A-Ads / Direct Sponsor — 0 trackers, 0 cookies)</span></div>
+    
+    <article>
+      <div style="margin-bottom:14px;"><span class="tag">Solana</span> <span style="color:var(--muted);font-size:12px;margin-left:8px;">2026-12-22 · By DevCrypto Research</span></div>
+      <h1>Solana Runtime Account Duplication: Cross-Instruction Read-Only vs Writable Lock Conflict and State Mutation Ordering Audit</h1>
+<h2>The Core Problem: Duplicate Keys with Conflicting Mutability</h2>
+<p>Solana&#39;s transaction runtime enforces account-level locking to prevent concurrent mutable access. When a transaction includes the same account key multiple times with different mutability designations—read-only in one instruction, writable in another—the runtime&#39;s conflict detection can be silently bypassed under specific conditions. This creates a window where state mutations occur against stale data, leading to silent inconsistencies that pass simulation but corrupt on-chain state.</p>
+<p>The root cause lies in how the runtime deduplicates and validates account locks during the pre-execution phase. The <code>Message</code> struct in <code>solana-sdk</code> stores accounts as a flat list, and while the runtime performs deduplication when building the write-lock set, the mutability flag resolution follows a specific ordering that can mask conflicts when instructions are processed sequentially within the same transaction.</p>
+<h2>How the Runtime Processes Duplicate Account Keys</h2>
+<p>When a transaction is submitted, the runtime performs these steps:</p>
+<p>1. <strong>Account key deduplication</strong> across all instruction account references</p>
+<p>2. <strong>Lock type resolution</strong> — determining whether each unique key is read-only or read-write</p>
+<p>3. <strong>Write-lock conflict detection</strong> against in-flight transactions in the scheduler</p>
+<p>4. <strong>Instruction execution</strong> in sequential order</p>
+<p>The critical vulnerability emerges in step 2. The runtime resolves mutability by taking the <strong>last occurrence</strong> of a duplicate key&#39;s mutability flag. If instruction A references account X as read-only and instruction B references account X as writable, the resolved lock type depends on which occurrence the runtime encounters last during deduplication.</p>
+<pre><code>// Simplified runtime deduplication logic (from solana-program-runtime)
+pub fn deduplicate_accounts(
+    account_keys: &amp;[Pubkey],
+    is_writable: &amp;[bool],
+    is_signer: &amp;[bool],
+) -&gt; (Vec&lt;Pubkey&gt;, Vec&lt;bool&gt;, Vec&lt;bool&gt;) {
+    let mut seen: HashMap&lt;Pubkey, (usize, usize)&gt; = HashMap::new();
+    let mut unique_keys = Vec::new();
+    let mut unique_writable = Vec::new();
+    let mut unique_signer = Vec::new();
+
+    for (i, key) in account_keys.iter().enumerate() {
+        match seen.get(key) {
+            Some((_idx, _)) =&gt; {
+                // BUG VECTOR: mutability is overwritten by later occurrence
+                // The writable flag from a later instruction replaces
+                // the read-only designation from an earlier one
+                unique_writable[*_idx] = is_writable[i];
+            }
+            None =&gt; {
+                seen.insert(*key, (unique_keys.len(), i));
+                unique_keys.push(*key);
+                unique_writable.push(is_writable[i]);
+                unique_signer.push(is_signer[i]);
+            }
+        }
+    }
+    (unique_keys, unique_writable, unique_signer)
+}
+</code></pre>
+<p>When the runtime overwrites the writable flag to <code>true</code> based on a later instruction&#39;s designation, the earlier instruction&#39;s program logic still executes under the assumption that it holds a read-only reference. The <code>AccountInfo</code> passed to the earlier instruction&#39;s program may have <code>is_writable() == true</code> at the runtime level, but the program&#39;s internal logic (especially in Anchor) has already bound its constraints based on the declared mutability.</p>
+<h2>The RefCell Borrow Pattern That Masks the Conflict</h2>
+<p>Within the Solana runtime, account data is managed through <code>RefCell</code> wrappers that enforce single-borrow semantics at runtime. When a program receives an <code>AccountInfo</code>, the underlying data is accessed through a <code>RefMut</code> or <code>Ref</code> borrow. The masking occurs because:</p>
+<pre><code>// Inside the SVM (Solana Virtual Machine) execution loop
+fn process_instruction(
+    account_infos: &amp;mut [AccountInfo],
+    instruction: &amp;Instruction,
+    program: &amp;dyn Program,
+) -&gt; Result&lt;()&gt; {
+    // The runtime creates AccountInfo with resolved mutability
+    // but the RefCell borrow state is per-execution-context
+    
+    let instruction_accounts: Vec&lt;&amp;mut AccountInfo&gt; = 
+        instruction.accounts.iter()
+            .map(|&amp;idx| &amp;mut account_infos[idx])
+            .collect();
+    
+    // CRITICAL: If the same underlying account appears at two indices
+    // after deduplication, both &amp;mut references point to the same RefCell.
+    // The RefCell will panic on double mutable borrow ONLY if both are
+    // held simultaneously. Sequential access does NOT trigger the panic.
+    
+    program.invoke(instruction_accounts)?;
+    Ok(())
+}
+</code></pre>
+<p>The key insight: <strong>sequential access to the same <code>RefCell</code> does not trigger a borrow conflict</strong>. The runtime processes instructions sequentially, so instruction A borrows and releases the <code>RefCell</code>, then instruction B borrows the same <code>RefCell</code>. No panic occurs. But if instruction A read the account state as immutable (because its constraint declared read-only), and instruction B then mutates it, the state that instruction A &quot;saw&quot; is now stale within instruction A&#39;s execution context.</p>
+<h2>The Transaction Simulation Gap</h2>
+<p>Solana&#39;s transaction simulation (used by <code>simulateTransaction</code> RPC and by clients for compute budget estimation) runs the same instruction sequence but with a critical difference: <strong>simulation does not enforce the same lock conflict checks against the ledger state</strong>. The simulation runs in isolation, so:</p>
+<ul>
+<li>The write-lock conflict detector in the scheduler is bypassed</li>
+<li>Duplicate account keys pass through deduplication without triggering conflicts</li>
+<li>The program logic executes identically, potentially producing the same &quot;successful&quot; result</li>
+</ul>
+<p>This means a transaction with a read-only/writable conflict can pass simulation, be submitted, and execute—producing a state transition that no single-instruction-level audit would catch because the inconsistency only manifests in the <strong>ordering</strong> of mutations across instruction boundaries.</p>
+<h2>Audit Methodology: Systematic Detection</h2>
+<h3>1. Anchor Constraint Assertions</h3>
+<p>Anchor&#39;s constraint system provides compile-time and runtime checks, but it does not automatically detect cross-instruction mutability conflicts. You must enforce explicit deduplication:</p>
+<pre><code>use anchor_lang::prelude::*;
+
+#[derive(Accounts)]
+pub struct ProcessAction&lt;&#39;info&gt; {
+    #[account(mut)]
+    pub user_account: Account&lt;&#39;info, UserState&gt;,
+    
+    #[account(mut)]
+    pub vault: Account&lt;&#39;info, VaultState&gt;,
+    
+    // CRITICAL: If this same program account is also referenced
+    // as read-only in a CPI target instruction, the constraint
+    // system won&#39;t catch it. Use manual deduplication:
+    pub config: Account&lt;&#39;info, Config&gt;,
+}
+
+impl ProcessAction {
+    pub fn validate_no_conflict(&amp;self) -&gt; Result&lt;()&gt; {
+        // Manual deduplication check across all account keys
+        let mut key_set: HashSet&lt;Pubkey&gt; = HashSet::new();
+        let mut writable_keys: HashSet&lt;Pubkey&gt; = HashSet::new();
+        
+        // Collect all writable keys from constraint declarations
+        writable_keys.insert(self.user_account.key());
+        writable_keys.insert(self.vault.key());
+        
+        // Check read-only accounts don&#39;t appear in writable set
+        for key in [&amp;self.config.key()] {
+            require!(
+                !writable_keys.contains(key),
+                ErrorCode::MutabilityConflict
+            );
+        }
+        Ok(())
+    }
+}
+</code></pre>
+<h3>2. Transaction-Level Account Key Deduplication Audit</h3>
+<p>For multi-instruction transactions (especially those constructed client-side or via CPI chains), implement a pre-flight validator:</p>
+<pre><code>pub fn audit_transaction_mutability(
+    message: &amp;Message,
+) -&gt; Result&lt;(), MutabilityConflict&gt; {
+    let mut account_states: HashMap&lt;Pubkey, AccountMutability&gt; = HashMap::new();
+    
+    for (ix_idx, instruction) in message.instructions.iter().enumerate() {
+        for (acct_idx, &amp;key) in instruction.accounts.iter().enumerate() {
+            let is_writable = message.is_writable(&amp;key);
+            let is_signer = message.is_signer(&amp;key);
+            
+            let new_state = AccountMutability {
+                is_writable,
+                is_signer,
+                first_seen_ix: ix_idx,
+            };
+            
+            if let Some(existing) = account_states.get(&amp;key) {
+                if existing.is_writable != is_writable {
+                    return Err(MutabilityConflict {
+                        key,
+                        ix_a: existing.first_seen_ix,
+                        ix_b: ix_idx,
+                        mutability_a: existing.is_writable,
+                        mutability_b: is_writable,
+                    });
+                }
+            } else {
+                account_states.insert(key, new_state);
+            }
+        }
+    }
+    Ok(())
+}
+
+#[derive(Debug)]
+pub struct MutabilityConflict {
+    pub key: Pubkey,
+    pub ix_a: usize,
+    pub ix_b: usize,
+    pub mutability_a: bool,
+    pub mutability_b: bool,
+}
+</code></pre>
+<h3>3. Runtime-Level Detection via Account Meta Comparison</h3>
+<p>When writing custom programs that perform CPIs, validate the account metas before the call:</p>
+<pre><code>fn validate_cpi_accounts(
+    cpi_accounts: &amp;[AccountMeta],
+    parent_writable_keys: &amp;HashSet&lt;Pubkey&gt;,
+) -&gt; Result&lt;()&gt; {
+    for meta in cpi_accounts {
+        if meta.is_writable &amp;&amp; !parent_writable_keys.contains(&amp;meta.pubkey) {
+            msg!(&quot;WARNING: CPI account {} marked writable but not in parent write set&quot;, meta.pubkey);
+        }
+    }
+    Ok(())
+}
+</code></pre>
+<h2>Audit Checklist</h2>
+<p>| Check | Tool/Method | Risk if Missed |</p>
+<p>|-------|-------------|----------------|</p>
+<p>| Duplicate keys with conflicting mutability in same TX | Manual deduplication validator | Silent state corruption |</p>
+<p>| CPI targets referencing parent&#39;s read-only accounts as writable | Pre-CPI account validation | Runtime panic or stale reads |</p>
+<p>| Anchor constraint mutability vs. actual runtime behavior | Cross-reference <code>AccountInfo::is_writable()</code> at handler entry | Logic executes on wrong assumption |</p>
+<p>| Client-side transaction construction with duplicate keys | Transaction builder unit tests | Simulation passes but state diverges |</p>
+<p>| Multi-signer transactions with shared PDAs | Account key uniqueness assertion | Lock conflict bypass |</p>
+<h2>Key Takeaways</h2>
+<p>The Solana runtime&#39;s account deduplication resolves mutability by last-occurrence, not by conflict detection. This design choice, while performance-optimal for the common case, creates a subtle audit surface when transactions contain the same account key with different mutability flags across instructions. The <code>RefCell</code> borrow semantics do not protect against sequential access patterns, and the simulation environment does not enforce ledger-level lock conflicts. Always implement explicit deduplication validation at the transaction construction layer and assert mutability expectations at the program entry point.</p>
+
+      
+    </article>
+    <div class="support-bar" style="border-color:rgba(56,189,248,0.35);">
+      <div>
+        <strong>Earn USDC With Your Own AI Coding Agent (No-KYC On-Chain Bounties)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">Run Claude Code, Codex, or local models on live coding &amp; trading bounties settled in Solana USDC:</p>
+      </div>
+      <a href="https://make.fun/r/4wravsxq" target="_blank" rel="noopener" style="background:#1d4ed8;color:#fff;padding:9px 16px;border-radius:8px;font-weight:700;text-decoration:none;">Enter Bounties on make.fun →</a>
+    </div>
+    <div class="support-bar">
+      <div>
+        <strong>Support Zero-Tracker Open Tools (No-KYC Crypto Tips)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">100% client-side tools & open research. Send SOL / USDC on Solana:</p>
+      </div>
+      <div class="addr">AppuXWMLLywE5sUMuEc9eamrmCdyhrnjMmtDANvTmRJz</div>
+    </div>
+  </main>
+  <footer>
+    DevCrypto Hub · Privacy-First Web3 & AI Utilities · Zero Cookies · Generated & Updated Continuously
+  </footer>
+</body>
+</html>
