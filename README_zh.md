@@ -4,9 +4,9 @@
 
 在线站点：**https://shah-limon.github.io/devcrypto-hub/** ｜ RSS：**https://shah-limon.github.io/devcrypto-hub/feed.xml** ｜ AI 索引：**https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **863 款免费开发/链上/AI 计算器**、**1159 篇实战安全与无 KYC 变现蓝图**，以及 **65 套免版权游戏音乐与音效包**。
+> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **864 款免费开发/链上/AI 计算器**、**1159 篇实战安全与无 KYC 变现蓝图**，以及 **65 套免版权游戏音乐与音效包**。
 
-## 免费在线工具（已上线 863 款）
+## 免费在线工具（已上线 864 款）
 | 工具名称 | 分类 | 在线直达 |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -784,6 +784,7 @@
 | **AI Year in Review Roast Generator - 让AI毒舌总结你的一年** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/ai-year-roast.html) |
 | **AI TTS Provider Cost & Latency Comparator (2024)** | `DevTools` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/ai-tts-provider-cost-latency-comparator.html) |
 | **AI Skill Supply-Chain Auditor & Malicious Config Scanner** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/ai-skill-supply-chain-auditor.html) |
+| **AI Skill Pack Marketplace Pricing & Revenue Calculator** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/ai-skill-pack-marketplace-pricing-calculator.html) |
 | **AI Search API Free-Tier Quota Optimizer & Router Config Generator** | `DevTools` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/ai-search-api-free-tier-quota-optimizer.html) |
 | **AI Refusal Pattern Analyzer & Fallback Config Generator** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/ai-refusal-pattern-analyzer-config-generator.html) |
 | **AI Model Refusal Fallback Switch Config Generator (Claude / GPT / OpenCode)** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/ai-refusal-fallback-switch-config-generator.html) |
