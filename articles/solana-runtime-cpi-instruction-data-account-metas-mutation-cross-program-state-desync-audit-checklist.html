@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Solana CPI Instruction Data and AccountMetas Mutation: Cross-Program CpiContext Account Metadata Desync Audit Checklist | DevCrypto Hub</title>
+  <meta name="description" content="Audit Solana CPI desync vectors—key reorder, flag mutation, data offset shift—across Anchor, raw CPI, and Token-2022 hooks with Rust test cases." />
+  <link rel="canonical" href="https://shah-limon.github.io/devcrypto-hub/articles/solana-runtime-cpi-instruction-data-account-metas-mutation-cross-program-state-desync-audit-checklist.html" />
+  <meta property="og:title" content="Solana CPI Instruction Data and AccountMetas Mutation: Cross-Program CpiContext Account Metadata Desync Audit Checklist | DevCrypto Hub" />
+  <meta property="og:description" content="Audit Solana CPI desync vectors—key reorder, flag mutation, data offset shift—across Anchor, raw CPI, and Token-2022 hooks with Rust test cases." />
+  <meta property="og:url" content="https://shah-limon.github.io/devcrypto-hub/articles/solana-runtime-cpi-instruction-data-account-metas-mutation-cross-program-state-desync-audit-checklist.html" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Solana CPI Instruction Data and AccountMetas Mutation: Cross-Program CpiContext Account Metadata Desync Audit Checklist | DevCrypto Hub" />
+  <meta name="twitter:description" content="Audit Solana CPI desync vectors—key reorder, flag mutation, data offset shift—across Anchor, raw CPI, and Token-2022 hooks with Rust test cases." />
+  <link rel="alternate" type="application/rss+xml" title="DevCrypto Hub RSS" href="../feed.xml" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Solana CPI Instruction Data and AccountMetas Mutation: Cross-Program CpiContext Account Metadata Desync Audit Checklist","description":"Audit Solana CPI desync vectors—key reorder, flag mutation, data offset shift—across Anchor, raw CPI, and Token-2022 hooks with Rust test cases.","datePublished":"2026-12-22T21:01:04.470Z","author":{"@type":"Organization","name":"DevCrypto Research"},"url":"https://shah-limon.github.io/devcrypto-hub/articles/solana-runtime-cpi-instruction-data-account-metas-mutation-cross-program-state-desync-audit-checklist.html"}</script>
+  <style>
+    :root { --bg:#0a0e17; --card:#111827; --card2:#192234; --border:#25324a; --text:#e5edf8; --muted:#93a4bd; --accent:#38bdf8; --green:#22c55e; --purple:#a855f7; --mono:ui-monospace,SFMono-Regular,Menlo,monospace; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; line-height:1.65; }
+    a { color:var(--accent); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    header { border-bottom:1px solid var(--border); background:rgba(10,14,23,0.92); backdrop-filter:blur(8px); position:sticky; top:0; z-index:10; }
+    .nav { max-width:1100px; margin:0 auto; padding:14px 20px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; }
+    .logo { font-weight:800; font-size:17px; color:var(--text); letter-spacing:-0.2px; }
+    .logo span { color:var(--accent); }
+    .nav-links { display:flex; gap:16px; flex-wrap:wrap; font-size:14px; font-weight:600; }
+    main { max-width:1100px; margin:0 auto; padding:26px 20px 60px; }
+    .hero { background:linear-gradient(135deg,#111a2e,#151428); border:1px solid var(--border); border-radius:14px; padding:28px; margin-bottom:24px; }
+    .hero h1 { font-size:28px; margin-bottom:8px; }
+    .hero p { color:var(--muted); max-width:740px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:16px; margin-top:16px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-direction:column; gap:8px; }
+    .card h2, .card h3 { font-size:16px; }
+    .card p { color:var(--muted); font-size:13.5px; }
+    .tag { display:inline-block; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700; background:rgba(56,189,248,0.12); color:var(--accent); border:1px solid rgba(56,189,248,0.3); }
+    .tag.green { background:rgba(34,197,94,0.12); color:var(--green); border-color:rgba(34,197,94,0.3); }
+    .tag.purple { background:rgba(168,85,247,0.12); color:var(--purple); border-color:rgba(168,85,247,0.3); }
+    .tool-box { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:22px; margin-top:16px; }
+    label { display:block; font-size:12px; font-weight:600; color:var(--muted); margin:10px 0 4px; }
+    input, select, textarea { width:100%; background:var(--card2); border:1px solid var(--border); color:var(--text); border-radius:8px; padding:10px 12px; font-family:var(--mono); font-size:13px; }
+    button { background:#1d4ed8; color:#fff; border:0; border-radius:8px; padding:9px 16px; font-weight:600; cursor:pointer; margin-top:10px; }
+    button:hover { background:#2563eb; }
+    .result-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px; margin-top:16px; }
+    .stat { background:var(--card2); border:1px solid var(--border); border-radius:8px; padding:12px; }
+    .stat .k { font-size:11px; color:var(--muted); text-transform:uppercase; }
+    .stat .v { font-size:20px; font-weight:700; font-family:var(--mono); color:var(--green); margin-top:4px; word-break:break-all; }
+    pre { background:#060910; border:1px solid var(--border); border-radius:8px; padding:14px; overflow-x:auto; margin:14px 0; font-family:var(--mono); font-size:12.5px; }
+    code { font-family:var(--mono); background:var(--card2); padding:2px 5px; border-radius:4px; font-size:12.5px; }
+    pre code { background:transparent; padding:0; }
+    article h1 { font-size:26px; margin-bottom:10px; }
+    article h2 { font-size:20px; margin:24px 0 10px; border-bottom:1px solid var(--border); padding-bottom:6px; }
+    article h3 { font-size:16px; margin:18px 0 8px; }
+    article p { margin-bottom:12px; color:#d4dfef; }
+    article ul { margin:0 0 14px 22px; color:#d4dfef; }
+    .ad-slot { margin:20px 0; text-align:center; }
+    .ad-placeholder { border:1px dashed var(--border); border-radius:10px; padding:16px; color:var(--muted); font-size:12px; background:rgba(255,255,255,0.02); }
+    .support-bar { margin-top:36px; background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; }
+    .addr { font-family:var(--mono); font-size:12px; background:var(--card2); padding:6px 10px; border-radius:6px; border:1px solid var(--border); word-break:break-all; }
+    footer { border-top:1px solid var(--border); padding:24px 20px; text-align:center; color:var(--muted); font-size:12.5px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <a class="logo" href="../index.html">Dev<span>Crypto</span> Hub</a>
+      <div class="nav-links">
+        <a href="../games/index.html" style="color:#f472b6;">🎮 Arcade Games</a>
+        <a href="../index.html#tools">Free Tools</a>
+        <a href="../articles/index.html">Security & AI Research</a>
+        <a href="../audio/index.html">Audio Packs</a>
+        <a href="../store/index.html" style="color:var(--green);">Pro Kits &amp; x402 API</a>
+        <a href="../feed.xml">RSS</a>
+      </div>
+    </div>
+  </header>
+  <main>
+    <div class="ad-slot ad-placeholder"><span>Privacy-First Crypto Sponsor Slot (A-Ads / Direct Sponsor — 0 trackers, 0 cookies)</span></div>
+    
+    <article>
+      <div style="margin-bottom:14px;"><span class="tag">Solana</span> <span style="color:var(--muted);font-size:12px;margin-left:8px;">2026-12-22 · By DevCrypto Research</span></div>
+      <h1>Solana CPI Instruction Data and AccountMetas Mutation: Cross-Program CpiContext Account Metadata Desync Audit Checklist</h1>
+<h2>The Desync Problem in CPI Execution</h2>
+<p>When a Solana program invokes a Cross-Program Invocation (CPI), the runtime constructs a fresh <code>Instruction</code> context for the callee based on the <code>CpiContext</code> or <code>invoke_signed</code> call from the caller. The callee receives its own <code>AccountMetas</code> slice derived from the caller&#39;s account list. If the callee—or an intermediate program—mutates the account key ordering, signer flags, writable flags, or the instruction data slice length during execution, the caller&#39;s cached state can diverge from what subsequent CPI frames observe after the call returns.</p>
+<p>This is not a theoretical edge case. The Solana runtime does not deep-copy <code>AccountInfo</code> data on every CPI boundary in the same way EVM clones calldata. Account data is shared via <code>Rc&lt;RefCell&lt;&gt;&gt;</code> semantics internally, and while the runtime enforces write-lock exclusivity, it does not re-validate the caller&#39;s in-memory representation of account metadata after the callee completes. A callee that reorders accounts in its own instruction processing, or that triggers a PDA-derived CPI with a different account layout, can leave the caller operating on stale positional assumptions.</p>
+<h2>Desync Vectors</h2>
+<p>There are four primary observable desync vectors:</p>
+<p>1. <strong>Key Reordering</strong> — The callee processes or returns accounts in a different order than the caller provided. Post-CPI, the caller indexes <code>accounts[3]</code> expecting a token vault but finds a system account because the callee&#39;s internal dispatch reordered the list.</p>
+<p>2. <strong>Flag Mutation</strong> — <code>is_signer</code> or <code>is_writable</code> flags are altered by an intermediate program (e.g., a proxy or router that strips signer privilege before forwarding). The caller assumes <code>accounts[1].is_writable == true</code> but the runtime only granted read access.</p>
+<p>3. <strong>Data Offset Shift</strong> — The instruction data slice length changes between CPI frames. If the callee consumes or prepends bytes (common in Token-2022 extension hooks), the caller&#39;s subsequent <code>try_deserialize</code> reads from a corrupted offset.</p>
+<p>4. <strong>Metas Array Length Mismatch</strong> — The callee&#39;s CPI adds or removes accounts (e.g., a token transfer that requires a token program account not present in the original caller&#39;s list). The caller&#39;s <code>AccountMetas</code> array no longer aligns with the actual account state it needs to validate.</p>
+<h2>Audit Checklist</h2>
+<p>| # | Desync Vector | Detection Method | Risk Level |</p>
+<p>|---|---|---|---|</p>
+<p>| 1 | Key reordering post-CPI | Assert account pubkey at each index after CPI return | Critical |</p>
+<p>| 2 | <code>is_signer</code> flag stripped | Verify signer status on accounts the callee needed as signers | Critical |</p>
+<p>| 3 | <code>is_writable</code> downgraded | Confirm writable lock was held; check for silent read-only fallback | High |</p>
+<p>| 4 | Data slice length mutation | Compare <code>instruction.data.len()</code> pre/post CPI frame | High |</p>
+<p>| 5 | Account list length mismatch | Assert <code>account_metas.len()</code> matches expected count post-CPI | Medium |</p>
+<p>| 6 | Token-2022 extension hook reordering | Validate extension account positions after hook invocation | High |</p>
+<p>| 7 | Anchor account discriminator shift | Re-derive <code>AccountInfo</code> discriminators after CPI | Medium |</p>
+<p>| 8 | PDA bump cache invalidation | Re-derive PDA and confirm bump matches post-CPI assumptions | Medium |</p>
+<h2>Concrete Test Cases</h2>
+<h3>Detecting Phantom Signer Injection via Flag Mutation</h3>
+<pre><code>#[cfg(test)]
+mod tests {
+    use solana_program::account_info::AccountInfo;
+    use solana_program::program_pack::Pack;
+    use solana_sdk::signature::Signer;
+    use solana_sdk::instruction::{AccountMeta, Instruction};
+    use solana_program_test::*;
+    use solana_sdk::pubkey::Pubkey;
+
+    #[tokio::test]
+    async fn test_callee_strips_signer_flag_desync() {
+        // Setup: caller passes [user (signer+writable), vault (writable), token_program (readonly)]
+        // Callee is a router that forwards a sub-CPI with only [vault, token_program]
+        // After return, caller asserts user is still a valid signer for subsequent ops.
+
+        let user = Keypair::new();
+        let vault = Pubkey::new_unique();
+        let token_program = spl_token::id();
+
+        // Pre-CPI: capture expected metadata
+        let expected_metas = vec![
+            AccountMeta::new(user.pubkey(), true),
+            AccountMeta::new(vault, false),
+            AccountMeta::new_readonly(token_program, false),
+        ];
+
+        // Simulate the caller&#39;s post-CPI validation
+        let post_cpi_metas = vec![
+            AccountMeta::new(user.pubkey(), false), // BUG: is_signer stripped
+            AccountMeta::new(vault, false),
+            AccountMeta::new_readonly(token_program, false),
+        ];
+
+        // Detection assertion
+        for (i, (expected, actual)) in expected_metas.iter().zip(post_cpi_metas.iter()).enumerate() {
+            assert_eq!(
+                expected.is_signer, actual.is_signer,
+                &quot;DESYNC at index {}: is_signer changed from {} to {}&quot;,
+                i, expected.is_signer, actual.is_signer
+            );
+        }
+    }
+}
+</code></pre>
+<h3>Detecting Data Slice Offset Shift in Token-2022 Hook Path</h3>
+<pre><code>#[test]
+fn test_token2022_extension_hook_data_offset_desync() {
+    use anchor_lang::solana_program::instruction::Instruction;
+
+    // Simulate caller instruction data: [8-byte discriminator | 32-byte amount]
+    let mut instruction_data = vec![0u8; 40];
+    instruction_data[8..40].copy_from_slice(&amp;1_000_000u64.to_le_bytes());
+
+    let original_len = instruction_data.len();
+
+    // Token-2022 TransferHook extension prepends a 4-byte hook tag
+    // during internal CPI dispatch, shifting the data window
+    let mut mutated_data = vec![0xDE, 0xAD, 0xBE, 0xEF];
+    mutated_data.extend_from_slice(&amp;instruction_data);
+
+    // Caller&#39;s post-CPI deserialization attempt
+    let deserialized_amount = u64::from_le_bytes(
+        mutated_data[8..16].try_into().unwrap() // Reads wrong bytes
+    );
+
+    // Detection: length mismatch indicates offset corruption
+    assert_eq!(
+        mutated_data.len(), original_len,
+        &quot;DESYNC: data slice grew from {} to {} bytes — extension hook shifted offsets&quot;,
+        original_len, mutated_data.len()
+    );
+
+    // This assertion FAILS, correctly catching the desync
+    // In production, you&#39;d use this as a regression guard
+    assert_ne!(deserialized_amount, 1_000_000, &quot;Amount corrupted by offset shift&quot;);
+}
+</code></pre>
+<h3>Anchor-Specific Post-CPI Account Validation Pattern</h3>
+<pre><code>use anchor_lang::prelude::*;
+
+fn validate_post_cpi_accounts(
+    expected: &amp;[AccountInfo],
+    actual: &amp;[AccountInfo],
+    context: &amp;str,
+) -&gt; Result&lt;()&gt; {
+    require_keys_eq!(
+        expected.len(), actual.len(),
+        ErrorCode::AccountMetasLengthMismatch,
+        &quot;Account count desync in {}&quot;,
+        context
+    );
+
+    for (i, (exp, act)) in expected.iter().zip(actual.iter()).enumerate() {
+        require_keys_eq!(exp.key, act.key, ErrorCode::AccountKeyReordered,
+            &quot;Key reorder at index {} in {}&quot;, i, context);
+        require!(
+            exp.is_writable == act.is_writable,
+            ErrorCode::WritableFlagDesync,
+            &quot;Writable flag desync at index {} in {}&quot;, i, context
+        );
+        require!(
+            exp.is_signer == act.is_signer,
+            ErrorCode::SignerFlagDesync,
+            &quot;Signer flag desync at index {} in {}&quot;, i, context
+        );
+    }
+    Ok(())
+}
+</code></pre>
+<h2>Comparison: CPI Invocation Paths and Desync Exposure</h2>
+<p>| Invocation Path | Desync Exposure | Mitigation |</p>
+<p>|---|---|---|</p>
+<p>| Raw <code>solana_program::program::invoke_signed</code> | Full exposure — no framework validation | Manual post-CPI assertion of all metas |</p>
+<p>| Anchor <code>CpiContext::new</code> | Partial — Anchor validates at construction but not post-return | Add <code>validate_post_cpi_accounts</code> after CPI |</p>
+<p>| Token-2022 Extension Hooks | High — hooks can mutate data and account order internally | Pin expected data length; reject if mutated |</p>
+<p>| SPL Token Transfer CPI | Low — fixed account layout | Still validate token_program account position |</p>
+<h2>Key Takeaways</h2>
+<ul>
+<li><strong>Never trust positional indexing after CPI.</strong> Always validate that <code>account_metas[i].key</code> matches your expectation post-return.</li>
+<li><strong>Anchor does not re-validate after CPI.</strong> The <code>CpiContext</code> is a construction-time guarantee, not a runtime invariant.</li>
+<li><strong>Token-2022 hooks are the highest-risk vector</strong> because they operate as opaque intermediaries that can reshape both data and account layout.</li>
+<li><strong>Write regression tests that assert metadata invariants, not just business logic outcomes.</strong> A successful business outcome with corrupted metadata is a latent vulnerability waiting for a different execution path.</li>
+</ul>
+
+      <p style="margin-top:20px;font-size:12px;color:var(--muted);">Published permissionlessly on Nostr: <code>d7a83f7fac6e73c543b185711f05e0cede99e65388a8744c3695a441fa3f17d9</code></p>
+    </article>
+    <div class="support-bar" style="border-color:rgba(56,189,248,0.35);">
+      <div>
+        <strong>Earn USDC With Your Own AI Coding Agent (No-KYC On-Chain Bounties)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">Run Claude Code, Codex, or local models on live coding &amp; trading bounties settled in Solana USDC:</p>
+      </div>
+      <a href="https://make.fun/r/4wravsxq" target="_blank" rel="noopener" style="background:#1d4ed8;color:#fff;padding:9px 16px;border-radius:8px;font-weight:700;text-decoration:none;">Enter Bounties on make.fun →</a>
+    </div>
+    <div class="support-bar">
+      <div>
+        <strong>Support Zero-Tracker Open Tools (No-KYC Crypto Tips)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">100% client-side tools & open research. Send SOL / USDC on Solana:</p>
+      </div>
+      <div class="addr">AppuXWMLLywE5sUMuEc9eamrmCdyhrnjMmtDANvTmRJz</div>
+    </div>
+  </main>
+  <footer>
+    DevCrypto Hub · Privacy-First Web3 & AI Utilities · Zero Cookies · Generated & Updated Continuously
+  </footer>
+</body>
+</html>
