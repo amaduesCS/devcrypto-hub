@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Solana CPI Caller Account Reallocation Slice Offset Overflow Memory Corruption Audit Checklist | DevCrypto Hub</title>
+  <meta name="description" content="Systematically audit CPI invocations where the callee performs account reallocation with slice-based offset calculations that can exceed the original allocated data boundary, causing the BPF verifier to permit reads into adjacent heap memory. Include concrete checklists for validating that realloc size changes preserve slice offset invariants across CPI boundaries and that the Anchor realloc::zeroing helper does not silently zero overlapping regions when source and destination accounts share underlying buffer pages." />
+  <link rel="canonical" href="https://shah-limon.github.io/devcrypto-hub/articles/solana-runtime-cpi-caller-account-realloc-slice-offset-overflow-memory-corruption-audit-checklist.html" />
+  <meta property="og:title" content="Solana CPI Caller Account Reallocation Slice Offset Overflow Memory Corruption Audit Checklist | DevCrypto Hub" />
+  <meta property="og:description" content="Systematically audit CPI invocations where the callee performs account reallocation with slice-based offset calculations that can exceed the original allocated data boundary, causing the BPF verifier to permit reads into adjacent heap memory. Include concrete checklists for validating that realloc size changes preserve slice offset invariants across CPI boundaries and that the Anchor realloc::zeroing helper does not silently zero overlapping regions when source and destination accounts share underlying buffer pages." />
+  <meta property="og:url" content="https://shah-limon.github.io/devcrypto-hub/articles/solana-runtime-cpi-caller-account-realloc-slice-offset-overflow-memory-corruption-audit-checklist.html" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Solana CPI Caller Account Reallocation Slice Offset Overflow Memory Corruption Audit Checklist | DevCrypto Hub" />
+  <meta name="twitter:description" content="Systematically audit CPI invocations where the callee performs account reallocation with slice-based offset calculations that can exceed the original allocated data boundary, causing the BPF verifier to permit reads into adjacent heap memory. Include concrete checklists for validating that realloc size changes preserve slice offset invariants across CPI boundaries and that the Anchor realloc::zeroing helper does not silently zero overlapping regions when source and destination accounts share underlying buffer pages." />
+  <link rel="alternate" type="application/rss+xml" title="DevCrypto Hub RSS" href="../feed.xml" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Solana CPI Caller Account Reallocation Slice Offset Overflow Memory Corruption Audit Checklist","description":"Systematically audit CPI invocations where the callee performs account reallocation with slice-based offset calculations that can exceed the original allocated data boundary, causing the BPF verifier to permit reads into adjacent heap memory. Include concrete checklists for validating that realloc size changes preserve slice offset invariants across CPI boundaries and that the Anchor realloc::zeroing helper does not silently zero overlapping regions when source and destination accounts share underlying buffer pages.","datePublished":"2026-12-22T05:59:17.106Z","author":{"@type":"Organization","name":"DevCrypto Research"},"url":"https://shah-limon.github.io/devcrypto-hub/articles/solana-runtime-cpi-caller-account-realloc-slice-offset-overflow-memory-corruption-audit-checklist.html"}</script>
+  <style>
+    :root { --bg:#0a0e17; --card:#111827; --card2:#192234; --border:#25324a; --text:#e5edf8; --muted:#93a4bd; --accent:#38bdf8; --green:#22c55e; --purple:#a855f7; --mono:ui-monospace,SFMono-Regular,Menlo,monospace; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; line-height:1.65; }
+    a { color:var(--accent); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    header { border-bottom:1px solid var(--border); background:rgba(10,14,23,0.92); backdrop-filter:blur(8px); position:sticky; top:0; z-index:10; }
+    .nav { max-width:1100px; margin:0 auto; padding:14px 20px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; }
+    .logo { font-weight:800; font-size:17px; color:var(--text); letter-spacing:-0.2px; }
+    .logo span { color:var(--accent); }
+    .nav-links { display:flex; gap:16px; flex-wrap:wrap; font-size:14px; font-weight:600; }
+    main { max-width:1100px; margin:0 auto; padding:26px 20px 60px; }
+    .hero { background:linear-gradient(135deg,#111a2e,#151428); border:1px solid var(--border); border-radius:14px; padding:28px; margin-bottom:24px; }
+    .hero h1 { font-size:28px; margin-bottom:8px; }
+    .hero p { color:var(--muted); max-width:740px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:16px; margin-top:16px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-direction:column; gap:8px; }
+    .card h2, .card h3 { font-size:16px; }
+    .card p { color:var(--muted); font-size:13.5px; }
+    .tag { display:inline-block; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700; background:rgba(56,189,248,0.12); color:var(--accent); border:1px solid rgba(56,189,248,0.3); }
+    .tag.green { background:rgba(34,197,94,0.12); color:var(--green); border-color:rgba(34,197,94,0.3); }
+    .tag.purple { background:rgba(168,85,247,0.12); color:var(--purple); border-color:rgba(168,85,247,0.3); }
+    .tool-box { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:22px; margin-top:16px; }
+    label { display:block; font-size:12px; font-weight:600; color:var(--muted); margin:10px 0 4px; }
+    input, select, textarea { width:100%; background:var(--card2); border:1px solid var(--border); color:var(--text); border-radius:8px; padding:10px 12px; font-family:var(--mono); font-size:13px; }
+    button { background:#1d4ed8; color:#fff; border:0; border-radius:8px; padding:9px 16px; font-weight:600; cursor:pointer; margin-top:10px; }
+    button:hover { background:#2563eb; }
+    .result-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px; margin-top:16px; }
+    .stat { background:var(--card2); border:1px solid var(--border); border-radius:8px; padding:12px; }
+    .stat .k { font-size:11px; color:var(--muted); text-transform:uppercase; }
+    .stat .v { font-size:20px; font-weight:700; font-family:var(--mono); color:var(--green); margin-top:4px; word-break:break-all; }
+    pre { background:#060910; border:1px solid var(--border); border-radius:8px; padding:14px; overflow-x:auto; margin:14px 0; font-family:var(--mono); font-size:12.5px; }
+    code { font-family:var(--mono); background:var(--card2); padding:2px 5px; border-radius:4px; font-size:12.5px; }
+    pre code { background:transparent; padding:0; }
+    article h1 { font-size:26px; margin-bottom:10px; }
+    article h2 { font-size:20px; margin:24px 0 10px; border-bottom:1px solid var(--border); padding-bottom:6px; }
+    article h3 { font-size:16px; margin:18px 0 8px; }
+    article p { margin-bottom:12px; color:#d4dfef; }
+    article ul { margin:0 0 14px 22px; color:#d4dfef; }
+    .ad-slot { margin:20px 0; text-align:center; }
+    .ad-placeholder { border:1px dashed var(--border); border-radius:10px; padding:16px; color:var(--muted); font-size:12px; background:rgba(255,255,255,0.02); }
+    .support-bar { margin-top:36px; background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; }
+    .addr { font-family:var(--mono); font-size:12px; background:var(--card2); padding:6px 10px; border-radius:6px; border:1px solid var(--border); word-break:break-all; }
+    footer { border-top:1px solid var(--border); padding:24px 20px; text-align:center; color:var(--muted); font-size:12.5px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <a class="logo" href="../index.html">Dev<span>Crypto</span> Hub</a>
+      <div class="nav-links">
+        <a href="../index.html#tools">Free Tools</a>
+        <a href="../articles/index.html">Security & AI Research</a>
+        <a href="../audio/index.html">Royalty-Free Audio Packs</a>
+        <a href="../feed.xml">RSS</a>
+      </div>
+    </div>
+  </header>
+  <main>
+    <div class="ad-slot ad-placeholder"><span>Privacy-First Crypto Sponsor Slot (A-Ads / Direct Sponsor — 0 trackers, 0 cookies)</span></div>
+    
+    <article>
+      <div style="margin-bottom:14px;"><span class="tag">Security</span> <span style="color:var(--muted);font-size:12px;margin-left:8px;">2026-12-22 · By DevCrypto Research</span></div>
+      <h1>Solana CPI Caller Account Reallocation Slice Offset Overflow Memory Corruption Audit Checklist</h1>
+<h2>Why CPI Reallocation Slice Overflows Are a Critical Audit Target</h2>
+<p>When a Solana program invokes a Cross-Program Invocation (CPI) and the callee performs account reallocation, the caller&#39;s in-memory view of account data can become desynchronized from the actual on-chain buffer. If the caller holds slice references computed against the original allocation size, and the callee shrinks or repositions the data, those slices silently point into memory that now belongs to a different logical region—or past the allocated boundary entirely.</p>
+<p>The BPF verifier does not track Solana&#39;s heap allocator at the granularity of individual account data regions. It validates that pointer arithmetic stays within the overall heap bounds, but it cannot distinguish between &quot;within the heap&quot; and &quot;within this account&#39;s data.&quot; The result: a slice offset overflow passes verification, reads succeed without trapping, and the program operates on corrupted or attacker-influenced data from adjacent heap allocations.</p>
+<p>This is not a theoretical concern. The <code>anchor-spl</code> crate&#39;s <code>realloc::zeroing</code> helper, the <code>solana-program</code> <code>AccountInfo::data</code> accessor, and manual <code>try_from_slice</code> deserialization patterns all create conditions where offset invariants are assumed but never re-validated after CPI boundaries.</p>
+<h2>The Mechanics of Slice Offset Overflow Across CPI Boundaries</h2>
+<h3>How Account Data Is Laid Out in the Solana Heap</h3>
+<p>Each account&#39;s data occupies a contiguous region in the Solana VM heap. The allocator places these regions sequentially. When a callee reallocates an account to a smaller size, the freed tail bytes are not necessarily zeroed or reclaimed—they remain in the heap and may be reused by subsequent allocations within the same transaction.</p>
+<pre><code>Before CPI:
+┌─────────────────────────────────────────────┐
+│ Account A (caller-owned, 200 bytes)         │
+│ [0..199] = valid data                        │
+├─────────────────────────────────────────────┤
+│ Account B (callee-owned, 150 bytes)         │
+│ [0..149] = valid data                        │
+└─────────────────────────────────────────────┘
+
+After callee reallocates Account B to 80 bytes:
+┌─────────────────────────────────────────────┐
+│ Account A (caller-owned, 200 bytes)         │
+│ [0..199] = valid data                        │
+├─────────────────────────────────────────────┤
+│ Account B (now 80 bytes)                    │
+│ [0..79] = valid data                         │
+├─────────────────────────────────────────────┤
+│ STALE REGION (70 bytes, not zeroed)         │
+│ [80..149] = old data / garbage               │
+└─────────────────────────────────────────────┘
+</code></pre>
+<p>If the caller previously computed a slice like <code>&amp;account_b.data[80..150]</code> before the CPI, that slice now reads stale or reused memory. The BPF verifier sees a valid pointer within heap bounds and permits the read.</p>
+<h3>The Offset Invariant Formula</h3>
+<p>For any account with original allocation size <code>S_orig</code> and post-CPI size <code>S_new</code>, a slice <code>[offset, offset + len)</code> is safe if and only if:</p>
+<pre><code>∀ slice access post-CPI:
+    offset + len ≤ S_new
+    AND
+    offset &lt; S_new
+
+Violation condition (overflow):
+    offset + len &gt; S_new  ∧  offset + len ≤ heap_boundary
+</code></pre>
+<p>The second conjunct is what the BPF verifier checks. The first conjunct is what the program logic requires. When <code>S_new &lt; S_orig</code>, any slice that was valid under <code>S_orig</code> may violate the first condition while satisfying the second.</p>
+<h2>Concrete Audit Checklist</h2>
+<h3>Pre-CPI Caller-Side Checks</h3>
+<p>| # | Check | Failure Mode |</p>
+<p>|---|-------|--------------|</p>
+<p>| 1 | Enumerate all slice accesses on accounts passed as mutable to callee | Post-CPI reads into stale/reused heap |</p>
+<p>| 2 | Record <code>AccountInfo::data_len()</code> for each mutable account before CPI | Baseline for post-CPI validation |</p>
+<p>| 3 | Verify no cached raw pointer or slice reference survives across CPI boundary | Dangling reference to reallocated region |</p>
+<p>| 4 | Confirm <code>data_len()</code> is re-read after CPI returns, not cached | Silent use of stale length |</p>
+<p>| 5 | Check if callee can invoke a *nested* CPI that reallocates a shared account | Double-shrink compounds offset drift |</p>
+<h3>Post-CPI Validation Checks</h3>
+<p>| # | Check | Failure Mode |</p>
+<p>|---|-------|--------------|</p>
+<p>| 6 | Assert <code>new_data_len &gt;= offset + slice_len</code> for every previously-computed slice | Offset overflow into adjacent allocation |</p>
+<p>| 7 | Re-derive all slice bounds from fresh <code>AccountInfo::data</code> after CPI | Stale offset arithmetic |</p>
+<p>| 8 | Validate that <code>realloc</code> did not change the account&#39;s data pointer identity | Pointer aliasing after heap compaction |</p>
+<p>| 9 | Check for integer overflow in <code>offset + len</code> when both are <code>usize</code> derived from untrusted lengths | Wraparound bypasses bounds check |</p>
+<h3>Anchor <code>realloc::zeroing</code> Specific Checks</h3>
+<p>| # | Check | Failure Mode |</p>
+<p>|---|-------|--------------|</p>
+<p>| 10 | Verify source and destination accounts do not share underlying heap pages (e.g., PDA-derived from same seed with different space) | Zeroing corrupts the other account&#39;s data |</p>
+<p>| 11 | Confirm <code>realloc::zeroing</code> zeroes only <code>[new_len..old_len]</code> and not overlapping regions when accounts alias | Silent data destruction |</p>
+<p>| 12 | Audit CPI instruction accounts list for duplicate mutable references to the same account | Double realloc / double zero |</p>
+<p>| 13 | Validate that <code>zeroing</code> is called with correct <code>new_len</code> parameter—off-by-one leaves last byte stale or zeroes first byte of valid data | Partial corruption |</p>
+<h2>Code Pattern: Safe Post-CPI Slice Access</h2>
+<pre><code>use solana_program::{account_info::AccountInfo, program_error::ProgramError};
+
+/// Safely access a slice on an account after a CPI that may have
+/// reallocated the account. Re-reads data_len and validates bounds.
+fn safe_slice_after_cpi&lt;&#39;a&gt;(
+    account: &amp;&#39;a AccountInfo,
+    offset: usize,
+    len: usize,
+) -&gt; Result&lt;&amp;&#39;a [u8], ProgramError&gt; {
+    // Re-read current data length (callee may have shrunk account)
+    let current_len = account.data_len();
+
+    // Overflow-safe bounds check
+    let end = offset.checked_add(len).ok_or(ProgramError::InvalidArgument)?;
+
+    if end &gt; current_len {
+        return Err(ProgramError::InvalidArgument);
+    }
+
+    // Safe to slice—data is guaranteed within current allocation
+    Ok(&amp;account.data.borrow()[offset..end])
+}
+
+// Usage pattern in a caller:
+fn process_after_cpi(caller_data: &amp;AccountInfo, callee_data: &amp;AccountInfo) -&gt; Result&lt;(), ProgramError&gt; {
+    // Record pre-CPI state
+    let pre_cpi_len = callee_data.data_len();
+    let target_offset = 64; // e.g., start of a sub-struct
+    let target_len = 32;
+
+    // Perform CPI (callee may realloc callee_data)
+    invoke_cpi_with_realloc(callee_data)?;
+
+    // POST-CPI: validate that our intended slice is still valid
+    let slice = safe_slice_after_cpi(callee_data, target_offset, target_len)?;
+
+    // ... proceed with logic using validated slice
+    Ok(())
+}
+</code></pre>
+<h2>The <code>realloc::zeroing</code> Shared-Buffer Corruption Scenario</h2>
+<p>Anchor&#39;s <code>realloc::zeroing</code> helper is designed to zero the newly-allocated tail when growing an account. However, when two accounts are derived from the same PDA seed space or when the Solana runtime reuses heap pages between accounts (possible with rent-exempt reallocation patterns), the zeroing range can overlap with the other account&#39;s valid data.</p>
+<pre><code>// DANGEROUS: If account_a and account_b share heap pages due to
+// allocator behavior, zeroing account_a&#39;s tail may corrupt account_b.
+anchor_spl::token::transfer(&amp;ctx, amount)?;
+
+// The realloc helper zeroes [new_len..old_len] of the target account.
+// If the runtime placed account_b&#39;s data at an address that falls within
+// account_a&#39;s [new_len..old_len] range (due to partial page reuse),
+// account_b&#39;s data is silently zeroed.
+</code></pre>
+<p><strong>Detection strategy</strong>: During audit, compute the heap layout by tracing allocation order. For each <code>realloc::zeroing</code> call, verify that <code>[account.data.as_ptr() + new_len, account.data.as_ptr() + old_len)</code> does not intersect any other mutable account&#39;s data range. In practice, this requires reasoning about the Solana runtime&#39;s allocator behavior, which is not publicly documented—making this a high-risk area that demands conservative assumptions.</p>
+<h2>Key Takeaways</h2>
+<p>1. <strong>Never cache slice offsets across CPI boundaries.</strong> Always re-derive from fresh <code>data_len()</code> after the callee returns.</p>
+<p>2. <strong>Treat <code>S_new &lt; S_orig</code> as a hard invalidation signal.</strong> Any slice computed against the old size is suspect.</p>
+<p>3. <strong>The BPF verifier will not catch this.</strong> It validates heap-level pointer safety, not logical account-level bounds. Your program logic must enforce the first conjunct of the safety formula.</p>
+<p>4. <strong>Audit <code>realloc::zeroing</code> for aliasing.</strong> Shared heap pages between accounts are an implementation detail that can change between Solana runtime versions.</p>
+<p>5. <strong>Use <code>checked_add</code> on all offset arithmetic.</strong> Untrusted <code>len</code> values from deserialized account data can cause wraparound on 64-bit <code>usize</code>.</p>
+<p>SUMMARY: Audit Solana CPI slice offset overflows when callee reallocs accounts—validate bounds post-CPI, catch BPF verifier blind spots, prevent memory corruption.</p>
+<p>&lt;/br&gt;</p>
+
+      
+    </article>
+    <div class="support-bar" style="border-color:rgba(56,189,248,0.35);">
+      <div>
+        <strong>Earn USDC With Your Own AI Coding Agent (No-KYC On-Chain Bounties)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">Run Claude Code, Codex, or local models on live coding &amp; trading bounties settled in Solana USDC:</p>
+      </div>
+      <a href="https://make.fun/r/4wravsxq" target="_blank" rel="noopener" style="background:#1d4ed8;color:#fff;padding:9px 16px;border-radius:8px;font-weight:700;text-decoration:none;">Enter Bounties on make.fun →</a>
+    </div>
+    <div class="support-bar">
+      <div>
+        <strong>Support Zero-Tracker Open Tools (No-KYC Crypto Tips)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">100% client-side tools & open research. Send SOL / USDC on Solana:</p>
+      </div>
+      <div class="addr">AppuXWMLLywE5sUMuEc9eamrmCdyhrnjMmtDANvTmRJz</div>
+    </div>
+  </main>
+  <footer>
+    DevCrypto Hub · Privacy-First Web3 & AI Utilities · Zero Cookies · Generated & Updated Continuously
+  </footer>
+</body>
+</html>
