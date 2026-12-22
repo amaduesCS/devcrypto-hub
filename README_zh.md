@@ -4,9 +4,9 @@
 
 在线站点：**https://shah-limon.github.io/devcrypto-hub/** ｜ RSS：**https://shah-limon.github.io/devcrypto-hub/feed.xml** ｜ AI 索引：**https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **755 款免费开发/链上/AI 计算器**、**962 篇实战安全与无 KYC 变现蓝图**，以及 **33 套免版权游戏音乐与音效包**。
+> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **756 款免费开发/链上/AI 计算器**、**962 篇实战安全与无 KYC 变现蓝图**，以及 **33 套免版权游戏音乐与音效包**。
 
-## 免费在线工具（已上线 755 款）
+## 免费在线工具（已上线 756 款）
 | 工具名称 | 分类 | 在线直达 |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -764,6 +764,7 @@
 | **AI Agent Swarm Task Visualizer - Multi-Agent Coordination Demo** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/agent-swarm-visualizer.html) |
 | **Agent Skill Pay-Per-Use Pricing Calculator & Revenue Simulator** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/agent-skill-pay-per-use-pricing-calculator.html) |
 | **AI Agent Memory Graph Visualizer** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/agent-memory-visualizer.html) |
+| **AI Agent Capability Matcher - Find Compatible Agent Pairs** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/agent-capability-matcher.html) |
 
 ## 深度安全研究与 AI 自动化变现蓝图（已发布 962 篇）
 - **[Zero-KYC GitHub Bounty Winning Playbook: From Discovery to Payout](https://shah-limon.github.io/devcrypto-hub/articles/zero-kyc-github-bounty-winning-playbook-2026.html)** (`Monetization`) — Automate GitHub bounty discovery, scoring, claiming, PR delivery, and Permit2 payouts on Ubiquity/Opire — zero KYC, $0 startup, 3% end-to-end conversion.

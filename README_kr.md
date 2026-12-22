@@ -4,9 +4,9 @@
 
 라이브 사이트: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah-limon.github.io/devcrypto-hub/feed.xml** | AI 인덱스: **https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% 브라우저 로컬 실행 · 로그인/쿠키 없음. **755개 개발자 유틸리티**, **962개 보안·AI 수익화 가이드**, **33개 로열티 프리 오디오 팩** 무료 제공.
+> 100% 브라우저 로컬 실행 · 로그인/쿠키 없음. **756개 개발자 유틸리티**, **962개 보안·AI 수익화 가이드**, **33개 로열티 프리 오디오 팩** 무료 제공.
 
-## 무료 온라인 도구 (755개 라이브)
+## 무료 온라인 도구 (756개 라이브)
 - **[Solana Lamports, SOL & Priority Fee Calculator](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html)** (`Solana`) — Convert SOL to Lamports, estimate Solana compute unit priority fees in micro-lamports, and calculate USD cost instantly.
 - **[EVM Wei / Gwei / ETH & Gas Cost Calculator](https://shah-limon.github.io/devcrypto-hub/tools/evm-gas-calculator.html)** (`EVM / Solidity`) — Convert Wei, Gwei, and ETH accurately and estimate EIP-1559 Ethereum, Base, and Arbitrum transaction gas costs.
 - **[DeFi Impermanent Loss & APY/APR Compounding Calculator](https://shah-limon.github.io/devcrypto-hub/tools/defi-il-calculator.html)** (`DeFi Math`) — Simulate Uniswap v2/v3 / Raydium 50-50 liquidity pool impermanent loss vs HODL and compute exact daily compounding APY.
@@ -762,6 +762,7 @@
 - **[AI Agent Swarm Task Visualizer - Multi-Agent Coordination Demo](https://shah-limon.github.io/devcrypto-hub/tools/agent-swarm-visualizer.html)** (`AI Agents`) — Zero-backend canvas tool that visualizes how 100+ AI agents split and complete tasks in parallel.
 - **[Agent Skill Pay-Per-Use Pricing Calculator & Revenue Simulator](https://shah-limon.github.io/devcrypto-hub/tools/agent-skill-pay-per-use-pricing-calculator.html)** (`AI Agents`) — Calculate optimal per-invocation pricing and projected monthly revenue for AI agent skills sold on pay-per-use marketplaces.
 - **[AI Agent Memory Graph Visualizer](https://shah-limon.github.io/devcrypto-hub/tools/agent-memory-visualizer.html)** (`AI Agents`) — Paste agent conversation logs and visualize the knowledge graph it builds over time
+- **[AI Agent Capability Matcher - Find Compatible Agent Pairs](https://shah-limon.github.io/devcrypto-hub/tools/agent-capability-matcher.html)** (`AI Agents`) — Input two AI agent capability profiles and get a compatibility score with suggested collaboration patterns inspired by Meta Muse Network
 
 ## AI 코딩 에이전트로 Solana USDC 바운티 수익 창출 (No-KYC)
 [make.fun 바운티 참여하기 →](https://make.fun/r/4wravsxq)
