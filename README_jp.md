@@ -4,9 +4,9 @@
 
 ライブサイト: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah-limon.github.io/devcrypto-hub/feed.xml** | AIインデックス: **https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% ブラウザ完結・登録不要・Cookieゼロ。**784 個の開発者ツール**、**1009 本のセキュリティ・AI収益化ガイド**、**34 セットのロイヤリティフリー音源**を無料公開中。
+> 100% ブラウザ完結・登録不要・Cookieゼロ。**785 個の開発者ツール**、**1009 本のセキュリティ・AI収益化ガイド**、**34 セットのロイヤリティフリー音源**を無料公開中。
 
-## インタラクティブツール一覧 (784)
+## インタラクティブツール一覧 (785)
 - **[Solana Lamports, SOL & Priority Fee Calculator](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html)** (`Solana`) — Convert SOL to Lamports, estimate Solana compute unit priority fees in micro-lamports, and calculate USD cost instantly.
 - **[EVM Wei / Gwei / ETH & Gas Cost Calculator](https://shah-limon.github.io/devcrypto-hub/tools/evm-gas-calculator.html)** (`EVM / Solidity`) — Convert Wei, Gwei, and ETH accurately and estimate EIP-1559 Ethereum, Base, and Arbitrum transaction gas costs.
 - **[DeFi Impermanent Loss & APY/APR Compounding Calculator](https://shah-limon.github.io/devcrypto-hub/tools/defi-il-calculator.html)** (`DeFi Math`) — Simulate Uniswap v2/v3 / Raydium 50-50 liquidity pool impermanent loss vs HODL and compute exact daily compounding APY.
@@ -786,6 +786,7 @@
 - **[AI Agent Attention Reallocation ROI Calculator – Find Your Highest-Value Human Tasks](https://shah-limon.github.io/devcrypto-hub/tools/ai-agent-attention-reallocation-roi-calculator.html)** (`AI Agents`) — Calculate which tasks still require human attention after AI automation, estimate attention ROI per team member, and identify your highest-leverage work — free interactive calculator.
 - **[AI Agent Attention Cost Visualizer & ROI Calculator](https://shah-limon.github.io/devcrypto-hub/tools/ai-agent-attention-cost-visualizer.html)** (`AI Agents`) — Map your AI agent workflow to visualize which steps cost human attention vs. compute, calculate true cost-per-user-journey, and find the highest-ROI automation opportunities.
 - **[AI Agent Attention Cost Calculator & ROI Estimator](https://shah-limon.github.io/devcrypto-hub/tools/ai-agent-attention-cost-calculator.html)** (`AI Agents`) — Calculate the hidden human attention costs of AI agent fleets and estimate true automation ROI including review time, context switching, and error correction overhead
+- **[EU AI Act Art.50 Disclosure Badge Generator](https://shah-limon.github.io/devcrypto-hub/tools/ai-act-disclosure-badge.html)** (`DevTools`) — 输入AI系统描述，生成合规披露徽章HTML+hash链验证
 - **[AI Agent Swarm Task Visualizer - Multi-Agent Coordination Demo](https://shah-limon.github.io/devcrypto-hub/tools/agent-swarm-visualizer.html)** (`AI Agents`) — Zero-backend canvas tool that visualizes how 100+ AI agents split and complete tasks in parallel.
 - **[Agent Skill Pay-Per-Use Pricing Calculator & Revenue Simulator](https://shah-limon.github.io/devcrypto-hub/tools/agent-skill-pay-per-use-pricing-calculator.html)** (`AI Agents`) — Calculate optimal per-invocation pricing and projected monthly revenue for AI agent skills sold on pay-per-use marketplaces.
 - **[AI Agent Memory Graph Visualizer](https://shah-limon.github.io/devcrypto-hub/tools/agent-memory-visualizer.html)** (`AI Agents`) — Paste agent conversation logs and visualize the knowledge graph it builds over time
