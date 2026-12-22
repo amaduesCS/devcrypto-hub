@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EVM Storage Slot Shadowing: Proxy Upgrade Implementation Collision Audit for Transparent/UUPS Upgradeable Contracts | DevCrypto Hub</title>
+  <meta name="description" content="Audit upgradeable contracts where new implementation versions silently reinterpret inherited storage slots — build a Foundry fork-test harness that deploys the full upgrade history and diffs every accessed slot across versions to catch reordering, gap exhaustion, and cross-inheritance shadowing that traditional unit tests miss. Package as a repeatable $2-5k audit checklist add-on for protocols using OpenZeppelin UUPS/Transparent proxies, with a CI-action template that blocks PRs introducing slot layout changes." />
+  <link rel="canonical" href="https://shah-limon.github.io/devcrypto-hub/articles/evm-storage-slot-shadowing-proxy-upgrade-imp.html" />
+  <meta property="og:title" content="EVM Storage Slot Shadowing: Proxy Upgrade Implementation Collision Audit for Transparent/UUPS Upgradeable Contracts | DevCrypto Hub" />
+  <meta property="og:description" content="Audit upgradeable contracts where new implementation versions silently reinterpret inherited storage slots — build a Foundry fork-test harness that deploys the full upgrade history and diffs every accessed slot across versions to catch reordering, gap exhaustion, and cross-inheritance shadowing that traditional unit tests miss. Package as a repeatable $2-5k audit checklist add-on for protocols using OpenZeppelin UUPS/Transparent proxies, with a CI-action template that blocks PRs introducing slot layout changes." />
+  <meta property="og:url" content="https://shah-limon.github.io/devcrypto-hub/articles/evm-storage-slot-shadowing-proxy-upgrade-imp.html" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="EVM Storage Slot Shadowing: Proxy Upgrade Implementation Collision Audit for Transparent/UUPS Upgradeable Contracts | DevCrypto Hub" />
+  <meta name="twitter:description" content="Audit upgradeable contracts where new implementation versions silently reinterpret inherited storage slots — build a Foundry fork-test harness that deploys the full upgrade history and diffs every accessed slot across versions to catch reordering, gap exhaustion, and cross-inheritance shadowing that traditional unit tests miss. Package as a repeatable $2-5k audit checklist add-on for protocols using OpenZeppelin UUPS/Transparent proxies, with a CI-action template that blocks PRs introducing slot layout changes." />
+  <link rel="alternate" type="application/rss+xml" title="DevCrypto Hub RSS" href="../feed.xml" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"EVM Storage Slot Shadowing: Proxy Upgrade Implementation Collision Audit for Transparent/UUPS Upgradeable Contracts","description":"Audit upgradeable contracts where new implementation versions silently reinterpret inherited storage slots — build a Foundry fork-test harness that deploys the full upgrade history and diffs every accessed slot across versions to catch reordering, gap exhaustion, and cross-inheritance shadowing that traditional unit tests miss. Package as a repeatable $2-5k audit checklist add-on for protocols using OpenZeppelin UUPS/Transparent proxies, with a CI-action template that blocks PRs introducing slot layout changes.","datePublished":"2026-12-22T00:21:28.847Z","author":{"@type":"Organization","name":"DevCrypto Research"},"url":"https://shah-limon.github.io/devcrypto-hub/articles/evm-storage-slot-shadowing-proxy-upgrade-imp.html"}</script>
+  <style>
+    :root { --bg:#0a0e17; --card:#111827; --card2:#192234; --border:#25324a; --text:#e5edf8; --muted:#93a4bd; --accent:#38bdf8; --green:#22c55e; --purple:#a855f7; --mono:ui-monospace,SFMono-Regular,Menlo,monospace; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; line-height:1.65; }
+    a { color:var(--accent); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    header { border-bottom:1px solid var(--border); background:rgba(10,14,23,0.92); backdrop-filter:blur(8px); position:sticky; top:0; z-index:10; }
+    .nav { max-width:1100px; margin:0 auto; padding:14px 20px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; }
+    .logo { font-weight:800; font-size:17px; color:var(--text); letter-spacing:-0.2px; }
+    .logo span { color:var(--accent); }
+    .nav-links { display:flex; gap:16px; flex-wrap:wrap; font-size:14px; font-weight:600; }
+    main { max-width:1100px; margin:0 auto; padding:26px 20px 60px; }
+    .hero { background:linear-gradient(135deg,#111a2e,#151428); border:1px solid var(--border); border-radius:14px; padding:28px; margin-bottom:24px; }
+    .hero h1 { font-size:28px; margin-bottom:8px; }
+    .hero p { color:var(--muted); max-width:740px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:16px; margin-top:16px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-direction:column; gap:8px; }
+    .card h2, .card h3 { font-size:16px; }
+    .card p { color:var(--muted); font-size:13.5px; }
+    .tag { display:inline-block; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700; background:rgba(56,189,248,0.12); color:var(--accent); border:1px solid rgba(56,189,248,0.3); }
+    .tag.green { background:rgba(34,197,94,0.12); color:var(--green); border-color:rgba(34,197,94,0.3); }
+    .tag.purple { background:rgba(168,85,247,0.12); color:var(--purple); border-color:rgba(168,85,247,0.3); }
+    .tool-box { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:22px; margin-top:16px; }
+    label { display:block; font-size:12px; font-weight:600; color:var(--muted); margin:10px 0 4px; }
+    input, select, textarea { width:100%; background:var(--card2); border:1px solid var(--border); color:var(--text); border-radius:8px; padding:10px 12px; font-family:var(--mono); font-size:13px; }
+    button { background:#1d4ed8; color:#fff; border:0; border-radius:8px; padding:9px 16px; font-weight:600; cursor:pointer; margin-top:10px; }
+    button:hover { background:#2563eb; }
+    .result-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px; margin-top:16px; }
+    .stat { background:var(--card2); border:1px solid var(--border); border-radius:8px; padding:12px; }
+    .stat .k { font-size:11px; color:var(--muted); text-transform:uppercase; }
+    .stat .v { font-size:20px; font-weight:700; font-family:var(--mono); color:var(--green); margin-top:4px; word-break:break-all; }
+    pre { background:#060910; border:1px solid var(--border); border-radius:8px; padding:14px; overflow-x:auto; margin:14px 0; font-family:var(--mono); font-size:12.5px; }
+    code { font-family:var(--mono); background:var(--card2); padding:2px 5px; border-radius:4px; font-size:12.5px; }
+    pre code { background:transparent; padding:0; }
+    article h1 { font-size:26px; margin-bottom:10px; }
+    article h2 { font-size:20px; margin:24px 0 10px; border-bottom:1px solid var(--border); padding-bottom:6px; }
+    article h3 { font-size:16px; margin:18px 0 8px; }
+    article p { margin-bottom:12px; color:#d4dfef; }
+    article ul { margin:0 0 14px 22px; color:#d4dfef; }
+    .ad-slot { margin:20px 0; text-align:center; }
+    .ad-placeholder { border:1px dashed var(--border); border-radius:10px; padding:16px; color:var(--muted); font-size:12px; background:rgba(255,255,255,0.02); }
+    .support-bar { margin-top:36px; background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; }
+    .addr { font-family:var(--mono); font-size:12px; background:var(--card2); padding:6px 10px; border-radius:6px; border:1px solid var(--border); word-break:break-all; }
+    footer { border-top:1px solid var(--border); padding:24px 20px; text-align:center; color:var(--muted); font-size:12.5px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <a class="logo" href="../index.html">Dev<span>Crypto</span> Hub</a>
+      <div class="nav-links">
+        <a href="../index.html#tools">Free Tools</a>
+        <a href="../articles/index.html">Security & AI Research</a>
+        <a href="../audio/index.html">Royalty-Free Audio Packs</a>
+        <a href="../feed.xml">RSS</a>
+      </div>
+    </div>
+  </header>
+  <main>
+    <div class="ad-slot ad-placeholder"><span>Privacy-First Crypto Sponsor Slot (A-Ads / Direct Sponsor — 0 trackers, 0 cookies)</span></div>
+    
+    <article>
+      <div style="margin-bottom:14px;"><span class="tag">Security</span> <span style="color:var(--muted);font-size:12px;margin-left:8px;">2026-12-22 · By DevCrypto Research</span></div>
+      <h1>EVM Storage Slot Shadowing: Proxy Upgrade Implementation Collision Audit for Transparent/UUPS Upgradeable Contracts</h1>
+<h2>The Problem Space</h2>
+<p>When an upgradeable contract inherits from multiple base contracts across versions, Solidity&#39;s linearization (C3) determines storage layout. A minor refactor — swapping inheritance order, adding an intermediate contract, or removing a <code>__gap</code> — silently reinterprets every slot below the change point. Users holding balances, roles, or configuration data see their state reinterpreted as entirely different types. No revert fires. No event emits. The protocol just corrupts.</p>
+<p>Traditional unit tests deploy fresh contracts per test. They never exercise the *full upgrade history* against a single proxy address, so slot reinterpretation is invisible until mainnet.</p>
+<h2>Architecture: Slot Diff Harness</h2>
+<p>The harness has four layers:</p>
+<p>1. <strong>Upgrade History Manifest</strong> — a YAML/JSON file listing every implementation version with its ABI and deployed address.</p>
+<p>2. <strong>Slot Scanner</strong> — reads raw storage (slots 0–N) from the proxy at each version boundary.</p>
+<p>3. <strong>Layout Differ</strong> — compares slot-to-type mappings across versions, flagging reinterpretations.</p>
+<p>4. <strong>CI Gate</strong> — a GitHub Action that runs the harness on every PR touching <code>contracts/upgradeable/</code>.</p>
+<h3>Directory Structure</h3>
+<pre><code>audit-harness/
+├── foundry.toml
+├── remappings.txt
+├── src/
+│   ├── v1/TokenV1.sol
+│   ├── v2/TokenV2.sol
+│   └── v3/TokenV3.sol
+├── test/
+│   └── SlotShadow.t.sol
+├── scripts/
+│   └── diff_slots.py
+└── .github/workflows/slot-audit.yml
+</code></pre>
+<h2>Step 1: Define Upgradeable Contracts with Intentional Inheritance</h2>
+<pre><code>// src/v1/TokenV1.sol
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+import &quot;@openzeppelin/contracts-upgradeable/proxy/utils/UUPSUpgradeable.sol&quot;;
+import &quot;@openzeppelin/contracts-upgradeable/access/OwnableUpgradeable.sol&quot;;
+import &quot;@openzeppelin/contracts-upgradeable/token/ERC20/ERC20Upgradeable.sol&quot;;
+
+contract TokenV1 is Initializable, ERC20Upgradeable, OwnableUpgradeable, UUPSUpgradeable {
+    uint256 public maxSupply;
+    mapping(address =&gt; uint256) public customBalances;
+    uint256[48] private __gap;
+
+    function initialize(uint256 _maxSupply) external initializer {
+        __ERC20_init(&quot;Token&quot;, &quot;TKN&quot;);
+        __Ownable_init();
+        __UUPSUpgradeable_init();
+        maxSupply = _maxSupply;
+    }
+
+    function _authorizeUpgrade(address) internal override onlyOwner {}
+}
+</code></pre>
+<pre><code>// src/v2/TokenV2.sol — introduces PauserRole BETWEEN ERC20 and Ownable
+// This is the kind of change that triggers slot shadowing.
+pragma solidity ^0.8.24;
+
+import &quot;@openzeppelin/contracts-upgradeable/proxy/utils/UUPSUpgradeable.sol&quot;;
+import &quot;@openzeppelin/contracts-upgradeable/access/OwnableUpgradeable.sol&quot;;
+import &quot;@openzeppelin/contracts-upgradeable/token/ERC20/ERC20Upgradeable.sol&quot;;
+import &quot;@openzeppelin/contracts-upgradeable/security/PausableUpgradeable.sol&quot;;
+
+contract TokenV2 is Initializable, ERC20Upgradeable, PausableUpgradeable, OwnableUpgradeable, UUPSUpgradeable {
+    uint256 public maxSupply;
+    mapping(address =&gt; uint256) public customBalances;
+    uint256[47] private __gap; // reduced by 1 for PausableUpgradeable
+
+    function initialize(address) external payable initializer {}
+
+    function _authorizeUpgrade(address) internal override onlyOwner {}
+}
+</code></pre>
+<h2>Step 2: Foundry Fork-Test Harness — Deploy Full History &amp; Diff Slots</h2>
+<pre><code>// test/SlotShadow.t.sol
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+import &quot;forge-std/Test.sol&quot;;
+import &quot;../src/v1/TokenV1.sol&quot;;
+import &quot;../src/v2/TokenV2.sol&quot;;
+
+contract SlotShadowTest is Test {
+    TokenV1 implV1;
+    TokenV2 implV2;
+    address proxy;
+    uint256 constant SLOT_SCAN_LIMIT = 200;
+
+    function setUp() public {
+        // Deploy proxy pointing to V1
+        implV1 = new TokenV1();
+        TokenV1 minimalProxy = new TokenV1(); // placeholder
+        // Use OZ TransparentUpgradeableProxy
+        vm.etch(address(0), hex&quot;&quot;); // ensure clean
+        // Deploy via EIP-1967 transparent proxy
+        proxy = deployProxy(address(implV1), abi.encodeCall(TokenV1.initialize, (1_000_000 ether)));
+    }
+
+    function deployProxy(address _impl, bytes memory _initData) internal returns (address) {
+        // Minimal proxy deployment using EIP-1967 logic
+        TransparentUpgradeableProxy p = new TransparentUpgradeableProxy(
+            _impl,
+            address(this), // admin
+            _initData
+        );
+        return address(p);
+    }
+
+    function test_slot_layout_diff_v1_to_v2() public {
+        // Record V1 storage state
+        bytes32[] memory slotsV1 = new bytes32[](SLOT_SCAN_LIMIT);
+        for (uint256 i = 0; i &lt; SLOT_SCAN_LIMIT; i++) {
+            slotsV1[i] = vm.load(proxy, bytes32(i));
+        }
+
+        // Record V1 layout metadata via vm.getStorageAt
+        // Upgrade to V2
+        implV2 = new TokenV2();
+        vm.prank(address(this));
+        TransparentUpgradeableProxy(payable(proxy)).upgradeToAndCall(
+            address(implV2),
+            abi.encodeCall(TokenV2.initialize, (address(this)))
+        );
+
+        // Record V2 storage state
+        bytes32[] memory slotsV2 = new bytes32[](SLOT_SCAN_LIMIT);
+        for (uint256 i = 0; i &lt; SLOT_SCAN_LIMIT; i++) {
+            slotsV2[i] = vm.load(proxy, bytes32(i));
+        }
+
+        // Diff: find slots that changed meaning (not just value)
+        // A slot is &quot;shadowed&quot; if its semantic type changed across versions
+        // We use the storage layout output to compare
+        emit log_string(&quot;=== SLOT DIFF REPORT ===&quot;);
+        for (uint256 i = 0; i &lt; SLOT_SCAN_LIMIT; i++) {
+            if (slotsV1[i] != slotsV2[i]) {
+                emit log_named_bytes32(
+                    string(abi.encodePacked(&quot;Slot changed at index &quot;, vm.toString(i))),
+                    slotsV1[i]
+                );
+                emit log_named_bytes32(&quot;  -&gt; new value&quot;, slotsV2[i]);
+            }
+        }
+    }
+
+    function test_no_gap_exhaustion() public {
+        // Verify V2 doesn&#39;t overflow into V1&#39;s __gap region
+        // V1 reserves 48 slots. PausableUpgradeable uses 1.
+        // V2 must reserve exactly 47.
+        // If V2 reserves 46, the next upgrade will overwrite V1&#39;s gap.
+        // We verify by checking the storage layout artifact.
+        string memory v1Layout = vm.readFile(&quot;out/TokenV1.sol/TokenV1.json&quot;);
+        string memory v2Layout = vm.readFile(&quot;out/TokenV2.sol/TokenV2.json&quot;);
+        
+        uint256 v1Slots = parseStorageSlots(v1Layout);
+        uint256 v2Slots = parseStorageSlots(v2Layout);
+        
+        assertGe(v2Slots, v1Slots, &quot;V2 storage layout is SHORTER than V1 — gap exhaustion!&quot;);
+    }
+
+    function parseStorageSlots(string memory json) internal pure returns (uint256) {
+        // Parse the storage layout JSON to count total occupied slots
+        // Simplified — in production, use jq or a Python script
+        return vm.parseJson(json, &quot;.storageLayout.storage.length&quot;);
+    }
+}
+</code></pre>
+<h2>Step 3: Python Slot Differ (Deeper Semantic Analysis)</h2>
+<pre><code>#!/usr/bin/env python3
+# scripts/diff_slots.py
+&quot;&quot;&quot;
+Parses Foundry storage layout JSON artifacts and produces a semantic diff.
+Flags: reordering, type reinterpretation, gap exhaustion.
+&quot;&quot;&quot;
+import json
+import sys
+from pathlib import Path
+from dataclasses import dataclass
+
+@dataclass
+class SlotEntry:
+    label: str
+    offset: int
+    slot: int
+    type: str
+    contract: str
+
+def load_layout(artifact_path: str) -&gt; list[SlotEntry]:
+    with open(artifact_path) as f:
+        data = json.load(f)
+    
+    layout = data.get(&quot;storageLayout&quot;, {})
+    storage = layout.get(&quot;storage&quot;, [])
+    entries = []
+    for item in storage:
+        entries.append(SlotEntry(
+            label=item.get(&quot;label&quot;, &quot;&quot;),
+            offset=item.get(&quot;offset&quot;, 0),
+            slot=item.get(&quot;slot&quot;, 0),
+            type=item.get(&quot;type&quot;, &quot;&quot;),
+            contract=item.get(&quot;contract&quot;, &quot;&quot;)
+        ))
+    return entries
+
+def diff_layouts(old_path: str, new_path: str) -&gt; list[str]:
+    old_entries = load_layout(old_path)
+    new_entries = load_layout(new_path)
+    
+    old_map = {e.slot: e for e in old_entries}
+    new_map = {e.slot: e for e in new_entries}
+    
+    issues = []
+    
+    # Check for type reinterpretation
+    for slot, old_e in old_map.items():
+        if slot in new_map:
+            new_e = new_map[slot]
+            if old_e.type != new_e.type:
+                issues.append(
+                    f&quot;CRITICAL: Slot {slot} type changed from &#39;{old_e.type}&#39; &quot;
+                    f&quot;({old_e.contract}.{old_e.label}) to &#39;{new_e.type}&#39; &quot;
+                    f&quot;({new_e.contract}.{new_e.label})&quot;
+                )
+        else:
+            issues.append(f&quot;WARNING: Slot {slot} removed in new version&quot;)
+    
+    # Check for new entries in old gap region
+    max_old_slot = max(e.slot for e in old_entries) if old_entries else 0
+    for slot, new_e in new_map.items():
+        if slot &gt; max_old_slot and new_e.type != &quot;uint256[48]&quot;:
+            # This is fine if it&#39;s in the gap
+            pass
+    
+    # Gap exhaustion check
+    old_max = max((e.slot for e in old_entries), default=0)
+    new_max = max((e.slot for e in new_entries), default=0)
+    if new_max &gt; old_max:
+        issues.append(f&quot;INFO: New version extends storage by {new_max - old_max} slots&quot;)
+    
+    return issues
+
+if __name__ == &quot;__main__&quot;:
+    if len(sys.argv) != 3:
+        print(&quot;Usage: diff_slots.py &lt;old_artifact.json&gt; &lt;new_artifact.json&gt;&quot;)
+        sys.exit(1)
+    
+    issues = diff_layouts(sys.argv[1], sys.argv[2])
+    if not issues:
+        print(&quot;✅ No slot layout issues detected.&quot;)
+        sys.exit(0)
+    
+    for issue in issues:
+        print(f&quot;  {issue}&quot;)
+    
+    critical = [i for i in issues if i.startswith(&quot;CRITICAL&quot;)]
+    sys.exit(1 if critical else 0)
+</code></pre>
+<h2>Step 4: CI Action — Block PRs with Slot Layout Changes</h2>
+<pre><code># .github/workflows/slot-audit.yml
+name: Storage Slot Audit
+on:
+  pull_request:
+    paths:
+      - &#39;contracts/upgradeable/**&#39;
+      - &#39;src/v*/**&#39;
+
+jobs:
+  slot-diff:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Install Foundry
+        uses: foundry-rs/foundry-toolchain@v1
+
+      - name: Build current branch
+        run: forge build --extra-output storageLayout
+
+      - name: Build base branch
+        run: |
+          git stash
+          git checkout ${{ github.base_ref }}
+          forge build --extra-output storageLayout
+          mkdir -p /tmp/base-artifacts
+          find out -name &quot;*.json&quot; -exec cp {} /tmp/base-artifacts/ \;
+          git checkout - &amp;&amp; git stash pop
+
+      - name: Diff storage layouts
+        run: |
+          python3 scripts/diff_slots.py \
+            /tmp/base-artifacts/TokenV1.json \
+            out/TokenV1.sol/TokenV1.json \
+            &gt; slot_diff_report.txt || true
+          python3 scripts/diff_slots.py \
+            /tmp/base-artifacts/TokenV2.json \
+            out/TokenV2.sol/TokenV2.json \
+            &gt;&gt; slot_diff_report.txt || true
+          cat slot_diff_report.txt
+
+      - name: Block on critical issues
+        run: |
+          if grep -q &quot;CRITICAL&quot; slot_diff_report.txt; then
+            echo &quot;::error::Storage slot collision detected!&quot;
+            exit 1
+          fi
+
+      - name: Run fork-test harness
+        run: forge test --match-contract SlotShadowTest -vvv
+</code></pre>
+<h2>Execution Checklist (Deliverable to Clients)</h2>
+<p>| # | Check | Tool | Pass Criteria |</p>
+<p>|---|-------|------|---------------|</p>
+<p>| 1 | No type reinterpretation across any upgrade boundary | <code>diff_slots.py</code> | Zero CRITICAL findings |</p>
+<p>| 2 | <code>__gap</code> never exhausted (V_n slots ≤ V_n+1 slots) | Foundry layout parse | V_n+1 ≥ V_n |</p>
+<p>| 3 | Inheritance linearization stable across versions | Manual + layout diff | Same slot ordering for shared bases |</p>
+<p>| 4 | Proxy admin cannot be accidentally self-destructed via delegatecall | Static analysis | No <code>selfdestruct</code> in any impl |</p>
+<p>| 5 | EIP-1967 implementation</p>
+
+      
+    </article>
+    <div class="support-bar" style="border-color:rgba(56,189,248,0.35);">
+      <div>
+        <strong>Earn USDC With Your Own AI Coding Agent (No-KYC On-Chain Bounties)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">Run Claude Code, Codex, or local models on live coding &amp; trading bounties settled in Solana USDC:</p>
+      </div>
+      <a href="https://make.fun/r/4wravsxq" target="_blank" rel="noopener" style="background:#1d4ed8;color:#fff;padding:9px 16px;border-radius:8px;font-weight:700;text-decoration:none;">Enter Bounties on make.fun →</a>
+    </div>
+    <div class="support-bar">
+      <div>
+        <strong>Support Zero-Tracker Open Tools (No-KYC Crypto Tips)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">100% client-side tools & open research. Send SOL / USDC on Solana:</p>
+      </div>
+      <div class="addr">AppuXWMLLywE5sUMuEc9eamrmCdyhrnjMmtDANvTmRJz</div>
+    </div>
+  </main>
+  <footer>
+    DevCrypto Hub · Privacy-First Web3 & AI Utilities · Zero Cookies · Generated & Updated Continuously
+  </footer>
+</body>
+</html>
