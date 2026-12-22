@@ -4,9 +4,9 @@
 
 라이브 사이트: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah-limon.github.io/devcrypto-hub/feed.xml** | AI 인덱스: **https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% 브라우저 로컬 실행 · 로그인/쿠키 없음. **618개 개발자 유틸리티**, **801개 보안·AI 수익화 가이드**, **28개 로열티 프리 오디오 팩** 무료 제공.
+> 100% 브라우저 로컬 실행 · 로그인/쿠키 없음. **619개 개발자 유틸리티**, **801개 보안·AI 수익화 가이드**, **28개 로열티 프리 오디오 팩** 무료 제공.
 
-## 무료 온라인 도구 (618개 라이브)
+## 무료 온라인 도구 (619개 라이브)
 - **[Solana Lamports, SOL & Priority Fee Calculator](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html)** (`Solana`) — Convert SOL to Lamports, estimate Solana compute unit priority fees in micro-lamports, and calculate USD cost instantly.
 - **[EVM Wei / Gwei / ETH & Gas Cost Calculator](https://shah-limon.github.io/devcrypto-hub/tools/evm-gas-calculator.html)** (`EVM / Solidity`) — Convert Wei, Gwei, and ETH accurately and estimate EIP-1559 Ethereum, Base, and Arbitrum transaction gas costs.
 - **[DeFi Impermanent Loss & APY/APR Compounding Calculator](https://shah-limon.github.io/devcrypto-hub/tools/defi-il-calculator.html)** (`DeFi Math`) — Simulate Uniswap v2/v3 / Raydium 50-50 liquidity pool impermanent loss vs HODL and compute exact daily compounding APY.
@@ -186,6 +186,7 @@
 - **[Solana Jito Bundle Tip Floor & Bribe Yield Calculator](https://shah-limon.github.io/devcrypto-hub/tools/solana-jito-bundle-tip-floor-bribe-yield-cal.html)** (`DeFi`) — Calculate optimal Jito bundle tip bribes against validator leader rewards and expected MEV searcher yield per bundle.
 - **[Solana Instruction Data Discriminator Converter (Base58 / Base64 / Hex)](https://shah-limon.github.io/devcrypto-hub/tools/solana-instruction-data-discriminator-base58.html)** (`Solana`) — Convert and verify Solana instruction data discriminators and 8-byte Anchor/Solana discriminators across Base58, Base64, Hex, and byte arrays entirely client-side.
 - **[Solana Instruction Data Borsh Layout Parser & Anchor Discriminator Auditor](https://shah-limon.github.io/devcrypto-hub/tools/solana-instruction-data-borsh-layout-parse-a.html)** (`Solana`) — Decode base64 or hex Solana instruction data client-side, verify Anchor 8-byte discriminators against a claimed method name, and map byte offsets to a Borsh field layout for rapid audit triage.
+- **[Solana Ed25519 Precompile Signer Verification & Message Offset Audit](https://shah-limon.github.io/devcrypto-hub/tools/solana-ed25519-precompile-signer-verificatio.html)** (`Solana`) — Verify Ed25519 precompile instruction data layout, signature-to-message offsets, and signer coverage to detect verification bypasses in Solana programs.
 - **[Solana CPI Return Data Length & Truncation Audit Tool](https://shah-limon.github.io/devcrypto-hub/tools/solana-cpi-return-data-max-length-truncation.html)** (`Solana`) — Audit Solana CPI return data for max length limits, truncation, reallocation safety, and memory corruption risks with interactive static checks and simulated outcomes.
 - **[Solana CPI Inner Instruction Account Write-Lock Escalation Audit](https://shah-limon.github.io/devcrypto-hub/tools/solana-cpi-inner-instruction-account-write-l.html)** (`Solana`) — Detect cross-program invocation inner instructions that escalate account write locks beyond the caller's declared privileges or violate runtime lock ordering rules.
 - **[Solana CPI Account Meta Writable Signer Escalation Audit](https://shah-limon.github.io/devcrypto-hub/tools/solana-cpi-account-meta-writable-signer-esca.html)** (`Solana`) — Audit Solana CPI account metas for missing signer/writable flags, duplicate writable privilege escalation, and account ordering mismatches before deployment.
