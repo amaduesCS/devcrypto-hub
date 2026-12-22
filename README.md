@@ -6,7 +6,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 
 > 100% client-side developer calculators, smart contract security tools, x402 / MCP utilities, and royalty-free studio audio packs. Zero cookies, zero logins, zero trackers.
 
-## Interactive Tools (603 Live)
+## Interactive Tools (604 Live)
 | Tool | Category | Live Link |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -567,6 +567,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 | **DeFi MEV Sandwich Profit & Slippage Calculator** | `DeFi` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/defi-mev-builder-sandwich-profit-slippage-ca.html) |
 | **Multi-Pool Liquidation Price Calculator (Aave / Compound / Morpho)** | `DeFi` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/defi-liquidation-price-calculator-multi-lend.html) |
 | **Funding Rate Predicted Premium & Perp Basis Calculator** | `DeFi` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/defi-funding-rate-predicted-premium-perpetua.html) |
+| **Funding Rate Arbitrage Profit Calculator (Perp vs Spot)** | `DeFi` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/defi-funding-rate-arbitrage-profit-calculato.html) |
 | **Perp DEX Funding Rate APR & Basis Arbitrage Calculator** | `DeFi Math` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/defi-funding-rate-apr-calculator.html) |
 | **LTV Health Factor & Liquidation Distance Calculator** | `DeFi` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/defi-borrow-ltv-health-factor-liquidation-di.html) |
 | **CVE Priority Scorer – CISA KEV + EPSS Quick Triage** | `Security` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/cve-priority-scorer.html) |
