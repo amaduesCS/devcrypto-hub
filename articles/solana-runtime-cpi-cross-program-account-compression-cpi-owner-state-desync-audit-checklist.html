@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Solana CPI Cross-Program Account Compression CPI Owner State Desync Audit Checklist | DevCrypto Hub</title>
+  <meta name="description" content="When a Solana program uses the Account Compression program (cpi_context or bubblegum) via CPI, the compression authority and merkle tree state can become desynchronized from the owning program&#39;s internal account tracking after concurrent proof verification and tree insertion, leading to orphaned compressed accounts that are uncloseable and permanently locked. This audit checklist covers merkle tree proof state caching invalidation across CPI boundaries, compression authority transfer during tree initialization races, cpi_context account ownership bypass during concurrent proof-verify-and-insert instructions, and the interaction between compressed token state and SPL Token-2022 extension account owners." />
+  <link rel="canonical" href="https://shah-limon.github.io/devcrypto-hub/articles/solana-runtime-cpi-cross-program-account-compression-cpi-owner-state-desync-audit-checklist.html" />
+  <meta property="og:title" content="Solana CPI Cross-Program Account Compression CPI Owner State Desync Audit Checklist | DevCrypto Hub" />
+  <meta property="og:description" content="When a Solana program uses the Account Compression program (cpi_context or bubblegum) via CPI, the compression authority and merkle tree state can become desynchronized from the owning program&#39;s internal account tracking after concurrent proof verification and tree insertion, leading to orphaned compressed accounts that are uncloseable and permanently locked. This audit checklist covers merkle tree proof state caching invalidation across CPI boundaries, compression authority transfer during tree initialization races, cpi_context account ownership bypass during concurrent proof-verify-and-insert instructions, and the interaction between compressed token state and SPL Token-2022 extension account owners." />
+  <meta property="og:url" content="https://shah-limon.github.io/devcrypto-hub/articles/solana-runtime-cpi-cross-program-account-compression-cpi-owner-state-desync-audit-checklist.html" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Solana CPI Cross-Program Account Compression CPI Owner State Desync Audit Checklist | DevCrypto Hub" />
+  <meta name="twitter:description" content="When a Solana program uses the Account Compression program (cpi_context or bubblegum) via CPI, the compression authority and merkle tree state can become desynchronized from the owning program&#39;s internal account tracking after concurrent proof verification and tree insertion, leading to orphaned compressed accounts that are uncloseable and permanently locked. This audit checklist covers merkle tree proof state caching invalidation across CPI boundaries, compression authority transfer during tree initialization races, cpi_context account ownership bypass during concurrent proof-verify-and-insert instructions, and the interaction between compressed token state and SPL Token-2022 extension account owners." />
+  <link rel="alternate" type="application/rss+xml" title="DevCrypto Hub RSS" href="../feed.xml" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Solana CPI Cross-Program Account Compression CPI Owner State Desync Audit Checklist","description":"When a Solana program uses the Account Compression program (cpi_context or bubblegum) via CPI, the compression authority and merkle tree state can become desynchronized from the owning program's internal account tracking after concurrent proof verification and tree insertion, leading to orphaned compressed accounts that are uncloseable and permanently locked. This audit checklist covers merkle tree proof state caching invalidation across CPI boundaries, compression authority transfer during tree initialization races, cpi_context account ownership bypass during concurrent proof-verify-and-insert instructions, and the interaction between compressed token state and SPL Token-2022 extension account owners.","datePublished":"2026-12-22T20:47:06.432Z","author":{"@type":"Organization","name":"DevCrypto Research"},"url":"https://shah-limon.github.io/devcrypto-hub/articles/solana-runtime-cpi-cross-program-account-compression-cpi-owner-state-desync-audit-checklist.html"}</script>
+  <style>
+    :root { --bg:#0a0e17; --card:#111827; --card2:#192234; --border:#25324a; --text:#e5edf8; --muted:#93a4bd; --accent:#38bdf8; --green:#22c55e; --purple:#a855f7; --mono:ui-monospace,SFMono-Regular,Menlo,monospace; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; line-height:1.65; }
+    a { color:var(--accent); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    header { border-bottom:1px solid var(--border); background:rgba(10,14,23,0.92); backdrop-filter:blur(8px); position:sticky; top:0; z-index:10; }
+    .nav { max-width:1100px; margin:0 auto; padding:14px 20px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; }
+    .logo { font-weight:800; font-size:17px; color:var(--text); letter-spacing:-0.2px; }
+    .logo span { color:var(--accent); }
+    .nav-links { display:flex; gap:16px; flex-wrap:wrap; font-size:14px; font-weight:600; }
+    main { max-width:1100px; margin:0 auto; padding:26px 20px 60px; }
+    .hero { background:linear-gradient(135deg,#111a2e,#151428); border:1px solid var(--border); border-radius:14px; padding:28px; margin-bottom:24px; }
+    .hero h1 { font-size:28px; margin-bottom:8px; }
+    .hero p { color:var(--muted); max-width:740px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:16px; margin-top:16px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-direction:column; gap:8px; }
+    .card h2, .card h3 { font-size:16px; }
+    .card p { color:var(--muted); font-size:13.5px; }
+    .tag { display:inline-block; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700; background:rgba(56,189,248,0.12); color:var(--accent); border:1px solid rgba(56,189,248,0.3); }
+    .tag.green { background:rgba(34,197,94,0.12); color:var(--green); border-color:rgba(34,197,94,0.3); }
+    .tag.purple { background:rgba(168,85,247,0.12); color:var(--purple); border-color:rgba(168,85,247,0.3); }
+    .tool-box { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:22px; margin-top:16px; }
+    label { display:block; font-size:12px; font-weight:600; color:var(--muted); margin:10px 0 4px; }
+    input, select, textarea { width:100%; background:var(--card2); border:1px solid var(--border); color:var(--text); border-radius:8px; padding:10px 12px; font-family:var(--mono); font-size:13px; }
+    button { background:#1d4ed8; color:#fff; border:0; border-radius:8px; padding:9px 16px; font-weight:600; cursor:pointer; margin-top:10px; }
+    button:hover { background:#2563eb; }
+    .result-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px; margin-top:16px; }
+    .stat { background:var(--card2); border:1px solid var(--border); border-radius:8px; padding:12px; }
+    .stat .k { font-size:11px; color:var(--muted); text-transform:uppercase; }
+    .stat .v { font-size:20px; font-weight:700; font-family:var(--mono); color:var(--green); margin-top:4px; word-break:break-all; }
+    pre { background:#060910; border:1px solid var(--border); border-radius:8px; padding:14px; overflow-x:auto; margin:14px 0; font-family:var(--mono); font-size:12.5px; }
+    code { font-family:var(--mono); background:var(--card2); padding:2px 5px; border-radius:4px; font-size:12.5px; }
+    pre code { background:transparent; padding:0; }
+    article h1 { font-size:26px; margin-bottom:10px; }
+    article h2 { font-size:20px; margin:24px 0 10px; border-bottom:1px solid var(--border); padding-bottom:6px; }
+    article h3 { font-size:16px; margin:18px 0 8px; }
+    article p { margin-bottom:12px; color:#d4dfef; }
+    article ul { margin:0 0 14px 22px; color:#d4dfef; }
+    .ad-slot { margin:20px 0; text-align:center; }
+    .ad-placeholder { border:1px dashed var(--border); border-radius:10px; padding:16px; color:var(--muted); font-size:12px; background:rgba(255,255,255,0.02); }
+    .support-bar { margin-top:36px; background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; }
+    .addr { font-family:var(--mono); font-size:12px; background:var(--card2); padding:6px 10px; border-radius:6px; border:1px solid var(--border); word-break:break-all; }
+    footer { border-top:1px solid var(--border); padding:24px 20px; text-align:center; color:var(--muted); font-size:12.5px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <a class="logo" href="../index.html">Dev<span>Crypto</span> Hub</a>
+      <div class="nav-links">
+        <a href="../games/index.html" style="color:#f472b6;">🎮 Arcade Games</a>
+        <a href="../index.html#tools">Free Tools</a>
+        <a href="../articles/index.html">Security & AI Research</a>
+        <a href="../audio/index.html">Audio Packs</a>
+        <a href="../store/index.html" style="color:var(--green);">Pro Kits &amp; x402 API</a>
+        <a href="../feed.xml">RSS</a>
+      </div>
+    </div>
+  </header>
+  <main>
+    <div class="ad-slot ad-placeholder"><span>Privacy-First Crypto Sponsor Slot (A-Ads / Direct Sponsor — 0 trackers, 0 cookies)</span></div>
+    
+    <article>
+      <div style="margin-bottom:14px;"><span class="tag">Security</span> <span style="color:var(--muted);font-size:12px;margin-left:8px;">2026-12-22 · By DevCrypto Research</span></div>
+      <h1>Solana CPI Cross-Program Account Compression CPI Owner State Desync Audit Checklist</h1>
+<h2>Why Compression Authority Desync Is a Critical Audit Surface</h2>
+<p>When a Solana program delegates compressed account management to the <strong>Account Compression program</strong> (formerly Merkle Tree Asset Proof / Bubblegum) via CPI, it introduces a trust boundary that most auditors overlook. The compression program maintains internal merkle tree state — root hashes, canopy state, and active proof indices — that must remain consistent with the owning program&#39;s account tracking structures. Under concurrent proof verification and tree insertion, these two state machines can diverge silently.</p>
+<p>The result: <strong>orphaned compressed accounts</strong> that no program can close, whose compression authority points to a stale PDA, and whose merkle inclusion proofs reference a deprecated tree root. These accounts permanently consume rent and pollute tree state.</p>
+<p>This article provides a structured audit checklist covering the four primary desync vectors.</p>
+<h2>Threat Model: State Divergence Across CPI Boundaries</h2>
+<p>The Account Compression program exposes two primary CPI entry points relevant here:</p>
+<p>1. <strong><code>verify_leaf_owner</code></strong> — validates that a compressed account&#39;s merkle proof is valid and the leaf belongs to a given owner.</p>
+<p>2. <strong><code>insert_into_tree</code></strong> (via <code>cpi_context</code> or direct instruction) — appends a leaf to the active merkle tree.</p>
+<p>The desync occurs when these operations interleave across program boundaries without atomic state reconciliation.</p>
+<h3>Formula: Proof Validity Window</h3>
+<p>A compressed proof is valid only if the leaf&#39;s merkle path resolves to a root that matches the tree state at verification time:</p>
+<pre><code>valid(proof, leaf, tree_state) := 
+    merkle_root(proof.path, leaf) == tree_state.current_root
+    ∧ tree_state.canopy != NULL  // canopy not pruned
+    ∧ leaf.tree_id == tree_state.active_tree_id
+</code></pre>
+<p>If <code>insert_into_tree</code> fires between proof construction and verification, the root changes and the proof becomes stale — but the owning program may have already cached the old root as &quot;verified.&quot;</p>
+<h2>Audit Checklist</h2>
+<h3>1. Merkle Tree Proof State Caching Invalidation</h3>
+<p><strong>Risk:</strong> The owning program caches a merkle root after an initial verification, then a concurrent CPI call inserts a new leaf (changing the root), making subsequent proofs built against the cached root invalid.</p>
+<p><strong>What to audit:</strong></p>
+<ul>
+<li>Does the owning program store <code>tree_root</code> in its own account data? If so, is this field updated atomically with the CPI call, or does it rely on a post-CPI read that can be stale?</li>
+<li>Is there a <code>bump_seed</code> or <code>tree_version</code> counter that invalidates cached proofs?</li>
+<li>Does the program re-derive the root from the compression program&#39;s account on every CPI, or does it trust local state?</li>
+</ul>
+<pre><code>// VULNERABLE: cached root used after concurrent insertion
+fn verify_and_close(ctx: Context&lt;CloseCompressed&gt;, proof: MerkleProof) -&gt; Result&lt;()&gt; {
+    let owner_state = &amp;ctx.accounts.owner_state;
+    // Uses cached root — may be stale if another instruction inserted
+    let valid = verify_proof(&amp;proof, &amp;owner_state.cached_root, &amp;leaf_data)?;
+    require!(valid, CompressionError::StaleProof);
+    // ...
+}
+
+// SAFE: re-read root from compression program&#39;s account state
+fn verify_and_close(ctx: Context&lt;CloseCompressed&gt;, proof: MerkleProof) -&gt; Result&lt;()&gt; {
+    let tree_state = &amp;ctx.accounts.tree_state; // compression program&#39;s PDA
+    let current_root = tree_state.merkle_root(); // always fresh
+    let valid = verify_proof(&amp;proof, &amp;current_root, &amp;leaf_data)?;
+    require!(valid, CompressionError::StaleProof);
+    // ...
+}
+</code></pre>
+<h3>2. Compression Authority Transfer During Tree Initialization Races</h3>
+<p><strong>Risk:</strong> When a new merkle tree is initialized via Bubblegum CPI, the compression authority is set to the calling program&#39;s PDA. If two instructions race to initialize trees for the same logical collection, the second initialization may overwrite the first tree&#39;s authority without closing the first tree&#39;s accounts.</p>
+<p><strong>What to audit:</strong></p>
+<ul>
+<li>Is tree initialization idempotent? Does it check for an existing tree before creating a new one?</li>
+<li>After <code>initialize_tree</code> CPI, does the owning program store the <code>tree_id</code> and <code>tree_authority</code> in a way that prevents double-initialization?</li>
+<li>Is there a PDA derivation path that makes tree creation deterministic per collection, or can users supply arbitrary seeds?</li>
+</ul>
+<pre><code>// Check: tree initialization must be guarded by a unique constraint
+pub fn initialize_collection_tree(
+    ctx: Context&lt;InitTree&gt;,
+    max_commitments: u64,
+) -&gt; Result&lt;()&gt; {
+    // MUST verify no existing tree for this collection seed
+    let existing_tree = TreeState::from_account_info(&amp;ctx.accounts.tree_state)?;
+    require!(
+        existing_tree.tree_id == Pubkey::default(),
+        CompressionError::TreeAlreadyInitialized
+    );
+    // Proceed with CPI to compression program
+    cpi::initialize_tree(ctx.remaining_accounts, max_commitments)?;
+    Ok(())
+}
+</code></pre>
+<h3>3. <code>cpi_context</code> Account Ownership Bypass</h3>
+<p><strong>Risk:</strong> The <code>cpi_context</code> pattern allows a program to pass its own account list to the compression program&#39;s CPI. If the owning program fails to constrain which accounts are passed, a malicious actor can supply accounts owned by a different program (e.g., SPL Token-2022 accounts with extension owners) that the compression program accepts without validating cross-program ownership.</p>
+<p><strong>What to audit:</strong></p>
+<ul>
+<li>Are the accounts passed to <code>cpi_context::invoke</code> constrained via <code>Anchor</code>&#39;s account constraints (<code>has_one</code>, <code>owner</code>, <code>seeds</code>)?</li>
+<li>Can an attacker substitute a <code>cpi_context</code> account with one owned by Token-2022 that has a different delegate/authority?</li>
+<li>Does the compression program validate that the <code>cpi_context</code> accounts are owned by the calling program, or does it trust the CPI caller?</li>
+</ul>
+<p>| Check | Vulnerable Pattern | Safe Pattern |</p>
+<p>|-------|-------------------|--------------|</p>
+<p>| Account owner constraint | No <code>owner =</code> constraint on cpi_context accounts | <code>#[account(owner = token_program::id())]</code> |</p>
+<p>| PDA seed validation | User-supplied seeds without canonical derivation | <code>seeds = [b&quot;tree&quot;, collection.as_ref()]</code> |</p>
+<p>| Tree ID binding | Tree ID not stored in owning program state | <code>tree_id</code> stored and verified post-CPI |</p>
+<p>| Authority check | Compression authority not verified post-init | Assert <code>tree_authority == expected_pda</code> |</p>
+<h3>4. Compressed Token State and SPL Token-2022 Extension Account Owners</h3>
+<p><strong>Risk:</strong> SPL Token-2022 introduces extension types (Transfer Hook, Transfer Fee, Permanent Delegate, Interest-Bearing) that add additional owner/delegate fields to token accounts. When a compressed token account is managed via Bubblegum, the compression program&#39;s internal leaf data may not account for these extension owners. A token account with a <code>PermanentDelegate</code> extension has a delegate that can transfer tokens independently of the owner — creating a path where the compressed representation and the on-chain token state disagree.</p>
+<p><strong>What to audit:</strong></p>
+<ul>
+<li>Does the leaf data structure include fields for Token-2022 extensions (permanent delegate, transfer hook authority)?</li>
+<li>When a compressed token is &quot;decompressed&quot; (proven and written to an on-chain account), does the owning program verify that extension owners match the compressed leaf&#39;s authority fields?</li>
+<li>Can a <code>PermanentDelegate</code> extension bypass the compression authority entirely, allowing token movement without a merkle proof update?</li>
+<li>Is the compression program&#39;s <code>cpi_context</code> aware of extension-specific account layouts, or does it assume a base SPL Token layout?</li>
+</ul>
+<pre><code>// Check: decompression must validate extension owners
+fn decompress_token(ctx: Context&lt;Decompress&gt;, proof: MerkleProof) -&gt; Result&lt;()&gt; {
+    let leaf = parse_compressed_leaf(&amp;proof)?;
+    
+    // Standard owner check
+    require_keys_eq!(leaf.owner, ctx.accounts.expected_owner.key());
+    
+    // Token-2022 extension checks
+    if let Some(ext) = ctx.accounts.token_account.get_extension::&lt;PermanentDelegate&gt;() {
+        // If permanent delegate is set, it must match the leaf&#39;s delegate field
+        require_keys_eq!(
+            ext.permanent_delegate,
+            leaf.permanent_delegate,
+            CompressionError::ExtensionOwnerMismatch
+        );
+    }
+    
+    if let Some(hook) = ctx.accounts.token_account.get_extension::&lt;TransferHook&gt;() {
+        require_keys_eq!(
+            hook.transfer_hook_program,
+            leaf.transfer_hook_authority,
+            CompressionError::HookMismatch
+        );
+    }
+    Ok(())
+}
+</code></pre>
+<h2>Summary of Critical Audit Points</h2>
+<p>| # | Vector | Severity | Detection Method |</p>
+<p>|---|--------|----------|-----------------|</p>
+<p>| 1 | Stale cached root after concurrent insertion | Critical | Trace all root reads; verify no local cache without version bump |</p>
+<p>| 2 | Double tree initialization authority overwrite | High | Verify idempotent tree creation with unique PDA seeds |</p>
+<p>| 3 | cpi_context account substitution | High | Audit all account constraints on CPI-passed accounts |</p>
+<p>| 4 | Token-2022 extension owner bypass | Medium-High | Verify leaf schema includes extension fields |</p>
+<h2>Final Recommendations</h2>
+<p>1. <strong>Never cache merkle roots locally.</strong> Always read from the compression program&#39;s account state within the same transaction&#39;s account load list.</p>
+<p>2. <strong>Use canonical PDA seeds for tree initialization.</strong> Prevent user-supplied tree parameters that could create duplicate trees.</p>
+<p>3. <strong>Constrain every account passed to <code>cpi_context</code>.</strong> Apply <code>owner</code>, <code>seeds</code>, and <code>has_one</code> constraints to eliminate substitution attacks.</p>
+<p>4. <strong>Model Token-2022 extensions in your leaf schema.</strong> If you support compressed Token-2022 accounts, your merkle leaf must encode all authority fields that extensions introduce.</p>
+<p>5. <strong>Add integration tests with concurrent CPI calls.</strong> Use Solana&#39;s transaction simulation to interleave <code>verify_proof</code> and <code>insert_into_tree</code> calls and assert state consistency.</p>
+<p>The Account Compression program is powerful but its state machine assumes single-writer semantics per tree. When multiple programs or instructions interact with the same tree via CPI, your program becomes the arbiter of consistency — and that responsibility must be explicitly coded, not assumed.</p>
+<p>SUMMARY: Audit checklist for Solana CPI account compression state desync: merkle proof caching, authority races, cpi_context bypass, and Token-2022 extension owner conflicts.&lt;/think&gt;# Solana CPI Cross-Program Account Compression CPI Owner State Desync Audit Checklist</p>
+<h2>The Desync Problem: Why Compression Authority Drifts Across CPI Boundaries</h2>
+<p>When a Solana program delegates compressed NFT or token management to the <strong>Account Compression</strong> (formerly Bubblegum) program via Cross-Program Invocation, it introduces a multi-layered ownership model that most auditors underestimate. The core issue: the compression program maintains its own merkle tree state and authority records independently from the calling program&#39;s internal account tracking. Under concurrent proof verification and tree insertion, these two state machines can diverge — producing <strong>orphaned compressed accounts</strong> that no program can close, permanently locking rent-exempt SOL.</p>
+<p>This checklist covers the four primary desync vectors that lead to this failure mode.</p>
+<h2>Root Cause: Dual State Machines Without Atomic Coordination</h2>
+<p>The Account Compression program exposes <code>verify_creator</code>, <code>verify_root</code>, and <code>insert_into_tree</code> instructions. When your program CPIs into these, it assumes the compression program&#39;s merkle tree root is authoritative. However, the calling program typically caches the root in its own PDA state for gas optimization or off-chain indexing.</p>
+<pre><code>// Desynchronization scenario:
+// 1. Program A reads merkle root R1 from compression program PDA
+// 2. Program A stores R1 in its own state: config.current_root = R1
+// 3. Concurrently, Program B inserts a leaf via CPI → tree root becomes R2
+// 4. Program A now verifies proofs against R1 (stale) → accepts invalid proofs
+// 5. Or: Program A tries to close accounts using R1 → compression program rejects
+</code></pre>
+<p>The formula for proof validity at any given slot:</p>
+<pre><code>valid_proof(leaf, root, merkle_context) :=
+  merkle_root(leaf, proof_path) == root
+  ∧ root ∈ valid_roots(tree_authority, tree_id)
+  ∧ merkle_context.canopy != PRUNED
+</code></pre>
+<p>When <code>root</code> diverges between the calling program&#39;s cached value and the compression program&#39;s actual state, this predicate becomes unsatisfiable for legitimate accounts.</p>
+<h2>Audit Checklist Item 1: Merkle Tree Proof State Caching Invalidation</h2>
+<p><strong>What to check:</strong></p>
+<ul>
+<li>Does the calling program cache <code>current_root</code> in its own account? If so, is there a mechanism to invalidate or refresh it after every CPI call that mutates the tree?</li>
+<li>Is the cache updated <strong>within the same transaction</strong> as the tree insertion, or does it rely on a separate transaction (creating a window for stale reads)?</li>
+<li>Does the program use <code>seeds::find_program_address</code> to derive the tree PDA, or does it store the tree address independently (allowing divergence)?</li>
+</ul>
+<pre><code>// VULNERABLE: Cached root never refreshed after external insertions
+pub fn verify_and_burn(ctx: Context&lt;BurnToken&gt;, proof: MerkleProof) -&gt; Result&lt;()&gt; {
+    let config = &amp;ctx.accounts.config;
+    // Uses stale cached root — no re-read from compression program state
+    assert!(verify_proof(&amp;proof, &amp;config.cached_root, &amp;leaf_hash));
+    // ... proceeds with burn
+    Ok(())
+}
+
+// SAFE: Re-read root from on-chain merkle tree state within same TX
+pub fn verify_and_burn(ctx: Context&lt;BurnToken&gt;, proof: MerkleProof) -&gt; Result&lt;()&gt; {
+    let tree_state = &amp;ctx.accounts.tree_state; // passed as account, not cached
+    let current_root = tree_state.root; // always fresh from chain state
+    assert!(verify_proof(&amp;proof, &amp;current_root, &amp;leaf_hash));
+    // ...
+    Ok(())
+}
+</code></pre>
+<p><strong>Red flags:</strong></p>
+<ul>
+<li>Any <code>cached_root</code>, <code>stored_root</code>, or <code>last_known_root</code> field in your program&#39;s account structs</li>
+<li>Absence of the tree state account in the instruction&#39;s account list</li>
+<li>Root updates that happen in a separate instruction from the insertion</li>
+</ul>
+<h2>Audit Checklist Item 2: Compression Authority Transfer During Tree Initialization Races</h2>
+<p>When a tree is initialized via Bubblegum CPI, the <code>payer</code> and <code>tree_creator</code> become the authority. If your program initializes a tree but then transfers authority (e.g., to a governance PDA), concurrent proof verifications using the old authority will fail silently.</p>
+
+      
+    </article>
+    <div class="support-bar" style="border-color:rgba(56,189,248,0.35);">
+      <div>
+        <strong>Earn USDC With Your Own AI Coding Agent (No-KYC On-Chain Bounties)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">Run Claude Code, Codex, or local models on live coding &amp; trading bounties settled in Solana USDC:</p>
+      </div>
+      <a href="https://make.fun/r/4wravsxq" target="_blank" rel="noopener" style="background:#1d4ed8;color:#fff;padding:9px 16px;border-radius:8px;font-weight:700;text-decoration:none;">Enter Bounties on make.fun →</a>
+    </div>
+    <div class="support-bar">
+      <div>
+        <strong>Support Zero-Tracker Open Tools (No-KYC Crypto Tips)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">100% client-side tools & open research. Send SOL / USDC on Solana:</p>
+      </div>
+      <div class="addr">AppuXWMLLywE5sUMuEc9eamrmCdyhrnjMmtDANvTmRJz</div>
+    </div>
+  </main>
+  <footer>
+    DevCrypto Hub · Privacy-First Web3 & AI Utilities · Zero Cookies · Generated & Updated Continuously
+  </footer>
+</body>
+</html>
