@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Solana Runtime CPI Account Duplicate Mutable Key CPI Context Aliasing Audit Checklist | DevCrypto Hub</title>
+  <meta name="description" content="When the same account key appears at multiple indices in a CPI account_infos array with is_signer/is_writable flags set inconsistently, the callee program&#39;s RefCell borrow state aliases two logical references to one physical allocation, enabling silent state corruption through divergent mutation paths. This checklist covers detection of duplicate-key CPI invocations where Anchor&#39;s account constraint macro silently accepts redundant entries, the BPF loader&#39;s lack of deduplication enforcement, and the resulting RefCell double-borrow-mut panic or stale-pointer write-through patterns that bypass Solana&#39;s write-lock conflict detection." />
+  <link rel="canonical" href="https://shah-limon.github.io/devcrypto-hub/articles/solana-runtime-cpi-account-duplicate-mutable-key-cpi-context-aliasing-audit-checklist.html" />
+  <meta property="og:title" content="Solana Runtime CPI Account Duplicate Mutable Key CPI Context Aliasing Audit Checklist | DevCrypto Hub" />
+  <meta property="og:description" content="When the same account key appears at multiple indices in a CPI account_infos array with is_signer/is_writable flags set inconsistently, the callee program&#39;s RefCell borrow state aliases two logical references to one physical allocation, enabling silent state corruption through divergent mutation paths. This checklist covers detection of duplicate-key CPI invocations where Anchor&#39;s account constraint macro silently accepts redundant entries, the BPF loader&#39;s lack of deduplication enforcement, and the resulting RefCell double-borrow-mut panic or stale-pointer write-through patterns that bypass Solana&#39;s write-lock conflict detection." />
+  <meta property="og:url" content="https://shah-limon.github.io/devcrypto-hub/articles/solana-runtime-cpi-account-duplicate-mutable-key-cpi-context-aliasing-audit-checklist.html" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Solana Runtime CPI Account Duplicate Mutable Key CPI Context Aliasing Audit Checklist | DevCrypto Hub" />
+  <meta name="twitter:description" content="When the same account key appears at multiple indices in a CPI account_infos array with is_signer/is_writable flags set inconsistently, the callee program&#39;s RefCell borrow state aliases two logical references to one physical allocation, enabling silent state corruption through divergent mutation paths. This checklist covers detection of duplicate-key CPI invocations where Anchor&#39;s account constraint macro silently accepts redundant entries, the BPF loader&#39;s lack of deduplication enforcement, and the resulting RefCell double-borrow-mut panic or stale-pointer write-through patterns that bypass Solana&#39;s write-lock conflict detection." />
+  <link rel="alternate" type="application/rss+xml" title="DevCrypto Hub RSS" href="../feed.xml" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Solana Runtime CPI Account Duplicate Mutable Key CPI Context Aliasing Audit Checklist","description":"When the same account key appears at multiple indices in a CPI account_infos array with is_signer/is_writable flags set inconsistently, the callee program's RefCell borrow state aliases two logical references to one physical allocation, enabling silent state corruption through divergent mutation paths. This checklist covers detection of duplicate-key CPI invocations where Anchor's account constraint macro silently accepts redundant entries, the BPF loader's lack of deduplication enforcement, and the resulting RefCell double-borrow-mut panic or stale-pointer write-through patterns that bypass Solana's write-lock conflict detection.","datePublished":"2026-12-22T15:03:10.910Z","author":{"@type":"Organization","name":"DevCrypto Research"},"url":"https://shah-limon.github.io/devcrypto-hub/articles/solana-runtime-cpi-account-duplicate-mutable-key-cpi-context-aliasing-audit-checklist.html"}</script>
+  <style>
+    :root { --bg:#0a0e17; --card:#111827; --card2:#192234; --border:#25324a; --text:#e5edf8; --muted:#93a4bd; --accent:#38bdf8; --green:#22c55e; --purple:#a855f7; --mono:ui-monospace,SFMono-Regular,Menlo,monospace; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; line-height:1.65; }
+    a { color:var(--accent); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    header { border-bottom:1px solid var(--border); background:rgba(10,14,23,0.92); backdrop-filter:blur(8px); position:sticky; top:0; z-index:10; }
+    .nav { max-width:1100px; margin:0 auto; padding:14px 20px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; }
+    .logo { font-weight:800; font-size:17px; color:var(--text); letter-spacing:-0.2px; }
+    .logo span { color:var(--accent); }
+    .nav-links { display:flex; gap:16px; flex-wrap:wrap; font-size:14px; font-weight:600; }
+    main { max-width:1100px; margin:0 auto; padding:26px 20px 60px; }
+    .hero { background:linear-gradient(135deg,#111a2e,#151428); border:1px solid var(--border); border-radius:14px; padding:28px; margin-bottom:24px; }
+    .hero h1 { font-size:28px; margin-bottom:8px; }
+    .hero p { color:var(--muted); max-width:740px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:16px; margin-top:16px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-direction:column; gap:8px; }
+    .card h2, .card h3 { font-size:16px; }
+    .card p { color:var(--muted); font-size:13.5px; }
+    .tag { display:inline-block; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700; background:rgba(56,189,248,0.12); color:var(--accent); border:1px solid rgba(56,189,248,0.3); }
+    .tag.green { background:rgba(34,197,94,0.12); color:var(--green); border-color:rgba(34,197,94,0.3); }
+    .tag.purple { background:rgba(168,85,247,0.12); color:var(--purple); border-color:rgba(168,85,247,0.3); }
+    .tool-box { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:22px; margin-top:16px; }
+    label { display:block; font-size:12px; font-weight:600; color:var(--muted); margin:10px 0 4px; }
+    input, select, textarea { width:100%; background:var(--card2); border:1px solid var(--border); color:var(--text); border-radius:8px; padding:10px 12px; font-family:var(--mono); font-size:13px; }
+    button { background:#1d4ed8; color:#fff; border:0; border-radius:8px; padding:9px 16px; font-weight:600; cursor:pointer; margin-top:10px; }
+    button:hover { background:#2563eb; }
+    .result-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px; margin-top:16px; }
+    .stat { background:var(--card2); border:1px solid var(--border); border-radius:8px; padding:12px; }
+    .stat .k { font-size:11px; color:var(--muted); text-transform:uppercase; }
+    .stat .v { font-size:20px; font-weight:700; font-family:var(--mono); color:var(--green); margin-top:4px; word-break:break-all; }
+    pre { background:#060910; border:1px solid var(--border); border-radius:8px; padding:14px; overflow-x:auto; margin:14px 0; font-family:var(--mono); font-size:12.5px; }
+    code { font-family:var(--mono); background:var(--card2); padding:2px 5px; border-radius:4px; font-size:12.5px; }
+    pre code { background:transparent; padding:0; }
+    article h1 { font-size:26px; margin-bottom:10px; }
+    article h2 { font-size:20px; margin:24px 0 10px; border-bottom:1px solid var(--border); padding-bottom:6px; }
+    article h3 { font-size:16px; margin:18px 0 8px; }
+    article p { margin-bottom:12px; color:#d4dfef; }
+    article ul { margin:0 0 14px 22px; color:#d4dfef; }
+    .ad-slot { margin:20px 0; text-align:center; }
+    .ad-placeholder { border:1px dashed var(--border); border-radius:10px; padding:16px; color:var(--muted); font-size:12px; background:rgba(255,255,255,0.02); }
+    .support-bar { margin-top:36px; background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; }
+    .addr { font-family:var(--mono); font-size:12px; background:var(--card2); padding:6px 10px; border-radius:6px; border:1px solid var(--border); word-break:break-all; }
+    footer { border-top:1px solid var(--border); padding:24px 20px; text-align:center; color:var(--muted); font-size:12.5px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <a class="logo" href="../index.html">Dev<span>Crypto</span> Hub</a>
+      <div class="nav-links">
+        <a href="../games/index.html" style="color:#f472b6;">🎮 Arcade Games</a>
+        <a href="../index.html#tools">Free Tools</a>
+        <a href="../articles/index.html">Security & AI Research</a>
+        <a href="../audio/index.html">Audio Packs</a>
+        <a href="../store/index.html" style="color:var(--green);">Pro Kits &amp; x402 API</a>
+        <a href="../feed.xml">RSS</a>
+      </div>
+    </div>
+  </header>
+  <main>
+    <div class="ad-slot ad-placeholder"><span>Privacy-First Crypto Sponsor Slot (A-Ads / Direct Sponsor — 0 trackers, 0 cookies)</span></div>
+    
+    <article>
+      <div style="margin-bottom:14px;"><span class="tag">Security</span> <span style="color:var(--muted);font-size:12px;margin-left:8px;">2026-12-22 · By DevCrypto Research</span></div>
+      <h1>Solana Runtime CPI Account Duplicate Mutable Key CPI Context Aliasing Audit Checklist</h1>
+<h2>The Problem: One Account, Two Logical Identities</h2>
+<p>When a Solana program invokes a Cross-Program Invocation (CPI), it constructs an <code>account_infos</code> array that the BPF loader passes to the callee. The runtime enforces write-lock uniqueness <strong>across the entire transaction</strong>, but it does <strong>not</strong> enforce uniqueness <strong>within a single CPI&#39;s account_infos array</strong>. This means the same <code>Pubkey</code> can appear at index 3 and index 7 with different <code>is_signer</code> or <code>is_writable</code> flags — and the callee program receives two distinct <code>AccountInfo</code> structs pointing to the same physical memory allocation.</p>
+<p>In Anchor-based programs, this becomes dangerous because the <code>#[account]</code> constraint macros deserialize and validate accounts independently per index. Two indices referencing the same key will each pass their own constraint checks, each obtain their own <code>&amp;mut</code> reference through Anchor&#39;s internal <code>AccountInfo</code> unpacking, and each may mutate the same bytes through divergent code paths. The result is silent state corruption or a <code>RefCell</code> double-borrow-mut panic at runtime.</p>
+<h2>Why Write-Lock Conflict Detection Fails Here</h2>
+<p>Solana&#39;s transaction-level write-lock system prevents two <strong>instructions in the same transaction</strong> from writing to the same account. The conflict detection operates on the instruction&#39;s <code>accounts</code> list at the transaction level, not at the CPI boundary.</p>
+<pre><code>Transaction Instruction Set:
+  ix[0]: program_A, accounts = [acc_X (w)], acc_Y (w)
+  ix[1]: program_B, accounts = [acc_Z (w)]
+
+Write-lock check: acc_X != acc_Z → OK
+
+But inside program_B&#39;s CPI:
+  cpi::invoke(program_C, account_infos = [
+    AccountMeta { pubkey: acc_X, is_writable: true },   // index 0
+    AccountMeta { pubkey: acc_X, is_writable: true },   // index 1  ← DUPLICATE
+  ])
+
+Runtime dedup check: NONE — this passes.
+</code></pre>
+<p>The BPF loader performs no deduplication on the <code>account_infos</code> array before passing it to the callee. The callee&#39;s <code>AccountInfo</code> deserialization creates two independent Rust structures that alias the same underlying <code>&amp;mut [u8]</code> buffer.</p>
+<h2>Anchor&#39;s Silent Acceptance</h2>
+<p>Anchor&#39;s <code>#[derive(Accounts)]</code> macro generates constraint validation code per-account-field. If you declare two fields referencing the same public key, Anchor validates each field independently:</p>
+<pre><code>// VULNERABLE: Same account passed at two indices
+#[derive(Accounts)]
+pub struct ProcessTokens&lt;&#39;info&gt; {
+    #[account(mut)]
+    pub token_account_a: Account&lt;&#39;info, TokenAccount&gt;,
+    
+    #[account(mut)]
+    pub token_account_b: Account&lt;&#39;info, TokenAccount&gt;,
+    // ^^^ If caller passes the same pubkey for both, 
+    //     Anchor deserializes twice, validates twice,
+    //     and both get independent mutable borrows.
+}
+</code></pre>
+<p>Anchor does <strong>not</strong> compare resolved <code>AccountInfo.key</code> values across fields to detect duplicates. The <code>try_accounts</code> loop processes each field sequentially, calling <code>AccountInfo::try_from</code> for each, which performs key matching against the declared <code>Pubkey</code> but does not check whether a prior field already consumed that same key.</p>
+<h2>Detection Patterns</h2>
+<h3>Pattern 1: RefCell Double-Borrow-Mut Panic</h3>
+<p>When the callee program uses <code>RefCell</code> internally (common in PDA derivation or cached account lookups), two mutable borrows on the same allocation trigger an immediate panic:</p>
+<pre><code>// Inside callee program
+fn process(ctx: Context&lt;ProcessTokens&gt;) -&gt; Result&lt;()&gt; {
+    // Both token_account_a and token_account_b resolve to same key
+    // Anchor&#39;s internal RefCell tracking may or may not catch this
+    // depending on whether it uses the same RefCell instance.
+    
+    let mut a = &amp;mut ctx.accounts.token_account_a;
+    let mut b = &amp;mut ctx.accounts.token_account_b;
+    
+    a.balance = 999; // Writes to offset X
+    b.balance = 0;   // Writes to SAME offset X — stale write-through
+}
+</code></pre>
+<p>If the anchor context uses a shared <code>RefCell</code> for account data caching, this triggers <code>BorrowMutError</code>. If it doesn&#39;t (which is the more dangerous case), both writes succeed but the second overwrites the first — the program believes it wrote two different accounts but actually clobbered one.</p>
+<h3>Pattern 2: Stale-Pointer Write-Through</h3>
+<p>Without any panic, the callee mutates the same memory through two logical references. The final state depends on write ordering, creating non-deterministic corruption if the order varies by instruction path:</p>
+<pre><code>Initial state: token_account.data = [balance: 1000, owner: ABC]
+
+Path A: ix_a writes balance=500, ix_b writes owner=DEF
+  → Final: [balance: DEF_as_u64, owner: DEF]  (CORRUPTED)
+
+Path B: ix_b writes owner=DEF, ix_a writes balance=500  
+  → Final: [balance: 500, owner: DEF]  (CORRECT by accident)
+</code></pre>
+<h2>Audit Checklist</h2>
+<p>| # | Check | Severity | Detection Method |</p>
+<p>|---|-------|----------|-----------------|</p>
+<p>| 1 | <strong>Duplicate key in CPI account_infos</strong>: Scan all <code>invoke</code>/<code>Cpi::invoke</code> call sites for account arrays where the same <code>Pubkey</code> appears at multiple indices | Critical | Grep for <code>CpiAccount::new</code>, <code>AccountMeta::new</code>, manual <code>account_infos</code> construction; check for key deduplication logic |</p>
+<p>| 2 | <strong>Anchor context with same-key fields</strong>: Identify <code>#[derive(Accounts)]</code> structs where two fields could resolve to the same pubkey (e.g., both typed as <code>Account&lt;TokenAccount&gt;</code> with no PDA seed constraint) | Critical | Review all multi-account contexts; check if callers can pass identical keys |</p>
+<p>| 3 | <strong>Missing <code>has_one</code> or seed constraints</strong>: Accounts that lack a <code>has_one</code> constraint tying them to distinct parents can silently alias | High | Verify every account pair has a structural constraint preventing key collision |</p>
+<p>| 4 | <strong>is_writable inconsistency on duplicate</strong>: Same key appears twice but with different <code>is_writable</code> flags — the callee may write through the writable reference while the read-only reference holds stale data | High | Inspect CPI construction for flag consistency on shared keys |</p>
+<p>| 5 | <strong>is_signer inconsistency on duplicate</strong>: Same key appears with <code>is_signer: true</code> at one index and <code>is_signer: false</code> at another — callee&#39;s signer check passes for one logical identity but not the other | Medium | Audit all <code>CpiAccount</code> / <code>AccountMeta</code> constructions for signer flag consistency |</p>
+<p>| 6 | <strong>RefCell usage in callee</strong>: Programs using <code>RefCell&lt;AccountData&gt;</code> or similar interior mutability patterns will panic on double-borrow-mut rather than silently corrupting | Medium | Search callee programs for <code>RefCell</code>, <code>Cell</code>, <code>UnsafeCell</code> in account data handling |</p>
+<p>| 7 | <strong>Cross-program state coupling</strong>: If the callee delegates to a third program via nested CPI, the duplicate-key alias propagates deeper | Critical | Trace full CPI call chains for key propagation |</p>
+<p>| 8 | <strong>Manual account_infos construction</strong>: Programs that build <code>&amp;[AccountInfo]</code> or <code>&amp;[AccountMeta]</code> manually (not via Anchor&#39;s CPI helper) bypass all constraint checks | Critical | Grep for raw <code>AccountMeta { pubkey: ..., is_writable: ... }</code> construction |</p>
+<h2>Mitigation: Runtime Deduplication Guard</h2>
+<p>Add an explicit duplicate-key check before any CPI invocation:</p>
+<pre><code>fn invoke_with_dedup_check&lt;&#39;info&gt;(
+    program: &amp;AccountInfo&lt;&#39;info&gt;,
+    account_infos: &amp;[AccountInfo&lt;&#39;info&gt;],
+) -&gt; Result&lt;()&gt; {
+    let mut seen: HashSet&lt;Pubkey&gt; = HashSet::new();
+    for (idx, info) in account_infos.iter().enumerate() {
+        if !seen.insert(info.key) {
+            msg!(&quot;CPI SAFETY: duplicate key {} at index {}&quot;, info.key, idx);
+            return Err(ProgramError::InvalidArgument.into());
+        }
+    }
+    // Safe to proceed — no aliasing
+    invoke_unchecked(program, account_infos)
+}
+</code></pre>
+<p>For Anchor contexts, enforce uniqueness at the constraint level:</p>
+<pre><code>impl ProcessTokens&lt;&#39;_&gt; {
+    pub fn validate_no_alias(&amp;self) -&gt; Result&lt;()&gt; {
+        let keys = [
+            &amp;self.token_account_a.key(),
+            &amp;self.token_account_b.key(),
+        ];
+        for i in 0..keys.len() {
+            for j in (i + 1)..keys.len() {
+                require!(
+                    keys[i] != keys[j],
+                    ErrorCode::AccountKeyCollision
+                );
+            }
+        }
+        Ok(())
+    }
+}
+</code></pre>
+<h2>Key Takeaway</h2>
+<p>Solana&#39;s write-lock system protects against cross-instruction account conflicts but provides <strong>zero protection</strong> against intra-CPI key duplication. The BPF loader passes <code>account_infos</code> verbatim. Anchor&#39;s constraint system validates each field in isolation. The gap between these two layers is where silent state corruption lives. Every audit must explicitly verify that no CPI invocation path allows the same public key to appear at multiple indices with divergent flags.</p>
+<p>SUMMARY: Audit Solana CPI calls for duplicate account keys with inconsistent signer/writable flags that bypass write-lock detection and cause silent state corruption.&lt;/think&gt;# Solana Runtime CPI Account Duplicate Mutable Key CPI Context Aliasing Audit Checklist</p>
+<h2>The Problem: One Account, Two Logical Identities</h2>
+<p>When a Solana program invokes a Cross-Program Invocation (CPI), it constructs an <code>account_infos</code> array that the runtime passes to the callee program. The Solana runtime enforces write-lock uniqueness <strong>across the transaction</strong>, but it does <strong>not</strong> deduplicate accounts <strong>within a single CPI invocation&#39;s account array</strong>. This means the same <code>Pubkey</code> can appear at multiple indices with different <code>is_signer</code> or <code>is_writable</code> flags, and the callee program receives two distinct <code>AccountInfo</code> references pointing to the same physical memory allocation.</p>
+<p>In Anchor-based programs, the <code>#[account]</code> constraint macro validates each account entry independently against its declared constraints. When a duplicate key appears at two indices, Anchor&#39;s deserialization layer silently accepts both entries, creating two logical references that alias a single on-chain allocation. The callee&#39;s internal state management—particularly when using <code>RefCell</code>-backed account data—then encounters either a double-borrow-mut panic or a stale-pointer write-through pattern where mutations through one reference are silently overwritten by the other.</p>
+<h2>Why Write-Lock Conflict Detection Fails Here</h2>
+<p>Solana&#39;s write-lock system operates at the <strong>transaction instruction level</strong>, not at the CPI sub-invocation level. When the runtime validates a transaction, it checks that no two instructions in the same transaction hold conflicting write locks on the same account. However, CPI calls are opaque to this system—the runtime sees the top-level instruction&#39;s account list, not the internal structure of the CPI&#39;s <code>account_infos</code> array.</p>
+<pre><code>Transaction-level write lock check:
+  Instruction A: writes [Account_X, Account_Y]
+  Instruction B: writes [Account_Z]
+  → Conflict check passes (no overlap)
+
+CPI-level duplication (invisible to runtime):
+  Instruction A calls Program_C with:
+    account_infos = [
+      { key: Account_X, is_writable: true,  is_signer: true  },  // index 0
+      { key: Account_X, is_writable: true,  is_signer: false },  // index 1
+    ]
+  → Runtime accepts this without deduplication
+  → Callee receives two mutable references to same allocation
+</code></pre>
+<p>The BPF loader&#39;s account resolution loop iterates over the provided <code>AccountMeta</code> entries and resolves each to an <code>AccountInfo</code> pointer. There is no deduplication pass. Each entry gets its own pointer—even if two entries share the same key, they receive separate <code>&amp;mut AccountInfo</code> references to the same underlying <code>WritableAccount</code> data buffer.</p>
+<h2>The Aliasing Mechanism in Detail</h2>
+<p>When the callee program (especially one built with Anchor) processes its account list, it deserializes each <code>AccountInfo</code> independently. The Anchor framework&#39;s <code>AccountsInfo</code> struct holds a vector of <code>AccountMeta</code>-backed entries. When the program&#39;s instruction handler accesses <code>ctx.accounts.foo</code> and <code>ctx.accounts.bar</code>, and both were resolved from the same <code>Pubkey</code>, the program now holds two mutable borrows of the same memory region.</p>
+<pre><code>// Anchor-generated account resolution (simplified)
+pub struct MyCpiAccounts&lt;&#39;info&gt; {
+    #[account(mut)]
+    pub token_account_a: Account&lt;&#39;info, TokenAccount&gt;,
+    #[account(mut)]
+    pub token_account_b: Account&lt;&#39;info, TokenAccount&gt;,
+    // ^^^ If both resolve to the same Pubkey, 
+    //     Anchor&#39;s internal RefCell&lt;Vec&lt;u8&gt;&gt; for serialized data
+    //     is now double-borrowed-mut
+}
+
+// What happens inside Anchor&#39;s try_borrow_mut:
+fn try_borrow_mut(&amp;self) -&gt; Result&lt;RefMut&lt;&#39;_, [u8]&gt;&gt; {
+    // If token_account_a already holds a RefMut to the underlying data,
+    // and token_account_b points to the same allocation,
+    // this panics with: &quot;already mutably borrowed&quot;
+    self.data.try_borrow_mut()
+}
+</code></pre>
+<p>The panic path is the <strong>benign</strong> outcome. The more dangerous scenario occurs when the program uses raw pointer arithmetic or manual serialization where <code>RefCell</code> tracking is absent—common in programs that manually deserialize account data or use <code>bytemuck</code> casts:</p>
+<pre><code>// Manual pointer aliasing — no RefCell protection
+let data_a: &amp;mut [u8] = &amp;mut account_infos[0].data.borrow_mut();
+let data_b: &amp;mut [u8] = &amp;mut account_infos[1].data.borrow_mut();
+
+// Both point to same allocation. Writes through data_a are
+// silently overwritten when data_b is written, or vice versa.
+// No panic. No error. Silent state corruption.
+</code></pre>
+<h2>Detection Checklist</h2>
+<p>| # | Check | Severity | Detection Method |</p>
+<p>|---|-------|----------|-----------------|</p>
+<p>| 1 | <strong>Duplicate key in CPI account_infos</strong> | Critical | Scan all <code>Cpi::new()</code> / <code>cpi::invoke()</code> call sites for account arrays where the same <code>Pubkey</code> appears at multiple indices |</p>
+<p>| 2 | <strong>Inconsistent is_writable on duplicate</strong> | Critical | Same key present with <code>writable: true</code> at one index and <code>writable: false</code> at another —</p>
+
+      
+    </article>
+    <div class="support-bar" style="border-color:rgba(56,189,248,0.35);">
+      <div>
+        <strong>Earn USDC With Your Own AI Coding Agent (No-KYC On-Chain Bounties)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">Run Claude Code, Codex, or local models on live coding &amp; trading bounties settled in Solana USDC:</p>
+      </div>
+      <a href="https://make.fun/r/4wravsxq" target="_blank" rel="noopener" style="background:#1d4ed8;color:#fff;padding:9px 16px;border-radius:8px;font-weight:700;text-decoration:none;">Enter Bounties on make.fun →</a>
+    </div>
+    <div class="support-bar">
+      <div>
+        <strong>Support Zero-Tracker Open Tools (No-KYC Crypto Tips)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">100% client-side tools & open research. Send SOL / USDC on Solana:</p>
+      </div>
+      <div class="addr">AppuXWMLLywE5sUMuEc9eamrmCdyhrnjMmtDANvTmRJz</div>
+    </div>
+  </main>
+  <footer>
+    DevCrypto Hub · Privacy-First Web3 & AI Utilities · Zero Cookies · Generated & Updated Continuously
+  </footer>
+</body>
+</html>
