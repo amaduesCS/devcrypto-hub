@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Solana Sysvar Staleness: Blockhash and Clock Snapshot Drift Across CPI Slot Boundaries | DevCrypto Hub</title>
+  <meta name="description" content="Audit how Solana Runtime passes stale Sysvar snapshots (Clock, Blockhash) to CPI callees across slot boundaries and how to prevent time-lock and randomness invariant violations." />
+  <link rel="canonical" href="https://shah-limon.github.io/devcrypto-hub/articles/solana-runtime-blockhash-clock-sysvar-stale-snapshot-cross-slot-cpi-read-audit.html" />
+  <meta property="og:title" content="Solana Sysvar Staleness: Blockhash and Clock Snapshot Drift Across CPI Slot Boundaries | DevCrypto Hub" />
+  <meta property="og:description" content="Audit how Solana Runtime passes stale Sysvar snapshots (Clock, Blockhash) to CPI callees across slot boundaries and how to prevent time-lock and randomness invariant violations." />
+  <meta property="og:url" content="https://shah-limon.github.io/devcrypto-hub/articles/solana-runtime-blockhash-clock-sysvar-stale-snapshot-cross-slot-cpi-read-audit.html" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Solana Sysvar Staleness: Blockhash and Clock Snapshot Drift Across CPI Slot Boundaries | DevCrypto Hub" />
+  <meta name="twitter:description" content="Audit how Solana Runtime passes stale Sysvar snapshots (Clock, Blockhash) to CPI callees across slot boundaries and how to prevent time-lock and randomness invariant violations." />
+  <link rel="alternate" type="application/rss+xml" title="DevCrypto Hub RSS" href="../feed.xml" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Solana Sysvar Staleness: Blockhash and Clock Snapshot Drift Across CPI Slot Boundaries","description":"Audit how Solana Runtime passes stale Sysvar snapshots (Clock, Blockhash) to CPI callees across slot boundaries and how to prevent time-lock and randomness invariant violations.","datePublished":"2026-12-22T01:33:20.098Z","author":{"@type":"Organization","name":"DevCrypto Research"},"url":"https://shah-limon.github.io/devcrypto-hub/articles/solana-runtime-blockhash-clock-sysvar-stale-snapshot-cross-slot-cpi-read-audit.html"}</script>
+  <style>
+    :root { --bg:#0a0e17; --card:#111827; --card2:#192234; --border:#25324a; --text:#e5edf8; --muted:#93a4bd; --accent:#38bdf8; --green:#22c55e; --purple:#a855f7; --mono:ui-monospace,SFMono-Regular,Menlo,monospace; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; line-height:1.65; }
+    a { color:var(--accent); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    header { border-bottom:1px solid var(--border); background:rgba(10,14,23,0.92); backdrop-filter:blur(8px); position:sticky; top:0; z-index:10; }
+    .nav { max-width:1100px; margin:0 auto; padding:14px 20px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; }
+    .logo { font-weight:800; font-size:17px; color:var(--text); letter-spacing:-0.2px; }
+    .logo span { color:var(--accent); }
+    .nav-links { display:flex; gap:16px; flex-wrap:wrap; font-size:14px; font-weight:600; }
+    main { max-width:1100px; margin:0 auto; padding:26px 20px 60px; }
+    .hero { background:linear-gradient(135deg,#111a2e,#151428); border:1px solid var(--border); border-radius:14px; padding:28px; margin-bottom:24px; }
+    .hero h1 { font-size:28px; margin-bottom:8px; }
+    .hero p { color:var(--muted); max-width:740px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:16px; margin-top:16px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-direction:column; gap:8px; }
+    .card h2, .card h3 { font-size:16px; }
+    .card p { color:var(--muted); font-size:13.5px; }
+    .tag { display:inline-block; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700; background:rgba(56,189,248,0.12); color:var(--accent); border:1px solid rgba(56,189,248,0.3); }
+    .tag.green { background:rgba(34,197,94,0.12); color:var(--green); border-color:rgba(34,197,94,0.3); }
+    .tag.purple { background:rgba(168,85,247,0.12); color:var(--purple); border-color:rgba(168,85,247,0.3); }
+    .tool-box { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:22px; margin-top:16px; }
+    label { display:block; font-size:12px; font-weight:600; color:var(--muted); margin:10px 0 4px; }
+    input, select, textarea { width:100%; background:var(--card2); border:1px solid var(--border); color:var(--text); border-radius:8px; padding:10px 12px; font-family:var(--mono); font-size:13px; }
+    button { background:#1d4ed8; color:#fff; border:0; border-radius:8px; padding:9px 16px; font-weight:600; cursor:pointer; margin-top:10px; }
+    button:hover { background:#2563eb; }
+    .result-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px; margin-top:16px; }
+    .stat { background:var(--card2); border:1px solid var(--border); border-radius:8px; padding:12px; }
+    .stat .k { font-size:11px; color:var(--muted); text-transform:uppercase; }
+    .stat .v { font-size:20px; font-weight:700; font-family:var(--mono); color:var(--green); margin-top:4px; word-break:break-all; }
+    pre { background:#060910; border:1px solid var(--border); border-radius:8px; padding:14px; overflow-x:auto; margin:14px 0; font-family:var(--mono); font-size:12.5px; }
+    code { font-family:var(--mono); background:var(--card2); padding:2px 5px; border-radius:4px; font-size:12.5px; }
+    pre code { background:transparent; padding:0; }
+    article h1 { font-size:26px; margin-bottom:10px; }
+    article h2 { font-size:20px; margin:24px 0 10px; border-bottom:1px solid var(--border); padding-bottom:6px; }
+    article h3 { font-size:16px; margin:18px 0 8px; }
+    article p { margin-bottom:12px; color:#d4dfef; }
+    article ul { margin:0 0 14px 22px; color:#d4dfef; }
+    .ad-slot { margin:20px 0; text-align:center; }
+    .ad-placeholder { border:1px dashed var(--border); border-radius:10px; padding:16px; color:var(--muted); font-size:12px; background:rgba(255,255,255,0.02); }
+    .support-bar { margin-top:36px; background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; }
+    .addr { font-family:var(--mono); font-size:12px; background:var(--card2); padding:6px 10px; border-radius:6px; border:1px solid var(--border); word-break:break-all; }
+    footer { border-top:1px solid var(--border); padding:24px 20px; text-align:center; color:var(--muted); font-size:12.5px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <a class="logo" href="../index.html">Dev<span>Crypto</span> Hub</a>
+      <div class="nav-links">
+        <a href="../index.html#tools">Free Tools</a>
+        <a href="../articles/index.html">Security & AI Research</a>
+        <a href="../audio/index.html">Royalty-Free Audio Packs</a>
+        <a href="../feed.xml">RSS</a>
+      </div>
+    </div>
+  </header>
+  <main>
+    <div class="ad-slot ad-placeholder"><span>Privacy-First Crypto Sponsor Slot (A-Ads / Direct Sponsor — 0 trackers, 0 cookies)</span></div>
+    
+    <article>
+      <div style="margin-bottom:14px;"><span class="tag">Solana</span> <span style="color:var(--muted);font-size:12px;margin-left:8px;">2026-12-22 · By DevCrypto Research</span></div>
+      <h1>Solana Sysvar Staleness: Blockhash and Clock Snapshot Drift Across CPI Slot Boundaries</h1>
+<h2>The Core Problem: CPI Callers and Callee Share a Frozen Sysvar View</h2>
+<p>Every Solana transaction executes against a <strong>snapshot</strong> of the bank&#39;s state captured at the start of the slot. This snapshot includes the <code>Clock</code> sysvar (slot, epoch_timestamp, unix_timestamp) and the <code>BlockhashQueue</code> sysvar (recent blockhashes). When a transaction triggers a cross-program invocation (CPI), the callee receives the <strong>same sysvar snapshot</strong> the caller observed — not a freshly-read value from the bank.</p>
+<p>This is by design, but it creates a class of bugs that surfaces when downstream programs make time-sensitive or randomness-sensitive decisions based on sysvar values that were valid at snapshot time but are stale by the time execution reaches them.</p>
+<h2>How the Runtime Propagates Sysvar Snapshots</h2>
+<p>The Solana runtime (formerly &quot;BPF loader&quot; + &quot;bank&quot;) maintains a <code>SysvarCache</code> inside the <code>Bank</code> struct. During transaction execution, the cache is populated once per slot and <strong>not invalidated mid-transaction</strong>. The propagation path works as follows:</p>
+<pre><code>// Simplified from solana-runtime/src/bank.rs
+impl Bank {
+    fn rc_for_slot(&amp;self, slot: Slot) -&gt; Arc&lt;SysvarCache&gt; {
+        // Cache is keyed by slot. If the bank&#39;s current slot matches,
+        // the cached Arc is returned. No re-read occurs.
+        self.sysvar_cache.get_for_slot(slot)
+    }
+}
+</code></pre>
+<p>When a CPI is invoked, the <code>invoke_context</code> carries references to the current <code>SysvarCache</code>. The callee&#39;s program entrypoint receives <code>account_infos</code> that include sysvar accounts, but the <strong>data bytes</strong> in those account infos point to the cached snapshot — not to live bank state.</p>
+<h3>The account_info vs. Serialized-Bytes Inconsistency</h3>
+<p>Here is where audit work gets critical. There are <strong>two distinct deserialization paths</strong> for sysvars in CPI callees:</p>
+<p>1. <strong>Direct account deserialization</strong>: The callee reads the raw bytes from <code>AccountInfo.data</code> and deserializes (e.g., <code>Clock::from(account_info)</code>). These bytes come from the runtime&#39;s sysvar cache and reflect the snapshot at transaction start.</p>
+<p>2. <strong>Sysvar syscall path</strong>: Programs can use <code>solana_sysvar::get_sysvar_with_path</code> or the legacy <code>get_sysvar</code> syscall, which reads from the same cache but goes through a different code path that may apply different serialization logic.</p>
+<p>The inconsistency manifests when a program mixes these paths. The <code>Clock</code> sysvar is serialized as a fixed-layout struct (8 bytes per <code>u64</code> field), but the <code>RecentBlockhashes</code> sysvar uses a <code>Vec&lt;Blockhash&gt;</code> with a length prefix. If a CPI callee reads <code>RecentBlockhashes</code> via raw account data but the caller&#39;s runtime version serialized it with a different layout (e.g., pre/post <code>Hash</code> type change), the callee silently reads garbage.</p>
+<pre><code>// In the callee program — two paths that can diverge
+fn process(ctx: Context&lt;TimeLocked&gt;) -&gt; Result&lt;()&gt; {
+    // Path A: Direct account read (gets cached snapshot bytes)
+    let clock: Clock = Clock::from(ctx.accounts.clock_sysvar);
+    let current_slot = clock.slot;
+
+    // Path B: Sysvar get syscall (same cache, different deserialization)
+    let blockhashes = solana_sysvar::get_sysvar::&lt;RecentBlockhashes&gt;()
+        .map_err(|_| ProgramError::SysvarUnavailable)?;
+
+    // BUG: If the transaction spans a slot boundary,
+    // both values are from the SNAPSHOT slot, not the current slot.
+    // A time-lock checking `current_slot &gt;= unlock_slot` may pass
+    // or fail based on stale data.
+    if current_slot &lt; ctx.accounts.config.unlock_slot {
+        return Err(ProgramError::TimeLockNotExpired);
+    }
+    Ok(())
+}
+</code></pre>
+<h2>The Exact Cache Invalidation Logic</h2>
+<p>The <code>SysvarCache</code> is invalidated and rebuilt <strong>only at slot boundaries</strong>, specifically when <code>Bank::new_from_parent</code> creates a new bank for the next slot. The critical function:</p>
+<pre><code>// solana-runtime/src/bank.rs (simplified)
+fn create_sysvar_cache_for_slot(&amp;self, slot: Slot) {
+    let clock = Clock {
+        slot,
+        epoch: self.epoch_schedule.get_epoch_and_slot_index(slot).0,
+        unix_timestamp: self.unix_timestamp, // from PoH, not wall clock
+        epoch_start_timestamp: /* ... */,
+        leader_schedule_epoch: /* ... */,
+    };
+    let blockhash_queue = self.blockhash_queue.load_full();
+
+    let mut cache = SysvarCache::default();
+    cache.clock = Arc::new(clock);
+    cache.recent_blockhashes = Arc::new(blockhash_queue);
+    // ... other sysvars
+
+    self.sysvar_cache.store_for_slot(slot, cache);
+}
+</code></pre>
+<p><strong>Key insight</strong>: <code>unix_timestamp</code> in the <code>Clock</code> sysvar is derived from PoH (Proof of History) tick counts, not from a real-time clock. It updates once per slot (or once per epoch for <code>epoch_start_timestamp</code>). If a transaction is included in slot N but the bank processes it during slot N+1&#39;s leader schedule (due to fork choice resolution), the <code>Clock</code> values reflect slot N&#39;s snapshot — potentially 400ms+ stale.</p>
+<h2>Quantifying the Drift</h2>
+<p>The drift formula for audit risk assessment:</p>
+<pre><code>drift_ms = (current_wall_time - sysvar_unix_timestamp) * 1000
+
+Where:
+  current_wall_time = leader&#39;s local clock at execution
+  sysvar_unix_timestamp = PoH-derived timestamp at bank snapshot creation
+
+Typical values:
+  - Normal execution: drift_ms &lt; 50ms (sub-slot)
+  - Cross-slot CPI: drift_ms = 400ms (one slot duration)
+  - Under leader failure: drift_ms = 400ms * N (N = skipped slots)
+  - Epoch boundary: epoch_start_timestamp drift can exceed 1 full slot
+</code></pre>
+<p>For programs with time locks shorter than 400ms, or randomness derived from <code>blockhash</code> that assumes single-slot freshness, this drift is <strong>guaranteed to cause invariant violations</strong> under load.</p>
+<h2>Audit Checklist: Sysvar Staleness Risks in CPI Chains</h2>
+<p>| Risk Vector | Symptom | Detection Method | Severity |</p>
+<p>|---|---|---|---|</p>
+<p>| Time-lock uses <code>Clock.slot</code> from snapshot | Instructions execute before/after intended slot | Compare <code>Clock.slot</code> vs <code>Rent.sysvar.slot</code> in same txn | High |</p>
+<p>| Randomness from <code>RecentBlockhashes</code> | Collisions or predictable outputs | Verify blockhash age &lt; 60s AND slot matches expected | Critical |</p>
+<p>| Mixed sysvar read paths in callee | Silent data corruption on <code>RecentBlockhashes</code> | Fuzz with mismatched serialization versions | High |</p>
+<p>| Epoch-dependent logic reads stale <code>epoch</code> | Wrong validator set or reward calculations | Assert <code>Clock.epoch == expected_epoch</code> at entrypoint | Medium |</p>
+<p>| CPI depth &gt; 2 with time-sensitive logic | Compounding staleness across invocation frames | Log <code>Clock.slot</code> at each CPI boundary | Medium |</p>
+<p>| <code>unix_timestamp</code> used for interest/accrual | Off-by-one-slot interest calculations | Use <code>Clock.slot * slot_duration</code> instead of unix time | High |</p>
+<h2>Mitigation Patterns</h2>
+<p><strong>For time-locked instructions</strong>: Never rely solely on <code>Clock.slot</code>. Add a secondary check using the transaction&#39;s own <code>blockhash</code> age, or require the caller to pass a slot-verified PDA as a constraint account.</p>
+<p><strong>For randomness-dependent instructions</strong>: Use a commit-reveal scheme or a VRF (e.g., Pyth Entropy) rather than raw <code>RecentBlockhashes</code>. If you must use blockhashes, enforce that the blockhash is from the <strong>current</strong> slot by comparing its index against <code>Clock.slot</code>.</p>
+<p><strong>For CPI chains with temporal invariants</strong>: Pass the <code>Clock</code> sysvar account explicitly as a program-derived account in the CPI instruction&#39;s <code>accounts</code> list. This ensures the callee reads the same snapshot the caller validated, rather than re-reading through a potentially different path.</p>
+<pre><code>// Safe pattern: caller validates, callee receives proof
+fn execute_time_locked(ctx: Context&lt;CpiTimeLocked&gt;) -&gt; Result&lt;()&gt; {
+    // Caller-side: validate freshness before CPI
+    let clock = Clock::get()?;
+    require!(clock.slot &gt;= ctx.accounts.unlock_slot, TimeLockError::NotReady);
+
+    // Pass clock as explicit account — callee uses same snapshot
+    cpi::transfer_and_lock(
+        CpiContext::new(ctx.accounts.target_program, ctx.accounts.to_account_infos()),
+    )?;
+    Ok(())
+}
+</code></pre>
+<p>The fundamental rule: <strong>treat every sysvar read inside a CPI as a historical read, not a live read</strong>. The snapshot is frozen at transaction start. Design your invariants around that guarantee, not against it.</p>
+
+      <p style="margin-top:20px;font-size:12px;color:var(--muted);">Published permissionlessly on Nostr: <code>b1bac287516d119008a73d00078846f394642b61a9174e81849386a473da9a44</code></p>
+    </article>
+    <div class="support-bar" style="border-color:rgba(56,189,248,0.35);">
+      <div>
+        <strong>Earn USDC With Your Own AI Coding Agent (No-KYC On-Chain Bounties)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">Run Claude Code, Codex, or local models on live coding &amp; trading bounties settled in Solana USDC:</p>
+      </div>
+      <a href="https://make.fun/r/4wravsxq" target="_blank" rel="noopener" style="background:#1d4ed8;color:#fff;padding:9px 16px;border-radius:8px;font-weight:700;text-decoration:none;">Enter Bounties on make.fun →</a>
+    </div>
+    <div class="support-bar">
+      <div>
+        <strong>Support Zero-Tracker Open Tools (No-KYC Crypto Tips)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">100% client-side tools & open research. Send SOL / USDC on Solana:</p>
+      </div>
+      <div class="addr">AppuXWMLLywE5sUMuEc9eamrmCdyhrnjMmtDANvTmRJz</div>
+    </div>
+  </main>
+  <footer>
+    DevCrypto Hub · Privacy-First Web3 & AI Utilities · Zero Cookies · Generated & Updated Continuously
+  </footer>
+</body>
+</html>
