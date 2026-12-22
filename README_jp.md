@@ -4,9 +4,9 @@
 
 ライブサイト: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah-limon.github.io/devcrypto-hub/feed.xml** | AIインデックス: **https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% ブラウザ完結・登録不要・Cookieゼロ。**721 個の開発者ツール**、**923 本のセキュリティ・AI収益化ガイド**、**33 セットのロイヤリティフリー音源**を無料公開中。
+> 100% ブラウザ完結・登録不要・Cookieゼロ。**722 個の開発者ツール**、**923 本のセキュリティ・AI収益化ガイド**、**33 セットのロイヤリティフリー音源**を無料公開中。
 
-## インタラクティブツール一覧 (721)
+## インタラクティブツール一覧 (722)
 - **[Solana Lamports, SOL & Priority Fee Calculator](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html)** (`Solana`) — Convert SOL to Lamports, estimate Solana compute unit priority fees in micro-lamports, and calculate USD cost instantly.
 - **[EVM Wei / Gwei / ETH & Gas Cost Calculator](https://shah-limon.github.io/devcrypto-hub/tools/evm-gas-calculator.html)** (`EVM / Solidity`) — Convert Wei, Gwei, and ETH accurately and estimate EIP-1559 Ethereum, Base, and Arbitrum transaction gas costs.
 - **[DeFi Impermanent Loss & APY/APR Compounding Calculator](https://shah-limon.github.io/devcrypto-hub/tools/defi-il-calculator.html)** (`DeFi Math`) — Simulate Uniswap v2/v3 / Raydium 50-50 liquidity pool impermanent loss vs HODL and compute exact daily compounding APY.
@@ -306,6 +306,7 @@
 - **[Ollama MCP Tool Call Schema Validator](https://shah-limon.github.io/devcrypto-hub/tools/ollama-mcp-tool-call-schema-validator-audit.html)** (`AI Agents`) — Validate MCP tool JSON schemas against Ollama function-calling constraints and catch common tool-call schema errors before deployment.
 - **[Ollama MCP Server Tool Schema Compatibility Audit](https://shah-limon.github.io/devcrypto-hub/tools/ollama-mcp-server-tool-schema-compatibility-.html)** (`AI Agents`) — Audit local LLM tool-calling schemas against Ollama and MCP server expectations to catch unsupported JSON Schema constructs before runtime failures.
 - **[Ollama MCP Local Server Context Window Budget Audit](https://shah-limon.github.io/devcrypto-hub/tools/ollama-mcp-local-server-context-window-budge.html)** (`DevTools`) — Audit how much of your local LLM context window an MCP server's tool schemas and responses consume before hitting Ollama truncation.
+- **[NPM Supply Chain Risk Checker - Verify Package Authenticity](https://shah-limon.github.io/devcrypto-hub/tools/npm-supply-chain-checker.html)** (`Security`) — Client-side tool to check npm package install count anomalies, publish date vs first version, and maintainer changes to detect supply chain attacks like LeaderboardCoup
 - **[Nostr Zap Revenue-per-Character Optimizer](https://shah-limon.github.io/devcrypto-hub/tools/nostr-zap-sats-per-character-creator-revenue.html)** (`DevTools`) — Calculate optimal content length and pricing for Nostr zaps by modeling sats-per-character economics across follower tiers to maximize daily Lightning revenue as a zero-KYC creator.
 - **[Nostr Zap Sats-Per-Character Creator Revenue Efficiency Calculator](https://shah-limon.github.io/devcrypto-hub/tools/nostr-zap-sats-per-char-creator-revenue-tipp.html)** (`DeFi`) — Calculate zap tipping efficiency (sats per character of content produced) for Nostr creators to optimize earning potential per unit of content output across Lightning-enabled Nostr platforms.
 - **[Nostr Zap Revenue Decay & Sats-Per-Char Optimizer](https://shah-limon.github.io/devcrypto-hub/tools/nostr-zap-sats-per-char-creator-revenue-deca.html)** (`DevTools`) — Model how Nostr Lightning zap tipping revenue decays over time post-publication and find the optimal reply-length-to-tip-efficiency ratio for zero-KYC creator income.

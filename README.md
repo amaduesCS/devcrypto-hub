@@ -6,7 +6,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 
 > 100% client-side developer calculators, smart contract security tools, x402 / MCP utilities, and royalty-free studio audio packs. Zero cookies, zero logins, zero trackers.
 
-## Interactive Tools (721 Live)
+## Interactive Tools (722 Live)
 | Tool | Category | Live Link |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -308,6 +308,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 | **Ollama MCP Tool Call Schema Validator** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/ollama-mcp-tool-call-schema-validator-audit.html) |
 | **Ollama MCP Server Tool Schema Compatibility Audit** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/ollama-mcp-server-tool-schema-compatibility-.html) |
 | **Ollama MCP Local Server Context Window Budget Audit** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/ollama-mcp-local-server-context-window-budge.html) |
+| **NPM Supply Chain Risk Checker - Verify Package Authenticity** | `Security` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/npm-supply-chain-checker.html) |
 | **Nostr Zap Revenue-per-Character Optimizer** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/nostr-zap-sats-per-character-creator-revenue.html) |
 | **Nostr Zap Sats-Per-Character Creator Revenue Efficiency Calculator** | `DeFi` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/nostr-zap-sats-per-char-creator-revenue-tipp.html) |
 | **Nostr Zap Revenue Decay & Sats-Per-Char Optimizer** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/nostr-zap-sats-per-char-creator-revenue-deca.html) |

@@ -4,9 +4,9 @@
 
 在线站点：**https://shah-limon.github.io/devcrypto-hub/** ｜ RSS：**https://shah-limon.github.io/devcrypto-hub/feed.xml** ｜ AI 索引：**https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **721 款免费开发/链上/AI 计算器**、**923 篇实战安全与无 KYC 变现蓝图**，以及 **33 套免版权游戏音乐与音效包**。
+> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **722 款免费开发/链上/AI 计算器**、**923 篇实战安全与无 KYC 变现蓝图**，以及 **33 套免版权游戏音乐与音效包**。
 
-## 免费在线工具（已上线 721 款）
+## 免费在线工具（已上线 722 款）
 | 工具名称 | 分类 | 在线直达 |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -308,6 +308,7 @@
 | **Ollama MCP Tool Call Schema Validator** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/ollama-mcp-tool-call-schema-validator-audit.html) |
 | **Ollama MCP Server Tool Schema Compatibility Audit** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/ollama-mcp-server-tool-schema-compatibility-.html) |
 | **Ollama MCP Local Server Context Window Budget Audit** | `DevTools` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/ollama-mcp-local-server-context-window-budge.html) |
+| **NPM Supply Chain Risk Checker - Verify Package Authenticity** | `Security` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/npm-supply-chain-checker.html) |
 | **Nostr Zap Revenue-per-Character Optimizer** | `DevTools` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/nostr-zap-sats-per-character-creator-revenue.html) |
 | **Nostr Zap Sats-Per-Character Creator Revenue Efficiency Calculator** | `DeFi` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/nostr-zap-sats-per-char-creator-revenue-tipp.html) |
 | **Nostr Zap Revenue Decay & Sats-Per-Char Optimizer** | `DevTools` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/nostr-zap-sats-per-char-creator-revenue-deca.html) |
