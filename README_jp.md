@@ -4,9 +4,9 @@
 
 ライブサイト: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah-limon.github.io/devcrypto-hub/feed.xml** | AIインデックス: **https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% ブラウザ完結・登録不要・Cookieゼロ。**826 個の開発者ツール**、**1091 本のセキュリティ・AI収益化ガイド**、**51 セットのロイヤリティフリー音源**を無料公開中。
+> 100% ブラウザ完結・登録不要・Cookieゼロ。**827 個の開発者ツール**、**1091 本のセキュリティ・AI収益化ガイド**、**51 セットのロイヤリティフリー音源**を無料公開中。
 
-## インタラクティブツール一覧 (826)
+## インタラクティブツール一覧 (827)
 - **[Solana Lamports, SOL & Priority Fee Calculator](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html)** (`Solana`) — Convert SOL to Lamports, estimate Solana compute unit priority fees in micro-lamports, and calculate USD cost instantly.
 - **[EVM Wei / Gwei / ETH & Gas Cost Calculator](https://shah-limon.github.io/devcrypto-hub/tools/evm-gas-calculator.html)** (`EVM / Solidity`) — Convert Wei, Gwei, and ETH accurately and estimate EIP-1559 Ethereum, Base, and Arbitrum transaction gas costs.
 - **[DeFi Impermanent Loss & APY/APR Compounding Calculator](https://shah-limon.github.io/devcrypto-hub/tools/defi-il-calculator.html)** (`DeFi Math`) — Simulate Uniswap v2/v3 / Raydium 50-50 liquidity pool impermanent loss vs HODL and compute exact daily compounding APY.
@@ -795,6 +795,7 @@
 - **[AI Agent Refusal Fallback Cost Optimizer](https://shah-limon.github.io/devcrypto-hub/tools/ai-agent-refusal-fallback-cost-optimizer.html)** (`AI Agents`) — Calculate the cost impact of switching models on refusal and optimize your fallback strategy for AI agents.
 - **[AI Agent Refusal Fallback Cost Calculator](https://shah-limon.github.io/devcrypto-hub/tools/ai-agent-refusal-fallback-cost-calculator.html)** (`AI Agents`) — Calculate the cost savings of implementing an automatic fallback system when AI agents refuse requests, comparing multiple LLM providers.
 - **[AI Agent Refusal Fallback Chain Builder & Cost Estimator](https://shah-limon.github.io/devcrypto-hub/tools/ai-agent-refusal-fallback-chain-builder.html)** (`AI Agents`) — Visually design multi-model fallback chains for AI agent refusals, estimate per-request cost at scale, and export production-ready JSON config — free, client-side, no signup.
+- **[AI Agent Refusal Fallback Analytics Dashboard](https://shah-limon.github.io/devcrypto-hub/tools/ai-agent-refusal-fallback-analytics-dashboard.html)** (`AI Agents`) — Visualize and optimize your AI agent's refusal fallback performance with real-time cost, latency, and success rate metrics.
 - **[AI Agent Prompt Injection Tester & Vulnerability Scanner](https://shah-limon.github.io/devcrypto-hub/tools/ai-agent-prompt-injection-tester.html)** (`AI Agents`) — Test your AI agent against 40+ prompt injection attacks and get a detailed vulnerability report with fixes.
 - **[AI Agent Marketplace Simulator](https://shah-limon.github.io/devcrypto-hub/tools/ai-agent-marketplace-sim.html)** (`AI Agents`) — Simulate trading between AI agents with client-side logic
 - **[AI Agent KV Cache VRAM & Cost-Per-Request Calculator](https://shah-limon.github.io/devcrypto-hub/tools/ai-agent-kv-cache-cost-per-request-calculator.html)** (`AI Agents`) — Calculate KV cache VRAM usage, cost-per-request inflation, and context-length breakeven points for any LLM to optimize your AI agent memory costs.
