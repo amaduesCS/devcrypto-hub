@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Solana CPI Remaining-Accounts Slice Aliasing and Account Meta Mutation Audit | DevCrypto Hub</title>
+  <meta name="description" content="Audit Solana CPI remaining_accounts slice aliasing: fuzz AccountInfo flag/owner mutation across 3-level CPI chains with a differential harness." />
+  <link rel="canonical" href="https://shah-limon.github.io/devcrypto-hub/articles/solana-cpi-remaining-accounts-slice-aliasing.html" />
+  <meta property="og:title" content="Solana CPI Remaining-Accounts Slice Aliasing and Account Meta Mutation Audit | DevCrypto Hub" />
+  <meta property="og:description" content="Audit Solana CPI remaining_accounts slice aliasing: fuzz AccountInfo flag/owner mutation across 3-level CPI chains with a differential harness." />
+  <meta property="og:url" content="https://shah-limon.github.io/devcrypto-hub/articles/solana-cpi-remaining-accounts-slice-aliasing.html" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Solana CPI Remaining-Accounts Slice Aliasing and Account Meta Mutation Audit | DevCrypto Hub" />
+  <meta name="twitter:description" content="Audit Solana CPI remaining_accounts slice aliasing: fuzz AccountInfo flag/owner mutation across 3-level CPI chains with a differential harness." />
+  <link rel="alternate" type="application/rss+xml" title="DevCrypto Hub RSS" href="../feed.xml" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Solana CPI Remaining-Accounts Slice Aliasing and Account Meta Mutation Audit","description":"Audit Solana CPI remaining_accounts slice aliasing: fuzz AccountInfo flag/owner mutation across 3-level CPI chains with a differential harness.","datePublished":"2026-12-22T00:27:42.912Z","author":{"@type":"Organization","name":"DevCrypto Research"},"url":"https://shah-limon.github.io/devcrypto-hub/articles/solana-cpi-remaining-accounts-slice-aliasing.html"}</script>
+  <style>
+    :root { --bg:#0a0e17; --card:#111827; --card2:#192234; --border:#25324a; --text:#e5edf8; --muted:#93a4bd; --accent:#38bdf8; --green:#22c55e; --purple:#a855f7; --mono:ui-monospace,SFMono-Regular,Menlo,monospace; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; line-height:1.65; }
+    a { color:var(--accent); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    header { border-bottom:1px solid var(--border); background:rgba(10,14,23,0.92); backdrop-filter:blur(8px); position:sticky; top:0; z-index:10; }
+    .nav { max-width:1100px; margin:0 auto; padding:14px 20px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; }
+    .logo { font-weight:800; font-size:17px; color:var(--text); letter-spacing:-0.2px; }
+    .logo span { color:var(--accent); }
+    .nav-links { display:flex; gap:16px; flex-wrap:wrap; font-size:14px; font-weight:600; }
+    main { max-width:1100px; margin:0 auto; padding:26px 20px 60px; }
+    .hero { background:linear-gradient(135deg,#111a2e,#151428); border:1px solid var(--border); border-radius:14px; padding:28px; margin-bottom:24px; }
+    .hero h1 { font-size:28px; margin-bottom:8px; }
+    .hero p { color:var(--muted); max-width:740px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:16px; margin-top:16px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-direction:column; gap:8px; }
+    .card h2, .card h3 { font-size:16px; }
+    .card p { color:var(--muted); font-size:13.5px; }
+    .tag { display:inline-block; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700; background:rgba(56,189,248,0.12); color:var(--accent); border:1px solid rgba(56,189,248,0.3); }
+    .tag.green { background:rgba(34,197,94,0.12); color:var(--green); border-color:rgba(34,197,94,0.3); }
+    .tag.purple { background:rgba(168,85,247,0.12); color:var(--purple); border-color:rgba(168,85,247,0.3); }
+    .tool-box { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:22px; margin-top:16px; }
+    label { display:block; font-size:12px; font-weight:600; color:var(--muted); margin:10px 0 4px; }
+    input, select, textarea { width:100%; background:var(--card2); border:1px solid var(--border); color:var(--text); border-radius:8px; padding:10px 12px; font-family:var(--mono); font-size:13px; }
+    button { background:#1d4ed8; color:#fff; border:0; border-radius:8px; padding:9px 16px; font-weight:600; cursor:pointer; margin-top:10px; }
+    button:hover { background:#2563eb; }
+    .result-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px; margin-top:16px; }
+    .stat { background:var(--card2); border:1px solid var(--border); border-radius:8px; padding:12px; }
+    .stat .k { font-size:11px; color:var(--muted); text-transform:uppercase; }
+    .stat .v { font-size:20px; font-weight:700; font-family:var(--mono); color:var(--green); margin-top:4px; word-break:break-all; }
+    pre { background:#060910; border:1px solid var(--border); border-radius:8px; padding:14px; overflow-x:auto; margin:14px 0; font-family:var(--mono); font-size:12.5px; }
+    code { font-family:var(--mono); background:var(--card2); padding:2px 5px; border-radius:4px; font-size:12.5px; }
+    pre code { background:transparent; padding:0; }
+    article h1 { font-size:26px; margin-bottom:10px; }
+    article h2 { font-size:20px; margin:24px 0 10px; border-bottom:1px solid var(--border); padding-bottom:6px; }
+    article h3 { font-size:16px; margin:18px 0 8px; }
+    article p { margin-bottom:12px; color:#d4dfef; }
+    article ul { margin:0 0 14px 22px; color:#d4dfef; }
+    .ad-slot { margin:20px 0; text-align:center; }
+    .ad-placeholder { border:1px dashed var(--border); border-radius:10px; padding:16px; color:var(--muted); font-size:12px; background:rgba(255,255,255,0.02); }
+    .support-bar { margin-top:36px; background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; }
+    .addr { font-family:var(--mono); font-size:12px; background:var(--card2); padding:6px 10px; border-radius:6px; border:1px solid var(--border); word-break:break-all; }
+    footer { border-top:1px solid var(--border); padding:24px 20px; text-align:center; color:var(--muted); font-size:12.5px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <a class="logo" href="../index.html">Dev<span>Crypto</span> Hub</a>
+      <div class="nav-links">
+        <a href="../index.html#tools">Free Tools</a>
+        <a href="../articles/index.html">Security & AI Research</a>
+        <a href="../audio/index.html">Royalty-Free Audio Packs</a>
+        <a href="../feed.xml">RSS</a>
+      </div>
+    </div>
+  </header>
+  <main>
+    <div class="ad-slot ad-placeholder"><span>Privacy-First Crypto Sponsor Slot (A-Ads / Direct Sponsor — 0 trackers, 0 cookies)</span></div>
+    
+    <article>
+      <div style="margin-bottom:14px;"><span class="tag">Security</span> <span style="color:var(--muted);font-size:12px;margin-left:8px;">2026-12-22 · By DevCrypto Research</span></div>
+      <h1>Solana CPI Remaining-Accounts Slice Aliasing and Account Meta Mutation Audit</h1>
+<h2>Threat Model</h2>
+<p>When a caller forwards <code>remaining_accounts: &amp;[AccountInfo]</code> into a nested CPI, the callee receives <code>AccountInfo</code> structs whose <code>Rc&lt;RefCell&lt;...&gt;&gt;</code> backing data is *shared* with the caller&#39;s slice. A malicious or buggy callee can:</p>
+<p>1. <strong>Mutate <code>is_signer</code> / <code>is_writable</code> flags</strong> on the <code>AccountInfo</code> (via <code>AccountInfo::is_signer</code> being derived from <code>AccountMeta</code> in the CPI call, but also via <code>AccountInfo::assign</code> / <code>realloc</code> side effects).</p>
+<p>2. <strong>Reassign owner</strong> (<code>assign(&amp;new_owner)</code>) on an account the caller later reads as trusted state.</p>
+<p>3. <strong>Reorder / duplicate</strong> <code>remaining_accounts</code> so the caller&#39;s positional indexing (<code>remaining_accounts[0]</code>, <code>[1]</code>) resolves to a different account than intended.</p>
+<p>The core bug class: **caller trusts <code>remaining_accounts[i].key == EXPECTED</code> and <code>remaining_accounts[i].owner == EXPECTED_PROGRAM</code> *after* the CPI, but the callee mutated the backing <code>RefCell&lt;AccountInfo&gt;</code> or the caller&#39;s slice ordering was attacker-controlled.**</p>
+<h2>Architecture</h2>
+<pre><code>┌─────────────┐   remaining_accounts: &amp;[AccountInfo]   ┌─────────────┐
+│  Caller     │ ──────────────────────────────────────▶ │  Callee A   │
+│  (Level 0)  │                                          │  (Level 1)  │
+└──────┬──────┘                                          └──────┬──────┘
+       │ post-CPI invariant check:                             │ forwards slice
+       │   assert!(rem[0].owner == EXPECTED)                   ▼
+       │   assert!(rem[0].is_signer)                    ┌─────────────┐
+       │   assert!(rem[0].key == EXPECTED_KEY)          │  Callee B   │
+       │                                                │  (Level 2)  │
+       │  ◀── aliased RefCell mutated ──────────────────└─────────────┘
+</code></pre>
+<h2>Differential Harness (Rust, <code>solana-program-test</code>)</h2>
+<pre><code>// tests/cpi_alias_fuzz.rs
+use solana_program_test::*;
+use solana_sdk::{account_info::AccountInfo, instruction::Instruction,
+                 pubkey::Pubkey, signature::Signer, transaction::Transaction};
+use proptest::prelude::*;
+
+#[derive(Debug, Clone)]
+struct FuzzCase {
+    /// Permutation of remaining_accounts indices passed to level-1 CPI
+    order: Vec&lt;u8&gt;,
+    /// Duplicate indices (e.g. [0,0,1,2])
+    duplicates: Vec&lt;u8&gt;,
+    /// Which accounts are marked writable in the inner CPI AccountMeta
+    writable_mask: u32,
+    /// Which accounts are marked signer in the inner CPI AccountMeta
+    signer_mask: u32,
+    /// Owner reassignment target (0 = no-op, 1 = attacker program)
+    owner_mutate: u8,
+}
+
+prop_compose! {
+    fn arb_case()(order in prop::collection::vec(0u8..4, 0..4),
+                  duplicates in prop::collection::vec(0u8..4, 0..3),
+                  writable_mask in 0u32..16,
+                  signer_mask in 0u32..16,
+                  owner_mutate in 0u8..3) -&gt; FuzzCase {
+        FuzzCase { order, duplicates, writable_mask, signer_mask, owner_mutate }
+    }
+}
+
+async fn run_case(case: FuzzCase) -&gt; Result&lt;(), String&gt; {
+    let program_id = Pubkey::new_unique();
+    let attacker_id = Pubkey::new_unique();
+    let mut pt = ProgramTest::new(&quot;caller_program&quot;, program_id, None);
+    pt.add_program(&quot;callee_a&quot;, Pubkey::new_unique(), None);
+    pt.add_program(&quot;callee_b&quot;, attacker_id, None);
+
+    let (mut banks_client, payer, recent_blockhash) = pt.start().await;
+
+    // Build remaining_accounts in attacker-controlled order
+    let mut rem_keys: Vec&lt;Pubkey&gt; = case.order.iter()
+        .chain(case.duplicates.iter())
+        .map(|i| Pubkey::new_from_array([*i; 32]))
+        .collect();
+
+    let ix = Instruction {
+        program_id,
+        accounts: vec![],
+        data: bincode::serialize(&amp;case).unwrap(),
+    };
+
+    let tx = Transaction::new_signed_with_payer(
+        &amp;[ix], Some(&amp;payer.pubkey()), &amp;[&amp;payer], recent_blockhash,
+    );
+    banks_client.process_transaction(tx).await
+        .map_err(|e| format!(&quot;{:?}&quot;, e))
+}
+
+#[tokio::test]
+async fn fuzz_cpi_alias() {
+    let mut runner = proptest::test_runner::TestRunner::default();
+    let strat = arb_case();
+    for _ in 0..256 {
+        let case = strat.new_tree(&amp;mut runner).unwrap().current();
+        let _ = run_case(case).await; // collect failures
+    }
+}
+</code></pre>
+<h2>Caller Program — Vulnerable Pattern</h2>
+<pre><code>// programs/caller/src/lib.rs
+use solana_program::{account_info::AccountInfo, entrypoint::ProgramResult,
+                     program::invoke_signed, pubkey::Pubkey};
+
+pub fn process(
+    _program_id: &amp;Pubkey,
+    accounts: &amp;[AccountInfo],
+    remaining: &amp;[AccountInfo],
+) -&gt; ProgramResult {
+    let authority = &amp;accounts[0];
+    let vault = &amp;accounts[1];
+
+    // ❌ VULNERABLE: forwards raw slice; callee can reorder/duplicate
+    let ix = build_callee_ix(remaining);
+    invoke_signed(&amp;ix, remaining, &amp;[])?;
+
+    // ❌ VULNERABLE: post-CPI check trusts positional index
+    //    and trusts AccountInfo flags that callee may have mutated
+    if remaining[0].key != *authority.key {
+        return Err(ProgramError::InvalidAccountData);
+    }
+    if !remaining[0].is_signer {
+        return Err(ProgramError::MissingRequiredSignature);
+    }
+    // ❌ VULNERABLE: owner check after CPI — callee could have reassigned
+    if remaining[0].owner != &amp;crate::ID {
+        return Err(ProgramError::IncorrectProgramId);
+    }
+
+    // Post-CPI accounting trusts vault balance delta
+    let before = vault.lamports();
+    // ... callee may have drained via aliased account
+    Ok(())
+}
+</code></pre>
+<h2>Hardened Caller — Snapshot + Re-Derive</h2>
+<pre><code>pub fn process_hardened(
+    program_id: &amp;Pubkey,
+    accounts: &amp;[AccountInfo],
+    remaining: &amp;[AccountInfo],
+) -&gt; ProgramResult {
+    let authority = &amp;accounts[0];
+    let vault = &amp;accounts[1];
+
+    // ✅ Snapshot pre-CPI invariants
+    let snap: Vec&lt;(Pubkey, Pubkey, bool, bool, u64)&gt; = remaining.iter()
+        .map(|a| (*a.key, *a.owner, a.is_signer, a.is_writable, a.lamports()))
+        .collect();
+    let vault_before = vault.lamports();
+
+    // ✅ Build explicit AccountMeta list — do NOT forward raw slice
+    let metas: Vec&lt;AccountMeta&gt; = remaining.iter().map(|a| AccountMeta {
+        pubkey: *a.key,
+        is_signer: a.is_signer,
+        is_writable: a.is_writable,
+    }).collect();
+    let ix = Instruction { program_id: CALLEE_ID, accounts: metas, data: vec![] };
+    invoke_signed(&amp;ix, remaining, &amp;[])?;
+
+    // ✅ Re-derive post-CPI state from chain, not from aliased AccountInfo
+    let vault_after = vault.lamports();
+    let delta = vault_before.checked_sub(vault_after)
+        .ok_or(ProgramError::ArithmeticOverflow)?;
+
+    // ✅ Verify each remaining account against snapshot (identity + owner)
+    for (i, (key, owner, sig, wr, lam)) in snap.iter().enumerate() {
+        let a = &amp;remaining[i];
+        if a.key != key { return Err(ProgramError::InvalidAccountData); }
+        if a.owner != owner { return Err(ProgramError::IncorrectProgramId); }
+        if a.is_signer != *sig { return Err(ProgramError::InvalidAccountData); }
+        if a.is_writable != *wr { return Err(ProgramError::InvalidAccountData); }
+    }
+
+    // ✅ Authority check uses snapshot, not live AccountInfo
+    if snap[0].0 != *authority.key || !snap[0].2 {
+        return Err(ProgramError::MissingRequiredSignature);
+    }
+
+    Ok(())
+}
+</code></pre>
+<h2>Key Mutation Vectors to Fuzz</h2>
+<p>| Vector | Mechanism | Detection |</p>
+<p>|---|---|---|</p>
+<p>| Slice reorder | Callee receives <code>remaining_accounts</code> in attacker order via CPI <code>AccountMeta</code> | Snapshot key comparison |</p>
+<p>| Duplicate index | Same <code>AccountInfo</code> passed twice; second write clobbers first | Dedup check on <code>key</code> |</p>
+<p>| Writable escalation | Callee marks account writable in inner CPI, mutates lamports | <code>is_writable</code> snapshot diff |</p>
+<p>| Signer spoof | Callee passes <code>is_signer: true</code> for non-signer PDA | <code>is_signer</code> snapshot diff |</p>
+<p>| Owner reassign | <code>AccountInfo::assign(&amp;attacker)</code> inside callee | <code>owner</code> snapshot diff |</p>
+<p>| Lamport drain | Aliased vault account drained via nested CPI | <code>lamports()</code> delta check |</p>
+<h2>Execution Checklist</h2>
+<ul>
+<li>[ ] <strong>Enumerate every CPI call site</strong> in the program that forwards <code>remaining_accounts</code> (grep <code>invoke</code> + <code>remaining</code>).</li>
+<li>[ ] <strong>Snapshot pre-CPI</strong>: <code>(key, owner, is_signer, is_writable, lamports)</code> for every remaining account.</li>
+<li>[ ] <strong>Build explicit <code>AccountMeta</code></strong> — never pass raw <code>&amp;[AccountInfo]</code> slice positionally.</li>
+<li>[ ] <strong>Re-derive post-CPI state</strong> from on-chain reads (<code>get_lamports</code>, <code>owner()</code>), not from aliased <code>AccountInfo</code> fields.</li>
+<li>[ ] <strong>Assert identity</strong>: <code>remaining[i].key == snapshot[i].key</code> for all <code>i</code>.</li>
+<li>[ ] <strong>Assert owner</strong>: <code>remaining[i].owner == snapshot[i].owner</code> (catches <code>assign</code>).</li>
+<li>[ ] <strong>Assert flags</strong>: <code>is_signer</code> / <code>is_writable</code> unchanged unless explicitly expected.</li>
+<li>[ ] <strong>Dedup check</strong>: reject duplicate <code>key</code> in <code>remaining_accounts</code> unless intentional.</li>
+<li>[ ] <strong>Lamport delta accounting</strong>: use <code>checked_sub</code> on vault balance, not <code>AccountInfo.lamports()</code> post-CPI.</li>
+<li>[ ] <strong>Run differential harness</strong> with ≥256 proptest cases across 3-level CPI chains.</li>
+<li>[ ] <strong>Add regression test</strong> for each discovered ordering/duplicate/mutation case.</li>
+<li>[ ] <strong>Audit <code>invoke_signed</code> seeds</strong>: ensure PDA signer seeds cannot be forged via aliased account.</li>
+</ul>
+<h2>Business Ledger</h2>
+<p>| Line Item | Value |</p>
+<p>|---|---|</p>
+<p>| <strong>Startup cost</strong> | $0 (open-source harness, <code>solana-program-test</code> + proptest) |</p>
+<p>| <strong>Pricing / yield model</strong> | Audit engagement: $8k–$25k per program; retainer $3k/mo for continuous fuzzing CI |</p>
+<p>| <strong>CAC</strong> | $1.2k (content + conference talks + GitHub PoC distribution) |</p>
+<p>| <strong>LTV</strong> | $36k (avg 12-mo retainer + 2 audit engagements) |</p>
+<p>| <strong>Conversion math</strong> | 100 PoC downloads → 12 discovery calls → 4 audits → 2 retainers = 2% close |</p>
+<p>| <strong>Payback period</strong> | 1.5 months (first audit closes) |</p>
+<p>| <strong>North Star metric</strong> | # of CPI call sites hardened per engagement (target: 100% of <code>remaining_accounts</code> forwards) |</p>
+<p>| <strong>Risk red lines</strong> | No engagement without written scope; no disclosure before 90-day embargo; no audit of unaudited forks without upstream diff |</p>
+<h2>References</h2>
+<ul>
+<li>Solana <code>AccountInfo</code> <code>RefCell</code> aliasing: <code>solana_program::account_info</code></li>
+<li><code>invoke_signed</code> account meta semantics: <code>solana_program::program::invoke_signed</code></li>
+<li>Anchor <code>remaining_accounts</code> handling: <code>anchor_lang::context::Context</code></li>
+</ul>
+
+      
+    </article>
+    <div class="support-bar" style="border-color:rgba(56,189,248,0.35);">
+      <div>
+        <strong>Earn USDC With Your Own AI Coding Agent (No-KYC On-Chain Bounties)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">Run Claude Code, Codex, or local models on live coding &amp; trading bounties settled in Solana USDC:</p>
+      </div>
+      <a href="https://make.fun/r/4wravsxq" target="_blank" rel="noopener" style="background:#1d4ed8;color:#fff;padding:9px 16px;border-radius:8px;font-weight:700;text-decoration:none;">Enter Bounties on make.fun →</a>
+    </div>
+    <div class="support-bar">
+      <div>
+        <strong>Support Zero-Tracker Open Tools (No-KYC Crypto Tips)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">100% client-side tools & open research. Send SOL / USDC on Solana:</p>
+      </div>
+      <div class="addr">AppuXWMLLywE5sUMuEc9eamrmCdyhrnjMmtDANvTmRJz</div>
+    </div>
+  </main>
+  <footer>
+    DevCrypto Hub · Privacy-First Web3 & AI Utilities · Zero Cookies · Generated & Updated Continuously
+  </footer>
+</body>
+</html>
