@@ -4,9 +4,9 @@
 
 라이브 사이트: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah-limon.github.io/devcrypto-hub/feed.xml** | AI 인덱스: **https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% 브라우저 로컬 실행 · 로그인/쿠키 없음. **875개 개발자 유틸리티**, **1177개 보안·AI 수익화 가이드**, **68개 로열티 프리 오디오 팩** 무료 제공.
+> 100% 브라우저 로컬 실행 · 로그인/쿠키 없음. **876개 개발자 유틸리티**, **1177개 보안·AI 수익화 가이드**, **68개 로열티 프리 오디오 팩** 무료 제공.
 
-## 무료 온라인 도구 (875개 라이브)
+## 무료 온라인 도구 (876개 라이브)
 - **[Solana Lamports, SOL & Priority Fee Calculator](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html)** (`Solana`) — Convert SOL to Lamports, estimate Solana compute unit priority fees in micro-lamports, and calculate USD cost instantly.
 - **[EVM Wei / Gwei / ETH & Gas Cost Calculator](https://shah-limon.github.io/devcrypto-hub/tools/evm-gas-calculator.html)** (`EVM / Solidity`) — Convert Wei, Gwei, and ETH accurately and estimate EIP-1559 Ethereum, Base, and Arbitrum transaction gas costs.
 - **[DeFi Impermanent Loss & APY/APR Compounding Calculator](https://shah-limon.github.io/devcrypto-hub/tools/defi-il-calculator.html)** (`DeFi Math`) — Simulate Uniswap v2/v3 / Raydium 50-50 liquidity pool impermanent loss vs HODL and compute exact daily compounding APY.
@@ -856,6 +856,7 @@
 - **[AI Agent Fleet Job Orchestrator & Cost Calculator](https://shah-limon.github.io/devcrypto-hub/tools/ai-agent-fleet-job-orchestrator-cost-calculator.html)** (`AI Agents`) — Estimate cloud VM costs and orchestration overhead for running fleets of autonomous coding agents with per-job isolation.
 - **[AI Agent Fleet Deployment Cost Estimator](https://shah-limon.github.io/devcrypto-hub/tools/ai-agent-fleet-deployment-cost-estimator.html)** (`AI Agents`) — Estimate monthly cloud compute, storage, and orchestration costs for running fleets of autonomous coding agents with per-agent machines and logging.
 - **[AI Agent Fleet Cost Optimizer & Model Router Calculator](https://shah-limon.github.io/devcrypto-hub/tools/ai-agent-fleet-cost-optimizer.html)** (`AI Agents`) — Calculate optimal AI agent fleet composition across models (GPT-4o, Claude, Llama, Gemini) to minimize cost per task while meeting quality thresholds—free interactive calculator for developers.
+- **[AI Agent Fleet Cost Optimization Calculator](https://shah-limon.github.io/devcrypto-hub/tools/ai-agent-fleet-cost-optimization-calculator.html)** (`AI Agents`) — Calculate and optimize cloud costs for AI agent fleets by modeling parallelism, job orchestration, and resource allocation.
 - **[AI Agent Fleet Cost Simulator & Guardrail Audit Pack Generator](https://shah-limon.github.io/devcrypto-hub/tools/ai-agent-fleet-cost-guardrail-audit-pack.html)** (`AI Agents`) — Simulate multi-agent fleet costs, generate guardrail audit logs, and export compliance-ready decision reports entirely client-side.
 - **[AI Agent Fleet Cost Calculator – Estimate Monthly Spend for Multi-Agent Workflows](https://shah-limon.github.io/devcrypto-hub/tools/ai-agent-fleet-cost-calculator.html)** (`AI Agents`) — Calculate the monthly cost of running N AI coding agents across different LLM providers, models, and task volumes. Compare OpenAI, Anthropic, and open-source options instantly.
 - **[AI Agent Fleet Cost Audit Report Generator](https://shah-limon.github.io/devcrypto-hub/tools/ai-agent-fleet-cost-audit-report-generator.html)** (`AI Agents`) — Generate a comprehensive cost audit report for your AI agent fleet, including token burn, guardrail overhead, and deployment costs, with actionable savings recommendations.
