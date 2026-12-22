@@ -6,7 +6,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 
 > 100% client-side developer calculators, smart contract security tools, x402 / MCP utilities, and royalty-free studio audio packs. Zero cookies, zero logins, zero trackers.
 
-## Interactive Tools (706 Live)
+## Interactive Tools (707 Live)
 | Tool | Category | Live Link |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -430,6 +430,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 | **LLM Token Cost Comparator - Compare API Pricing** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/llm-token-cost-compare.html) |
 | **LLM中转站掺水检测器 - 输入API响应批量检测模型一致性** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/llm-relay-watermark-detector.html) |
 | **Multi-LLM Free Quota Optimizer** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/llm-quota-optimizer.html) |
+| **LLM API Quota & Cost Calculator** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/llm-quota-calculator.html) |
 | **LLM Model Capability Comparison Matrix** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/llm-model-compare.html) |
 | **LLM API Cost Estimator - Estimate Monthly AI Fleet Spend** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/llm-cost-estimator.html) |
 | **LLM API Cost & Efficiency Comparator** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/llm-cost-comparator.html) |
