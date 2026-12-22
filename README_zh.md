@@ -4,9 +4,9 @@
 
 在线站点：**https://shah-limon.github.io/devcrypto-hub/** ｜ RSS：**https://shah-limon.github.io/devcrypto-hub/feed.xml** ｜ AI 索引：**https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **869 款免费开发/链上/AI 计算器**、**1169 篇实战安全与无 KYC 变现蓝图**，以及 **66 套免版权游戏音乐与音效包**。
+> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **870 款免费开发/链上/AI 计算器**、**1169 篇实战安全与无 KYC 变现蓝图**，以及 **66 套免版权游戏音乐与音效包**。
 
-## 免费在线工具（已上线 869 款）
+## 免费在线工具（已上线 870 款）
 | 工具名称 | 分类 | 在线直达 |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -500,6 +500,7 @@
 | **LLM API Cost & Efficiency Comparator** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/llm-cost-comparator.html) |
 | **Multi-LLM API Cost Calculator - Compare Token Pricing** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/llm-cost-calculator.html) |
 | **LLM Context Window Token Budget & KV-Cache VRAM Calculator** | `Local LLM Ops` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/llm-context-window-token-budget-calculator-g.html) |
+| **LLM Context Extractor - Paste URL, Get LLM-Ready Text** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/llm-context-extractor.html) |
 | **LLM API Key Validator & Cost Estimator** | `DevTools` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/llm-api-key-validator.html) |
 | **2026 LLM API vs Local GPU Cost & Break-Even Calculator** | `Local AI` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/llm-api-cost-comparator.html) |
 | **LLM API Cost Calculator – Compare GPT-4o, Claude, Gemini Monthly Spend** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/llm-api-cost-calc.html) |
