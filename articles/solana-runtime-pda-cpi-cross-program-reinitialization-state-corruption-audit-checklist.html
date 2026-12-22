@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Solana PDA Reinitialization via CPI: Cross-Program Account State Overwrite and Ownership Bypass Audit Checklist | DevCrypto Hub</title>
+  <meta name="description" content="Audit checklist for Solana PDA reinitialization via CPI covering ownership bypass, seed-collision discriminator attacks, stale borrow invalidation, and remediation patterns." />
+  <link rel="canonical" href="https://shah-limon.github.io/devcrypto-hub/articles/solana-runtime-pda-cpi-cross-program-reinitialization-state-corruption-audit-checklist.html" />
+  <meta property="og:title" content="Solana PDA Reinitialization via CPI: Cross-Program Account State Overwrite and Ownership Bypass Audit Checklist | DevCrypto Hub" />
+  <meta property="og:description" content="Audit checklist for Solana PDA reinitialization via CPI covering ownership bypass, seed-collision discriminator attacks, stale borrow invalidation, and remediation patterns." />
+  <meta property="og:url" content="https://shah-limon.github.io/devcrypto-hub/articles/solana-runtime-pda-cpi-cross-program-reinitialization-state-corruption-audit-checklist.html" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Solana PDA Reinitialization via CPI: Cross-Program Account State Overwrite and Ownership Bypass Audit Checklist | DevCrypto Hub" />
+  <meta name="twitter:description" content="Audit checklist for Solana PDA reinitialization via CPI covering ownership bypass, seed-collision discriminator attacks, stale borrow invalidation, and remediation patterns." />
+  <link rel="alternate" type="application/rss+xml" title="DevCrypto Hub RSS" href="../feed.xml" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Solana PDA Reinitialization via CPI: Cross-Program Account State Overwrite and Ownership Bypass Audit Checklist","description":"Audit checklist for Solana PDA reinitialization via CPI covering ownership bypass, seed-collision discriminator attacks, stale borrow invalidation, and remediation patterns.","datePublished":"2026-12-22T01:18:05.293Z","author":{"@type":"Organization","name":"DevCrypto Research"},"url":"https://shah-limon.github.io/devcrypto-hub/articles/solana-runtime-pda-cpi-cross-program-reinitialization-state-corruption-audit-checklist.html"}</script>
+  <style>
+    :root { --bg:#0a0e17; --card:#111827; --card2:#192234; --border:#25324a; --text:#e5edf8; --muted:#93a4bd; --accent:#38bdf8; --green:#22c55e; --purple:#a855f7; --mono:ui-monospace,SFMono-Regular,Menlo,monospace; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; line-height:1.65; }
+    a { color:var(--accent); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    header { border-bottom:1px solid var(--border); background:rgba(10,14,23,0.92); backdrop-filter:blur(8px); position:sticky; top:0; z-index:10; }
+    .nav { max-width:1100px; margin:0 auto; padding:14px 20px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; }
+    .logo { font-weight:800; font-size:17px; color:var(--text); letter-spacing:-0.2px; }
+    .logo span { color:var(--accent); }
+    .nav-links { display:flex; gap:16px; flex-wrap:wrap; font-size:14px; font-weight:600; }
+    main { max-width:1100px; margin:0 auto; padding:26px 20px 60px; }
+    .hero { background:linear-gradient(135deg,#111a2e,#151428); border:1px solid var(--border); border-radius:14px; padding:28px; margin-bottom:24px; }
+    .hero h1 { font-size:28px; margin-bottom:8px; }
+    .hero p { color:var(--muted); max-width:740px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:16px; margin-top:16px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-direction:column; gap:8px; }
+    .card h2, .card h3 { font-size:16px; }
+    .card p { color:var(--muted); font-size:13.5px; }
+    .tag { display:inline-block; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700; background:rgba(56,189,248,0.12); color:var(--accent); border:1px solid rgba(56,189,248,0.3); }
+    .tag.green { background:rgba(34,197,94,0.12); color:var(--green); border-color:rgba(34,197,94,0.3); }
+    .tag.purple { background:rgba(168,85,247,0.12); color:var(--purple); border-color:rgba(168,85,247,0.3); }
+    .tool-box { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:22px; margin-top:16px; }
+    label { display:block; font-size:12px; font-weight:600; color:var(--muted); margin:10px 0 4px; }
+    input, select, textarea { width:100%; background:var(--card2); border:1px solid var(--border); color:var(--text); border-radius:8px; padding:10px 12px; font-family:var(--mono); font-size:13px; }
+    button { background:#1d4ed8; color:#fff; border:0; border-radius:8px; padding:9px 16px; font-weight:600; cursor:pointer; margin-top:10px; }
+    button:hover { background:#2563eb; }
+    .result-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px; margin-top:16px; }
+    .stat { background:var(--card2); border:1px solid var(--border); border-radius:8px; padding:12px; }
+    .stat .k { font-size:11px; color:var(--muted); text-transform:uppercase; }
+    .stat .v { font-size:20px; font-weight:700; font-family:var(--mono); color:var(--green); margin-top:4px; word-break:break-all; }
+    pre { background:#060910; border:1px solid var(--border); border-radius:8px; padding:14px; overflow-x:auto; margin:14px 0; font-family:var(--mono); font-size:12.5px; }
+    code { font-family:var(--mono); background:var(--card2); padding:2px 5px; border-radius:4px; font-size:12.5px; }
+    pre code { background:transparent; padding:0; }
+    article h1 { font-size:26px; margin-bottom:10px; }
+    article h2 { font-size:20px; margin:24px 0 10px; border-bottom:1px solid var(--border); padding-bottom:6px; }
+    article h3 { font-size:16px; margin:18px 0 8px; }
+    article p { margin-bottom:12px; color:#d4dfef; }
+    article ul { margin:0 0 14px 22px; color:#d4dfef; }
+    .ad-slot { margin:20px 0; text-align:center; }
+    .ad-placeholder { border:1px dashed var(--border); border-radius:10px; padding:16px; color:var(--muted); font-size:12px; background:rgba(255,255,255,0.02); }
+    .support-bar { margin-top:36px; background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; }
+    .addr { font-family:var(--mono); font-size:12px; background:var(--card2); padding:6px 10px; border-radius:6px; border:1px solid var(--border); word-break:break-all; }
+    footer { border-top:1px solid var(--border); padding:24px 20px; text-align:center; color:var(--muted); font-size:12.5px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <a class="logo" href="../index.html">Dev<span>Crypto</span> Hub</a>
+      <div class="nav-links">
+        <a href="../index.html#tools">Free Tools</a>
+        <a href="../articles/index.html">Security & AI Research</a>
+        <a href="../audio/index.html">Royalty-Free Audio Packs</a>
+        <a href="../feed.xml">RSS</a>
+      </div>
+    </div>
+  </header>
+  <main>
+    <div class="ad-slot ad-placeholder"><span>Privacy-First Crypto Sponsor Slot (A-Ads / Direct Sponsor — 0 trackers, 0 cookies)</span></div>
+    
+    <article>
+      <div style="margin-bottom:14px;"><span class="tag">Solana</span> <span style="color:var(--muted);font-size:12px;margin-left:8px;">2026-12-22 · By DevCrypto Research</span></div>
+      <h1>Solana PDA Reinitialization via CPI: Cross-Program Account State Overwrite and Ownership Bypass Audit Checklist</h1>
+<h2>The Core Problem: PDA Ownership Is a Convention, Not an Enforced Boundary</h2>
+<p>Solana&#39;s runtime enforces that a program can only modify accounts it owns — but that enforcement applies to the *top-level* instruction handler, not to state the program reads *after* a CPI returns. When Program A passes a PDA it owns into Program B via CPI with <code>is_writable=true</code>, Program B&#39;s handler executes with full write access to that account&#39;s data buffer. If Program B calls <code>anchor::context::try_context::new</code> or raw <code>AccountInfo::data.borrow_mut()</code> without verifying the account&#39;s owner discriminant, it will deserialize and overwrite bytes it has no business touching.</p>
+<p>The danger compounds when the PDA is also passed as a signer. The receiving program sees a valid signer seed path and may treat the account as freshly initialized, calling <code>anchor_lang::prelude::ID</code> checks that pass because the PDA&#39;s owner *is* the calling program in the seed derivation context — but the actual on-chain owner is a different program entirely.</p>
+<h2>Attack Surface: Three Distinct Failure Modes</h2>
+<h3>1. Silent State Overwrite via Missing Reinitialize Guard</h3>
+<pre><code>// Program A: Caller passes its own PDA into Program B
+pub fn execute_cpi(ctx: Context&lt;ExecuteCpi&gt;, amount: u64) -&gt; Result&lt;()&gt; {
+    let cpi_accounts = ThirdParty::cpi_accounts();
+    program_b::cpi::process(
+        CpiContext::new(
+            program_b::program::id(),
+            cpi_accounts.with_extra_mutable(
+                &amp;ctx.accounts.owned_pda.to_account_info() // &lt;-- PDA owned by Program A
+            ),
+        ),
+    )?;
+    // After CPI returns, Program A reads stale state
+    let state = &amp;ctx.accounts.owned_pda; // potentially corrupted
+    Ok(())
+}
+
+// Program B: Receiver does NOT check owner
+pub fn process(ctx: Context&lt;Process&gt;) -&gt; Result&lt;()&gt; {
+    // If seed collision occurs or discriminator is skipped,
+    // this overwrites Program A&#39;s account data
+    let mut state = ctx.accounts.maybe_pda.load_init()?; // no reinit guard
+    state.value = 42;
+    Ok(())
+}
+</code></pre>
+<p>When <code>load_init()</code> is used without a preceding <code>has_one</code> or owner check, Anchor will attempt to deserialize the account data against the expected type. If the bytes happen to be zeroed or if the discriminator check is absent (raw <code>try_deserialize</code> on <code>&amp;[u8]</code>), the deserialization succeeds and the account is overwritten.</p>
+<h3>2. Seed-Collision Discriminator Bypass</h3>
+<p>An attacker can craft a PDA path that produces the same derived address under a different program&#39;s seed schema. If Program B uses <code>seeds::user</code> or <code>seeds::program</code> bump anchoring without constraining the seed path to its own program ID, a PDA derived under Program A&#39;s schema may satisfy Program B&#39;s <code>seeds::find_program_address</code> check — causing Program B to treat it as its own account.</p>
+<pre><code>// Vulnerable: Program B accepts any PDA matching [prefix, user]
+// without constraining the first seed to its own program ID
+#[derive(Accounts)]
+pub struct Process&lt;&#39;info&gt; {
+    #[account(
+        init,
+        seeds = [b&quot;state&quot;, user.key().as_ref()],
+        bump,
+        payer = payer,
+        space = 8 + State::INIT_SPACE,
+    )]
+    maybe_pda: Account&lt;&#39;info, State&gt;,
+    // Missing: constraint that seeds[0] == program_a::ID or similar
+}
+</code></pre>
+<h3>3. Stale Borrow Across CPI Boundary</h3>
+<p>After a CPI call, any <code>RefMut</code> or <code>&amp;mut</code> reference held by the calling program into the PDA&#39;s data buffer is invalidated if the callee reallocated or resized the account. Subsequent reads see stale or garbage data:</p>
+<pre><code>// Dangerous pattern
+let data_ref = &amp;mut ctx.accounts.pda.try_borrow_mut_data()?;
+// ... pass pda into CPI ...
+// data_ref is now stale — callee may have reallocated
+let value = from_bytes::&lt;State&gt;(data_ref); // UB or wrong value
+</code></pre>
+<h2>Audit Checklist</h2>
+<p>| # | Check | Method | Severity if Missed |</p>
+<p>|---|-------|--------|-------------------|</p>
+<p>| 1 | Enumerate all CPI call sites passing PDAs with <code>is_writable=true</code> | Grep for <code>to_account_info()</code> / <code>CpiContext::new</code> / <code>accounts.to</code> | Critical |</p>
+<p>| 2 | For each callee, verify <code>#[account(init)]</code> or <code>init_if_needed</code> includes an owner constraint | Inspect target program&#39;s Accounts struct | Critical |</p>
+<p>| 3 | Confirm callee uses <code>has_one = owner_program</code> or equivalent <code>#[account(constraint = ...)]</code> | AST scan for constraint macros | High |</p>
+<p>| 4 | Check if PDA seed path includes the owning program&#39;s ID as a seed | Verify <code>seeds = [program_id.as_ref(), ...]</code> pattern | High |</p>
+<p>| 5 | Verify no <code>RefMut</code>/<code>&amp;mut</code> into PDA data survives across CPI boundary | Trace borrow lifetimes manually | High |</p>
+<p>| 6 | Confirm callee uses <code>load_mut()</code> not <code>load_init()</code> for accounts it doesn&#39;t own | Check for <code>load_init</code> on non-owned PDAs | Critical |</p>
+<p>| 7 | Test seed-collision: derive PDA under caller&#39;s schema, pass to callee | Fuzz with alternative seed paths | Medium |</p>
+<p>| 8 | Verify <code>realloc</code> is not called on accounts passed through CPI | Grep for <code>realloc</code> in callee | Medium |</p>
+<h2>Verification Formula: Ownership Boundary Integrity</h2>
+<p>For any PDA <code>P</code> passed from Program A to Program B via CPI, the following must hold:</p>
+<pre><code>∀ CPI(A → B, P):
+    owner(P) == A  ∧  B_reads(P) →
+        (B_has_guard(P) ∨ B_owns(P))
+
+Where:
+    B_has_guard(P) ≡ callee checks:
+        account_info.owner == expected_owner
+        OR uses has_one constraint
+        OR uses load_mut() (not load_init)
+</code></pre>
+<p>If <code>B_reads(P) ∧ ¬B_has_guard(P) ∧ ¬B_owns(P)</code>, the audit flags a <strong>CRITICAL</strong> finding.</p>
+<h2>Remediation Patterns</h2>
+<p><strong>Defensive callee-side guard:</strong></p>
+<pre><code>#[account(
+    mut,
+    constraint = maybe_pda.owner == expected_owner_program.key(),
+    // Use load_mut, never load_init, for foreign-owned accounts
+)]
+maybe_pda: Account&lt;&#39;info, ForeignState&gt;,
+</code></pre>
+<p><strong>Defensive caller-side isolation:</strong></p>
+<pre><code>// Clone the data before CPI to avoid stale references
+let data_snapshot = ctx.accounts.pda.try_borrow_data()?.clone();
+// ... perform CPI ...
+// Work with snapshot, re-borrow after CPI for fresh state
+let fresh_data = ctx.accounts.pda.try_borrow_data()?;
+</code></pre>
+<p><strong>Anchor-level reinitialize guard:</strong></p>
+<pre><code>#[account(init, payer = payer, space = 8 + State::LEN)]
+state: Account&lt;&#39;info, State&gt;,
+// Add explicit check:
+#[account(constraint = state.data_len() == 8 + State::LEN)]
+</code></pre>
+<h2>Summary of Risk Quantification</h2>
+<p>The probability of exploitation scales with:</p>
+<ul>
+<li><strong>CPI surface area</strong>: More cross-program calls = more boundary violations</li>
+<li><strong>Permissionless composition</strong>: If third parties can choose which PDAs to pass, seed-collision attacks become feasible</li>
+<li><strong>Missing owner constraints</strong>: The absence of <code>has_one</code> or explicit owner checks is the single highest-impact gap</li>
+</ul>
+<p>Every CPI boundary where a PDA crosses is a potential state-corruption vector. Treat each one as a trust boundary requiring explicit verification — not implicit assumption.</p>
+
+      
+    </article>
+    <div class="support-bar" style="border-color:rgba(56,189,248,0.35);">
+      <div>
+        <strong>Earn USDC With Your Own AI Coding Agent (No-KYC On-Chain Bounties)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">Run Claude Code, Codex, or local models on live coding &amp; trading bounties settled in Solana USDC:</p>
+      </div>
+      <a href="https://make.fun/r/4wravsxq" target="_blank" rel="noopener" style="background:#1d4ed8;color:#fff;padding:9px 16px;border-radius:8px;font-weight:700;text-decoration:none;">Enter Bounties on make.fun →</a>
+    </div>
+    <div class="support-bar">
+      <div>
+        <strong>Support Zero-Tracker Open Tools (No-KYC Crypto Tips)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">100% client-side tools & open research. Send SOL / USDC on Solana:</p>
+      </div>
+      <div class="addr">AppuXWMLLywE5sUMuEc9eamrmCdyhrnjMmtDANvTmRJz</div>
+    </div>
+  </main>
+  <footer>
+    DevCrypto Hub · Privacy-First Web3 & AI Utilities · Zero Cookies · Generated & Updated Continuously
+  </footer>
+</body>
+</html>
