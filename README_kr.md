@@ -4,9 +4,9 @@
 
 라이브 사이트: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah-limon.github.io/devcrypto-hub/feed.xml** | AI 인덱스: **https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% 브라우저 로컬 실행 · 로그인/쿠키 없음. **867개 개발자 유틸리티**, **1164개 보안·AI 수익화 가이드**, **66개 로열티 프리 오디오 팩** 무료 제공.
+> 100% 브라우저 로컬 실행 · 로그인/쿠키 없음. **868개 개발자 유틸리티**, **1164개 보안·AI 수익화 가이드**, **66개 로열티 프리 오디오 팩** 무료 제공.
 
-## 무료 온라인 도구 (867개 라이브)
+## 무료 온라인 도구 (868개 라이브)
 - **[Solana Lamports, SOL & Priority Fee Calculator](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html)** (`Solana`) — Convert SOL to Lamports, estimate Solana compute unit priority fees in micro-lamports, and calculate USD cost instantly.
 - **[EVM Wei / Gwei / ETH & Gas Cost Calculator](https://shah-limon.github.io/devcrypto-hub/tools/evm-gas-calculator.html)** (`EVM / Solidity`) — Convert Wei, Gwei, and ETH accurately and estimate EIP-1559 Ethereum, Base, and Arbitrum transaction gas costs.
 - **[DeFi Impermanent Loss & APY/APR Compounding Calculator](https://shah-limon.github.io/devcrypto-hub/tools/defi-il-calculator.html)** (`DeFi Math`) — Simulate Uniswap v2/v3 / Raydium 50-50 liquidity pool impermanent loss vs HODL and compute exact daily compounding APY.
@@ -786,6 +786,7 @@
 - **[AI Token Counter - Count GPT/Claude Tokens Free](https://shah-limon.github.io/devcrypto-hub/tools/ai-token-counter.html)** (`AI Agents`) — Client-side token counter for OpenAI/Anthropic models with cost estimation
 - **[AI Skill Supply-Chain Auditor & Malicious Config Scanner](https://shah-limon.github.io/devcrypto-hub/tools/ai-skill-supply-chain-auditor.html)** (`AI Agents`) — Scan your local AI skill folders and agent config files for poisoned skills, fake installs, and malicious CLAUDE.md/AGENTS.md/.cursorrules payloads.
 - **[AI Skill Pack Marketplace Pricing & Revenue Calculator](https://shah-limon.github.io/devcrypto-hub/tools/ai-skill-pack-marketplace-pricing-calculator.html)** (`AI Agents`) — Calculate optimal pricing, break-even units, and net revenue for selling AI agent skill packs on marketplaces like Gumroad, Lemon Squeezy, or self-hosted Stripe.
+- **[AI Search Free-Tier Quota Arbitrage Calculator](https://shah-limon.github.io/devcrypto-hub/tools/ai-search-free-tier-quota-arbitrage-calculator.html)** (`AI Agents`) — Calculate how much profit you can extract from free AI search and scraping API tiers by reselling quota to paying developers.
 - **[AI Search API Free-Tier Quota Optimizer & Router Config Generator](https://shah-limon.github.io/devcrypto-hub/tools/ai-search-api-free-tier-quota-optimizer.html)** (`DevTools`) — Compare free-tier limits across 10+ search/scraping APIs (Keenable, SerpAPI, Brave, etc.) and generate optimal routing configs to maximize free monthly calls—no signup required.
 - **[AI Refusal Pattern Analyzer & Fallback Config Generator](https://shah-limon.github.io/devcrypto-hub/tools/ai-refusal-pattern-analyzer-config-generator.html)** (`AI Agents`) — Paste your AI agent conversation logs to detect refusal triggers, classify refusal types, and auto-generate a fallback model routing config — free, client-side, no signup.
 - **[AI Model Refusal Fallback Switch Config Generator (Claude / GPT / OpenCode)](https://shah-limon.github.io/devcrypto-hub/tools/ai-refusal-fallback-switch-config-generator.html)** (`AI Agents`) — Generate a production-ready refusal fallback routing config for Claude Code, OpenCode, or custom AI agent stacks — input your models, get an auto-wired fallback chain with cost estimates.
