@@ -4,9 +4,9 @@
 
 在线站点：**https://shah-limon.github.io/devcrypto-hub/** ｜ RSS：**https://shah-limon.github.io/devcrypto-hub/feed.xml** ｜ AI 索引：**https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **597 款免费开发/链上/AI 计算器**、**775 篇实战安全与无 KYC 变现蓝图**，以及 **27 套免版权游戏音乐与音效包**。
+> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **598 款免费开发/链上/AI 计算器**、**775 篇实战安全与无 KYC 变现蓝图**，以及 **27 套免版权游戏音乐与音效包**。
 
-## 免费在线工具（已上线 597 款）
+## 免费在线工具（已上线 598 款）
 | 工具名称 | 分类 | 在线直达 |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -144,6 +144,7 @@
 | **Solana Token-2022 Extension Compatibility Matrix Checker** | `Solana` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-token-2022-extension-compatibility-ma-905.html) |
 | **Token-2022 Extension Compatibility Inspector** | `Solana` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-token-2022-extension-compatibility-in.html) |
 | **Token-2022 Extension Compatibility Checker** | `Solana` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-token-2022-extension-compatibility-ch.html) |
+| **Solana Token-2022 Extension Compatibility Checker** | `Solana` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-token-2022-extension-compatibility-ch-okb.html) |
 | **Token-2022 Extension Compatibility Checker** | `Solana` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-token-2022-extension-compatibility-ch-oab.html) |
 | **Solana Token-2022 Extension Compatibility Checker** | `Solana` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-token-2022-extension-compatibility-ch-66o.html) |
 | **Token-2022 Extension Compatibility Checker** | `Security` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-token-2022-extension-compatibility-ch-3bm.html) |
