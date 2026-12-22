@@ -6,7 +6,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 
 > 100% client-side developer calculators, smart contract security tools, x402 / MCP utilities, and royalty-free studio audio packs. Zero cookies, zero logins, zero trackers.
 
-## Interactive Tools (544 Live)
+## Interactive Tools (545 Live)
 | Tool | Category | Live Link |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -367,6 +367,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 | **Foundry Calldata ABI Encoding & Function Selector Collision Auditor** | `EVM` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/foundry-calldata-abi-encoding-selector-colli.html) |
 | **Foundry ABI Encode/Decode Calldata Visual Inspector** | `Security` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/foundry-abi-encode-decode-calldata-visual-in.html) |
 | **Flash Loan Attack Simulator – DeFi Price Oracle Stress Test** | `DeFi` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/flash-loan-attack-simulator.html) |
+| **Uniswap v3 Concentrated Liquidity Position Calculator (IL & Fee Yield)** | `DeFi` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/evm-uniswap-v3-liquidity-position-il-imperma.html) |
 | **EVM Trace Opcode Gas Cost Analyzer** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/evm-trace-opcode-gas-cost-analyzer-browser.html) |
 | **EVM Trace Decoder & 4byte Selector Parser** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/evm-trace-decoder-selector4-input-data-parse.html) |
 | **EVM Trace & ABI Event Topic Decoder** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/evm-trace-decode-abi-event-topic-signature-r.html) |
