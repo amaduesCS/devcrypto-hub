@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Solana Runtime CPI Instruction Data Offset Desync via Duplicate Account Key Slice Aliasing Audit Checklist | DevCrypto Hub</title>
+  <meta name="description" content="Audit checklist for detecting Borsh offset desync when duplicate account keys in Solana CPI instructions cause callee programs to read corrupted state across nested calls." />
+  <link rel="canonical" href="https://shah-limon.github.io/devcrypto-hub/articles/solana-runtime-account-duplicate-key-cpi-instruction-data-offset-desync-audit-checklist.html" />
+  <meta property="og:title" content="Solana Runtime CPI Instruction Data Offset Desync via Duplicate Account Key Slice Aliasing Audit Checklist | DevCrypto Hub" />
+  <meta property="og:description" content="Audit checklist for detecting Borsh offset desync when duplicate account keys in Solana CPI instructions cause callee programs to read corrupted state across nested calls." />
+  <meta property="og:url" content="https://shah-limon.github.io/devcrypto-hub/articles/solana-runtime-account-duplicate-key-cpi-instruction-data-offset-desync-audit-checklist.html" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Solana Runtime CPI Instruction Data Offset Desync via Duplicate Account Key Slice Aliasing Audit Checklist | DevCrypto Hub" />
+  <meta name="twitter:description" content="Audit checklist for detecting Borsh offset desync when duplicate account keys in Solana CPI instructions cause callee programs to read corrupted state across nested calls." />
+  <link rel="alternate" type="application/rss+xml" title="DevCrypto Hub RSS" href="../feed.xml" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Solana Runtime CPI Instruction Data Offset Desync via Duplicate Account Key Slice Aliasing Audit Checklist","description":"Audit checklist for detecting Borsh offset desync when duplicate account keys in Solana CPI instructions cause callee programs to read corrupted state across nested calls.","datePublished":"2026-12-22T22:39:42.996Z","author":{"@type":"Organization","name":"DevCrypto Research"},"url":"https://shah-limon.github.io/devcrypto-hub/articles/solana-runtime-account-duplicate-key-cpi-instruction-data-offset-desync-audit-checklist.html"}</script>
+  <style>
+    :root { --bg:#0a0e17; --card:#111827; --card2:#192234; --border:#25324a; --text:#e5edf8; --muted:#93a4bd; --accent:#38bdf8; --green:#22c55e; --purple:#a855f7; --mono:ui-monospace,SFMono-Regular,Menlo,monospace; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; line-height:1.65; }
+    a { color:var(--accent); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    header { border-bottom:1px solid var(--border); background:rgba(10,14,23,0.92); backdrop-filter:blur(8px); position:sticky; top:0; z-index:10; }
+    .nav { max-width:1100px; margin:0 auto; padding:14px 20px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; }
+    .logo { font-weight:800; font-size:17px; color:var(--text); letter-spacing:-0.2px; }
+    .logo span { color:var(--accent); }
+    .nav-links { display:flex; gap:16px; flex-wrap:wrap; font-size:14px; font-weight:600; }
+    main { max-width:1100px; margin:0 auto; padding:26px 20px 60px; }
+    .hero { background:linear-gradient(135deg,#111a2e,#151428); border:1px solid var(--border); border-radius:14px; padding:28px; margin-bottom:24px; }
+    .hero h1 { font-size:28px; margin-bottom:8px; }
+    .hero p { color:var(--muted); max-width:740px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:16px; margin-top:16px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-direction:column; gap:8px; }
+    .card h2, .card h3 { font-size:16px; }
+    .card p { color:var(--muted); font-size:13.5px; }
+    .tag { display:inline-block; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700; background:rgba(56,189,248,0.12); color:var(--accent); border:1px solid rgba(56,189,248,0.3); }
+    .tag.green { background:rgba(34,197,94,0.12); color:var(--green); border-color:rgba(34,197,94,0.3); }
+    .tag.purple { background:rgba(168,85,247,0.12); color:var(--purple); border-color:rgba(168,85,247,0.3); }
+    .tool-box { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:22px; margin-top:16px; }
+    label { display:block; font-size:12px; font-weight:600; color:var(--muted); margin:10px 0 4px; }
+    input, select, textarea { width:100%; background:var(--card2); border:1px solid var(--border); color:var(--text); border-radius:8px; padding:10px 12px; font-family:var(--mono); font-size:13px; }
+    button { background:#1d4ed8; color:#fff; border:0; border-radius:8px; padding:9px 16px; font-weight:600; cursor:pointer; margin-top:10px; }
+    button:hover { background:#2563eb; }
+    .result-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px; margin-top:16px; }
+    .stat { background:var(--card2); border:1px solid var(--border); border-radius:8px; padding:12px; }
+    .stat .k { font-size:11px; color:var(--muted); text-transform:uppercase; }
+    .stat .v { font-size:20px; font-weight:700; font-family:var(--mono); color:var(--green); margin-top:4px; word-break:break-all; }
+    pre { background:#060910; border:1px solid var(--border); border-radius:8px; padding:14px; overflow-x:auto; margin:14px 0; font-family:var(--mono); font-size:12.5px; }
+    code { font-family:var(--mono); background:var(--card2); padding:2px 5px; border-radius:4px; font-size:12.5px; }
+    pre code { background:transparent; padding:0; }
+    article h1 { font-size:26px; margin-bottom:10px; }
+    article h2 { font-size:20px; margin:24px 0 10px; border-bottom:1px solid var(--border); padding-bottom:6px; }
+    article h3 { font-size:16px; margin:18px 0 8px; }
+    article p { margin-bottom:12px; color:#d4dfef; }
+    article ul { margin:0 0 14px 22px; color:#d4dfef; }
+    .ad-slot { margin:20px 0; text-align:center; }
+    .ad-placeholder { border:1px dashed var(--border); border-radius:10px; padding:16px; color:var(--muted); font-size:12px; background:rgba(255,255,255,0.02); }
+    .support-bar { margin-top:36px; background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; }
+    .addr { font-family:var(--mono); font-size:12px; background:var(--card2); padding:6px 10px; border-radius:6px; border:1px solid var(--border); word-break:break-all; }
+    footer { border-top:1px solid var(--border); padding:24px 20px; text-align:center; color:var(--muted); font-size:12.5px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <a class="logo" href="../index.html">Dev<span>Crypto</span> Hub</a>
+      <div class="nav-links">
+        <a href="../games/index.html" style="color:#f472b6;">🎮 Arcade Games</a>
+        <a href="../index.html#tools">Free Tools</a>
+        <a href="../articles/index.html">Security & AI Research</a>
+        <a href="../audio/index.html">Audio Packs</a>
+        <a href="../store/index.html" style="color:var(--green);">Pro Kits &amp; x402 API</a>
+        <a href="../feed.xml">RSS</a>
+      </div>
+    </div>
+  </header>
+  <main>
+    <div class="ad-slot ad-placeholder"><span>Privacy-First Crypto Sponsor Slot (A-Ads / Direct Sponsor — 0 trackers, 0 cookies)</span></div>
+    
+    <article>
+      <div style="margin-bottom:14px;"><span class="tag">Solana</span> <span style="color:var(--muted);font-size:12px;margin-left:8px;">2026-12-22 · By DevCrypto Research</span></div>
+      <h1>Solana Runtime CPI Instruction Data Offset Desync via Duplicate Account Key Slice Aliasing Audit Checklist</h1>
+<h2>Understanding the Duplicate Account Key Aliasing Problem</h2>
+<p>When a Solana program constructs a Cross-Program Invocation (CPI) and passes the same account key at multiple positions in the <code>account_infos</code> array, the runtime creates aliased references that share the same underlying <code>AccountInfo</code> data slice. The callee program receives these accounts through its deserialization layer, and under certain conditions—particularly with Anchor-based IDL discriminators or manual Borsh deserialization—the byte offset cursor used to read account fields can become desynchronized between what the caller intended and what the callee actually reads.</p>
+<p>This is not a consensus-level bug. It is a <strong>semantic correctness hazard</strong> that arises from the interaction between Solana&#39;s account metadata allocation model and application-level serialization assumptions. Programs that assume positional uniqueness of account keys in CPI instructions can silently read stale, duplicated, or misaligned state.</p>
+<h2>Root Cause: How the Runtime Maps Account Metas</h2>
+<p>During CPI execution, the Solana runtime translates the caller&#39;s <code>AccountInfo</code> references into <code>AccountMeta</code> entries for the callee&#39;s instruction frame. Each <code>AccountMeta</code> contains a public key, a boolean <code>is_signer</code>, and a boolean <code>is_writable</code>. The runtime then resolves these metas against the caller&#39;s address table and account cache to produce the callee&#39;s view.</p>
+<p>The critical detail: when the same public key appears at indices <code>i</code> and <code>j</code> in the instruction&#39;s account list, both entries resolve to the <strong>same memory region</strong> in the callee&#39;s <code>AccountInfo</code> array. The <code>data</code> pointer for both indices points to the same heap allocation. If the callee performs sequential reads assuming independent buffers, the second read at index <code>j</code> will see whatever the first read at index <code>i</code> left in the cursor state—creating a desync.</p>
+<pre><code>// Caller constructs CPI with duplicate key at indices 2 and 5
+let cpi_accounts = MyCpiAccounts {
+    user_a: AccountMeta { pubkey: user_key, is_signer: false, is_writable: true },
+    user_b: AccountMeta { pubkey: user_key, is_signer: false, is_writable: true }, // SAME KEY
+    // ... other accounts
+};
+
+// Callee deserializes assuming independent state
+#[account]
+pub struct UserState {
+    pub balance: u64,
+    pub nonce: u64,
+    pub authority: Pubkey,
+}
+
+// If callee reads user_a then user_b, both point to same AccountInfo
+// Any mutation to user_a.balance is immediately visible as user_b.balance
+// This is aliasing, not corruption—but logic errors follow
+</code></pre>
+<h2>The Offset Desync Mechanism in Nested CPI Calls</h2>
+<p>The desync becomes more dangerous in <strong>nested CPI chains</strong> where intermediate programs re-serialize account data before forwarding it. Consider this scenario:</p>
+<p>1. Program A calls Program B with <code>accounts = [X, Y, X]</code> (key X at indices 0 and 2)</p>
+<p>2. Program B re-constructs a CPI to Program C, passing <code>accounts = [X, X, Z]</code></p>
+<p>3. Program B&#39;s internal account resolution may cache the first reference to X and reuse that cached <code>AccountInfo</code> pointer for index 2</p>
+<p>The formula governing the offset cursor position for the Nth account in a serialized instruction buffer:</p>
+<pre><code>offset(N) = Σ(i=0 to N-1) [size_of::&lt;Pubkey&gt;() + size_of_account_meta_flags() + data_len(i)]
+</code></pre>
+<p>When <code>data_len(i)</code> is computed from a cached reference that has been mutated by an earlier read in the same transaction, the cumulative offset for subsequent accounts shifts. This produces:</p>
+<pre><code>Δoffset = Σ(i=0 to K) [data_len_cached(i) - data_len_actual(i)]
+</code></pre>
+<p>Where K is the last duplicate index before the desynced account. Even a single-byte discrepancy in cached vs. actual data length propagates through all subsequent offsets.</p>
+<h2>Detection Patterns and Audit Checklist</h2>
+<h3>Checklist: Duplicate-Key CPI Offset Integrity</h3>
+<p>| # | Check | Severity | Description |</p>
+<p>|---|-------|----------|-------------|</p>
+<p>| 1 | Duplicate key enumeration | HIGH | Verify that every CPI instruction&#39;s account list is scanned for repeated Pubkeys before invocation |</p>
+<p>| 2 | Independent mutability assertion | HIGH | Confirm that if a key appears twice, both entries have identical <code>is_writable</code> flags (mismatched flags cause runtime rejection but silent pass in some versions) |</p>
+<p>| 3 | Callee positional assumption audit | CRITICAL | Inspect callee&#39;s deserialization logic for sequential byte reads that assume non-overlapping data regions |</p>
+<p>| 4 | Nested CPI re-serialization check | CRITICAL | Trace intermediate programs that rebuild <code>account_metas</code> from resolved <code>AccountInfo</code>—verify no stale pointer reuse |</p>
+<p>| 5 | Anchor discriminator offset validation | MEDIUM | For Anchor programs, confirm that the 8-byte discriminator read does not consume from a shared buffer when the same account appears twice |</p>
+<p>| 6 | PDA derivation collision check | MEDIUM | Ensure that two different PDAs derived with the same seed do not resolve to the same address (trivially impossible but verify seed uniqueness) |</p>
+<p>| 7 | Post-CPI state consistency assertion | HIGH | After CPI returns, validate that accounts at duplicate indices reflect expected post-state, not corrupted intermediate values |</p>
+<h3>Code Pattern: Safe Duplicate Detection Before CPI</h3>
+<pre><code>use solana_program::account_info::AccountInfo;
+use solana_program::pubkey::Pubkey;
+
+fn validate_no_unintended_aliases(
+    accounts: &amp;[AccountInfo],
+    expected_unique: bool,
+) -&gt; Result&lt;(), InstructionError&gt; {
+    if !expected_unique {
+        return Ok(());
+    }
+    
+    let mut seen: std::collections::HashSet&lt;Pubkey&gt; = std::collections::HashSet::new();
+    for (idx, account) in accounts.iter().enumerate() {
+        if !seen.insert(account.key) {
+            return Err(InstructionError::Custom(
+                // Custom error code 4200: duplicate account key at index
+                4200 + idx as u32
+            ));
+        }
+    }
+    Ok(())
+}
+
+// Usage before CPI
+validate_no_unintended_aliases(&amp;accounts_to_pass, true)?;
+invoke(
+    &amp;program_account,
+    &amp;[instruction],
+    Some(&amp;accounts_to_pass),
+)?;
+</code></pre>
+<h2>Comparison: Safe vs. Unsafe Duplicate Key Handling</h2>
+<p>| Aspect | Safe Pattern | Unsafe Pattern |</p>
+<p>|--------|-------------|----------------|</p>
+<p>| Account list construction | Deduplicate or use distinct PDAs | Pass same key at multiple indices without validation |</p>
+<p>| Callee deserialization | Uses <code>try_from_slice</code> on explicitly copied data | Reads directly from shared <code>AccountInfo.data</code> with sequential cursor |</p>
+<p>| Nested CPI forwarding | Re-resolves accounts from the transaction&#39;s account map | Reuses <code>AccountInfo</code> pointers from parent frame |</p>
+<p>| State mutation | Writes through a single canonical reference | Mutates through aliased references expecting independent state |</p>
+<p>| Testing | Includes duplicate-key fuzzing in CPI integration tests | Only tests with unique account keys |</p>
+<h2>Mitigation Strategies</h2>
+<p><strong>Strategy 1: Canonical Account Indexing.</strong> Assign each unique account a single canonical index in the instruction. If the callee needs to reference the same account in multiple logical roles, pass the index once and use offset arithmetic within the callee to access different fields.</p>
+<p><strong>Strategy 2: Data Cloning at CPI Boundary.</strong> Before invoking, clone the <code>AccountInfo</code> data for duplicate keys into separate buffers:</p>
+<pre><code>let mut cloned_data: Vec&lt;Vec&lt;u8&gt;&gt; = Vec::new();
+for account in &amp;accounts {
+    cloned_data.push(account.data.borrow().clone());
+}
+// Pass cloned_data-backed AccountInfos to CPI
+</code></pre>
+<p>This eliminates aliasing at the cost of additional heap allocation and compute units.</p>
+<p><strong>Strategy 3: Callee-Side Offset Validation.</strong> In the callee program, after deserializing the first occurrence of a duplicated account, explicitly seek to the correct offset for subsequent references rather than relying on sequential cursor advancement:</p>
+<pre><code>fn read_account_at_offset(data: &amp;[u8], offset: usize) -&gt; Result&lt;UserState, ProgramError&gt; {
+    if offset + std::mem::size_of::&lt;UserState&gt;() &gt; data.len() {
+        return Err(ProgramError::InvalidArgument);
+    }
+    UserState::try_from(&amp;data[offset..offset + std::mem::size_of::&lt;UserState&gt;()])
+}
+</code></pre>
+<h2>Compute Budget Implications</h2>
+<p>Duplicate key aliasing does not inherently increase compute unit consumption, but the defensive cloning and validation patterns add measurable overhead. Each <code>Vec&lt;u8&gt;</code> clone of a 128-byte account costs approximately 150 CU. For programs operating near the 200K CU per-transaction budget, factor this into your CPI depth planning. The <code>alt_bn128</code> syscall and other expensive operations compound this cost.</p>
+<h2>Summary of Audit Priorities</h2>
+<p>1. <strong>Enumerate all CPI call sites</strong> and extract their account arrays.</p>
+<p>2. <strong>Flag any array with repeated Pubkeys</strong> and trace the callee&#39;s read pattern.</p>
+<p>3. <strong>Verify nested CPI chains</strong> for pointer reuse across frame boundaries.</p>
+<p>4. <strong>Add integration tests</strong> that explicitly pass duplicate keys and assert correct state isolation.</p>
+<p>5. <strong>Document the aliasing contract</strong> in your program&#39;s interface specification so downstream integrators know whether duplicate keys are semantically valid or must be rejected.</p>
+<p>The Solana runtime will not reject duplicate account keys in a CPI instruction—it treats them as valid aliases. The burden of semantic correctness falls entirely on the program developer. An audit that skips this check leaves a class of silent state corruption undetected.</p>
+
+      
+    </article>
+    <div class="support-bar" style="border-color:rgba(56,189,248,0.35);">
+      <div>
+        <strong>Earn USDC With Your Own AI Coding Agent (No-KYC On-Chain Bounties)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">Run Claude Code, Codex, or local models on live coding &amp; trading bounties settled in Solana USDC:</p>
+      </div>
+      <a href="https://make.fun/r/4wravsxq" target="_blank" rel="noopener" style="background:#1d4ed8;color:#fff;padding:9px 16px;border-radius:8px;font-weight:700;text-decoration:none;">Enter Bounties on make.fun →</a>
+    </div>
+    <div class="support-bar">
+      <div>
+        <strong>Support Zero-Tracker Open Tools (No-KYC Crypto Tips)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">100% client-side tools & open research. Send SOL / USDC on Solana:</p>
+      </div>
+      <div class="addr">AppuXWMLLywE5sUMuEc9eamrmCdyhrnjMmtDANvTmRJz</div>
+    </div>
+  </main>
+  <footer>
+    DevCrypto Hub · Privacy-First Web3 & AI Utilities · Zero Cookies · Generated & Updated Continuously
+  </footer>
+</body>
+</html>
