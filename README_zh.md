@@ -4,9 +4,9 @@
 
 在线站点：**https://shah-limon.github.io/devcrypto-hub/** ｜ RSS：**https://shah-limon.github.io/devcrypto-hub/feed.xml** ｜ AI 索引：**https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **724 款免费开发/链上/AI 计算器**、**924 篇实战安全与无 KYC 变现蓝图**，以及 **33 套免版权游戏音乐与音效包**。
+> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **725 款免费开发/链上/AI 计算器**、**924 篇实战安全与无 KYC 变现蓝图**，以及 **33 套免版权游戏音乐与音效包**。
 
-## 免费在线工具（已上线 724 款）
+## 免费在线工具（已上线 725 款）
 | 工具名称 | 分类 | 在线直达 |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -452,6 +452,7 @@
 | **L2 Shutdown Risk Checker - 检查L2资产安全风险** | `DeFi` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/l2-shutdown-checker.html) |
 | **JWT Security Auditor: alg=none, Expiry & Claim Inspector** | `Security` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/jwt-security-auditor-workbench.html) |
 | **JSON to TypeScript Interface & Zod Schema Generator** | `DevTools` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/json-schema-typescript-converter.html) |
+| **GitHub Bounty Regression Test Checklist Generator** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/github-bounty-regression-test-checklist-generato.html) |
 | **GitHub Bounty Qualifier Scorer — Is This Issue Actually Funded?** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/github-bounty-qualifier-scorer.html) |
 | **GCP Region Price Lookup by Account Region** | `DevTools` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/gcp-region-price-lookup.html) |
 | **Free AI API Quota Tracker & Expiry Countdown** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/free-ai-quota-tracker.html) |
