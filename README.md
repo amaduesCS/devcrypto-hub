@@ -6,7 +6,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 
 > 100% client-side developer calculators, smart contract security tools, x402 / MCP utilities, and royalty-free studio audio packs. Zero cookies, zero logins, zero trackers.
 
-## Interactive Tools (649 Live)
+## Interactive Tools (650 Live)
 | Tool | Category | Live Link |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -236,6 +236,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 | **Solana Account Lamport Invariant and Rent-Close Audit Checklist** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-account-lamport-invariant-rent-close-.html) |
 | **Solana Account Rent-Exemption Lamports & Top-Up Calculator** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-account-data-size-rent-exemption-topu.html) |
 | **Solana Account Data Size Rent-Exemption Lamport Top-Up Calculator** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-account-data-size-rent-exemption-lamp.html) |
+| **Solana Account Data Size to Rent-Exemption Lamport Top-Up Calculator** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-account-data-size-rent-exemption-lamp-1ik.html) |
 | **Solana Account Data Size & Discriminator Realloc Audit Calculator** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-account-data-size-discriminator-reall.html) |
 | **Solana Account Data Realloc Length Overflow/Underflow Audit Tool** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-account-data-len-realloc-overflow-und.html) |
 | **Solana Account Data Borsh Deserialization Offset & Length Validation Audit** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-account-data-borsh-deserialization-of.html) |
