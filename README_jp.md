@@ -4,9 +4,9 @@
 
 ライブサイト: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah-limon.github.io/devcrypto-hub/feed.xml** | AIインデックス: **https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% ブラウザ完結・登録不要・Cookieゼロ。**850 個の開発者ツール**、**1133 本のセキュリティ・AI収益化ガイド**、**60 セットのロイヤリティフリー音源**を無料公開中。
+> 100% ブラウザ完結・登録不要・Cookieゼロ。**851 個の開発者ツール**、**1133 本のセキュリティ・AI収益化ガイド**、**60 セットのロイヤリティフリー音源**を無料公開中。
 
-## インタラクティブツール一覧 (850)
+## インタラクティブツール一覧 (851)
 - **[Solana Lamports, SOL & Priority Fee Calculator](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html)** (`Solana`) — Convert SOL to Lamports, estimate Solana compute unit priority fees in micro-lamports, and calculate USD cost instantly.
 - **[EVM Wei / Gwei / ETH & Gas Cost Calculator](https://shah-limon.github.io/devcrypto-hub/tools/evm-gas-calculator.html)** (`EVM / Solidity`) — Convert Wei, Gwei, and ETH accurately and estimate EIP-1559 Ethereum, Base, and Arbitrum transaction gas costs.
 - **[DeFi Impermanent Loss & APY/APR Compounding Calculator](https://shah-limon.github.io/devcrypto-hub/tools/defi-il-calculator.html)** (`DeFi Math`) — Simulate Uniswap v2/v3 / Raydium 50-50 liquidity pool impermanent loss vs HODL and compute exact daily compounding APY.
@@ -289,6 +289,7 @@
 - **[Skills.sh Poisoning Scanner — Detect Fake AI Agent Skills](https://shah-limon.github.io/devcrypto-hub/tools/skills-sh-poisoning-scanner.html)** (`Security`) — Paste a skills.sh skill manifest or repo URL to score poisoning risk (typosquat, hidden instructions, permission scope) and get a remediation checklist.
 - **[Skill Dependency Supply Chain Risk Checker](https://shah-limon.github.io/devcrypto-hub/tools/skill-supply-chain-checker.html)** (`Security`) — Paste a skills.sh or npm package name to check known malicious versions and risk score
 - **[AI Skill Supply Chain Poison Checker](https://shah-limon.github.io/devcrypto-hub/tools/skill-poison-checker.html)** (`Security`) — 检查已安装AI技能是否在skills.sh投毒列表中,验证安装源完整性
+- **[Semiconductor Supply Chain Explorer](https://shah-limon.github.io/devcrypto-hub/tools/semiconductor-supply-map.html)** (`DevTools`) — Interactive visualization of chip supply chain dependencies for research
 - **[Safe Bash Validator - AI Agent命令安全检测](https://shah-limon.github.io/devcrypto-hub/tools/safe-bash-validator.html)** (`AI Agents`) — 客户端验证AI Agent生成的bash命令是否安全,标记危险操作(rm -rf, curl|sh等)
 - **[Regex to TypeScript/Zod Runtime Validator Generator](https://shah-limon.github.io/devcrypto-hub/tools/regex-to-typescript-zod-runtime-type-validat.html)** (`DevTools`) — Paste any regex pattern and instantly generate TypeScript type guards, Zod schemas, or runtime validator functions with named capture group extraction and inline comments.
 - **[Regex ReDoS Catastrophic Backtracking Tester](https://shah-limon.github.io/devcrypto-hub/tools/regex-redos-catastrophic-backtracking-tester.html)** (`DevTools`) — Test any JavaScript regex for catastrophic backtracking with adversarial input generators and per-pattern step counts, entirely in your browser.

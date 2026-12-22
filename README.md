@@ -6,7 +6,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 
 > 100% client-side developer calculators, smart contract security tools, x402 / MCP utilities, and royalty-free studio audio packs. Zero cookies, zero logins, zero trackers.
 
-## Interactive Tools (850 Live)
+## Interactive Tools (851 Live)
 | Tool | Category | Live Link |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -291,6 +291,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 | **Skills.sh Poisoning Scanner — Detect Fake AI Agent Skills** | `Security` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/skills-sh-poisoning-scanner.html) |
 | **Skill Dependency Supply Chain Risk Checker** | `Security` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/skill-supply-chain-checker.html) |
 | **AI Skill Supply Chain Poison Checker** | `Security` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/skill-poison-checker.html) |
+| **Semiconductor Supply Chain Explorer** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/semiconductor-supply-map.html) |
 | **Safe Bash Validator - AI Agent命令安全检测** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/safe-bash-validator.html) |
 | **Regex to TypeScript/Zod Runtime Validator Generator** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/regex-to-typescript-zod-runtime-type-validat.html) |
 | **Regex ReDoS Catastrophic Backtracking Tester** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/regex-redos-catastrophic-backtracking-tester.html) |
