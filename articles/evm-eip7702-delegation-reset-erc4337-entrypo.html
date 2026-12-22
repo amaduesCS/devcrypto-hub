@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EIP-7702 Delegation Reset and ERC-4337 EntryPoint Replay Audit | DevCrypto Hub</title>
+  <meta name="description" content="Fuzz harness auditing EIP-7702 chain-id-0 replay and nonce-reuse in ERC-4337 handleOps, surfacing signature bypass and gas-griefing windows." />
+  <link rel="canonical" href="https://shah-limon.github.io/devcrypto-hub/articles/evm-eip7702-delegation-reset-erc4337-entrypo.html" />
+  <meta property="og:title" content="EIP-7702 Delegation Reset and ERC-4337 EntryPoint Replay Audit | DevCrypto Hub" />
+  <meta property="og:description" content="Fuzz harness auditing EIP-7702 chain-id-0 replay and nonce-reuse in ERC-4337 handleOps, surfacing signature bypass and gas-griefing windows." />
+  <meta property="og:url" content="https://shah-limon.github.io/devcrypto-hub/articles/evm-eip7702-delegation-reset-erc4337-entrypo.html" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="EIP-7702 Delegation Reset and ERC-4337 EntryPoint Replay Audit | DevCrypto Hub" />
+  <meta name="twitter:description" content="Fuzz harness auditing EIP-7702 chain-id-0 replay and nonce-reuse in ERC-4337 handleOps, surfacing signature bypass and gas-griefing windows." />
+  <link rel="alternate" type="application/rss+xml" title="DevCrypto Hub RSS" href="../feed.xml" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"EIP-7702 Delegation Reset and ERC-4337 EntryPoint Replay Audit","description":"Fuzz harness auditing EIP-7702 chain-id-0 replay and nonce-reuse in ERC-4337 handleOps, surfacing signature bypass and gas-griefing windows.","datePublished":"2026-12-22T00:15:26.108Z","author":{"@type":"Organization","name":"DevCrypto Research"},"url":"https://shah-limon.github.io/devcrypto-hub/articles/evm-eip7702-delegation-reset-erc4337-entrypo.html"}</script>
+  <style>
+    :root { --bg:#0a0e17; --card:#111827; --card2:#192234; --border:#25324a; --text:#e5edf8; --muted:#93a4bd; --accent:#38bdf8; --green:#22c55e; --purple:#a855f7; --mono:ui-monospace,SFMono-Regular,Menlo,monospace; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; line-height:1.65; }
+    a { color:var(--accent); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    header { border-bottom:1px solid var(--border); background:rgba(10,14,23,0.92); backdrop-filter:blur(8px); position:sticky; top:0; z-index:10; }
+    .nav { max-width:1100px; margin:0 auto; padding:14px 20px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; }
+    .logo { font-weight:800; font-size:17px; color:var(--text); letter-spacing:-0.2px; }
+    .logo span { color:var(--accent); }
+    .nav-links { display:flex; gap:16px; flex-wrap:wrap; font-size:14px; font-weight:600; }
+    main { max-width:1100px; margin:0 auto; padding:26px 20px 60px; }
+    .hero { background:linear-gradient(135deg,#111a2e,#151428); border:1px solid var(--border); border-radius:14px; padding:28px; margin-bottom:24px; }
+    .hero h1 { font-size:28px; margin-bottom:8px; }
+    .hero p { color:var(--muted); max-width:740px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:16px; margin-top:16px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-direction:column; gap:8px; }
+    .card h2, .card h3 { font-size:16px; }
+    .card p { color:var(--muted); font-size:13.5px; }
+    .tag { display:inline-block; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700; background:rgba(56,189,248,0.12); color:var(--accent); border:1px solid rgba(56,189,248,0.3); }
+    .tag.green { background:rgba(34,197,94,0.12); color:var(--green); border-color:rgba(34,197,94,0.3); }
+    .tag.purple { background:rgba(168,85,247,0.12); color:var(--purple); border-color:rgba(168,85,247,0.3); }
+    .tool-box { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:22px; margin-top:16px; }
+    label { display:block; font-size:12px; font-weight:600; color:var(--muted); margin:10px 0 4px; }
+    input, select, textarea { width:100%; background:var(--card2); border:1px solid var(--border); color:var(--text); border-radius:8px; padding:10px 12px; font-family:var(--mono); font-size:13px; }
+    button { background:#1d4ed8; color:#fff; border:0; border-radius:8px; padding:9px 16px; font-weight:600; cursor:pointer; margin-top:10px; }
+    button:hover { background:#2563eb; }
+    .result-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px; margin-top:16px; }
+    .stat { background:var(--card2); border:1px solid var(--border); border-radius:8px; padding:12px; }
+    .stat .k { font-size:11px; color:var(--muted); text-transform:uppercase; }
+    .stat .v { font-size:20px; font-weight:700; font-family:var(--mono); color:var(--green); margin-top:4px; word-break:break-all; }
+    pre { background:#060910; border:1px solid var(--border); border-radius:8px; padding:14px; overflow-x:auto; margin:14px 0; font-family:var(--mono); font-size:12.5px; }
+    code { font-family:var(--mono); background:var(--card2); padding:2px 5px; border-radius:4px; font-size:12.5px; }
+    pre code { background:transparent; padding:0; }
+    article h1 { font-size:26px; margin-bottom:10px; }
+    article h2 { font-size:20px; margin:24px 0 10px; border-bottom:1px solid var(--border); padding-bottom:6px; }
+    article h3 { font-size:16px; margin:18px 0 8px; }
+    article p { margin-bottom:12px; color:#d4dfef; }
+    article ul { margin:0 0 14px 22px; color:#d4dfef; }
+    .ad-slot { margin:20px 0; text-align:center; }
+    .ad-placeholder { border:1px dashed var(--border); border-radius:10px; padding:16px; color:var(--muted); font-size:12px; background:rgba(255,255,255,0.02); }
+    .support-bar { margin-top:36px; background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; }
+    .addr { font-family:var(--mono); font-size:12px; background:var(--card2); padding:6px 10px; border-radius:6px; border:1px solid var(--border); word-break:break-all; }
+    footer { border-top:1px solid var(--border); padding:24px 20px; text-align:center; color:var(--muted); font-size:12.5px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <a class="logo" href="../index.html">Dev<span>Crypto</span> Hub</a>
+      <div class="nav-links">
+        <a href="../index.html#tools">Free Tools</a>
+        <a href="../articles/index.html">Security & AI Research</a>
+        <a href="../audio/index.html">Royalty-Free Audio Packs</a>
+        <a href="../feed.xml">RSS</a>
+      </div>
+    </div>
+  </header>
+  <main>
+    <div class="ad-slot ad-placeholder"><span>Privacy-First Crypto Sponsor Slot (A-Ads / Direct Sponsor — 0 trackers, 0 cookies)</span></div>
+    
+    <article>
+      <div style="margin-bottom:14px;"><span class="tag">Security</span> <span style="color:var(--muted);font-size:12px;margin-left:8px;">2026-12-22 · By DevCrypto Research</span></div>
+      <h1>EIP-7702 Delegation Reset and ERC-4337 EntryPoint Replay Audit</h1>
+<p>EIP-7702 lets an EOA install a delegation designator (<code>0xef0100 || address</code>) via a type-4 transaction carrying <code>(chain_id, address, nonce, y_parity, r, s)</code> tuples. ERC-4337 <code>EntryPoint.handleOps</code> then validates userOps against the *current* code at the sender. The attack surface: an authorization tuple with <code>chain_id == 0</code> is valid on every chain, and a tuple with <code>nonce == account_nonce</code> can be replayed *after* the account&#39;s nonce advances via a subsequent <code>handleOps</code> — or a fresh authorization can overwrite the delegation mid-batch, so <code>validateUserOp</code> runs against attacker code while <code>executeUserOp</code> (or a later op in the same bundle) runs against a different implementation. This guide builds a Foundry fuzz harness that interleaves type-4 auth lists with EntryPoint nonce validation to surface signature bypasses and gas-griefing windows.</p>
+<h2>Architecture</h2>
+<pre><code>┌─────────────────────────────────────────────────────────────┐
+│  Fuzz Harness (Foundry)                                     │
+│  ├─ genAuthTuple(chainId, nonce, delegate)                  │
+│  ├─ applyAuths(EOA, tuples[])  → EIP-7702 setCode semantics │
+│  ├─ buildUserOp(sender, nonce, sig)                         │
+│  └─ interleave(): auth → handleOps → auth → handleOps       │
+└─────────────────────────────────────────────────────────────┘
+              │
+              ▼
+┌─────────────────────────────────────────────────────────────┐
+│  Invariants                                                 │
+│  I1: userOp.nonce must equal EntryPoint.getNonce(sender,key)│
+│  I2: validateUserOp signer == current delegate&#39;s expected   │
+│  I3: no auth tuple with chain_id==0 survives a reset        │
+│  I4: gas consumed by failed op ≤ validationGasLimit         │
+└─────────────────────────────────────────────────────────────┘
+</code></pre>
+<h2>Core Harness</h2>
+<pre><code>// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+import {Test} from &quot;forge-std/Test.sol&quot;;
+import {Vm} from &quot;forge-std/Vm.sol&quot;;
+import {IEntryPoint} from &quot;account-abstraction/interfaces/IEntryPoint.sol&quot;;
+import {PackedUserOperation} from &quot;account-abstraction/interfaces/PackedUserOperation.sol&quot;;
+
+contract DelegationReplayFuzz is Test {
+    IEntryPoint entryPoint;
+    address delegateA = address(0xA11CE);
+    address delegateB = address(0xB0B);
+    address eoa;
+
+    function setUp() public {
+        entryPoint = IEntryPoint(vm.envAddress(&quot;ENTRYPOINT&quot;));
+        eoa = vm.addr(0xDEADBEEF);
+        vm.deal(eoa, 100 ether);
+    }
+
+    // EIP-7702 auth tuple
+    struct Auth {
+        uint256 chainId;
+        address delegate;
+        uint256 nonce;
+        uint8 v; bytes32 r; bytes32 s;
+    }
+
+    function _signAuth(uint256 pk, uint256 chainId, address delegate, uint256 nonce)
+        internal pure returns (Auth memory a)
+    {
+        bytes32 digest = keccak256(abi.encode(
+            keccak256(&quot;SetCode(address signer,uint256 chainId,address delegate,uint256 nonce)&quot;),
+            chainId, delegate, nonce
+        ));
+        (uint8 v, bytes32 r, bytes32 s) = vm.sign(pk, digest);
+        a = Auth(chainId, delegate, nonce, v, r, s);
+    }
+
+    // Simulate EIP-7702 setCode: installs 0xef0100||delegate
+    function _applyAuth(address account, Auth memory a) internal {
+        bytes memory code = abi.encodePacked(hex&quot;ef0100&quot;, a.delegate);
+        vm.etch(account, code);
+    }
+
+    function _buildUserOp(address sender, uint256 nonce, bytes memory sig)
+        internal pure returns (PackedUserOperation memory op)
+    {
+        op.sender = sender;
+        op.nonce = nonce;
+        op.signature = sig;
+        op.callGasLimit = 100_000;
+        op.verificationGasLimit = 150_000;
+        op.preVerificationGas = 21_000;
+        op.maxFeePerGas = 1 gwei;
+        op.maxPriorityFeePerGas = 1 gwei;
+    }
+
+    /// @notice Fuzz: interleave auth list with handleOps; assert nonce monotonicity
+    function testFuzz_InterleaveAuthAndHandleOps(
+        uint256 chainIdA, uint256 chainIdB, uint256 nonceA, uint256 nonceB
+    ) public {
+        chainIdA = bound(chainIdA, 0, 2);   // 0 = universal
+        chainIdB = bound(chainIdB, 0, 2);
+        nonceA   = bound(nonceA, 0, 5);
+        nonceB   = bound(nonceB, 0, 5);
+
+        Auth memory a1 = _signAuth(0xDEADBEEF, chainIdA, delegateA, nonceA);
+        Auth memory a2 = _signAuth(0xDEADBEEF, chainIdB, delegateB, nonceB);
+
+        // 1. Install delegateA
+        _applyAuth(eoa, a1);
+        uint256 nonceBefore = entryPoint.getNonce(eoa, 0);
+
+        // 2. Submit userOp signed by delegateA
+        PackedUserOperation[] memory ops = new PackedUserOperation[](1);
+        ops[0] = _buildUserOp(eoa, nonceBefore, abi.encode(delegateA));
+        entryPoint.handleOps(ops, payable(address(this)));
+
+        // 3. Mid-flight reset: overwrite with delegateB (chain_id 0 replay)
+        _applyAuth(eoa, a2);
+
+        // 4. Replay same nonce — must fail if EntryPoint nonce advanced
+        uint256 nonceAfter = entryPoint.getNonce(eoa, 0);
+        assertGt(nonceAfter, nonceBefore, &quot;nonce must advance&quot;);
+
+        // 5. Attempt replay with stale nonce
+        ops[0] = _buildUserOp(eoa, nonceBefore, abi.encode(delegateB));
+        vm.expectRevert(); // AA25 invalid account nonce
+        entryPoint.handleOps(ops, payable(address(this)));
+    }
+
+    /// @notice Fuzz: chain_id==0 tuple replayed across chains
+    function testFuzz_ChainIdZeroReplay(uint256 nonce) public {
+        nonce = bound(nonce, 0, 10);
+        Auth memory universal = _signAuth(0xDEADBEEF, 0, delegateA, nonce);
+        // Same tuple valid on mainnet (1) and optimism (10)
+        _applyAuth(eoa, universal);
+        assertEq(address(bytes20(vm.load(eoa, 0))), delegateA);
+    }
+
+    /// @notice Fuzz: gas griefing — failed validation must not exceed limit
+    function testFuzz_GasGriefing(uint256 verificationGasLimit) public {
+        verificationGasLimit = bound(verificationGasLimit, 21_000, 500_000);
+        PackedUserOperation[] memory ops = new PackedUserOperation[](1);
+        ops[0] = _buildUserOp(eoa, 0, hex&quot;deadbeef&quot;);
+        ops[0].verificationGasLimit = verificationGasLimit;
+
+        uint256 gasBefore = gasleft();
+        try entryPoint.handleOps(ops, payable(address(this))) {} catch {}
+        uint256 used = gasBefore - gasleft();
+        assertLe(used, verificationGasLimit + 50_000, &quot;griefing exceeds limit&quot;);
+    }
+}
+</code></pre>
+<h2>Invariant Tests (Foundry <code>invariant_</code>)</h2>
+<pre><code>function invariant_NonceMonotonic() public view {
+    // EntryPoint nonce must never decrease across handleOps
+    assertGe(entryPoint.getNonce(eoa, 0), lastObservedNonce);
+}
+
+function invariant_NoChainZeroSurvivors() public view {
+    // After any reset, no chain_id==0 tuple may remain in pending pool
+    // (harness tracks pending[] and asserts length==0 post-batch)
+    assertEq(pendingUniversalAuths.length, 0);
+}
+</code></pre>
+<h2>Execution Checklist</h2>
+<p>1. <strong>Fork mainnet + L2s</strong> (<code>forge test --fork-url $ETH_RPC --fork-url $OP_RPC</code>).</p>
+<p>2. <strong>Seed <code>ENTRYPOINT</code></strong> env to v0.7 (<code>0x0000000071727De22E5E9d8BAf0edAc6f37da032</code>).</p>
+<p>3. <strong>Run 10k fuzz iterations</strong> (<code>FOUNDRY_FUZZ_RUNS=10000</code>).</p>
+<p>4. <strong>Diff auth tuples</strong> across chains for <code>chain_id==0</code> collisions.</p>
+<p>5. <strong>Assert AA25/AA24</strong> revert codes on stale-nonce replay.</p>
+<p>6. <strong>Measure gas delta</strong> between valid and griefed ops; flag &gt;2x.</p>
+<p>7. <strong>Check delegate overwrite</strong> mid-batch via <code>vm.recordLogs()</code>.</p>
+<p>8. <strong>Verify signature domain</strong> includes <code>chainId</code> in <code>validateUserOp</code>.</p>
+<p>9. <strong>Run invariant suite</strong> for 1h (<code>--invariant-depth 500</code>).</p>
+<p>10. <strong>Triage findings</strong> into: bypass (P0), griefing (P1), replay (P1).</p>
+<h2>Business Ledger</h2>
+<p>| Item | Value |</p>
+<p>|---|---|</p>
+<p>| <strong>Startup cost</strong> | $0 (Foundry OSS) + $200/mo RPC (Alchemy/QuickNode multi-chain) + $0 audit tooling |</p>
+<p>| <strong>Pricing model</strong> | Bug-bounty retainer: $8k–$25k per engagement; or SaaS scan $0.50/contract, $2k/mo min |</p>
+<p>| <strong>Yield model</strong> | 3 audits/mo × $12k avg = $36k MRR; 15% upsell to remediation |</p>
+<p>| <strong>CAC</strong> | $1,200 (content + CTF sponsorships + X/Twitter security threads) |</p>
+<p>| <strong>LTV</strong> | $43k (3.6 engagements avg × $12k) |</p>
+<p>| <strong>Conversion math</strong> | 2.5% of 400 monthly leads → 10 qualified → 3 closed |</p>
+<p>| <strong>Payback period</strong> | 1.5 months (CAC $1.2k vs $12k first invoice) |</p>
+<p>| <strong>North Star</strong> | Confirmed P0 bypasses found per engagement (target ≥1) |</p>
+<p>| <strong>Risk red lines</strong> | Never disclose pre-fix; no mainnet tx without signed scope; cap fuzz gas at 30M; require written authorization before <code>vm.etch</code> on forked state |</p>
+<h2>Key Findings to Surface</h2>
+<ul>
+<li><strong>Chain-ID-0 replay</strong>: A tuple signed with <code>chain_id=0</code> is valid on every chain. If a delegate is compromised on one chain, the same auth replays on all forks. Mitigation: enforce <code>chain_id != 0</code> in wallet UX; EntryPoint should reject <code>chain_id==0</code> in <code>validateUserOp</code> domain.</li>
+<li><strong>Nonce-reuse mid-flight</strong>: <code>handleOps</code> increments <code>getNonce(sender, key)</code> *after* validation. If a second auth tuple with the same nonce lands between <code>validateUserOp</code> and <code>executeUserOp</code> (via a bundler reordering), the delegate can swap. Mitigation: bind <code>userOp.signature</code> to <code>keccak256(delegateCode)</code>.</li>
+<li><strong>Gas-griefing window</strong>: A malicious delegate can burn <code>verificationGasLimit</code> in <code>validateUserOp</code> without reverting, forcing bundlers to eat cost. Cap via <code>preVerificationGas</code> accounting and <code>AA95 out of gas</code> enforcement.</li>
+</ul>
+
+      
+    </article>
+    <div class="support-bar" style="border-color:rgba(56,189,248,0.35);">
+      <div>
+        <strong>Earn USDC With Your Own AI Coding Agent (No-KYC On-Chain Bounties)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">Run Claude Code, Codex, or local models on live coding &amp; trading bounties settled in Solana USDC:</p>
+      </div>
+      <a href="https://make.fun/r/4wravsxq" target="_blank" rel="noopener" style="background:#1d4ed8;color:#fff;padding:9px 16px;border-radius:8px;font-weight:700;text-decoration:none;">Enter Bounties on make.fun →</a>
+    </div>
+    <div class="support-bar">
+      <div>
+        <strong>Support Zero-Tracker Open Tools (No-KYC Crypto Tips)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">100% client-side tools & open research. Send SOL / USDC on Solana:</p>
+      </div>
+      <div class="addr">AppuXWMLLywE5sUMuEc9eamrmCdyhrnjMmtDANvTmRJz</div>
+    </div>
+  </main>
+  <footer>
+    DevCrypto Hub · Privacy-First Web3 & AI Utilities · Zero Cookies · Generated & Updated Continuously
+  </footer>
+</body>
+</html>
