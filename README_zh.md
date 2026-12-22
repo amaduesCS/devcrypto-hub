@@ -4,9 +4,9 @@
 
 在线站点：**https://shah-limon.github.io/devcrypto-hub/** ｜ RSS：**https://shah-limon.github.io/devcrypto-hub/feed.xml** ｜ AI 索引：**https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **794 款免费开发/链上/AI 计算器**、**1027 篇实战安全与无 KYC 变现蓝图**，以及 **38 套免版权游戏音乐与音效包**。
+> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **795 款免费开发/链上/AI 计算器**、**1027 篇实战安全与无 KYC 变现蓝图**，以及 **38 套免版权游戏音乐与音效包**。
 
-## 免费在线工具（已上线 794 款）
+## 免费在线工具（已上线 795 款）
 | 工具名称 | 分类 | 在线直达 |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -691,6 +691,7 @@
 | **EIP-7702 Delegation Authorization ChainID & Nonce Replay Audit** | `EVM` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/eip-7702-delegation-authorization-chainid-no.html) |
 | **Edu Email Perk Eligibility & Value Calculator** | `DevTools` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/edu-email-perk-eligibility-calculator.html) |
 | **DX Clock - Terminal World Clock for Ham Radio Operators** | `DevTools` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/dx-clock.html) |
+| **DraftBlind 盲选体育求解器** | `DevTools` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/draftblind-solver.html) |
 | **Douyin Mini-Station Interactive Game Template Generator** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/douyin-mini-station-game-template-generator.html) |
 | **Token Vesting Cliff & Linear Unlock Schedule Calculator** | `DeFi` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/defi-token-vesting-cliff-schedule-calculator.html) |
 | **Stablecoin Depeg Probability & Historical Stress Test Calculator** | `DeFi` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/defi-stablecoin-peg-depeg-historical-probabi.html) |
