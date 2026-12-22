@@ -6,7 +6,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 
 > 100% client-side developer calculators, smart contract security tools, x402 / MCP utilities, and royalty-free studio audio packs. Zero cookies, zero logins, zero trackers.
 
-## Interactive Tools (833 Live)
+## Interactive Tools (834 Live)
 | Tool | Category | Live Link |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -749,6 +749,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 | **Claude Chinese Degradation Test** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/claude-chinese-degradation-test.html) |
 | **Smartest Chess Country - No-Login Country Chess Ranking** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/chess-country-rank.html) |
 | **Local Chat Archive Viewer - Telegram/ChatGPT/Claude Export Parser** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/chat-archive-viewer.html) |
+| **Browser ARM64 Sandbox — Run ARM Binaries in WebAssembly** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/browser-arm64-sandbox.html) |
 | **Bitcoin PSBT Multisig Step-by-Step Construction & Co-Signer Flow Visualizer** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/bitcoin-psbt-multisig-construction-co-signer.html) |
 | **Batch Image Paster - 批量图片粘贴到AI对话工具** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/batch-image-paster.html) |
 | **Base64 Base58 Hex Byte Array Encoding Converter** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/base64-base58-hex-byte-array-encoding-conver.html) |

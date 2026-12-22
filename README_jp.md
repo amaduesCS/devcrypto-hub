@@ -4,9 +4,9 @@
 
 ライブサイト: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah-limon.github.io/devcrypto-hub/feed.xml** | AIインデックス: **https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% ブラウザ完結・登録不要・Cookieゼロ。**833 個の開発者ツール**、**1108 本のセキュリティ・AI収益化ガイド**、**55 セットのロイヤリティフリー音源**を無料公開中。
+> 100% ブラウザ完結・登録不要・Cookieゼロ。**834 個の開発者ツール**、**1108 本のセキュリティ・AI収益化ガイド**、**55 セットのロイヤリティフリー音源**を無料公開中。
 
-## インタラクティブツール一覧 (833)
+## インタラクティブツール一覧 (834)
 - **[Solana Lamports, SOL & Priority Fee Calculator](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html)** (`Solana`) — Convert SOL to Lamports, estimate Solana compute unit priority fees in micro-lamports, and calculate USD cost instantly.
 - **[EVM Wei / Gwei / ETH & Gas Cost Calculator](https://shah-limon.github.io/devcrypto-hub/tools/evm-gas-calculator.html)** (`EVM / Solidity`) — Convert Wei, Gwei, and ETH accurately and estimate EIP-1559 Ethereum, Base, and Arbitrum transaction gas costs.
 - **[DeFi Impermanent Loss & APY/APR Compounding Calculator](https://shah-limon.github.io/devcrypto-hub/tools/defi-il-calculator.html)** (`DeFi Math`) — Simulate Uniswap v2/v3 / Raydium 50-50 liquidity pool impermanent loss vs HODL and compute exact daily compounding APY.
@@ -747,6 +747,7 @@
 - **[Claude Chinese Degradation Test](https://shah-limon.github.io/devcrypto-hub/tools/claude-chinese-degradation-test.html)** (`AI Agents`) — Compare Claude's accuracy on English vs Chinese prompts to detect language bias.
 - **[Smartest Chess Country - No-Login Country Chess Ranking](https://shah-limon.github.io/devcrypto-hub/tools/chess-country-rank.html)** (`DevTools`) — Play instant chess puzzles ranked by country — viral no-login gamification pattern we can adapt for crypto trivia or DeFi knowledge battles.
 - **[Local Chat Archive Viewer - Telegram/ChatGPT/Claude Export Parser](https://shah-limon.github.io/devcrypto-hub/tools/chat-archive-viewer.html)** (`DevTools`) — 纯前端解析Telegram/ChatGPT/Claude/Gemini聊天导出JSON，本地渲染时间线，零后端零上传
+- **[Browser ARM64 Sandbox — Run ARM Binaries in WebAssembly](https://shah-limon.github.io/devcrypto-hub/tools/browser-arm64-sandbox.html)** (`DevTools`) — Client-side ARM64 emulator demo inspired by TinyARM; upload binary, see output in browser without server
 - **[Bitcoin PSBT Multisig Step-by-Step Construction & Co-Signer Flow Visualizer](https://shah-limon.github.io/devcrypto-hub/tools/bitcoin-psbt-multisig-construction-co-signer.html)** (`DevTools`) — Visually construct, validate, and debug Bitcoin PSBT (BIP-174) multisig wallets step-by-step, showing exactly how each co-signer adds signatures and how to verify final transaction validity without trusting any server.
 - **[Batch Image Paster - 批量图片粘贴到AI对话工具](https://shah-limon.github.io/devcrypto-hub/tools/batch-image-paster.html)** (`AI Agents`) — 浏览器扩展：一次复制多张图片，自动逐张粘贴到ChatGPT/Claude/Muse等AI对话窗口
 - **[Base64 Base58 Hex Byte Array Encoding Converter](https://shah-limon.github.io/devcrypto-hub/tools/base64-base58-hex-byte-array-encoding-conver.html)** (`DevTools`) — Convert between Base64, Base58, Hex, and byte arrays offline in your browser with exact round-trip verification for Solana and EVM payloads.
