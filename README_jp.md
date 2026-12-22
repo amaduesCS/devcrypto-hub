@@ -4,9 +4,9 @@
 
 ライブサイト: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah-limon.github.io/devcrypto-hub/feed.xml** | AIインデックス: **https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% ブラウザ完結・登録不要・Cookieゼロ。**569 個の開発者ツール**、**748 本のセキュリティ・AI収益化ガイド**、**26 セットのロイヤリティフリー音源**を無料公開中。
+> 100% ブラウザ完結・登録不要・Cookieゼロ。**570 個の開発者ツール**、**748 本のセキュリティ・AI収益化ガイド**、**26 セットのロイヤリティフリー音源**を無料公開中。
 
-## インタラクティブツール一覧 (569)
+## インタラクティブツール一覧 (570)
 - **[Solana Lamports, SOL & Priority Fee Calculator](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html)** (`Solana`) — Convert SOL to Lamports, estimate Solana compute unit priority fees in micro-lamports, and calculate USD cost instantly.
 - **[EVM Wei / Gwei / ETH & Gas Cost Calculator](https://shah-limon.github.io/devcrypto-hub/tools/evm-gas-calculator.html)** (`EVM / Solidity`) — Convert Wei, Gwei, and ETH accurately and estimate EIP-1559 Ethereum, Base, and Arbitrum transaction gas costs.
 - **[DeFi Impermanent Loss & APY/APR Compounding Calculator](https://shah-limon.github.io/devcrypto-hub/tools/defi-il-calculator.html)** (`DeFi Math`) — Simulate Uniswap v2/v3 / Raydium 50-50 liquidity pool impermanent loss vs HODL and compute exact daily compounding APY.
@@ -290,6 +290,7 @@
 - **[Nostr DM Encryption Interop Audit (NIP-04 vs NIP-44)](https://shah-limon.github.io/devcrypto-hub/tools/nostr-nip04-nip44-dm-encryption-interoperabi.html)** (`Security`) — Client-side checker that compares NIP-04 and NIP-44 Nostr DM handling to flag plaintext leakage, padding, nonce, and metadata privacy bugs.
 - **[Nostr NIP-04 & NIP-44 DM Encryption/Decryption Client-Side Tool](https://shah-limon.github.io/devcrypto-hub/tools/nostr-nip04-nip44-dm-encryption-decryption-k.html)** (`Security`) — Encrypt and decrypt Nostr direct messages using NIP-04 (AES-256-CBC) and NIP-44 v2 (ChaCha20-Poly1305) entirely in your browser with no backend, plus derive shared conversation keys from secp256k1 ECDH.
 - **[Nostr DM Decrypt & Encrypt Tool (NIP-04/NIP-44, Client-Side)](https://shah-limon.github.io/devcrypto-hub/tools/nostr-nip04-nip44-dm-encryption-decrypt-past.html)** (`Security`) — Decrypt and encrypt Nostr direct messages using NIP-04 or NIP-44 entirely in your browser, with pasted nsec/npub or hex keys and no backend or KYC.
+- **[Nostr NIP-04/NIP-44 DM Encrypt-Decrypt & Event Inspector](https://shah-limon.github.io/devcrypto-hub/tools/nostr-nip04-nip44-dm-encrypt-decrypt-inspect.html)** (`Security`) — Client-side tool to encrypt, decrypt, and inspect Nostr direct-message events using NIP-04 and NIP-44, verifying sender/recipient tags and revealing plaintext without sending keys anywhere.
 - **[Nostr DM Crypto Compatibility Checker (NIP-04 vs NIP-44 vs NIP-17)](https://shah-limon.github.io/devcrypto-hub/tools/nostr-nip04-nip44-dm-crypto-compatibility-ch.html)** (`DevTools`) — Client-side checker that validates Nostr direct-message payloads against NIP-04, NIP-44, and NIP-17 gift-wrap rules and reports interoperability gaps.
 - **[Nostr NIP-04/NIP-44 DM Crypto Debugger (Client-Side)](https://shah-limon.github.io/devcrypto-hub/tools/nostr-nip04-nip44-dm-crypto-client-side.html)** (`Nostr`) — Decrypt, encrypt, and audit Nostr direct messages locally for NIP-04 and NIP-44 compatibility without a backend.
 - **[Nostr NIP-04/NIP-44 DM Ciphertext Inspector (Client-Side)](https://shah-limon.github.io/devcrypto-hub/tools/nostr-nip04-nip44-dm-ciphertext-inspector-cl.html)** (`DevTools`) — Decrypt, validate, and inspect Nostr NIP-04 and NIP-44 direct-message events entirely in your browser with no backend, no key upload, and no network calls.
