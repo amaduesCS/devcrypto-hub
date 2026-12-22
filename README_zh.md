@@ -4,9 +4,9 @@
 
 在线站点：**https://shah-limon.github.io/devcrypto-hub/** ｜ RSS：**https://shah-limon.github.io/devcrypto-hub/feed.xml** ｜ AI 索引：**https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **699 款免费开发/链上/AI 计算器**、**893 篇实战安全与无 KYC 变现蓝图**，以及 **33 套免版权游戏音乐与音效包**。
+> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **700 款免费开发/链上/AI 计算器**、**893 篇实战安全与无 KYC 变现蓝图**，以及 **33 套免版权游戏音乐与音效包**。
 
-## 免费在线工具（已上线 699 款）
+## 免费在线工具（已上线 700 款）
 | 工具名称 | 分类 | 在线直达 |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -695,6 +695,7 @@
 | **AI Agent Guardrail Policy Builder** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/ai-agent-guardrail-policy-builder.html) |
 | **AI Agent Guardrail Failure Simulator & Edge-Case Tester** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/ai-agent-guardrail-failure-simulator.html) |
 | **AI Agent Guardrail Compliance Checker – Test & Score Your Agent's Safety Rules** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/ai-agent-guardrail-compliance-checker.html) |
+| **AI Agent Guardrail Compliance Audit Pack Generator** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/ai-agent-guardrail-compliance-audit-pack.html) |
 | **AI Agent Guardrail Audit Log Generator & Compliance Checker** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/ai-agent-guardrail-audit-log-generator.html) |
 | **AI Agent Fleet Deployment Cost Estimator** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/ai-agent-fleet-deployment-cost-estimator.html) |
 | **AI Agent Fleet Cost Optimizer & Model Router Calculator** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/ai-agent-fleet-cost-optimizer.html) |

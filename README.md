@@ -6,7 +6,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 
 > 100% client-side developer calculators, smart contract security tools, x402 / MCP utilities, and royalty-free studio audio packs. Zero cookies, zero logins, zero trackers.
 
-## Interactive Tools (699 Live)
+## Interactive Tools (700 Live)
 | Tool | Category | Live Link |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -695,6 +695,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 | **AI Agent Guardrail Policy Builder** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/ai-agent-guardrail-policy-builder.html) |
 | **AI Agent Guardrail Failure Simulator & Edge-Case Tester** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/ai-agent-guardrail-failure-simulator.html) |
 | **AI Agent Guardrail Compliance Checker – Test & Score Your Agent's Safety Rules** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/ai-agent-guardrail-compliance-checker.html) |
+| **AI Agent Guardrail Compliance Audit Pack Generator** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/ai-agent-guardrail-compliance-audit-pack.html) |
 | **AI Agent Guardrail Audit Log Generator & Compliance Checker** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/ai-agent-guardrail-audit-log-generator.html) |
 | **AI Agent Fleet Deployment Cost Estimator** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/ai-agent-fleet-deployment-cost-estimator.html) |
 | **AI Agent Fleet Cost Optimizer & Model Router Calculator** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/ai-agent-fleet-cost-optimizer.html) |
