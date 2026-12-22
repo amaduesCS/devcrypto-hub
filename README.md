@@ -6,7 +6,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 
 > 100% client-side developer calculators, smart contract security tools, x402 / MCP utilities, and royalty-free studio audio packs. Zero cookies, zero logins, zero trackers.
 
-## Interactive Tools (675 Live)
+## Interactive Tools (676 Live)
 | Tool | Category | Live Link |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -231,6 +231,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 | **Solana Base58 vs Base64 Encoding Detection and Decoder** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-base58-base64-format-encoding-detecti.html) |
 | **Solana Base58/Base64 Account Data Encoding Decoder** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-base58-base64-account-data-encoding-d.html) |
 | **Solana Anchor Instruction Discriminator Calculator** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-anchor-instruction-discriminator-8byt.html) |
+| **Anchor 8-Byte Instruction Discriminator Calculator** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-anchor-idl-discriminator-borsh-8-byte.html) |
 | **Solana AMM Constant-Product Fee, Slippage & MEV Sandwich Profit Calculator** | `DeFi` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-amm-constant-product-fee-slippage-mev.html) |
 | **Solana Address Lookup Table Slot-Window Expiry Audit** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-alt-address-lookup-table-slot-window-.html) |
 | **Solana Address Base58, Ed25519 On-Curve & PDA Off-Curve Verification Tool** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-address-base58-ed25519-pda-off-curve-.html) |

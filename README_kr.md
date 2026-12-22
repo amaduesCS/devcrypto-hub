@@ -4,9 +4,9 @@
 
 라이브 사이트: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah-limon.github.io/devcrypto-hub/feed.xml** | AI 인덱스: **https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% 브라우저 로컬 실행 · 로그인/쿠키 없음. **675개 개발자 유틸리티**, **862개 보안·AI 수익화 가이드**, **29개 로열티 프리 오디오 팩** 무료 제공.
+> 100% 브라우저 로컬 실행 · 로그인/쿠키 없음. **676개 개발자 유틸리티**, **862개 보안·AI 수익화 가이드**, **29개 로열티 프리 오디오 팩** 무료 제공.
 
-## 무료 온라인 도구 (675개 라이브)
+## 무료 온라인 도구 (676개 라이브)
 - **[Solana Lamports, SOL & Priority Fee Calculator](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html)** (`Solana`) — Convert SOL to Lamports, estimate Solana compute unit priority fees in micro-lamports, and calculate USD cost instantly.
 - **[EVM Wei / Gwei / ETH & Gas Cost Calculator](https://shah-limon.github.io/devcrypto-hub/tools/evm-gas-calculator.html)** (`EVM / Solidity`) — Convert Wei, Gwei, and ETH accurately and estimate EIP-1559 Ethereum, Base, and Arbitrum transaction gas costs.
 - **[DeFi Impermanent Loss & APY/APR Compounding Calculator](https://shah-limon.github.io/devcrypto-hub/tools/defi-il-calculator.html)** (`DeFi Math`) — Simulate Uniswap v2/v3 / Raydium 50-50 liquidity pool impermanent loss vs HODL and compute exact daily compounding APY.
@@ -229,6 +229,7 @@
 - **[Solana Base58 vs Base64 Encoding Detection and Decoder](https://shah-limon.github.io/devcrypto-hub/tools/solana-base58-base64-format-encoding-detecti.html)** (`Solana`) — Detect whether a Solana pubkey, signature, seed, or account data blob is Base58 or Base64, then decode it locally to hex, bytes, and byte length for debugging.
 - **[Solana Base58/Base64 Account Data Encoding Decoder](https://shah-limon.github.io/devcrypto-hub/tools/solana-base58-base64-account-data-encoding-d.html)** (`Solana`) — Decode Solana account addresses, transaction signatures, and account data between Base58, Base64, and Hex entirely in your browser for debugging and security audits.
 - **[Solana Anchor Instruction Discriminator Calculator](https://shah-limon.github.io/devcrypto-hub/tools/solana-anchor-instruction-discriminator-8byt.html)** (`DevTools`) — Instantly compute the 8-byte Anchor instruction discriminator from any instruction name using SHA-256 to verify or debug Anchor program IDL constraints.
+- **[Anchor 8-Byte Instruction Discriminator Calculator](https://shah-limon.github.io/devcrypto-hub/tools/solana-anchor-idl-discriminator-borsh-8-byte.html)** (`DevTools`) — Compute the exact 8-byte Anchor instruction discriminator (SHA-256 of "global:<snake_case_name>") for any Rust function name to verify on-chain instruction data prefixes, debug deserialization failures, or manually construct Anchor instruction payloads.
 - **[Solana AMM Constant-Product Fee, Slippage & MEV Sandwich Profit Calculator](https://shah-limon.github.io/devcrypto-hub/tools/solana-amm-constant-product-fee-slippage-mev.html)** (`DeFi`) — Calculate constant-product AMM output, price impact, LP fee, slippage-adjusted amounts, and theoretical MEV sandwich profit from pool reserves and trade parameters.
 - **[Solana Address Lookup Table Slot-Window Expiry Audit](https://shah-limon.github.io/devcrypto-hub/tools/solana-alt-address-lookup-table-slot-window-.html)** (`Solana`) — Check whether a Solana Address Lookup Table is still usable for a versioned transaction by comparing its deactivation slot against the chain slot and the 512-slot warmup/deactivation window.
 - **[Solana Address Base58, Ed25519 On-Curve & PDA Off-Curve Verification Tool](https://shah-limon.github.io/devcrypto-hub/tools/solana-address-base58-ed25519-pda-off-curve-.html)** (`Solana`) — Validate Solana base58 addresses, decode to 32-byte public keys, detect Ed25519 on-curve vs PDA off-curve points, and find program-derived addresses offline in-browser.
