@@ -806,7 +806,7 @@
 | **AI Content Ops Audit Dashboard & Daily Plan Generator** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/ai-content-ops-audit-dashboard.html) |
 | **AI Content Metrics Auditor & Experiment Planner** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/ai-content-metrics-auditor.html) |
 | **AI Client One-Click Config Generator** | `DevTools` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/ai-client-config-generator.html) |
-| **AI Certification Subsidy Eligibility Calculator** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/ai-certification-subsidy-eligibility-calculator.html) |
+| **AI Certification Subsidy Eligibility Calculator & Grant Matcher** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/ai-certification-subsidy-eligibility-calculator.html) |
 | **AI Agent Anomaly Detector - Deterministic Output Validator** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/ai-anomaly-detector.html) |
 | **AI Agent Token Cost Per User Journey Mapper & Optimizer** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/ai-agent-token-cost-per-user-journey-mapper.html) |
 | **AI Agent Token Cost Calculator – Compare OpenAI, Anthropic & Gemini API Pricing** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/ai-agent-token-cost-calculator-openai-anthro.html) |
