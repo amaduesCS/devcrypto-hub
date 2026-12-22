@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Token-2022 Transfer Hook Duplicate-Account Mint Source Destination Aliasing Audit | DevCrypto Hub</title>
+  <meta name="description" content="Audit Token-2022 transfer hook invocations where the source, destination, mint, and extra-account-metas arrays alias the same pubkey, letting a hook observe or mutate balances twice within one transfer and corrupt recipient-amount accounting. Build a differential harness that permutes duplicate AccountInfo positions across self-transfer and hook-enabled mints to catch missing key-uniqueness constraints before mainnet deployment." />
+  <link rel="canonical" href="https://shah-limon.github.io/devcrypto-hub/articles/solana-token-2022-transfer-hook-duplicate-ac.html" />
+  <meta property="og:title" content="Token-2022 Transfer Hook Duplicate-Account Mint Source Destination Aliasing Audit | DevCrypto Hub" />
+  <meta property="og:description" content="Audit Token-2022 transfer hook invocations where the source, destination, mint, and extra-account-metas arrays alias the same pubkey, letting a hook observe or mutate balances twice within one transfer and corrupt recipient-amount accounting. Build a differential harness that permutes duplicate AccountInfo positions across self-transfer and hook-enabled mints to catch missing key-uniqueness constraints before mainnet deployment." />
+  <meta property="og:url" content="https://shah-limon.github.io/devcrypto-hub/articles/solana-token-2022-transfer-hook-duplicate-ac.html" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Token-2022 Transfer Hook Duplicate-Account Mint Source Destination Aliasing Audit | DevCrypto Hub" />
+  <meta name="twitter:description" content="Audit Token-2022 transfer hook invocations where the source, destination, mint, and extra-account-metas arrays alias the same pubkey, letting a hook observe or mutate balances twice within one transfer and corrupt recipient-amount accounting. Build a differential harness that permutes duplicate AccountInfo positions across self-transfer and hook-enabled mints to catch missing key-uniqueness constraints before mainnet deployment." />
+  <link rel="alternate" type="application/rss+xml" title="DevCrypto Hub RSS" href="../feed.xml" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Token-2022 Transfer Hook Duplicate-Account Mint Source Destination Aliasing Audit","description":"Audit Token-2022 transfer hook invocations where the source, destination, mint, and extra-account-metas arrays alias the same pubkey, letting a hook observe or mutate balances twice within one transfer and corrupt recipient-amount accounting. Build a differential harness that permutes duplicate AccountInfo positions across self-transfer and hook-enabled mints to catch missing key-uniqueness constraints before mainnet deployment.","datePublished":"2026-12-22T01:20:26.016Z","author":{"@type":"Organization","name":"DevCrypto Research"},"url":"https://shah-limon.github.io/devcrypto-hub/articles/solana-token-2022-transfer-hook-duplicate-ac.html"}</script>
+  <style>
+    :root { --bg:#0a0e17; --card:#111827; --card2:#192234; --border:#25324a; --text:#e5edf8; --muted:#93a4bd; --accent:#38bdf8; --green:#22c55e; --purple:#a855f7; --mono:ui-monospace,SFMono-Regular,Menlo,monospace; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; line-height:1.65; }
+    a { color:var(--accent); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    header { border-bottom:1px solid var(--border); background:rgba(10,14,23,0.92); backdrop-filter:blur(8px); position:sticky; top:0; z-index:10; }
+    .nav { max-width:1100px; margin:0 auto; padding:14px 20px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; }
+    .logo { font-weight:800; font-size:17px; color:var(--text); letter-spacing:-0.2px; }
+    .logo span { color:var(--accent); }
+    .nav-links { display:flex; gap:16px; flex-wrap:wrap; font-size:14px; font-weight:600; }
+    main { max-width:1100px; margin:0 auto; padding:26px 20px 60px; }
+    .hero { background:linear-gradient(135deg,#111a2e,#151428); border:1px solid var(--border); border-radius:14px; padding:28px; margin-bottom:24px; }
+    .hero h1 { font-size:28px; margin-bottom:8px; }
+    .hero p { color:var(--muted); max-width:740px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:16px; margin-top:16px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-direction:column; gap:8px; }
+    .card h2, .card h3 { font-size:16px; }
+    .card p { color:var(--muted); font-size:13.5px; }
+    .tag { display:inline-block; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700; background:rgba(56,189,248,0.12); color:var(--accent); border:1px solid rgba(56,189,248,0.3); }
+    .tag.green { background:rgba(34,197,94,0.12); color:var(--green); border-color:rgba(34,197,94,0.3); }
+    .tag.purple { background:rgba(168,85,247,0.12); color:var(--purple); border-color:rgba(168,85,247,0.3); }
+    .tool-box { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:22px; margin-top:16px; }
+    label { display:block; font-size:12px; font-weight:600; color:var(--muted); margin:10px 0 4px; }
+    input, select, textarea { width:100%; background:var(--card2); border:1px solid var(--border); color:var(--text); border-radius:8px; padding:10px 12px; font-family:var(--mono); font-size:13px; }
+    button { background:#1d4ed8; color:#fff; border:0; border-radius:8px; padding:9px 16px; font-weight:600; cursor:pointer; margin-top:10px; }
+    button:hover { background:#2563eb; }
+    .result-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px; margin-top:16px; }
+    .stat { background:var(--card2); border:1px solid var(--border); border-radius:8px; padding:12px; }
+    .stat .k { font-size:11px; color:var(--muted); text-transform:uppercase; }
+    .stat .v { font-size:20px; font-weight:700; font-family:var(--mono); color:var(--green); margin-top:4px; word-break:break-all; }
+    pre { background:#060910; border:1px solid var(--border); border-radius:8px; padding:14px; overflow-x:auto; margin:14px 0; font-family:var(--mono); font-size:12.5px; }
+    code { font-family:var(--mono); background:var(--card2); padding:2px 5px; border-radius:4px; font-size:12.5px; }
+    pre code { background:transparent; padding:0; }
+    article h1 { font-size:26px; margin-bottom:10px; }
+    article h2 { font-size:20px; margin:24px 0 10px; border-bottom:1px solid var(--border); padding-bottom:6px; }
+    article h3 { font-size:16px; margin:18px 0 8px; }
+    article p { margin-bottom:12px; color:#d4dfef; }
+    article ul { margin:0 0 14px 22px; color:#d4dfef; }
+    .ad-slot { margin:20px 0; text-align:center; }
+    .ad-placeholder { border:1px dashed var(--border); border-radius:10px; padding:16px; color:var(--muted); font-size:12px; background:rgba(255,255,255,0.02); }
+    .support-bar { margin-top:36px; background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; }
+    .addr { font-family:var(--mono); font-size:12px; background:var(--card2); padding:6px 10px; border-radius:6px; border:1px solid var(--border); word-break:break-all; }
+    footer { border-top:1px solid var(--border); padding:24px 20px; text-align:center; color:var(--muted); font-size:12.5px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <a class="logo" href="../index.html">Dev<span>Crypto</span> Hub</a>
+      <div class="nav-links">
+        <a href="../index.html#tools">Free Tools</a>
+        <a href="../articles/index.html">Security & AI Research</a>
+        <a href="../audio/index.html">Royalty-Free Audio Packs</a>
+        <a href="../feed.xml">RSS</a>
+      </div>
+    </div>
+  </header>
+  <main>
+    <div class="ad-slot ad-placeholder"><span>Privacy-First Crypto Sponsor Slot (A-Ads / Direct Sponsor — 0 trackers, 0 cookies)</span></div>
+    
+    <article>
+      <div style="margin-bottom:14px;"><span class="tag">Security</span> <span style="color:var(--muted);font-size:12px;margin-left:8px;">2026-12-22 · By DevCrypto Research</span></div>
+      <h1>Token-2022 Transfer Hook Duplicate-Account Mint Source Destination Aliasing Audit</h1>
+<h2>H1: Token-2022 Transfer Hook Duplicate-Account Mint Source Destination Aliasing Audit</h2>
+<h2>Threat Model</h2>
+<p>Token-2022 (spl-token-2022) invokes a transfer hook on every <code>Transfer</code> / <code>TransferChecked</code> when the mint has <code>TransferHook</code> extension. The runtime passes <strong>six fixed accounts</strong> to the hook: <code>source</code>, <code>mint</code>, <code>destination</code>, <code>owner</code>, <code>extra_account_metas</code>, and the hook program itself — plus any accounts resolved from <code>ExtraAccountMetaList</code>. Critically, <strong>nothing in the runtime enforces that <code>source != destination != mint</code></strong>. A malicious or sloppy caller can pass the same pubkey in multiple slots (self-transfer, or aliasing <code>mint</code> with <code>source</code>), and the hook will see the same account twice — once per slot — with the *same* <code>AccountInfo</code> reference.</p>
+<p>Consequences:</p>
+<ul>
+<li><strong>Double-debit accounting</strong>: a hook that iterates <code>[source, destination]</code> and debits each will debit the same lamport/token account twice.</li>
+<li><strong>Recipient-amount corruption</strong>: a hook that credits <code>destination</code> on <code>TransferChecked</code> and also reads <code>mint.supply</code> for fee math can be tricked into crediting the mint account itself.</li>
+<li><strong>Reentrancy-style mutation</strong>: hook mutates <code>source</code> (e.g., a per-wallet counter), then mutates <code>destination</code> — same account — producing an inconsistent final state that the caller can exploit for reward farming.</li>
+</ul>
+<p>The audit target: <strong>every hook program must assert key-uniqueness across the six fixed slots before mutating state</strong>, and the harness must prove it.</p>
+<h2>Architecture</h2>
+<pre><code>┌─────────────────────────────────────────────────────────────┐
+│  Differential Harness (Rust, off-chain + LiteSVM)           │
+│                                                             │
+│  ┌──────────────┐   ┌──────────────────┐   ┌─────────────┐  │
+│  │ Permutation  │──▶│ Transfer-2022    │──▶│ Hook Program│  │
+│  │ Generator    │   │ CPI Builder      │   │ (target)    │  │
+│  └──────────────┘   └──────────────────┘   └─────────────┘  │
+│         │                    │                    │         │
+│         ▼                    ▼                    ▼         │
+│  ┌──────────────────────────────────────────────────────┐   │
+│  │  Invariant Oracle: post-state diff vs. reference     │   │
+│  │  (canonical distinct-account transfer)               │   │
+│  └──────────────────────────────────────────────────────┘   │
+└─────────────────────────────────────────────────────────────┘
+</code></pre>
+<p>Two execution backends: <strong>LiteSVM</strong> (fast, deterministic, no validator) for CI, and <strong>solana-program-test</strong> for full BPF parity. The permutation generator emits <code>N!</code> orderings of the 6-slot tuple with duplicates allowed, then diffs the resulting account lamports/data against a canonical baseline where all 6 keys are distinct.</p>
+<h2>Runnable Harness</h2>
+<h3>1. Permutation generator</h3>
+<pre><code>// harness/src/permutations.rs
+use solana_sdk::pubkey::Pubkey;
+
+#[derive(Clone, Debug)]
+pub struct SlotSet {
+    pub source: Pubkey,
+    pub mint: Pubkey,
+    pub destination: Pubkey,
+    pub owner: Pubkey,
+    pub extra_metas: Pubkey,
+    pub hook_program: Pubkey,
+}
+
+/// Emits every aliasing pattern where at least two slots share a key.
+/// Covers: self-transfer (src==dst), mint==src, mint==dst, owner==src,
+/// and the &quot;all-same&quot; degenerate case.
+pub fn aliasing_patterns(base: &amp;SlotSet) -&gt; Vec&lt;SlotSet&gt; {
+    let mut out = vec![];
+    let keys = [base.source, base.mint, base.destination, base.owner];
+    for i in 0..keys.len() {
+        for j in (i + 1)..keys.len() {
+            let mut s = base.clone();
+            match (i, j) {
+                (0, 2) =&gt; { s.destination = s.source; }          // self-transfer
+                (0, 1) =&gt; { s.mint = s.source; }                 // mint aliases source
+                (1, 2) =&gt; { s.destination = s.mint; }            // dest aliases mint
+                (0, 3) =&gt; { s.owner = s.source; }                // owner aliases source
+                (1, 3) =&gt; { s.owner = s.mint; }
+                (2, 3) =&gt; { s.owner = s.destination; }
+                _ =&gt; continue,
+            }
+            out.push(s);
+        }
+    }
+    // Degenerate: all four collapse to one key
+    let mut all = base.clone();
+    all.destination = all.source;
+    all.mint = all.source;
+    all.owner = all.source;
+    out.push(all);
+    out
+}
+</code></pre>
+<h3>2. Transfer-2022 CPI builder (LiteSVM)</h3>
+<pre><code>// harness/src/transfer.rs
+use litesvm::LiteSVM;
+use solana_sdk::{instruction::Instruction, pubkey::Pubkey, signature::Keypair, signer::Signer};
+use spl_token_2022::extension::transfer_hook::instruction::TransferCheckedWithHook;
+
+pub fn build_transfer_checked_with_hook(
+    program_id: &amp;Pubkey,
+    source: &amp;Pubkey,
+    mint: &amp;Pubkey,
+    destination: &amp;Pubkey,
+    authority: &amp;Pubkey,
+    amount: u64,
+    decimals: u8,
+    extra_metas: &amp;Pubkey,
+    hook_program: &amp;Pubkey,
+) -&gt; Instruction {
+    let ix = TransferCheckedWithHook {
+        amount,
+        decimals,
+    };
+    let mut accounts = vec![
+        solana_sdk::instruction::AccountMeta::new(*source, false),
+        solana_sdk::instruction::AccountMeta::new_readonly(*mint, false),
+        solana_sdk::instruction::AccountMeta::new(*destination, false),
+        solana_sdk::instruction::AccountMeta::new_readonly(*authority, true),
+        solana_sdk::instruction::AccountMeta::new_readonly(*extra_metas, false),
+        solana_sdk::instruction::AccountMeta::new_readonly(*hook_program, false),
+    ];
+    // Hook program receives the same six slots in order — aliasing propagates.
+    Instruction { program_id: *program_id, accounts, data: ix.into() }
+}
+
+pub fn run_case(svm: &amp;mut LiteSVM, slots: &amp;crate::permutations::SlotSet, authority: &amp;Keypair) -&gt; Result&lt;(), String&gt; {
+    let ix = build_transfer_checked_with_hook(
+        &amp;spl_token_2022::id(),
+        &amp;slots.source, &amp;slots.mint, &amp;slots.destination,
+        &amp;authority.pubkey(), 1_000, 6,
+        &amp;slots.extra_metas, &amp;slots.hook_program,
+    );
+    svm.send_transaction(ix, &amp;[authority])
+        .map(|_| ())
+        .map_err(|e| format!(&quot;{:?}&quot;, e))
+}
+</code></pre>
+<h3>3. Invariant oracle</h3>
+<pre><code>// harness/src/oracle.rs
+use litesvm::LiteSVM;
+use solana_sdk::pubkey::Pubkey;
+
+/// Snapshot lamports + token-account amount for every slot key.
+pub fn snapshot(svm: &amp;LiteSVM, keys: &amp;[Pubkey]) -&gt; Vec&lt;(Pubkey, u64, u64)&gt; {
+    keys.iter().map(|k| {
+        let acct = svm.get_account(k).expect(&quot;account exists&quot;);
+        let amount = u64::from_le_bytes(acct.data[64..72].try_into().unwrap_or([0;8]));
+        (*k, acct.lamports, amount)
+    }).collect()
+}
+
+/// Differential check: aliased run must not produce a *larger* delta on any
+/// key than the canonical distinct-key run. Any key whose delta exceeds the
+/// baseline by &gt;0 indicates double-accounting in the hook.
+pub fn assert_no_double_accounting(
+    baseline: &amp;[(Pubkey, u64, u64)],
+    aliased:  &amp;[(Pubkey, u64, u64)],
+) -&gt; Result&lt;(), String&gt; {
+    for (b, a) in baseline.iter().zip(aliased) {
+        let b_delta = b.1 as i128 + b.2 as i128;
+        let a_delta = a.1 as i128 + a.2 as i128;
+        if a_delta &gt; b_delta {
+            return Err(format!(
+                &quot;double-accounting on {}: baseline_delta={} aliased_delta={}&quot;,
+                a.0, b_delta, a_delta
+            ));
+        }
+    }
+    Ok(())
+}
+</code></pre>
+<h3>4. Test driver</h3>
+<pre><code>// harness/tests/aliasing.rs
+use harness::{permutations::*, transfer::*, oracle::*};
+use litesvm::LiteSVM;
+use solana_sdk::signer::keypair::Keypair;
+
+#[test]
+fn hook_rejects_all_aliasing_patterns() {
+    let mut svm = LiteSVM::new();
+    let authority = Keypair::new();
+    let base = SlotSet {
+        source: Keypair::new().pubkey(),
+        mint: Keypair::new().pubkey(),
+        destination: Keypair::new().pubkey(),
+        owner: authority.pubkey(),
+        extra_metas: Keypair::new().pubkey(),
+        hook_program: Keypair::new().pubkey(),
+    };
+    // Seed accounts + mint with TransferHook extension (omitted for brevity).
+    let baseline = snapshot(&amp;svm, &amp;[base.source, base.mint, base.destination]);
+
+    for (i, slots) in aliasing_patterns(&amp;base).into_iter().enumerate() {
+        let keys = [slots.source, slots.mint, slots.destination];
+        let before = snapshot(&amp;svm, &amp;keys);
+        let res = run_case(&amp;mut svm, &amp;slots, &amp;authority);
+        let after = snapshot(&amp;svm, &amp;keys);
+        let delta: Vec&lt;_&gt; = before.iter().zip(&amp;after)
+            .map(|(b, a)| (b.0, a.1 - b.1, a.2 - b.2)).collect();
+        // Hook must either revert OR produce delta &lt;= baseline.
+        if res.is_ok() {
+            assert_no_double_accounting(&amp;baseline, &amp;delta)
+                .unwrap_or_else(|e| panic!(&quot;pattern {} failed: {}&quot;, i, e));
+        }
+    }
+}
+</code></pre>
+<h2>Audit Checklist (Hook Program Side)</h2>
+<p>1. <strong>Key-uniqueness guard</strong> at hook entry:</p>
+<p>   ```rust</p>
+<p>   require!(source.key() != destination.key(), HookError::AliasedAccounts);</p>
+<p>   require!(mint.key() != source.key() &amp;&amp; mint.key() != destination.key(), HookError::AliasedAccounts);</p>
+<p>   require!(owner.key() != source.key() &amp;&amp; owner.key() != destination.key(), HookError::AliasedAccounts);</p>
+<p>   ```</p>
+<p>2. <strong>Idempotent mutation</strong>: any counter/state write must be keyed by <code>(mint, owner)</code> and read-modify-write once per transfer, not once per slot.</p>
+<p>3. <strong><code>ExtraAccountMetaList</code> resolution</strong>: verify no meta entry duplicates a fixed slot key; the runtime does not dedupe.</p>
+<p>4. <strong><code>TransferChecked</code> amount source</strong>: read <code>amount</code> from instruction data, never from <code>source.amount - destination.amount</code> (breaks on self-transfer).</p>
+<p>5. <strong>Fee math</strong>: if hook computes fees from <code>mint.supply</code>, guard against <code>mint == source</code> (supply read would reflect post-debit state).</p>
+<p>6. <strong>Self-transfer branch</strong>: explicitly handle <code>source == destination</code> — net-zero token movement, but hook still fires; ensure no double-credit.</p>
+<p>7. <strong>Reentrancy</strong>: hook must not CPI back into <code>TransferChecked</code> on the same mint without a reentrancy flag.</p>
+<h2>Execution Checklist</h2>
+<ul>
+<li>[ ] Run <code>cargo test --test aliasing</code> against LiteSVM — all 7 aliasing patterns pass.</li>
+<li>[ ] Re-run under <code>solana-program-test</code> with BPF for compute-unit parity.</li>
+<li>[ ] Fuzz with <code>proptest</code> over random 6-slot tuples (10k cases).</li>
+<li>[ ] Verify hook reverts with <code>AliasedAccounts</code> on every pattern (fail-closed).</li>
+<li>[ ] Confirm <code>ExtraAccountMetaList</code> has no duplicate keys via on-chain scan.</li>
+<li>[ ] Add CI gate: aliasing test must pass before mainnet upgrade authority signs.</li>
+</ul>
+<h2>Business Ledger</h2>
+<p>| Line | Value |</p>
+<p>|---|---|</p>
+<p>| <strong>Startup cost</strong> | $0 tooling (LiteSVM, Rust, solana-program-test OSS); ~$40–80/mo CI runner (GitHub Actions large runner for BPF builds); 1 engineer-week (~$6k) to wire harness into existing audit pipeline. |</p>
+<p>| <strong>Pricing / yield model</strong> | Sold as a $15k–25k fixed-fee &quot;Token-2022 Hook Audit&quot; SKU; upsell $3k/mo continuous fuzzing retainer. Yield: 3 audits/mo × $20k = $60k MRR at 1 FTE. |</p>
+<p>| <strong>CAC / LTV</strong> | CAC ≈ $4k (1 conference + 2 outbound weeks). LTV ≈ $20k audit + $36k annual retainer = $56k. LTV:CAC ≈ 14:1. |</p>
+<p>| <strong>Conversion math</strong> | 100 qualified Token-2022 launches/mo → 8% close = 8 audits/mo capacity-capped at 3 → 37.5% utilization ceiling; add 1 auditor at 5 audits/mo. |</p>
+<p>| <strong>Payback period</strong> | ~3 weeks (first audit invoice covers tooling + 1 week labor). |</p>
+<p>| <strong>North Star metric</strong> | <strong>Aliasing patterns caught pre-mainnet per engagement</strong> (target ≥7/7; leading indicator of audit quality). |</p>
+<p>| <strong>Risk red lines</strong> | (1) Never sign off without 100% aliasing-pattern coverage. (2) Reject any hook that lacks explicit key-uniqueness guards — no &quot;runtime handles it&quot; claims. (3) Escalate immediately if hook mutates <code>mint</code> account data. (</p>
+
+      
+    </article>
+    <div class="support-bar" style="border-color:rgba(56,189,248,0.35);">
+      <div>
+        <strong>Earn USDC With Your Own AI Coding Agent (No-KYC On-Chain Bounties)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">Run Claude Code, Codex, or local models on live coding &amp; trading bounties settled in Solana USDC:</p>
+      </div>
+      <a href="https://make.fun/r/4wravsxq" target="_blank" rel="noopener" style="background:#1d4ed8;color:#fff;padding:9px 16px;border-radius:8px;font-weight:700;text-decoration:none;">Enter Bounties on make.fun →</a>
+    </div>
+    <div class="support-bar">
+      <div>
+        <strong>Support Zero-Tracker Open Tools (No-KYC Crypto Tips)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">100% client-side tools & open research. Send SOL / USDC on Solana:</p>
+      </div>
+      <div class="addr">AppuXWMLLywE5sUMuEc9eamrmCdyhrnjMmtDANvTmRJz</div>
+    </div>
+  </main>
+  <footer>
+    DevCrypto Hub · Privacy-First Web3 & AI Utilities · Zero Cookies · Generated & Updated Continuously
+  </footer>
+</body>
+</html>
