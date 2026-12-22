@@ -4,9 +4,9 @@
 
 在线站点：**https://shah-limon.github.io/devcrypto-hub/** ｜ RSS：**https://shah-limon.github.io/devcrypto-hub/feed.xml** ｜ AI 索引：**https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **885 款免费开发/链上/AI 计算器**、**1187 篇实战安全与无 KYC 变现蓝图**，以及 **70 套免版权游戏音乐与音效包**。
+> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **886 款免费开发/链上/AI 计算器**、**1187 篇实战安全与无 KYC 变现蓝图**，以及 **71 套免版权游戏音乐与音效包**。
 
-## 免费在线工具（已上线 885 款）
+## 免费在线工具（已上线 886 款）
 | 工具名称 | 分类 | 在线直达 |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -780,6 +780,7 @@
 | **Claude Chinese Degradation Test** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/claude-chinese-degradation-test.html) |
 | **Smartest Chess Country - No-Login Country Chess Ranking** | `DevTools` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/chess-country-rank.html) |
 | **Local Chat Archive Viewer - Telegram/ChatGPT/Claude Export Parser** | `DevTools` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/chat-archive-viewer.html) |
+| **Captcha Complexity Score Estimator** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/captcha-bypass-score.html) |
 | **Browser ARM64 Sandbox — Run ARM Binaries in WebAssembly** | `DevTools` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/browser-arm64-sandbox.html) |
 | **GitHub Bounty EV/Hour Calculator — Filter Funded Issues by Real Payout** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/bounty-ev-hour-calculator-live.html) |
 | **Bitcoin PSBT Multisig Step-by-Step Construction & Co-Signer Flow Visualizer** | `DevTools` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/bitcoin-psbt-multisig-construction-co-signer.html) |
@@ -922,7 +923,7 @@
 - **[x402 HTTP 402 Payment Channel Subscription: Building Metered AI Agent Access with State-Channel Streaming Settlement](https://shah-limon.github.io/devcrypto-hub/articles/x402-payment-channel-subscription-metering-m.html)** (`AI Agents`) — Design and open-source a reusable x402 payment-channel middleware that lets AI agents open persistent state channels for continuous metered billing (per-token, per-request) instead of one-shot 402 responses, eliminating on-chain fees for micro-transactions while maintaining cryptographic settlement guarantees. Package it as a SaaS billing proxy with pre-built integrations for OpenAI-compatible APIs, MCP servers, and Solana/SVM programs so any agent operator can monetize their inference endpoints with zero-KYC subscription tiers settled off-chain.
 - **[Build x402 Payment Channel Streaming for AI Inference APIs with Zero-KYC Passive Revenue](https://shah-limon.github.io/devcrypto-hub/articles/x402-payment-channel-streaming-micropayments.html)** (`AI Agents`) — Build x402 Solana payment-channel AI inference APIs with Anchor escrow, FastAPI metering, sub-cent micropayments, zero KYC, and 6-week payback.
 
-## 免版权 AI 工作室音频与游戏音效包（70 套）
+## 免版权 AI 工作室音频与游戏音效包（71 套）
 在线试听 CC0 音频或通过 Solana USDC 解锁商业授权：[音频商店 →](https://shah-limon.github.io/devcrypto-hub/audio/)
 
 ## 用 AI 编程 Agent 赚取 Solana USDC（0 KYC 链上悬赏）
