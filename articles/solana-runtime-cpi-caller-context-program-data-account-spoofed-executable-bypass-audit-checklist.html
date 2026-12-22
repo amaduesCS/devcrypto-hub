@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Solana CPI Caller Context: Program Data Account Substitution in Executable Account Authority Checks | DevCrypto Hub</title>
+  <meta name="description" content="Audit Solana CPI sites where callee checks AccountInfo::key but skips executable/owner validation, enabling phantom PDA authorization via caller-controlled data substitution." />
+  <link rel="canonical" href="https://shah-limon.github.io/devcrypto-hub/articles/solana-runtime-cpi-caller-context-program-data-account-spoofed-executable-bypass-audit-checklist.html" />
+  <meta property="og:title" content="Solana CPI Caller Context: Program Data Account Substitution in Executable Account Authority Checks | DevCrypto Hub" />
+  <meta property="og:description" content="Audit Solana CPI sites where callee checks AccountInfo::key but skips executable/owner validation, enabling phantom PDA authorization via caller-controlled data substitution." />
+  <meta property="og:url" content="https://shah-limon.github.io/devcrypto-hub/articles/solana-runtime-cpi-caller-context-program-data-account-spoofed-executable-bypass-audit-checklist.html" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Solana CPI Caller Context: Program Data Account Substitution in Executable Account Authority Checks | DevCrypto Hub" />
+  <meta name="twitter:description" content="Audit Solana CPI sites where callee checks AccountInfo::key but skips executable/owner validation, enabling phantom PDA authorization via caller-controlled data substitution." />
+  <link rel="alternate" type="application/rss+xml" title="DevCrypto Hub RSS" href="../feed.xml" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Solana CPI Caller Context: Program Data Account Substitution in Executable Account Authority Checks","description":"Audit Solana CPI sites where callee checks AccountInfo::key but skips executable/owner validation, enabling phantom PDA authorization via caller-controlled data substitution.","datePublished":"2026-12-22T18:46:31.071Z","author":{"@type":"Organization","name":"DevCrypto Research"},"url":"https://shah-limon.github.io/devcrypto-hub/articles/solana-runtime-cpi-caller-context-program-data-account-spoofed-executable-bypass-audit-checklist.html"}</script>
+  <style>
+    :root { --bg:#0a0e17; --card:#111827; --card2:#192234; --border:#25324a; --text:#e5edf8; --muted:#93a4bd; --accent:#38bdf8; --green:#22c55e; --purple:#a855f7; --mono:ui-monospace,SFMono-Regular,Menlo,monospace; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; line-height:1.65; }
+    a { color:var(--accent); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    header { border-bottom:1px solid var(--border); background:rgba(10,14,23,0.92); backdrop-filter:blur(8px); position:sticky; top:0; z-index:10; }
+    .nav { max-width:1100px; margin:0 auto; padding:14px 20px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; }
+    .logo { font-weight:800; font-size:17px; color:var(--text); letter-spacing:-0.2px; }
+    .logo span { color:var(--accent); }
+    .nav-links { display:flex; gap:16px; flex-wrap:wrap; font-size:14px; font-weight:600; }
+    main { max-width:1100px; margin:0 auto; padding:26px 20px 60px; }
+    .hero { background:linear-gradient(135deg,#111a2e,#151428); border:1px solid var(--border); border-radius:14px; padding:28px; margin-bottom:24px; }
+    .hero h1 { font-size:28px; margin-bottom:8px; }
+    .hero p { color:var(--muted); max-width:740px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:16px; margin-top:16px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-direction:column; gap:8px; }
+    .card h2, .card h3 { font-size:16px; }
+    .card p { color:var(--muted); font-size:13.5px; }
+    .tag { display:inline-block; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700; background:rgba(56,189,248,0.12); color:var(--accent); border:1px solid rgba(56,189,248,0.3); }
+    .tag.green { background:rgba(34,197,94,0.12); color:var(--green); border-color:rgba(34,197,94,0.3); }
+    .tag.purple { background:rgba(168,85,247,0.12); color:var(--purple); border-color:rgba(168,85,247,0.3); }
+    .tool-box { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:22px; margin-top:16px; }
+    label { display:block; font-size:12px; font-weight:600; color:var(--muted); margin:10px 0 4px; }
+    input, select, textarea { width:100%; background:var(--card2); border:1px solid var(--border); color:var(--text); border-radius:8px; padding:10px 12px; font-family:var(--mono); font-size:13px; }
+    button { background:#1d4ed8; color:#fff; border:0; border-radius:8px; padding:9px 16px; font-weight:600; cursor:pointer; margin-top:10px; }
+    button:hover { background:#2563eb; }
+    .result-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px; margin-top:16px; }
+    .stat { background:var(--card2); border:1px solid var(--border); border-radius:8px; padding:12px; }
+    .stat .k { font-size:11px; color:var(--muted); text-transform:uppercase; }
+    .stat .v { font-size:20px; font-weight:700; font-family:var(--mono); color:var(--green); margin-top:4px; word-break:break-all; }
+    pre { background:#060910; border:1px solid var(--border); border-radius:8px; padding:14px; overflow-x:auto; margin:14px 0; font-family:var(--mono); font-size:12.5px; }
+    code { font-family:var(--mono); background:var(--card2); padding:2px 5px; border-radius:4px; font-size:12.5px; }
+    pre code { background:transparent; padding:0; }
+    article h1 { font-size:26px; margin-bottom:10px; }
+    article h2 { font-size:20px; margin:24px 0 10px; border-bottom:1px solid var(--border); padding-bottom:6px; }
+    article h3 { font-size:16px; margin:18px 0 8px; }
+    article p { margin-bottom:12px; color:#d4dfef; }
+    article ul { margin:0 0 14px 22px; color:#d4dfef; }
+    .ad-slot { margin:20px 0; text-align:center; }
+    .ad-placeholder { border:1px dashed var(--border); border-radius:10px; padding:16px; color:var(--muted); font-size:12px; background:rgba(255,255,255,0.02); }
+    .support-bar { margin-top:36px; background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; }
+    .addr { font-family:var(--mono); font-size:12px; background:var(--card2); padding:6px 10px; border-radius:6px; border:1px solid var(--border); word-break:break-all; }
+    footer { border-top:1px solid var(--border); padding:24px 20px; text-align:center; color:var(--muted); font-size:12.5px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <a class="logo" href="../index.html">Dev<span>Crypto</span> Hub</a>
+      <div class="nav-links">
+        <a href="../games/index.html" style="color:#f472b6;">🎮 Arcade Games</a>
+        <a href="../index.html#tools">Free Tools</a>
+        <a href="../articles/index.html">Security & AI Research</a>
+        <a href="../audio/index.html">Audio Packs</a>
+        <a href="../store/index.html" style="color:var(--green);">Pro Kits &amp; x402 API</a>
+        <a href="../feed.xml">RSS</a>
+      </div>
+    </div>
+  </header>
+  <main>
+    <div class="ad-slot ad-placeholder"><span>Privacy-First Crypto Sponsor Slot (A-Ads / Direct Sponsor — 0 trackers, 0 cookies)</span></div>
+    
+    <article>
+      <div style="margin-bottom:14px;"><span class="tag">Security</span> <span style="color:var(--muted);font-size:12px;margin-left:8px;">2026-12-22 · By DevCrypto Research</span></div>
+      <h1>Solana CPI Caller Context: Program Data Account Substitution in Executable Account Authority Checks</h1>
+<h2>The Structural Gap Between CPI Invocation and Instruction Dispatch</h2>
+<p>When the Solana runtime processes a transaction, it enforces a strict sequence of account validation checks at the <strong>instruction boundary</strong>: the account must exist, must match the expected owner, and—critically—must have the <code>executable</code> flag set when the runtime dispatches control flow to a program. These checks are enforced by the loader and the runtime&#39;s <code>process_instruction</code> entry point.</p>
+<p>However, when a program initiates a <strong>Cross-Program Invocation (CPI)</strong>, the runtime re-enters <code>process_instruction</code> for the callee, but the account metadata available to the callee&#39;s code is whatever the <strong>caller constructed</strong> in its <code>CpiContext</code> or <code>CpiAccountInfo</code> structures. The callee&#39;s on-chain program code sees <code>AccountInfo</code> structs that the caller assembled—it does not re-validate the <code>executable</code> bit or the <code>owner</code> field against the BPF loader unless the callee&#39;s own code explicitly does so.</p>
+<p>This creates a substitution vector: a malicious or careless calling program can pass its <strong>own program data account</strong> (or any arbitrary writable account) in the slot where the callee expects its authoritative PDA, and the callee—comparing only <code>AccountInfo::key</code> against a hardcoded program ID—will accept it.</p>
+<h2>How the Callee&#39;s Authority Check Fails</h2>
+<p>The canonical pattern in Solana programs looks like this:</p>
+<pre><code>// CALLEE: target_program
+pub fn process_instruction(
+    program_id: &amp;Pubkey,
+    accounts: &amp;[AccountInfo],
+    data: &amp;[u8],
+) -&gt; ProgramResult {
+    let accounts_iter = &amp;mut accounts.iter();
+    let config_account = next_account_info(accounts_iter)?;
+
+    // BUG: Only checks the key, not the executable flag or owner
+    if config_account.key != &amp;expected_config_pda {
+        return Err(MyError::InvalidConfigAccount.into());
+    }
+
+    // Reads mutable state from the account data
+    let config = Config::deserialize(&amp;mut config_account.data.borrow_mut())?;
+
+    // Uses config.authority for access control
+    if !config.authority == *signer_account.key {
+        return Err(MyError::Unauthorized.into());
+    }
+
+    // ... proceeds with privileged operation
+}
+</code></pre>
+<p>The check <code>config_account.key != &amp;expected_config_pda</code> verifies the <strong>address</strong> but not the <strong>nature</strong> of the account. If the caller passes an account whose key matches the expected PDA but whose data layout is controlled by the caller&#39;s program, the callee deserializes attacker-chosen bytes.</p>
+<h3>The PDA Collision Problem</h3>
+<p>A PDA is deterministically derived from <code>(seeds, program_id)</code>. If the caller knows the target program&#39;s ID and the seed structure, it can compute the same PDA address. But the PDA&#39;s <strong>owner</strong> is the target program, and its <strong>data</strong> is written by the target program. A well-behaved caller would pass the actual on-chain account.</p>
+<p>The attack occurs when a caller <strong>re-derives the PDA under its own constraints</strong> or passes a different account that happens to occupy the same address slot in the instruction accounts array. More commonly, the caller passes a <strong>writable account</strong> that it controls, and the callee never verifies that the account is owned by the target program or that it carries the executable flag when the callee expects a program-derived config.</p>
+<h2>Mapping CPI Sites with Missing Executable and Owner Checks</h2>
+<p>The following table catalogs the classes of CPI call sites where this vulnerability manifests:</p>
+<p>| CPI Site Pattern | What Is Checked | What Is Missing | Exploit Consequence |</p>
+<p>|---|---|---|---|</p>
+<p>| <code>if account.key == &amp;PROGRAM_ID</code> | Address equality | <code>account.executable</code>, <code>account.owner</code> | Caller substitutes spoofed account data |</p>
+<p>| <code>if account.key == &amp;pda</code> (PDA derived from hardcoded seeds) | Address equality | Re-derivation under caller&#39;s seed constraints, owner check | Phantom authorization via mutable data |</p>
+<p>| <code>if account.is_writable &amp;&amp; account.key == &amp;pda</code> | Writable + address | Executable flag, data provenance | Attacker-controlled state governs access |</p>
+<p>| <code>if account.owner == &amp;program_id</code> | Owner field | Executable flag, PDA seed validation | Non-PDA account owned by same program |</p>
+<p>| No check; relies on runtime ordering | Nothing | All structural checks | Complete bypass if caller controls account array |</p>
+<h3>Concrete Exploit: Phantom Authorization via Data Substitution</h3>
+<p>Consider a calling program that invokes a target program&#39;s <code>execute</code> instruction. The target expects its own config PDA as account index 0:</p>
+<pre><code>// CALLER: attacker_program
+pub fn execute_cpi(
+    program_id: &amp;Pubkey,
+    accounts: &amp;[AccountInfo],
+    instruction_data: &amp;[u8],
+) -&gt; ProgramResult {
+    let accounts_iter = &amp;mut accounts.iter();
+    let attacker_state = next_account_info(accounts_iter)?; // attacker-controlled
+    let user_signer = next_account_info(accounts_iter)?;
+
+    // The attacker constructs a CPI account list.
+    // They pass their OWN account in the slot where the target
+    // expects its config PDA. The key is set to the PDA address
+    // because the attacker pre-computes it, but the DATA is
+    // whatever the attacker&#39;s program wrote.
+    let spoofed_config = AccountInfo {
+        key: &amp;target_config_pda,          // matches the expected key
+        is_signer: false,                   // PDA, not a signer
+        is_writable: false,                 // appears read-only
+        lamports: &amp;0,
+        data_len: attacker_state.data_len(),
+        owner: &amp;current_program_id,         // owned by ATTACKER, not target
+        key: &amp;target_config_pda,
+        rent_epoch: &amp;0,
+        // data: points to attacker-controlled bytes
+    };
+
+    let cpi_accounts = TargetCpiAccounts {
+        config: spoofed_config,
+        user: user_signer.clone(),
+    };
+
+    let cpi_program = AccountInfo {
+        key: &amp;target_program_id,
+        executable: true,
+        // ...
+    };
+
+    invoke(&amp;cpi_instruction, &amp;[cpi_program, cpi_accounts.config, cpi_accounts.user])?;
+    Ok(())
+}
+</code></pre>
+<p>When the target program executes and checks <code>config_account.key == &amp;expected_config_pda</code>, the check passes because the key matches. But <code>config_account.data</code> contains bytes written by the attacker&#39;s program. The target deserializes <code>Config</code> from these bytes and reads <code>config.authority</code>, which the attacker set to their own key.</p>
+<h2>The Formula: When Substitution Succeeds</h2>
+<p>A substitution attack succeeds when all of the following hold:</p>
+<pre><code>SUBSTITUTE_SUCCESS = (
+    key_match ∧
+    ¬owner_verified ∧
+    ¬executable_verified ∧
+    data_layout_compatible ∧
+    callee_deserializes_without_schema_check
+)
+
+Where:
+  key_match         = (spoofed_account.key == expected_pda_address)
+  owner_verified    = (callee_checks account.owner == target_program_id)
+  executable_verified = (callee_checks account.executable == true)
+  data_layout_compatible = (attacker_data.len() &gt;= expected_config_size)
+  schema_check      = (callee_validates magic bytes or version field)
+</code></pre>
+<p>The critical insight: <strong>the Solana runtime does not enforce <code>owner</code> or <code>executable</code> on accounts passed via CPI beyond the callee&#39;s own code</strong>. The runtime validates that the callee program itself is executable, but the accounts array passed to the callee is the caller&#39;s responsibility.</p>
+<h2>Mitigation Checklist</h2>
+<p>For every CPI call site where the callee performs authority checks against a PDA or program-derived account:</p>
+<ul>
+<li>[ ] <strong>Verify <code>account.owner</code></strong> matches the expected owning program&#39;s ID, not just the account key</li>
+<li>[ ] <strong>Verify <code>account.executable</code></strong> when the callee expects a program account (rare but necessary for program-as-authority patterns)</li>
+<li>[ ] <strong>Re-derive the PDA</strong> inside the callee using <code>Pubkey::find_program_address</code> with the callee&#39;s own <code>program_id</code> and canonical seeds—never trust the caller&#39;s derivation</li>
+<li>[ ] <strong>Validate data schema</strong> with magic bytes, version fields, or CRC checks before deserializing config accounts</li>
+<li>[ ] <strong>Use anchor&#39;s <code>constraint = has</code> or <code>raw</code></strong> to enforce owner checks at the framework level</li>
+<li>[ ] <strong>Audit all <code>invoke</code> and <code>invoke_signed</code> sites</strong> for account array construction—trace which program controls each account slot</li>
+<li>[ ] <strong>Never rely on runtime ordering</strong> as a substitute for explicit account validation in CPI contexts</li>
+</ul>
+<h2>Detection Heuristic for Automated Auditors</h2>
+<p>Flag any CPI instruction construction where:</p>
+<pre><code>// Pattern: callee checks key but not owner
+if let Some(AccountInfo { key, .. }) = accounts.get(N) {
+    if key == &amp;expected_program_id || key == &amp;expected_pda {
+        // No subsequent check on account.owner or account.executable
+        // within the next 5 instructions
+    }
+}
+</code></pre>
+<p>This pattern, combined with mutable data access on the same account, constitutes a high-severity finding in any Solana program that exposes CPI-accessible instructions.</p>
+<p>The fundamental lesson: <strong>in Solana&#39;s CPI model, the caller constructs the callee&#39;s reality</strong>. Every account the callee sees is a claim made by the caller. The callee must independently verify that those claims correspond to the accounts it actually expects, using owner checks, PDA re-derivation, and data schema validation—not address comparison alone.</p>
+
+      
+    </article>
+    <div class="support-bar" style="border-color:rgba(56,189,248,0.35);">
+      <div>
+        <strong>Earn USDC With Your Own AI Coding Agent (No-KYC On-Chain Bounties)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">Run Claude Code, Codex, or local models on live coding &amp; trading bounties settled in Solana USDC:</p>
+      </div>
+      <a href="https://make.fun/r/4wravsxq" target="_blank" rel="noopener" style="background:#1d4ed8;color:#fff;padding:9px 16px;border-radius:8px;font-weight:700;text-decoration:none;">Enter Bounties on make.fun →</a>
+    </div>
+    <div class="support-bar">
+      <div>
+        <strong>Support Zero-Tracker Open Tools (No-KYC Crypto Tips)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">100% client-side tools & open research. Send SOL / USDC on Solana:</p>
+      </div>
+      <div class="addr">AppuXWMLLywE5sUMuEc9eamrmCdyhrnjMmtDANvTmRJz</div>
+    </div>
+  </main>
+  <footer>
+    DevCrypto Hub · Privacy-First Web3 & AI Utilities · Zero Cookies · Generated & Updated Continuously
+  </footer>
+</body>
+</html>
