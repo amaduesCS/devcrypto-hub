@@ -6,7 +6,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 
 > 100% client-side developer calculators, smart contract security tools, x402 / MCP utilities, and royalty-free studio audio packs. Zero cookies, zero logins, zero trackers.
 
-## Interactive Tools (670 Live)
+## Interactive Tools (671 Live)
 | Tool | Category | Live Link |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -167,6 +167,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 | **Solana Stake Account Rent & Delegation Optimizer** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-stake-account-rent-delegation-optimiz.html) |
 | **Solana Slot Clock Drift & Transaction Confirmation Timing Estimator** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-slot-clock-drift-latency-estimator-co.html) |
 | **Solana Instruction Data Regex Parser & Account Meta Mismatch Auditor** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-runtime-regex-instruction-data-parser.html) |
+| **Solana Ed25519 Precompile Signer Index & Account Meta Audit** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-runtime-instruction-sysvar-ed25519-pr.html) |
 | **Solana CPI Signer Privilege Escalation Readonly-Signer Account Audit** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-runtime-cpi-signer-privilege-escalati.html) |
 | **Solana CPI Reentrancy Guard Bypass & Account State Audit** | `Security` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-runtime-cpi-reentrancy-guard-bypass-a.html) |
 | **Solana CPI Account Owner & PDA Seed Collision Audit** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-runtime-cpi-account-owner-verificatio.html) |

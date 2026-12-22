@@ -4,9 +4,9 @@
 
 라이브 사이트: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah-limon.github.io/devcrypto-hub/feed.xml** | AI 인덱스: **https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% 브라우저 로컬 실행 · 로그인/쿠키 없음. **670개 개발자 유틸리티**, **855개 보안·AI 수익화 가이드**, **29개 로열티 프리 오디오 팩** 무료 제공.
+> 100% 브라우저 로컬 실행 · 로그인/쿠키 없음. **671개 개발자 유틸리티**, **855개 보안·AI 수익화 가이드**, **29개 로열티 프리 오디오 팩** 무료 제공.
 
-## 무료 온라인 도구 (670개 라이브)
+## 무료 온라인 도구 (671개 라이브)
 - **[Solana Lamports, SOL & Priority Fee Calculator](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html)** (`Solana`) — Convert SOL to Lamports, estimate Solana compute unit priority fees in micro-lamports, and calculate USD cost instantly.
 - **[EVM Wei / Gwei / ETH & Gas Cost Calculator](https://shah-limon.github.io/devcrypto-hub/tools/evm-gas-calculator.html)** (`EVM / Solidity`) — Convert Wei, Gwei, and ETH accurately and estimate EIP-1559 Ethereum, Base, and Arbitrum transaction gas costs.
 - **[DeFi Impermanent Loss & APY/APR Compounding Calculator](https://shah-limon.github.io/devcrypto-hub/tools/defi-il-calculator.html)** (`DeFi Math`) — Simulate Uniswap v2/v3 / Raydium 50-50 liquidity pool impermanent loss vs HODL and compute exact daily compounding APY.
@@ -165,6 +165,7 @@
 - **[Solana Stake Account Rent & Delegation Optimizer](https://shah-limon.github.io/devcrypto-hub/tools/solana-stake-account-rent-delegation-optimiz.html)** (`Solana`) — Calculate optimal SOL stake amounts, rent-exemption minimums, and delegate activation timelines for Solana stake accounts with Token-2022 native stake support.
 - **[Solana Slot Clock Drift & Transaction Confirmation Timing Estimator](https://shah-limon.github.io/devcrypto-hub/tools/solana-slot-clock-drift-latency-estimator-co.html)** (`Solana`) — Client-side calculator that estimates Solana transaction inclusion time by combining local clock drift, cluster slot time, priority fee tiers, and ledger commitment levels to predict real confirmation latency.
 - **[Solana Instruction Data Regex Parser & Account Meta Mismatch Auditor](https://shah-limon.github.io/devcrypto-hub/tools/solana-runtime-regex-instruction-data-parser.html)** (`Solana`) — Parse Solana instruction data with safe client-side regex rules and flag account-meta mismatches, writable/signer inconsistencies, and CPI data-offset parsing hazards.
+- **[Solana Ed25519 Precompile Signer Index & Account Meta Audit](https://shah-limon.github.io/devcrypto-hub/tools/solana-runtime-instruction-sysvar-ed25519-pr.html)** (`Solana`) — Audit Solana transaction account meta ordering and Ed25519 precompile instruction signer index offsets to detect signer verification bypasses and account index misalignments.
 - **[Solana CPI Signer Privilege Escalation Readonly-Signer Account Audit](https://shah-limon.github.io/devcrypto-hub/tools/solana-runtime-cpi-signer-privilege-escalati.html)** (`Solana`) — Audit whether a Solana program's CPI invocations can escalate signer privileges on read-only signer accounts through account-meta merging and duplicate account keys.
 - **[Solana CPI Reentrancy Guard Bypass & Account State Audit](https://shah-limon.github.io/devcrypto-hub/tools/solana-runtime-cpi-reentrancy-guard-bypass-a.html)** (`Security`) — Detect CPI reentrancy guard bypasses where a program's mutable account state can be re-entered mid-instruction before guards commit, enabling double-spend or stale-read corruption.
 - **[Solana CPI Account Owner & PDA Seed Collision Audit](https://shah-limon.github.io/devcrypto-hub/tools/solana-runtime-cpi-account-owner-verificatio.html)** (`Solana`) — Detect missing owner checks, unvalidated PDA seeds, and account substitution risks in Solana CPI account lists client-side.
