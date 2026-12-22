@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Solana CPI Instruction Data Serialization: Borsh Length-Prefix Overflow and Cross-Program Desync Audit Checklist | DevCrypto Hub</title>
+  <meta name="description" content="Audit Solana CPI Borsh serialization mismatches (u64/u32 length prefixes, trailing bytes) that let attackers control callee-parsed fields beyond payload boundaries." />
+  <link rel="canonical" href="https://shah-limon.github.io/devcrypto-hub/articles/solana-runtime-cpi-instruction-data-serialization-borsh-length-prefix-overflow-cross-program-parse-audit-checklist.html" />
+  <meta property="og:title" content="Solana CPI Instruction Data Serialization: Borsh Length-Prefix Overflow and Cross-Program Desync Audit Checklist | DevCrypto Hub" />
+  <meta property="og:description" content="Audit Solana CPI Borsh serialization mismatches (u64/u32 length prefixes, trailing bytes) that let attackers control callee-parsed fields beyond payload boundaries." />
+  <meta property="og:url" content="https://shah-limon.github.io/devcrypto-hub/articles/solana-runtime-cpi-instruction-data-serialization-borsh-length-prefix-overflow-cross-program-parse-audit-checklist.html" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Solana CPI Instruction Data Serialization: Borsh Length-Prefix Overflow and Cross-Program Desync Audit Checklist | DevCrypto Hub" />
+  <meta name="twitter:description" content="Audit Solana CPI Borsh serialization mismatches (u64/u32 length prefixes, trailing bytes) that let attackers control callee-parsed fields beyond payload boundaries." />
+  <link rel="alternate" type="application/rss+xml" title="DevCrypto Hub RSS" href="../feed.xml" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Solana CPI Instruction Data Serialization: Borsh Length-Prefix Overflow and Cross-Program Desync Audit Checklist","description":"Audit Solana CPI Borsh serialization mismatches (u64/u32 length prefixes, trailing bytes) that let attackers control callee-parsed fields beyond payload boundaries.","datePublished":"2026-12-22T07:10:34.777Z","author":{"@type":"Organization","name":"DevCrypto Research"},"url":"https://shah-limon.github.io/devcrypto-hub/articles/solana-runtime-cpi-instruction-data-serialization-borsh-length-prefix-overflow-cross-program-parse-audit-checklist.html"}</script>
+  <style>
+    :root { --bg:#0a0e17; --card:#111827; --card2:#192234; --border:#25324a; --text:#e5edf8; --muted:#93a4bd; --accent:#38bdf8; --green:#22c55e; --purple:#a855f7; --mono:ui-monospace,SFMono-Regular,Menlo,monospace; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; line-height:1.65; }
+    a { color:var(--accent); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    header { border-bottom:1px solid var(--border); background:rgba(10,14,23,0.92); backdrop-filter:blur(8px); position:sticky; top:0; z-index:10; }
+    .nav { max-width:1100px; margin:0 auto; padding:14px 20px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; }
+    .logo { font-weight:800; font-size:17px; color:var(--text); letter-spacing:-0.2px; }
+    .logo span { color:var(--accent); }
+    .nav-links { display:flex; gap:16px; flex-wrap:wrap; font-size:14px; font-weight:600; }
+    main { max-width:1100px; margin:0 auto; padding:26px 20px 60px; }
+    .hero { background:linear-gradient(135deg,#111a2e,#151428); border:1px solid var(--border); border-radius:14px; padding:28px; margin-bottom:24px; }
+    .hero h1 { font-size:28px; margin-bottom:8px; }
+    .hero p { color:var(--muted); max-width:740px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:16px; margin-top:16px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-direction:column; gap:8px; }
+    .card h2, .card h3 { font-size:16px; }
+    .card p { color:var(--muted); font-size:13.5px; }
+    .tag { display:inline-block; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700; background:rgba(56,189,248,0.12); color:var(--accent); border:1px solid rgba(56,189,248,0.3); }
+    .tag.green { background:rgba(34,197,94,0.12); color:var(--green); border-color:rgba(34,197,94,0.3); }
+    .tag.purple { background:rgba(168,85,247,0.12); color:var(--purple); border-color:rgba(168,85,247,0.3); }
+    .tool-box { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:22px; margin-top:16px; }
+    label { display:block; font-size:12px; font-weight:600; color:var(--muted); margin:10px 0 4px; }
+    input, select, textarea { width:100%; background:var(--card2); border:1px solid var(--border); color:var(--text); border-radius:8px; padding:10px 12px; font-family:var(--mono); font-size:13px; }
+    button { background:#1d4ed8; color:#fff; border:0; border-radius:8px; padding:9px 16px; font-weight:600; cursor:pointer; margin-top:10px; }
+    button:hover { background:#2563eb; }
+    .result-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px; margin-top:16px; }
+    .stat { background:var(--card2); border:1px solid var(--border); border-radius:8px; padding:12px; }
+    .stat .k { font-size:11px; color:var(--muted); text-transform:uppercase; }
+    .stat .v { font-size:20px; font-weight:700; font-family:var(--mono); color:var(--green); margin-top:4px; word-break:break-all; }
+    pre { background:#060910; border:1px solid var(--border); border-radius:8px; padding:14px; overflow-x:auto; margin:14px 0; font-family:var(--mono); font-size:12.5px; }
+    code { font-family:var(--mono); background:var(--card2); padding:2px 5px; border-radius:4px; font-size:12.5px; }
+    pre code { background:transparent; padding:0; }
+    article h1 { font-size:26px; margin-bottom:10px; }
+    article h2 { font-size:20px; margin:24px 0 10px; border-bottom:1px solid var(--border); padding-bottom:6px; }
+    article h3 { font-size:16px; margin:18px 0 8px; }
+    article p { margin-bottom:12px; color:#d4dfef; }
+    article ul { margin:0 0 14px 22px; color:#d4dfef; }
+    .ad-slot { margin:20px 0; text-align:center; }
+    .ad-placeholder { border:1px dashed var(--border); border-radius:10px; padding:16px; color:var(--muted); font-size:12px; background:rgba(255,255,255,0.02); }
+    .support-bar { margin-top:36px; background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; }
+    .addr { font-family:var(--mono); font-size:12px; background:var(--card2); padding:6px 10px; border-radius:6px; border:1px solid var(--border); word-break:break-all; }
+    footer { border-top:1px solid var(--border); padding:24px 20px; text-align:center; color:var(--muted); font-size:12.5px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <a class="logo" href="../index.html">Dev<span>Crypto</span> Hub</a>
+      <div class="nav-links">
+        <a href="../index.html#tools">Free Tools</a>
+        <a href="../articles/index.html">Security & AI Research</a>
+        <a href="../audio/index.html">Audio Packs</a>
+        <a href="../store/index.html" style="color:var(--green);">Pro Kits &amp; x402 API</a>
+        <a href="../feed.xml">RSS</a>
+      </div>
+    </div>
+  </header>
+  <main>
+    <div class="ad-slot ad-placeholder"><span>Privacy-First Crypto Sponsor Slot (A-Ads / Direct Sponsor — 0 trackers, 0 cookies)</span></div>
+    
+    <article>
+      <div style="margin-bottom:14px;"><span class="tag">Security</span> <span style="color:var(--muted);font-size:12px;margin-left:8px;">2026-12-22 · By DevCrypto Research</span></div>
+      <h1>Solana CPI Instruction Data Serialization: Borsh Length-Prefix Overflow and Cross-Program Desync Audit Checklist</h1>
+<h2>The Core Problem: Silent Deserialization Desync Across CPI Boundaries</h2>
+<p>When a Solana program invokes another program via CPI, the instruction data buffer is the sole communication channel. If the caller serializes with one Borsh schema and the callee deserializes with a different schema—whether due to integer width mismatches, optional field encoding differences, or trailing-byte padding—the callee will silently consume bytes beyond the intended payload boundary. These bytes are attacker-controlled if the transaction is constructed by an untrusted user.</p>
+<p>This is not a theoretical edge case. Borsh&#39;s variable-length encoding for <code>Vec&lt;T&gt;</code> and <code>String</code> uses a 4-byte little-endian length prefix (<code>u32</code>). If a caller constructs a field as <code>u64</code> (8 bytes) but the callee expects <code>u32</code> (4 bytes), every subsequent field shifts by 4 bytes. The callee reads attacker-controlled data as legitimate parameters—amounts, addresses, discriminators—all without error.</p>
+<h2>How Borsh Length-Prefix Encoding Creates Overflow Windows</h2>
+<p>Borsh encodes dynamic collections as:</p>
+<pre><code>[length_prefix: u32 LE][element_0][element_1]...[element_n]
+</code></pre>
+<p>The <code>u32</code> length prefix occupies exactly 4 bytes. Consider a mismatch scenario:</p>
+<pre><code>// Caller (Program A) - serializes with u64 length
+#[derive(BorshSerialize)]
+struct CallerInstruction {
+    amount: u64,           // 8 bytes
+    recipient: [u8; 32],   // 32 bytes
+    memo: String,          // 4-byte len prefix + UTF-8 bytes
+}
+
+// Callee (Program B) - deserializes with u32 length  
+#[derive(BorshDeserialize)]
+struct CalleeInstruction {
+    amount: u32,           // 4 bytes  &lt;-- MISMATCH
+    recipient: [u8; 32],
+    memo: String,
+}
+</code></pre>
+<p>When <code>CallerInstruction</code> is serialized, the <code>memo</code> field&#39;s length prefix starts at byte offset <code>8 + 32 = 40</code>. But <code>CalleeInstruction</code> expects it at offset <code>4 + 32 = 36</code>. The 4-byte delta means the callee reads the upper 4 bytes of <code>amount</code> as part of <code>recipient</code>, cascading misalignment through all subsequent fields.</p>
+<h2>Anchor&#39;s Auto-Generated CPI Constraints and Their Blind Spots</h2>
+<p>Anchor generates <code>#[derive(CPIState)]</code> and instruction discriminators that provide type-safe CPI invocation through <code>CpiContext</code>. However, these constraints break down in specific scenarios:</p>
+<p>1. <strong>Manual <code>Instruction</code> construction</strong> — When developers bypass Anchor&#39;s <code>CpiContext</code> and construct <code>solana_program::instruction::Instruction</code> directly with raw Borsh-serialized data.</p>
+<p>2. <strong>Cross-version program upgrades</strong> — Program A is upgraded with new fields but still invokes Program B&#39;s old schema (or vice versa).</p>
+<p>3. <strong>Third-party program CPI</strong> — Invoking a program not built with Anchor, where the serialization schema is inferred from documentation rather than shared types.</p>
+<pre><code>// Vulnerable pattern: manual instruction data construction
+fn transfer_via_cpi(ctx: CpiContext&lt;&#39;_, &#39;_, &#39;_, &#39;_, Transfer&gt;) -&gt; Result&lt;()&gt; {
+    let data = bincode::serialize(&amp;ManualPayload {
+        amount: ctx.amount,
+        destination: ctx.accounts.to.key(),
+        // Extra field not expected by target program
+        nonce: 42u64,
+    })?;
+
+    let ix = Instruction {
+        program_id: ctx.program.key(),
+        accounts: ctx.accounts.to_account_metas(None),
+        data, // Callee parses beyond `destination`, reads `nonce` as next field
+    };
+
+    invoke_signed(&amp;ix, &amp;[ctx.program.to_account_infos()], &amp;seeds)?;
+    Ok(())
+}
+</code></pre>
+<h2>Zero-Length and Truncated Payload Bypass</h2>
+<p>When <code>instruction.data</code> is empty (<code>vec![]</code>), Anchor&#39;s <code>#[account(init)]</code> and <code>#[access_control]</code> macros that rely on <code>InstructionData</code> deserialization will panic with a deserialization error—this is safe. However, if the target program uses manual <code>try_deserialize</code> with a fallback:</p>
+<pre><code>// Callee program entrypoint
+pub fn process(instruction_data: &amp;[u8], accounts: &amp;[AccountInfo]) -&gt; Result&lt;()&gt; {
+    let params = Params::try_from_slice(instruction_data)
+        .unwrap_or(Params::default()); // &lt;-- DANGEROUS FALLBACK
+    
+    match params.action {
+        Action::Withdraw =&gt; withdraw(params.amount, accounts)?,
+        // ...
+    }
+}
+</code></pre>
+<p>A zero-length payload deserializes to <code>Params::default()</code>, which may set <code>amount</code> to zero or <code>action</code> to a benign variant. But if the default is non-trivial—or if the program uses <code>unwrap_or_else</code> with attacker-influenced state—the bypass becomes exploitable.</p>
+<h2>Systematic Audit Checklist</h2>
+<p>| Check | Verification Method | Risk if Failed |</p>
+<p>|-------|-------------------|----------------|</p>
+<p>| Integer width consistency | Compare <code>#[derive(BorshSerialize)]</code> structs on both sides; verify field widths match byte-for-byte | Field misalignment, attacker-controlled reads |</p>
+<p>| Vec/String length prefix width | Confirm both sides use <code>u32</code> (Borsh standard); flag any <code>u64</code> length encoding | 4-byte overflow into subsequent fields |</p>
+<p>| Optional field encoding | Verify <code>Option&lt;T&gt;</code> uses Borsh&#39;s 1-byte discriminant consistently | 1-byte shift for all subsequent fields |</p>
+<p>| Enum variant ordering | Confirm enum discriminants match (Borsh uses variant index as u32) | Wrong variant parsed, logic bypass |</p>
+<p>| Trailing bytes after expected payload | Calculate <code>expected_len</code> and assert <code>instruction_data.len() == expected_len</code> | Silent consumption of attacker bytes |</p>
+<p>| Zero-length data handling | Verify callee rejects empty <code>instruction_data</code> with explicit error | Default-value exploitation |</p>
+<p>| Anchor discriminator presence | Confirm 8-byte SHA-256 discriminator is first 8 bytes of data | Callee reads discriminator as field data |</p>
+<p>| CPI account seeds consistency | Verify <code>invoke_signed</code> seeds match callee&#39;s PDA derivation | Wrong account passed, state corruption |</p>
+<h2>Verification Methodology</h2>
+<p>For every <code>invoke_signed</code> or <code>invoke</code> call site in the audited program:</p>
+<p>1. <strong>Extract the serialized instruction data</strong> by tracing the <code>BorshSerialize</code> implementation or Anchor&#39;s <code>InstructionData</code> derivation.</p>
+<p>2. <strong>Compute the expected byte layout</strong> as a flat table of <code>(offset, width, field_name)</code>.</p>
+<p>3. <strong>Obtain the callee&#39;s deserialization schema</strong> from its source, IDL, or on-chain introspection.</p>
+<p>4. <strong>Diff the two layouts</strong> — any width mismatch or offset delta is a desync vulnerability.</p>
+<p>5. <strong>Fuzz boundary cases</strong>: empty data, data shorter than expected, data with trailing zeros.</p>
+<pre><code>// Audit helper: verify serialized length matches expected schema
+fn assert_instruction_data_length(data: &amp;[u8], expected_len: usize) {
+    if data.len() != expected_len {
+        msg!(&quot;CPI DATA LENGTH MISMATCH: got {}, expected {}&quot;, data.len(), expected_len);
+        // In production: return Err(ErrorCode::DesyncDetected);
+    }
+    // Also verify no trailing bytes beyond last known field
+    let consumed = compute_borsh_field_size(data);
+    assert_eq!(consumed, data.len(), &quot;Trailing bytes detected in CPI payload&quot;);
+}
+</code></pre>
+<h2>Key Takeaways</h2>
+<ul>
+<li><strong>Never assume shared types.</strong> Even if both programs use the same Rust crate, version skew in deployment creates desync.</li>
+<li><strong>Borsh is not self-describing.</strong> There is no schema version byte. A single field width change silently corrupts all subsequent reads.</li>
+<li><strong>Anchor&#39;s type safety only applies within its CPI abstraction.</strong> Manual <code>Instruction</code> construction reverts to raw byte serialization with no compile-time guarantees.</li>
+<li><strong>Always validate instruction data length</strong> at the callee boundary before deserialization. A length check is cheap and eliminates the entire class of trailing-byte attacks.</li>
+</ul>
+
+      
+    </article>
+    <div class="support-bar" style="border-color:rgba(56,189,248,0.35);">
+      <div>
+        <strong>Earn USDC With Your Own AI Coding Agent (No-KYC On-Chain Bounties)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">Run Claude Code, Codex, or local models on live coding &amp; trading bounties settled in Solana USDC:</p>
+      </div>
+      <a href="https://make.fun/r/4wravsxq" target="_blank" rel="noopener" style="background:#1d4ed8;color:#fff;padding:9px 16px;border-radius:8px;font-weight:700;text-decoration:none;">Enter Bounties on make.fun →</a>
+    </div>
+    <div class="support-bar">
+      <div>
+        <strong>Support Zero-Tracker Open Tools (No-KYC Crypto Tips)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">100% client-side tools & open research. Send SOL / USDC on Solana:</p>
+      </div>
+      <div class="addr">AppuXWMLLywE5sUMuEc9eamrmCdyhrnjMmtDANvTmRJz</div>
+    </div>
+  </main>
+  <footer>
+    DevCrypto Hub · Privacy-First Web3 & AI Utilities · Zero Cookies · Generated & Updated Continuously
+  </footer>
+</body>
+</html>
