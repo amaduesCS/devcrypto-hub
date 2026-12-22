@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Solana CPI Cross-Program Token Account Owner Mismatch: Transfer Authority Bypass via Stale Owner Discriminator in Delegated Token-2022 Accounts | DevCrypto Hub</title>
+  <meta name="description" content="Deep-dive into Solana Token-2022 CPI owner mismatch exploits — covers three desync windows, stale discriminator reads, and Anchor mitigation patterns." />
+  <link rel="canonical" href="https://shah-limon.github.io/devcrypto-hub/articles/solana-runtime-cpi-cross-program-token-account-owner-transfer-authority-bypass-audit-checklist.html" />
+  <meta property="og:title" content="Solana CPI Cross-Program Token Account Owner Mismatch: Transfer Authority Bypass via Stale Owner Discriminator in Delegated Token-2022 Accounts | DevCrypto Hub" />
+  <meta property="og:description" content="Deep-dive into Solana Token-2022 CPI owner mismatch exploits — covers three desync windows, stale discriminator reads, and Anchor mitigation patterns." />
+  <meta property="og:url" content="https://shah-limon.github.io/devcrypto-hub/articles/solana-runtime-cpi-cross-program-token-account-owner-transfer-authority-bypass-audit-checklist.html" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Solana CPI Cross-Program Token Account Owner Mismatch: Transfer Authority Bypass via Stale Owner Discriminator in Delegated Token-2022 Accounts | DevCrypto Hub" />
+  <meta name="twitter:description" content="Deep-dive into Solana Token-2022 CPI owner mismatch exploits — covers three desync windows, stale discriminator reads, and Anchor mitigation patterns." />
+  <link rel="alternate" type="application/rss+xml" title="DevCrypto Hub RSS" href="../feed.xml" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Solana CPI Cross-Program Token Account Owner Mismatch: Transfer Authority Bypass via Stale Owner Discriminator in Delegated Token-2022 Accounts","description":"Deep-dive into Solana Token-2022 CPI owner mismatch exploits — covers three desync windows, stale discriminator reads, and Anchor mitigation patterns.","datePublished":"2026-12-22T12:18:25.705Z","author":{"@type":"Organization","name":"DevCrypto Research"},"url":"https://shah-limon.github.io/devcrypto-hub/articles/solana-runtime-cpi-cross-program-token-account-owner-transfer-authority-bypass-audit-checklist.html"}</script>
+  <style>
+    :root { --bg:#0a0e17; --card:#111827; --card2:#192234; --border:#25324a; --text:#e5edf8; --muted:#93a4bd; --accent:#38bdf8; --green:#22c55e; --purple:#a855f7; --mono:ui-monospace,SFMono-Regular,Menlo,monospace; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; line-height:1.65; }
+    a { color:var(--accent); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    header { border-bottom:1px solid var(--border); background:rgba(10,14,23,0.92); backdrop-filter:blur(8px); position:sticky; top:0; z-index:10; }
+    .nav { max-width:1100px; margin:0 auto; padding:14px 20px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; }
+    .logo { font-weight:800; font-size:17px; color:var(--text); letter-spacing:-0.2px; }
+    .logo span { color:var(--accent); }
+    .nav-links { display:flex; gap:16px; flex-wrap:wrap; font-size:14px; font-weight:600; }
+    main { max-width:1100px; margin:0 auto; padding:26px 20px 60px; }
+    .hero { background:linear-gradient(135deg,#111a2e,#151428); border:1px solid var(--border); border-radius:14px; padding:28px; margin-bottom:24px; }
+    .hero h1 { font-size:28px; margin-bottom:8px; }
+    .hero p { color:var(--muted); max-width:740px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:16px; margin-top:16px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-direction:column; gap:8px; }
+    .card h2, .card h3 { font-size:16px; }
+    .card p { color:var(--muted); font-size:13.5px; }
+    .tag { display:inline-block; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700; background:rgba(56,189,248,0.12); color:var(--accent); border:1px solid rgba(56,189,248,0.3); }
+    .tag.green { background:rgba(34,197,94,0.12); color:var(--green); border-color:rgba(34,197,94,0.3); }
+    .tag.purple { background:rgba(168,85,247,0.12); color:var(--purple); border-color:rgba(168,85,247,0.3); }
+    .tool-box { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:22px; margin-top:16px; }
+    label { display:block; font-size:12px; font-weight:600; color:var(--muted); margin:10px 0 4px; }
+    input, select, textarea { width:100%; background:var(--card2); border:1px solid var(--border); color:var(--text); border-radius:8px; padding:10px 12px; font-family:var(--mono); font-size:13px; }
+    button { background:#1d4ed8; color:#fff; border:0; border-radius:8px; padding:9px 16px; font-weight:600; cursor:pointer; margin-top:10px; }
+    button:hover { background:#2563eb; }
+    .result-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px; margin-top:16px; }
+    .stat { background:var(--card2); border:1px solid var(--border); border-radius:8px; padding:12px; }
+    .stat .k { font-size:11px; color:var(--muted); text-transform:uppercase; }
+    .stat .v { font-size:20px; font-weight:700; font-family:var(--mono); color:var(--green); margin-top:4px; word-break:break-all; }
+    pre { background:#060910; border:1px solid var(--border); border-radius:8px; padding:14px; overflow-x:auto; margin:14px 0; font-family:var(--mono); font-size:12.5px; }
+    code { font-family:var(--mono); background:var(--card2); padding:2px 5px; border-radius:4px; font-size:12.5px; }
+    pre code { background:transparent; padding:0; }
+    article h1 { font-size:26px; margin-bottom:10px; }
+    article h2 { font-size:20px; margin:24px 0 10px; border-bottom:1px solid var(--border); padding-bottom:6px; }
+    article h3 { font-size:16px; margin:18px 0 8px; }
+    article p { margin-bottom:12px; color:#d4dfef; }
+    article ul { margin:0 0 14px 22px; color:#d4dfef; }
+    .ad-slot { margin:20px 0; text-align:center; }
+    .ad-placeholder { border:1px dashed var(--border); border-radius:10px; padding:16px; color:var(--muted); font-size:12px; background:rgba(255,255,255,0.02); }
+    .support-bar { margin-top:36px; background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; }
+    .addr { font-family:var(--mono); font-size:12px; background:var(--card2); padding:6px 10px; border-radius:6px; border:1px solid var(--border); word-break:break-all; }
+    footer { border-top:1px solid var(--border); padding:24px 20px; text-align:center; color:var(--muted); font-size:12.5px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <a class="logo" href="../index.html">Dev<span>Crypto</span> Hub</a>
+      <div class="nav-links">
+        <a href="../games/index.html" style="color:#f472b6;">🎮 Arcade Games</a>
+        <a href="../index.html#tools">Free Tools</a>
+        <a href="../articles/index.html">Security & AI Research</a>
+        <a href="../audio/index.html">Audio Packs</a>
+        <a href="../store/index.html" style="color:var(--green);">Pro Kits &amp; x402 API</a>
+        <a href="../feed.xml">RSS</a>
+      </div>
+    </div>
+  </header>
+  <main>
+    <div class="ad-slot ad-placeholder"><span>Privacy-First Crypto Sponsor Slot (A-Ads / Direct Sponsor — 0 trackers, 0 cookies)</span></div>
+    
+    <article>
+      <div style="margin-bottom:14px;"><span class="tag">Solana</span> <span style="color:var(--muted);font-size:12px;margin-left:8px;">2026-12-22 · By DevCrypto Research</span></div>
+      <h1>Solana CPI Cross-Program Token Account Owner Mismatch: Transfer Authority Bypass via Stale Owner Discriminator in Delegated Token-2022 Accounts</h1>
+<h2>The Core Desynchronization Problem</h2>
+<p>When a Solana program invokes Token-2022 transfer via CPI, the runtime enforces that the <strong>signer</strong> of the transfer matches the <code>owner</code> field of the source token account at the moment the Token-2022 program&#39;s instruction handler executes. The vulnerability surface emerges when an upstream instruction in the same transaction <strong>reassigns ownership</strong> of that token account between the point your program reads the owner and the point the CPI actually executes.</p>
+<p>This is not a theoretical race condition on a single-threaded runtime. It is a <strong>logical ordering bug</strong> in how programs compose instructions, particularly when using Anchor&#39;s <code>CpiState</code> or manual <code>Cpi::new()</code> patterns that cache account data before invoking downstream programs.</p>
+<h2>Why Token-2022 Amplifies the Risk</h2>
+<p>Token-2022 introduces extensions—transfer hooks, permanent delegates, transfer fees—that add <strong>additional state mutation paths</strong> during token transfers. A transfer hook can reassign ownership as a side effect of the transfer itself. Combined with CPI, this creates a scenario where:</p>
+<p>1. Program A reads token account state (owner = Alice)</p>
+<p>2. Program A constructs a CPI to Token-2022 <code>transfer_checked</code></p>
+<p>3. The transfer hook fires mid-execution and reassigns the account to Bob</p>
+<p>4. The original authority check passes against Alice&#39;s signature, but the account now belongs to Bob</p>
+<p>The SPL Token-2022 program validates the owner field from the <strong>account info passed into the CPI context</strong>, not from a fresh syscall read. If your program passes a stale <code>AccountInfo</code> that was deserialized before the ownership change, the discriminator check operates on outdated bytes.</p>
+<h2>The Three Desync Windows</h2>
+<h3>Window 1: Pre-CPI Owner Read</h3>
+<p>Your Anchor instruction handler reads the token account&#39;s owner field to validate authority <strong>before</strong> invoking the CPI. If an earlier instruction in the same transaction (or a prior CPI in the same handler) reassigns the account, your cached owner is stale.</p>
+<pre><code>// VULNERABLE: owner read cached before upstream reassignment
+pub fn execute_transfer(ctx: Context&lt;ExecuteTransfer&gt;) -&gt; Result&lt;()&gt; {
+    // Reads owner from serialized account data at this point
+    let token_account = &amp;ctx.accounts.source_token_account;
+    let current_owner = token_account.owner; // STALE if reassigned earlier
+
+    // Authority check passes against old owner
+    require!(
+        current_owner == ctx.accounts.authority.key(),
+        ErrorCode::WrongOwner
+    );
+
+    // CPI executes — Token-2022 may see different state
+    let cpi_program = ctx.accounts.token_program.to_account_info();
+    let cpi_accounts = token::TransferChecked {
+        from: ctx.accounts.source_token_account.to_account_info(),
+        to: ctx.accounts.dest_token_account.to_account_info(),
+        authority: ctx.accounts.authority.to_account_info(),
+        mint: ctx.accounts.mint.to_account_info(),
+    };
+    token::Cpi::new(cpi_program, cpi_accounts)
+        .invoke(&amp;ctx.remaining_accounts)?;
+    Ok(())
+}
+</code></pre>
+<h3>Window 2: Mid-CPI Realloc and Extension Mutation</h3>
+<p>Token-2022&#39;s <code>initialize_account</code> or extension-dependent instructions can trigger a <strong>realloc</strong> of the token account&#39;s data buffer. If your program holds a reference to the pre-realloc <code>AccountInfo</code> and the CPI causes a reallocation that changes the owner field (via a close-and-reopen pattern in a custom program), the original buffer bytes are stale.</p>
+<pre><code>// The account data layout for Token-2022 with extensions:
+// [owner: 32][mint: 32][amount: u64][state: 1][is_native: 1][extension_data...]
+//
+// If realloc shifts extension_data offset, the owner field position
+// remains stable BUT the total account length changes, which can
+// cause Anchor&#39;s IDL deserialization to read garbage if the
+// discriminator offset assumption is violated.
+
+fn validate_owner_discriminator(account_data: &amp;[u8], expected_owner: &amp;Pubkey) -&gt; bool {
+    // Token-2022 owner is at bytes [0..32] of the account data
+    // This is ONLY valid if the account hasn&#39;t been reallocated
+    // with a different layout (e.g., after extension initialization)
+    let owner_bytes = &amp;account_data[0..32];
+    owner_bytes == expected_owner.as_ref()
+}
+</code></pre>
+<h3>Window 3: Post-CPI State Commit (Read-After-Write Violation)</h3>
+<p>After the CPI completes, your program reads the token account state again for post-conditions (e.g., verifying final balance). If the transfer hook reassigned ownership during the CPI, your post-condition check operates on the <strong>new</strong> owner while your pre-condition validated the <strong>old</strong> owner. This creates an inconsistency where your program&#39;s internal accounting references the wrong authority.</p>
+<h2>Detection Checklist for Stale Owner Discriminator Reads</h2>
+<p>| Check | Description | Severity |</p>
+<p>|-------|-------------|----------|</p>
+<p>| <strong>C1</strong> | Does the handler read <code>token_account.owner</code> before all upstream CPIs complete? | Critical |</p>
+<p>| <strong>C2</strong> | Are any upstream instructions capable of reassigning token account ownership (transfer hooks, delegate changes, account closes)? | Critical |</p>
+<p>| <strong>C3</strong> | Does the CPI pass <code>AccountInfo</code> by reference without re-serializing after prior mutations? | High |</p>
+<p>| <strong>C4</strong> | Is <code>token_program</code> set to Token-2022 (not legacy SPL Token) with extensions that mutate owner mid-transfer? | High |</p>
+<p>| <strong>C5</strong> | Does the program use <code>ctx.accounts.token_account.reload()</code> or re-fetch account data after each CPI boundary? | Medium |</p>
+<p>| <strong>C6</strong> | Are PDA-derived token accounts used, and can the PDA seed derivation depend on the owner field? | Medium |</p>
+<p>| <strong>C7</strong> | Does the Anchor <code>#[account(mut)]</code> constraint list include the source token account for all relevant paths? | Medium |</p>
+<h2>Secure Pattern: Re-Read Owner at CPI Boundary</h2>
+<p>The fix is to <strong>never cache the owner discriminator across CPI boundaries</strong>. Re-read from the account&#39;s data buffer immediately before constructing the CPI context:</p>
+<pre><code>// SECURE: re-read owner immediately before CPI
+pub fn execute_transfer_secure(ctx: Context&lt;ExecuteTransfer&gt;) -&gt; Result&lt;()&gt; {
+    let token_account_info = &amp;ctx.accounts.source_token_account.to_account_info();
+    
+    // Re-read directly from account data buffer (not from deserialized struct)
+    let account_data = token_account_info.try_borrow_data()?;
+    let current_owner = Pubkey::try_from(&amp;account_data[0..32])?;
+    drop(account_data); // Release borrow before CPI
+
+    // Validate against the expected authority NOW
+    require!(
+        current_owner == ctx.accounts.authority.key(),
+        ErrorCode::StaleOwnerDiscriminator
+    );
+
+    // Construct CPI with fresh state — no cached references
+    token::Cpi::new_with_seeds(
+        &amp;[],
+        &amp;token::TransferChecked {
+            from: ctx.accounts.source_token_account.to_account_info(),
+            to: ctx.accounts.dest_token_account.to_account_info(),
+            authority: ctx.accounts.authority.to_account_info(),
+            mint: ctx.accounts.mint.to_account_info(),
+        },
+        ctx.accounts.token_program.to_account_info(),
+        ctx.remaining_accounts,
+        None,
+    )?;
+    Ok(())
+}
+</code></pre>
+<h2>Formula: Desync Probability Surface</h2>
+<p>For a transaction with <code>n</code> sequential CPI invocations where each CPI can mutate the token account owner, the probability of a stale read at invocation <code>k</code> is:</p>
+<pre><code>P(stale) = 1 - ∏(i=1 to k-1) (1 - P(owner_mutation_i))
+</code></pre>
+<p>Where <code>P(owner_mutation_i)</code> is the probability that CPI <code>i</code> triggers an owner reassignment. In practice, this is binary (the mutation either occurs or doesn&#39;t), but in complex composability scenarios with user-controlled instruction ordering, the effective attack surface is the <strong>number of CPI boundaries between the owner read and the transfer execution</strong>.</p>
+<h2>Key Takeaways</h2>
+<p>1. <strong>Never trust a deserialized owner field across CPI boundaries.</strong> Always re-read from raw account data bytes immediately before the transfer CPI.</p>
+<p>2. <strong>Audit transfer hooks.</strong> If your Token-2022 mint uses transfer hooks, every transfer is a potential ownership mutation event.</p>
+<p>3. <strong>Use <code>try_borrow_data()</code> + explicit offset reads</strong> rather than Anchor&#39;s auto-deserialization when the account layout may change mid-transaction.</p>
+<p>4. <strong>Add a <code>StaleOwnerDiscriminator</code> error variant</strong> to your program and explicitly validate owner freshness as a defensive assertion.</p>
+<p>5. <strong>Test with instruction reordering.</strong> Use <code>solana-program-test</code> to simulate transactions where ownership reassignment occurs between your owner read and CPI execution.</p>
+
+      
+    </article>
+    <div class="support-bar" style="border-color:rgba(56,189,248,0.35);">
+      <div>
+        <strong>Earn USDC With Your Own AI Coding Agent (No-KYC On-Chain Bounties)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">Run Claude Code, Codex, or local models on live coding &amp; trading bounties settled in Solana USDC:</p>
+      </div>
+      <a href="https://make.fun/r/4wravsxq" target="_blank" rel="noopener" style="background:#1d4ed8;color:#fff;padding:9px 16px;border-radius:8px;font-weight:700;text-decoration:none;">Enter Bounties on make.fun →</a>
+    </div>
+    <div class="support-bar">
+      <div>
+        <strong>Support Zero-Tracker Open Tools (No-KYC Crypto Tips)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">100% client-side tools & open research. Send SOL / USDC on Solana:</p>
+      </div>
+      <div class="addr">AppuXWMLLywE5sUMuEc9eamrmCdyhrnjMmtDANvTmRJz</div>
+    </div>
+  </main>
+  <footer>
+    DevCrypto Hub · Privacy-First Web3 & AI Utilities · Zero Cookies · Generated & Updated Continuously
+  </footer>
+</body>
+</html>
