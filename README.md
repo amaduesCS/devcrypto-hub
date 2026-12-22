@@ -6,7 +6,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 
 > 100% client-side developer calculators, smart contract security tools, x402 / MCP utilities, and royalty-free studio audio packs. Zero cookies, zero logins, zero trackers.
 
-## Interactive Tools (570 Live)
+## Interactive Tools (571 Live)
 | Tool | Category | Live Link |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -202,6 +202,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 | **Solana Account Rent Exemption Status Checker** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-account-rent-exemption-status-checker.html) |
 | **Solana Account Rent-Exempt Balance & Storage Cost Calculator** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-account-rent-exempt-balance-calculato.html) |
 | **Solana Account Lamport Invariant and Rent-Close Audit Checklist** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-account-lamport-invariant-rent-close-.html) |
+| **Solana Account Rent-Exemption Lamports & Top-Up Calculator** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-account-data-size-rent-exemption-topu.html) |
 | **Solana Account Data Size Rent-Exemption Lamport Top-Up Calculator** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-account-data-size-rent-exemption-lamp.html) |
 | **Solana Account Data Size & Discriminator Realloc Audit Calculator** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-account-data-size-discriminator-reall.html) |
 | **Solana Account Data Realloc Length Overflow/Underflow Audit Tool** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-account-data-len-realloc-overflow-und.html) |

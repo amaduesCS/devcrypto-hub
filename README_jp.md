@@ -4,9 +4,9 @@
 
 ライブサイト: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah-limon.github.io/devcrypto-hub/feed.xml** | AIインデックス: **https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% ブラウザ完結・登録不要・Cookieゼロ。**570 個の開発者ツール**、**752 本のセキュリティ・AI収益化ガイド**、**26 セットのロイヤリティフリー音源**を無料公開中。
+> 100% ブラウザ完結・登録不要・Cookieゼロ。**571 個の開発者ツール**、**752 本のセキュリティ・AI収益化ガイド**、**26 セットのロイヤリティフリー音源**を無料公開中。
 
-## インタラクティブツール一覧 (570)
+## インタラクティブツール一覧 (571)
 - **[Solana Lamports, SOL & Priority Fee Calculator](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html)** (`Solana`) — Convert SOL to Lamports, estimate Solana compute unit priority fees in micro-lamports, and calculate USD cost instantly.
 - **[EVM Wei / Gwei / ETH & Gas Cost Calculator](https://shah-limon.github.io/devcrypto-hub/tools/evm-gas-calculator.html)** (`EVM / Solidity`) — Convert Wei, Gwei, and ETH accurately and estimate EIP-1559 Ethereum, Base, and Arbitrum transaction gas costs.
 - **[DeFi Impermanent Loss & APY/APR Compounding Calculator](https://shah-limon.github.io/devcrypto-hub/tools/defi-il-calculator.html)** (`DeFi Math`) — Simulate Uniswap v2/v3 / Raydium 50-50 liquidity pool impermanent loss vs HODL and compute exact daily compounding APY.
@@ -200,6 +200,7 @@
 - **[Solana Account Rent Exemption Status Checker](https://shah-limon.github.io/devcrypto-hub/tools/solana-account-rent-exemption-status-checker.html)** (`DevTools`) — Instantly check if any Solana account holds the minimum lamport balance required to avoid closure, compute the exact rent-exempt amount for a given data size, and estimate refund lamports from closing accounts.
 - **[Solana Account Rent-Exempt Balance & Storage Cost Calculator](https://shah-limon.github.io/devcrypto-hub/tools/solana-account-rent-exempt-balance-calculato.html)** (`Solana`) — Calculate the exact lamport balance a Solana account must hold to stay rent-exempt for any data size, and audit your program's close/refund logic for rent-drain and force-close risks.
 - **[Solana Account Lamport Invariant and Rent-Close Audit Checklist](https://shah-limon.github.io/devcrypto-hub/tools/solana-account-lamport-invariant-rent-close-.html)** (`Solana`) — Audit Solana account lamport conservation, rent-exemption state, close/delete semantics, and duplicate-writable edge cases for unsafe account-close and rent-reclaim paths.
+- **[Solana Account Rent-Exemption Lamports & Top-Up Calculator](https://shah-limon.github.io/devcrypto-hub/tools/solana-account-data-size-rent-exemption-topu.html)** (`Solana`) — Calculate the exact lamports required for a Solana account rent-exempt balance at a given data size, plus the top-up or refund delta for an existing account.
 - **[Solana Account Data Size Rent-Exemption Lamport Top-Up Calculator](https://shah-limon.github.io/devcrypto-hub/tools/solana-account-data-size-rent-exemption-lamp.html)** (`Solana`) — Calculate the exact lamports required to keep a Solana account rent-exempt after a data size or balance change, and compute the top-up or reclaimable surplus for closing accounts.
 - **[Solana Account Data Size & Discriminator Realloc Audit Calculator](https://shah-limon.github.io/devcrypto-hub/tools/solana-account-data-size-discriminator-reall.html)** (`Solana`) — Compute Solana account byte layouts, Borsh discriminator offsets, padding, and realloc delta to catch unsafe resize and deserialization bugs client-side.
 - **[Solana Account Data Realloc Length Overflow/Underflow Audit Tool](https://shah-limon.github.io/devcrypto-hub/tools/solana-account-data-len-realloc-overflow-und.html)** (`Solana`) — Check Solana account realloc length arithmetic for overflow, underflow, and max-size violations before deployment.
