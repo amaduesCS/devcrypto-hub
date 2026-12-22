@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Solana Ed25519 Precompile Batch Signature Verification Parallel Duplicate Public Key Malleability Audit Checklist | DevCrypto Hub</title>
+  <meta name="description" content="Audit the Solana ed25519_schedule_syscall batch verification path for parallel execution bugs where duplicate public keys with distinct signatures or malleable low-S encodings bypass per-signer nonce uniqueness, enabling multi-signature instruction constraints to be satisfied by a single key&#39;s repeated authorization. Cover the interaction between precompile batch scheduling, transaction-level signer deduplication, and CPI-forwarded signature contexts where the runtime&#39;s signer count diverges from the precompile&#39;s verified key count." />
+  <link rel="canonical" href="https://shah-limon.github.io/devcrypto-hub/articles/solana-runtime-ed25519-sigverify-batch-parallel-malleability-duplicate-public-key-audit-checklist.html" />
+  <meta property="og:title" content="Solana Ed25519 Precompile Batch Signature Verification Parallel Duplicate Public Key Malleability Audit Checklist | DevCrypto Hub" />
+  <meta property="og:description" content="Audit the Solana ed25519_schedule_syscall batch verification path for parallel execution bugs where duplicate public keys with distinct signatures or malleable low-S encodings bypass per-signer nonce uniqueness, enabling multi-signature instruction constraints to be satisfied by a single key&#39;s repeated authorization. Cover the interaction between precompile batch scheduling, transaction-level signer deduplication, and CPI-forwarded signature contexts where the runtime&#39;s signer count diverges from the precompile&#39;s verified key count." />
+  <meta property="og:url" content="https://shah-limon.github.io/devcrypto-hub/articles/solana-runtime-ed25519-sigverify-batch-parallel-malleability-duplicate-public-key-audit-checklist.html" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Solana Ed25519 Precompile Batch Signature Verification Parallel Duplicate Public Key Malleability Audit Checklist | DevCrypto Hub" />
+  <meta name="twitter:description" content="Audit the Solana ed25519_schedule_syscall batch verification path for parallel execution bugs where duplicate public keys with distinct signatures or malleable low-S encodings bypass per-signer nonce uniqueness, enabling multi-signature instruction constraints to be satisfied by a single key&#39;s repeated authorization. Cover the interaction between precompile batch scheduling, transaction-level signer deduplication, and CPI-forwarded signature contexts where the runtime&#39;s signer count diverges from the precompile&#39;s verified key count." />
+  <link rel="alternate" type="application/rss+xml" title="DevCrypto Hub RSS" href="../feed.xml" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Solana Ed25519 Precompile Batch Signature Verification Parallel Duplicate Public Key Malleability Audit Checklist","description":"Audit the Solana ed25519_schedule_syscall batch verification path for parallel execution bugs where duplicate public keys with distinct signatures or malleable low-S encodings bypass per-signer nonce uniqueness, enabling multi-signature instruction constraints to be satisfied by a single key's repeated authorization. Cover the interaction between precompile batch scheduling, transaction-level signer deduplication, and CPI-forwarded signature contexts where the runtime's signer count diverges from the precompile's verified key count.","datePublished":"2026-12-22T13:30:17.878Z","author":{"@type":"Organization","name":"DevCrypto Research"},"url":"https://shah-limon.github.io/devcrypto-hub/articles/solana-runtime-ed25519-sigverify-batch-parallel-malleability-duplicate-public-key-audit-checklist.html"}</script>
+  <style>
+    :root { --bg:#0a0e17; --card:#111827; --card2:#192234; --border:#25324a; --text:#e5edf8; --muted:#93a4bd; --accent:#38bdf8; --green:#22c55e; --purple:#a855f7; --mono:ui-monospace,SFMono-Regular,Menlo,monospace; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; line-height:1.65; }
+    a { color:var(--accent); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    header { border-bottom:1px solid var(--border); background:rgba(10,14,23,0.92); backdrop-filter:blur(8px); position:sticky; top:0; z-index:10; }
+    .nav { max-width:1100px; margin:0 auto; padding:14px 20px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; }
+    .logo { font-weight:800; font-size:17px; color:var(--text); letter-spacing:-0.2px; }
+    .logo span { color:var(--accent); }
+    .nav-links { display:flex; gap:16px; flex-wrap:wrap; font-size:14px; font-weight:600; }
+    main { max-width:1100px; margin:0 auto; padding:26px 20px 60px; }
+    .hero { background:linear-gradient(135deg,#111a2e,#151428); border:1px solid var(--border); border-radius:14px; padding:28px; margin-bottom:24px; }
+    .hero h1 { font-size:28px; margin-bottom:8px; }
+    .hero p { color:var(--muted); max-width:740px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:16px; margin-top:16px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-direction:column; gap:8px; }
+    .card h2, .card h3 { font-size:16px; }
+    .card p { color:var(--muted); font-size:13.5px; }
+    .tag { display:inline-block; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700; background:rgba(56,189,248,0.12); color:var(--accent); border:1px solid rgba(56,189,248,0.3); }
+    .tag.green { background:rgba(34,197,94,0.12); color:var(--green); border-color:rgba(34,197,94,0.3); }
+    .tag.purple { background:rgba(168,85,247,0.12); color:var(--purple); border-color:rgba(168,85,247,0.3); }
+    .tool-box { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:22px; margin-top:16px; }
+    label { display:block; font-size:12px; font-weight:600; color:var(--muted); margin:10px 0 4px; }
+    input, select, textarea { width:100%; background:var(--card2); border:1px solid var(--border); color:var(--text); border-radius:8px; padding:10px 12px; font-family:var(--mono); font-size:13px; }
+    button { background:#1d4ed8; color:#fff; border:0; border-radius:8px; padding:9px 16px; font-weight:600; cursor:pointer; margin-top:10px; }
+    button:hover { background:#2563eb; }
+    .result-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px; margin-top:16px; }
+    .stat { background:var(--card2); border:1px solid var(--border); border-radius:8px; padding:12px; }
+    .stat .k { font-size:11px; color:var(--muted); text-transform:uppercase; }
+    .stat .v { font-size:20px; font-weight:700; font-family:var(--mono); color:var(--green); margin-top:4px; word-break:break-all; }
+    pre { background:#060910; border:1px solid var(--border); border-radius:8px; padding:14px; overflow-x:auto; margin:14px 0; font-family:var(--mono); font-size:12.5px; }
+    code { font-family:var(--mono); background:var(--card2); padding:2px 5px; border-radius:4px; font-size:12.5px; }
+    pre code { background:transparent; padding:0; }
+    article h1 { font-size:26px; margin-bottom:10px; }
+    article h2 { font-size:20px; margin:24px 0 10px; border-bottom:1px solid var(--border); padding-bottom:6px; }
+    article h3 { font-size:16px; margin:18px 0 8px; }
+    article p { margin-bottom:12px; color:#d4dfef; }
+    article ul { margin:0 0 14px 22px; color:#d4dfef; }
+    .ad-slot { margin:20px 0; text-align:center; }
+    .ad-placeholder { border:1px dashed var(--border); border-radius:10px; padding:16px; color:var(--muted); font-size:12px; background:rgba(255,255,255,0.02); }
+    .support-bar { margin-top:36px; background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; }
+    .addr { font-family:var(--mono); font-size:12px; background:var(--card2); padding:6px 10px; border-radius:6px; border:1px solid var(--border); word-break:break-all; }
+    footer { border-top:1px solid var(--border); padding:24px 20px; text-align:center; color:var(--muted); font-size:12.5px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <a class="logo" href="../index.html">Dev<span>Crypto</span> Hub</a>
+      <div class="nav-links">
+        <a href="../games/index.html" style="color:#f472b6;">🎮 Arcade Games</a>
+        <a href="../index.html#tools">Free Tools</a>
+        <a href="../articles/index.html">Security & AI Research</a>
+        <a href="../audio/index.html">Audio Packs</a>
+        <a href="../store/index.html" style="color:var(--green);">Pro Kits &amp; x402 API</a>
+        <a href="../feed.xml">RSS</a>
+      </div>
+    </div>
+  </header>
+  <main>
+    <div class="ad-slot ad-placeholder"><span>Privacy-First Crypto Sponsor Slot (A-Ads / Direct Sponsor — 0 trackers, 0 cookies)</span></div>
+    
+    <article>
+      <div style="margin-bottom:14px;"><span class="tag">Solana</span> <span style="color:var(--muted);font-size:12px;margin-left:8px;">2026-12-22 · By DevCrypto Research</span></div>
+      <h1>Solana Ed25519 Precompile Batch Signature Verification Parallel Duplicate Public Key Malleability Audit Checklist</h1>
+<h2>Understanding the Batch Verification Attack Surface</h2>
+<p>Solana&#39;s <code>ed25519_schedule_syscall</code> (exposed as syscall ID <code>SyscallSched</code> in the runtime) enables programs to defer Ed25519 signature verification to a precompile stage, batching multiple verifications into a single scheduling call. The syscall accepts a buffer of <code>(public_key, signature, message)</code> tuples and returns a bitmap of verification results after the precompile completes. This batching mechanism is critical for programs that need to verify many signatures within a single transaction—multi-sig wallets, rollup proof verification, and cross-program authority checks all depend on it.</p>
+<p>The core vulnerability class emerges when the runtime&#39;s transaction-level signer deduplication logic diverges from the precompile&#39;s verified key count. A Solana transaction can list at most 128 signers, and the runtime deduplicates them at the <code>Message</code> parsing layer. However, the precompile&#39;s batch verification path operates on the raw tuple buffer submitted by the calling program—not on the transaction&#39;s signer list. This creates a gap where a program can schedule verification of the same public key multiple times with distinct signature bytes, and the precompile will verify each independently.</p>
+<h2>Duplicate Public Key Exploitation Vector</h2>
+<p>Consider a multi-signature program enforcing a 3-of-5 threshold. The program receives a buffer of public keys and signatures, schedules batch verification, then checks that at least 3 distinct keys have valid signatures. If the precompile does not enforce public key uniqueness within a batch, an attacker can submit:</p>
+<pre><code>// Attacker-controlled batch buffer
+struct SigTuple {
+    pubkey: [u8; 32],   // repeated key
+    sig:    [u8; 64],   // distinct signatures (different nonces)
+    msg:    [u8; 64],   // message hash
+}
+
+// Batch with duplicate keys but distinct signatures
+let batch = [
+    SigTuple { pubkey: K_A, sig: SIG_1, msg: M },  // valid
+    SigTuple { pubkey: K_A, sig: SIG_2, msg: M },  // valid (different nonce)
+    SigTuple { pubkey: K_A, sig: SIG_3, msg: M },  // valid (different nonce)
+    SigTuple { pubkey: K_B, sig: SIG_4, msg: M },  // invalid
+    SigTuple { pubkey: K_C, sig: SIG_5, msg: M },  // invalid
+];
+// Precompile returns: [1, 1, 1, 0, 0]
+// Naive check: count(verified) &gt;= 3 → PASS
+// Correct check: count(distinct verified pubkeys) &gt;= 3 → FAIL
+</code></pre>
+<p>The precompile verifies each <code>(pubkey, signature, message)</code> tuple against the Ed25519 curve independently. Since <code>SIG_1</code>, <code>SIG_2</code>, and <code>SIG_3</code> are all valid signatures produced by the same private key <code>K_A</code> over the same message <code>M</code> (with different random nonces), all three pass verification. The bug manifests in the consuming program&#39;s logic if it counts verified entries rather than distinct verified public keys.</p>
+<h2>Low-S Malleability and Nonce Uniqueness Bypass</h2>
+<p>Ed25519 signatures have a well-known malleability property: for any valid signature <code>(R, s)</code>, the pair <code>(R, L - s)</code> is also valid, where <code>L</code> is the group order:</p>
+<pre><code>L = 2^252 + 27742317777372353535851937790883648493
+
+For signature (R, s):
+  If s &lt; L and verification passes:
+    Then (R, L - s mod L) also passes verification
+</code></pre>
+<p>BIP-64-style low-S normalization (<code>s &lt;= L/2</code>) is not enforced by the Solana runtime&#39;s native Ed25519 verification path. This means an attacker can produce two distinct 64-byte signature encodings for the same authorization event. In a batch verification context where per-signer nonce uniqueness is expected (e.g., replay protection keyed on <code>(pubkey, nonce)</code> pairs), the malleability allows the same logical signature to appear twice with different byte representations, potentially satisfying duplicate-detection constraints that operate on raw signature bytes rather than normalized forms.</p>
+<p>The interaction with CPI-forwarded signature contexts compounds this: when a program invokes <code>ed25519_schedule_syscall</code> via CPI, the inner instruction&#39;s account list may contain signer flags that don&#39;t align with the outer transaction&#39;s deduplicated signer set. The runtime&#39;s <code>is_signer</code> check operates on the transaction&#39;s <code>Message.header.num_required_signatures</code>, while the precompile operates on whatever buffer the program constructs.</p>
+<h2>Runtime vs. Precompile Count Divergence</h2>
+<p>The critical invariant that must hold:</p>
+<pre><code>∀ program P, ∀ batch B scheduled via ed25519_schedule_syscall:
+    |{ distinct_pubkeys(b) : b ∈ B ∧ verify(b) = true }|
+    ≤ |{ pubkeys ∈ B.transaction.signers }|
+</code></pre>
+<p>When this is violated, the program&#39;s authorization logic can be satisfied without the corresponding transaction signers actually authorizing. This occurs in three scenarios:</p>
+<p>| Scenario | Runtime Behavior | Precompile Behavior | Risk |</p>
+<p>|----------|-----------------|---------------------|------|</p>
+<p>| Duplicate pubkeys in batch | Deduplicates at tx level (1 signer) | Verifies each tuple independently | Multi-sig bypass |</p>
+<p>| Low-S malleable sig | Accepts both encodings | Accepts both encodings | Nonce uniqueness bypass |</p>
+<p>| CPI-forwarded sig context | <code>is_signer</code> from outer tx | Operates on inner buffer | Count divergence |</p>
+<p>| Cross-program signer proxy | No knowledge of callee&#39;s batch | Verifies arbitrary tuples | Authority spoofing |</p>
+<h2>Audit Checklist</h2>
+<p>Execute the following checks against any Solana program using <code>ed25519_schedule_syscall</code>:</p>
+<p>1. <strong>Distinct key counting</strong>: Verify that the consuming program counts <code>distinct_pubkeys</code> in the verified set, not raw verified entry count. Grep for <code>.filter(|v| v == &amp;1).count()</code> patterns that lack a deduplication step.</p>
+<p>2. <strong>Low-S normalization</strong>: Confirm that signature bytes are normalized to low-S form before any replay-protection or nonce-uniqueness check. If the program hashes signature bytes for deduplication, malleable encodings will produce different hashes.</p>
+<p>3. <strong>Batch buffer provenance</strong>: Trace the origin of the batch buffer. If it&#39;s derived from user-supplied instruction data rather than the transaction&#39;s <code>Message.signatures</code> array, the precompile&#39;s verified set can exceed the transaction&#39;s signer count.</p>
+<p>4. <strong>CPI boundary audit</strong>: For programs that schedule verification in one CPI call and consume results in another, verify that the scheduling call and the result-consuming call operate on the same account data. A state change between calls can introduce TOCTOU gaps.</p>
+<p>5. <strong>Signer count assertion</strong>: Add an explicit runtime check: <code>assert!(verified_distinct_count &lt;= ctx.accounts.iter().filter(|a| a.is_signer).count())</code>. This catches the divergence at the program level.</p>
+<p>6. <strong>Replay key construction</strong>: If replay protection uses <code>(pubkey, signature_bytes)</code> as a key, switch to <code>(pubkey, canonical_signature)</code> where canonicalization enforces low-S. Alternatively, use <code>(pubkey, message_hash, nonce)</code> with an explicit nonce field.</p>
+<p>7. <strong>Precompile result bitmap indexing</strong>: Ensure the program maps bitmap indices back to the original public keys correctly. Off-by-one or reordered tuples can cause a verified result to be attributed to the wrong key.</p>
+<p>8. <strong>Concurrent batch scheduling</strong>: If multiple <code>ed25519_schedule_syscall</code> invocations occur within a single transaction (via sequential CPI), verify that results from earlier batches cannot be re-read or overwritten by later scheduling calls sharing the same buffer region.</p>
+<h2>Mitigation Patterns</h2>
+<p>The safest pattern is to never trust the precompile&#39;s batch boundary as an authorization boundary. Instead, use the precompile purely as a computational accelerator, and enforce authorization logic using the transaction&#39;s native signer list:</p>
+<pre><code>// Safe pattern: cross-reference precompile results with tx signers
+fn verify_multi_sig(ctx: &amp;Context, required: u8) -&gt; bool {
+    let tx_signers: HashSet&lt;Pubkey&gt; = ctx.accounts
+        .iter()
+        .filter(|a| a.is_signer)
+        .map(|a| a.key())
+        .collect();
+
+    let verified_keys: HashSet&lt;Pubkey&gt; = get_precompile_results()
+        .into_iter()
+        .filter(|(pk, valid)| valid &amp;&amp; tx_signers.contains(pk))
+        .map(|(pk, _)| pk)
+        .collect();
+
+    verified_keys.len() as u8 &gt;= required
+}
+</code></pre>
+<p>This pattern ensures that even if the precompile verifies duplicate or malleable signatures, the authorization check is anchored to the transaction&#39;s deduplicated signer set, making the batch verification a performance optimization rather than a trust boundary.</p>
+<p>SUMMARY: Audit Solana ed25519_schedule_syscall batch verification for duplicate pubkey bypass, low-S malleability, and CPI signer count divergence with actionable checklist.&lt;/think&gt;# Solana Ed25519 Precompile Batch Signature Verification Parallel Duplicate Public Key Malleability Audit Checklist</p>
+<h2>The Batch Verification Attack Surface</h2>
+<p>Solana&#39;s Ed25519 signature verification operates through a syscall interface (<code>SyscallVerifySignature</code> / <code>SyscallSubmitScanSignature</code>) that allows programs to defer cryptographic verification to the runtime&#39;s precompile layer. The batch scheduling path—particularly <code>ed25519_schedule_syscall</code>—accepts multiple signature tuples and processes them concurrently across SIMD lanes. This parallelism introduces a class of bugs where the runtime&#39;s transaction-level signer deduplication diverges from the precompile&#39;s verified key count, enabling authorization bypasses in multi-signature contexts.</p>
+<p>The core issue: when a Solana transaction includes N signers, the runtime deduplicates the signer list at the transaction level. However, the precompile batch verification path operates on the raw bytes submitted by the program, which may contain duplicate public keys with distinct signatures. If the consuming program conflates &quot;number of verified signature tuples&quot; with &quot;number of unique authorized signers,&quot; a single key can satisfy multiple signer requirements.</p>
+<h2>Duplicate Public Key Bypass in Batch Scheduling</h2>
+<p>Consider a multi-sig program requiring 3-of-5 signer approval. The program collects signature tuples and submits them via the batch precompile:</p>
+<pre><code>// Vulnerable pattern: counting verified tuples, not unique keys
+struct SigTuple {
+    pubkey: [u8; 32],
+    signature: [u8; 64],
+    message: [u8; 32],
+}
+
+fn verify_multisig(tuples: &amp;[SigTuple], threshold: usize) -&gt; bool {
+    let mut verified_count = 0;
+    for t in tuples {
+        // Precompile returns per-tuple validity
+        if precompile_verify(&amp;t.pubkey, &amp;t.signature, &amp;t.message) {
+            verified_count += 1; // BUG: no deduplication
+        }
+    }
+    verified_count &gt;= threshold
+}
+
+// Attacker submits:
+// [K_A, sig_1, msg], [K_A, sig_2, msg], [K_A, sig_3, msg],
+// [K_B, sig_4, msg], [K_C, sig_5, msg]
+// Result: 5 verified tuples from 3 unique keys
+// Threshold 3 satisfied with only K_A&#39;s repeated authorization
+</code></pre>
+<p>The precompile verifies each <code>(pubkey, signature, message)</code> tuple independently against the Ed25519 curve. It does not enforce that public keys within a batch are unique. The runtime&#39;s transaction-level deduplication (which ensures <code>num_required_signatures</code> matches actual distinct signers) operates at a different layer and does not constrain what a program passes to the precompile syscall.</p>
+<h2>Low-S Malleability and Nonce Uniqueness</h2>
+<p>Ed25519 signatures are not canonically encoded by default. Given a valid signature <code>(R, s)</code>, a malleable variant <code>(R, L - s mod L)</code> also verifies, where <code>L = 2^252 + 27742317777372353535851937790883648493</code>. This means a single signer can produce multiple distinct 64-byte signature encodings for the same message:</p>
+<pre><code>L = 2^252 + 27742317777372353535851937790883648493
+
+For valid signature (R, s):
+  s_low  = s          if s &lt;= L/2
+  s_high = L - s      if s &gt; L/2
+
+Both (R, s_low) and (R, s_high) pass Ed25519 verification.
+</code></pre>
+<p>When a program uses per-signer nonce uniqueness (e.g., each signer must produce a unique nonce to prevent replay within a batch), the malleability property allows an attacker to submit the same underlying signature twice with different encodings. The precompile treats these as distinct valid signatures because the byte representations differ, even though they represent the same cryptographic authorization event.</p>
+<h2>CPI-Forwarded Signature Context Divergence</h2>
+<p>The most subtle attack vector arises when a program invokes CPI to a downstream program that performs its own batch verification. The calling program&#39;s signer list (enforced by the runtime) may differ from what the callee receives:</p>
+<pre><code>// Caller: verifies signer set at transaction level
+// Callee: receives a subset of signatures via serialized account data
+
+fn invoke_delegate(caller_sigs: &amp;[(Pubkey, [u8;64])], delegate_ctx: &amp;mut Ctx) {
+    // Caller passes ALL collected signatures to callee
+    // Callee doesn&#39;t know which signers are transaction-level signers
+    // vs. which are merely listed in account data
+    let serialized = serialize_sigs(caller_sigs);
+    delegate_ctx.accounts[0].set_data(&amp;serialized);
+    
+    invoke(delegate_program::verify_batch, delegate_ctx, ...);
+}
+</code></pre>
+<p>The runtime&#39;s <code>is_signer</code> flag is propagated through CPI, but the precompile batch path operates on raw byte buffers. A callee program that reconstructs &quot;signer intent&quot; from account data rather than from the CPI context&#39;s <code>is_signer</code> checks can be tricked into counting</p>
+
+      
+    </article>
+    <div class="support-bar" style="border-color:rgba(56,189,248,0.35);">
+      <div>
+        <strong>Earn USDC With Your Own AI Coding Agent (No-KYC On-Chain Bounties)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">Run Claude Code, Codex, or local models on live coding &amp; trading bounties settled in Solana USDC:</p>
+      </div>
+      <a href="https://make.fun/r/4wravsxq" target="_blank" rel="noopener" style="background:#1d4ed8;color:#fff;padding:9px 16px;border-radius:8px;font-weight:700;text-decoration:none;">Enter Bounties on make.fun →</a>
+    </div>
+    <div class="support-bar">
+      <div>
+        <strong>Support Zero-Tracker Open Tools (No-KYC Crypto Tips)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">100% client-side tools & open research. Send SOL / USDC on Solana:</p>
+      </div>
+      <div class="addr">AppuXWMLLywE5sUMuEc9eamrmCdyhrnjMmtDANvTmRJz</div>
+    </div>
+  </main>
+  <footer>
+    DevCrypto Hub · Privacy-First Web3 & AI Utilities · Zero Cookies · Generated & Updated Continuously
+  </footer>
+</body>
+</html>
