@@ -6,7 +6,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 
 > 100% client-side developer calculators, smart contract security tools, x402 / MCP utilities, and royalty-free studio audio packs. Zero cookies, zero logins, zero trackers.
 
-## Interactive Tools (889 Live)
+## Interactive Tools (890 Live)
 | Tool | Category | Live Link |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -883,6 +883,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 | **AI Agent Decline Explanation & EU AI Act Compliance Widget Generator** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/ai-agent-decline-compliance-explainer-widget.html) |
 | **AI Agent Decision Audit Trail Generator & Compliance Exporter** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/ai-agent-decision-audit-exporter.html) |
 | **AI Agent API Cost Calculator & Comparison (OpenAI, Anthropic, Gemini)** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/ai-agent-cost-simulator.html) |
+| **AI Agent Decline Proof Generator – Audit-Ready Compliance Documentation** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/ai-agent-compliance-decline-proof-generator.html) |
 | **AI Agent Business Model Selector & Revenue Estimator** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/ai-agent-business-model-selector.html) |
 | **AI Agent Attention Reallocation ROI Calculator – Find Your Highest-Value Human Tasks** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/ai-agent-attention-reallocation-roi-calculator.html) |
 | **AI Agent Attention Cost Visualizer & ROI Calculator** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/ai-agent-attention-cost-visualizer.html) |
