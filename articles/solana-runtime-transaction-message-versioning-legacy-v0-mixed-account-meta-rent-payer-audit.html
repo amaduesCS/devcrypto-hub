@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Solana Mixed Transaction Message Versions: Legacy vs v0 Account Meta and Rent Payer Confusion Audit | DevCrypto Hub</title>
+  <meta name="description" content="Audit Solana legacy vs v0 message account metas: resolve effective accounts, verify rent payer and writable flags, prevent ALT simulation drift." />
+  <link rel="canonical" href="https://shah-limon.github.io/devcrypto-hub/articles/solana-runtime-transaction-message-versioning-legacy-v0-mixed-account-meta-rent-payer-audit.html" />
+  <meta property="og:title" content="Solana Mixed Transaction Message Versions: Legacy vs v0 Account Meta and Rent Payer Confusion Audit | DevCrypto Hub" />
+  <meta property="og:description" content="Audit Solana legacy vs v0 message account metas: resolve effective accounts, verify rent payer and writable flags, prevent ALT simulation drift." />
+  <meta property="og:url" content="https://shah-limon.github.io/devcrypto-hub/articles/solana-runtime-transaction-message-versioning-legacy-v0-mixed-account-meta-rent-payer-audit.html" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Solana Mixed Transaction Message Versions: Legacy vs v0 Account Meta and Rent Payer Confusion Audit | DevCrypto Hub" />
+  <meta name="twitter:description" content="Audit Solana legacy vs v0 message account metas: resolve effective accounts, verify rent payer and writable flags, prevent ALT simulation drift." />
+  <link rel="alternate" type="application/rss+xml" title="DevCrypto Hub RSS" href="../feed.xml" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Solana Mixed Transaction Message Versions: Legacy vs v0 Account Meta and Rent Payer Confusion Audit","description":"Audit Solana legacy vs v0 message account metas: resolve effective accounts, verify rent payer and writable flags, prevent ALT simulation drift.","datePublished":"2026-12-22T00:12:07.401Z","author":{"@type":"Organization","name":"DevCrypto Research"},"url":"https://shah-limon.github.io/devcrypto-hub/articles/solana-runtime-transaction-message-versioning-legacy-v0-mixed-account-meta-rent-payer-audit.html"}</script>
+  <style>
+    :root { --bg:#0a0e17; --card:#111827; --card2:#192234; --border:#25324a; --text:#e5edf8; --muted:#93a4bd; --accent:#38bdf8; --green:#22c55e; --purple:#a855f7; --mono:ui-monospace,SFMono-Regular,Menlo,monospace; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; line-height:1.65; }
+    a { color:var(--accent); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    header { border-bottom:1px solid var(--border); background:rgba(10,14,23,0.92); backdrop-filter:blur(8px); position:sticky; top:0; z-index:10; }
+    .nav { max-width:1100px; margin:0 auto; padding:14px 20px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; }
+    .logo { font-weight:800; font-size:17px; color:var(--text); letter-spacing:-0.2px; }
+    .logo span { color:var(--accent); }
+    .nav-links { display:flex; gap:16px; flex-wrap:wrap; font-size:14px; font-weight:600; }
+    main { max-width:1100px; margin:0 auto; padding:26px 20px 60px; }
+    .hero { background:linear-gradient(135deg,#111a2e,#151428); border:1px solid var(--border); border-radius:14px; padding:28px; margin-bottom:24px; }
+    .hero h1 { font-size:28px; margin-bottom:8px; }
+    .hero p { color:var(--muted); max-width:740px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:16px; margin-top:16px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-direction:column; gap:8px; }
+    .card h2, .card h3 { font-size:16px; }
+    .card p { color:var(--muted); font-size:13.5px; }
+    .tag { display:inline-block; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700; background:rgba(56,189,248,0.12); color:var(--accent); border:1px solid rgba(56,189,248,0.3); }
+    .tag.green { background:rgba(34,197,94,0.12); color:var(--green); border-color:rgba(34,197,94,0.3); }
+    .tag.purple { background:rgba(168,85,247,0.12); color:var(--purple); border-color:rgba(168,85,247,0.3); }
+    .tool-box { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:22px; margin-top:16px; }
+    label { display:block; font-size:12px; font-weight:600; color:var(--muted); margin:10px 0 4px; }
+    input, select, textarea { width:100%; background:var(--card2); border:1px solid var(--border); color:var(--text); border-radius:8px; padding:10px 12px; font-family:var(--mono); font-size:13px; }
+    button { background:#1d4ed8; color:#fff; border:0; border-radius:8px; padding:9px 16px; font-weight:600; cursor:pointer; margin-top:10px; }
+    button:hover { background:#2563eb; }
+    .result-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px; margin-top:16px; }
+    .stat { background:var(--card2); border:1px solid var(--border); border-radius:8px; padding:12px; }
+    .stat .k { font-size:11px; color:var(--muted); text-transform:uppercase; }
+    .stat .v { font-size:20px; font-weight:700; font-family:var(--mono); color:var(--green); margin-top:4px; word-break:break-all; }
+    pre { background:#060910; border:1px solid var(--border); border-radius:8px; padding:14px; overflow-x:auto; margin:14px 0; font-family:var(--mono); font-size:12.5px; }
+    code { font-family:var(--mono); background:var(--card2); padding:2px 5px; border-radius:4px; font-size:12.5px; }
+    pre code { background:transparent; padding:0; }
+    article h1 { font-size:26px; margin-bottom:10px; }
+    article h2 { font-size:20px; margin:24px 0 10px; border-bottom:1px solid var(--border); padding-bottom:6px; }
+    article h3 { font-size:16px; margin:18px 0 8px; }
+    article p { margin-bottom:12px; color:#d4dfef; }
+    article ul { margin:0 0 14px 22px; color:#d4dfef; }
+    .ad-slot { margin:20px 0; text-align:center; }
+    .ad-placeholder { border:1px dashed var(--border); border-radius:10px; padding:16px; color:var(--muted); font-size:12px; background:rgba(255,255,255,0.02); }
+    .support-bar { margin-top:36px; background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; }
+    .addr { font-family:var(--mono); font-size:12px; background:var(--card2); padding:6px 10px; border-radius:6px; border:1px solid var(--border); word-break:break-all; }
+    footer { border-top:1px solid var(--border); padding:24px 20px; text-align:center; color:var(--muted); font-size:12.5px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <a class="logo" href="../index.html">Dev<span>Crypto</span> Hub</a>
+      <div class="nav-links">
+        <a href="../index.html#tools">Free Tools</a>
+        <a href="../articles/index.html">Security & AI Research</a>
+        <a href="../audio/index.html">Royalty-Free Audio Packs</a>
+        <a href="../feed.xml">RSS</a>
+      </div>
+    </div>
+  </header>
+  <main>
+    <div class="ad-slot ad-placeholder"><span>Privacy-First Crypto Sponsor Slot (A-Ads / Direct Sponsor — 0 trackers, 0 cookies)</span></div>
+    
+    <article>
+      <div style="margin-bottom:14px;"><span class="tag">Solana</span> <span style="color:var(--muted);font-size:12px;margin-left:8px;">2026-12-22 · By DevCrypto Research</span></div>
+      <h1>Solana Mixed Transaction Message Versions: Legacy vs v0 Account Meta and Rent Payer Confusion Audit</h1>
+<p>Solana&#39;s v0 transaction message format introduced address lookup tables (ALTs), and with them a second, non-obvious way for accounts to enter a transaction. Legacy messages carry every account inline in a static <code>compiled_instructions</code> account list. v0 messages split accounts into a static list plus one or more lookup-table-resolved lists. The runtime merges them into a single effective account set, but almost every off-chain parser, custom indexer, and even some on-chain constraint logic reads only one view. When a transaction mixes legacy and v0 instructions — or when a signer builds a v0 message whose static and loaded portions disagree on writable/signer flags — the effective account set diverges from the assumed one. The most damaging consequence is rent-payer confusion: the runtime charges rent and enforces payer privileges against the *effective* first writable signer, while the program or signer may have validated against a *static* account meta that is no longer the payer.</p>
+<h2>The two account-meta views</h2>
+<p>A legacy <code>Message</code> has exactly one account list:</p>
+<pre><code>// legacy: every account is inline, flags are authoritative
+pub struct Message {
+    pub header: MessageHeader,          // num_required_signatures, num_readonly_signed, num_readonly_unsigned
+    pub account_keys: Vec&lt;Pubkey&gt;,      // index 0 is the fee/rent payer
+    pub recent_blockhash: Hash,
+    pub instructions: Vec&lt;CompiledInstruction&gt;,
+}
+</code></pre>
+<p>A v0 <code>MessageV0</code> has two:</p>
+<pre><code>pub struct MessageV0 {
+    pub header: MessageHeader,
+    pub account_keys: Vec&lt;Pubkey&gt;,              // static keys, index 0 = payer
+    pub recent_blockhash: Hash,
+    pub instructions: Vec&lt;CompiledInstruction&gt;,
+    pub address_table_lookups: Vec&lt;MessageAddressTableLookup&gt;,
+}
+
+pub struct MessageAddressTableLookup {
+    pub account_key: Pubkey,        // the ALT account
+    pub writable_indexes: Vec&lt;u8&gt;,  // loaded as writable
+    pub readonly_indexes: Vec&lt;u8&gt;,  // loaded as readonly
+}
+</code></pre>
+<p>The critical detail: <strong>loaded addresses are always non-signers</strong>. The runtime resolves each lookup into the effective account list, appending writable-loaded keys first, then readonly-loaded keys, after the static keys. Signer flags come only from the static header. Writable flags for loaded accounts come from which index list they appear in — not from any static meta.</p>
+<p>The effective account ordering formula the runtime uses is:</p>
+<pre><code>effective_keys =
+    static_keys[0 .. num_static]
+  ++ [ table[i] for lookup in lookups, i in lookup.writable_indexes ]   // writable, non-signer
+  ++ [ table[i] for lookup in lookups, i in lookup.readonly_indexes ]   // readonly, non-signer
+</code></pre>
+<h2>Failure path 1: static-vs-loaded flag divergence</h2>
+<p>Consider a signer that constructs a v0 message and assumes a loaded account is writable because it appears in a program&#39;s <code>AccountMeta</code> with <code>is_writable = true</code>. If the ALT entry is placed in <code>readonly_indexes</code>, the runtime treats it as readonly regardless of what the instruction&#39;s account meta &quot;wanted.&quot; Anchor&#39;s <code>#[account(mut)]</code> constraint checks the *runtime* <code>AccountInfo.is_writable</code>, so a mismatch surfaces as a constraint failure — but only if the program actually reads the flag. Custom parsers that trust the instruction&#39;s declared <code>AccountMeta</code> list instead of the resolved runtime set will compute the wrong writable set and mis-derive rent or authority assumptions.</p>
+<pre><code>// WRONG: trusts the instruction&#39;s declared metas, ignores ALT resolution
+fn assumed_writable(ix: &amp;CompiledInstruction, keys: &amp;[Pubkey]) -&gt; Vec&lt;Pubkey&gt; {
+    ix.accounts.iter().map(|&amp;i| keys[i as usize]).collect()
+}
+
+// RIGHT: resolve the effective set first, then read flags from the header + lookup lists
+fn effective_accounts(msg: &amp;MessageV0, tables: &amp;[AddressTable]) -&gt; Vec&lt;(Pubkey, bool, bool)&gt; {
+    let mut out = Vec::new();
+    let n_signed = msg.header.num_required_signatures as usize;
+    let n_ro_signed = msg.header.num_readonly_signed as usize;
+    for (i, k) in msg.account_keys.iter().enumerate() {
+        let signer = i &lt; n_signed;
+        let writable = if signer { i &lt; n_signed - n_ro_signed } else { true };
+        out.push((*k, signer, writable));
+    }
+    for l in &amp;msg.address_table_lookups {
+        let t = &amp;tables[/* resolve l.account_key */];
+        for &amp;idx in &amp;l.writable_indexes {
+            out.push((t.addresses[idx as usize], false, true));
+        }
+        for &amp;idx in &amp;l.readonly_indexes {
+            out.push((t.addresses[idx as usize], false, false));
+        }
+    }
+    out
+}
+</code></pre>
+<h2>Failure path 2: rent-payer assumption</h2>
+<p>Rent for newly created accounts is debited from the transaction&#39;s fee payer — <code>account_keys[0]</code>, which must be a writable signer. In v0, index 0 is still the static payer, so the payer identity itself is stable. The confusion arises when a program or off-chain tool assumes a *different* account (often a loaded PDA or a &quot;sponsor&quot; passed via ALT) is covering rent, or when a custom parser reconstructs the account list from instruction metas and concludes index 0 is something else. Because loaded accounts can never be signers, a loaded account can never be the fee/rent payer. Any logic that expects a loaded account to sign a rent transfer will fail at runtime with a signature or privilege error, not at parse time.</p>
+<pre><code>// Anchor constraint that silently depends on effective flags:
+#[derive(Accounts)]
+pub struct Create&lt;&#39;info&gt; {
+    #[account(mut)]
+    pub payer: Signer&lt;&#39;info&gt;,          // must be static index 0, writable signer
+    #[account(mut)]
+    pub vault: SystemAccount&lt;&#39;info&gt;,   // if loaded via ALT, is_writable must be true
+    pub system_program: Program&lt;&#39;info, System&gt;,
+}
+</code></pre>
+<p>If <code>vault</code> is loaded through a lookup and placed in <code>readonly_indexes</code>, <code>#[account(mut)]</code> fails the <code>is_writable</code> check even though the client&#39;s <code>AccountMeta</code> said writable. If <code>payer</code> is mistakenly loaded (impossible to sign), the <code>Signer</code> check fails.</p>
+<h2>Failure path 3: simulation vs execution drift</h2>
+<p><code>simulateTransaction</code> resolves ALTs at simulation time against the *current* table contents. If the ALT is extended or its addresses reordered between simulation and execution, the effective account set changes and the transaction may fail or, worse, touch different accounts than simulated. Signers that cache a &quot;resolved&quot; account list from simulation and reuse it for signing or logging will report a stale effective set. Always re-resolve from the on-chain table at send time and treat simulation output as advisory.</p>
+<h2>Comparison table</h2>
+<p>| Aspect | Legacy message | v0 message |</p>
+<p>|---|---|---|</p>
+<p>| Account source | single static list | static list + ALT lookups |</p>
+<p>| Loaded accounts sign? | n/a | never (non-signer) |</p>
+<p>| Writable flag source | header + static position | header (static) + lookup index list (loaded) |</p>
+<p>| Fee/rent payer | <code>account_keys[0]</code> | <code>account_keys[0]</code> (static only) |</p>
+<p>| Parser risk | low (one view) | high (two views can diverge) |</p>
+<p>| Simulation drift | none from ALTs | ALT mutation between sim and send |</p>
+<h2>Audit checklist</h2>
+<p>1. Resolve the <strong>effective</strong> account set (static + writable-loaded + readonly-loaded) before reading any flag; never trust instruction <code>AccountMeta</code> alone.</p>
+<p>2. Confirm the rent/fee payer is static index 0 and a writable signer; reject any assumption that a loaded account pays rent.</p>
+<p>3. Verify every <code>#[account(mut)]</code> target is actually writable in the resolved set, not just declared writable by the client.</p>
+<p>4. Re-resolve ALTs at send time; do not reuse simulated account lists for signing or logging.</p>
+<p>5. In custom parsers, assert <code>loaded accounts are non-signers</code> and derive writable flags from <code>writable_indexes</code>/<code>readonly_indexes</code>, not from instruction metas.</p>
+<p>6. Test mixed legacy+v0 instruction batches explicitly; confirm the merged effective set matches both the program&#39;s constraints and the signer&#39;s assumptions.</p>
+
+      
+    </article>
+    <div class="support-bar" style="border-color:rgba(56,189,248,0.35);">
+      <div>
+        <strong>Earn USDC With Your Own AI Coding Agent (No-KYC On-Chain Bounties)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">Run Claude Code, Codex, or local models on live coding &amp; trading bounties settled in Solana USDC:</p>
+      </div>
+      <a href="https://make.fun/r/4wravsxq" target="_blank" rel="noopener" style="background:#1d4ed8;color:#fff;padding:9px 16px;border-radius:8px;font-weight:700;text-decoration:none;">Enter Bounties on make.fun →</a>
+    </div>
+    <div class="support-bar">
+      <div>
+        <strong>Support Zero-Tracker Open Tools (No-KYC Crypto Tips)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">100% client-side tools & open research. Send SOL / USDC on Solana:</p>
+      </div>
+      <div class="addr">AppuXWMLLywE5sUMuEc9eamrmCdyhrnjMmtDANvTmRJz</div>
+    </div>
+  </main>
+  <footer>
+    DevCrypto Hub · Privacy-First Web3 & AI Utilities · Zero Cookies · Generated & Updated Continuously
+  </footer>
+</body>
+</html>
