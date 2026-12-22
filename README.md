@@ -6,7 +6,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 
 > 100% client-side developer calculators, smart contract security tools, x402 / MCP utilities, and royalty-free studio audio packs. Zero cookies, zero logins, zero trackers.
 
-## Interactive Tools (770 Live)
+## Interactive Tools (771 Live)
 | Tool | Category | Live Link |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -476,6 +476,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 | **GitHub Bounty Net Profit Calculator — Estimate Real Hourly Rate After Agent Costs** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/github-bounty-net-profit-calculator.html) |
 | **GitHub Bounty Net Profit Calculator — After Gas, Time & KYC Cost** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/github-bounty-net-profit-after-gas-calculator.html) |
 | **GitHub Bounty EV/Hour Ranker — Filter Unassigned Priced Issues** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/github-bounty-ev-per-hour-ranker.html) |
+| **Gemini Pro订阅替代方案成本计算器** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/gemini-cost-calculator.html) |
 | **GCP Region Price Lookup by Account Region** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/gcp-region-price-lookup.html) |
 | **Free AI API Quota Tracker & Expiry Countdown** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/free-ai-quota-tracker.html) |
 | **Foundry Test Selector Differential Fuzz Regression Generator** | `Security` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/foundry-test-selector-differential-fuzz-regr.html) |

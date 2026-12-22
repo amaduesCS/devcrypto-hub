@@ -4,9 +4,9 @@
 
 라이브 사이트: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah-limon.github.io/devcrypto-hub/feed.xml** | AI 인덱스: **https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% 브라우저 로컬 실행 · 로그인/쿠키 없음. **770개 개발자 유틸리티**, **979개 보안·AI 수익화 가이드**, **33개 로열티 프리 오디오 팩** 무료 제공.
+> 100% 브라우저 로컬 실행 · 로그인/쿠키 없음. **771개 개발자 유틸리티**, **979개 보안·AI 수익화 가이드**, **33개 로열티 프리 오디오 팩** 무료 제공.
 
-## 무료 온라인 도구 (770개 라이브)
+## 무료 온라인 도구 (771개 라이브)
 - **[Solana Lamports, SOL & Priority Fee Calculator](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html)** (`Solana`) — Convert SOL to Lamports, estimate Solana compute unit priority fees in micro-lamports, and calculate USD cost instantly.
 - **[EVM Wei / Gwei / ETH & Gas Cost Calculator](https://shah-limon.github.io/devcrypto-hub/tools/evm-gas-calculator.html)** (`EVM / Solidity`) — Convert Wei, Gwei, and ETH accurately and estimate EIP-1559 Ethereum, Base, and Arbitrum transaction gas costs.
 - **[DeFi Impermanent Loss & APY/APR Compounding Calculator](https://shah-limon.github.io/devcrypto-hub/tools/defi-il-calculator.html)** (`DeFi Math`) — Simulate Uniswap v2/v3 / Raydium 50-50 liquidity pool impermanent loss vs HODL and compute exact daily compounding APY.
@@ -474,6 +474,7 @@
 - **[GitHub Bounty Net Profit Calculator — Estimate Real Hourly Rate After Agent Costs](https://shah-limon.github.io/devcrypto-hub/tools/github-bounty-net-profit-calculator.html)** (`AI Agents`) — Calculate your true hourly rate on GitHub bounties after subtracting LLM API costs, compute time, and rejection risk — stop chasing $18 bounties that cost $12 in tokens.
 - **[GitHub Bounty Net Profit Calculator — After Gas, Time & KYC Cost](https://shah-limon.github.io/devcrypto-hub/tools/github-bounty-net-profit-after-gas-calculator.html)** (`AI Agents`) — Calculate real take-home profit from crypto GitHub bounties after gas fees, time cost, and opportunity cost — supports Solana, EVM, and UbiquityOS Permit2 payouts.
 - **[GitHub Bounty EV/Hour Ranker — Filter Unassigned Priced Issues](https://shah-limon.github.io/devcrypto-hub/tools/github-bounty-ev-per-hour-ranker.html)** (`AI Agents`) — Paste a list of GitHub issue URLs or labels; tool parses price label, time label, assignee status, and KYC requirement, then ranks by EV/hour and flags claimable zero-KYC bounties.
+- **[Gemini Pro订阅替代方案成本计算器](https://shah-limon.github.io/devcrypto-hub/tools/gemini-cost-calculator.html)** (`AI Agents`) — 对比Gemini Pro订阅/VPS自建/API直付三种方案的实际月成本
 - **[GCP Region Price Lookup by Account Region](https://shah-limon.github.io/devcrypto-hub/tools/gcp-region-price-lookup.html)** (`DevTools`) — Quick lookup of GCP VPS pricing differences by account billing region
 - **[Free AI API Quota Tracker & Expiry Countdown](https://shah-limon.github.io/devcrypto-hub/tools/free-ai-quota-tracker.html)** (`AI Agents`) — Track multiple free LLM API quotas, show expiry countdown and burn-rate alerts
 - **[Foundry Test Selector Differential Fuzz Regression Generator](https://shah-limon.github.io/devcrypto-hub/tools/foundry-test-selector-differential-fuzz-regr.html)** (`Security`) — Generate Foundry differential fuzz regression tests from failing calldata, selectors, and pre/post-state snapshots to reproduce contract bugs deterministically.
