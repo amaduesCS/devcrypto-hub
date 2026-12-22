@@ -6,7 +6,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 
 > 100% client-side developer calculators, smart contract security tools, x402 / MCP utilities, and royalty-free studio audio packs. Zero cookies, zero logins, zero trackers.
 
-## Interactive Tools (553 Live)
+## Interactive Tools (554 Live)
 | Tool | Category | Live Link |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -464,6 +464,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 | **EVM Calldata Cost Estimator & Zero-Byte Optimization** | `EVM` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/evm-calldata-cost-estimator-bloom-filter-opt.html) |
 | **EVM Calldata Assembly Offset & Calldatasize Audit Tool** | `Security` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/evm-calldata-calldatasize-calldatacopy-assem.html) |
 | **EVM Calldata & 4-Byte Selector Decoder** | `EVM` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/evm-calldata-4byte-selector-decoder.html) |
+| **ERC-4337 Account Abstraction Gas Cost vs EOA Comparison Simulator** | `EVM` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/eth-account-abstraction-erc4337-gas-cost-com.html) |
 | **ERC-8004 On-Chain Agent Identity Registry & DID Resolver Validator** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/erc8004-onchain-agent-identity-did-resolver-.html) |
 | **ERC-4626 Vault Cost Basis & Tax Lot Profit Calculator** | `DeFi` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/erc4626-vault-shares-cost-basis-tax-lot-prof.html) |
 | **ERC-4626 Vault Share Price Dilution Attack Simulator** | `DeFi` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/erc4626-vault-share-price-dilution-attack-si.html) |
