@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Solana CPI Realloc Slice: Stale Cached Account Length Across Instructions Causing Post-Realloc Write Offset Miscalculation | DevCrypto Hub</title>
+  <meta name="description" content="Audit Solana CPI realloc slice bugs where stale cached account length across instructions causes post-realloc write offset miscalculation and silent data corruption." />
+  <link rel="canonical" href="https://shah-limon.github.io/devcrypto-hub/articles/solana-runtime-cpi-caller-account-realloc-slice-cross-instruction-cached-length-stale-audit-checklist.html" />
+  <meta property="og:title" content="Solana CPI Realloc Slice: Stale Cached Account Length Across Instructions Causing Post-Realloc Write Offset Miscalculation | DevCrypto Hub" />
+  <meta property="og:description" content="Audit Solana CPI realloc slice bugs where stale cached account length across instructions causes post-realloc write offset miscalculation and silent data corruption." />
+  <meta property="og:url" content="https://shah-limon.github.io/devcrypto-hub/articles/solana-runtime-cpi-caller-account-realloc-slice-cross-instruction-cached-length-stale-audit-checklist.html" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Solana CPI Realloc Slice: Stale Cached Account Length Across Instructions Causing Post-Realloc Write Offset Miscalculation | DevCrypto Hub" />
+  <meta name="twitter:description" content="Audit Solana CPI realloc slice bugs where stale cached account length across instructions causes post-realloc write offset miscalculation and silent data corruption." />
+  <link rel="alternate" type="application/rss+xml" title="DevCrypto Hub RSS" href="../feed.xml" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Solana CPI Realloc Slice: Stale Cached Account Length Across Instructions Causing Post-Realloc Write Offset Miscalculation","description":"Audit Solana CPI realloc slice bugs where stale cached account length across instructions causes post-realloc write offset miscalculation and silent data corruption.","datePublished":"2026-12-22T14:34:13.937Z","author":{"@type":"Organization","name":"DevCrypto Research"},"url":"https://shah-limon.github.io/devcrypto-hub/articles/solana-runtime-cpi-caller-account-realloc-slice-cross-instruction-cached-length-stale-audit-checklist.html"}</script>
+  <style>
+    :root { --bg:#0a0e17; --card:#111827; --card2:#192234; --border:#25324a; --text:#e5edf8; --muted:#93a4bd; --accent:#38bdf8; --green:#22c55e; --purple:#a855f7; --mono:ui-monospace,SFMono-Regular,Menlo,monospace; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; line-height:1.65; }
+    a { color:var(--accent); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    header { border-bottom:1px solid var(--border); background:rgba(10,14,23,0.92); backdrop-filter:blur(8px); position:sticky; top:0; z-index:10; }
+    .nav { max-width:1100px; margin:0 auto; padding:14px 20px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; }
+    .logo { font-weight:800; font-size:17px; color:var(--text); letter-spacing:-0.2px; }
+    .logo span { color:var(--accent); }
+    .nav-links { display:flex; gap:16px; flex-wrap:wrap; font-size:14px; font-weight:600; }
+    main { max-width:1100px; margin:0 auto; padding:26px 20px 60px; }
+    .hero { background:linear-gradient(135deg,#111a2e,#151428); border:1px solid var(--border); border-radius:14px; padding:28px; margin-bottom:24px; }
+    .hero h1 { font-size:28px; margin-bottom:8px; }
+    .hero p { color:var(--muted); max-width:740px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:16px; margin-top:16px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-direction:column; gap:8px; }
+    .card h2, .card h3 { font-size:16px; }
+    .card p { color:var(--muted); font-size:13.5px; }
+    .tag { display:inline-block; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700; background:rgba(56,189,248,0.12); color:var(--accent); border:1px solid rgba(56,189,248,0.3); }
+    .tag.green { background:rgba(34,197,94,0.12); color:var(--green); border-color:rgba(34,197,94,0.3); }
+    .tag.purple { background:rgba(168,85,247,0.12); color:var(--purple); border-color:rgba(168,85,247,0.3); }
+    .tool-box { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:22px; margin-top:16px; }
+    label { display:block; font-size:12px; font-weight:600; color:var(--muted); margin:10px 0 4px; }
+    input, select, textarea { width:100%; background:var(--card2); border:1px solid var(--border); color:var(--text); border-radius:8px; padding:10px 12px; font-family:var(--mono); font-size:13px; }
+    button { background:#1d4ed8; color:#fff; border:0; border-radius:8px; padding:9px 16px; font-weight:600; cursor:pointer; margin-top:10px; }
+    button:hover { background:#2563eb; }
+    .result-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px; margin-top:16px; }
+    .stat { background:var(--card2); border:1px solid var(--border); border-radius:8px; padding:12px; }
+    .stat .k { font-size:11px; color:var(--muted); text-transform:uppercase; }
+    .stat .v { font-size:20px; font-weight:700; font-family:var(--mono); color:var(--green); margin-top:4px; word-break:break-all; }
+    pre { background:#060910; border:1px solid var(--border); border-radius:8px; padding:14px; overflow-x:auto; margin:14px 0; font-family:var(--mono); font-size:12.5px; }
+    code { font-family:var(--mono); background:var(--card2); padding:2px 5px; border-radius:4px; font-size:12.5px; }
+    pre code { background:transparent; padding:0; }
+    article h1 { font-size:26px; margin-bottom:10px; }
+    article h2 { font-size:20px; margin:24px 0 10px; border-bottom:1px solid var(--border); padding-bottom:6px; }
+    article h3 { font-size:16px; margin:18px 0 8px; }
+    article p { margin-bottom:12px; color:#d4dfef; }
+    article ul { margin:0 0 14px 22px; color:#d4dfef; }
+    .ad-slot { margin:20px 0; text-align:center; }
+    .ad-placeholder { border:1px dashed var(--border); border-radius:10px; padding:16px; color:var(--muted); font-size:12px; background:rgba(255,255,255,0.02); }
+    .support-bar { margin-top:36px; background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; }
+    .addr { font-family:var(--mono); font-size:12px; background:var(--card2); padding:6px 10px; border-radius:6px; border:1px solid var(--border); word-break:break-all; }
+    footer { border-top:1px solid var(--border); padding:24px 20px; text-align:center; color:var(--muted); font-size:12.5px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <a class="logo" href="../index.html">Dev<span>Crypto</span> Hub</a>
+      <div class="nav-links">
+        <a href="../games/index.html" style="color:#f472b6;">🎮 Arcade Games</a>
+        <a href="../index.html#tools">Free Tools</a>
+        <a href="../articles/index.html">Security & AI Research</a>
+        <a href="../audio/index.html">Audio Packs</a>
+        <a href="../store/index.html" style="color:var(--green);">Pro Kits &amp; x402 API</a>
+        <a href="../feed.xml">RSS</a>
+      </div>
+    </div>
+  </header>
+  <main>
+    <div class="ad-slot ad-placeholder"><span>Privacy-First Crypto Sponsor Slot (A-Ads / Direct Sponsor — 0 trackers, 0 cookies)</span></div>
+    
+    <article>
+      <div style="margin-bottom:14px;"><span class="tag">Security</span> <span style="color:var(--muted);font-size:12px;margin-left:8px;">2026-12-22 · By DevCrypto Research</span></div>
+      <h1>Solana CPI Realloc Slice: Stale Cached Account Length Across Instructions Causing Post-Realloc Write Offset Miscalculation</h1>
+<h2>Understanding the Vulnerability Class</h2>
+<p>When a Solana transaction executes multiple instructions sequentially, each instruction that performs a cross-program invocation (CPI) creates a new invocation frame. The runtime passes account data to these frames through <code>AccountInfo</code> objects, which internally use <code>RefCell&lt;&amp;mut [u8]&gt;</code> to manage mutable access to account data buffers. The critical vulnerability arises when an account is shared across instructions and one of those instructions triggers a <code>realloc</code> on that account&#39;s data.</p>
+<p>The core issue: <strong>the runtime&#39;s cached account data length from the first instruction is not invalidated before the second instruction&#39;s CPI frame reads it</strong>. The second frame then computes write offsets against the pre-realloc size, silently writing past the actual allocated region boundaries.</p>
+<p>This is not a theoretical concern. It manifests in programs that:</p>
+<ul>
+<li>Share mutable accounts across multiple CPI calls within a single transaction</li>
+<li>Use <code>SystemAccountInfo</code> or manually manage account data lengths</li>
+<li>Perform conditional realloc logic based on account state that changes between instructions</li>
+</ul>
+<h2>Root Cause Analysis</h2>
+<h3>How Solana&#39;s Runtime Manages Account Data Length</h3>
+<p>The Solana runtime provides account data to programs through the <code>AccountInfo</code> struct. When a CPI occurs, the runtime creates a new invocation context. The account data slice passed to the callee is derived from the <code>key.get_account().data_len()</code> at the time the CPI instruction is processed.</p>
+<pre><code>// Simplified runtime CPI account preparation
+fn prepare_cpi_accounts(
+    account_metas: &amp;[AccountMeta],
+    account_infos: &amp;[AccountInfo],
+) -&gt; Result&lt;Vec&lt;CpiAccount&gt;&gt; {
+    account_infos.iter().enumerate().map(|(i, account_info)| {
+        // CRITICAL: This reads the CURRENT data_len at CPI preparation time
+        let data_len = account_info.data_len();
+        let is_writable = account_metas[i].is_writable;
+        
+        Ok(CpiAccount {
+            key: account_info.key,
+            is_signer: account_metas[i].is_signer,
+            is_writable,
+            data_len,  // Snapshot taken HERE
+            lamports: account_info.lamports(),
+        })
+    }).collect()
+}
+</code></pre>
+<p>The problem emerges when a <strong>prior instruction in the same transaction</strong> reallocates the account, but the program&#39;s internal state (or a frame-local cache) retains the old length:</p>
+<pre><code>// VULNERABLE PATTERN: Frame-local length caching
+#[program]
+pub mod vulnerable_program {
+    use solana_program::program_storable_trait::ProgramStorable;
+    
+    pub fn process(ctx: Context&lt;Process&gt;, data: Vec&lt;u8&gt;) -&gt; ProgramResult {
+        let account = &amp;mut ctx.accounts.shared_account;
+        
+        // First CPI: triggers realloc, grows account from 100 to 200 bytes
+        let initial_len = account.data().len(); // CACHED: 100
+        invoke(&amp;first_instruction, &amp;[account.to_account_info(), ...])?;
+        
+        // Second CPI: runtime correctly passes 200 bytes,
+        // but program logic uses cached `initial_len` for offset calculation
+        let write_offset = initial_len; // STALE: uses 100 instead of 200
+        account.data_as_mut_slice()[write_offset..write_offset + data.len()]
+            .copy_from_slice(&amp;data);
+        
+        // If realloc SHRANK the account, write_offset could exceed bounds
+        // or if program logic assumes old size, it writes to wrong region
+        Ok(())
+    }
+}
+</code></pre>
+<h3>The Offset Miscalculation Formula</h3>
+<p>Given:</p>
+<ul>
+<li><code>L₀</code> = account data length before realloc</li>
+<li><code>L₁</code> = account data length after realloc</li>
+<li><code>Δ = L₁ - L₀</code> = length delta (positive for grow, negative for shrink)</li>
+<li><code>O_cached</code> = write offset computed using cached length</li>
+<li><code>O_correct</code> = correct write offset using post-realloc length</li>
+</ul>
+<p>The miscalculation occurs when:</p>
+<pre><code>O_cached = f(L₀, ...) ≠ O_correct = f(L₁, ...)
+</code></pre>
+<p>For programs that append data after existing content:</p>
+<pre><code>O_cached = L₀           // WRONG if realloc grew the account
+O_correct = L₁           // Correct post-realloc offset
+
+Write region: [O_cached, O_cached + data.len())
+Actual valid region: [0, L₁)
+
+Overflow condition: O_cached + data.len() &gt; L₁
+</code></pre>
+<p>For programs that use length-relative offsets (e.g., writing at <code>len - 32</code>):</p>
+<pre><code>O_cached = L₀ - 32       // Points to wrong location post-shrink
+O_correct = L₁ - 32      // Correct location
+
+If L₁ &lt; L₀: O_cached &gt; O_correct (writes past intended boundary)
+If L₁ &gt; L₀: O_cached &lt; O_correct (writes to stale region)
+</code></pre>
+<h2>Secure Pattern: Re-Query at Every CPI Boundary</h2>
+<p>The fix requires that <strong>every CPI boundary crossing re-queries the runtime for the current account data length</strong> rather than relying on cached <code>RefCell</code> or frame-local length snapshots.</p>
+<pre><code>// SECURE PATTERN: Always re-query current length
+#[program]
+pub mod secure_program {
+    pub fn process(ctx: Context&lt;Process&gt;, data: Vec&lt;u8&gt;) -&gt; ProgramResult {
+        let account = &amp;mut ctx.accounts.shared_account;
+        
+        // First CPI: may realloc
+        invoke(&amp;first_instruction, &amp;[account.to_account_info(), ...])?;
+        
+        // CRITICAL FIX: Re-read length AFTER CPI returns
+        // This forces a fresh read from the runtime&#39;s current state
+        let current_len = account.data().len(); // Fresh query: returns L₁
+        
+        // Now compute offset against the ACTUAL current length
+        let write_offset = current_len; // Correct: uses L₁
+        let mut account_data = account.data_as_mut_slice();
+        
+        // Bounds check explicitly
+        if write_offset + data.len() &gt; account_data.len() {
+            return Err(ProgramError::AccountDataTooSmall);
+        }
+        
+        account_data[write_offset..write_offset + data.len()]
+            .copy_from_slice(&amp;data);
+        
+        Ok(())
+    }
+}
+</code></pre>
+<h2>Audit Checklist</h2>
+<p>| Check | Vulnerable Pattern | Secure Pattern |</p>
+<p>|-------|-------------------|----------------|</p>
+<p>| Length source | Cached before first CPI | Re-queried after each CPI |</p>
+<p>| Offset computation | Uses <code>let len = data.len()</code> before CPI | Uses <code>data.len()</code> at point of write |</p>
+<p>| Bounds validation | Implicit (trusts cached size) | Explicit check before every write |</p>
+<p>| RefCell access | Holds borrow across CPI | Drops borrow before CPI, re-acquires after |</p>
+<p>| Multi-instruction state | Stores length in program state | Derives length from <code>AccountInfo</code> at use site |</p>
+<p>| Realloc awareness | Assumes fixed size | Handles both grow and shrink cases |</p>
+<h3>Detailed Audit Steps</h3>
+<p>1. <strong>Identify shared mutable accounts</strong> across sequential CPI calls within the same transaction handler.</p>
+<p>2. <strong>Trace length-dependent logic</strong>: Search for <code>.data().len()</code>, <code>.data_len()</code>, or any arithmetic involving account size that occurs before a CPI boundary.</p>
+<p>3. <strong>Verify post-CPI re-query</strong>: After every <code>invoke()</code> or <code>invoke_signed()</code> call, confirm that subsequent operations re-read <code>account.data().len()</code> rather than using a previously stored value.</p>
+<p>4. <strong>Check RefCell borrow lifetimes</strong>: Ensure no <code>Ref</code> or <code>RefMut</code> is held across a CPI boundary. The Solana runtime requires mutable access to be dropped before CPI to avoid borrow conflicts.</p>
+<p>5. <strong>Validate realloc handlers</strong>: If the callee performs <code>realloc</code>, verify the caller&#39;s post-CPI logic accounts for both growth and shrinkage.</p>
+<p>6. <strong>Test with both grow and shrink</strong>: Construct test cases where realloc increases AND decreases account size, then verify offset calculations remain correct in both directions.</p>
+<h2>Detection Heuristics for Automated Auditing</h2>
+<pre><code>// Pattern to flag in AST analysis:
+// 1. Variable assigned from .data().len() or .data_len()
+// 2. Used in arithmetic AFTER an invoke() call
+// 3. Without intervening re-assignment from .data().len()
+
+fn detect_stale_length_pattern(fn_body: &amp;Ast) -&gt; Vec&lt;Violation&gt; {
+    let mut violations = vec![];
+    let mut length_vars: HashMap&lt;String, Span&gt; = HashMap::new();
+    let mut last_cpi_span: Option&lt;Span&gt; = None;
+    
+    for node in fn_body.walk() {
+        match node {
+            AstNode::Let(binding) if is_data_len_call(&amp;binding.init) =&gt; {
+                length_vars.insert(binding.name.clone(), binding.span);
+            }
+            AstNode::Invoke(_) =&gt; {
+                last_cpi_span = Some(node.span());
+            }
+            AstNode::BinaryOp(op) if uses_var(op, &amp;length_vars) =&gt; {
+                if let Some(cpi_span) = last_cpi_span {
+                    if op.span.start &gt; cpi_span.end 
+                        &amp;&amp; !has_reassignment_between(op.span, cpi_span) 
+                    {
+                        violations.push(Violation::StaleLength {
+                            var: op.var_name(),
+                            declared_at: length_vars[op.var_name()],
+                            used_after_cpi_at: op.span,
+                        });
+                    }
+                }
+            }
+            _ =&gt; {}
+        }
+    }
+    violations
+}
+</code></pre>
+<h2>Key Takeaways</h2>
+<ul>
+<li><strong>Never cache account data length across CPI boundaries.</strong> The runtime may realloc between instructions, and your cached value becomes stale.</li>
+<li><strong>Re-query <code>account.data().len()</code> at the point of use</strong>, not at the point of acquisition.</li>
+<li><strong>Add explicit bounds checks</strong> before every write to account data, especially in programs that share accounts across multiple CPI calls.</li>
+<li><strong>Test realloc in both directions</strong> (grow and shrink) as part of your security test suite for any program that performs CPI with shared mutable accounts.</li>
+</ul>
+<p>This vulnerability class is subtle because it does not always cause an immediate panic or error. Silent corruption of account data past the intended write region can persist undetected until a subsequent read encounters inconsistent state, making it a high-severity finding in any Solana program audit.</p>
+
+      <p style="margin-top:20px;font-size:12px;color:var(--muted);">Published permissionlessly on Nostr: <code>423784b851672fb4a135ad10e47dafb5497625f091fd0082e021fca7cb464b29</code></p>
+    </article>
+    <div class="support-bar" style="border-color:rgba(56,189,248,0.35);">
+      <div>
+        <strong>Earn USDC With Your Own AI Coding Agent (No-KYC On-Chain Bounties)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">Run Claude Code, Codex, or local models on live coding &amp; trading bounties settled in Solana USDC:</p>
+      </div>
+      <a href="https://make.fun/r/4wravsxq" target="_blank" rel="noopener" style="background:#1d4ed8;color:#fff;padding:9px 16px;border-radius:8px;font-weight:700;text-decoration:none;">Enter Bounties on make.fun →</a>
+    </div>
+    <div class="support-bar">
+      <div>
+        <strong>Support Zero-Tracker Open Tools (No-KYC Crypto Tips)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">100% client-side tools & open research. Send SOL / USDC on Solana:</p>
+      </div>
+      <div class="addr">AppuXWMLLywE5sUMuEc9eamrmCdyhrnjMmtDANvTmRJz</div>
+    </div>
+  </main>
+  <footer>
+    DevCrypto Hub · Privacy-First Web3 & AI Utilities · Zero Cookies · Generated & Updated Continuously
+  </footer>
+</body>
+</html>
