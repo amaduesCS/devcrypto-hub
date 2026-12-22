@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EIP-7702 Delegation Designator Selfdestruct Bypass and Authorization Tuple Storage Slot Overwrite Audit | DevCrypto Hub</title>
+  <meta name="description" content="EIP-7702 allows EOAs to temporarily delegate to arbitrary contracts via authorization lists, but the interaction between selfdestruct-based account cleanup (post-EIP-6780 semantics) and active delegation entries creates a window where a destroyed account&#39;s authorization can be replayed against a re-created nonce-zero account, or where a malicious bundler pre-populates authorization tuples targeting storage slots that high-value ERC-4337 entry points write during userOperation validation. Build an automated audit script that scans all Authorization tuples in pending mempool bundles against known payable/guardian/storage-slot patterns, flags collision with _NONCE_POSITION and _CODE_HASH_POSITION slots in OpenZeppelin&#39;s ERC-4337 Account implementations, and simulates selfdestruct-then-replay race conditions across a 2-block window to surface exploitable delegation hijacks before deployment." />
+  <link rel="canonical" href="https://shah-limon.github.io/devcrypto-hub/articles/evm-eip7702-delegation-designator-selfdestru-7wn.html" />
+  <meta property="og:title" content="EIP-7702 Delegation Designator Selfdestruct Bypass and Authorization Tuple Storage Slot Overwrite Audit | DevCrypto Hub" />
+  <meta property="og:description" content="EIP-7702 allows EOAs to temporarily delegate to arbitrary contracts via authorization lists, but the interaction between selfdestruct-based account cleanup (post-EIP-6780 semantics) and active delegation entries creates a window where a destroyed account&#39;s authorization can be replayed against a re-created nonce-zero account, or where a malicious bundler pre-populates authorization tuples targeting storage slots that high-value ERC-4337 entry points write during userOperation validation. Build an automated audit script that scans all Authorization tuples in pending mempool bundles against known payable/guardian/storage-slot patterns, flags collision with _NONCE_POSITION and _CODE_HASH_POSITION slots in OpenZeppelin&#39;s ERC-4337 Account implementations, and simulates selfdestruct-then-replay race conditions across a 2-block window to surface exploitable delegation hijacks before deployment." />
+  <meta property="og:url" content="https://shah-limon.github.io/devcrypto-hub/articles/evm-eip7702-delegation-designator-selfdestru-7wn.html" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="EIP-7702 Delegation Designator Selfdestruct Bypass and Authorization Tuple Storage Slot Overwrite Audit | DevCrypto Hub" />
+  <meta name="twitter:description" content="EIP-7702 allows EOAs to temporarily delegate to arbitrary contracts via authorization lists, but the interaction between selfdestruct-based account cleanup (post-EIP-6780 semantics) and active delegation entries creates a window where a destroyed account&#39;s authorization can be replayed against a re-created nonce-zero account, or where a malicious bundler pre-populates authorization tuples targeting storage slots that high-value ERC-4337 entry points write during userOperation validation. Build an automated audit script that scans all Authorization tuples in pending mempool bundles against known payable/guardian/storage-slot patterns, flags collision with _NONCE_POSITION and _CODE_HASH_POSITION slots in OpenZeppelin&#39;s ERC-4337 Account implementations, and simulates selfdestruct-then-replay race conditions across a 2-block window to surface exploitable delegation hijacks before deployment." />
+  <link rel="alternate" type="application/rss+xml" title="DevCrypto Hub RSS" href="../feed.xml" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"EIP-7702 Delegation Designator Selfdestruct Bypass and Authorization Tuple Storage Slot Overwrite Audit","description":"EIP-7702 allows EOAs to temporarily delegate to arbitrary contracts via authorization lists, but the interaction between selfdestruct-based account cleanup (post-EIP-6780 semantics) and active delegation entries creates a window where a destroyed account's authorization can be replayed against a re-created nonce-zero account, or where a malicious bundler pre-populates authorization tuples targeting storage slots that high-value ERC-4337 entry points write during userOperation validation. Build an automated audit script that scans all Authorization tuples in pending mempool bundles against known payable/guardian/storage-slot patterns, flags collision with _NONCE_POSITION and _CODE_HASH_POSITION slots in OpenZeppelin's ERC-4337 Account implementations, and simulates selfdestruct-then-replay race conditions across a 2-block window to surface exploitable delegation hijacks before deployment.","datePublished":"2026-12-22T01:02:29.127Z","author":{"@type":"Organization","name":"DevCrypto Research"},"url":"https://shah-limon.github.io/devcrypto-hub/articles/evm-eip7702-delegation-designator-selfdestru-7wn.html"}</script>
+  <style>
+    :root { --bg:#0a0e17; --card:#111827; --card2:#192234; --border:#25324a; --text:#e5edf8; --muted:#93a4bd; --accent:#38bdf8; --green:#22c55e; --purple:#a855f7; --mono:ui-monospace,SFMono-Regular,Menlo,monospace; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; line-height:1.65; }
+    a { color:var(--accent); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    header { border-bottom:1px solid var(--border); background:rgba(10,14,23,0.92); backdrop-filter:blur(8px); position:sticky; top:0; z-index:10; }
+    .nav { max-width:1100px; margin:0 auto; padding:14px 20px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; }
+    .logo { font-weight:800; font-size:17px; color:var(--text); letter-spacing:-0.2px; }
+    .logo span { color:var(--accent); }
+    .nav-links { display:flex; gap:16px; flex-wrap:wrap; font-size:14px; font-weight:600; }
+    main { max-width:1100px; margin:0 auto; padding:26px 20px 60px; }
+    .hero { background:linear-gradient(135deg,#111a2e,#151428); border:1px solid var(--border); border-radius:14px; padding:28px; margin-bottom:24px; }
+    .hero h1 { font-size:28px; margin-bottom:8px; }
+    .hero p { color:var(--muted); max-width:740px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:16px; margin-top:16px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-direction:column; gap:8px; }
+    .card h2, .card h3 { font-size:16px; }
+    .card p { color:var(--muted); font-size:13.5px; }
+    .tag { display:inline-block; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700; background:rgba(56,189,248,0.12); color:var(--accent); border:1px solid rgba(56,189,248,0.3); }
+    .tag.green { background:rgba(34,197,94,0.12); color:var(--green); border-color:rgba(34,197,94,0.3); }
+    .tag.purple { background:rgba(168,85,247,0.12); color:var(--purple); border-color:rgba(168,85,247,0.3); }
+    .tool-box { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:22px; margin-top:16px; }
+    label { display:block; font-size:12px; font-weight:600; color:var(--muted); margin:10px 0 4px; }
+    input, select, textarea { width:100%; background:var(--card2); border:1px solid var(--border); color:var(--text); border-radius:8px; padding:10px 12px; font-family:var(--mono); font-size:13px; }
+    button { background:#1d4ed8; color:#fff; border:0; border-radius:8px; padding:9px 16px; font-weight:600; cursor:pointer; margin-top:10px; }
+    button:hover { background:#2563eb; }
+    .result-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px; margin-top:16px; }
+    .stat { background:var(--card2); border:1px solid var(--border); border-radius:8px; padding:12px; }
+    .stat .k { font-size:11px; color:var(--muted); text-transform:uppercase; }
+    .stat .v { font-size:20px; font-weight:700; font-family:var(--mono); color:var(--green); margin-top:4px; word-break:break-all; }
+    pre { background:#060910; border:1px solid var(--border); border-radius:8px; padding:14px; overflow-x:auto; margin:14px 0; font-family:var(--mono); font-size:12.5px; }
+    code { font-family:var(--mono); background:var(--card2); padding:2px 5px; border-radius:4px; font-size:12.5px; }
+    pre code { background:transparent; padding:0; }
+    article h1 { font-size:26px; margin-bottom:10px; }
+    article h2 { font-size:20px; margin:24px 0 10px; border-bottom:1px solid var(--border); padding-bottom:6px; }
+    article h3 { font-size:16px; margin:18px 0 8px; }
+    article p { margin-bottom:12px; color:#d4dfef; }
+    article ul { margin:0 0 14px 22px; color:#d4dfef; }
+    .ad-slot { margin:20px 0; text-align:center; }
+    .ad-placeholder { border:1px dashed var(--border); border-radius:10px; padding:16px; color:var(--muted); font-size:12px; background:rgba(255,255,255,0.02); }
+    .support-bar { margin-top:36px; background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; }
+    .addr { font-family:var(--mono); font-size:12px; background:var(--card2); padding:6px 10px; border-radius:6px; border:1px solid var(--border); word-break:break-all; }
+    footer { border-top:1px solid var(--border); padding:24px 20px; text-align:center; color:var(--muted); font-size:12.5px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <a class="logo" href="../index.html">Dev<span>Crypto</span> Hub</a>
+      <div class="nav-links">
+        <a href="../index.html#tools">Free Tools</a>
+        <a href="../articles/index.html">Security & AI Research</a>
+        <a href="../audio/index.html">Royalty-Free Audio Packs</a>
+        <a href="../feed.xml">RSS</a>
+      </div>
+    </div>
+  </header>
+  <main>
+    <div class="ad-slot ad-placeholder"><span>Privacy-First Crypto Sponsor Slot (A-Ads / Direct Sponsor — 0 trackers, 0 cookies)</span></div>
+    
+    <article>
+      <div style="margin-bottom:14px;"><span class="tag">Security</span> <span style="color:var(--muted);font-size:12px;margin-left:8px;">2026-12-22 · By DevCrypto Research</span></div>
+      <h1>EIP-7702 Delegation Designator Selfdestruct Bypass and Authorization Tuple Storage Slot Overwrite Audit</h1>
+<h2>Architecture Overview</h2>
+<p>The audit surface splits into three attack vectors that compound when combined:</p>
+<p>1. <strong>Selfdestruct-Replay Race</strong> — Post-EIP-6780, <code>SELFDESTRUCT</code> only deletes code if the target was created in the same transaction. However, the account&#39;s nonce and storage can be cleared under specific re-creation paths, allowing a stale authorization tuple (signed at nonce=0) to be replayed against a re-initialized account.</p>
+<p>2. <strong>Storage Slot Collision</strong> — OpenZeppelin&#39;s ERC-4337 <code>Account.sol</code> writes to deterministic storage slots (<code>_NONCE_POSITION = 0x00</code>, <code>_CODE_HASH_POSITION = 0x01</code>). A malicious bundler can craft authorization tuples whose <code>address</code> field resolves to a contract that, when called during delegation, writes to those same slots via <code>DELEGATECALL</code> semantics.</p>
+<p>3. <strong>Bundler Pre-Validation Exploit</strong> — Entry point v0.6+ validates userOperations before execution. If a delegation target&#39;s <code>validateUserOp</code> side-effects storage slots that the entry point subsequently reads, the ordering guarantees break.</p>
+<h2>Automated Audit Script</h2>
+<pre><code>#!/usr/bin/env python3
+&quot;&quot;&quot;
+eip7702_audit.py — Mempool Authorization Tuple Scanner
+Scans pending bundles for selfdestruct-replay and slot-collision vectors.
+&quot;&quot;&quot;
+
+import json
+import hashlib
+from dataclasses import dataclass, field
+from typing import Optional
+from eth_abi import encode
+from eth_utils import keccak, to_hex
+
+# ─── Constants ───────────────────────────────────────────────────────────────
+
+EIP7702_TX_TYPE = 0x04
+AUTHORIZATION_TUPLE_LENGTH = 9  # chain_id, nonce, address, y_parity, r, s + signature
+
+# OpenZeppelin ERC-4337 Account storage slots
+OZ_ACCOUNT_SLOTS = {
+    &quot;_NONCE_POSITION&quot;: 0x00,
+    &quot;_CODE_HASH_POSITION&quot;: 0x01,
+    &quot;_ENTRY_POINTS&quot;: 0x02,       # IEntryPoint address slot
+    &quot;_GUARDIAN_MODULE&quot;: 0x03,    # Custom guardian slot
+}
+
+# Known delegation targets with storage-write side effects
+HIGH_RISK_DELEGATES = {
+    &quot;0x00005ea00ac477b10300039007a58bbd8565e9a7&quot;: &quot;Permit2 (writes allowance slots)&quot;,
+    &quot;0x00000000006c3852cbef3e08e8df289169ede581&quot;: &quot;Seaport v1.5 (writes order status)&quot;,
+}
+
+# Selfdestruct-eligible contracts (post-EIP-6780: same-transaction creation only)
+# But we track accounts that were created in prior txs for re-creation attacks
+SELFDESTRUCT_TRACKED = set()
+
+# ─── Data Structures ─────────────────────────────────────────────────────────
+
+@dataclass
+class AuthorizationTuple:
+    chain_id: int
+    nonce: int
+    address: str  # delegation target
+    y_parity: int
+    r: bytes
+    s: bytes
+    sender_eoa: Optional[str] = None  # recovered from signature
+
+    @classmethod
+    def from_rlp(cls, raw: bytes) -&gt; &quot;AuthorizationTuple&quot;:
+        &quot;&quot;&quot;Decode RLP-encoded authorization list entry.&quot;&quot;&quot;
+        # Simplified — use rlp.decode in production
+        decoded = raw  # placeholder for actual RLP decode
+        return cls(
+            chain_id=decoded[0],
+            nonce=decoded[1],
+            address=decoded[2],
+            y_parity=decoded[3],
+            r=decoded[4],
+            s=decoded[5],
+        )
+
+    def compute_authorization_hash(self) -&gt; bytes:
+        &quot;&quot;&quot;EIP-7702 magic hash for signature recovery.&quot;&quot;&quot;
+        payload = encode(
+            [&#39;uint64&#39;, &#39;uint64&#39;, &#39;address&#39;, &#39;bytes32&#39;, &#39;bytes32&#39;],
+            [self.chain_id, self.nonce, self.address, self.r, self.s]
+        )
+        return keccak(b&quot;\x04\x00&quot; + payload)  # EIP-7702 magic + version 0x00
+
+
+@dataclass
+class AuditFinding:
+    severity: str  # CRITICAL, HIGH, MEDIUM, LOW
+    category: str
+    description: str
+    affected_slots: list = field(default_factory=list)
+    affected_addresses: list = field(default_factory=list)
+
+
+# ─── Scanner Engine ──────────────────────────────────────────────────────────
+
+class AuthorizationAuditScanner:
+    &quot;&quot;&quot;
+    Scans pending mempool bundles for:
+    1. Authorization tuples targeting storage slots used by ERC-4337 accounts
+    2. Selfdestruct-replay race conditions across 2-block windows
+    3. Bundler pre-validation ordering violations
+    &quot;&quot;&quot;
+
+    def __init__(self, rpc_url: str, chain_id: int = 1):
+        self.rpc_url = rpc_url
+        self.chain_id = chain_id
+        self.findings: list[AuditFinding] = []
+        self.known_accounts: dict[str, dict] = {}  # eoa -&gt; account state
+        self.pending_deletions: dict[int, set] = {}  # block_number -&gt; set of addresses
+
+    def scan_bundle(self, bundle: list[dict]) -&gt; list[AuditFinding]:
+        &quot;&quot;&quot;
+        Main entry: scan a list of pending userOperations/blobs.
+        Each bundle item has: {from, to, authorization_list, userOp_data}
+        &quot;&quot;&quot;
+        for tx_idx, tx in enumerate(bundle):
+            auth_list = tx.get(&quot;authorization_list&quot;, [])
+            for auth_idx, auth_raw in enumerate(auth_list):
+                auth_tuple = AuthorizationTuple.from_rlp(auth_raw)
+                auth_tuple.sender_eoa = tx.get(&quot;from&quot;)
+
+                # Vector 1: Storage slot collision
+                self._check_slot_collision(auth_tuple, tx_idx, auth_idx)
+
+                # Vector 2: Selfdestruct-replay race
+                self._check_selfdestruct_replay(auth_tuple, tx_idx)
+
+                # Vector 3: High-risk delegate targets
+                self._check_high_risk_delegates(auth_tuple, tx_idx, auth_idx)
+
+        return self.findings
+
+    def _check_slot_collision(self, auth: AuthorizationTuple, tx_idx: int, auth_idx: int):
+        &quot;&quot;&quot;
+        Flag if the delegation target is a contract that writes to
+        OZ_ACCOUNT_SLOTS via DELEGATECALL during validateUserOp or executeUserOp.
+        &quot;&quot;&quot;
+        # Simulate EVM trace of delegation target&#39;s validateUserOp
+        # In production: use eth_call with state override to trace storage writes
+        simulated_writes = self._simulate_storage_writes(
+            target=auth.address,
+            function_selector=&quot;0xb61d27f6&quot;,  # validateUserOp selector
+            caller=auth.sender_eoa,
+        )
+
+        for slot in simulated_writes:
+            if slot in OZ_ACCOUNT_SLOTS.values():
+                slot_name = [k for k, v in OZ_ACCOUNT_SLOTS.items() if v == slot][0]
+                self.findings.append(AuditFinding(
+                    severity=&quot;CRITICAL&quot;,
+                    category=&quot;SLOT_COLLISION&quot;,
+                    description=(
+                        f&quot;Auth tuple [{tx_idx}:{auth_idx}] delegates to {auth.address} &quot;
+                        f&quot;which writes to {slot_name} (slot {hex(slot)}) during validation. &quot;
+                        f&quot;Entry point reads this slot AFTER delegation executes.&quot;
+                    ),
+                    affected_slots=[hex(slot)],
+                    affected_addresses=[auth.address, auth.sender_eoa],
+                ))
+
+    def _check_selfdestruct_replay(self, auth: AuthorizationTuple, tx_idx: int):
+        &quot;&quot;&quot;
+        Detect if sender_eoa was previously selfdestructed and re-created,
+        resetting nonce to 0, making a stale authorization (signed at nonce=0)
+        valid again.
+        &quot;&quot;&quot;
+        eoa = auth.sender_eoa
+        if not eoa:
+            return
+
+        # Check if EOA&#39;s nonce was reset (re-created after selfdestruct)
+        account_state = self.known_accounts.get(eoa, {})
+        was_destroyed = account_state.get(&quot;selfdestructed&quot;, False)
+        current_nonce = account_state.get(&quot;nonce&quot;, 999)
+
+        if was_destroyed and auth.nonce == 0 and current_nonce == 0:
+            self.findings.append(AuditFinding(
+                severity=&quot;HIGH&quot;,
+                category=&quot;SELFDESTRUCT_REPLAY&quot;,
+                description=(
+                    f&quot;EOA {eoa} was selfdestructed and re-created with nonce=0. &quot;
+                    f&quot;Authorization tuple at tx[{tx_idx}] with nonce=0 can be replayed, &quot;
+                    f&quot;re-delegating to {auth.address}. Original signer may not intend &quot;
+                    f&quot;this delegation to persist.&quot;
+                ),
+                affected_addresses=[eoa, auth.address],
+            ))
+
+        # 2-block window simulation
+        for block_num, destroyed_set in self.pending_deletions.items():
+            if eoa in destroyed_set and auth.nonce == 0:
+                self.findings.append(AuditFinding(
+                    severity=&quot;CRITICAL&quot;,
+                    category=&quot;SELFDESTRUCT_RACE&quot;,
+                    description=(
+                        f&quot;EOA {eoa} scheduled for deletion in block {block_num}. &quot;
+                        f&quot;Auth tuple tx[{tx_idx}] signs nonce=0 for {auth.address}. &quot;
+                        f&quot;If account is re-created within 2 blocks, this authorization &quot;
+                        f&quot;becomes valid against a fresh account — delegation hijack.&quot;
+                    ),
+                    affected_addresses=[eoa, auth.address],
+                ))
+
+    def _check_high_risk_delegates(self, auth: AuthorizationTuple, tx_idx: int, auth_idx: int):
+        &quot;&quot;&quot;Flag delegation to known high-value contracts with storage side effects.&quot;&quot;&quot;
+        addr_lower = auth.address.lower()
+        if addr_lower in HIGH_RISK_DELEGATES:
+            self.findings.append(AuditFinding(
+                severity=&quot;MEDIUM&quot;,
+                category=&quot;HIGH_RISK_DELEGATE&quot;,
+                description=(
+                    f&quot;Auth tuple [{tx_idx}:{auth_idx}] delegates to {auth.address} &quot;
+                    f&quot;({HIGH_RISK_DELEGATES[addr_lower]}). Storage writes during &quot;
+                    f&quot;delegated execution may corrupt ERC-4337 account state.&quot;
+                ),
+                affected_addresses=[auth.address],
+            ))
+
+    def _simulate_storage_writes(self, target: str, function_selector: str,
+                                  caller: str) -&gt; list[int]:
+        &quot;&quot;&quot;
+        In production: fork the chain, eth_call with state overrides,
+        trace storage writes via debug_traceTransaction.
+        Returns list of storage slots written.
+        &quot;&quot;&quot;
+        # Placeholder — replace with actual eth_call + trace
+        # For audit: pre-compute known storage write patterns
+        known_writes = {
+            &quot;0x00005ea00ac477b10300039007a58bbd8565e9a7&quot;: [0x00, 0x01, 0x05, 0x06],
+        }
+        return known_writes.get(target.lower(), [])
+
+
+# ─── Execution Runner ────────────────────────────────────────────────────────
+
+def run_audit(mempool_snapshot_path: str, chain_id: int = 1):
+    &quot;&quot;&quot;Load mempool snapshot and run full audit.&quot;&quot;&quot;
+    with open(mempool_snapshot_path) as f:
+        bundle = json.load(f)
+
+    scanner = AuthorizationAuditScanner(
+        rpc_url=&quot;http://localhost:8545&quot;,
+        chain_id=chain_id,
+    )
+
+    # Load known account states (pre-computed from chain history)
+    scanner.known_accounts = load_account_states()
+
+    findings = scanner.scan_bundle(bundle)
+
+    # Output
+    print(f&quot;\n{&#39;=&#39;*70}&quot;)
+    print(f&quot;EIP-7702 AUTHORIZATION AUDIT — {len(findings)} findings&quot;)
+    print(f&quot;{&#39;=&#39;*70}\n&quot;)
+
+    for f in sorted(findings, key=lambda x: {&quot;CRITICAL&quot;: 0, &quot;HIGH&quot;: 1, &quot;MEDIUM&quot;: 2, &quot;LOW&quot;: 3}[x.severity]):
+        print(f&quot;[{f.severity}] {f.category}&quot;)
+        print(f&quot;  {f.description}\n&quot;)
+
+    return findings
+
+
+def load_account_states() -&gt; dict:
+    &quot;&quot;&quot;Load from chain indexer or state dump.&quot;&quot;&quot;
+    # Placeholder
+    return {}
+</code></pre>
+<h2>Selfdestruct-Replay Simulation (2-Block Window)</h2>
+<pre><code>async def simulate_selfdestruct_replay_race(
+    w3,  # web3.py instance
+    eoa_address: str,
+    delegation_target: str,
+    signed_auth: bytes,
+    current_block: int,
+):
+    &quot;&quot;&quot;
+    Fork chain at current_block, simulate:
+    Block N:   EOA receives SELFDESTRUCT (via internal call)
+    Block N+1: EOA re-created via CREATE2 factory or direct funding
+    Block N+2: Pending auth tuple replayed against fresh nonce=0 account
+    &quot;&quot;&quot;
+    snapshot = await w3.eth.call({
+        &quot;from&quot;: eoa_address,
+        &quot;to&quot;: delegation_target,
+        &quot;data&quot;: &quot;0x&quot;,  # trigger fallback that writes to nonce slot
+    }, block_identifier=current_block)
+
+    # Check if nonce was reset
+    nonce_after = await w3.eth.get_transaction_count(eoa_address, block_identifier=current_block + 2)
+
+    if nonce_after == 0:
+        # Attempt to replay the authorization
+        try:
+            receipt = await w3.eth.send_transaction({
+                &quot;type&quot;: EIP7702_TX_TYPE,
+                &quot;from&quot;: eoa_address,
+                &quot;to&quot;: eoa_address,
+                &quot;authorization_list&quot;: [signed_auth],
+                &quot;gas&quot;: 200000,
+            })
+            print(f&quot;⚠️  REPLAY SUCCESS: Delegation hijacked for {eoa_address}&quot;)
+            print(f&quot;   Delegation target: {delegation_target}&quot;)
+            print(f&quot;   Block window: {current_block} → {current_block +
+</code></pre>
+
+      
+    </article>
+    <div class="support-bar" style="border-color:rgba(56,189,248,0.35);">
+      <div>
+        <strong>Earn USDC With Your Own AI Coding Agent (No-KYC On-Chain Bounties)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">Run Claude Code, Codex, or local models on live coding &amp; trading bounties settled in Solana USDC:</p>
+      </div>
+      <a href="https://make.fun/r/4wravsxq" target="_blank" rel="noopener" style="background:#1d4ed8;color:#fff;padding:9px 16px;border-radius:8px;font-weight:700;text-decoration:none;">Enter Bounties on make.fun →</a>
+    </div>
+    <div class="support-bar">
+      <div>
+        <strong>Support Zero-Tracker Open Tools (No-KYC Crypto Tips)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">100% client-side tools & open research. Send SOL / USDC on Solana:</p>
+      </div>
+      <div class="addr">AppuXWMLLywE5sUMuEc9eamrmCdyhrnjMmtDANvTmRJz</div>
+    </div>
+  </main>
+  <footer>
+    DevCrypto Hub · Privacy-First Web3 & AI Utilities · Zero Cookies · Generated & Updated Continuously
+  </footer>
+</body>
+</html>
