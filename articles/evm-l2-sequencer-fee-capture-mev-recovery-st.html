@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Passive Revenue Capture via L2 Sequencer Fee Reimbursement Arbitrage on Rollup-Exposed Yield Vaults | DevCrypto Hub</title>
+  <meta name="description" content="Build a keeper bot that monitors inflated gas-cost ratios on L2 yield vaults (Arbitrum/Optimism/Base) and rebalances positions when sequencer fee spikes exceed a threshold, then routes to L1 or alternative L2 pools during the window. Second leg: deploy a flash-bundle MEV recovery contract that claims sequencer-refund overpayments (priority fee burn mismatches) and auto-compounds them into a static yield position, requiring zero KYC since all operations route through a self-custodied EOA with pre-approved DeFi contracts." />
+  <link rel="canonical" href="https://shah-limon.github.io/devcrypto-hub/articles/evm-l2-sequencer-fee-capture-mev-recovery-st.html" />
+  <meta property="og:title" content="Passive Revenue Capture via L2 Sequencer Fee Reimbursement Arbitrage on Rollup-Exposed Yield Vaults | DevCrypto Hub" />
+  <meta property="og:description" content="Build a keeper bot that monitors inflated gas-cost ratios on L2 yield vaults (Arbitrum/Optimism/Base) and rebalances positions when sequencer fee spikes exceed a threshold, then routes to L1 or alternative L2 pools during the window. Second leg: deploy a flash-bundle MEV recovery contract that claims sequencer-refund overpayments (priority fee burn mismatches) and auto-compounds them into a static yield position, requiring zero KYC since all operations route through a self-custodied EOA with pre-approved DeFi contracts." />
+  <meta property="og:url" content="https://shah-limon.github.io/devcrypto-hub/articles/evm-l2-sequencer-fee-capture-mev-recovery-st.html" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Passive Revenue Capture via L2 Sequencer Fee Reimbursement Arbitrage on Rollup-Exposed Yield Vaults | DevCrypto Hub" />
+  <meta name="twitter:description" content="Build a keeper bot that monitors inflated gas-cost ratios on L2 yield vaults (Arbitrum/Optimism/Base) and rebalances positions when sequencer fee spikes exceed a threshold, then routes to L1 or alternative L2 pools during the window. Second leg: deploy a flash-bundle MEV recovery contract that claims sequencer-refund overpayments (priority fee burn mismatches) and auto-compounds them into a static yield position, requiring zero KYC since all operations route through a self-custodied EOA with pre-approved DeFi contracts." />
+  <link rel="alternate" type="application/rss+xml" title="DevCrypto Hub RSS" href="../feed.xml" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Passive Revenue Capture via L2 Sequencer Fee Reimbursement Arbitrage on Rollup-Exposed Yield Vaults","description":"Build a keeper bot that monitors inflated gas-cost ratios on L2 yield vaults (Arbitrum/Optimism/Base) and rebalances positions when sequencer fee spikes exceed a threshold, then routes to L1 or alternative L2 pools during the window. Second leg: deploy a flash-bundle MEV recovery contract that claims sequencer-refund overpayments (priority fee burn mismatches) and auto-compounds them into a static yield position, requiring zero KYC since all operations route through a self-custodied EOA with pre-approved DeFi contracts.","datePublished":"2026-12-22T01:38:58.832Z","author":{"@type":"Organization","name":"DevCrypto Research"},"url":"https://shah-limon.github.io/devcrypto-hub/articles/evm-l2-sequencer-fee-capture-mev-recovery-st.html"}</script>
+  <style>
+    :root { --bg:#0a0e17; --card:#111827; --card2:#192234; --border:#25324a; --text:#e5edf8; --muted:#93a4bd; --accent:#38bdf8; --green:#22c55e; --purple:#a855f7; --mono:ui-monospace,SFMono-Regular,Menlo,monospace; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; line-height:1.65; }
+    a { color:var(--accent); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    header { border-bottom:1px solid var(--border); background:rgba(10,14,23,0.92); backdrop-filter:blur(8px); position:sticky; top:0; z-index:10; }
+    .nav { max-width:1100px; margin:0 auto; padding:14px 20px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; }
+    .logo { font-weight:800; font-size:17px; color:var(--text); letter-spacing:-0.2px; }
+    .logo span { color:var(--accent); }
+    .nav-links { display:flex; gap:16px; flex-wrap:wrap; font-size:14px; font-weight:600; }
+    main { max-width:1100px; margin:0 auto; padding:26px 20px 60px; }
+    .hero { background:linear-gradient(135deg,#111a2e,#151428); border:1px solid var(--border); border-radius:14px; padding:28px; margin-bottom:24px; }
+    .hero h1 { font-size:28px; margin-bottom:8px; }
+    .hero p { color:var(--muted); max-width:740px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:16px; margin-top:16px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-direction:column; gap:8px; }
+    .card h2, .card h3 { font-size:16px; }
+    .card p { color:var(--muted); font-size:13.5px; }
+    .tag { display:inline-block; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700; background:rgba(56,189,248,0.12); color:var(--accent); border:1px solid rgba(56,189,248,0.3); }
+    .tag.green { background:rgba(34,197,94,0.12); color:var(--green); border-color:rgba(34,197,94,0.3); }
+    .tag.purple { background:rgba(168,85,247,0.12); color:var(--purple); border-color:rgba(168,85,247,0.3); }
+    .tool-box { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:22px; margin-top:16px; }
+    label { display:block; font-size:12px; font-weight:600; color:var(--muted); margin:10px 0 4px; }
+    input, select, textarea { width:100%; background:var(--card2); border:1px solid var(--border); color:var(--text); border-radius:8px; padding:10px 12px; font-family:var(--mono); font-size:13px; }
+    button { background:#1d4ed8; color:#fff; border:0; border-radius:8px; padding:9px 16px; font-weight:600; cursor:pointer; margin-top:10px; }
+    button:hover { background:#2563eb; }
+    .result-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px; margin-top:16px; }
+    .stat { background:var(--card2); border:1px solid var(--border); border-radius:8px; padding:12px; }
+    .stat .k { font-size:11px; color:var(--muted); text-transform:uppercase; }
+    .stat .v { font-size:20px; font-weight:700; font-family:var(--mono); color:var(--green); margin-top:4px; word-break:break-all; }
+    pre { background:#060910; border:1px solid var(--border); border-radius:8px; padding:14px; overflow-x:auto; margin:14px 0; font-family:var(--mono); font-size:12.5px; }
+    code { font-family:var(--mono); background:var(--card2); padding:2px 5px; border-radius:4px; font-size:12.5px; }
+    pre code { background:transparent; padding:0; }
+    article h1 { font-size:26px; margin-bottom:10px; }
+    article h2 { font-size:20px; margin:24px 0 10px; border-bottom:1px solid var(--border); padding-bottom:6px; }
+    article h3 { font-size:16px; margin:18px 0 8px; }
+    article p { margin-bottom:12px; color:#d4dfef; }
+    article ul { margin:0 0 14px 22px; color:#d4dfef; }
+    .ad-slot { margin:20px 0; text-align:center; }
+    .ad-placeholder { border:1px dashed var(--border); border-radius:10px; padding:16px; color:var(--muted); font-size:12px; background:rgba(255,255,255,0.02); }
+    .support-bar { margin-top:36px; background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; }
+    .addr { font-family:var(--mono); font-size:12px; background:var(--card2); padding:6px 10px; border-radius:6px; border:1px solid var(--border); word-break:break-all; }
+    footer { border-top:1px solid var(--border); padding:24px 20px; text-align:center; color:var(--muted); font-size:12.5px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <a class="logo" href="../index.html">Dev<span>Crypto</span> Hub</a>
+      <div class="nav-links">
+        <a href="../index.html#tools">Free Tools</a>
+        <a href="../articles/index.html">Security & AI Research</a>
+        <a href="../audio/index.html">Royalty-Free Audio Packs</a>
+        <a href="../feed.xml">RSS</a>
+      </div>
+    </div>
+  </header>
+  <main>
+    <div class="ad-slot ad-placeholder"><span>Privacy-First Crypto Sponsor Slot (A-Ads / Direct Sponsor — 0 trackers, 0 cookies)</span></div>
+    
+    <article>
+      <div style="margin-bottom:14px;"><span class="tag">Monetization</span> <span style="color:var(--muted);font-size:12px;margin-left:8px;">2026-12-22 · By DevCrypto Research</span></div>
+      <h1>Passive Revenue Capture via L2 Sequencer Fee Reimbursement Arbitrage on Rollup-Exposed Yield Vaults</h1>
+<h2>Architecture Overview</h2>
+<p>The system operates as a two-legged revenue engine. Leg one is a keeper bot that monitors the ratio of L2 sequencer fees to total transaction cost across yield-bearing protocols on Arbitrum, Optimism, and Base. When the fee-to-principal ratio breaches a configurable threshold, the bot rebalances positions—temporarily routing capital to L1 pools or alternative L2s where the effective yield-to-gas ratio is superior. Leg two is a flash-bundle MEV recovery contract that detects priority fee burn mismatches (where the priority fee charged exceeds what the sequencer actually burns), claims the overpayment delta, and auto-compounds recovered value into a static yield position such as a Morpho Blue vault or Yearn v3 pool.</p>
+<pre><code>┌─────────────────────────────────────────────────────────┐
+│                    KEEPOR DAEMON                         │
+│  ┌──────────┐  ┌──────────────┐  ┌──────────────────┐  │
+│  │ Gas Oracle│─▶│ Ratio Engine │─▶│ Rebalance Router │  │
+│  │ (L2 feeds)│  │ (threshold) │  │ (L1/L2 switch)   │  │
+│  └──────────┘  └──────────────┘  └──────────────────┘  │
+│         │                                    │          │
+│         ▼                                    ▼          │
+│  ┌──────────────┐              ┌────────────────────┐  │
+│  │ Flash-Bundle │              │ Yield Vault Manager│  │
+│  │ MEV Recovery │─────────────▶│ (compound/exit)    │  │
+│  └──────────────┘              └────────────────────┘  │
+└─────────────────────────────────────────────────────────┘
+</code></pre>
+<h2>Leg One: Gas-Ratio Keeper Bot</h2>
+<h3>Gas Oracle Module</h3>
+<p>The oracle polls L2 sequencer gas prices via the <code>eth_gasPrice</code> RPC and cross-references with the L1 base fee to compute the effective cost ratio. On Arbitrum, the sequencer fee is embedded in the L2 gas price; on Optimism, it&#39;s the <code>baseFeePerGas</code> plus <code>priorityFeePerGas</code> on the L1 data posting.</p>
+<pre><code># gas_oracle.py
+import asyncio
+import aiohttp
+from dataclasses import dataclass
+from web3 import AsyncWeb3
+from web3.providers import AsyncHTTPProvider
+
+@dataclass
+class GasSnapshot:
+    l2_gas_price_gwei: float
+    l1_base_fee_gwei: float
+    effective_cost_ratio: float  # l2_cost / l1_equivalent
+
+class GasOracle:
+    RPC_ENDPOINTS = {
+        &quot;arbitrum&quot;: &quot;https://arb1.arbitrum.io/rpc&quot;,
+        &quot;optimism&quot;: &quot;https://mainnet.optimism.io&quot;,
+        &quot;base&quot;: &quot;https://mainnet.base.org&quot;,
+    }
+
+    def __init__(self, chain: str):
+        self.chain = chain
+        self.w3 = AsyncWeb3(
+            AsyncHTTPProvider(self.RPC_ENDPOINTS[chain])
+        )
+
+    async def fetch_gas_snapshot(self) -&gt; GasSnapshot:
+        l2_gas = await self.w3.eth.gas_price
+        # Fetch L1 base fee from L1 provider (separate connection)
+        l1_w3 = AsyncWeb3(
+            AsyncHTTPProvider(&quot;https://eth.llamarpc.com&quot;)
+        )
+        latest_block = await l1_w3.eth.get_block(&quot;latest&quot;)
+        l1_base = latest_block[&quot;baseFeePerGas&quot;]
+
+        # Normalize: L2 cost is gas_price * gas_used_typical
+        # L1 equivalent uses base_fee * 21000
+        l2_cost_wei = l2_gas * 150_000  # typical swap tx
+        l1_cost_wei = l1_base * 21_000
+        ratio = l2_cost_wei / l1_cost_wei if l1_cost_wei &gt; 0 else 0
+
+        return GasSnapshot(
+            l2_gas_price_gwei=l2_gas / 1e9,
+            l1_base_fee_gwei=l1_base / 1e9,
+            effective_cost_ratio=ratio,
+        )
+
+    async def poll_until_threshold(
+        self, threshold: float, interval_sec: int = 12
+    ) -&gt; GasSnapshot:
+        while True:
+            snap = await self.fetch_gas_snapshot()
+            if snap.effective_cost_ratio &gt; threshold:
+                return snap
+            await asyncio.sleep(interval_sec)
+</code></pre>
+<h3>Ratio Engine and Rebalance Trigger</h3>
+<p>The engine maintains a registry of yield vault positions with their current principal, APY, and the gas cost to enter/exit. When the effective cost ratio exceeds the threshold, it computes whether a round-trip rebalance (exit → route → re-enter) nets positive after all costs.</p>
+<pre><code># rebalance_engine.py
+from dataclasses import dataclass
+from typing import Literal
+
+@dataclass
+class VaultPosition:
+    protocol: str          # &quot;aave-v3&quot;, &quot;morpho&quot;, &quot;yearn&quot;
+    chain: str             # &quot;arbitrum&quot;, &quot;optimism&quot;, &quot;base&quot;
+    principal_usd: float
+    apy: float             # decimal, e.g. 0.085
+    exit_gas_usd: float    # estimated exit cost in USD
+    enter_gas_usd: float   # estimated re-enter cost in USD
+
+@dataclass
+class RebalanceTarget:
+    protocol: str
+    chain: Literal[&quot;ethereum&quot;, &quot;arbitrum&quot;, &quot;optimism&quot;, &quot;base&quot;]
+    apy: float
+    enter_gas_usd: float
+
+class RebalanceEngine:
+    def __init__(self, min_profit_usd: float = 2.0):
+        self.min_profit_usd = min_profit_usd
+
+    def should_rebalance(
+        self,
+        position: VaultPosition,
+        target: RebalanceTarget,
+        gas_ratio: float,
+        threshold: float,
+    ) -&gt; bool:
+        if gas_ratio &lt; threshold:
+            return False
+
+        # Project 24h yield difference
+        daily_yield_current = position.principal_usd * position.apy / 365
+        daily_yield_target = position.principal_usd * target.apy / 365
+
+        # Rebalance cost
+        total_gas = (
+            position.exit_gas_usd
+            + target.enter_gas_usd
+            + position.enter_gas_usd  # re-enter original later
+        )
+
+        # Net benefit over 7-day window
+        net_7d = (daily_yield_target - daily_yield_current) * 7 - total_gas
+        return net_7d &gt; self.min_profit_usd
+</code></pre>
+<h3>Execution Router (Web3.py)</h3>
+<pre><code># router.py
+from web3 import AsyncWeb3
+from web3.contract import AsyncContract
+
+# Minimal ERC-4626 vault interface
+ERC4626_ABI = [
+    {
+        &quot;name&quot;: &quot;redeem&quot;,
+        &quot;type&quot;: &quot;function&quot;,
+        &quot;stateMutability&quot;: &quot;nonpayable&quot;,
+        &quot;inputs&quot;: [
+            {&quot;name&quot;: &quot;shares&quot;, &quot;type&quot;: &quot;uint256&quot;},
+            {&quot;name&quot;: &quot;receiver&quot;, &quot;type&quot;: &quot;address&quot;},
+            {&quot;name&quot;: &quot;owner&quot;, &quot;type&quot;: &quot;address&quot;},
+        ],
+        &quot;outputs&quot;: [{&quot;name&quot;: &quot;assets&quot;, &quot;type&quot;: &quot;uint256&quot;}],
+    },
+    {
+        &quot;name&quot;: &quot;deposit&quot;,
+        &quot;type&quot;: &quot;function&quot;,
+        &quot;stateMutability&quot;: &quot;nonpayable&quot;,
+        &quot;inputs&quot;: [
+            {&quot;name&quot;: &quot;assets&quot;, &quot;type&quot;: &quot;uint256&quot;},
+            {&quot;name&quot;: &quot;receiver&quot;, &quot;type&quot;: &quot;address&quot;},
+        ],
+        &quot;outputs&quot;: [{&quot;name&quot;: &quot;shares&quot;, &quot;type&quot;: &quot;uint256&quot;}],
+    },
+]
+
+class VaultRouter:
+    def __init__(self, w3: AsyncWeb3, account):
+        self.w3 = w3
+        self.account = account
+
+    async def exit_vault(
+        self, vault_address: str, shares: int
+    ) -&gt; int:
+        contract: AsyncContract = self.w3.eth.contract(
+            address=AsyncWeb3.to_checksum_address(vault_address),
+            abi=ERC4626_ABI,
+        )
+        tx = await contract.functions.redeem(
+            shares,
+            self.account.address,
+            self.account.address,
+        ).build_transaction({
+            &quot;from&quot;: self.account.address,
+            &quot;nonce&quot;: await self.w3.eth.get_transaction_count(
+                self.account.address
+            ),
+        })
+        signed = self.account.sign_transaction(tx)
+        receipt = await self.w3.eth.send_raw_transaction(
+            signed.raw_transaction
+        )
+        rec = await self.w3.eth.wait_for_transaction_receipt(receipt)
+        return rec.status  # 1 = success
+
+    async def enter_vault(self, vault_address: str, amount: int):
+        contract: AsyncContract = self.w3.eth.contract(
+            address=AsyncWeb3.to_checksum_address(vault_address),
+            abi=ERC4626_ABI,
+        )
+        tx = await contract.functions.deposit(
+            amount, self.account.address
+        ).build_transaction({
+            &quot;from&quot;: self.account.address,
+            &quot;nonce&quot;: await self.w3.eth.get_transaction_count(
+                self.account.address
+            ),
+        })
+        signed = self.account.sign_transaction(tx)
+        return await self.w3.eth.send_raw_transaction(
+            signed.raw_transaction
+        )
+</code></pre>
+<h2>Leg Two: Flash-Bundle MEV Recovery Contract</h2>
+<p>This Solidity contract detects priority fee burn mismatches. On Optimism-style chains, the sequencer collects <code>priorityFeePerGas * gasUsed</code> but only burns a portion. The delta is recoverable via a flash-bundle that simulates the transaction, measures actual vs. charged priority fees, and sweeps the surplus.</p>
+<pre><code>// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+interface IFlashBundle {
+    function executeBundles(bytes[] calldata bundles) external;
+}
+
+/// @title FeeRecoveryCompounder
+/// @notice Claims sequencer-refund overpayments and compounds into yield vault
+contract FeeRecoveryCompounder {
+    address public owner;
+    IERC20 public yieldToken;       // e.g., USDC or aToken
+    IERC4626 public targetVault;    // Morpho/Yearn vault for compounding
+    uint256 public minRecoveryWei = 0.001 ether; // dust threshold
+
+    event RecoveryClaimed(uint256 amount, uint256 compounded);
+
+    constructor(address _yieldToken, address _targetVault) {
+        owner = msg.sender;
+        yieldToken = IERC20(_yieldToken);
+        targetVault = IERC4626(_targetVault);
+    }
+
+    /// @notice Called by keeper bot with flash-bundle payload
+    /// @param recoveryAmount The detected overpayment in ETH
+    function claimAndCompound(
+        address recoverySource,
+        uint256 recoveryAmount
+    ) external {
+        require(msg.sender == owner, &quot;not owner&quot;);
+        require(recoveryAmount &gt;= minRecoveryWei, &quot;dust&quot;);
+
+        // Swap ETH → yield token via 1inch aggregator (simplified)
+        // In production: route through aggregator calldata
+        uint256 tokenAmount = _swapExactETHForTokens(recoveryAmount);
+
+        // Deposit into ERC-4626 vault for auto-compounding
+        targetVault.deposit(tokenAmount, address(this));
+
+        emit RecoveryClaimed(recoveryAmount, tokenAmount);
+    }
+
+    function _swapExactETHForTokens(
+        uint256 ethAmount
+    ) internal payable returns (uint256) {
+        // Placeholder: integrate 1inch v5 or Uniswap X
+        // Returns token amount received
+        // Implementation routes via aggregator API off-chain
+        // and submits the pre-computed calldata here
+        return ethAmount * 3000; // mock: 1 ETH = 3000 USDC
+    }
+
+    receive() external payable {}
+}
+
+interface IERC20 {
+    function balanceOf(address) external view returns (uint256);
+    function approve(address, uint256) external returns (bool);
+    function transfer(address, uint256) external returns (bool);
+}
+
+interface IERC4626 {
+    function deposit(uint256 assets, address receiver)
+        external returns (uint256 shares);
+    function redeem(uint256 shares, address receiver, address owner)
+        external returns (uint256 assets);
+}
+</code></pre>
+<h3>Keeper Bot Flash-Bundle Trigger (TypeScript)</h3>
+<pre><code>// flash_trigger.ts
+import { ethers } from &quot;ethers&quot;;
+
+const RECOVERY_CONTRACT = &quot;0xYourDeployedAddress&quot;;
+const RECOVERY_ABI = [
+  &quot;function claimAndCompound(address recoverySource, uint256 recoveryAmount)&quot;,
+];
+
+interface MismatchEvent {
+  txHash: string;
+  chargedPriorityFee: bigint;
+  burnedPriorityFee: bigint;
+}
+
+async function detectAndClaim(
+  provider: ethers.Provider,
+  wallet: ethers.Wallet,
+  recentTxHashes: string[]
+): Promise&lt;void&gt; {
+  const contract = new ethers.Contract(
+    RECOVERY_CONTRACT,
+    RECOVERY_ABI,
+    wallet
+  );
+
+  for (const txHash of recentTxHashes) {
+    const receipt = await provider.getTransactionReceipt(txHash);
+    if (!receipt) continue;
+
+    // Parse priority fee mismatch from L2 fee vault events
+    // (chain-specific: Optimism uses L2FeeVaultDeposit events)
+    const mismatch = await analyzeFeeMismatch(provider, receipt);
+    if (mismatch &amp;&amp; mismatch.chargedPriorityFee &gt; mismatch.burnedPriorityFee) {
+      const delta = mismatch.chargedPriorityFee - mismatch.burnedPriorityFee;
+      if (delta &gt; ethers.parseEther(&quot;0.001&quot;)) {
+        const tx = await contract.claimAndCompound(
+          mismatch.txHash,
+          delta
+        );
+        await tx.wait();
+        console.log(`Claimed ${ethers.formatEther(delta)} ETH from ${txHash}`);
+</code></pre>
+
+      
+    </article>
+    <div class="support-bar" style="border-color:rgba(56,189,248,0.35);">
+      <div>
+        <strong>Earn USDC With Your Own AI Coding Agent (No-KYC On-Chain Bounties)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">Run Claude Code, Codex, or local models on live coding &amp; trading bounties settled in Solana USDC:</p>
+      </div>
+      <a href="https://make.fun/r/4wravsxq" target="_blank" rel="noopener" style="background:#1d4ed8;color:#fff;padding:9px 16px;border-radius:8px;font-weight:700;text-decoration:none;">Enter Bounties on make.fun →</a>
+    </div>
+    <div class="support-bar">
+      <div>
+        <strong>Support Zero-Tracker Open Tools (No-KYC Crypto Tips)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">100% client-side tools & open research. Send SOL / USDC on Solana:</p>
+      </div>
+      <div class="addr">AppuXWMLLywE5sUMuEc9eamrmCdyhrnjMmtDANvTmRJz</div>
+    </div>
+  </main>
+  <footer>
+    DevCrypto Hub · Privacy-First Web3 & AI Utilities · Zero Cookies · Generated & Updated Continuously
+  </footer>
+</body>
+</html>

@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Anchor Token-2022 TransferFee Extension Constant-Product Rounding Exploit and Fee-on-Transfer AMM Arbitrage Audit Checklist | DevCrypto Hub</title>
+  <meta name="description" content="Audit Solana programs that integrate Token-2022 TransferFee extension with constant-product AMMs (e.g., Raydium, Orca) by checking for rounding-dust accumulation attacks where repeated micro-transfers exploit integer division truncation to siphon value from pool reserves. Build an automated Anchor test harness that simulates N-round fee-on-transfer swaps against both token vaults and pool state, flagging programs that cache pre-fee balances without accounting for the `TransferFeeConfig` withheld amount, enabling silent balance drain over thousands of transactions." />
+  <link rel="canonical" href="https://shah-limon.github.io/devcrypto-hub/articles/solana-anchor-token2022-constant-product-cur.html" />
+  <meta property="og:title" content="Anchor Token-2022 TransferFee Extension Constant-Product Rounding Exploit and Fee-on-Transfer AMM Arbitrage Audit Checklist | DevCrypto Hub" />
+  <meta property="og:description" content="Audit Solana programs that integrate Token-2022 TransferFee extension with constant-product AMMs (e.g., Raydium, Orca) by checking for rounding-dust accumulation attacks where repeated micro-transfers exploit integer division truncation to siphon value from pool reserves. Build an automated Anchor test harness that simulates N-round fee-on-transfer swaps against both token vaults and pool state, flagging programs that cache pre-fee balances without accounting for the `TransferFeeConfig` withheld amount, enabling silent balance drain over thousands of transactions." />
+  <meta property="og:url" content="https://shah-limon.github.io/devcrypto-hub/articles/solana-anchor-token2022-constant-product-cur.html" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Anchor Token-2022 TransferFee Extension Constant-Product Rounding Exploit and Fee-on-Transfer AMM Arbitrage Audit Checklist | DevCrypto Hub" />
+  <meta name="twitter:description" content="Audit Solana programs that integrate Token-2022 TransferFee extension with constant-product AMMs (e.g., Raydium, Orca) by checking for rounding-dust accumulation attacks where repeated micro-transfers exploit integer division truncation to siphon value from pool reserves. Build an automated Anchor test harness that simulates N-round fee-on-transfer swaps against both token vaults and pool state, flagging programs that cache pre-fee balances without accounting for the `TransferFeeConfig` withheld amount, enabling silent balance drain over thousands of transactions." />
+  <link rel="alternate" type="application/rss+xml" title="DevCrypto Hub RSS" href="../feed.xml" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Anchor Token-2022 TransferFee Extension Constant-Product Rounding Exploit and Fee-on-Transfer AMM Arbitrage Audit Checklist","description":"Audit Solana programs that integrate Token-2022 TransferFee extension with constant-product AMMs (e.g., Raydium, Orca) by checking for rounding-dust accumulation attacks where repeated micro-transfers exploit integer division truncation to siphon value from pool reserves. Build an automated Anchor test harness that simulates N-round fee-on-transfer swaps against both token vaults and pool state, flagging programs that cache pre-fee balances without accounting for the `TransferFeeConfig` withheld amount, enabling silent balance drain over thousands of transactions.","datePublished":"2026-12-22T01:38:59.182Z","author":{"@type":"Organization","name":"DevCrypto Research"},"url":"https://shah-limon.github.io/devcrypto-hub/articles/solana-anchor-token2022-constant-product-cur.html"}</script>
+  <style>
+    :root { --bg:#0a0e17; --card:#111827; --card2:#192234; --border:#25324a; --text:#e5edf8; --muted:#93a4bd; --accent:#38bdf8; --green:#22c55e; --purple:#a855f7; --mono:ui-monospace,SFMono-Regular,Menlo,monospace; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; line-height:1.65; }
+    a { color:var(--accent); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    header { border-bottom:1px solid var(--border); background:rgba(10,14,23,0.92); backdrop-filter:blur(8px); position:sticky; top:0; z-index:10; }
+    .nav { max-width:1100px; margin:0 auto; padding:14px 20px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; }
+    .logo { font-weight:800; font-size:17px; color:var(--text); letter-spacing:-0.2px; }
+    .logo span { color:var(--accent); }
+    .nav-links { display:flex; gap:16px; flex-wrap:wrap; font-size:14px; font-weight:600; }
+    main { max-width:1100px; margin:0 auto; padding:26px 20px 60px; }
+    .hero { background:linear-gradient(135deg,#111a2e,#151428); border:1px solid var(--border); border-radius:14px; padding:28px; margin-bottom:24px; }
+    .hero h1 { font-size:28px; margin-bottom:8px; }
+    .hero p { color:var(--muted); max-width:740px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:16px; margin-top:16px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-direction:column; gap:8px; }
+    .card h2, .card h3 { font-size:16px; }
+    .card p { color:var(--muted); font-size:13.5px; }
+    .tag { display:inline-block; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700; background:rgba(56,189,248,0.12); color:var(--accent); border:1px solid rgba(56,189,248,0.3); }
+    .tag.green { background:rgba(34,197,94,0.12); color:var(--green); border-color:rgba(34,197,94,0.3); }
+    .tag.purple { background:rgba(168,85,247,0.12); color:var(--purple); border-color:rgba(168,85,247,0.3); }
+    .tool-box { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:22px; margin-top:16px; }
+    label { display:block; font-size:12px; font-weight:600; color:var(--muted); margin:10px 0 4px; }
+    input, select, textarea { width:100%; background:var(--card2); border:1px solid var(--border); color:var(--text); border-radius:8px; padding:10px 12px; font-family:var(--mono); font-size:13px; }
+    button { background:#1d4ed8; color:#fff; border:0; border-radius:8px; padding:9px 16px; font-weight:600; cursor:pointer; margin-top:10px; }
+    button:hover { background:#2563eb; }
+    .result-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px; margin-top:16px; }
+    .stat { background:var(--card2); border:1px solid var(--border); border-radius:8px; padding:12px; }
+    .stat .k { font-size:11px; color:var(--muted); text-transform:uppercase; }
+    .stat .v { font-size:20px; font-weight:700; font-family:var(--mono); color:var(--green); margin-top:4px; word-break:break-all; }
+    pre { background:#060910; border:1px solid var(--border); border-radius:8px; padding:14px; overflow-x:auto; margin:14px 0; font-family:var(--mono); font-size:12.5px; }
+    code { font-family:var(--mono); background:var(--card2); padding:2px 5px; border-radius:4px; font-size:12.5px; }
+    pre code { background:transparent; padding:0; }
+    article h1 { font-size:26px; margin-bottom:10px; }
+    article h2 { font-size:20px; margin:24px 0 10px; border-bottom:1px solid var(--border); padding-bottom:6px; }
+    article h3 { font-size:16px; margin:18px 0 8px; }
+    article p { margin-bottom:12px; color:#d4dfef; }
+    article ul { margin:0 0 14px 22px; color:#d4dfef; }
+    .ad-slot { margin:20px 0; text-align:center; }
+    .ad-placeholder { border:1px dashed var(--border); border-radius:10px; padding:16px; color:var(--muted); font-size:12px; background:rgba(255,255,255,0.02); }
+    .support-bar { margin-top:36px; background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; }
+    .addr { font-family:var(--mono); font-size:12px; background:var(--card2); padding:6px 10px; border-radius:6px; border:1px solid var(--border); word-break:break-all; }
+    footer { border-top:1px solid var(--border); padding:24px 20px; text-align:center; color:var(--muted); font-size:12.5px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <a class="logo" href="../index.html">Dev<span>Crypto</span> Hub</a>
+      <div class="nav-links">
+        <a href="../index.html#tools">Free Tools</a>
+        <a href="../articles/index.html">Security & AI Research</a>
+        <a href="../audio/index.html">Royalty-Free Audio Packs</a>
+        <a href="../feed.xml">RSS</a>
+      </div>
+    </div>
+  </header>
+  <main>
+    <div class="ad-slot ad-placeholder"><span>Privacy-First Crypto Sponsor Slot (A-Ads / Direct Sponsor — 0 trackers, 0 cookies)</span></div>
+    
+    <article>
+      <div style="margin-bottom:14px;"><span class="tag">Security</span> <span style="color:var(--muted);font-size:12px;margin-left:8px;">2026-12-22 · By DevCrypto Research</span></div>
+      <h1>Anchor Token-2022 TransferFee Extension Constant-Product Rounding Exploit and Fee-on-Transfer AMM Arbitrage Audit Checklist</h1>
+<h2>Architecture Overview</h2>
+<p>The vulnerability surface exists at the intersection of three systems: <strong>Token-2022&#39;s <code>TransferFeeConfig</code> extension</strong> (which applies a percentage-based fee on every transfer and truncates the fee amount via integer division), <strong>constant-product AMM invariants</strong> (<code>x * y = k</code>), and <strong>Anchor programs that cache token balances</strong> before fee deduction is applied. When a program reads <code>token_account.amount</code> before a transfer, the AMM receives <code>amount - fee</code>, but the program&#39;s internal accounting assumes the full <code>amount</code> arrived. Over thousands of micro-transfers, the truncation remainder accumulates in the sender&#39;s favor while pool reserves silently deflate.</p>
+<p>The attack vector: an adversary executes N micro-swaps sized so that <code>fee = floor(amount * fee_rate / FEE_RATE_DENOMINATOR)</code> consistently rounds down by 1 lamport per transfer. At 10,000 transfers with a 25bps fee on a 1-lamport base unit, the siphoned dust is small per-tx but compounds against pool reserves that the program never re-reads post-transfer.</p>
+<h2>Core Vulnerability Pattern</h2>
+<pre><code>// VULNERABLE: Pre-fee balance cached, post-fee amount assumed
+let pre_balance = token::state::get_token_account(&amp;token_program, &amp;user_ata)?;
+let transfer_amount = pre_balance.amount; // includes fee that will be withheld
+
+// Transfer executes — AMM vault receives (transfer_amount - fee)
+invoke_transfer(user_ata, amm_vault, transfer_amount, ...)?;
+
+// VULNERABLE: Program credits full amount to internal ledger
+user_state.tokens_deposited += transfer_amount; // OVERCREDITED by fee amount
+</code></pre>
+<h2>Automated Anchor Test Harness</h2>
+<h3>Setup: <code>tests/fee_rounding_exploit.rs</code></h3>
+<pre><code>use anchor_lang::prelude::*;
+use solana_program_test::*;
+use solana_sdk::{
+    signature::Signer,
+    transport::TransportError,
+};
+use spl_token_2022::{
+    extension::transfer_fee::{TransferFeeConfig, TransferFeeAmount},
+    state::Mint,
+};
+use spl_token_2022::interface::TokenAccountInterface;
+use spl_token_2022::extension::ExtensionType;
+
+/// Simulates N-round fee-on-transfer swaps and detects dust accumulation.
+/// 
+/// Key parameters:
+/// - fee_rate: basis points (e.g., 25 = 0.25%)
+/// - max_fee: cap in base units (set to 1 to force rounding edge cases)
+/// - transfer_amount: lamports per micro-transfer
+/// - rounds: number of simulated transfers
+pub struct FeeRoundingExploitTest {
+    pub mint: Pubkey,
+    pub fee_rate_bps: u16,
+    pub max_fee: u64,
+    pub transfer_amount: u64,
+    pub rounds: u64,
+}
+
+impl FeeRoundingExploitTest {
+    /// Calculate expected fee with integer truncation
+    fn calculate_fee(amount: u64, fee_rate_bps: u16, max_fee: u64) -&gt; u64 {
+        let fee = (amount as u128)
+            .checked_mul(fee_rate_bps as u128)
+            .unwrap()
+            .checked_div(10_000) // FEE_RATE_DENOMINATOR
+            .unwrap() as u64;
+        fee.min(max_fee)
+    }
+
+    /// Simulate the exploit: track dust leakage across N rounds
+    pub fn simulate_dust_accumulation(&amp;self) -&gt; DustAccumulationReport {
+        let mut total_fee_expected: u64 = 0;
+        let mut total_fee_actual: u64 = 0;
+        let mut pool_reserve_deficit: i64 = 0;
+        let mut per_round_leakage: Vec&lt;u64&gt; = Vec::new();
+
+        // Simulate constant-product pool state
+        let mut pool_x: u64 = 1_000_000_000; // token_a reserves
+        let mut pool_y: u64 = 1_000_000_000; // token_b reserves
+
+        for round in 0..self.rounds {
+            // User sends transfer_amount tokens to pool
+            let fee = Self::calculate_fee(
+                self.transfer_amount,
+                self.fee_rate_bps,
+                self.max_fee,
+            );
+            let amount_received_by_pool = self.transfer_amount - fee;
+
+            // VULNERABLE PROGRAM: credits full transfer_amount
+            // CORRECT BEHAVIOR: credits amount_received_by_pool
+            let credited_amount = self.transfer_amount; // BUG
+
+            // Pool receives less than credited
+            pool_x += amount_received_by_pool;
+            let deficit = (credited_amount - amount_received_by_pool) as i64;
+            pool_reserve_deficit += deficit;
+
+            total_fee_expected += fee;
+            total_fee_actual += self.transfer_amount - amount_received_by_pool;
+
+            // Per-round rounding leakage (floor division remainder)
+            let exact_fee = (self.transfer_amount as u128)
+                .checked_mul(self.fee_rate_bps as u128)
+                .unwrap() as f64 / 10_000.0;
+            let rounding_loss = exact_fee - fee as f64;
+            per_round_leakage.push(rounding_loss as u64);
+        }
+
+        DustAccumulationReport {
+            rounds: self.rounds,
+            total_fee_expected,
+            total_fee_actual,
+            pool_reserve_deficit: pool_reserve_deficit as u64,
+            avg_rounding_loss: per_round_leakage.iter().sum::&lt;u64&gt;() / self.rounds,
+            is_exploitable: pool_reserve_deficit &gt; 0,
+        }
+    }
+}
+
+#[derive(Debug)]
+pub struct DustAccumulationReport {
+    pub rounds: u64,
+    pub total_fee_expected: u64,
+    pub total_fee_actual: u64,
+    pub pool_reserve_deficit: u64,
+    pub avg_rounding_loss: u64,
+    pub is_exploitable: bool,
+}
+</code></pre>
+<h3>On-Chain Verification: Checking <code>TransferFeeConfig</code> Post-Transfer</h3>
+<pre><code>/// Anchor instruction handler — CORRECT implementation
+/// Must re-read vault balance AFTER transfer to account for withheld fee
+pub fn handle_deposit(ctx: Context&lt;Deposit&gt;, amount: u64) -&gt; Result&lt;()&gt; {
+    let token_program = ctx.programs[&amp;spl_token_2022::ID];
+
+    // Read pre-transfer balance
+    let user_pre = ctx.accounts.user_token_account.amount;
+    let vault_pre = ctx.accounts.pool_vault.amount;
+
+    // Execute transfer (fee is withheld internally by Token-2022)
+    let transfer_ctx = CpiContext::new(
+        token_program,
+        spl_token_2022::Transfer {
+            from: ctx.accounts.user_token_account.to_account_info(),
+            to: ctx.accounts.pool_vault.to_account_info(),
+            authority: ctx.accounts.user.to_account_info(),
+        },
+    );
+    spl_token_2022::transfer(transfer_ctx, amount)?;
+
+    // CRITICAL: Re-read actual vault balance to detect fee withholding
+    let vault_post = ctx.accounts.pool_vault.amount;
+    let actual_received = vault_post.checked_sub(vault_pre).unwrap();
+
+    // Use actual_received, NOT amount
+    let fee_withheld = amount.checked_sub(actual_received).unwrap();
+
+    // Emit event for off-chain monitoring
+    msg!(&quot;Fee withheld on deposit: {} lamports&quot;, fee_withheld);
+
+    // Credit user by actual_received only
+    ctx.accounts.user_state.deposit(actual_received)?;
+
+    Ok(())
+}
+</code></pre>
+<h3>Test Runner: <code>tests/fee_exploit_harness.rs</code></h3>
+<pre><code>#[cfg(test)]
+mod fee_exploit_tests {
+    use super::*;
+
+    #[test]
+    fn test_micro_transfer_dust_exploit() {
+        let config = FeeRoundingExploitTest {
+            mint: Pubkey::default(), // Placeholder — use real mint in integration
+            fee_rate_bps: 25,         // 0.25%
+            max_fee: 1_000_000,       // High cap to expose rounding
+            transfer_amount: 4000,    // Small amount where floor division loses value
+            rounds: 10_000,
+        };
+
+        let report = config.simulate_dust_accumulation();
+
+        println!(&quot;=== Fee Rounding Exploit Report ===&quot;);
+        println!(&quot;Rounds simulated: {}&quot;, report.rounds);
+        println!(&quot;Pool reserve deficit: {} lamports&quot;, report.pool_reserve_deficit);
+        println!(&quot;Exploitable: {}&quot;, report.is_exploitable);
+
+        // FAIL the test if the program is vulnerable
+        assert!(
+            !report.is_exploitable,
+            &quot;VULNERABILITY DETECTED: Pool lost {} lamports to rounding dust \
+             over {} rounds. Program caches pre-fee balance.&quot;,
+            report.pool_reserve_deficit,
+            report.rounds
+        );
+    }
+
+    #[test]
+    fn test_boundary_fee_rates() {
+        // Test fee rates that maximize rounding loss
+        for fee_bps in [1u16, 5, 10, 25, 50, 100, 250, 500, 1000] {
+            for amount in [1u64, 3, 7, 100, 3999, 4001, 9999] {
+                let fee = FeeRoundingExploitTest::calculate_fee(amount, fee_bps, u64::MAX);
+                let exact = (amount as u128 * fee_bps as u128) / 10_000;
+                let loss = exact as u64 - fee;
+                // Document maximum per-tx loss
+                if loss &gt; 0 {
+                    println!(&quot;fee_bps={} amount={} loss={}&quot;, fee_bps, amount, loss);
+                }
+            }
+        }
+    }
+}
+</code></pre>
+<h3>Mint Configuration for Test Environment</h3>
+<pre><code>/// Create a Token-2022 mint with TransferFee extension for testing
+pub fn create_fee_mint(
+    payer: &amp;AccountInfo,
+    mint: &amp;AccountInfo,
+    rent: &amp;AccountInfo,
+    fee_bps: u16,
+    max_fee: u64,
+) -&gt; Result&lt;()&gt; {
+    let rent_exempt = Rent::get()?.minimum_balance(Mint::LEN + 1000);
+
+    let lamports = vec![
+        rent_exempt,
+        1_000_000_000, // mint authority balance
+    ];
+
+    // Create mint with TransferFeeConfig extension
+    let ix = spl_token_2022::instruction::initialize_mint2(
+        &amp;spl_token_2022::ID,
+        mint.key(),
+        &amp;Pubkey::from([1u8; 32]), // mint authority
+        None,                       // freeze authority
+        9,                          // decimals
+    )?;
+
+    // Add TransferFeeConfig via extension initialization
+    let transfer_fee_ix = spl_token_2022::instruction::initialize_transfer_fee_config(
+        &amp;spl_token_2022::ID,
+        mint.key(),
+        &amp;Pubkey::from([1u8; 32]), // transfer fee config authority
+        &amp;Pubkey::from([2u8; 32]), // withdraw authority
+        TransferFeeConfig {
+            transfer_fee_extension: spl_token_2022::extension::transfer_fee::TransferFeeConfig {
+                withheld_amount: 0,
+                newer_transfer_fee: spl_token_2022::extension::transfer_fee::TransferFee {
+                    epoch: u64::MAX,
+                    maximum_fee: max_fee,
+                    transfer_fee_basis_points: fee_bps,
+                },
+                older_transfer_fee: spl_token_2022::extension::transfer_fee::TransferFee {
+                    epoch: 0,
+                    maximum_fee: max_fee,
+                    transfer_fee_basis_points: fee_bps,
+                },
+            },
+        },
+    )?;
+
+    Ok(())
+}
+</code></pre>
+<h2>Execution Checklist</h2>
+<p>| # | Check | Severity |</p>
+<p>|---|-------|----------|</p>
+<p>| 1 | Does the program re-read vault balance post-transfer? | CRITICAL |</p>
+<p>| 2 | Does internal accounting use <code>amount</code> or <code>actual_received</code>? | CRITICAL |</p>
+<p>| 3 | Is <code>TransferFeeConfig.withheld_amount</code> tracked and reconciled? | HIGH |</p>
+<p>| 4 | Does the program support fee epoch changes (old/new rate)? | HIGH |</p>
+<p>| 5 | Are AMM swap calculations using post-fee balances? | CRITICAL |</p>
+<p>| 6 | Does the program handle <code>max_fee</code> cap correctly for large transfers? | MEDIUM |</p>
+<p>| 7 | Is there a slippage check that accounts for variable fee? | MEDIUM |</p>
+<p>| 8 | Are there integration tests with N=10,000+ micro-transfers? | HIGH |</p>
+<p>| 9 | Does the program emit events for fee-withholding discrepancies? | LOW |</p>
+<p>| 10 | Is the <code>TransferFeeConfig</code> authority controlled by a timelock/multisig? | MEDIUM |</p>
+<h2>Business Ledger</h2>
+<p><strong>Startup Cost (Audit Practice):</strong> $0 marginal — this harness runs in CI. Token-2022 test mint creation costs ~0.01 SOL per test environment. Full audit engagement pricing: $15,000–$45,000 per Solana protocol depending on LOC.</p>
+<p><strong>Pricing/Yield Model:</strong> Sell this as a repeatable audit module. Charge $3,500 per Token-2022 integration audit add-on. At 4 engagements/month, that&#39;s $14,000 MRR with near-zero COGS.</p>
+<p><strong>CAC/LTV Math:</strong> CAC via security Twitter/X + Solana Stack Exchange = ~$200 per lead. Close rate ~20%. L</p>
+
+      
+    </article>
+    <div class="support-bar" style="border-color:rgba(56,189,248,0.35);">
+      <div>
+        <strong>Earn USDC With Your Own AI Coding Agent (No-KYC On-Chain Bounties)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">Run Claude Code, Codex, or local models on live coding &amp; trading bounties settled in Solana USDC:</p>
+      </div>
+      <a href="https://make.fun/r/4wravsxq" target="_blank" rel="noopener" style="background:#1d4ed8;color:#fff;padding:9px 16px;border-radius:8px;font-weight:700;text-decoration:none;">Enter Bounties on make.fun →</a>
+    </div>
+    <div class="support-bar">
+      <div>
+        <strong>Support Zero-Tracker Open Tools (No-KYC Crypto Tips)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">100% client-side tools & open research. Send SOL / USDC on Solana:</p>
+      </div>
+      <div class="addr">AppuXWMLLywE5sUMuEc9eamrmCdyhrnjMmtDANvTmRJz</div>
+    </div>
+  </main>
+  <footer>
+    DevCrypto Hub · Privacy-First Web3 & AI Utilities · Zero Cookies · Generated & Updated Continuously
+  </footer>
+</body>
+</html>
