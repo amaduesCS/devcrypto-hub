@@ -6,7 +6,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 
 > 100% client-side developer calculators, smart contract security tools, x402 / MCP utilities, and royalty-free studio audio packs. Zero cookies, zero logins, zero trackers.
 
-## Interactive Tools (671 Live)
+## Interactive Tools (673 Live)
 | Tool | Category | Live Link |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -349,6 +349,8 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 | **Nostr Lightning Zero-KYC Creator Payout Split Simulator** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/nostr-lightning-zero-kyc-creator-payout-spli.html) |
 | **Nostr Lightning Zero-KYC Creator Payout Split Simulator** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/nostr-lightning-zero-kyc-creator-payout-spli-avf.html) |
 | **Nostr Lightning Zap Receipt & LNURL Verification Tool** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/nostr-lightning-zaps-nip57-lnurl-verificatio.html) |
+| **Nostr Zap Sats-per-Byte Creator Revenue Efficiency Calculator** | `DeFi` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/nostr-lightning-zap-sats-per-byte-creator-re.html) |
+| **Nostr Zap Sats Fee & Routing Estimator** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/nostr-lightning-zap-sats-fee-routing-estimat.html) |
 | **Nostr Lightning NWC Connection URI Permission Scope Audit** | `Security` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/nostr-lightning-zap-nwc-connection-uri-permi.html) |
 | **Nostr Event ID & Signature Verification Tool (NIP-01/NIP-19)** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/nostr-event-id-signature-nip01-nip19-verific.html) |
 | **Nostr Event ID & Schnorr Signature Relay Verification Tool** | `Security` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/nostr-event-id-schnorr-signature-relay-verif.html) |
@@ -681,7 +683,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 | **AI Agent Attention Cost Calculator & ROI Estimator** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/ai-agent-attention-cost-calculator.html) |
 | **AI Agent Memory Graph Visualizer** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/agent-memory-visualizer.html) |
 
-## Deep Security & AI Monetization Blueprints (857 Published)
+## Deep Security & AI Monetization Blueprints (859 Published)
 - **[Build x402-Powered State-Channel Streaming Payments for Continuous AI Inference Billing](https://shah-limon.github.io/devcrypto-hub/articles/x402-streaming-payment-channel-ai-inference-.html)** (`AI Agents`) — Design and ship an open-source TypeScript SDK that wraps x402 HTTP 402 responses with a bi-directional payment channel so AI agents can stream micropayments per-token or per-inference-call without per-request blockchain settlement. Monetize by publishing a hosted metering proxy service (free tier + 2% fee) that AI API providers integrate to gain zero-KYC, usage-based billing in USDC, while the channel state settles on-chain only at close.
 - **[Streaming Metered Inference Billing with x402: Per-Token Micro-Charge Settlement over SSE for AI Agent API Consumers](https://shah-limon.github.io/devcrypto-hub/articles/x402-streaming-metered-inference-billing-sse.html)** (`Monetization`) — Build an x402-compatible middleware that wraps an LLM inference endpoint as a streaming SSE service, emitting HTTP 402 payment challenges per chunk-batch (e.g., every 512 tokens) and settling micropayments on-chain via a rolling hash-lock commitment that proves cumulative token delivery without per-request blockchain writes. Ship the open-source middleware as a free tier and charge 0.5% settlement fee on a hosted relay that guarantees delivery-order attestation for agent-to-agent billing disputes.
 - **[x402 Streaming Micro-Payment Meter for AI API Providers: Per-Token Billing Without Subscription Infrastructure](https://shah-limon.github.io/devcrypto-hub/articles/x402-streaming-metered-billing-middleware-ai.html)** (`AI Agents`) — Build a thin HTTP 402 payment-wall middleware that wraps any REST/LLM endpoint, emits x402 Payment-Required headers with per-request EIP-3009 USDC transfers, and meters response streaming in real time so AI API providers charge per-token instead of flat-rate subscriptions. Ship as a zero-KYC Express/Rust crate with a Stripe-equivalent dashboard showing cumulative on-chain settlements, then list it on a template marketplace where non-technical API operators deploy pre-configured instances for a 1% settlement fee.

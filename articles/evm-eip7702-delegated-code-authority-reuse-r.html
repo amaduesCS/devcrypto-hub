@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EIP-7702 Delegated Code Authorization Tuple Reuse, Nonce Griefing, and Cross-Chain Authority Replay Audit Checklist | DevCrypto Hub</title>
+  <meta name="description" content="EIP-7702 authorization tuples (chain_id, address, nonce, signature) can be replayed across chains or across sequential transactions if a wallet implementation omits per-chain nonce binding or fails to invalidate the delegation post-execution — producing a window where a previously signed authorization silently re-delegates code to the EOA, hijacking session keys or enabling phantom withdrawals on multi-chain accounts. Build an automated Foundry harness that fuzzes authorization tuple reuse across chain forks, verifies delegation lifecycle (set → execute → revoke) invariants, and tests ERC-4337 UserOperation bundling where a bundled calldata carries a stale authorization signed under a prior nonce, then package the findings as a paid audit checklist and CI-integrated Slither/Aderyn plugin for wallet and account-abstraction teams." />
+  <link rel="canonical" href="https://shah-limon.github.io/devcrypto-hub/articles/evm-eip7702-delegated-code-authority-reuse-r.html" />
+  <meta property="og:title" content="EIP-7702 Delegated Code Authorization Tuple Reuse, Nonce Griefing, and Cross-Chain Authority Replay Audit Checklist | DevCrypto Hub" />
+  <meta property="og:description" content="EIP-7702 authorization tuples (chain_id, address, nonce, signature) can be replayed across chains or across sequential transactions if a wallet implementation omits per-chain nonce binding or fails to invalidate the delegation post-execution — producing a window where a previously signed authorization silently re-delegates code to the EOA, hijacking session keys or enabling phantom withdrawals on multi-chain accounts. Build an automated Foundry harness that fuzzes authorization tuple reuse across chain forks, verifies delegation lifecycle (set → execute → revoke) invariants, and tests ERC-4337 UserOperation bundling where a bundled calldata carries a stale authorization signed under a prior nonce, then package the findings as a paid audit checklist and CI-integrated Slither/Aderyn plugin for wallet and account-abstraction teams." />
+  <meta property="og:url" content="https://shah-limon.github.io/devcrypto-hub/articles/evm-eip7702-delegated-code-authority-reuse-r.html" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="EIP-7702 Delegated Code Authorization Tuple Reuse, Nonce Griefing, and Cross-Chain Authority Replay Audit Checklist | DevCrypto Hub" />
+  <meta name="twitter:description" content="EIP-7702 authorization tuples (chain_id, address, nonce, signature) can be replayed across chains or across sequential transactions if a wallet implementation omits per-chain nonce binding or fails to invalidate the delegation post-execution — producing a window where a previously signed authorization silently re-delegates code to the EOA, hijacking session keys or enabling phantom withdrawals on multi-chain accounts. Build an automated Foundry harness that fuzzes authorization tuple reuse across chain forks, verifies delegation lifecycle (set → execute → revoke) invariants, and tests ERC-4337 UserOperation bundling where a bundled calldata carries a stale authorization signed under a prior nonce, then package the findings as a paid audit checklist and CI-integrated Slither/Aderyn plugin for wallet and account-abstraction teams." />
+  <link rel="alternate" type="application/rss+xml" title="DevCrypto Hub RSS" href="../feed.xml" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"EIP-7702 Delegated Code Authorization Tuple Reuse, Nonce Griefing, and Cross-Chain Authority Replay Audit Checklist","description":"EIP-7702 authorization tuples (chain_id, address, nonce, signature) can be replayed across chains or across sequential transactions if a wallet implementation omits per-chain nonce binding or fails to invalidate the delegation post-execution — producing a window where a previously signed authorization silently re-delegates code to the EOA, hijacking session keys or enabling phantom withdrawals on multi-chain accounts. Build an automated Foundry harness that fuzzes authorization tuple reuse across chain forks, verifies delegation lifecycle (set → execute → revoke) invariants, and tests ERC-4337 UserOperation bundling where a bundled calldata carries a stale authorization signed under a prior nonce, then package the findings as a paid audit checklist and CI-integrated Slither/Aderyn plugin for wallet and account-abstraction teams.","datePublished":"2026-12-22T01:31:59.599Z","author":{"@type":"Organization","name":"DevCrypto Research"},"url":"https://shah-limon.github.io/devcrypto-hub/articles/evm-eip7702-delegated-code-authority-reuse-r.html"}</script>
+  <style>
+    :root { --bg:#0a0e17; --card:#111827; --card2:#192234; --border:#25324a; --text:#e5edf8; --muted:#93a4bd; --accent:#38bdf8; --green:#22c55e; --purple:#a855f7; --mono:ui-monospace,SFMono-Regular,Menlo,monospace; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; line-height:1.65; }
+    a { color:var(--accent); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    header { border-bottom:1px solid var(--border); background:rgba(10,14,23,0.92); backdrop-filter:blur(8px); position:sticky; top:0; z-index:10; }
+    .nav { max-width:1100px; margin:0 auto; padding:14px 20px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; }
+    .logo { font-weight:800; font-size:17px; color:var(--text); letter-spacing:-0.2px; }
+    .logo span { color:var(--accent); }
+    .nav-links { display:flex; gap:16px; flex-wrap:wrap; font-size:14px; font-weight:600; }
+    main { max-width:1100px; margin:0 auto; padding:26px 20px 60px; }
+    .hero { background:linear-gradient(135deg,#111a2e,#151428); border:1px solid var(--border); border-radius:14px; padding:28px; margin-bottom:24px; }
+    .hero h1 { font-size:28px; margin-bottom:8px; }
+    .hero p { color:var(--muted); max-width:740px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:16px; margin-top:16px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-direction:column; gap:8px; }
+    .card h2, .card h3 { font-size:16px; }
+    .card p { color:var(--muted); font-size:13.5px; }
+    .tag { display:inline-block; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700; background:rgba(56,189,248,0.12); color:var(--accent); border:1px solid rgba(56,189,248,0.3); }
+    .tag.green { background:rgba(34,197,94,0.12); color:var(--green); border-color:rgba(34,197,94,0.3); }
+    .tag.purple { background:rgba(168,85,247,0.12); color:var(--purple); border-color:rgba(168,85,247,0.3); }
+    .tool-box { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:22px; margin-top:16px; }
+    label { display:block; font-size:12px; font-weight:600; color:var(--muted); margin:10px 0 4px; }
+    input, select, textarea { width:100%; background:var(--card2); border:1px solid var(--border); color:var(--text); border-radius:8px; padding:10px 12px; font-family:var(--mono); font-size:13px; }
+    button { background:#1d4ed8; color:#fff; border:0; border-radius:8px; padding:9px 16px; font-weight:600; cursor:pointer; margin-top:10px; }
+    button:hover { background:#2563eb; }
+    .result-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px; margin-top:16px; }
+    .stat { background:var(--card2); border:1px solid var(--border); border-radius:8px; padding:12px; }
+    .stat .k { font-size:11px; color:var(--muted); text-transform:uppercase; }
+    .stat .v { font-size:20px; font-weight:700; font-family:var(--mono); color:var(--green); margin-top:4px; word-break:break-all; }
+    pre { background:#060910; border:1px solid var(--border); border-radius:8px; padding:14px; overflow-x:auto; margin:14px 0; font-family:var(--mono); font-size:12.5px; }
+    code { font-family:var(--mono); background:var(--card2); padding:2px 5px; border-radius:4px; font-size:12.5px; }
+    pre code { background:transparent; padding:0; }
+    article h1 { font-size:26px; margin-bottom:10px; }
+    article h2 { font-size:20px; margin:24px 0 10px; border-bottom:1px solid var(--border); padding-bottom:6px; }
+    article h3 { font-size:16px; margin:18px 0 8px; }
+    article p { margin-bottom:12px; color:#d4dfef; }
+    article ul { margin:0 0 14px 22px; color:#d4dfef; }
+    .ad-slot { margin:20px 0; text-align:center; }
+    .ad-placeholder { border:1px dashed var(--border); border-radius:10px; padding:16px; color:var(--muted); font-size:12px; background:rgba(255,255,255,0.02); }
+    .support-bar { margin-top:36px; background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; }
+    .addr { font-family:var(--mono); font-size:12px; background:var(--card2); padding:6px 10px; border-radius:6px; border:1px solid var(--border); word-break:break-all; }
+    footer { border-top:1px solid var(--border); padding:24px 20px; text-align:center; color:var(--muted); font-size:12.5px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <a class="logo" href="../index.html">Dev<span>Crypto</span> Hub</a>
+      <div class="nav-links">
+        <a href="../index.html#tools">Free Tools</a>
+        <a href="../articles/index.html">Security & AI Research</a>
+        <a href="../audio/index.html">Royalty-Free Audio Packs</a>
+        <a href="../feed.xml">RSS</a>
+      </div>
+    </div>
+  </header>
+  <main>
+    <div class="ad-slot ad-placeholder"><span>Privacy-First Crypto Sponsor Slot (A-Ads / Direct Sponsor — 0 trackers, 0 cookies)</span></div>
+    
+    <article>
+      <div style="margin-bottom:14px;"><span class="tag">Security</span> <span style="color:var(--muted);font-size:12px;margin-left:8px;">2026-12-22 · By DevCrypto Research</span></div>
+      <h1>EIP-7702 Delegated Code Authorization Tuple Reuse, Nonce Griefing, and Cross-Chain Authority Replay Audit Checklist</h1>
+<h2>EIP-7702 Authorization Tuple Architecture</h2>
+<p>EIP-7702 introduces <code>set_code(authority, address)</code> — an authorization tuple <code>(chain_id: uint256, address: address, nonce: uint64, y_parity: uint256, r: bytes32, s: bytes32)</code> signed by an EOA that temporarily delegates code execution to a target contract. The tuple is carried as a typed list appended to a transaction. Three attack surfaces emerge:</p>
+<p>1. <strong>Cross-chain replay</strong>: A tuple signed for <code>chain_id=1</code> is broadcast on <code>chain_id=100</code> if the wallet&#39;s <code>isValidAuthorization</code> omits chain binding.</p>
+<p>2. <strong>Sequential nonce griefing</strong>: A wallet reuses the same <code>nonce</code> across multiple pending transactions, allowing a stale authorization to re-delegate after the first execution invalidates the delegation.</p>
+<p>3. <strong>ERC-4337 bundling with stale calldata</strong>: A bundler packs a UserOperation whose inner calldata contains an authorization signed under a prior nonce — the AA wallet executes it without checking current nonce state.</p>
+<p>The delegation lifecycle invariant is:</p>
+<pre><code>set_code → execute → revoke (or nonce increment invalidates)
+</code></pre>
+<p>Any path that allows <code>set_code</code> to fire when <code>nonce != current_nonce[authority]</code> or <code>chain_id != block.chainid</code> is a vulnerability.</p>
+<h2>Foundry Fuzzing Harness for Authorization Tuple Reuse</h2>
+<h3>Core Invariant Tests</h3>
+<pre><code>// test/EIP7702Replay.t.sol
+pragma solidity ^0.8.28;
+
+import {Test} from &quot;forge-std/Test.sol&quot;;
+import {Vm} from &quot;forge-std/Vm.sol&quot;;
+
+contract EIP7702ReplayTest is Test {
+    uint256 internal constant MAINNET_CHAIN_ID = 1;
+    uint256 internal constant OPTIMISM_CHAIN_ID = 10;
+    uint256 internal constant BASE_CHAIN_ID = 8453;
+
+    address internal authority = makeAddr(&quot;authority&quot;);
+    address internal target = makeAddr(&quot;target&quot;);
+
+    // Simulates the authorization tuple struct
+    struct AuthorizationTuple {
+        uint256 chain_id;
+        address address_;
+        uint64 nonce;
+        uint8 y_parity;
+        bytes32 r;
+        bytes32 s;
+    }
+
+    mapping(address =&gt; uint256) public nonces;
+    mapping(address =&gt; address) public delegations;
+
+    /// @notice Core invariant: authorization must bind to current chain_id
+    function test_crossChainReplay_fuzz(uint256 chainIdSigned, uint256 chainIdBroadcast) public {
+        chainIdSigned = bound(chainIdSigned, 1, 2**32);
+        chainIdBroadcast = bound(chainIdBroadcast, 1, 2**32);
+
+        AuthorizationTuple memory auth = AuthorizationTuple({
+            chain_id: chainIdSigned,
+            address_: target,
+            nonce: nonces[authority],
+            y_parity: 0,
+            r: keccak256(&quot;r&quot;),
+            s: keccak256(&quot;s&quot;)
+        });
+
+        // Set broadcast chain context
+        vm.chainId(chainIdBroadcast);
+
+        // Wallet&#39;s validation function (implementation under audit)
+        bool accepted = _validateAuthorization(auth, authority);
+
+        if (chainIdSigned != chainIdBroadcast) {
+            // INVARIANT: cross-chain tuple MUST be rejected
+            assertEq(accepted, false, 
+                &quot;VULN: Cross-chain authorization replay accepted&quot;);
+        }
+    }
+
+    /// @notice Nonce griefing: stale nonce must not re-delegate
+    function test_nonceGriefing_fuzz(uint64 signedNonce, uint8 reuses) public {
+        signedNonce = uint64(bound(signedNonce, 0, type(uint64).max - 10));
+        reuses = uint8(bound(reuses, 1, 5));
+
+        // Authority signs at nonce N
+        AuthorizationTuple memory auth = AuthorizationTuple({
+            chain_id: block.chainid,
+            address_: target,
+            nonce: signedNonce,
+            y_parity: 0,
+            r: keccak256(abi.encodePacked(&quot;sig&quot;, signedNonce)),
+            s: keccak256(abi.encodePacked(&quot;sig2&quot;, signedNonce))
+        });
+
+        // First execution: advances nonce
+        _executeAuthorization(auth, authority);
+        nonces[authority] = signedNonce + 1;
+
+        // Replay attempts with stale nonce
+        for (uint8 i = 0; i &lt; reuses; i++) {
+            bool accepted = _validateAuthorization(auth, authority);
+            assertEq(accepted, false,
+                &quot;VULN: Stale nonce authorization re-delegates&quot;);
+        }
+    }
+
+    /// @notice Delegation lifecycle: set → execute → revoke
+    function test_delegationLifecycle_invariant() public {
+        AuthorizationTuple memory auth = AuthorizationTuple({
+            chain_id: block.chainid,
+            address_: target,
+            nonce: nonces[authority],
+            y_parity: 0,
+            r: keccak256(&quot;r&quot;),
+            s: keccak256(&quot;s&quot;)
+        });
+
+        // Phase 1: Set delegation
+        _executeAuthorization(auth, authority);
+        assertEq(delegations[authority], target, &quot;Delegation not set&quot;);
+
+        // Phase 2: Execute under delegation
+        _executeUnderDelegation(authority);
+
+        // Phase 3: Revoke (increment nonce or explicit revoke)
+        _revokeDelegation(authority);
+        assertEq(delegations[authority], address(0), &quot;Delegation not revoked&quot;);
+    }
+
+    function _validateAuthorization(
+        AuthorizationTuple memory auth,
+        address signer
+    ) internal view returns (bool) {
+        // Reference implementation — audit targets may differ
+        if (auth.chain_id != block.chainid) return false;
+        if (auth.nonce != nonces[signer]) return false;
+        // Signature verification omitted for harness focus
+        return true;
+    }
+
+    function _executeAuthorization(AuthorizationTuple memory auth, address signer) internal {
+        delegations[signer] = auth.address_;
+    }
+
+    function _executeUnderDelegation(address signer) internal view {
+        require(delegations[signer] != address(0), &quot;No active delegation&quot;);
+    }
+
+    function _revokeDelegation(address signer) internal {
+        delegations[signer] = address(0);
+    }
+}
+</code></pre>
+<h3>ERC-4337 Stale Authorization Bundling Test</h3>
+<pre><code>// test/EIP7702UserOp.t.sol
+pragma solidity ^0.8.28;
+
+import {Test} from &quot;forge-std/Test.sol&quot;;
+
+contract EIP7702UserOpTest is Test {
+    struct UserOperation {
+        address sender;
+        uint256 nonce;       // AA nonce (separate from EOA nonce)
+        bytes callData;      // May contain EIP-7702 authorization calldata
+        bytes authorization; // Raw authorization tuple bytes
+    }
+
+    function test_staleAuthInBundledCalldata_fuzz(uint64 staleNonce) public {
+        // Simulate: bundler packs UserOp with authorization signed at nonce N
+        // but wallet&#39;s EOA nonce has already advanced to N+1
+
+        uint64 currentNonce = staleNonce + 1; // Nonce advanced by prior tx
+        bytes memory callData = abi.encodeWithSignature(
+            &quot;executeAuthorization(uint256,address,uint64,uint8,bytes32,bytes32)&quot;,
+            block.chainid,
+            address(0xDEAD),
+            staleNonce,
+            uint8(0),
+            keccak256(&quot;r&quot;),
+            keccak256(&quot;s&quot;)
+        );
+
+        // AA wallet validates UserOp — must check embedded auth nonce
+        bool accepted = _aaWalletValidateAuthorization(callData, currentNonce);
+
+        assertEq(accepted, false,
+            &quot;VULN: UserOp bundled with stale EOA authorization accepted&quot;);
+    }
+
+    function _aaWalletValidateAuthorization(
+        bytes calldata callData,
+        uint256 currentEoaNonce
+    ) internal pure returns (bool) {
+        (, , uint64 embeddedNonce, , , ) = abi.decode(
+            callData[4:],
+            (uint256, address, uint64, uint8, bytes32, bytes32)
+        );
+        return embeddedNonce == currentEoaNonce;
+    }
+}
+</code></pre>
+<h3>Fork-Based Cross-Chain Simulation</h3>
+<pre><code>// test/EIP7702Fork.t.sol
+pragma solidity ^0.8.28;
+
+import {Test} from &quot;forge-std/Test.sol&quot;;
+
+contract EIP7702ForkTest is Test {
+    // Run with: forge test --fork-url $OPTIMISM_RPC
+    function test_replayOnOptimismFork() public {
+        // Sign authorization on mainnet (chain_id=1)
+        // Broadcast to Optimism fork (chain_id=10)
+        vm.createSelectFork(vm.envString(&quot;OPTIMISM_RPC&quot;), 120_000_000);
+
+        require(block.chainid == 10, &quot;Wrong fork&quot;);
+
+        // Tuple signed for mainnet
+        uint256 mainnetAuthChainId = 1;
+        assertNotEq(mainnetAuthChainId, block.chainid,
+            &quot;Test setup error: chain IDs match&quot;);
+
+        // Your wallet&#39;s validation should reject this
+        // Wire to actual wallet implementation
+    }
+}
+</code></pre>
+<p>Run the full suite:</p>
+<pre><code>forge test --match-contract EIP7702 --fuzz-runs 10000 -vvv
+</code></pre>
+<h2>CI-Integrated Slither/Aderyn Plugin</h2>
+<h3>Custom Slither Detector</h3>
+<pre><code># slither_eip7702.py
+from slither.detectors.abstract_detector import AbstractDetector, DetectorClassification
+from slither.slithir.operations import InternalCall
+
+class AuthorizationReplay(AbstractDetector):
+    ARGUMENT = &quot;eip7702-auth-replay&quot;
+    HELP = &quot;Detects EIP-7702 authorization validation missing chain_id or nonce binding&quot;
+    IMPACT = DetectorClassification.HIGH
+    CONFIDENCE = DetectorClassification.HIGH
+
+    def _detect(self):
+        results = []
+        for contract in self.slither.contracts:
+            for func in contract.functions:
+                for node in func.cfg_nodes():
+                    # Flag any authorization validation that reads chain_id
+                    # but does NOT compare against block.chainid
+                    if &quot;chain_id&quot; in node.source_variable_names:
+                        if not self._hasChainIdCheck(node):
+                            results.append(self._generate_result(func, node))
+        return results
+
+    def _hasChainIdCheck(self, node):
+        return any(&quot;block.chainid&quot; in str(ir) for ir in node.irs)
+</code></pre>
+<h3>Aderyn Integration (Rust-based)</h3>
+<pre><code># aderyn.toml
+[detectors]
+enabled = [&quot;eip7702-auth-replay&quot;, &quot;stale-nonce-reuse&quot;, &quot;cross-chain-tuple&quot;]
+
+[eip7702-auth-replay]
+severity = &quot;high&quot;
+description = &quot;Authorization tuple validation missing chain_id binding&quot;
+pattern = &quot;chain_id != block.chainid&quot;
+</code></pre>
+<h3>GitHub Actions CI Gate</h3>
+<pre><code># .github/workflows/eip7702-audit.yml
+name: EIP-7702 Authorization Audit
+on: [pull_request]
+
+jobs:
+  fuzz-and-static:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: foundry-rs/foundry-toolchain@v1
+      - run: forge test --match-contract EIP7702 --fuzz-runs 50000
+      - run: pipx install slither-analyzer
+      - run: slither . --detect eip7702-auth-replay --fail-high
+      - run: aderyn --config aderyn.toml --severity high --deny
+</code></pre>
+<h2>Execution Checklist</h2>
+<p>| # | Check | Tool | Pass Condition |</p>
+<p>|---|-------|------|----------------|</p>
+<p>| 1 | <code>chain_id</code> compared to <code>block.chainid</code> in validation | Slither + Fuzz | Zero HIGH findings |</p>
+<p>| 2 | Nonce monotonically enforced (no reuse after increment) | Fuzz (10k runs) | Zero assertion failures |</p>
+<p>| 3 | Delegation revoked post-execution or nonce-invalidated | Lifecycle test | Invariant holds |</p>
+<p>| 4 | ERC-4337 UserOp validates embedded auth nonce against current EOA state | AA test | Stale auth rejected |</p>
+<p>| 5 | Cross-chain fork simulation confirms rejection | Foundry fork test | Reverts on mismatch |</p>
+<p>| 6 | No <code>delegatecall</code> path bypasses authorization check | Manual + Aderyn | Zero findings |</p>
+<p>| 7 | Authorization tuple signature covers all fields (no partial sig) | Manual review | Full EIP-712 hash |</p>
+<p>| 8 | Gas griefing: malformed auth cannot OOG the bundler | Fuzz + gas report | Bounded gas |</p>
+<h2>Business Ledger</h2>
+<h3>Startup Cost (Solo Audit Practice)</h3>
+<p>| Item | Cost (USD) |</p>
+<p>|------|-----------|</p>
+<p>| Foundry + RPC nodes (Alchemy/QuickNode) | $0–$200/mo |</p>
+<p>| Slither/Aderyn (open-source) | $0 |</p>
+<p>| CI minutes (GitHub Actions) | $0–$50/mo |</p>
+<p>| Legal entity + E&amp;O insurance | $3,000/yr |</p>
+<p>| <strong>Year-one total</strong> | <strong>~$6,500</strong> |</p>
+<h3>Pricing &amp; Yield Model</h3>
+<ul>
+<li><strong>Per-audit fee</strong>: $12,000–$35,000 (wallet protocol, 2–3 week engagement)</li>
+<li><strong>CI plugin license</strong>: $500/mo per team (recurring)</li>
+<li><strong>Target</strong>: 3 audits/month + 1</li>
+</ul>
+
+      
+    </article>
+    <div class="support-bar" style="border-color:rgba(56,189,248,0.35);">
+      <div>
+        <strong>Earn USDC With Your Own AI Coding Agent (No-KYC On-Chain Bounties)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">Run Claude Code, Codex, or local models on live coding &amp; trading bounties settled in Solana USDC:</p>
+      </div>
+      <a href="https://make.fun/r/4wravsxq" target="_blank" rel="noopener" style="background:#1d4ed8;color:#fff;padding:9px 16px;border-radius:8px;font-weight:700;text-decoration:none;">Enter Bounties on make.fun →</a>
+    </div>
+    <div class="support-bar">
+      <div>
+        <strong>Support Zero-Tracker Open Tools (No-KYC Crypto Tips)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">100% client-side tools & open research. Send SOL / USDC on Solana:</p>
+      </div>
+      <div class="addr">AppuXWMLLywE5sUMuEc9eamrmCdyhrnjMmtDANvTmRJz</div>
+    </div>
+  </main>
+  <footer>
+    DevCrypto Hub · Privacy-First Web3 & AI Utilities · Zero Cookies · Generated & Updated Continuously
+  </footer>
+</body>
+</html>
