@@ -4,9 +4,9 @@
 
 在线站点：**https://shah-limon.github.io/devcrypto-hub/** ｜ RSS：**https://shah-limon.github.io/devcrypto-hub/feed.xml** ｜ AI 索引：**https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **791 款免费开发/链上/AI 计算器**、**1022 篇实战安全与无 KYC 变现蓝图**，以及 **36 套免版权游戏音乐与音效包**。
+> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **792 款免费开发/链上/AI 计算器**、**1022 篇实战安全与无 KYC 变现蓝图**，以及 **36 套免版权游戏音乐与音效包**。
 
-## 免费在线工具（已上线 791 款）
+## 免费在线工具（已上线 792 款）
 | 工具名称 | 分类 | 在线直达 |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -335,6 +335,7 @@
 | **Nostr Zap Sats/USD & Lightning Fee Estimator** | `DevTools` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/nostr-zap-sats-per-bitcoin-dollar-lightning-.html) |
 | **Nostr Zap Sats Fee & Routing Split Calculator** | `DevTools` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/nostr-zap-sats-fee-split-calculator-lightnin.html) |
 | **Nostr Zap & Bitcoin Capital Gains Tax Estimator** | `DevTools` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/nostr-zap-revenue-tax-estimate-bitcoin-capit.html) |
+| **Nostr Zap Revenue Projection Calculator — NIP-05 + NIP-57 Lightning Creator Earnings Estimator** | `Nostr` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/nostr-zap-revenue-projection-calculator-nip05-ni.html) |
 | **Nostr Zap Revenue Dashboard & Tax Estimate Generator** | `Nostr` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/nostr-zap-revenue-dashboard-generator.html) |
 | **Nostr Zap Revenue Annualized ROI Calculator — Zero-KYC Creator Income Projection** | `Nostr` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/nostr-zap-revenue-annualized-roi-calculator.html) |
 | **Nostr Zap Receipt Verifier & LN Invoice Auditor** | `DevTools` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/nostr-zap-receipt-verification-tool.html) |
