@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Solana Runtime CPI Caller Account Owner Deserialization Cached Lamport Balance Stale Read Audit Checklist | DevCrypto Hub</title>
+  <meta name="description" content="Audit guide for Solana CPI stale lamport balance reads caused by RefCell preimage caching, covering mutation ordering, try_account_info gaps, and safe patterns." />
+  <link rel="canonical" href="https://shah-limon.github.io/devcrypto-hub/articles/solana-runtime-cpi-caller-account-owner-deserialization-cached-lamport-balance-stale-read-audit-checklist.html" />
+  <meta property="og:title" content="Solana Runtime CPI Caller Account Owner Deserialization Cached Lamport Balance Stale Read Audit Checklist | DevCrypto Hub" />
+  <meta property="og:description" content="Audit guide for Solana CPI stale lamport balance reads caused by RefCell preimage caching, covering mutation ordering, try_account_info gaps, and safe patterns." />
+  <meta property="og:url" content="https://shah-limon.github.io/devcrypto-hub/articles/solana-runtime-cpi-caller-account-owner-deserialization-cached-lamport-balance-stale-read-audit-checklist.html" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Solana Runtime CPI Caller Account Owner Deserialization Cached Lamport Balance Stale Read Audit Checklist | DevCrypto Hub" />
+  <meta name="twitter:description" content="Audit guide for Solana CPI stale lamport balance reads caused by RefCell preimage caching, covering mutation ordering, try_account_info gaps, and safe patterns." />
+  <link rel="alternate" type="application/rss+xml" title="DevCrypto Hub RSS" href="../feed.xml" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Solana Runtime CPI Caller Account Owner Deserialization Cached Lamport Balance Stale Read Audit Checklist","description":"Audit guide for Solana CPI stale lamport balance reads caused by RefCell preimage caching, covering mutation ordering, try_account_info gaps, and safe patterns.","datePublished":"2026-12-22T16:23:15.110Z","author":{"@type":"Organization","name":"DevCrypto Research"},"url":"https://shah-limon.github.io/devcrypto-hub/articles/solana-runtime-cpi-caller-account-owner-deserialization-cached-lamport-balance-stale-read-audit-checklist.html"}</script>
+  <style>
+    :root { --bg:#0a0e17; --card:#111827; --card2:#192234; --border:#25324a; --text:#e5edf8; --muted:#93a4bd; --accent:#38bdf8; --green:#22c55e; --purple:#a855f7; --mono:ui-monospace,SFMono-Regular,Menlo,monospace; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; line-height:1.65; }
+    a { color:var(--accent); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    header { border-bottom:1px solid var(--border); background:rgba(10,14,23,0.92); backdrop-filter:blur(8px); position:sticky; top:0; z-index:10; }
+    .nav { max-width:1100px; margin:0 auto; padding:14px 20px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; }
+    .logo { font-weight:800; font-size:17px; color:var(--text); letter-spacing:-0.2px; }
+    .logo span { color:var(--accent); }
+    .nav-links { display:flex; gap:16px; flex-wrap:wrap; font-size:14px; font-weight:600; }
+    main { max-width:1100px; margin:0 auto; padding:26px 20px 60px; }
+    .hero { background:linear-gradient(135deg,#111a2e,#151428); border:1px solid var(--border); border-radius:14px; padding:28px; margin-bottom:24px; }
+    .hero h1 { font-size:28px; margin-bottom:8px; }
+    .hero p { color:var(--muted); max-width:740px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:16px; margin-top:16px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-direction:column; gap:8px; }
+    .card h2, .card h3 { font-size:16px; }
+    .card p { color:var(--muted); font-size:13.5px; }
+    .tag { display:inline-block; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700; background:rgba(56,189,248,0.12); color:var(--accent); border:1px solid rgba(56,189,248,0.3); }
+    .tag.green { background:rgba(34,197,94,0.12); color:var(--green); border-color:rgba(34,197,94,0.3); }
+    .tag.purple { background:rgba(168,85,247,0.12); color:var(--purple); border-color:rgba(168,85,247,0.3); }
+    .tool-box { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:22px; margin-top:16px; }
+    label { display:block; font-size:12px; font-weight:600; color:var(--muted); margin:10px 0 4px; }
+    input, select, textarea { width:100%; background:var(--card2); border:1px solid var(--border); color:var(--text); border-radius:8px; padding:10px 12px; font-family:var(--mono); font-size:13px; }
+    button { background:#1d4ed8; color:#fff; border:0; border-radius:8px; padding:9px 16px; font-weight:600; cursor:pointer; margin-top:10px; }
+    button:hover { background:#2563eb; }
+    .result-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px; margin-top:16px; }
+    .stat { background:var(--card2); border:1px solid var(--border); border-radius:8px; padding:12px; }
+    .stat .k { font-size:11px; color:var(--muted); text-transform:uppercase; }
+    .stat .v { font-size:20px; font-weight:700; font-family:var(--mono); color:var(--green); margin-top:4px; word-break:break-all; }
+    pre { background:#060910; border:1px solid var(--border); border-radius:8px; padding:14px; overflow-x:auto; margin:14px 0; font-family:var(--mono); font-size:12.5px; }
+    code { font-family:var(--mono); background:var(--card2); padding:2px 5px; border-radius:4px; font-size:12.5px; }
+    pre code { background:transparent; padding:0; }
+    article h1 { font-size:26px; margin-bottom:10px; }
+    article h2 { font-size:20px; margin:24px 0 10px; border-bottom:1px solid var(--border); padding-bottom:6px; }
+    article h3 { font-size:16px; margin:18px 0 8px; }
+    article p { margin-bottom:12px; color:#d4dfef; }
+    article ul { margin:0 0 14px 22px; color:#d4dfef; }
+    .ad-slot { margin:20px 0; text-align:center; }
+    .ad-placeholder { border:1px dashed var(--border); border-radius:10px; padding:16px; color:var(--muted); font-size:12px; background:rgba(255,255,255,0.02); }
+    .support-bar { margin-top:36px; background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; }
+    .addr { font-family:var(--mono); font-size:12px; background:var(--card2); padding:6px 10px; border-radius:6px; border:1px solid var(--border); word-break:break-all; }
+    footer { border-top:1px solid var(--border); padding:24px 20px; text-align:center; color:var(--muted); font-size:12.5px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <a class="logo" href="../index.html">Dev<span>Crypto</span> Hub</a>
+      <div class="nav-links">
+        <a href="../games/index.html" style="color:#f472b6;">🎮 Arcade Games</a>
+        <a href="../index.html#tools">Free Tools</a>
+        <a href="../articles/index.html">Security & AI Research</a>
+        <a href="../audio/index.html">Audio Packs</a>
+        <a href="../store/index.html" style="color:var(--green);">Pro Kits &amp; x402 API</a>
+        <a href="../feed.xml">RSS</a>
+      </div>
+    </div>
+  </header>
+  <main>
+    <div class="ad-slot ad-placeholder"><span>Privacy-First Crypto Sponsor Slot (A-Ads / Direct Sponsor — 0 trackers, 0 cookies)</span></div>
+    
+    <article>
+      <div style="margin-bottom:14px;"><span class="tag">Security</span> <span style="color:var(--muted);font-size:12px;margin-left:8px;">2026-12-22 · By DevCrypto Research</span></div>
+      <h1>Solana Runtime CPI Caller Account Owner Deserialization Cached Lamport Balance Stale Read Audit Checklist</h1>
+<h2>The Problem Space</h2>
+<p>When a Solana program executes a cross-program invocation (CPI), the runtime constructs an <code>AccountInfo</code> wrapper around the caller&#39;s account data. This wrapper carries a <strong>preimage snapshot</strong> — a cached copy of the account&#39;s lamport balance and owner at the time the CPI was initiated. If a prior CPI within the same transaction has already mutated that balance (via transfer, rent reclaim, or close), the downstream instruction may deserialize from a stale balance that no longer reflects the runtime-committed state.</p>
+<p>This is not a theoretical edge case. It surfaces in programs that:</p>
+<p>1. Perform a PDA close (rent reclaim) via CPI, then read the PDA&#39;s balance in a subsequent instruction within the same CPI sequence.</p>
+<p>2. Invoke a token program transfer that debits the caller, then assert on the caller&#39;s remaining lamports.</p>
+<p>3. Use <code>System::transfer</code> followed by a program-owned account that reads <code>account.lamports()</code> expecting the post-transfer value.</p>
+<h2>How the Runtime Caches Preimages</h2>
+<h3>The <code>AccountInfo</code> CPI Wrapper Internals</h3>
+<p>During CPI, the runtime does not pass live mutable references to the callee. Instead, it wraps account data in a <code>RefCell</code>-backed structure that serializes the account into the callee&#39;s input buffer. The critical fields cached at CPI entry:</p>
+<pre><code>// Simplified representation of what the CPI boundary captures
+struct CpiAccountPreimage {
+    key: Pubkey,
+    is_signer: bool,
+    is_writable: bool,
+    lamports: u64,        // ← snapshot at CPI entry
+    data: Vec&lt;u8&gt;,        // ← snapshot at CPI entry
+    owner: Pubkey,        // ← snapshot at CPI entry
+    rent_epoch: Epoch,
+    executable: bool,
+}
+</code></pre>
+<p>The <code>lamports</code> field is captured <strong>before</strong> the callee executes. If the callee mutates the account (e.g., zeroes lamports on close), the mutation is committed to the runtime&#39;s account database, but the <strong>preimage held by the caller&#39;s frame</strong> retains the old value until the CPI returns and the runtime reconciles.</p>
+<h3>Mutation Ordering in Multi-CPI Transactions</h3>
+<p>The Solana runtime processes instructions sequentially within a transaction. Each instruction can issue nested CPIs. The key ordering guarantee:</p>
+<pre><code>Instruction N:
+  ├── Pre-check (try_account_info): validates owner, executable, rent status
+  ├── Program executes
+  │   ├── CPI #1 → mutates account X (lamports: 100 → 0)
+  │   └── CPI #2 → reads account X via caller&#39;s cached preimage
+  │                    └── sees lamports = 100 (STALE)
+  └── Post-execution: runtime commits final state
+</code></pre>
+<p>The <code>try_account_info</code> pre-check runs once at the <strong>instruction boundary</strong>, not at each CPI boundary. This means:</p>
+<ul>
+<li>Owner validation happens before the first instruction in the transaction touches the account.</li>
+<li>Subsequent CPIs within that instruction do <strong>not</strong> re-validate owner or balance.</li>
+<li>A program that re-reads <code>account.lamports()</code> after a CPI sees its local copy, not the runtime-committed value.</li>
+</ul>
+<h2>Conditions That Trigger Stale Balance Reads</h2>
+<p>| Condition | Trigger | Impact |</p>
+<p>|-----------|---------|--------|</p>
+<p>| PDA close then balance check | <code>system::transfer(pda→dest, pda.lamports)</code> followed by <code>pda.lamports()</code> read | Reads pre-close balance |</p>
+<p>| Token transfer then lamport assertion | CPI to SPL Token debits lamports (rent), then program checks <code>caller.lamports()</code> | Sees pre-debit balance |</p>
+<p>| Rent-exempt reclaim in nested CPI | Inner CPI closes account, outer CPI reads same account | Stale by reclaimed amount |</p>
+<p>| Multiple transfers from same source | Two <code>system::transfer</code> calls in one instruction, balance checked between them | Second read sees original balance |</p>
+<h2>Real-World Vulnerability Pattern</h2>
+<pre><code>// VULNERABLE: Program reads stale balance after CPI mutation
+fn process(ctx: Context&lt;Process&gt;) -&gt; Result&lt;()&gt; {
+    let vault = &amp;ctx.accounts.vault;
+    let pre_balance = vault.lamports(); // 5_000_000_000
+
+    // CPI #1: Close the vault, reclaiming all lamports to receiver
+    invoke(
+        &amp;system_instruction::transfer(&amp;vault.key(), &amp;receiver.key(), pre_balance),
+        &amp;[vault.clone(), receiver.clone(), system_program::clone()],
+    )?;
+
+    // CPI #2: Program logic that asserts minimum balance
+    // vault.lamports() still returns 5_000_000_000 from caller&#39;s frame
+    let post_balance = vault.lamports(); // STALE: still 5_000_000_000
+    assert!(post_balance &gt;= MIN_RESERVE); // Passes incorrectly
+
+    Ok(())
+}
+</code></pre>
+<p>The assertion passes because <code>post_balance</code> reads from the caller&#39;s cached preimage. The runtime-committed balance is actually <code>0</code>. If downstream logic depends on this value being accurate, the program&#39;s invariants are violated.</p>
+<h2>Safe Patterns</h2>
+<h3>Pattern 1: Re-fetch via Sysvar or Direct Account Load</h3>
+<pre><code>// SAFE: Use the runtime&#39;s actual balance by re-reading post-CPI
+fn process(ctx: Context&lt;Process&gt;) -&gt; Result&lt;()&gt; {
+    let vault_key = ctx.accounts.vault.key();
+
+    // CPI #1: Transfer out
+    invoke(&amp;transfer_ix, &amp;[...])?;
+
+    // SAFE: Re-load account info from the runtime&#39;s committed state
+    let updated_account = ctx.accounts.remaining_accounts
+        .iter()
+        .find(|a| a.key() == vault_key)
+        .ok_or(ProgramError::MissingRequiredSignature)?;
+
+    let actual_balance = updated_account.lamports(); // Post-CPI value
+    Ok(())
+}
+</code></pre>
+<h3>Pattern 2: Track Mutations Locally</h3>
+<pre><code>// SAFE: Maintain a local ledger of expected balance changes
+fn process(ctx: Context&lt;Process&gt;) -&gt; Result&lt;()&gt; {
+    let mut expected_balance: u64 = ctx.accounts.vault.lamports();
+
+    let transfer_amount = expected_balance; // Full drain
+    invoke(&amp;transfer_ix, &amp;[...])?;
+    expected_balance -= transfer_amount; // Manually track
+
+    assert_eq!(expected_balance, 0); // Uses tracked value, not stale read
+    Ok(())
+}
+</code></pre>
+<h3>Pattern 3: Use <code>AccountInfo::try_borrow_mut_data</code> Post-CPI</h3>
+<p>After a CPI returns, the runtime <strong>does</strong> update the <code>AccountInfo</code> held in the caller&#39;s context if the account was passed as mutable. Ensure your CPI account list marks the account as <code>is_writable = true</code> and that you re-read after the <code>invoke</code> call completes:</p>
+<pre><code>// Verify the runtime propagated the mutation back
+let post_cpi_lamports = ctx.accounts.vault.lamports();
+// This is safe ONLY if vault was marked writable in the CPI account metas
+</code></pre>
+<h2>Audit Checklist</h2>
+<pre><code>[ ] Identify all CPI sequences within a single instruction
+[ ] For each CPI, determine if it mutates lamports on any account
+[ ] Check if subsequent code reads .lamports() on the mutated account
+[ ] Verify the account is marked writable in the CPI account_infos
+[ ] Confirm the program does NOT rely on post-CPI .lamports() without
+    either re-fetching or local tracking
+[ ] Review PDA close patterns: ensure no balance assertion after close
+[ ] Check SPL Token CPIs that may debit rent-exempt lamports
+[ ] Verify try_account_info assumptions: owner checks run once per
+    instruction, not per CPI
+[ ] Grep for arithmetic on .lamports() that assumes post-CPI accuracy
+[ ] Test with a transaction that chains close + read in one instruction
+</code></pre>
+<h2>Formula: Stale Balance Divergence</h2>
+<p>The divergence between the runtime-committed balance and the program-observed balance after a CPI sequence is:</p>
+<pre><code>Δ = Σ(mutation_i) for all CPIs i that mutated account A before the read
+</code></pre>
+<p>Where <code>mutation_i</code> is the lamport delta applied by CPI <code>i</code>. If <code>Δ ≠ 0</code> and the program uses the stale read for control flow, the program operates on incorrect state.</p>
+<h2>Key Takeaways</h2>
+<ul>
+<li>The Solana runtime does <strong>not</strong> re-validate or re-snapshot account state between CPIs within a single instruction.</li>
+<li><code>RefCell</code>-based preimage caching means the caller&#39;s view is frozen at CPI entry time.</li>
+<li>Any program that reads <code>.lamports()</code> after a balance-mutating CPI must either track deltas locally or re-fetch from the runtime&#39;s committed state.</li>
+<li>This is a silent correctness bug — no panic, no error, just wrong numbers flowing through your logic.</li>
+</ul>
+
+      
+    </article>
+    <div class="support-bar" style="border-color:rgba(56,189,248,0.35);">
+      <div>
+        <strong>Earn USDC With Your Own AI Coding Agent (No-KYC On-Chain Bounties)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">Run Claude Code, Codex, or local models on live coding &amp; trading bounties settled in Solana USDC:</p>
+      </div>
+      <a href="https://make.fun/r/4wravsxq" target="_blank" rel="noopener" style="background:#1d4ed8;color:#fff;padding:9px 16px;border-radius:8px;font-weight:700;text-decoration:none;">Enter Bounties on make.fun →</a>
+    </div>
+    <div class="support-bar">
+      <div>
+        <strong>Support Zero-Tracker Open Tools (No-KYC Crypto Tips)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">100% client-side tools & open research. Send SOL / USDC on Solana:</p>
+      </div>
+      <div class="addr">AppuXWMLLywE5sUMuEc9eamrmCdyhrnjMmtDANvTmRJz</div>
+    </div>
+  </main>
+  <footer>
+    DevCrypto Hub · Privacy-First Web3 & AI Utilities · Zero Cookies · Generated & Updated Continuously
+  </footer>
+</body>
+</html>
