@@ -4,9 +4,9 @@
 
 在线站点：**https://shah-limon.github.io/devcrypto-hub/** ｜ RSS：**https://shah-limon.github.io/devcrypto-hub/feed.xml** ｜ AI 索引：**https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **818 款免费开发/链上/AI 计算器**、**1077 篇实战安全与无 KYC 变现蓝图**，以及 **48 套免版权游戏音乐与音效包**。
+> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **819 款免费开发/链上/AI 计算器**、**1077 篇实战安全与无 KYC 变现蓝图**，以及 **49 套免版权游戏音乐与音效包**。
 
-## 免费在线工具（已上线 818 款）
+## 免费在线工具（已上线 819 款）
 | 工具名称 | 分类 | 在线直达 |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -758,6 +758,7 @@
 | **AI Refusal Fallback Router Cost & Latency Simulator** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/ai-refusal-fallback-router-cost-simulator.html) |
 | **AI Refusal Fallback Plugin Config Generator – Auto-Switch Models on Refusal** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/ai-refusal-fallback-plugin-config-generator.html) |
 | **AI Agent Refusal Fallback Chain Cost & Success Rate Optimizer** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/ai-refusal-fallback-chain-cost-optimizer.html) |
+| **AI Model Auto-Switch Cost Savings Calculator (Claude ↔ GPT ↔ Open Source)** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/ai-model-switching-cost-savings-calculator.html) |
 | **AI Model Router Checker - Verify Which LLM Model Actually Responds** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/ai-model-router-checker.html) |
 | **AI Model Refusal Rate Comparator & Fallback Cost Calculator** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/ai-model-refusal-rate-comparator.html) |
 | **AI Model Fingerprint Checker** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/ai-model-fingerprint-checker.html) |
@@ -855,7 +856,7 @@
 - **[HTTP 402 Payment Channel State Machine Replay & Partial Settlement Race Condition Audit Framework](https://shah-limon.github.io/devcrypto-hub/articles/x402-payment-channel-state-machine-replay-do.html)** (`Security`) — Build a reusable audit checklist targeting x402 payment channel race conditions where concurrent 402 challenges allow double-spend of the same payment intent nonce before settlement confirmation. Package it as a paid audit template sold on Gitcoin GP2 and direct to agent framework teams (LangChain, CrewAI) who integrate x402 micropayment gates without formal channel state validation.
 - **[x402 Payment Channel State Machine Fuzzing & Subscription Replay Attack Audit](https://shah-limon.github.io/devcrypto-hub/articles/x402-payment-channel-state-machine-fuzzing-s.html)** (`Security`) — Build a differential fuzzer that exhaustively tests x402 HTTP 402 payment channel state transitions (open → fund → stream → close) against a reference implementation, surfacing edge cases where race conditions or malformed 402 headers allow double-spend, underpayment, or stale-session replay across concurrent agent subscriptions. Package the fuzzer as a CI-action GitHub template with a Solana program IDL-driven harness that developers wire into their agent-billing middleware, charging $29/mo for the updated ruleset as the x402 spec evolves.
 
-## 免版权 AI 工作室音频与游戏音效包（48 套）
+## 免版权 AI 工作室音频与游戏音效包（49 套）
 在线试听 CC0 音频或通过 Solana USDC 解锁商业授权：[音频商店 →](https://shah-limon.github.io/devcrypto-hub/audio/)
 
 ## 用 AI 编程 Agent 赚取 Solana USDC（0 KYC 链上悬赏）
