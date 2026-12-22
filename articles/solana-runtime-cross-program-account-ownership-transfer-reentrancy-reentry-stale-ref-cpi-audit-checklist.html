@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Solana CPI Account Ownership Transfer Reentrancy: Stale Account Ref Bypass on Cross-Program Authority Reassignment | DevCrypto Hub</title>
+  <meta name="description" content="Audit guide for Solana CPI reentrancy where callee realloc or ownership transfer leaves caller&#39;s AccountInfo ref stale, enabling authority bypass." />
+  <link rel="canonical" href="https://shah-limon.github.io/devcrypto-hub/articles/solana-runtime-cross-program-account-ownership-transfer-reentrancy-reentry-stale-ref-cpi-audit-checklist.html" />
+  <meta property="og:title" content="Solana CPI Account Ownership Transfer Reentrancy: Stale Account Ref Bypass on Cross-Program Authority Reassignment | DevCrypto Hub" />
+  <meta property="og:description" content="Audit guide for Solana CPI reentrancy where callee realloc or ownership transfer leaves caller&#39;s AccountInfo ref stale, enabling authority bypass." />
+  <meta property="og:url" content="https://shah-limon.github.io/devcrypto-hub/articles/solana-runtime-cross-program-account-ownership-transfer-reentrancy-reentry-stale-ref-cpi-audit-checklist.html" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Solana CPI Account Ownership Transfer Reentrancy: Stale Account Ref Bypass on Cross-Program Authority Reassignment | DevCrypto Hub" />
+  <meta name="twitter:description" content="Audit guide for Solana CPI reentrancy where callee realloc or ownership transfer leaves caller&#39;s AccountInfo ref stale, enabling authority bypass." />
+  <link rel="alternate" type="application/rss+xml" title="DevCrypto Hub RSS" href="../feed.xml" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Solana CPI Account Ownership Transfer Reentrancy: Stale Account Ref Bypass on Cross-Program Authority Reassignment","description":"Audit guide for Solana CPI reentrancy where callee realloc or ownership transfer leaves caller's AccountInfo ref stale, enabling authority bypass.","datePublished":"2026-12-22T14:41:06.986Z","author":{"@type":"Organization","name":"DevCrypto Research"},"url":"https://shah-limon.github.io/devcrypto-hub/articles/solana-runtime-cross-program-account-ownership-transfer-reentrancy-reentry-stale-ref-cpi-audit-checklist.html"}</script>
+  <style>
+    :root { --bg:#0a0e17; --card:#111827; --card2:#192234; --border:#25324a; --text:#e5edf8; --muted:#93a4bd; --accent:#38bdf8; --green:#22c55e; --purple:#a855f7; --mono:ui-monospace,SFMono-Regular,Menlo,monospace; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; line-height:1.65; }
+    a { color:var(--accent); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    header { border-bottom:1px solid var(--border); background:rgba(10,14,23,0.92); backdrop-filter:blur(8px); position:sticky; top:0; z-index:10; }
+    .nav { max-width:1100px; margin:0 auto; padding:14px 20px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; }
+    .logo { font-weight:800; font-size:17px; color:var(--text); letter-spacing:-0.2px; }
+    .logo span { color:var(--accent); }
+    .nav-links { display:flex; gap:16px; flex-wrap:wrap; font-size:14px; font-weight:600; }
+    main { max-width:1100px; margin:0 auto; padding:26px 20px 60px; }
+    .hero { background:linear-gradient(135deg,#111a2e,#151428); border:1px solid var(--border); border-radius:14px; padding:28px; margin-bottom:24px; }
+    .hero h1 { font-size:28px; margin-bottom:8px; }
+    .hero p { color:var(--muted); max-width:740px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:16px; margin-top:16px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-direction:column; gap:8px; }
+    .card h2, .card h3 { font-size:16px; }
+    .card p { color:var(--muted); font-size:13.5px; }
+    .tag { display:inline-block; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700; background:rgba(56,189,248,0.12); color:var(--accent); border:1px solid rgba(56,189,248,0.3); }
+    .tag.green { background:rgba(34,197,94,0.12); color:var(--green); border-color:rgba(34,197,94,0.3); }
+    .tag.purple { background:rgba(168,85,247,0.12); color:var(--purple); border-color:rgba(168,85,247,0.3); }
+    .tool-box { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:22px; margin-top:16px; }
+    label { display:block; font-size:12px; font-weight:600; color:var(--muted); margin:10px 0 4px; }
+    input, select, textarea { width:100%; background:var(--card2); border:1px solid var(--border); color:var(--text); border-radius:8px; padding:10px 12px; font-family:var(--mono); font-size:13px; }
+    button { background:#1d4ed8; color:#fff; border:0; border-radius:8px; padding:9px 16px; font-weight:600; cursor:pointer; margin-top:10px; }
+    button:hover { background:#2563eb; }
+    .result-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px; margin-top:16px; }
+    .stat { background:var(--card2); border:1px solid var(--border); border-radius:8px; padding:12px; }
+    .stat .k { font-size:11px; color:var(--muted); text-transform:uppercase; }
+    .stat .v { font-size:20px; font-weight:700; font-family:var(--mono); color:var(--green); margin-top:4px; word-break:break-all; }
+    pre { background:#060910; border:1px solid var(--border); border-radius:8px; padding:14px; overflow-x:auto; margin:14px 0; font-family:var(--mono); font-size:12.5px; }
+    code { font-family:var(--mono); background:var(--card2); padding:2px 5px; border-radius:4px; font-size:12.5px; }
+    pre code { background:transparent; padding:0; }
+    article h1 { font-size:26px; margin-bottom:10px; }
+    article h2 { font-size:20px; margin:24px 0 10px; border-bottom:1px solid var(--border); padding-bottom:6px; }
+    article h3 { font-size:16px; margin:18px 0 8px; }
+    article p { margin-bottom:12px; color:#d4dfef; }
+    article ul { margin:0 0 14px 22px; color:#d4dfef; }
+    .ad-slot { margin:20px 0; text-align:center; }
+    .ad-placeholder { border:1px dashed var(--border); border-radius:10px; padding:16px; color:var(--muted); font-size:12px; background:rgba(255,255,255,0.02); }
+    .support-bar { margin-top:36px; background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; }
+    .addr { font-family:var(--mono); font-size:12px; background:var(--card2); padding:6px 10px; border-radius:6px; border:1px solid var(--border); word-break:break-all; }
+    footer { border-top:1px solid var(--border); padding:24px 20px; text-align:center; color:var(--muted); font-size:12.5px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <a class="logo" href="../index.html">Dev<span>Crypto</span> Hub</a>
+      <div class="nav-links">
+        <a href="../games/index.html" style="color:#f472b6;">🎮 Arcade Games</a>
+        <a href="../index.html#tools">Free Tools</a>
+        <a href="../articles/index.html">Security & AI Research</a>
+        <a href="../audio/index.html">Audio Packs</a>
+        <a href="../store/index.html" style="color:var(--green);">Pro Kits &amp; x402 API</a>
+        <a href="../feed.xml">RSS</a>
+      </div>
+    </div>
+  </header>
+  <main>
+    <div class="ad-slot ad-placeholder"><span>Privacy-First Crypto Sponsor Slot (A-Ads / Direct Sponsor — 0 trackers, 0 cookies)</span></div>
+    
+    <article>
+      <div style="margin-bottom:14px;"><span class="tag">Security</span> <span style="color:var(--muted);font-size:12px;margin-left:8px;">2026-12-22 · By DevCrypto Research</span></div>
+      <h1>Solana CPI Account Ownership Transfer Reentrancy: Stale Account Ref Bypass on Cross-Program Authority Reassignment</h1>
+<h2>The Core Vulnerability Surface</h2>
+<p>When a Solana program executes a cross-program invocation (CPI), the runtime passes account metadata to the callee based on the transaction&#39;s account list. The caller typically holds references to <code>AccountInfo</code> objects through Anchor&#39;s deserialization layer or raw <code>RefCell</code> borrows. The danger arises when the callee <strong>transfers ownership</strong> of a PDA or system-owned account mid-execution—via <code>system_program::transfer</code>, <code>close</code> + <code>realloc</code>, or a re-initialization that changes the account&#39;s owner field—while the caller still holds a mutable borrow to the pre-transfer data layout.</p>
+<p>The result: the caller&#39;s cached pointer references a heap region that no longer corresponds to the live account state. A second CPI re-entering with the same writable key reads stale offsets, potentially granting authority to an unintended signer or draining funds from an orphaned allocation.</p>
+<h2>Why Anchor&#39;s <code>account_ref_to_mut</code> Doesn&#39;t Save You</h2>
+<p>Anchor&#39;s <code>context::accounts</code> macro generates a <code>try_borrow_mut</code> on each <code>RefCell&lt;AccountInfo&gt;</code> before deserializing into the typed account struct. This guard prevents double-borrow panics in the *same* instruction handler. It does <strong>not</strong> prevent:</p>
+<p>1. <strong>Cross-CPI staleness</strong>: The borrow is released after the first CPI returns, but the underlying <code>AccountInfo.data</code> pointer may now point to a freed or reallocated region.</p>
+<p>2. <strong>Re-entrance with the same key</strong>: If the transaction includes the same pubkey at two indices (or the callee creates a new account at the same address), the second borrow succeeds on a different <code>RefCell</code> that was never invalidated.</p>
+<pre><code>// Anchor-generated pattern (simplified)
+pub fn handler(ctx: Context&lt;TransferAndReclaim&gt;) -&gt; Result&lt;()&gt; {
+    let vault = &amp;mut ctx.accounts.vault; // borrow_mut succeeds
+    let owner_before = vault.owner;
+
+    // CPI: callee transfers vault ownership to a new authority
+    transfer_vault_cpi(ctx.remaining_accounts, &amp;vault.key())?;
+
+    // vault.data still points to pre-transfer layout
+    // If callee did close+realloc, this is a dangling offset
+    assert_eq!(vault.owner, owner_before); // may read stale bytes
+    Ok(())
+}
+</code></pre>
+<h2>The Zero-Copy <code>MemoryLayout</code> Reallocation Edge</h2>
+<p>When a callee uses <code>realloc</code> with a new <code>MemoryLayout</code> (e.g., shrinking a 200-byte account to 8 bytes), the Solana runtime may:</p>
+<ul>
+<li><strong>Shrink in-place</strong>: The allocator zeroes trailing bytes but the base pointer remains valid. Reads beyond the new length return zeros—silently wrong but not a panic.</li>
+<li><strong>Grow with reallocation</strong>: The runtime allocates a new heap region, copies data, and updates the account&#39;s internal pointer. The caller&#39;s <code>AccountInfo.data</code> still holds the <strong>old pointer address</strong>.</li>
+</ul>
+<p>The formula for the stale offset risk:</p>
+<pre><code>stale_offset = original_data_ptr + field_offset_in_old_layout
+actual_ptr_after_realloc = new_heap_base + field_offset_in_new_layout
+
+// If original_data_ptr != new_heap_base:
+// All field reads are offset by delta = |original_data_ptr - new_heap_base|
+// This delta is unbounded and attacker-influenced via realloc size
+</code></pre>
+<h2>Attack Scenario: Authority Reassignment via Re-Entrance</h2>
+<pre><code>// CALLEE: Transfers ownership then reallocs to a smaller struct
+fn handle_reclaim(ctx: CpiContext) -&gt; Result&lt;()&gt; {
+    let mut account = ctx.accounts.target;
+
+    // Step 1: Transfer authority (changes owner field)
+    account.owner = ctx.accounts.new_authority.key();
+
+    // Step 2: Close old state, realloc to minimal size
+    account.data.splice(0..account.data.len(), vec![0u8; 8]);
+    account.realloc(8, false)?; // shrinks, may trigger heap move
+
+    // Step 3: Re-initialize with new authority
+    // If caller re-enters CPI with same writable key,
+    // they read 8 bytes at stale_offset -&gt; garbage authority
+    Ok(())
+}
+</code></pre>
+<p>The caller, unaware of the realloc, issues a second CPI:</p>
+<pre><code>// CALLER: Second CPI reads stale ref
+fn second_phase(ctx: Context&lt;ExecuteWithAuthority&gt;) -&gt; Result&lt;()&gt; {
+    // ctx.accounts.target still holds pre-realloc AccountInfo
+    let authority = ctx.accounts.target.load_authority(); // reads stale ptr
+    // If stale bytes happen to match an attacker-controlled pubkey:
+    invoke_signed(&amp;[], &amp;[authority.to_account_infos()], &amp;[&amp;ctx.bumps.authority])?;
+    Ok(())
+}
+</code></pre>
+<h2>Audit Checklist: Detecting Stale Ref Bypass</h2>
+<p>| # | Check | Severity | Detection Method |</p>
+<p>|---|-------|----------|-----------------|</p>
+<p>| 1 | Callee performs <code>realloc</code> on any account passed as writable | <strong>Critical</strong> | Grep for <code>.realloc(</code> in callee handlers; trace writable account list |</p>
+<p>| 2 | Callee calls <code>close</code> then re-allocates same PDA | <strong>Critical</strong> | Look for <code>close</code> + <code>system_program::transfer</code> + re-init pattern |</p>
+<p>| 3 | Caller holds <code>RefCell&lt;AccountInfo&gt;</code> across CPI boundary | <strong>High</strong> | Check if <code>ctx.accounts</code> fields are accessed after CPI return |</p>
+<p>| 4 | Same pubkey appears at multiple writable indices in tx | <strong>High</strong> | Validate <code>tx.message.account_keys</code> uniqueness for writable set |</p>
+<p>| 5 | Zero-copy layout deserialization after CPI | <strong>Medium</strong> | Search for <code>from_bytes</code> / <code>MemoryLayout::deserialize</code> post-CPI |</p>
+<p>| 6 | <code>try_borrow_mut</code> result is ignored or unwrapped without staleness check | <strong>Medium</strong> | Audit <code>unwrap()</code> on borrow results in multi-CPI handlers |</p>
+<p>| 7 | Callee changes <code>account.owner</code> without notifying caller | <strong>High</strong> | Trace owner field writes in callee; verify caller re-reads |</p>
+<p>| 8 | <code>realloc</code> with <code>allow_grow = false</code> on account caller still references | <strong>Critical</strong> | Shrink-only realloc is the most dangerous for stale offsets |</p>
+<h2>Mitigation Patterns</h2>
+<p><strong>1. Re-read after CPI:</strong></p>
+<pre><code>// Force re-fetch from runtime after any ownership-changing CPI
+let fresh_account = AccountInfo::from(&amp;ctx.accounts.target.to_account_info());
+let safe_authority = fresh_account.load_authority();
+</code></pre>
+<p><strong>2. Version-tagged accounts:</strong></p>
+<pre><code>#[account]
+pub struct Vault {
+    pub version: u8,       // increment on any ownership change
+    pub owner: Pubkey,
+    pub data: [u8; 128],
+}
+
+// Caller validates version post-CPI
+assert_eq!(vault.version, expected_version + 1);
+</code></pre>
+<p><strong>3. Explicit account list deduplication:</strong></p>
+<pre><code>// In instruction handler entrypoint
+let writable_keys: HashSet&lt;Pubkey&gt; = ctx.accounts.iter()
+    .filter(|a| a.is_writable)
+    .map(|a| a.key())
+    .collect();
+assert_eq!(writable_keys.len(), ctx.accounts.iter().filter(|a| a.is_writable).count());
+</code></pre>
+<h2>Key Takeaway</h2>
+<p>The Solana runtime does not invalidate caller-side <code>AccountInfo</code> pointers when a callee reallocates or reassigns ownership. Anchor&#39;s borrow guards protect against concurrent aliasing within a single instruction but offer zero protection against <strong>temporal staleness across CPI boundaries</strong>. Any program that performs a CPI where the callee can modify account ownership or size must treat all writable account references as invalidated and re-read from the runtime before subsequent use.</p>
+
+      
+    </article>
+    <div class="support-bar" style="border-color:rgba(56,189,248,0.35);">
+      <div>
+        <strong>Earn USDC With Your Own AI Coding Agent (No-KYC On-Chain Bounties)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">Run Claude Code, Codex, or local models on live coding &amp; trading bounties settled in Solana USDC:</p>
+      </div>
+      <a href="https://make.fun/r/4wravsxq" target="_blank" rel="noopener" style="background:#1d4ed8;color:#fff;padding:9px 16px;border-radius:8px;font-weight:700;text-decoration:none;">Enter Bounties on make.fun →</a>
+    </div>
+    <div class="support-bar">
+      <div>
+        <strong>Support Zero-Tracker Open Tools (No-KYC Crypto Tips)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">100% client-side tools & open research. Send SOL / USDC on Solana:</p>
+      </div>
+      <div class="addr">AppuXWMLLywE5sUMuEc9eamrmCdyhrnjMmtDANvTmRJz</div>
+    </div>
+  </main>
+  <footer>
+    DevCrypto Hub · Privacy-First Web3 & AI Utilities · Zero Cookies · Generated & Updated Continuously
+  </footer>
+</body>
+</html>
