@@ -4,9 +4,9 @@
 
 在线站点：**https://shah-limon.github.io/devcrypto-hub/** ｜ RSS：**https://shah-limon.github.io/devcrypto-hub/feed.xml** ｜ AI 索引：**https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **583 款免费开发/链上/AI 计算器**、**764 篇实战安全与无 KYC 变现蓝图**，以及 **26 套免版权游戏音乐与音效包**。
+> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **584 款免费开发/链上/AI 计算器**、**764 篇实战安全与无 KYC 变现蓝图**，以及 **26 套免版权游戏音乐与音效包**。
 
-## 免费在线工具（已上线 583 款）
+## 免费在线工具（已上线 584 款）
 | 工具名称 | 分类 | 在线直达 |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -542,6 +542,7 @@
 | **Perpetual Funding Rate PnL Calculator** | `DeFi` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/defi-perp-funding-rate-pnl-calculator.html) |
 | **Perp Funding Rate & Basis Arbitrage PnL Calculator** | `DeFi` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/defi-perp-funding-rate-basis-arb-calculator.html) |
 | **DeFi Oracle Staleness & Round ID Manipulation Audit Calculator** | `DeFi` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/defi-oracle-staleness-chainlink-roundid-mani.html) |
+| **DeFi MEV Sandwich Attack Profit Calculator** | `DeFi` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/defi-mev-sandwich-profit-slippage-math-calcu.html) |
 | **DeFi MEV Sandwich Profit & Slippage Calculator** | `DeFi` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/defi-mev-sandwich-profit-slippage-calculator.html) |
 | **DeFi MEV Sandwich Profit & Validator Tip Math Calculator** | `DeFi` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/defi-mev-sandwich-profit-builder-tip-math-ca.html) |
 | **MEV Sandwich Profit & Builder Bribe Breakeven Calculator** | `DeFi` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/defi-mev-sandwich-profit-builder-bribe-break.html) |
