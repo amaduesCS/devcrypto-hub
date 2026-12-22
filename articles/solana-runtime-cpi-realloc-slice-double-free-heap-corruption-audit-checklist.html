@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Solana CPI Realloc Slice Double-Free Heap Corruption via Nested Realloc Shrinking Audit Checklist | DevCrypto Hub</title>
+  <meta name="description" content="Audit programs that invoke nested CPI calls with realloc-slice instructions where the inner call shrinks an account&#39;s allocated data region, leaving the outer caller&#39;s heap pointer referencing freed memory. Demonstrate how sequential realloc operations across CPI boundaries can trigger a double-free condition in the BPF allocator&#39;s free list, leading to exploitable heap reuse with controlled data overwrites." />
+  <link rel="canonical" href="https://shah-limon.github.io/devcrypto-hub/articles/solana-runtime-cpi-realloc-slice-double-free-heap-corruption-audit-checklist.html" />
+  <meta property="og:title" content="Solana CPI Realloc Slice Double-Free Heap Corruption via Nested Realloc Shrinking Audit Checklist | DevCrypto Hub" />
+  <meta property="og:description" content="Audit programs that invoke nested CPI calls with realloc-slice instructions where the inner call shrinks an account&#39;s allocated data region, leaving the outer caller&#39;s heap pointer referencing freed memory. Demonstrate how sequential realloc operations across CPI boundaries can trigger a double-free condition in the BPF allocator&#39;s free list, leading to exploitable heap reuse with controlled data overwrites." />
+  <meta property="og:url" content="https://shah-limon.github.io/devcrypto-hub/articles/solana-runtime-cpi-realloc-slice-double-free-heap-corruption-audit-checklist.html" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Solana CPI Realloc Slice Double-Free Heap Corruption via Nested Realloc Shrinking Audit Checklist | DevCrypto Hub" />
+  <meta name="twitter:description" content="Audit programs that invoke nested CPI calls with realloc-slice instructions where the inner call shrinks an account&#39;s allocated data region, leaving the outer caller&#39;s heap pointer referencing freed memory. Demonstrate how sequential realloc operations across CPI boundaries can trigger a double-free condition in the BPF allocator&#39;s free list, leading to exploitable heap reuse with controlled data overwrites." />
+  <link rel="alternate" type="application/rss+xml" title="DevCrypto Hub RSS" href="../feed.xml" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Solana CPI Realloc Slice Double-Free Heap Corruption via Nested Realloc Shrinking Audit Checklist","description":"Audit programs that invoke nested CPI calls with realloc-slice instructions where the inner call shrinks an account's allocated data region, leaving the outer caller's heap pointer referencing freed memory. Demonstrate how sequential realloc operations across CPI boundaries can trigger a double-free condition in the BPF allocator's free list, leading to exploitable heap reuse with controlled data overwrites.","datePublished":"2026-12-22T14:20:05.543Z","author":{"@type":"Organization","name":"DevCrypto Research"},"url":"https://shah-limon.github.io/devcrypto-hub/articles/solana-runtime-cpi-realloc-slice-double-free-heap-corruption-audit-checklist.html"}</script>
+  <style>
+    :root { --bg:#0a0e17; --card:#111827; --card2:#192234; --border:#25324a; --text:#e5edf8; --muted:#93a4bd; --accent:#38bdf8; --green:#22c55e; --purple:#a855f7; --mono:ui-monospace,SFMono-Regular,Menlo,monospace; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; line-height:1.65; }
+    a { color:var(--accent); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    header { border-bottom:1px solid var(--border); background:rgba(10,14,23,0.92); backdrop-filter:blur(8px); position:sticky; top:0; z-index:10; }
+    .nav { max-width:1100px; margin:0 auto; padding:14px 20px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; }
+    .logo { font-weight:800; font-size:17px; color:var(--text); letter-spacing:-0.2px; }
+    .logo span { color:var(--accent); }
+    .nav-links { display:flex; gap:16px; flex-wrap:wrap; font-size:14px; font-weight:600; }
+    main { max-width:1100px; margin:0 auto; padding:26px 20px 60px; }
+    .hero { background:linear-gradient(135deg,#111a2e,#151428); border:1px solid var(--border); border-radius:14px; padding:28px; margin-bottom:24px; }
+    .hero h1 { font-size:28px; margin-bottom:8px; }
+    .hero p { color:var(--muted); max-width:740px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:16px; margin-top:16px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-direction:column; gap:8px; }
+    .card h2, .card h3 { font-size:16px; }
+    .card p { color:var(--muted); font-size:13.5px; }
+    .tag { display:inline-block; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700; background:rgba(56,189,248,0.12); color:var(--accent); border:1px solid rgba(56,189,248,0.3); }
+    .tag.green { background:rgba(34,197,94,0.12); color:var(--green); border-color:rgba(34,197,94,0.3); }
+    .tag.purple { background:rgba(168,85,247,0.12); color:var(--purple); border-color:rgba(168,85,247,0.3); }
+    .tool-box { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:22px; margin-top:16px; }
+    label { display:block; font-size:12px; font-weight:600; color:var(--muted); margin:10px 0 4px; }
+    input, select, textarea { width:100%; background:var(--card2); border:1px solid var(--border); color:var(--text); border-radius:8px; padding:10px 12px; font-family:var(--mono); font-size:13px; }
+    button { background:#1d4ed8; color:#fff; border:0; border-radius:8px; padding:9px 16px; font-weight:600; cursor:pointer; margin-top:10px; }
+    button:hover { background:#2563eb; }
+    .result-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px; margin-top:16px; }
+    .stat { background:var(--card2); border:1px solid var(--border); border-radius:8px; padding:12px; }
+    .stat .k { font-size:11px; color:var(--muted); text-transform:uppercase; }
+    .stat .v { font-size:20px; font-weight:700; font-family:var(--mono); color:var(--green); margin-top:4px; word-break:break-all; }
+    pre { background:#060910; border:1px solid var(--border); border-radius:8px; padding:14px; overflow-x:auto; margin:14px 0; font-family:var(--mono); font-size:12.5px; }
+    code { font-family:var(--mono); background:var(--card2); padding:2px 5px; border-radius:4px; font-size:12.5px; }
+    pre code { background:transparent; padding:0; }
+    article h1 { font-size:26px; margin-bottom:10px; }
+    article h2 { font-size:20px; margin:24px 0 10px; border-bottom:1px solid var(--border); padding-bottom:6px; }
+    article h3 { font-size:16px; margin:18px 0 8px; }
+    article p { margin-bottom:12px; color:#d4dfef; }
+    article ul { margin:0 0 14px 22px; color:#d4dfef; }
+    .ad-slot { margin:20px 0; text-align:center; }
+    .ad-placeholder { border:1px dashed var(--border); border-radius:10px; padding:16px; color:var(--muted); font-size:12px; background:rgba(255,255,255,0.02); }
+    .support-bar { margin-top:36px; background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; }
+    .addr { font-family:var(--mono); font-size:12px; background:var(--card2); padding:6px 10px; border-radius:6px; border:1px solid var(--border); word-break:break-all; }
+    footer { border-top:1px solid var(--border); padding:24px 20px; text-align:center; color:var(--muted); font-size:12.5px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <a class="logo" href="../index.html">Dev<span>Crypto</span> Hub</a>
+      <div class="nav-links">
+        <a href="../games/index.html" style="color:#f472b6;">🎮 Arcade Games</a>
+        <a href="../index.html#tools">Free Tools</a>
+        <a href="../articles/index.html">Security & AI Research</a>
+        <a href="../audio/index.html">Audio Packs</a>
+        <a href="../store/index.html" style="color:var(--green);">Pro Kits &amp; x402 API</a>
+        <a href="../feed.xml">RSS</a>
+      </div>
+    </div>
+  </header>
+  <main>
+    <div class="ad-slot ad-placeholder"><span>Privacy-First Crypto Sponsor Slot (A-Ads / Direct Sponsor — 0 trackers, 0 cookies)</span></div>
+    
+    <article>
+      <div style="margin-bottom:14px;"><span class="tag">Solana</span> <span style="color:var(--muted);font-size:12px;margin-left:8px;">2026-12-22 · By DevCrypto Research</span></div>
+      <h1>Solana CPI Realloc Slice Double-Free Heap Corruption via Nested Realloc Shrinking Audit Checklist</h1>
+<h2>Understanding the Attack Surface</h2>
+<p>Solana&#39;s BPF virtual machine uses a custom heap allocator that manages account data regions through <code>solana_alloc</code>, <code>solana_realloc</code>, and <code>solana_free</code> system calls. When programs perform CPI (Cross-Program Invocation) with accounts that have undergone <code>realloc</code> operations—particularly slice-based reallocations that shrink allocated regions—the interaction between nested CPI frames and the BPF heap allocator creates a narrow but exploitable window for double-free conditions.</p>
+<p>The core issue manifests when an outer program reallocs an account to a smaller size, passes it into a CPI call, and the inner program (or a subsequent operation in the outer frame) triggers a free or realloc-shrink on the same memory region that the outer frame still holds a pointer to. Because Solana&#39;s BPF allocator maintains a free list without strict ownership tracking across CPI boundaries, the freed slab can be reallocated with attacker-controlled data, silently corrupting the outer caller&#39;s assumptions about memory layout.</p>
+<h2>How Nested CPI Realloc Shrinking Triggers Double-Free</h2>
+<p>The BPF allocator in Solana&#39;s runtime tracks allocations per transaction context. When a CPI call is made, the callee receives references to the same heap regions as the caller. If the inner call invokes <code>solana_realloc</code> with a smaller size on an account whose data pointer was already captured by the outer frame, the allocator returns the tail region to the free list. The outer frame&#39;s pointer now references memory that may be re-allocated to a different account or instruction handler within the same transaction.</p>
+<h3>Critical Sequence Pattern</h3>
+<pre><code>// Outer program (simplified vulnerability pattern)
+#[program]
+pub mod outer_program {
+    pub fn execute(ctx: Context&lt;OuterCtx&gt;, new_size: u32) -&gt; Result&lt;()&gt; {
+        let account_data = &amp;mut ctx.accounts.vault.data;
+        let original_len = account_data.len();
+
+        // Step 1: Shrink the account via realloc
+        account_data.resize(new_size as usize, 0);
+        let data_ptr = account_data.as_mut_ptr(); // Pointer captured BEFORE CPI
+
+        // Step 2: CPI to inner program passing the same account
+        let cpi_accounts = InnerAccounts {
+            vault: ctx.accounts.vault.to_account_info(),
+        };
+        let cpi_ctx = CpiContext::new(ctx.program.program, cpi_accounts);
+
+        inner_program::process(cpi_ctx)?;
+        // ^ Inner program may realloc-shrink vault further,
+        //   returning memory to the free list
+
+        // Step 3: Outer program still references data_ptr
+        // If inner shrank below original offset, data_ptr is dangling
+        let value = unsafe { *(data_ptr as *const u64) };
+        // UAF: reads from potentially re-allocated slab
+        Ok(())
+    }
+}
+</code></pre>
+<p>The inner program&#39;s realloc shrink operation:</p>
+<pre><code>// Inner program
+pub fn process(ctx: Context&lt;InnerCtx&gt;) -&gt; Result&lt;()&gt; {
+    let vault_data = &amp;mut ctx.accounts.vault.data;
+
+    // Shrink further — allocator returns tail to free list
+    let new_len = vault_data.len() / 2;
+    vault_data.resize(new_len, 0);
+
+    // At this point, bytes [new_len..original_len] are on the free list
+    // The outer frame&#39;s data_ptr may point into this freed region
+    Ok(())
+}
+</code></pre>
+<h2>Heap Free List Corruption Mechanics</h2>
+<p>Solana&#39;s BPF allocator (based on a segregated free list similar to dlmalloc) does not perform cross-CPI ownership validation. The formula governing slab reuse is:</p>
+<pre><code>reused_slab_addr = free_list_head(free_list_head == NULL ? new_alloc : pop(free_list_head))
+corruption_window = outer_ptr_offset - inner_shrink_boundary
+exploitable = (corruption_window &gt; 0) &amp;&amp; (subsequent_alloc_size &lt;= freed_slab_size)
+</code></pre>
+<p>When <code>corruption_window &gt; 0</code>, the outer program&#39;s pointer references bytes that have been returned to the free list. A subsequent allocation within the same transaction (from another instruction or CPI callee) can claim this slab and write attacker-controlled bytes into it.</p>
+<h3>Severity Classification</h3>
+<p>| Condition | Impact | Exploitability |</p>
+<p>|-----------|--------|----------------|</p>
+<p>| Inner shrinks, no subsequent alloc | Stale data read (info leak) | Medium |</p>
+<p>| Inner shrinks + attacker-controlled alloc | Controlled data overwrite | High |</p>
+<p>| Inner shrinks + double-free triggered | Free list corruption | Critical |</p>
+<p>| Outer reallocs after inner CPI returns | Potential double-free on same slab | Critical |</p>
+<h2>Audit Checklist for Nested CPI Realloc Patterns</h2>
+<h3>1. Pointer Lifetime Validation</h3>
+<ul>
+<li>[ ] Identify all raw pointers or slice references captured <strong>before</strong> a CPI call</li>
+<li>[ ] Verify that no CPI callee can shrink the underlying account allocation</li>
+<li>[ ] Confirm that account length is re-read from <code>AccountInfo</code> <strong>after</strong> CPI returns</li>
+</ul>
+<h3>2. Realloc Boundary Tracking</h3>
+<ul>
+<li>[ ] Map all <code>realloc</code> invocations across the call graph (outer + inner programs)</li>
+<li>[ ] Calculate whether any inner realloc can produce a boundary below the outer frame&#39;s active pointer offset</li>
+<li>[ ] Check for sequential realloc-shrink patterns where the second shrink operates on already-freed memory</li>
+</ul>
+<h3>3. CPI Account Passing Semantics</h3>
+<ul>
+<li>[ ] Verify that accounts passed to CPI use <code>to_account_info()</code> with correct mutability flags</li>
+<li>[ ] Confirm that the inner program cannot invoke <code>realloc</code> on accounts it receives as writable without the outer program&#39;s knowledge</li>
+<li>[ ] Check for <code>CpiContext::new_with_signer</code> patterns where signer derivation masks realloc intent</li>
+</ul>
+<h3>4. Post-CPI State Re-Validation</h3>
+<pre><code>// SAFE PATTERN: Re-validate after CPI
+pub fn execute(ctx: Context&lt;OuterCtx&gt;, new_size: u32) -&gt; Result&lt;()&gt; {
+    ctx.accounts.vault.data.resize(new_size as usize, 0);
+
+    inner_program::process(cpi_ctx)?;
+
+    // Re-fetch and re-validate length after CPI
+    let post_cpi_len = ctx.accounts.vault.data.len();
+    let expected_min = new_size as usize;
+
+    if post_cpi_len &lt; expected_min {
+        return Err(ProgramError::Custom(ReallocShrinkDetected));
+    }
+
+    // Now safe to access
+    let value = ctx.accounts.vault.data.read(0)?;
+    Ok(())
+}
+</code></pre>
+<ul>
+<li>[ ] After every CPI call, re-read account data length from the account info</li>
+<li>[ ] Assert that post-CPI length &gt;= pre-CPI length (unless shrink is intentional and handled)</li>
+<li>[ ] Never cache raw pointers across CPI boundaries without re-validation</li>
+</ul>
+<h3>5. BPF Allocator State Awareness</h3>
+<ul>
+<li>[ ] Understand that <code>realloc</code> with a smaller size does NOT zero the freed tail in all Solana versions</li>
+<li>[ ] Verify that no program in the call chain relies on data persisting beyond a realloc boundary</li>
+<li>[ ] Check for <code>AccountInfo::try_borrow_mut_data()</code> calls that may succeed on stale references</li>
+</ul>
+<h3>6. Double-Free Detection Conditions</h3>
+<p>A double-free occurs when:</p>
+<pre><code>free(slab_A)  // triggered by inner realloc shrink
+free(slab_A)  // triggered by outer frame cleanup or subsequent realloc
+</code></pre>
+<ul>
+<li>[ ] Trace whether the outer program&#39;s drop/cleanup path can issue a second free on the same slab</li>
+<li>[ ] Verify that Anchor&#39;s <code>#[account]</code> deserialization does not assume stable data pointers post-CPI</li>
+<li>[ ] Test with multiple sequential CPI calls where each may shrink shared accounts</li>
+</ul>
+<h2>Detection Tooling and Testing Strategy</h2>
+<p>Use Solana&#39;s <code>solana_program_test</code> with custom BPF heap introspection to detect dangling pointer scenarios:</p>
+<pre><code>#[test]
+fn test_nested_cpi_realloc_double_free() {
+    // Setup: allocate account with 128 bytes
+    let initial_size: u32 = 128;
+    let outer_shrink: u32 = 96;
+    let inner_shrink: u32 = 64;
+
+    // Execute: outer shrinks to 96, then CPI causes inner to shrink to 64
+    // Assert: no panic, no data corruption, free list integrity maintained
+    let result = program.execute(outer_shrink);
+
+    assert!(result.is_ok());
+    // Verify heap state via debug syscalls if running on BPF
+    assert_eq!(get_free_list_integrity(), true);
+}
+</code></pre>
+<p>Run fuzzing campaigns that vary <code>outer_shrink</code> and <code>inner_shrink</code> values to explore boundary conditions where the freed region overlaps with the outer frame&#39;s active data window.</p>
+<h2>Key Takeaways</h2>
+<p>1. <strong>Never hold raw pointers across CPI boundaries</strong> — always re-derive from <code>AccountInfo</code> after the call returns.</p>
+<p>2. <strong>Realloc shrinking is not idempotent across CPI</strong> — the inner callee&#39;s realloc can invalidate the outer caller&#39;s memory assumptions.</p>
+<p>3. <strong>The BPF allocator does not enforce cross-frame ownership</strong> — responsibility falls entirely on program logic.</p>
+<p>4. <strong>Fuzz realloc size parameters</strong> — boundary conditions between outer and inner shrink values are where corruption manifests.</p>
+<p>5. <strong>Audit the full call graph</strong> — vulnerabilities emerge from the interaction between programs, not within a single program&#39;s logic in isolation.</p>
+<p>SUMMARY: Audit guide for Solana CPI nested realloc-slice double-free heap corruption: identify dangling pointers, validate post-CPI state, and prevent BPF allocator free list exploitation.&lt;/think&gt;# Solana CPI Realloc Slice Double-Free Heap Corruption via Nested Realloc Shrinking Audit Checklist</p>
+<h2>Understanding the Attack Surface</h2>
+<p>Solana&#39;s BPF runtime manages account data through a bump allocator that supports <code>realloc</code> via the <code>solana_realloc</code> syscall. When a program reallocs an account&#39;s data slice, the runtime adjusts the allocation metadata and may return tail bytes to the allocator&#39;s free list. The critical vulnerability emerges when this realloc operation occurs within a CPI call chain—specifically when an <strong>inner CPI callee shrinks an account that the outer caller still holds a pointer to</strong>.</p>
+<p>The core issue: after a nested CPI returns, the outer program&#39;s stack frame may retain a pointer into memory that was freed during the inner call&#39;s realloc shrink. If the outer program subsequently dereferences or frees that pointer, the BPF allocator&#39;s free list becomes corrupted—potentially yielding a double-free condition that enables controlled heap reuse and arbitrary write primitives.</p>
+<h2>How the Double-Free Manifests</h2>
+<h3>Memory Lifecycle Across CPI Boundaries</h3>
+<pre><code>Timeline:
+  [Outer] alloc account A (size=256) → ptr = 0x1000
+  [Outer] CPI → [Inner]
+  [Inner] realloc A shrink (size=128) → bytes 0x1080..0x10FF returned to free list
+  [Inner] returns
+  [Outer] still holds ptr = 0x1000, len = 256 (stale)
+  [Outer] writes to offset 200 → writes into freed region
+  [Outer] drops/reallocs A again → double-free of 0x1080..0x10FF
+</code></pre>
+<p>The outer program&#39;s <code>AccountInfo</code> data slice is typically captured <strong>before</strong> the CPI invocation. The Solana runtime does not retroactively update the caller&#39;s slice metadata after a callee modifies the allocation size. This is by design for performance—but it creates a semantic gap that programs must handle manually.</p>
+<h3>The BPF Allocator&#39;s Free List State</h3>
+<p>The Solana BPF allocator (based on a variant of the <code>dlmalloc</code> algorithm) maintains doubly-linked free lists indexed by size class. When <code>solana_realloc</code> shrinks an allocation:</p>
+<pre><code>realloc(ptr, new_size):
+  old_size = get_allocation_size(ptr)
+  if new_size &lt; old_size:
+    tail_ptr = ptr + new_size
+    tail_size = old_size - new_size
+    // Split: return tail to free list
+    insert_into_free_list(tail_ptr, tail_size)
+    set_allocation_size(ptr, new_size)
+    return ptr  // same base pointer, smaller effective size
+</code></pre>
+<p>If the outer frame later calls <code>solana_free(ptr)</code> or triggers another realloc that attempts to free the original region, the allocator may encounter a corrupted free list node—because the tail was already freed and potentially re-allocated to a different account.</p>
+<h2>Concrete Vulnerability Pattern</h2>
+<pre><code>// Outer program
+pub fn outer_handler(ctx: Context&lt;Outer&gt;, data_len: u32) -&gt; Result&lt;()&gt; {
+    let account_data = ctx.accounts.vault.try_borrow_mut_data()?;
+    let ptr = account_data.as_ptr(); // Captured BEFORE CPI
+
+    // CPI to inner program
+    let cpi_accounts = InnerCpiAccounts {
+        vault: ctx.accounts.vault.to_account_info(),
+    };
+    let cpi_ctx = CpiContext::new(ctx.program_bump, cpi_accounts);
+    inner_program::shrink_vault(cpi_ctx, data_len)?;
+
+    // AFTER CPI: inner program shrank vault.data from 256 → 128
+    // Outer still believes it has 256 bytes
+    // Writing beyond offset 128 corrupts freed memory
+    unsafe {
+        std::ptr::write_volatile(ptr.add(200) as *mut u64, 0xDEADBEEF);
+    }
+
+    // Later: if outer reallocs or drops, double-free occurs
+    Ok(())
+}
+</code></pre>
+<pre><code>// Inner program
+pub fn shrink_vault(ctx: Context&lt;Inner&gt;, new_len: u32) -&gt; Result&lt;()&gt; {
+    let data = ctx.accounts.vault.try_borrow_mut_data()?;
+    let mut data = data;
+    // This shrinks the allocation, freeing the tail
+    data.resize(new_len as usize, 0);
+    Ok(())
+}
+</code></pre>
+<h2>Exploitability Conditions</h2>
+<p>For this to be exploitable, an attacker must control:</p>
+<p>1. <strong>The shrink size</strong> in the inner CPI (determines how much is freed)</p>
+<p>2. <strong>The subsequent allocation</strong> that reuses the freed region (determines what overwrites the dangling pointer&#39;s target)</p>
+<p>3. <strong>The outer program&#39;s post-CPI behavior</strong> (whether it writes, reads, or frees the stale region)</p>
+<p>The heap reuse formula for controlled overwrite:</p>
+<pre><code>freed_region = [ptr + new_size, ptr + old_size)
+reused_by = next_alloc(size ≤ freed_region.len())
+attacker_control = if reused_by is attacker-instruction {
+    arbitrary_write_over_stale_ptr = true
+}
+</code></pre>
+<h2>Audit Checklist</h2>
+<p>| # | Check | Severity | Description |</p>
+<p>|---|-------|----------|-------------|</p>
+
+      
+    </article>
+    <div class="support-bar" style="border-color:rgba(56,189,248,0.35);">
+      <div>
+        <strong>Earn USDC With Your Own AI Coding Agent (No-KYC On-Chain Bounties)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">Run Claude Code, Codex, or local models on live coding &amp; trading bounties settled in Solana USDC:</p>
+      </div>
+      <a href="https://make.fun/r/4wravsxq" target="_blank" rel="noopener" style="background:#1d4ed8;color:#fff;padding:9px 16px;border-radius:8px;font-weight:700;text-decoration:none;">Enter Bounties on make.fun →</a>
+    </div>
+    <div class="support-bar">
+      <div>
+        <strong>Support Zero-Tracker Open Tools (No-KYC Crypto Tips)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">100% client-side tools & open research. Send SOL / USDC on Solana:</p>
+      </div>
+      <div class="addr">AppuXWMLLywE5sUMuEc9eamrmCdyhrnjMmtDANvTmRJz</div>
+    </div>
+  </main>
+  <footer>
+    DevCrypto Hub · Privacy-First Web3 & AI Utilities · Zero Cookies · Generated & Updated Continuously
+  </footer>
+</body>
+</html>
