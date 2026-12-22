@@ -6,7 +6,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 
 > 100% client-side developer calculators, smart contract security tools, x402 / MCP utilities, and royalty-free studio audio packs. Zero cookies, zero logins, zero trackers.
 
-## Interactive Tools (684 Live)
+## Interactive Tools (685 Live)
 | Tool | Category | Live Link |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -27,6 +27,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 | **x402 Payment Channel & Solana Vault Cost Optimizer** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/x402-payment-channel-solana-vault-cost-optim.html) |
 | **x402 Payment Channel Micrometering Cost Estimator** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/x402-payment-channel-micrometering-cost-esti.html) |
 | **x402 Payment Channel Budget Burn Rate Calculator** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/x402-payment-budget-burn-rate-ai-agent-cost-.html) |
+| **x402 Payment Protocol Cost Estimator & 402 Flow Simulator** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/x402-payment-402-status-code-ai-agent-middle.html) |
 | **x402 HTTP 402 Payment Header Validator & Cost Calculator** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/x402-payment-402-json-response-validator-pri.html) |
 | **x402 Micro-Payment Batch Aggregator Cost Optimizer** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/x402-micro-payment-batch-cost-tx-signing-fee.html) |
 | **x402 Payment Middleware Cost Cap Simulator** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/x402-http-payment-middleware-cost-cap-tester.html) |
