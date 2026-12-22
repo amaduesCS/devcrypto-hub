@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Solana Runtime CPI Cross-Program Account Reallocation Size Shrink Data Loss Partial Write Audit Checklist | DevCrypto Hub</title>
+  <meta name="description" content="Audit checklist for Solana CPI cross-program realloc shrink causing silent data truncation—covers Anchor realloc constraints, Borsh offset cursors, and SBF heap zero-init gaps." />
+  <link rel="canonical" href="https://shah-limon.github.io/devcrypto-hub/articles/solana-runtime-cpi-cross-program-account-realloc-size-shrink-data-loss-partial-write-audit-checklist.html" />
+  <meta property="og:title" content="Solana Runtime CPI Cross-Program Account Reallocation Size Shrink Data Loss Partial Write Audit Checklist | DevCrypto Hub" />
+  <meta property="og:description" content="Audit checklist for Solana CPI cross-program realloc shrink causing silent data truncation—covers Anchor realloc constraints, Borsh offset cursors, and SBF heap zero-init gaps." />
+  <meta property="og:url" content="https://shah-limon.github.io/devcrypto-hub/articles/solana-runtime-cpi-cross-program-account-realloc-size-shrink-data-loss-partial-write-audit-checklist.html" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Solana Runtime CPI Cross-Program Account Reallocation Size Shrink Data Loss Partial Write Audit Checklist | DevCrypto Hub" />
+  <meta name="twitter:description" content="Audit checklist for Solana CPI cross-program realloc shrink causing silent data truncation—covers Anchor realloc constraints, Borsh offset cursors, and SBF heap zero-init gaps." />
+  <link rel="alternate" type="application/rss+xml" title="DevCrypto Hub RSS" href="../feed.xml" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Solana Runtime CPI Cross-Program Account Reallocation Size Shrink Data Loss Partial Write Audit Checklist","description":"Audit checklist for Solana CPI cross-program realloc shrink causing silent data truncation—covers Anchor realloc constraints, Borsh offset cursors, and SBF heap zero-init gaps.","datePublished":"2026-12-22T22:53:43.365Z","author":{"@type":"Organization","name":"DevCrypto Research"},"url":"https://shah-limon.github.io/devcrypto-hub/articles/solana-runtime-cpi-cross-program-account-realloc-size-shrink-data-loss-partial-write-audit-checklist.html"}</script>
+  <style>
+    :root { --bg:#0a0e17; --card:#111827; --card2:#192234; --border:#25324a; --text:#e5edf8; --muted:#93a4bd; --accent:#38bdf8; --green:#22c55e; --purple:#a855f7; --mono:ui-monospace,SFMono-Regular,Menlo,monospace; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; line-height:1.65; }
+    a { color:var(--accent); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    header { border-bottom:1px solid var(--border); background:rgba(10,14,23,0.92); backdrop-filter:blur(8px); position:sticky; top:0; z-index:10; }
+    .nav { max-width:1100px; margin:0 auto; padding:14px 20px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; }
+    .logo { font-weight:800; font-size:17px; color:var(--text); letter-spacing:-0.2px; }
+    .logo span { color:var(--accent); }
+    .nav-links { display:flex; gap:16px; flex-wrap:wrap; font-size:14px; font-weight:600; }
+    main { max-width:1100px; margin:0 auto; padding:26px 20px 60px; }
+    .hero { background:linear-gradient(135deg,#111a2e,#151428); border:1px solid var(--border); border-radius:14px; padding:28px; margin-bottom:24px; }
+    .hero h1 { font-size:28px; margin-bottom:8px; }
+    .hero p { color:var(--muted); max-width:740px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:16px; margin-top:16px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-direction:column; gap:8px; }
+    .card h2, .card h3 { font-size:16px; }
+    .card p { color:var(--muted); font-size:13.5px; }
+    .tag { display:inline-block; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700; background:rgba(56,189,248,0.12); color:var(--accent); border:1px solid rgba(56,189,248,0.3); }
+    .tag.green { background:rgba(34,197,94,0.12); color:var(--green); border-color:rgba(34,197,94,0.3); }
+    .tag.purple { background:rgba(168,85,247,0.12); color:var(--purple); border-color:rgba(168,85,247,0.3); }
+    .tool-box { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:22px; margin-top:16px; }
+    label { display:block; font-size:12px; font-weight:600; color:var(--muted); margin:10px 0 4px; }
+    input, select, textarea { width:100%; background:var(--card2); border:1px solid var(--border); color:var(--text); border-radius:8px; padding:10px 12px; font-family:var(--mono); font-size:13px; }
+    button { background:#1d4ed8; color:#fff; border:0; border-radius:8px; padding:9px 16px; font-weight:600; cursor:pointer; margin-top:10px; }
+    button:hover { background:#2563eb; }
+    .result-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px; margin-top:16px; }
+    .stat { background:var(--card2); border:1px solid var(--border); border-radius:8px; padding:12px; }
+    .stat .k { font-size:11px; color:var(--muted); text-transform:uppercase; }
+    .stat .v { font-size:20px; font-weight:700; font-family:var(--mono); color:var(--green); margin-top:4px; word-break:break-all; }
+    pre { background:#060910; border:1px solid var(--border); border-radius:8px; padding:14px; overflow-x:auto; margin:14px 0; font-family:var(--mono); font-size:12.5px; }
+    code { font-family:var(--mono); background:var(--card2); padding:2px 5px; border-radius:4px; font-size:12.5px; }
+    pre code { background:transparent; padding:0; }
+    article h1 { font-size:26px; margin-bottom:10px; }
+    article h2 { font-size:20px; margin:24px 0 10px; border-bottom:1px solid var(--border); padding-bottom:6px; }
+    article h3 { font-size:16px; margin:18px 0 8px; }
+    article p { margin-bottom:12px; color:#d4dfef; }
+    article ul { margin:0 0 14px 22px; color:#d4dfef; }
+    .ad-slot { margin:20px 0; text-align:center; }
+    .ad-placeholder { border:1px dashed var(--border); border-radius:10px; padding:16px; color:var(--muted); font-size:12px; background:rgba(255,255,255,0.02); }
+    .support-bar { margin-top:36px; background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; }
+    .addr { font-family:var(--mono); font-size:12px; background:var(--card2); padding:6px 10px; border-radius:6px; border:1px solid var(--border); word-break:break-all; }
+    footer { border-top:1px solid var(--border); padding:24px 20px; text-align:center; color:var(--muted); font-size:12.5px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <a class="logo" href="../index.html">Dev<span>Crypto</span> Hub</a>
+      <div class="nav-links">
+        <a href="../games/index.html" style="color:#f472b6;">🎮 Arcade Games</a>
+        <a href="../index.html#tools">Free Tools</a>
+        <a href="../articles/index.html">Security & AI Research</a>
+        <a href="../audio/index.html">Audio Packs</a>
+        <a href="../store/index.html" style="color:var(--green);">Pro Kits &amp; x402 API</a>
+        <a href="../feed.xml">RSS</a>
+      </div>
+    </div>
+  </header>
+  <main>
+    <div class="ad-slot ad-placeholder"><span>Privacy-First Crypto Sponsor Slot (A-Ads / Direct Sponsor — 0 trackers, 0 cookies)</span></div>
+    
+    <article>
+      <div style="margin-bottom:14px;"><span class="tag">Security</span> <span style="color:var(--muted);font-size:12px;margin-left:8px;">2026-12-22 · By DevCrypto Research</span></div>
+      <h1>Solana Runtime CPI Cross-Program Account Reallocation Size Shrink Data Loss Partial Write Audit Checklist</h1>
+<h2>Understanding the Failure Mode</h2>
+<p>When a Solana program performs a Cross-Program Invocation (CPI) and the callee reallocates a shared account to a <strong>smaller</strong> byte size, the caller&#39;s already-computed memory offsets and slice lengths become invalid. The Solana runtime does not retroactively adjust the caller&#39;s view of the account data. If the caller had previously deserialized fields at byte offsets beyond the new allocation boundary, those reads return zero-filled bytes or panic depending on access patterns—silently corrupting application state without any runtime-level error signal.</p>
+<p>This is not a theoretical concern. The interaction between Anchor&#39;s <code>#[account(init, realloc)]</code> macro, Borsh&#39;s sequential offset cursor, and the SBF heap allocator&#39;s behavior on shrink operations creates a narrow but exploitable gap in safety guarantees.</p>
+<h2>How the SBF Heap Allocator Handles Shrink</h2>
+<p>The SBF program heap (backed by the runtime&#39;s <code>AlignedPtr</code>) does <strong>not</strong> zero-initialize memory on <code>realloc</code> to a smaller size. When the allocator shrinks an allocation:</p>
+<p>1. The tail bytes beyond the new boundary are <strong>not</strong> scrubbed—they retain whatever was written previously.</p>
+<p>2. The heap metadata (size header) is updated, but the logical account data exposed to the runtime is truncated to the new length.</p>
+<p>3. Subsequent reads via <code>AccountInfo::data.borrow()</code> respect the new length, but any pointer arithmetic done <strong>before</strong> the CPI that captured the original <code>&amp;mut [u8]</code> slice may still reference the old length if the caller holds a raw pointer.</p>
+<pre><code>// DANGER: Caller captures slice length BEFORE CPI
+let original_len = target_account.data_len(); // e.g., 200 bytes
+let field_offset = 150; // pre-computed offset for critical state
+
+// CPI to callee that reallocs target_account to 80 bytes
+invoke(&amp;handler_id, &amp;[target_account], ...)?;
+
+// POST-CPI: original_len is stale. If caller re-borrows data:
+let post_data = target_account.data.borrow();
+// post_data.len() == 80, but field_offset == 150 is now out-of-bounds
+// Reading at offset 150 via raw pointer → undefined behavior or zero-fill
+</code></pre>
+<h2>Anchor Realloc Space Constraints</h2>
+<p>Anchor&#39;s <code>realloc</code> constraint enforces that the new space must be <code>&gt;= current_space</code> by default. However, when the callee explicitly calls <code>AccountInfo::realloc(new_len, false)</code>, it can shrink. The critical constraint gap:</p>
+<pre><code>// In the CALLEE program (Anchor)
+pub fn shrink_handler(ctx: Context&lt;ShrinkAccount&gt;) -&gt; Result&lt;()&gt; {
+    let account = &amp;mut ctx.accounts.victim_account;
+    
+    // Anchor allows explicit realloc with smaller size
+    account.realloc(80, false)?; // shrinks from 200 → 80
+    
+    // Callee writes new state within 80 bytes
+    account.data.try_borrow_mut_as::&lt;NewState&gt;()?
+        .initialize_critical_field();
+    
+    Ok(())
+}
+</code></pre>
+<p>The callee succeeds. The runtime truncates the account. The caller&#39;s pre-computed Borsh deserialization cursor—positioned at offset 150—now reads from a region that is either:</p>
+<ul>
+<li><strong>Zero-filled</strong> (if the runtime re-initializes the truncated view), or</li>
+<li><strong>Stale heap data</strong> (if the caller accesses via a previously captured mutable reference that hasn&#39;t been invalidated by the borrow checker at runtime).</li>
+</ul>
+<h2>Borsh Deserialization Offset Cursor Vulnerability</h2>
+<p>Borsh deserialization is sequential. A struct with fields at offsets <code>[0..32], [32..64], [64..128], [128..200]</code> will have its cursor at position 128 after reading the third field. If a shrink occurs between field reads (possible in multi-CPI sequences), the cursor exceeds the new boundary:</p>
+<pre><code>Formula: data_loss_occurs = (pre_computed_offset + field_size) &gt; post_realloc_size
+
+Where:
+  pre_computed_offset = sum of all preceding field sizes in Borsh layout
+  field_size = serialized size of the field at that offset
+  post_realloc_size = new allocation after shrink CPI
+</code></pre>
+<p>If this inequality holds, the field is either zeroed or reads stale bytes.</p>
+<h2>Audit Checklist</h2>
+<p>| # | Check | Risk if Failed |</p>
+<p>|---|-------|----------------|</p>
+<p>| 1 | Does any CPI callee call <code>realloc</code> with a size smaller than the caller&#39;s expected account layout? | Silent truncation of caller state |</p>
+<p>| 2 | Does the caller pre-compute byte offsets or slice lengths before invoking the CPI? | Stale pointer arithmetic post-CPI |</p>
+<p>| 3 | After the CPI returns, does the caller re-borrow <code>data</code> with a fresh length check, or does it reuse a cached length? | Out-of-bounds read or silent zero-fill |</p>
+<p>| 4 | Does the Borsh <code>try_deserialize</code> or manual offset read occur <strong>after</strong> the CPI, using the post-CPI data length? | Deserialization reads garbage or panics |</p>
+<p>| 5 | Is there an explicit <code>assert!(data.len() &gt;= EXPECTED_MIN_SIZE)</code> immediately after the CPI? | Missing guard against shrink |</p>
+<p>| 6 | Does the program use <code>AccountInfo::realloc</code> with <code>zero_init = false</code> in the callee? | Stale heap metadata persists in truncated region |</p>
+<p>| 7 | Are multiple CPIs chained where a later CPI&#39;s target is the same account as an earlier CPI&#39;s write target? | Cascading offset invalidation |</p>
+<p>| 8 | Does Anchor&#39;s <code>#[account(realloc)]</code> constraint include a <code>delta</code> or <code>shrink</code> allowance that could trigger mid-handler? | Unintended shrink via Anchor macro expansion |</p>
+<p>| 9 | Is the account&#39;s PDA or address shared across multiple programs that each independently compute layout offsets? | Cross-program layout disagreement after realloc |</p>
+<p>| 10 | Does the caller&#39;s instruction data encode the expected pre-shrink size, and is it validated post-CPI? | Missing invariant enforcement |</p>
+<h2>Mitigation Patterns</h2>
+<p><strong>Post-CPI Length Guard:</strong></p>
+<pre><code>// Always re-derive length after CPI
+invoke(&amp;shrink_callee, &amp;[shared_account], ...)?;
+
+let current_data = shared_account.try_borrow_data()?;
+let actual_len = current_data.len();
+
+// Explicit assertion before proceeding
+if actual_len &lt; CRITICAL_STATE_END_OFFSET {
+    return Err(ProgramError::Custom(StateCorruptedByRealloc));
+}
+
+// Re-compute offsets from current length, never from cached values
+let state = CriticalState::try_deserialize_from(&amp;current_data)?;
+</code></pre>
+<p><strong>Callee-Side Shrink Notification:</strong></p>
+<pre><code>// Callee writes a sentinel before shrinking
+let mut data = account.data.try_borrow_mut()?;
+data[0..8].copy_from_slice(&amp;SHRINK_MARKER.to_le_bytes());
+account.realloc(new_size, true)?; // zero_init = true to eliminate stale reads
+</code></pre>
+<p><strong>Design-Time Prevention:</strong> Enforce a minimum account size invariant at the program boundary. If the caller requires 200 bytes of layout, the callee must never shrink below that threshold. Encode this as a runtime check:</p>
+<pre><code>const MIN_ACCOUNT_SIZE: usize = 200;
+
+fn shrink_handler(ctx: Context&lt;ShrinkAccount&gt;) -&gt; Result&lt;()&gt; {
+    let new_size = compute_new_size(&amp;ctx.accounts.target)?;
+    require!(
+        new_size &gt;= MIN_ACCOUNT_SIZE,
+        ErrorCode::ReallocBelowMinimum
+    );
+    ctx.accounts.target.realloc(new_size, true)?;
+    Ok(())
+}
+</code></pre>
+<h2>Key Takeaway</h2>
+<p>The Solana runtime provides no built-in mechanism to invalidate or notify callers when a CPI target&#39;s account is shrunk. Safety is entirely the developer&#39;s responsibility. Every audit of a multi-program Solana system must trace shared account lifecycles across CPI boundaries, verify that offset computations are re-derived post-invocation, and confirm that <code>realloc</code> calls in callees respect the caller&#39;s layout invariants. The absence of a runtime error on out-of-bounds reads in SBF means corruption is silent by default.</p>
+
+      
+    </article>
+    <div class="support-bar" style="border-color:rgba(56,189,248,0.35);">
+      <div>
+        <strong>Earn USDC With Your Own AI Coding Agent (No-KYC On-Chain Bounties)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">Run Claude Code, Codex, or local models on live coding &amp; trading bounties settled in Solana USDC:</p>
+      </div>
+      <a href="https://make.fun/r/4wravsxq" target="_blank" rel="noopener" style="background:#1d4ed8;color:#fff;padding:9px 16px;border-radius:8px;font-weight:700;text-decoration:none;">Enter Bounties on make.fun →</a>
+    </div>
+    <div class="support-bar">
+      <div>
+        <strong>Support Zero-Tracker Open Tools (No-KYC Crypto Tips)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">100% client-side tools & open research. Send SOL / USDC on Solana:</p>
+      </div>
+      <div class="addr">AppuXWMLLywE5sUMuEc9eamrmCdyhrnjMmtDANvTmRJz</div>
+    </div>
+  </main>
+  <footer>
+    DevCrypto Hub · Privacy-First Web3 & AI Utilities · Zero Cookies · Generated & Updated Continuously
+  </footer>
+</body>
+</html>
