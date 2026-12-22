@@ -4,9 +4,9 @@
 
 ライブサイト: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah-limon.github.io/devcrypto-hub/feed.xml** | AIインデックス: **https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% ブラウザ完結・登録不要・Cookieゼロ。**595 個の開発者ツール**、**773 本のセキュリティ・AI収益化ガイド**、**27 セットのロイヤリティフリー音源**を無料公開中。
+> 100% ブラウザ完結・登録不要・Cookieゼロ。**596 個の開発者ツール**、**773 本のセキュリティ・AI収益化ガイド**、**27 セットのロイヤリティフリー音源**を無料公開中。
 
-## インタラクティブツール一覧 (595)
+## インタラクティブツール一覧 (596)
 - **[Solana Lamports, SOL & Priority Fee Calculator](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html)** (`Solana`) — Convert SOL to Lamports, estimate Solana compute unit priority fees in micro-lamports, and calculate USD cost instantly.
 - **[EVM Wei / Gwei / ETH & Gas Cost Calculator](https://shah-limon.github.io/devcrypto-hub/tools/evm-gas-calculator.html)** (`EVM / Solidity`) — Convert Wei, Gwei, and ETH accurately and estimate EIP-1559 Ethereum, Base, and Arbitrum transaction gas costs.
 - **[DeFi Impermanent Loss & APY/APR Compounding Calculator](https://shah-limon.github.io/devcrypto-hub/tools/defi-il-calculator.html)** (`DeFi Math`) — Simulate Uniswap v2/v3 / Raydium 50-50 liquidity pool impermanent loss vs HODL and compute exact daily compounding APY.
@@ -69,6 +69,7 @@
 - **[VPS Cost-per-Token Calculator for AI Workloads](https://shah-limon.github.io/devcrypto-hub/tools/vps-cost-comparator.html)** (`DevTools`) — Compare VPS providers by calculating effective cost per 1M tokens processed for your AI fleet
 - **[VPS Cost Calculator for AI Fleets](https://shah-limon.github.io/devcrypto-hub/tools/vps-cost-calculator.html)** (`DevTools`) — Compare VPS offers and estimate monthly cost for deploying AI agent fleets.
 - **[UbiquityOS GitHub Bounty Eligibility Checker — Scan Issues, Estimate Payout & PR Readiness](https://shah-limon.github.io/devcrypto-hub/tools/ubiquityos-bounty-eligibility-checker.html)** (`AI Agents`) — Paste any GitHub issue URL from UbiquityOS on-chain repos to auto-detect USD bounty labels, check if issue is unassigned, estimate time-to-complete, and generate a PR template — the fastest path to claiming no-KYC crypto bounties.
+- **[Token-2022 Transfer Hook ExtraAccountMetas CPI Target Account Collision Auditor](https://shah-limon.github.io/devcrypto-hub/tools/token-2022-transfer-hook-extra-account-metas.html)** (`Solana`) — Detect account collisions between Token-2022 transfer hook extraAccountMetas resolution and CPI target accounts that can hijack hook execution.
 - **[SVG Model Arena - AI模型SVG生成对比](https://shah-limon.github.io/devcrypto-hub/tools/svg-model-compare.html)** (`AI Agents`) — 输入prompt，并排展示多个AI模型生成的SVG结果对比
 - **[Solidity Storage Slot & ERC-7201 Namespace Calculator](https://shah-limon.github.io/devcrypto-hub/tools/solidity-storage-slot-calculator.html)** (`EVM / Security`) — Compute EVM storage packing layout, mapping slot formulas, and ERC-7201 upgradeable proxy namespace alignment.
 - **[Solidity Storage Layout Upgrade Safety Validator](https://shah-limon.github.io/devcrypto-hub/tools/solidity-storage-layout-upgrade-safety-valid.html)** (`Security`) — Paste two Solidity contract versions and instantly detect storage layout collisions, gaps violations, and unsafe upgrade patterns per OpenZeppelin and Foundry UUPS best practices.
