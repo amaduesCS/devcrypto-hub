@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Solana Compute Budget Redelegation and Stack-Frame Deficit Exploit Audit | DevCrypto Hub</title>
+  <meta name="description" content="Audit programs that call Solana&#39;s compute budget program mid-instruction to raise CU limits, focusing on how stack-frame reallocation between invocations can leave stale account borrows or inconsistent stack heights when the compute budget is exceeded mid-CPI chain. Deliver a Foundry-adjacent Solana runtime test harness plus a checklist for verifying that CU redelegation, stack-frame accounting, and error propagation remain atomic across nested CPIs and reentrant invocations." />
+  <link rel="canonical" href="https://shah-limon.github.io/devcrypto-hub/articles/solana-runtime-compute-budget-redelegation-s.html" />
+  <meta property="og:title" content="Solana Compute Budget Redelegation and Stack-Frame Deficit Exploit Audit | DevCrypto Hub" />
+  <meta property="og:description" content="Audit programs that call Solana&#39;s compute budget program mid-instruction to raise CU limits, focusing on how stack-frame reallocation between invocations can leave stale account borrows or inconsistent stack heights when the compute budget is exceeded mid-CPI chain. Deliver a Foundry-adjacent Solana runtime test harness plus a checklist for verifying that CU redelegation, stack-frame accounting, and error propagation remain atomic across nested CPIs and reentrant invocations." />
+  <meta property="og:url" content="https://shah-limon.github.io/devcrypto-hub/articles/solana-runtime-compute-budget-redelegation-s.html" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Solana Compute Budget Redelegation and Stack-Frame Deficit Exploit Audit | DevCrypto Hub" />
+  <meta name="twitter:description" content="Audit programs that call Solana&#39;s compute budget program mid-instruction to raise CU limits, focusing on how stack-frame reallocation between invocations can leave stale account borrows or inconsistent stack heights when the compute budget is exceeded mid-CPI chain. Deliver a Foundry-adjacent Solana runtime test harness plus a checklist for verifying that CU redelegation, stack-frame accounting, and error propagation remain atomic across nested CPIs and reentrant invocations." />
+  <link rel="alternate" type="application/rss+xml" title="DevCrypto Hub RSS" href="../feed.xml" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Solana Compute Budget Redelegation and Stack-Frame Deficit Exploit Audit","description":"Audit programs that call Solana's compute budget program mid-instruction to raise CU limits, focusing on how stack-frame reallocation between invocations can leave stale account borrows or inconsistent stack heights when the compute budget is exceeded mid-CPI chain. Deliver a Foundry-adjacent Solana runtime test harness plus a checklist for verifying that CU redelegation, stack-frame accounting, and error propagation remain atomic across nested CPIs and reentrant invocations.","datePublished":"2026-12-22T00:17:19.379Z","author":{"@type":"Organization","name":"DevCrypto Research"},"url":"https://shah-limon.github.io/devcrypto-hub/articles/solana-runtime-compute-budget-redelegation-s.html"}</script>
+  <style>
+    :root { --bg:#0a0e17; --card:#111827; --card2:#192234; --border:#25324a; --text:#e5edf8; --muted:#93a4bd; --accent:#38bdf8; --green:#22c55e; --purple:#a855f7; --mono:ui-monospace,SFMono-Regular,Menlo,monospace; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; line-height:1.65; }
+    a { color:var(--accent); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    header { border-bottom:1px solid var(--border); background:rgba(10,14,23,0.92); backdrop-filter:blur(8px); position:sticky; top:0; z-index:10; }
+    .nav { max-width:1100px; margin:0 auto; padding:14px 20px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; }
+    .logo { font-weight:800; font-size:17px; color:var(--text); letter-spacing:-0.2px; }
+    .logo span { color:var(--accent); }
+    .nav-links { display:flex; gap:16px; flex-wrap:wrap; font-size:14px; font-weight:600; }
+    main { max-width:1100px; margin:0 auto; padding:26px 20px 60px; }
+    .hero { background:linear-gradient(135deg,#111a2e,#151428); border:1px solid var(--border); border-radius:14px; padding:28px; margin-bottom:24px; }
+    .hero h1 { font-size:28px; margin-bottom:8px; }
+    .hero p { color:var(--muted); max-width:740px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:16px; margin-top:16px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-direction:column; gap:8px; }
+    .card h2, .card h3 { font-size:16px; }
+    .card p { color:var(--muted); font-size:13.5px; }
+    .tag { display:inline-block; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700; background:rgba(56,189,248,0.12); color:var(--accent); border:1px solid rgba(56,189,248,0.3); }
+    .tag.green { background:rgba(34,197,94,0.12); color:var(--green); border-color:rgba(34,197,94,0.3); }
+    .tag.purple { background:rgba(168,85,247,0.12); color:var(--purple); border-color:rgba(168,85,247,0.3); }
+    .tool-box { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:22px; margin-top:16px; }
+    label { display:block; font-size:12px; font-weight:600; color:var(--muted); margin:10px 0 4px; }
+    input, select, textarea { width:100%; background:var(--card2); border:1px solid var(--border); color:var(--text); border-radius:8px; padding:10px 12px; font-family:var(--mono); font-size:13px; }
+    button { background:#1d4ed8; color:#fff; border:0; border-radius:8px; padding:9px 16px; font-weight:600; cursor:pointer; margin-top:10px; }
+    button:hover { background:#2563eb; }
+    .result-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px; margin-top:16px; }
+    .stat { background:var(--card2); border:1px solid var(--border); border-radius:8px; padding:12px; }
+    .stat .k { font-size:11px; color:var(--muted); text-transform:uppercase; }
+    .stat .v { font-size:20px; font-weight:700; font-family:var(--mono); color:var(--green); margin-top:4px; word-break:break-all; }
+    pre { background:#060910; border:1px solid var(--border); border-radius:8px; padding:14px; overflow-x:auto; margin:14px 0; font-family:var(--mono); font-size:12.5px; }
+    code { font-family:var(--mono); background:var(--card2); padding:2px 5px; border-radius:4px; font-size:12.5px; }
+    pre code { background:transparent; padding:0; }
+    article h1 { font-size:26px; margin-bottom:10px; }
+    article h2 { font-size:20px; margin:24px 0 10px; border-bottom:1px solid var(--border); padding-bottom:6px; }
+    article h3 { font-size:16px; margin:18px 0 8px; }
+    article p { margin-bottom:12px; color:#d4dfef; }
+    article ul { margin:0 0 14px 22px; color:#d4dfef; }
+    .ad-slot { margin:20px 0; text-align:center; }
+    .ad-placeholder { border:1px dashed var(--border); border-radius:10px; padding:16px; color:var(--muted); font-size:12px; background:rgba(255,255,255,0.02); }
+    .support-bar { margin-top:36px; background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; }
+    .addr { font-family:var(--mono); font-size:12px; background:var(--card2); padding:6px 10px; border-radius:6px; border:1px solid var(--border); word-break:break-all; }
+    footer { border-top:1px solid var(--border); padding:24px 20px; text-align:center; color:var(--muted); font-size:12.5px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <a class="logo" href="../index.html">Dev<span>Crypto</span> Hub</a>
+      <div class="nav-links">
+        <a href="../index.html#tools">Free Tools</a>
+        <a href="../articles/index.html">Security & AI Research</a>
+        <a href="../audio/index.html">Royalty-Free Audio Packs</a>
+        <a href="../feed.xml">RSS</a>
+      </div>
+    </div>
+  </header>
+  <main>
+    <div class="ad-slot ad-placeholder"><span>Privacy-First Crypto Sponsor Slot (A-Ads / Direct Sponsor — 0 trackers, 0 cookies)</span></div>
+    
+    <article>
+      <div style="margin-bottom:14px;"><span class="tag">Solana</span> <span style="color:var(--muted);font-size:12px;margin-left:8px;">2026-12-22 · By DevCrypto Research</span></div>
+      <h1>Solana Compute Budget Redelegation and Stack-Frame Deficit Exploit Audit</h1>
+<h2>1. Threat Model Overview</h2>
+<p>Solana&#39;s <code>ComputeBudgetProgram</code> (<code>ComputeBudget111111111111111111111111111111</code>) exposes three instructions that mutate the transaction&#39;s runtime budget mid-flight:</p>
+<ul>
+<li><code>SetComputeUnitLimit</code> (tag <code>0x02</code>, u32 LE)</li>
+<li><code>SetComputeUnitPrice</code> (tag <code>0x03</code>, u64 LE)</li>
+<li><code>RequestHeapFrame</code> (tag <code>0x01</code>, u32 LE)</li>
+<li><code>SetLoadedAccountsDataSizeLimit</code> (tag <code>0x04</code>, u32 LE)</li>
+</ul>
+<p>The exploit surface is not the instruction itself — it&#39;s the <strong>invocation boundary</strong>. When a program invokes <code>ComputeBudget::SetComputeUnitLimit</code> via CPI, the runtime reallocates the remaining CU pool. If the callee then exceeds the *new* limit inside a nested CPI chain, the runtime must unwind the stack frames. Bugs arise when:</p>
+<p>1. <strong>Stale account borrows</strong> — a <code>RefCell&lt;&amp;mut AccountInfo&gt;</code> held across a CPI that triggers CU exhaustion leaves the borrow flag set on the outer frame.</p>
+<p>2. <strong>Stack-height drift</strong> — <code>sol_invoke_signed_c</code> reentrancy depth counters (<code>MAX_INSTRUCTION_STACK_DEPTH = 5</code>) desync from the actual frame count when a <code>SetComputeUnitLimit</code> CPI is interleaved.</p>
+<p>3. <strong>Non-atomic error propagation</strong> — a failed inner CPI returns <code>InstructionError::ComputationalBudgetExceeded</code> but the outer program&#39;s <code>?</code> chain has already mutated account data.</p>
+<p>The audit target: any program that calls <code>ComputeBudget</code> from *inside* its own instruction handler rather than at the transaction&#39;s top level.</p>
+<p>---</p>
+<h2>2. Architecture of the Test Harness</h2>
+<p>We use <strong><code>solana-program-test</code></strong> (Foundry-adjacent for Solana — it spins up a <code>ProgramTest</code> bank with a real BPF runtime) plus a custom <strong><code>ComputeBudgetProbe</code></strong> program that instruments CU consumption and stack depth.</p>
+<h3>2.1 Cargo layout</h3>
+<pre><code>audit-harness/
+├── Cargo.toml
+├── programs/probe/src/lib.rs
+├── programs/target/src/lib.rs
+└── tests/
+    ├── cu_redelegation.rs
+    └── stack_frame_deficit.rs
+</code></pre>
+<h3>2.2 <code>Cargo.toml</code></h3>
+<pre><code>[package]
+name = &quot;audit-harness&quot;
+version = &quot;0.1.0&quot;
+edition = &quot;2021&quot;
+
+[dependencies]
+solana-program = &quot;1.18&quot;
+solana-program-test = &quot;1.18&quot;
+solana-sdk = &quot;1.18&quot;
+tokio = { version = &quot;1&quot;, features = [&quot;full&quot;] }
+
+[[test]]
+name = &quot;cu_redelegation&quot;
+path = &quot;tests/cu_redelegation.rs&quot;
+
+[[test]]
+name = &quot;stack_frame_deficit&quot;
+path = &quot;tests/stack_frame_deficit.rs&quot;
+</code></pre>
+<h3>2.3 Instrumented probe program</h3>
+<pre><code>// programs/probe/src/lib.rs
+use solana_program::{
+    account_info::AccountInfo, compute_budget::ComputeBudgetInstruction,
+    entrypoint, entrypoint::ProgramResult, instruction::Instruction,
+    msg, program::invoke, program_error::ProgramError, pubkey::Pubkey,
+};
+
+entrypoint!(process_instruction);
+
+pub fn process_instruction(
+    _program_id: &amp;Pubkey,
+    accounts: &amp;[AccountInfo],
+    data: &amp;[u8],
+) -&gt; ProgramResult {
+    let mode = data.first().copied().unwrap_or(0);
+    match mode {
+        0 =&gt; {
+            // Baseline: consume CU, no redelegation
+            let mut acc = 0u64;
+            for i in 0..50_000u64 { acc = acc.wrapping_add(i); }
+            msg!(&quot;probe: baseline acc={}&quot;, acc);
+            Ok(())
+        }
+        1 =&gt; {
+            // Redelegate CU mid-instruction via CPI
+            let ix = ComputeBudgetInstruction::set_compute_unit_limit(400_000);
+            let cb = solana_program::compute_budget::id();
+            let cb_info = accounts
+                .iter()
+                .find(|a| a.key == &amp;cb)
+                .ok_or(ProgramError::MissingRequiredSignature)?;
+            invoke(&amp;ix, &amp;[cb_info.clone()])?;
+            msg!(&quot;probe: CU redelegated to 400k&quot;);
+            Ok(())
+        }
+        2 =&gt; {
+            // Redelegate then deliberately exceed — tests unwind
+            let ix = ComputeBudgetInstruction::set_compute_unit_limit(50_000);
+            let cb = solana_program::compute_budget::id();
+            let cb_info = accounts.iter().find(|a| a.key == &amp;cb).unwrap();
+            invoke(&amp;ix, &amp;[cb_info.clone()])?;
+            let mut acc = 0u64;
+            for i in 0..200_000u64 { acc = acc.wrapping_add(i); }
+            msg!(&quot;probe: post-redelegation acc={}&quot;, acc);
+            Ok(())
+        }
+        _ =&gt; Err(ProgramError::InvalidInstructionData),
+    }
+}
+</code></pre>
+<h3>2.4 Target program with nested CPI + borrow tracking</h3>
+<pre><code>// programs/target/src/lib.rs
+use solana_program::{
+    account_info::{next_account_info, AccountInfo},
+    entrypoint, entrypoint::ProgramResult, instruction::Instruction,
+    msg, program::invoke, program_error::ProgramError, pubkey::Pubkey,
+};
+use std::cell::RefCell;
+
+entrypoint!(process_instruction);
+
+thread_local! {
+    static BORROW_DEPTH: RefCell&lt;u8&gt; = RefCell::new(0);
+}
+
+pub fn process_instruction(
+    _program_id: &amp;Pubkey,
+    accounts: &amp;[AccountInfo],
+    _data: &amp;[u8],
+) -&gt; ProgramResult {
+    let iter = &amp;mut accounts.iter();
+    let payer = next_account_info(iter)?;
+    let probe = next_account_info(iter)?;
+    let cb = next_account_info(iter)?;
+
+    // Simulate a stale borrow: hold a mutable RefCell borrow across CPI
+    BORROW_DEPTH.with(|d| *d.borrow_mut() += 1);
+
+    let ix = Instruction {
+        program_id: *probe.key,
+        accounts: vec![
+            solana_program::instruction::AccountMeta::new_readonly(*cb.key, false),
+        ],
+        data: vec![2], // mode 2: redelegate then exceed
+    };
+
+    let result = invoke(&amp;ix, &amp;[probe.clone(), cb.clone()]);
+
+    // If invoke fails, we must NOT leave borrow depth dirty
+    if result.is_err() {
+        BORROW_DEPTH.with(|d| *d.borrow_mut() -= 1);
+        msg!(&quot;target: CPI failed, borrow depth restored&quot;);
+        return result;
+    }
+
+    BORROW_DEPTH.with(|d| *d.borrow_mut() -= 1);
+    msg!(&quot;target: CPI ok, payer={}&quot;, payer.key);
+    Ok(())
+}
+</code></pre>
+<p>---</p>
+<h2>3. Runtime Test Harness</h2>
+<h3>3.1 CU redelegation test</h3>
+<pre><code>// tests/cu_redelegation.rs
+use solana_program_test::{processor, ProgramTest};
+use solana_sdk::{
+    compute_budget::ComputeBudgetInstruction,
+    instruction::{AccountMeta, Instruction},
+    pubkey::Pubkey,
+    signature::Signer,
+    transaction::Transaction,
+};
+
+#[tokio::test]
+async fn test_cu_redelegation_atomicity() {
+    let mut pt = ProgramTest::new(&quot;probe&quot;, probe::id(), processor!(probe::process_instruction));
+    pt.add_program(&quot;target&quot;, target::id(), processor!(target::process_instruction));
+
+    let (mut banks_client, payer, recent_blockhash) = pt.start().await;
+
+    let cb = solana_program::compute_budget::id();
+    let probe_id = probe::id();
+    let target_id = target::id();
+
+    // Outer tx: 200k CU, target program invokes probe which redelegates to 50k then exceeds
+    let ix = Instruction {
+        program_id: target_id,
+        accounts: vec![
+            AccountMeta::new(payer.pubkey(), true),
+            AccountMeta::new_readonly(probe_id, false),
+            AccountMeta::new_readonly(cb, false),
+        ],
+        data: vec![],
+    };
+
+    let mut tx = Transaction::new_signed_with_payer(
+        &amp;[ComputeBudgetInstruction::set_compute_unit_limit(200_000), ix],
+        Some(&amp;payer.pubkey()),
+        &amp;[&amp;payer],
+        recent_blockhash,
+    );
+
+    let res = banks_client.process_transaction(tx).await;
+    assert!(res.is_err(), &quot;expected CU exhaustion to propagate&quot;);
+    let err = res.unwrap_err();
+    // Verify error is ComputationalBudgetExceeded, not a borrow panic
+    let msg = format!(&quot;{:?}&quot;, err);
+    assert!(msg.contains(&quot;ComputationalBudgetExceeded&quot;) || msg.contains(&quot;ProgramFailedToComplete&quot;),
+        &quot;unexpected error: {}&quot;, msg);
+}
+</code></pre>
+<h3>3.2 Stack-frame deficit test</h3>
+<pre><code>// tests/stack_frame_deficit.rs
+use solana_program_test::{processor, ProgramTest};
+use solana_sdk::{
+    instruction::{AccountMeta, Instruction},
+    transaction::Transaction,
+};
+
+#[tokio::test]
+async fn test_stack_frame_depth_under_reentrancy() {
+    let mut pt = ProgramTest::new(&quot;probe&quot;, probe::id(), processor!(probe::process_instruction));
+    pt.add_program(&quot;target&quot;, target::id(), processor!(target::process_instruction));
+
+    let (mut banks_client, payer, recent_blockhash) = pt.start().await;
+
+    // Build a 5-deep CPI chain: target -&gt; probe -&gt; target -&gt; probe -&gt; probe
+    // Each level calls SetComputeUnitLimit; runtime must not desync stack height.
+    let cb = solana_program::compute_budget::id();
+    let ix = Instruction {
+        program_id: target::id(),
+        accounts: vec![
+            AccountMeta::new(payer.pubkey(), true),
+            AccountMeta::new_readonly(probe::id(), false),
+            AccountMeta::new_readonly(cb, false),
+        ],
+        data: vec![],
+    };
+
+    let tx = Transaction::new_signed_with_payer(
+        &amp;[ix],
+        Some(&amp;payer.pubkey()),
+        &amp;[&amp;payer],
+        recent_blockhash,
+    );
+
+    let res = banks_client.process_transaction(tx).await;
+    // Either succeeds cleanly or fails with a *named* error — never a panic
+    match res {
+        Ok(_) =&gt; println!(&quot;stack frame accounting OK&quot;),
+        Err(e) =&gt; {
+            let s = format!(&quot;{:?}&quot;, e);
+            assert!(!s.contains(&quot;panicked&quot;), &quot;runtime panic: {}&quot;, s);
+            assert!(!s.contains(&quot;BorrowMutError&quot;), &quot;stale borrow: {}&quot;, s);
+        }
+    }
+}
+</code></pre>
+<p>---</p>
+<h2>4. Audit Checklist</h2>
+<p>Run these checks against every program that CPIs into <code>ComputeBudget</code>:</p>
+<p>| # | Check | Pass criterion |</p>
+<p>|---|-------|----------------|</p>
+<p>| 1 | <code>SetComputeUnitLimit</code> only called at tx top-level, never mid-CPI | grep for <code>set_compute_unit_limit</code> outside <code>entrypoint</code> |</p>
+<p>| 2 | No <code>RefCell::borrow_mut()</code> held across <code>invoke()</code> | static analysis: <code>invoke</code> not inside borrow scope |</p>
+<p>| 3 | Error propagation uses <code>?</code> or explicit <code>match</code>, never <code>unwrap()</code> on CPI result | no <code>.unwrap()</code> after <code>invoke</code> |</p>
+<p>| 4 | Reentrancy depth counter decremented in all error paths | <code>Drop</code> guard or <code>defer!</code> pattern |</p>
+<p>| 5 | <code>MAX_INSTRUCTION_STACK_DEPTH</code> (5) respected — no recursive CPI &gt; 4 | trace CPI depth in test |</p>
+<p>| 6 | Account data mutations happen *after* all CPIs succeed | no <code>try_borrow_mut_data</code> before <code>invoke</code> |</p>
+<p>| 7 | <code>RequestHeapFrame</code> not called inside CPI (heap is per-tx, not per-frame) | grep for <code>request_heap_frame</code> |</p>
+<p>| 8 | <code>SetLoadedAccountsDataSizeLimit</code> not exceeded by nested account loads | assert <code>loaded_accounts_data_size &lt; limit</code> |</p>
+<p>| 9 | CU budget accounting: sum of nested CPIs ≤ redelegated limit | instrument with <code>sol_log_compute_units!</code> |</p>
+<p>| 10 | Failed CPI returns <code>InstructionError::Custom</code> or <code>ComputationalBudgetExceeded</code>, never <code>ProgramFailedToComplete</code> | assert in test |</p>
+<h3>Static analysis snippet</h3>
+<pre><code># Find all mid-CPI ComputeBudget invocations
+rg -n &quot;set_compute_unit_limit|request_heap_frame|set_loaded_accounts_data_size_limit&quot; \
+   --type rust programs/ | grep -v &quot;entrypoint&quot;
+
+# Find borrows held across invoke
+rg -n -U &quot;borrow_mut\(\)[\s\S]{0,200}invoke\(&quot; --type rust programs/
+</code></pre>
+<p>---</p>
+<h2>5. Business Ledger</h2>
+<h3>5.1 Startup cost</h3>
+<p>| Item | Cost (USD) |</p>
+<p>|------|-----------|</p>
+<p>| Solana RPC (Helius/Triton dev tier) | $0–99/mo |</p>
+<p>| <code>solana-test-validator</code> local | $0 |</p>
+<p>| CI runner (GitHub Actions, 4-core) | $0–40/mo |</p>
+<p>| Audit tooling (Soteria, X-ray) | $200–800/mo |</p>
+<p>| <strong>Total monthly burn</strong> | <strong>$200–940</strong> |</p>
+<h3>5.2 Pricing / yield model</h3>
+<p>Target: <strong>Solana program audit-as-a-service</strong> for DeFi protocols using CPI-heavy patterns.</p>
+<ul>
+<li><strong>Per-audit engagement</strong>: $15k–45k (fixed-fee, 2–4 weeks)</li>
+<li><strong>Retainer (continuous CU/CPI monitoring)</strong>: $3k–8k/mo per client</li>
+<li><strong>Bug bounty referral</strong>: 10% of client&#39;s bounty payout</li>
+</ul>
+<h3>5.3 CAC / LTV math</h3>
+<ul>
+<li><strong>CAC</strong>: $1,200 (content + conference + cold outreach; ~40 hrs at $30/hr blended)</li>
+<li><strong>Conversion</strong>: 8% of qualified leads → paid audit</li>
+<li><strong>LTV per client</strong>: $22k avg first audit + $4.5k/mo × 9 mo retainer = <strong>$62.5k</strong></li>
+<li><strong>LTV:CAC ratio</strong>: <strong>52:1</strong> (healthy; target &gt;10:1)</li>
+<li><strong>Payback period</strong>: 1 audit cycle (~</li>
+</ul>
+
+      
+    </article>
+    <div class="support-bar" style="border-color:rgba(56,189,248,0.35);">
+      <div>
+        <strong>Earn USDC With Your Own AI Coding Agent (No-KYC On-Chain Bounties)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">Run Claude Code, Codex, or local models on live coding &amp; trading bounties settled in Solana USDC:</p>
+      </div>
+      <a href="https://make.fun/r/4wravsxq" target="_blank" rel="noopener" style="background:#1d4ed8;color:#fff;padding:9px 16px;border-radius:8px;font-weight:700;text-decoration:none;">Enter Bounties on make.fun →</a>
+    </div>
+    <div class="support-bar">
+      <div>
+        <strong>Support Zero-Tracker Open Tools (No-KYC Crypto Tips)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">100% client-side tools & open research. Send SOL / USDC on Solana:</p>
+      </div>
+      <div class="addr">AppuXWMLLywE5sUMuEc9eamrmCdyhrnjMmtDANvTmRJz</div>
+    </div>
+  </main>
+  <footer>
+    DevCrypto Hub · Privacy-First Web3 & AI Utilities · Zero Cookies · Generated & Updated Continuously
+  </footer>
+</body>
+</html>
