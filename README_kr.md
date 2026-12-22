@@ -4,9 +4,9 @@
 
 라이브 사이트: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah-limon.github.io/devcrypto-hub/feed.xml** | AI 인덱스: **https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% 브라우저 로컬 실행 · 로그인/쿠키 없음. **573개 개발자 유틸리티**, **752개 보안·AI 수익화 가이드**, **26개 로열티 프리 오디오 팩** 무료 제공.
+> 100% 브라우저 로컬 실행 · 로그인/쿠키 없음. **574개 개발자 유틸리티**, **752개 보안·AI 수익화 가이드**, **26개 로열티 프리 오디오 팩** 무료 제공.
 
-## 무료 온라인 도구 (573개 라이브)
+## 무료 온라인 도구 (574개 라이브)
 - **[Solana Lamports, SOL & Priority Fee Calculator](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html)** (`Solana`) — Convert SOL to Lamports, estimate Solana compute unit priority fees in micro-lamports, and calculate USD cost instantly.
 - **[EVM Wei / Gwei / ETH & Gas Cost Calculator](https://shah-limon.github.io/devcrypto-hub/tools/evm-gas-calculator.html)** (`EVM / Solidity`) — Convert Wei, Gwei, and ETH accurately and estimate EIP-1559 Ethereum, Base, and Arbitrum transaction gas costs.
 - **[DeFi Impermanent Loss & APY/APR Compounding Calculator](https://shah-limon.github.io/devcrypto-hub/tools/defi-il-calculator.html)** (`DeFi Math`) — Simulate Uniswap v2/v3 / Raydium 50-50 liquidity pool impermanent loss vs HODL and compute exact daily compounding APY.
@@ -532,6 +532,7 @@
 - **[Perp Funding Rate & Basis Arbitrage PnL Calculator](https://shah-limon.github.io/devcrypto-hub/tools/defi-perp-funding-rate-basis-arb-calculator.html)** (`DeFi`) — Calculate net APR, breakeven funding, and liquidation risk for spot-long vs perp-short cash-and-carry basis trades across major perpetual DEXs and CEXs.
 - **[DeFi Oracle Staleness & Round ID Manipulation Audit Calculator](https://shah-limon.github.io/devcrypto-hub/tools/defi-oracle-staleness-chainlink-roundid-mani.html)** (`DeFi`) — Calculate oracle price staleness windows, round-ID gap risk, and liquidation threshold exposure for Chainlink-style feeds to audit DeFi lending and derivatives protocols.
 - **[DeFi MEV Sandwich Profit & Slippage Calculator](https://shah-limon.github.io/devcrypto-hub/tools/defi-mev-sandwich-profit-slippage-calculator.html)** (`DeFi`) — Calculate expected sandwich attack profit, victim slippage, and break-even bribe for any AMM pool trade using live-style manual inputs.
+- **[DeFi MEV Sandwich Profit & Validator Tip Math Calculator](https://shah-limon.github.io/devcrypto-hub/tools/defi-mev-sandwich-profit-builder-tip-math-ca.html)** (`DeFi`) — Calculate gross and net sandwich-attack profit after AMM fees, builder bribe, validator tip, gas, and slippage, with break-even and ROI outputs in a zero-backend client-side tool.
 - **[MEV Sandwich Profit & Builder Bribe Breakeven Calculator](https://shah-limon.github.io/devcrypto-hub/tools/defi-mev-sandwich-profit-builder-bribe-break.html)** (`DeFi`) — Calculate gross sandwich profit, builder bribe breakeven, and net searcher edge from AMM reserves, victim trade size, and priority fee assumptions.
 - **[MEV Sandwich Profit & Slippage Calculator](https://shah-limon.github.io/devcrypto-hub/tools/defi-mev-jito-sandwich-profit-slippage-calcu.html)** (`DeFi`) — Calculate a Solana sandwich attack's optimal front-run size, victim slippage impact, and net searcher profit after Jito tip, priority fee, and AMM fees.
 - **[DeFi MEV Sandwich Profit & Slippage Calculator](https://shah-limon.github.io/devcrypto-hub/tools/defi-mev-builder-sandwich-profit-slippage-ca.html)** (`DeFi`) — Calculate optimal sandwich front-run size, victim slippage, and net MEV profit after gas and builder fees from AMM reserves and victim trade parameters.
