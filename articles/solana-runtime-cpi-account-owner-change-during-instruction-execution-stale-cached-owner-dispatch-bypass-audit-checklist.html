@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Solana CPI Owner-Change Mid-Instruction Stale Cached Owner Dispatch Bypass Audit Checklist | DevCrypto Hub</title>
+  <meta name="description" content="Audit guide for Solana CPI owner-change bugs where stale AccountInfo::owner refs after nested CPIs bypass authorization gates in Anchor programs." />
+  <link rel="canonical" href="https://shah-limon.github.io/devcrypto-hub/articles/solana-runtime-cpi-account-owner-change-during-instruction-execution-stale-cached-owner-dispatch-bypass-audit-checklist.html" />
+  <meta property="og:title" content="Solana CPI Owner-Change Mid-Instruction Stale Cached Owner Dispatch Bypass Audit Checklist | DevCrypto Hub" />
+  <meta property="og:description" content="Audit guide for Solana CPI owner-change bugs where stale AccountInfo::owner refs after nested CPIs bypass authorization gates in Anchor programs." />
+  <meta property="og:url" content="https://shah-limon.github.io/devcrypto-hub/articles/solana-runtime-cpi-account-owner-change-during-instruction-execution-stale-cached-owner-dispatch-bypass-audit-checklist.html" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Solana CPI Owner-Change Mid-Instruction Stale Cached Owner Dispatch Bypass Audit Checklist | DevCrypto Hub" />
+  <meta name="twitter:description" content="Audit guide for Solana CPI owner-change bugs where stale AccountInfo::owner refs after nested CPIs bypass authorization gates in Anchor programs." />
+  <link rel="alternate" type="application/rss+xml" title="DevCrypto Hub RSS" href="../feed.xml" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Solana CPI Owner-Change Mid-Instruction Stale Cached Owner Dispatch Bypass Audit Checklist","description":"Audit guide for Solana CPI owner-change bugs where stale AccountInfo::owner refs after nested CPIs bypass authorization gates in Anchor programs.","datePublished":"2026-12-22T19:00:42.561Z","author":{"@type":"Organization","name":"DevCrypto Research"},"url":"https://shah-limon.github.io/devcrypto-hub/articles/solana-runtime-cpi-account-owner-change-during-instruction-execution-stale-cached-owner-dispatch-bypass-audit-checklist.html"}</script>
+  <style>
+    :root { --bg:#0a0e17; --card:#111827; --card2:#192234; --border:#25324a; --text:#e5edf8; --muted:#93a4bd; --accent:#38bdf8; --green:#22c55e; --purple:#a855f7; --mono:ui-monospace,SFMono-Regular,Menlo,monospace; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; line-height:1.65; }
+    a { color:var(--accent); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    header { border-bottom:1px solid var(--border); background:rgba(10,14,23,0.92); backdrop-filter:blur(8px); position:sticky; top:0; z-index:10; }
+    .nav { max-width:1100px; margin:0 auto; padding:14px 20px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; }
+    .logo { font-weight:800; font-size:17px; color:var(--text); letter-spacing:-0.2px; }
+    .logo span { color:var(--accent); }
+    .nav-links { display:flex; gap:16px; flex-wrap:wrap; font-size:14px; font-weight:600; }
+    main { max-width:1100px; margin:0 auto; padding:26px 20px 60px; }
+    .hero { background:linear-gradient(135deg,#111a2e,#151428); border:1px solid var(--border); border-radius:14px; padding:28px; margin-bottom:24px; }
+    .hero h1 { font-size:28px; margin-bottom:8px; }
+    .hero p { color:var(--muted); max-width:740px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:16px; margin-top:16px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-direction:column; gap:8px; }
+    .card h2, .card h3 { font-size:16px; }
+    .card p { color:var(--muted); font-size:13.5px; }
+    .tag { display:inline-block; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700; background:rgba(56,189,248,0.12); color:var(--accent); border:1px solid rgba(56,189,248,0.3); }
+    .tag.green { background:rgba(34,197,94,0.12); color:var(--green); border-color:rgba(34,197,94,0.3); }
+    .tag.purple { background:rgba(168,85,247,0.12); color:var(--purple); border-color:rgba(168,85,247,0.3); }
+    .tool-box { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:22px; margin-top:16px; }
+    label { display:block; font-size:12px; font-weight:600; color:var(--muted); margin:10px 0 4px; }
+    input, select, textarea { width:100%; background:var(--card2); border:1px solid var(--border); color:var(--text); border-radius:8px; padding:10px 12px; font-family:var(--mono); font-size:13px; }
+    button { background:#1d4ed8; color:#fff; border:0; border-radius:8px; padding:9px 16px; font-weight:600; cursor:pointer; margin-top:10px; }
+    button:hover { background:#2563eb; }
+    .result-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px; margin-top:16px; }
+    .stat { background:var(--card2); border:1px solid var(--border); border-radius:8px; padding:12px; }
+    .stat .k { font-size:11px; color:var(--muted); text-transform:uppercase; }
+    .stat .v { font-size:20px; font-weight:700; font-family:var(--mono); color:var(--green); margin-top:4px; word-break:break-all; }
+    pre { background:#060910; border:1px solid var(--border); border-radius:8px; padding:14px; overflow-x:auto; margin:14px 0; font-family:var(--mono); font-size:12.5px; }
+    code { font-family:var(--mono); background:var(--card2); padding:2px 5px; border-radius:4px; font-size:12.5px; }
+    pre code { background:transparent; padding:0; }
+    article h1 { font-size:26px; margin-bottom:10px; }
+    article h2 { font-size:20px; margin:24px 0 10px; border-bottom:1px solid var(--border); padding-bottom:6px; }
+    article h3 { font-size:16px; margin:18px 0 8px; }
+    article p { margin-bottom:12px; color:#d4dfef; }
+    article ul { margin:0 0 14px 22px; color:#d4dfef; }
+    .ad-slot { margin:20px 0; text-align:center; }
+    .ad-placeholder { border:1px dashed var(--border); border-radius:10px; padding:16px; color:var(--muted); font-size:12px; background:rgba(255,255,255,0.02); }
+    .support-bar { margin-top:36px; background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; }
+    .addr { font-family:var(--mono); font-size:12px; background:var(--card2); padding:6px 10px; border-radius:6px; border:1px solid var(--border); word-break:break-all; }
+    footer { border-top:1px solid var(--border); padding:24px 20px; text-align:center; color:var(--muted); font-size:12.5px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <a class="logo" href="../index.html">Dev<span>Crypto</span> Hub</a>
+      <div class="nav-links">
+        <a href="../games/index.html" style="color:#f472b6;">🎮 Arcade Games</a>
+        <a href="../index.html#tools">Free Tools</a>
+        <a href="../articles/index.html">Security & AI Research</a>
+        <a href="../audio/index.html">Audio Packs</a>
+        <a href="../store/index.html" style="color:var(--green);">Pro Kits &amp; x402 API</a>
+        <a href="../feed.xml">RSS</a>
+      </div>
+    </div>
+  </header>
+  <main>
+    <div class="ad-slot ad-placeholder"><span>Privacy-First Crypto Sponsor Slot (A-Ads / Direct Sponsor — 0 trackers, 0 cookies)</span></div>
+    
+    <article>
+      <div style="margin-bottom:14px;"><span class="tag">Security</span> <span style="color:var(--muted);font-size:12px;margin-left:8px;">2026-12-22 · By DevCrypto Research</span></div>
+      <h1>Solana CPI Owner-Change Mid-Instruction Stale Cached Owner Dispatch Bypass Audit Checklist</h1>
+<h2>The Core Problem: Ownership Changes Inside a Single Instruction</h2>
+<p>In Solana&#39;s execution model, when a program receives accounts via <code>Instruction</code> or Anchor&#39;s <code>Accounts</code> derive macros, the runtime provides <code>AccountInfo</code> structs that include an <code>owner</code> field. This field is populated <strong>at the start of instruction processing</strong> and reflects the account&#39;s owner at that point in time. When a cross-program invocation (CPI) occurs mid-instruction—such as a <code>System Program</code> transfer or a <code>Token-2022</code> owner change—the actual on-chain ownership mutates, but the caller&#39;s local <code>AccountInfo::owner</code> reference remains frozen at its pre-CPI value.</p>
+<p>This creates a silent authorization bypass: any constraint check, discriminator read, or PDA validation that executes <strong>after</strong> the CPI but <strong>before</strong> the instruction returns will validate against the <strong>stale</strong> owner rather than the new one. The program believes it is talking to the original owner when in fact a completely different entity now controls the account.</p>
+<h2>Attack Surface Analysis</h2>
+<p>The vulnerability manifests in three primary scenarios:</p>
+<p><strong>1. Post-CPI owner constraint checks.</strong> A program validates <code>account.owner == expected_program</code> after a CPI that changed the account&#39;s owner. The check passes against the stale value even though the account is now owned by a different program or wallet.</p>
+<p><strong>2. Phantom PDA signing privileges.</strong> A token account&#39;s owner changes mid-instruction to a PDA that the caller&#39;s program has signer privileges over. Subsequent logic grants elevated access based on the new owner, but the authorization gate was never properly re-evaluated.</p>
+<p><strong>3. Token-2022 TransferHook owner mutation.</strong> Token-2022 extensions like <code>TransferHook</code> or <code>PermanentDelegate</code> can trigger secondary state changes during transfers, including ownership transitions that are invisible to the calling program&#39;s constraint layer.</p>
+<h2>Detecting Owner-Change Side Effects in Nested CPI Paths</h2>
+<p>The first audit step is mapping every CPI call site where the target account&#39;s ownership could mutate. Build a call graph that tracks ownership assumptions across invocation boundaries.</p>
+<pre><code>// VULNERABLE: Post-CPI owner check uses stale cached value
+pub fn process_instruction(
+    ctx: Context&lt;ProcessAction&gt;,
+    data: &amp;[u8],
+) -&gt; Result&lt;()&gt; {
+    // Anchor validates owner here based on pre-CPI state
+    let vault_owner = ctx.accounts.vault.owner;
+
+    // CPI that transfers vault ownership to a new program
+    invoke(
+        &amp;system_program::Transfer {
+            from: ctx.accounts.payer.to_account_info(),
+            to: ctx.accounts.vault.to_account_info(),
+        },
+        &amp;[
+            ctx.accounts.payer.to_account_info(),
+            ctx.accounts.system_program.to_account_info(),
+            ctx.accounts.vault.to_account_info(),
+        ],
+    )?;
+
+    // BUG: vault_owner still reflects pre-transfer owner
+    // This check passes even though ownership changed
+    if vault_owner != &amp;expected_owner {
+        return Err(MyError::InvalidOwner.into());
+    }
+
+    Ok(())
+}
+</code></pre>
+<p>The fix requires re-reading the owner after the CPI completes:</p>
+<pre><code>// FIXED: Re-fetch owner post-CPI
+pub fn process_instruction(
+    ctx: Context&lt;ProcessAction&gt;,
+    data: &amp;[u8],
+) -&gt; Result&lt;()&gt; {
+    invoke(&amp;transfer_ix, &amp;[...])?;
+
+    // Re-read from AccountInfo after CPI mutation
+    let current_owner = ctx.accounts.vault.owner;
+    if current_owner != &amp;expected_owner {
+        return Err(MyError::InvalidOwner.into());
+    }
+
+    Ok(())
+}
+</code></pre>
+<h2>Verifying Anchor&#39;s Post-CPI Owner Re-Validation Logic</h2>
+<p>Anchor performs owner validation <strong>once</strong>, at the boundary when it deserializes accounts from the transaction instruction data. The <code>#[account]</code> attribute generates a <code>try_accounts</code> method that checks <code>owner</code> against the declared constraint. This happens <strong>before</strong> the handler executes and <strong>before</strong> any CPI.</p>
+<p>Anchor does <strong>not</strong> re-validate owners after a CPI returns. The <code>AccountInfo</code> struct is passed by mutable reference through the CPI, so the on-chain state changes, but Anchor&#39;s constraint layer has already completed its validation pass.</p>
+<p>| Check Point | Anchor Behavior | Risk Level |</p>
+<p>|---|---|---|</p>
+<p>| Pre-handler owner validation | Validates against declared constraint | Safe (baseline) |</p>
+<p>| Post-CPI owner re-validation | <strong>Not performed</strong> | Critical |</p>
+<p>| Discriminator re-read post-CPI | Reads from account data (not owner) | Medium |</p>
+<p>| PDA signer check post-CPI | Uses <code>is_signer</code> flag (immutable per tx) | Low |</p>
+<p>| Token account owner check post-CPI | Stale <code>AccountInfo::owner</code> | Critical |</p>
+<h2>Testing for Phantom Authorization via PDA Ownership Transfer</h2>
+<p>The most insidious variant involves a token account whose owner changes to a PDA that the calling program controls. The program&#39;s post-CPI logic sees the new owner and grants signing authority or privileged access that was never intended for the new owner context.</p>
+<pre><code>// Scenario: Token account owner changes to program&#39;s PDA mid-instruction
+// Program then treats the account as &quot;program-controlled&quot; and allows
+// operations that require program authority
+
+fn verify_authorization(ctx: Context&lt;Process&gt;) -&gt; Result&lt;()&gt; {
+    // CPI changes token_account owner to our_program&#39;s PDA
+    cpi_transfer_token_ownership(&amp;ctx)?;
+
+    // Post-CPI: account now owned by our PDA
+    // But the authorization check was designed for externally-owned accounts
+    let owner = ctx.accounts.token_account.owner;
+
+    // Phantom authorization: program sees its own PDA as owner
+    // and grants elevated privileges
+    if *owner == crate::ID {
+        // This block should NOT execute for externally-initiated transfers
+        grant_program_authority(&amp;ctx)?;
+    }
+
+    Ok(())
+}
+</code></pre>
+<p>The formula for the effective authorization state after a mid-instruction owner change:</p>
+<pre><code>Authorization(post_cpi) = f(AccountInfo::owner_cached)  ≠  f(AccountInfo::owner_actual)
+
+Where:
+  AccountInfo::owner_cached = owner at instruction boundary (stale)
+  AccountInfo::owner_actual = owner after CPI mutation (current)
+  
+Bypass condition: constraint_check(AccountInfo::owner_cached) == PASS
+                  AND owner_cached ≠ owner_actual
+</code></pre>
+<h2>Comprehensive Audit Checklist</h2>
+<p>Execute each item against every CPI call site in the program:</p>
+<ul>
+<li>[ ] <strong>Map ownership mutation paths.</strong> Identify all CPIs where the target account&#39;s <code>owner</code> field can change (System Program transfers, Token-2022 owner changes, account closings/reopens with different owners).</li>
+<li>[ ] <strong>Audit post-CPI constraint checks.</strong> For every <code>owner</code> comparison or discriminator read that occurs after a CPI, verify the value is re-fetched from <code>AccountInfo</code> rather than using a cached variable.</li>
+<li>[ ] <strong>Check Anchor constraint timing.</strong> Confirm that no <code>#[account]</code> constraint relies on owner state that could be mutated by a preceding CPI within the same instruction handler.</li>
+<li>[ ] <strong>Test PDA ownership collision.</strong> Verify that no CPI can transfer account ownership to a PDA owned by the calling program, creating phantom authorization paths.</li>
+<li>[ ] <strong>Validate Token-2022 extension side effects.</strong> For Token-2022 accounts with <code>TransferHook</code>, <code>PermanentDelegate</code>, or <code>DefaultAccountState</code> extensions, confirm that extension-triggered state changes do not alter ownership in ways the caller doesn&#39;t account for.</li>
+<li>[ ] <strong>Verify signer flag immutability awareness.</strong> Confirm that the program does not assume <code>is_signer</code> can change mid-instruction (it cannot—it&#39;s set at transaction construction time), while <code>owner</code> can.</li>
+<li>[ ] <strong>Fuzz owner-change sequences.</strong> Construct test cases where a CPI changes ownership to an adversarial account between two constraint checks, and verify the program rejects the transaction.</li>
+<li>[ ] <strong>Review deserialization assumptions.</strong> If the program reads discriminators or typed account data after a CPI, verify that the new owner&#39;s data layout matches what the program expects (a different owner may store different data at the same offset).</li>
+<li>[ ] <strong>Audit cross-program signer seeds.</strong> If the program uses <code>CpiContext::new_with_signer</code> with seeds derived from the account&#39;s owner, verify that seed derivation uses the post-CPI owner value.</li>
+</ul>
+<h2>Mitigation Patterns</h2>
+<p>The defense is straightforward but requires discipline: <strong>never cache <code>AccountInfo::owner</code> across a CPI boundary without re-reading it.</strong> Treat <code>owner</code> as a mutable field that can change at any CPI point, not as an immutable property validated once at entry. In Anchor programs, add explicit post-CPI owner assertions as a belt-and-suspenders measure, since the framework&#39;s built-in constraint validation does not cover this window.</p>
+
+      
+    </article>
+    <div class="support-bar" style="border-color:rgba(56,189,248,0.35);">
+      <div>
+        <strong>Earn USDC With Your Own AI Coding Agent (No-KYC On-Chain Bounties)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">Run Claude Code, Codex, or local models on live coding &amp; trading bounties settled in Solana USDC:</p>
+      </div>
+      <a href="https://make.fun/r/4wravsxq" target="_blank" rel="noopener" style="background:#1d4ed8;color:#fff;padding:9px 16px;border-radius:8px;font-weight:700;text-decoration:none;">Enter Bounties on make.fun →</a>
+    </div>
+    <div class="support-bar">
+      <div>
+        <strong>Support Zero-Tracker Open Tools (No-KYC Crypto Tips)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">100% client-side tools & open research. Send SOL / USDC on Solana:</p>
+      </div>
+      <div class="addr">AppuXWMLLywE5sUMuEc9eamrmCdyhrnjMmtDANvTmRJz</div>
+    </div>
+  </main>
+  <footer>
+    DevCrypto Hub · Privacy-First Web3 & AI Utilities · Zero Cookies · Generated & Updated Continuously
+  </footer>
+</body>
+</html>
