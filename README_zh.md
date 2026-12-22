@@ -4,9 +4,9 @@
 
 在线站点：**https://shah-limon.github.io/devcrypto-hub/** ｜ RSS：**https://shah-limon.github.io/devcrypto-hub/feed.xml** ｜ AI 索引：**https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **857 款免费开发/链上/AI 计算器**、**1145 篇实战安全与无 KYC 变现蓝图**，以及 **62 套免版权游戏音乐与音效包**。
+> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **858 款免费开发/链上/AI 计算器**、**1145 篇实战安全与无 KYC 变现蓝图**，以及 **62 套免版权游戏音乐与音效包**。
 
-## 免费在线工具（已上线 857 款）
+## 免费在线工具（已上线 858 款）
 | 工具名称 | 分类 | 在线直达 |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -124,6 +124,7 @@
 | **Solidity Delegatecall Storage Slot Collision Static Analyzer** | `Security` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solidity-delegatecall-storage-slot-collision.html) |
 | **Solidity Storage Slot Calculator (Packed Structs & Arrays)** | `DevTools` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solidity-assembly-keccak256-storage-slot-com.html) |
 | **Solidity 4-Byte Function Selector & Event Topic0 Calculator** | `EVM / Solidity` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solidity-abi-selector-calculator.html) |
+| **Solana Transaction Decoder – Human-Readable Explainer** | `Solana` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-tx-explainer.html) |
 | **Solana Transaction Wire Format Parser & Signature Offset Audit Tool** | `Solana` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-transaction-wire-format-parsing-signa.html) |
 | **Solana Transaction Wire Size and Serialization Calculator** | `Solana` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-transaction-size-wire-format-serializ.html) |
 | **Solana Transaction Size Calculator (1280-Byte Wire Limit)** | `Solana` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-transaction-size-wire-format-calculat.html) |

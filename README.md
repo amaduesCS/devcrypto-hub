@@ -6,7 +6,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 
 > 100% client-side developer calculators, smart contract security tools, x402 / MCP utilities, and royalty-free studio audio packs. Zero cookies, zero logins, zero trackers.
 
-## Interactive Tools (857 Live)
+## Interactive Tools (858 Live)
 | Tool | Category | Live Link |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -124,6 +124,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 | **Solidity Delegatecall Storage Slot Collision Static Analyzer** | `Security` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solidity-delegatecall-storage-slot-collision.html) |
 | **Solidity Storage Slot Calculator (Packed Structs & Arrays)** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solidity-assembly-keccak256-storage-slot-com.html) |
 | **Solidity 4-Byte Function Selector & Event Topic0 Calculator** | `EVM / Solidity` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solidity-abi-selector-calculator.html) |
+| **Solana Transaction Decoder – Human-Readable Explainer** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-tx-explainer.html) |
 | **Solana Transaction Wire Format Parser & Signature Offset Audit Tool** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-transaction-wire-format-parsing-signa.html) |
 | **Solana Transaction Wire Size and Serialization Calculator** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-transaction-size-wire-format-serializ.html) |
 | **Solana Transaction Size Calculator (1280-Byte Wire Limit)** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-transaction-size-wire-format-calculat.html) |
