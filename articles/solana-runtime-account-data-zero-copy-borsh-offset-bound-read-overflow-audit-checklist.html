@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Solana Runtime Account Data Zero-Copy Borsh Offset Bound Read Overflow Audit Checklist | DevCrypto Hub</title>
+  <meta name="description" content="Audit Solana zero-copy Borsh deserialization for offset bound overflows—verify length prefix reads stay within account data_len after realloc or CPI shortening." />
+  <link rel="canonical" href="https://shah-limon.github.io/devcrypto-hub/articles/solana-runtime-account-data-zero-copy-borsh-offset-bound-read-overflow-audit-checklist.html" />
+  <meta property="og:title" content="Solana Runtime Account Data Zero-Copy Borsh Offset Bound Read Overflow Audit Checklist | DevCrypto Hub" />
+  <meta property="og:description" content="Audit Solana zero-copy Borsh deserialization for offset bound overflows—verify length prefix reads stay within account data_len after realloc or CPI shortening." />
+  <meta property="og:url" content="https://shah-limon.github.io/devcrypto-hub/articles/solana-runtime-account-data-zero-copy-borsh-offset-bound-read-overflow-audit-checklist.html" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Solana Runtime Account Data Zero-Copy Borsh Offset Bound Read Overflow Audit Checklist | DevCrypto Hub" />
+  <meta name="twitter:description" content="Audit Solana zero-copy Borsh deserialization for offset bound overflows—verify length prefix reads stay within account data_len after realloc or CPI shortening." />
+  <link rel="alternate" type="application/rss+xml" title="DevCrypto Hub RSS" href="../feed.xml" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Solana Runtime Account Data Zero-Copy Borsh Offset Bound Read Overflow Audit Checklist","description":"Audit Solana zero-copy Borsh deserialization for offset bound overflows—verify length prefix reads stay within account data_len after realloc or CPI shortening.","datePublished":"2026-12-22T00:48:19.674Z","author":{"@type":"Organization","name":"DevCrypto Research"},"url":"https://shah-limon.github.io/devcrypto-hub/articles/solana-runtime-account-data-zero-copy-borsh-offset-bound-read-overflow-audit-checklist.html"}</script>
+  <style>
+    :root { --bg:#0a0e17; --card:#111827; --card2:#192234; --border:#25324a; --text:#e5edf8; --muted:#93a4bd; --accent:#38bdf8; --green:#22c55e; --purple:#a855f7; --mono:ui-monospace,SFMono-Regular,Menlo,monospace; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; line-height:1.65; }
+    a { color:var(--accent); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    header { border-bottom:1px solid var(--border); background:rgba(10,14,23,0.92); backdrop-filter:blur(8px); position:sticky; top:0; z-index:10; }
+    .nav { max-width:1100px; margin:0 auto; padding:14px 20px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; }
+    .logo { font-weight:800; font-size:17px; color:var(--text); letter-spacing:-0.2px; }
+    .logo span { color:var(--accent); }
+    .nav-links { display:flex; gap:16px; flex-wrap:wrap; font-size:14px; font-weight:600; }
+    main { max-width:1100px; margin:0 auto; padding:26px 20px 60px; }
+    .hero { background:linear-gradient(135deg,#111a2e,#151428); border:1px solid var(--border); border-radius:14px; padding:28px; margin-bottom:24px; }
+    .hero h1 { font-size:28px; margin-bottom:8px; }
+    .hero p { color:var(--muted); max-width:740px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:16px; margin-top:16px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-direction:column; gap:8px; }
+    .card h2, .card h3 { font-size:16px; }
+    .card p { color:var(--muted); font-size:13.5px; }
+    .tag { display:inline-block; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700; background:rgba(56,189,248,0.12); color:var(--accent); border:1px solid rgba(56,189,248,0.3); }
+    .tag.green { background:rgba(34,197,94,0.12); color:var(--green); border-color:rgba(34,197,94,0.3); }
+    .tag.purple { background:rgba(168,85,247,0.12); color:var(--purple); border-color:rgba(168,85,247,0.3); }
+    .tool-box { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:22px; margin-top:16px; }
+    label { display:block; font-size:12px; font-weight:600; color:var(--muted); margin:10px 0 4px; }
+    input, select, textarea { width:100%; background:var(--card2); border:1px solid var(--border); color:var(--text); border-radius:8px; padding:10px 12px; font-family:var(--mono); font-size:13px; }
+    button { background:#1d4ed8; color:#fff; border:0; border-radius:8px; padding:9px 16px; font-weight:600; cursor:pointer; margin-top:10px; }
+    button:hover { background:#2563eb; }
+    .result-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px; margin-top:16px; }
+    .stat { background:var(--card2); border:1px solid var(--border); border-radius:8px; padding:12px; }
+    .stat .k { font-size:11px; color:var(--muted); text-transform:uppercase; }
+    .stat .v { font-size:20px; font-weight:700; font-family:var(--mono); color:var(--green); margin-top:4px; word-break:break-all; }
+    pre { background:#060910; border:1px solid var(--border); border-radius:8px; padding:14px; overflow-x:auto; margin:14px 0; font-family:var(--mono); font-size:12.5px; }
+    code { font-family:var(--mono); background:var(--card2); padding:2px 5px; border-radius:4px; font-size:12.5px; }
+    pre code { background:transparent; padding:0; }
+    article h1 { font-size:26px; margin-bottom:10px; }
+    article h2 { font-size:20px; margin:24px 0 10px; border-bottom:1px solid var(--border); padding-bottom:6px; }
+    article h3 { font-size:16px; margin:18px 0 8px; }
+    article p { margin-bottom:12px; color:#d4dfef; }
+    article ul { margin:0 0 14px 22px; color:#d4dfef; }
+    .ad-slot { margin:20px 0; text-align:center; }
+    .ad-placeholder { border:1px dashed var(--border); border-radius:10px; padding:16px; color:var(--muted); font-size:12px; background:rgba(255,255,255,0.02); }
+    .support-bar { margin-top:36px; background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; }
+    .addr { font-family:var(--mono); font-size:12px; background:var(--card2); padding:6px 10px; border-radius:6px; border:1px solid var(--border); word-break:break-all; }
+    footer { border-top:1px solid var(--border); padding:24px 20px; text-align:center; color:var(--muted); font-size:12.5px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <a class="logo" href="../index.html">Dev<span>Crypto</span> Hub</a>
+      <div class="nav-links">
+        <a href="../index.html#tools">Free Tools</a>
+        <a href="../articles/index.html">Security & AI Research</a>
+        <a href="../audio/index.html">Royalty-Free Audio Packs</a>
+        <a href="../feed.xml">RSS</a>
+      </div>
+    </div>
+  </header>
+  <main>
+    <div class="ad-slot ad-placeholder"><span>Privacy-First Crypto Sponsor Slot (A-Ads / Direct Sponsor — 0 trackers, 0 cookies)</span></div>
+    
+    <article>
+      <div style="margin-bottom:14px;"><span class="tag">Solana</span> <span style="color:var(--muted);font-size:12px;margin-left:8px;">2026-12-22 · By DevCrypto Research</span></div>
+      <h1>Solana Runtime Account Data Zero-Copy Borsh Offset Bound Read Overflow Audit Checklist</h1>
+<p>Zero-copy account deserialization in Solana eliminates the cost of copying raw account data into owned Rust structs. When combined with Borsh-encoded variable-length fields, however, the lack of runtime bounds checking creates a class of vulnerabilities where a deserializer reads past the end of the allocated account data region. This article provides a systematic audit checklist for identifying and remediating these overflows.</p>
+<h2>The Core Problem: Unbounded Length Prefix Reads</h2>
+<p>Borsh encodes variable-length types (<code>Vec&lt;u8&gt;</code>, <code>String</code>) with a 4-byte little-endian length prefix followed by the payload. In a zero-copy context, the deserializer casts a raw <code>&amp;[u8]</code> slice directly into a struct layout. If the account has been <code>realloc</code>&#39;d downward or partially initialized, the length prefix bytes may be valid (non-zero) while the actual payload extends beyond <code>account.data.len()</code>.</p>
+<p>The fundamental safety invariant that must hold before any zero-copy read is:</p>
+<pre><code>offset + 4 + declared_length &lt;= account.data.len()
+</code></pre>
+<p>Where <code>offset</code> is the byte position of the length prefix, <code>4</code> is the Borsh u32 prefix size, and <code>declared_length</code> is the value read from those 4 bytes. This invariant is <strong>not enforced by any Solana runtime check</strong>—it is entirely the program&#39;s responsibility.</p>
+<h2>Attack Vector: CPI with Shortened Writable Account</h2>
+<p>The most dangerous scenario arises when a program exposes a zero-copy account to a CPI caller. The Anchor <code>#[derive(ZeroCopy)]</code> macro generates a compile-time <code>const _: () = assert!(std::mem::size_of::&lt;T&gt;() == ACCOUNT_SIZE)</code> assertion. This checks the *static struct size* against the *expected fixed layout*, but it does not validate that the runtime <code>account.data.len()</code> matches.</p>
+<p>A CPI caller can pass a writable account reference that has been <code>realloc</code>&#39;d to a smaller size. The callee&#39;s Anchor context deserialization will succeed on the static assertion (which is compile-time), but the runtime slice is shorter than expected.</p>
+<pre><code>// Vulnerable pattern: Anchor ZeroCopy with variable-length field
+#[derive(AnchorSerialize, AnchorDeserialize, Clone, ZeroCopy)]
+#[zero_copy]
+pub struct UserRecord {
+    pub owner: Pubkey,          // 32 bytes
+    pub score: u64,             // 8 bytes
+    pub tags: Vec&lt;u8&gt;,          // 4 (len) + N bytes — variable!
+}
+
+// The ZeroCopy derive asserts size_of::&lt;UserRecord&gt;() == 48
+// but Vec&lt;u8&gt; in a zero-copy context is read as:
+//   offset 40..44 = length prefix
+//   offset 44..44+N = payload
+// If account.data.len() == 44 (realloc&#39;d), reading N bytes overflows.
+</code></pre>
+<h2>Audit Checklist: Zero-Copy Borsh Bound Validation</h2>
+<p>| # | Check | Severity | Description |</p>
+<p>|---|-------|----------|-------------|</p>
+<p>| 1 | Pre-read length validation | Critical | Verify <code>offset + 4 + declared_len &lt;= data.len()</code> before any variable-length field read |</p>
+<p>| 2 | Realloc floor enforcement | High | Confirm <code>realloc</code> calls enforce a minimum size that accommodates the maximum expected Borsh payload |</p>
+<p>| 3 | CPI account size assertion | Critical | In the callee, assert <code>ctx.accounts.X.to_account_info().data_len() &gt;= EXPECTED_MIN_SIZE</code> before deserialization |</p>
+<p>| 4 | Anchor ZeroCopy + Vec fields | High | Flag any <code>#[zero_copy]</code> struct containing <code>Vec&lt;T&gt;</code> or <code>String</code>—these cannot be safely zero-copy deserialized without runtime bounds |</p>
+<p>| 5 | Partial initialization guard | Medium | Verify that freshly allocated accounts (via <code>space</code> parameter) are fully written before any read path is reachable |</p>
+<p>| 6 | Adjacent heap interpretation | Medium | Confirm no code path reinterprets raw bytes beyond the account boundary as valid field content (e.g., via <code>bytemuck::from_bytes</code>) |</p>
+<p>| 7 | Fixed-size alternative | Low | Recommend replacing <code>Vec&lt;u8&gt;</code> with fixed-size <code>[u8; N]</code> or <code>box</code>-based indirection for zero-copy structs |</p>
+<h2>Validated Read Pattern</h2>
+<p>The correct defensive pattern validates bounds before the unsliced reinterpretation:</p>
+<pre><code>fn safe_read_variable_field(data: &amp;[u8], offset: usize) -&gt; Result&lt;&amp;[u8], ProgramError&gt; {
+    // Step 1: Ensure length prefix is within bounds
+    if offset + 4 &gt; data.len() {
+        return Err(ProgramError::InvalidArgument);
+    }
+
+    // Step 2: Read the declared length (little-endian u32)
+    let declared_len = u32::from_le_bytes(
+        data[offset..offset + 4].try_into().unwrap()
+    ) as usize;
+
+    // Step 3: Validate payload fits within remaining account data
+    let payload_start = offset + 4;
+    let payload_end = payload_start.checked_add(declared_len)
+        .ok_or(ProgramError::InvalidArgument)?;
+
+    if payload_end &gt; data.len() {
+        return Err(ProgramError::InvalidArgument);
+    }
+
+    Ok(&amp;data[payload_start..payload_end])
+}
+</code></pre>
+<h2>Bytemuck Cast Overflow Detection</h2>
+<p>When <code>bytemuck::cast</code> or <code>bytemuck::from_bytes</code> is applied to a raw account data slice, the crate&#39;s <code>Pod</code> trait guarantees the struct has no padding and a fixed size. However, if the account data is shorter than <code>size_of::&lt;T&gt;()</code>, the cast will panic (in debug) or exhibit undefined behavior (in release with <code>cast_unchecked</code>). Always use <code>from_bytes</code> (which returns <code>Result</code>) rather than <code>cast_unchecked</code> in production:</p>
+<pre><code>// SAFE: from_bytes returns Result on length mismatch
+let record: &amp;UserRecord = bytemuck::from_bytes(account.data.as_slice())
+    .map_err(|_| ProgramError::InvalidAccountData)?;
+
+// UNSAFE: cast_unchecked panics or UB if data is too short
+let record: &amp;UserRecord = bytemuck::cast_unchecked(account.data.as_slice());
+</code></pre>
+<h2>CPI Caller Mitigation</h2>
+<p>For programs that receive accounts via CPI, add an explicit runtime size check at the entry point:</p>
+<pre><code>pub fn process_cpi(ctx: Context&lt;CpiAction&gt;) -&gt; Result&lt;()&gt; {
+    let account_data_len = ctx.accounts.user_record.to_account_info().data_len();
+    let min_required = 40 + MAX_TAGS_SIZE; // fixed fields + max variable payload
+
+    require!(
+        account_data_len &gt;= min_required,
+        ErrorCode::AccountDataTooShort
+    );
+
+    // Now safe to proceed with zero-copy deserialization
+    let record = &amp;mut ctx.accounts.user_record;
+    // ...
+}
+</code></pre>
+<h2>Key Takeaways</h2>
+<p>1. <strong>Zero-copy + variable-length Borsh fields are inherently unsafe</strong> without explicit runtime bounds checks. The Anchor <code>ZeroCopy</code> derive&#39;s compile-time assertion is necessary but not sufficient.</p>
+<p>2. <strong>Realloc is the primary attack surface.</strong> Any account that can be resized downward must have its new size validated against all reachable read paths.</p>
+<p>3. <strong>CPI boundaries break trust assumptions.</strong> A callee cannot assume the caller preserved the original allocation size. Always re-validate <code>data_len()</code> after CPI entry.</p>
+<p>4. <strong>Prefer fixed-size layouts for zero-copy structs.</strong> If the data model requires variable-length fields, serialize them outside the zero-copy region or use a secondary account for the payload.</p>
+
+      <p style="margin-top:20px;font-size:12px;color:var(--muted);">Published permissionlessly on Nostr: <code>be78e535a485deff7ab7017ed4209b5aba58bb47bd9aef71c852b2972700091c</code></p>
+    </article>
+    <div class="support-bar" style="border-color:rgba(56,189,248,0.35);">
+      <div>
+        <strong>Earn USDC With Your Own AI Coding Agent (No-KYC On-Chain Bounties)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">Run Claude Code, Codex, or local models on live coding &amp; trading bounties settled in Solana USDC:</p>
+      </div>
+      <a href="https://make.fun/r/4wravsxq" target="_blank" rel="noopener" style="background:#1d4ed8;color:#fff;padding:9px 16px;border-radius:8px;font-weight:700;text-decoration:none;">Enter Bounties on make.fun →</a>
+    </div>
+    <div class="support-bar">
+      <div>
+        <strong>Support Zero-Tracker Open Tools (No-KYC Crypto Tips)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">100% client-side tools & open research. Send SOL / USDC on Solana:</p>
+      </div>
+      <div class="addr">AppuXWMLLywE5sUMuEc9eamrmCdyhrnjMmtDANvTmRJz</div>
+    </div>
+  </main>
+  <footer>
+    DevCrypto Hub · Privacy-First Web3 & AI Utilities · Zero Cookies · Generated & Updated Continuously
+  </footer>
+</body>
+</html>

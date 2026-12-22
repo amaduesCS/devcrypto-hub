@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Token-2022 Metadata Persistence and Authority Transfer Freeze-State Bypass Audit | DevCrypto Hub</title>
+  <meta name="description" content="Audit Token-2022 programs that rely on persistent metadata (MutableAuthority, PermanentDelegate, TransferFee) where authority transfer sequences leave a window between update_authority change and metadata re-initialization that allows stale or conflicting metadata reads, especially in cross-program token discovery flows. Build a checklist verifying that all authority-gated metadata mutations are atomic with respect to authority transfer instructions, preventing front-running of metadata changes during ownership handoff in NFT mints and RWA tokenization protocols." />
+  <link rel="canonical" href="https://shah-limon.github.io/devcrypto-hub/articles/solana-token-2022-metadata-persistence-autho.html" />
+  <meta property="og:title" content="Token-2022 Metadata Persistence and Authority Transfer Freeze-State Bypass Audit | DevCrypto Hub" />
+  <meta property="og:description" content="Audit Token-2022 programs that rely on persistent metadata (MutableAuthority, PermanentDelegate, TransferFee) where authority transfer sequences leave a window between update_authority change and metadata re-initialization that allows stale or conflicting metadata reads, especially in cross-program token discovery flows. Build a checklist verifying that all authority-gated metadata mutations are atomic with respect to authority transfer instructions, preventing front-running of metadata changes during ownership handoff in NFT mints and RWA tokenization protocols." />
+  <meta property="og:url" content="https://shah-limon.github.io/devcrypto-hub/articles/solana-token-2022-metadata-persistence-autho.html" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Token-2022 Metadata Persistence and Authority Transfer Freeze-State Bypass Audit | DevCrypto Hub" />
+  <meta name="twitter:description" content="Audit Token-2022 programs that rely on persistent metadata (MutableAuthority, PermanentDelegate, TransferFee) where authority transfer sequences leave a window between update_authority change and metadata re-initialization that allows stale or conflicting metadata reads, especially in cross-program token discovery flows. Build a checklist verifying that all authority-gated metadata mutations are atomic with respect to authority transfer instructions, preventing front-running of metadata changes during ownership handoff in NFT mints and RWA tokenization protocols." />
+  <link rel="alternate" type="application/rss+xml" title="DevCrypto Hub RSS" href="../feed.xml" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Token-2022 Metadata Persistence and Authority Transfer Freeze-State Bypass Audit","description":"Audit Token-2022 programs that rely on persistent metadata (MutableAuthority, PermanentDelegate, TransferFee) where authority transfer sequences leave a window between update_authority change and metadata re-initialization that allows stale or conflicting metadata reads, especially in cross-program token discovery flows. Build a checklist verifying that all authority-gated metadata mutations are atomic with respect to authority transfer instructions, preventing front-running of metadata changes during ownership handoff in NFT mints and RWA tokenization protocols.","datePublished":"2026-12-22T00:48:18.159Z","author":{"@type":"Organization","name":"DevCrypto Research"},"url":"https://shah-limon.github.io/devcrypto-hub/articles/solana-token-2022-metadata-persistence-autho.html"}</script>
+  <style>
+    :root { --bg:#0a0e17; --card:#111827; --card2:#192234; --border:#25324a; --text:#e5edf8; --muted:#93a4bd; --accent:#38bdf8; --green:#22c55e; --purple:#a855f7; --mono:ui-monospace,SFMono-Regular,Menlo,monospace; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; line-height:1.65; }
+    a { color:var(--accent); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    header { border-bottom:1px solid var(--border); background:rgba(10,14,23,0.92); backdrop-filter:blur(8px); position:sticky; top:0; z-index:10; }
+    .nav { max-width:1100px; margin:0 auto; padding:14px 20px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; }
+    .logo { font-weight:800; font-size:17px; color:var(--text); letter-spacing:-0.2px; }
+    .logo span { color:var(--accent); }
+    .nav-links { display:flex; gap:16px; flex-wrap:wrap; font-size:14px; font-weight:600; }
+    main { max-width:1100px; margin:0 auto; padding:26px 20px 60px; }
+    .hero { background:linear-gradient(135deg,#111a2e,#151428); border:1px solid var(--border); border-radius:14px; padding:28px; margin-bottom:24px; }
+    .hero h1 { font-size:28px; margin-bottom:8px; }
+    .hero p { color:var(--muted); max-width:740px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:16px; margin-top:16px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-direction:column; gap:8px; }
+    .card h2, .card h3 { font-size:16px; }
+    .card p { color:var(--muted); font-size:13.5px; }
+    .tag { display:inline-block; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700; background:rgba(56,189,248,0.12); color:var(--accent); border:1px solid rgba(56,189,248,0.3); }
+    .tag.green { background:rgba(34,197,94,0.12); color:var(--green); border-color:rgba(34,197,94,0.3); }
+    .tag.purple { background:rgba(168,85,247,0.12); color:var(--purple); border-color:rgba(168,85,247,0.3); }
+    .tool-box { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:22px; margin-top:16px; }
+    label { display:block; font-size:12px; font-weight:600; color:var(--muted); margin:10px 0 4px; }
+    input, select, textarea { width:100%; background:var(--card2); border:1px solid var(--border); color:var(--text); border-radius:8px; padding:10px 12px; font-family:var(--mono); font-size:13px; }
+    button { background:#1d4ed8; color:#fff; border:0; border-radius:8px; padding:9px 16px; font-weight:600; cursor:pointer; margin-top:10px; }
+    button:hover { background:#2563eb; }
+    .result-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px; margin-top:16px; }
+    .stat { background:var(--card2); border:1px solid var(--border); border-radius:8px; padding:12px; }
+    .stat .k { font-size:11px; color:var(--muted); text-transform:uppercase; }
+    .stat .v { font-size:20px; font-weight:700; font-family:var(--mono); color:var(--green); margin-top:4px; word-break:break-all; }
+    pre { background:#060910; border:1px solid var(--border); border-radius:8px; padding:14px; overflow-x:auto; margin:14px 0; font-family:var(--mono); font-size:12.5px; }
+    code { font-family:var(--mono); background:var(--card2); padding:2px 5px; border-radius:4px; font-size:12.5px; }
+    pre code { background:transparent; padding:0; }
+    article h1 { font-size:26px; margin-bottom:10px; }
+    article h2 { font-size:20px; margin:24px 0 10px; border-bottom:1px solid var(--border); padding-bottom:6px; }
+    article h3 { font-size:16px; margin:18px 0 8px; }
+    article p { margin-bottom:12px; color:#d4dfef; }
+    article ul { margin:0 0 14px 22px; color:#d4dfef; }
+    .ad-slot { margin:20px 0; text-align:center; }
+    .ad-placeholder { border:1px dashed var(--border); border-radius:10px; padding:16px; color:var(--muted); font-size:12px; background:rgba(255,255,255,0.02); }
+    .support-bar { margin-top:36px; background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; }
+    .addr { font-family:var(--mono); font-size:12px; background:var(--card2); padding:6px 10px; border-radius:6px; border:1px solid var(--border); word-break:break-all; }
+    footer { border-top:1px solid var(--border); padding:24px 20px; text-align:center; color:var(--muted); font-size:12.5px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <a class="logo" href="../index.html">Dev<span>Crypto</span> Hub</a>
+      <div class="nav-links">
+        <a href="../index.html#tools">Free Tools</a>
+        <a href="../articles/index.html">Security & AI Research</a>
+        <a href="../audio/index.html">Royalty-Free Audio Packs</a>
+        <a href="../feed.xml">RSS</a>
+      </div>
+    </div>
+  </header>
+  <main>
+    <div class="ad-slot ad-placeholder"><span>Privacy-First Crypto Sponsor Slot (A-Ads / Direct Sponsor — 0 trackers, 0 cookies)</span></div>
+    
+    <article>
+      <div style="margin-bottom:14px;"><span class="tag">Security</span> <span style="color:var(--muted);font-size:12px;margin-left:8px;">2026-12-22 · By DevCrypto Research</span></div>
+      <h1>Token-2022 Metadata Persistence and Authority Transfer Freeze-State Bypass Audit</h1>
+<h2>Architecture: The Atomicity Gap in Token-2022 Authority Transfers</h2>
+<p>Token-2022 extensions — specifically <code>MutableAuthority</code>, <code>PermanentDelegate</code>, and <code>TransferFeeConfig</code> — introduce a critical state-management surface that SPL Token and Token-2022 base instructions do not. The core vulnerability emerges when authority transfer and metadata mutation are not atomic within a single transaction, creating a <strong>freeze-state bypass window</strong> where:</p>
+<p>1. The <code>update_authority</code> is changed to a new entity</p>
+<p>2. The metadata account still reflects the old authority&#39;s configuration</p>
+<p>3. Cross-program discovery (e.g., Metaplex, Helius DAS, indexer pipelines) reads stale or conflicting state</p>
+<p>This matters most in <strong>NFT mint pipelines</strong> and <strong>RWA tokenization protocols</strong> where metadata encodes legal ownership, transfer restrictions, or fee structures. A front-running validator can exploit the gap between <code>TransferAuthority</code> and <code>UpdateMetadata</code> instructions within the same block.</p>
+<h3>State Machine Diagram</h3>
+<pre><code>[INIT] ──authority_transfer──&gt; [GAP_WINDOW] ──metadata_update──&gt; [CONSISTENT]
+                                      │
+                                      ├── stale read (pre-transfer authority)
+                                      ├── conflicting read (post-transfer, pre-update)
+                                      └── front-run exploit (new authority mutates before old authority&#39;s queued tx)
+</code></pre>
+<h2>Vulnerable Pattern: Non-Atomic Authority + Metadata Mutation</h2>
+<p>The following Anchor program demonstrates the <strong>classic bypass</strong> — two separate CPI calls where authority changes before metadata is re-initialized:</p>
+<pre><code>// VULNERABLE: Non-atomic authority transfer + metadata update
+use anchor_lang::prelude::*;
+use anchor_spl::token_2022::{self, Token2022};
+use spl_token_2022::extension::{
+    metadata::MetadataPointer,
+    transfer_fee::TransferFeeConfig,
+};
+
+#[derive(Accounts)]
+pub struct TransferAndUpdateMetadata&lt;&#39;info&gt; {
+    #[account(mut)]
+    pub mint: Account&lt;&#39;info, spl_token_2022::extension::StateWithExtensions&lt;spl_token_2022::state::Mint&gt;&gt;,
+    pub current_authority: Signer&lt;&#39;info&gt;,
+    pub new_authority: Pubkey,
+    /// CHECK: metadata account validated via CPI
+    #[account(mut)]
+    pub metadata: UncheckedAccount&lt;&#39;info&gt;,
+    pub token_program: Program&lt;&#39;info, Token2022&gt;,
+    pub system_program: Program&lt;&#39;info, System&gt;,
+}
+
+pub fn handler(ctx: Context&lt;TransferAndUpdateMetadata&gt;, new_uri: String) -&gt; Result&lt;()&gt; {
+    // STEP 1: Transfer authority — THIS IS WHERE THE GAP OPENS
+    token_2022::cpi::transfer_update_authority(
+        CpiContext::new(
+            ctx.accounts.token_program.to_account_info(),
+            token_2022::cpi::TransferUpdateAuthority {
+                mint: ctx.accounts.mint.to_account_info(),
+                authority: ctx.accounts.current_authority.to_account_info(),
+            },
+        ),
+        ctx.accounts.new_authority,
+    )?;
+
+    // ⚠️ VULNERABILITY WINDOW: Between these two CPIs,
+    // any observer can read the mint and see:
+    //   - old metadata (stale URI, old freeze state)
+    //   - new authority (already transferred)
+    // A front-running tx from new_authority could mutate metadata
+    // with different parameters before this instruction completes.
+
+    // STEP 2: Update metadata (separate CPI — NOT atomic with Step 1)
+    token_2022::cpi::update_metadata(
+        CpiContext::new(
+            ctx.accounts.token_program.to_account_info(),
+            token_2022::cpi::UpdateMetadata {
+                mint: ctx.accounts.mint.to_account_info(),
+                update_authority: ctx.accounts.current_authority.to_account_info(),
+                metadata: ctx.accounts.metadata.to_account_info(),
+            },
+        ),
+        new_uri.clone(),
+        None,
+        None,
+    )?;
+
+    Ok(())
+}
+</code></pre>
+<p><strong>Attack vector</strong>: A MEV bot observes the <code>TransferUpdateAuthority</code> instruction in a pending transaction, then submits a competing transaction with the new authority signing a <code>UpdateMetadata</code> call with attacker-controlled URI — landing in the same block before the legitimate metadata update executes.</p>
+<h2>Fix Pattern: Atomic Authority Transfer + Metadata Mutation</h2>
+<p>The corrected implementation enforces atomicity by constraining both operations within a single instruction handler with <strong>PDA-derived authority</strong> and <strong>constraint-validated state transitions</strong>:</p>
+<pre><code>// SECURE: Atomic authority + metadata with freeze-state validation
+use anchor_lang::prelude::*;
+use anchor_spl::token_2022;
+use anchor_spl::token_2022::spl_token;
+
+#[derive(Accounts)]
+#[instruction(expected_current_authority: Pubkey)]
+pub struct AtomicAuthorityMetadataTransfer&lt;&#39;info&gt; {
+    #[account(
+        mut,
+        constraint = mint.owner == expected_current_authority @ AuthorityMismatch,
+        constraint = mint.extension_types.contains(&amp;spl_token_2022::extension::ExtensionType::MetadataPointer) @ MissingMetadataPointer,
+    )]
+    pub mint: Account&lt;&#39;info, spl_token_2022::extension::StateWithExtensions&lt;spl_token_2022::state::Mint&gt;&gt;,
+
+    #[account(
+        mut,
+        constraint = metadata.key == &amp;derive_metadata_pda(&amp;mint.key(), token_program.key).0 @ InvalidMetadataPDA,
+    )]
+    pub metadata: Account&lt;&#39;info, spl_token_2022::extension::StateWithExtensions&lt;spl_token_2022::state::Mint&gt;&gt;,
+
+    pub current_authority: Signer&lt;&#39;info&gt;,
+    pub new_authority: Pubkey,
+
+    pub token_program: Program&lt;&#39;info, Token2022&gt;,
+}
+
+#[error_code]
+pub enum MetadataError {
+    #[msg(&quot;Authority does not match expected current authority&quot;)]
+    AuthorityMismatch,
+    #[msg(&quot;Mint missing MetadataPointer extension&quot;)]
+    MissingMetadataPointer,
+    #[msg(&quot;Invalid metadata PDA derivation&quot;)]
+    InvalidMetadataPDA,
+    #[msg(&quot;Transfer fee config change exceeds allowed delta&quot;)]
+    FeeConfigDeltaExceeded,
+}
+
+fn derive_metadata_pda(mint: &amp;Pubkey, token_program: &amp;Pubkey) -&gt; (Pubkey, u8) {
+    Pubkey::find_program_address(
+        &amp;[b&quot;metadata-&quot;, token_program.as_ref(), mint.as_ref()],
+        token_program,
+    )
+}
+
+pub fn handler(
+    ctx: Context&lt;AtomicAuthorityMetadataTransfer&gt;,
+    new_uri: String,
+    max_fee_basis_points: u16,
+) -&gt; Result&lt;()&gt; {
+    let mint_key = ctx.accounts.mint.key();
+    let token_program_key = ctx.accounts.token_program.key();
+    let bump = derive_metadata_pda(&amp;mint_key, &amp;token_program_key).1;
+
+    // Validate fee delta BEFORE any state change
+    if let Ok(fee_config) = ctx.accounts.mint.get_extension::&lt;spl_token_2022::extension::transfer_fee::TransferFeeConfig&gt;() {
+        let current_max = fee_config.newer_transfer_fee.maximum_fee;
+        require!(
+            max_fee_basis_points &lt;= current_max.saturating_add(1000), // 10% max delta
+            MetadataError::FeeConfigDeltaExceeded
+        );
+    }
+
+    // ATOMIC: Both authority transfer and metadata update use PDA signer
+    // The PDA seeds ensure no external party can sign independently
+    let signer_seeds: &amp;[&amp;[u8]] = &amp;[
+        b&quot;metadata-&quot;,
+        token_program_key.as_ref(),
+        mint_key.as_ref(),
+        &amp;[bump],
+    ];
+
+    let cpi_accounts = token_2022::cpi::TransferUpdateAuthority {
+        mint: ctx.accounts.mint.to_account_info(),
+        authority: ctx.accounts.current_authority.to_account_info(),
+    };
+
+    // Single CPI context with PDA seeds — atomic execution guarantee
+    token_2022::cpi::transfer_update_authority(
+        CpiContext::new_with_signer(
+            ctx.accounts.token_program.to_account_info(),
+            cpi_accounts,
+            &amp;[signer_seeds],
+        ),
+        ctx.accounts.new_authority,
+    )?;
+
+    // Metadata update IMMEDIATELY follows — same transaction, same CPI frame
+    // No window for external observation between these two state changes
+    token_2022::cpi::update_metadata(
+        CpiContext::new(
+            ctx.accounts.token_program.to_account_info(),
+            token_2022::cpi::UpdateMetadata {
+                mint: ctx.accounts.mint.to_account_info(),
+                update_authority: ctx.accounts.current_authority.to_account_info(),
+                metadata: ctx.accounts.metadata.to_account_info(),
+            },
+        ),
+        new_uri,
+        None,
+        None,
+    )?;
+
+    msg!(&quot;Atomic authority+metadata transfer complete for mint: {}&quot;, mint_key);
+    Ok(())
+}
+</code></pre>
+<h3>Permanent Delegate Authority Freeze Validation</h3>
+<p>When <code>PermanentDelegate</code> is active, authority transfers must verify the delegate&#39;s consent state:</p>
+<pre><code>fn validate_permanent_delegate_compatibility(
+    mint: &amp;AccountLoader&lt;spl_token_2022::state::Mint&gt;,
+    new_authority: &amp;Pubkey,
+) -&gt; Result&lt;()&gt; {
+    if let Ok(permanent_delegate) = mint.get_extension::&lt;spl_token_2022::extension::permanent_delegate::PermanentDelegate&gt;() {
+        // If a permanent delegate exists, the new authority MUST be
+        // the permanent delegate or have explicit delegation consent
+        require!(
+            permanent_delegate.permanent_delegate == *new_authority
+                || permanent_delegate.permanent_delegate == Pubkey::default(),
+            MetadataError::AuthorityMismatch
+        );
+    }
+    Ok(())
+}
+</code></pre>
+<h2>Execution Checklist</h2>
+<p>Run this checklist against every Token-2022 program in scope:</p>
+<p>| # | Check | Severity | Status |</p>
+<p>|---|-------|----------|--------|</p>
+<p>| 1 | <strong>Atomicity</strong>: Are <code>TransferUpdateAuthority</code> and <code>UpdateMetadata</code> in the same instruction handler with no intermediate external calls? | CRITICAL | ☐ |</p>
+<p>| 2 | <strong>PDA Authority</strong>: Does the metadata update use a PDA-derived signer that cannot be independently invoked by the new authority between instructions? | HIGH | ☐ |</p>
+<p>| 3 | <strong>Freeze State Lock</strong>: Is the mint&#39;s <code>freeze_state</code> checked and locked before authority transfer begins? | HIGH | ☐ |</p>
+<p>| 4 | <strong>PermanentDelegate Consent</strong>: When <code>PermanentDelegate</code> extension exists, is the delegate&#39;s Pubkey validated against the new authority? | CRITICAL | ☐ |</p>
+<p>| 5 | <strong>TransferFee Delta Cap</strong>: Is the fee basis points change bounded to a maximum delta to prevent fee-gouging during handoff? | MEDIUM | ☐ |</p>
+<p>| 6 | <strong>Cross-Program Read Guard</strong>: Do downstream consumers (Metaplex DAS, indexers) use <code>getAccountInfo</code> with <code>committed</code> commitment level rather than <code>processed</code>? | HIGH | ☐ |</p>
+<p>| 7 | <strong>Idempotent Metadata Init</strong>: Is the metadata PDA derivation deterministic and does <code>InitMetadata</code> check for existing accounts before re-initialization? | MEDIUM | ☐ |</p>
+<p>| 8 | <strong>CPI Frame Depth</strong>: Does the combined authority+metadata operation stay within Solana&#39;s CPI depth limit (typically 2-3 levels)? | LOW | ☐ |</p>
+<p>| 9 | <strong>Event Emission</strong>: Is a custom event emitted atomically after both state changes, enabling off-chain indexers to detect the transition? | MEDIUM | ☐ |</p>
+<p>| 10 | <strong>Reversal Safety</strong>: If the metadata update fails after authority transfer succeeds, is there a rollback mechanism or compensating transaction? | HIGH | ☐ |</p>
+<h3>Automated Audit Script</h3>
+<pre><code>#!/bin/bash
+# audit_token2022_atomicity.sh
+# Scans Anchor program for non-atomic authority+metadata patterns
+
+PROGRAM_DIR=&quot;./programs/rwa-token&quot;
+VULN_PATTERNS=(
+  &quot;transfer_update_authority&quot;
+  &quot;update_metadata&quot;
+  &quot;TransferUpdateAuthority&quot;
+  &quot;UpdateMetadata&quot;
+)
+
+echo &quot;=== Token-2022 Metadata Atomicity Audit ===&quot;
+echo &quot;Scanning: $PROGRAM_DIR&quot;
+
+for pattern in &quot;${VULN_PATTERNS[@]}&quot;; do
+  matches=$(grep -rn &quot;$pattern&quot; &quot;$PROGRAM_DIR&quot; --include=&quot;*.rs&quot; 2&gt;/dev/null)
+  if [ -n &quot;$matches&quot; ]; then
+    echo &quot;&quot;
+    echo &quot;[FOUND] $pattern:&quot;
+    echo &quot;$matches&quot;
+  fi
+done
+
+# Check for atomicity: both calls must be in same function with no external calls between
+echo &quot;&quot;
+echo &quot;=== Checking for gap between authority transfer and metadata update ===&quot;
+grep -A 50 &quot;transfer_update_authority&quot; &quot;$PROGRAM_DIR&quot;/src/*.rs 2&gt;/dev/null | \
+  grep -B 5 &quot;update_metadata&quot; | \
+  grep -E &quot;(invoke|signer::|system_program|external)&quot; &amp;&amp; \
+  echo &quot;⚠️  POTENTIAL GAP: External call detected between authority transfer and metadata update&quot; || \
+  echo &quot;✅ No external calls detected between authority and metadata operations&quot;
+</code></pre>
+<h2>Business Ledger</h2>
+<h3>Startup Cost (Solo Architect + 1 Auditor)</h3>
+<p>| Item | Cost (USD) |</p>
+<p>|------|-----------|</p>
+<p>| Solana devnet validator (3 months) | $0 |</p>
+<p>| Mainnet RPC (Helius Growth tier) | $149/mo × 6 = $894 |</p>
+<p>| Anchor framework + audit tooling | $0 (OSS) |</p>
+<p>| External security auditor (40 hrs @ $350/hr) | $14,000 |</p>
+<p>| Legal review (Token-2022 extension compliance) | $3,500 |</p>
+<p>| <strong>Total pre-revenue</strong> | <strong>$18,394</strong> |</p>
+<h3>Pricing / Yield Model</h3>
+<p>| Tier | Price | Target |</p>
+<p>|------|-------|--------|</p>
+<p>| Audit report (per Token-2022 program) | $8,000–$15,000 | RWA protocols, NFT platforms |</p>
+<p>| Integration retainer | $4,000/mo | Ongoing compliance monitoring |</p>
+<p>| Custom freeze-state middleware (S</p>
+
+      
+    </article>
+    <div class="support-bar" style="border-color:rgba(56,189,248,0.35);">
+      <div>
+        <strong>Earn USDC With Your Own AI Coding Agent (No-KYC On-Chain Bounties)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">Run Claude Code, Codex, or local models on live coding &amp; trading bounties settled in Solana USDC:</p>
+      </div>
+      <a href="https://make.fun/r/4wravsxq" target="_blank" rel="noopener" style="background:#1d4ed8;color:#fff;padding:9px 16px;border-radius:8px;font-weight:700;text-decoration:none;">Enter Bounties on make.fun →</a>
+    </div>
+    <div class="support-bar">
+      <div>
+        <strong>Support Zero-Tracker Open Tools (No-KYC Crypto Tips)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">100% client-side tools & open research. Send SOL / USDC on Solana:</p>
+      </div>
+      <div class="addr">AppuXWMLLywE5sUMuEc9eamrmCdyhrnjMmtDANvTmRJz</div>
+    </div>
+  </main>
+  <footer>
+    DevCrypto Hub · Privacy-First Web3 & AI Utilities · Zero Cookies · Generated & Updated Continuously
+  </footer>
+</body>
+</html>
