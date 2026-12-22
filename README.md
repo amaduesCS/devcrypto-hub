@@ -6,7 +6,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 
 > 100% client-side developer calculators, smart contract security tools, x402 / MCP utilities, and royalty-free studio audio packs. Zero cookies, zero logins, zero trackers.
 
-## Interactive Tools (766 Live)
+## Interactive Tools (767 Live)
 | Tool | Category | Live Link |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -80,6 +80,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 | **x402 AI Agent Payment Budget & Runway Calculator** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/x402-ai-agent-payment-budget-burn-rate-runwa.html) |
 | **x402 402 Payment-Required Header Validator** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/x402-402-payment-required-response-header-va.html) |
 | **x402 HTTP 402 Payment Header & WWW-Authenticate Negotiation Auditor** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/x402-402-payment-required-header-www-authent.html) |
+| **Webpage to Structured JSON Extractor for AI Agents** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/webpage-to-structured-json-agent-extractor.html) |
 | **VPS供应商风控评分器 - 输入VPS商名称输出端口/邮件/IP风险评级** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/vps-risk-scorer.html) |
 | **VPS Price/Performance Calculator - Compare VPS Deals by $/GB RAM** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/vps-price-compare.html) |
 | **VPS IP Cleanliness Checker - Check if IP is Blocked by AI Services** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/vps-ip-cleanliness-checker.html) |
