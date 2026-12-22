@@ -4,9 +4,9 @@
 
 在线站点：**https://shah-limon.github.io/devcrypto-hub/** ｜ RSS：**https://shah-limon.github.io/devcrypto-hub/feed.xml** ｜ AI 索引：**https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **612 款免费开发/链上/AI 计算器**、**793 篇实战安全与无 KYC 变现蓝图**，以及 **27 套免版权游戏音乐与音效包**。
+> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **613 款免费开发/链上/AI 计算器**、**793 篇实战安全与无 KYC 变现蓝图**，以及 **27 套免版权游戏音乐与音效包**。
 
-## 免费在线工具（已上线 612 款）
+## 免费在线工具（已上线 613 款）
 | 工具名称 | 分类 | 在线直达 |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -137,6 +137,7 @@
 | **Token-2022 Transfer Fee Calculator and Net Received Amount Tool** | `Solana` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-token-2022-transfer-fee-calculate-net.html) |
 | **Token-2022 Permanent Delegate Transfer Rule Auditor** | `Security` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-token-2022-permanent-delegate-transfe.html) |
 | **Token-2022 Metadata Extension Compatibility Validator** | `Solana` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-token-2022-metadata-extension-compati.html) |
+| **Token-2022 Extension Flag Compatibility Checker** | `Solana` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-token-2022-extension-flag-compatibili.html) |
 | **Solana Token-2022 Extension Fee Estimator & Audit Checklist** | `Solana` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-token-2022-extension-fee-calculator-a.html) |
 | **Token-2022 Extension Decoder & PDA Layout Visualizer** | `Solana` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-token-2022-extension-decoder-visualiz.html) |
 | **Solana Token-2022 Extension Cost & Fee Estimator** | `Solana` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-token-2022-extension-cost-fee-estimat.html) |
