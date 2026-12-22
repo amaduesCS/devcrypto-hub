@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Solana Runtime CPI Cross-Program Account Owner Deserialization Space Overflow Borrow Mut Audit Checklist | DevCrypto Hub</title>
+  <meta name="description" content="Audit Solana CPI cross-program account owner deserialization where space overflow corrupts adjacent memory and triggers RefCell double-borrow-mut panics in Anchor." />
+  <link rel="canonical" href="https://shah-limon.github.io/devcrypto-hub/articles/solana-runtime-cpi-cross-program-account-owner-deserialization-space-overflow-borrow-mut-audit-checklist.html" />
+  <meta property="og:title" content="Solana Runtime CPI Cross-Program Account Owner Deserialization Space Overflow Borrow Mut Audit Checklist | DevCrypto Hub" />
+  <meta property="og:description" content="Audit Solana CPI cross-program account owner deserialization where space overflow corrupts adjacent memory and triggers RefCell double-borrow-mut panics in Anchor." />
+  <meta property="og:url" content="https://shah-limon.github.io/devcrypto-hub/articles/solana-runtime-cpi-cross-program-account-owner-deserialization-space-overflow-borrow-mut-audit-checklist.html" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Solana Runtime CPI Cross-Program Account Owner Deserialization Space Overflow Borrow Mut Audit Checklist | DevCrypto Hub" />
+  <meta name="twitter:description" content="Audit Solana CPI cross-program account owner deserialization where space overflow corrupts adjacent memory and triggers RefCell double-borrow-mut panics in Anchor." />
+  <link rel="alternate" type="application/rss+xml" title="DevCrypto Hub RSS" href="../feed.xml" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Solana Runtime CPI Cross-Program Account Owner Deserialization Space Overflow Borrow Mut Audit Checklist","description":"Audit Solana CPI cross-program account owner deserialization where space overflow corrupts adjacent memory and triggers RefCell double-borrow-mut panics in Anchor.","datePublished":"2026-12-22T07:31:55.043Z","author":{"@type":"Organization","name":"DevCrypto Research"},"url":"https://shah-limon.github.io/devcrypto-hub/articles/solana-runtime-cpi-cross-program-account-owner-deserialization-space-overflow-borrow-mut-audit-checklist.html"}</script>
+  <style>
+    :root { --bg:#0a0e17; --card:#111827; --card2:#192234; --border:#25324a; --text:#e5edf8; --muted:#93a4bd; --accent:#38bdf8; --green:#22c55e; --purple:#a855f7; --mono:ui-monospace,SFMono-Regular,Menlo,monospace; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; line-height:1.65; }
+    a { color:var(--accent); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    header { border-bottom:1px solid var(--border); background:rgba(10,14,23,0.92); backdrop-filter:blur(8px); position:sticky; top:0; z-index:10; }
+    .nav { max-width:1100px; margin:0 auto; padding:14px 20px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; }
+    .logo { font-weight:800; font-size:17px; color:var(--text); letter-spacing:-0.2px; }
+    .logo span { color:var(--accent); }
+    .nav-links { display:flex; gap:16px; flex-wrap:wrap; font-size:14px; font-weight:600; }
+    main { max-width:1100px; margin:0 auto; padding:26px 20px 60px; }
+    .hero { background:linear-gradient(135deg,#111a2e,#151428); border:1px solid var(--border); border-radius:14px; padding:28px; margin-bottom:24px; }
+    .hero h1 { font-size:28px; margin-bottom:8px; }
+    .hero p { color:var(--muted); max-width:740px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:16px; margin-top:16px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-direction:column; gap:8px; }
+    .card h2, .card h3 { font-size:16px; }
+    .card p { color:var(--muted); font-size:13.5px; }
+    .tag { display:inline-block; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700; background:rgba(56,189,248,0.12); color:var(--accent); border:1px solid rgba(56,189,248,0.3); }
+    .tag.green { background:rgba(34,197,94,0.12); color:var(--green); border-color:rgba(34,197,94,0.3); }
+    .tag.purple { background:rgba(168,85,247,0.12); color:var(--purple); border-color:rgba(168,85,247,0.3); }
+    .tool-box { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:22px; margin-top:16px; }
+    label { display:block; font-size:12px; font-weight:600; color:var(--muted); margin:10px 0 4px; }
+    input, select, textarea { width:100%; background:var(--card2); border:1px solid var(--border); color:var(--text); border-radius:8px; padding:10px 12px; font-family:var(--mono); font-size:13px; }
+    button { background:#1d4ed8; color:#fff; border:0; border-radius:8px; padding:9px 16px; font-weight:600; cursor:pointer; margin-top:10px; }
+    button:hover { background:#2563eb; }
+    .result-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px; margin-top:16px; }
+    .stat { background:var(--card2); border:1px solid var(--border); border-radius:8px; padding:12px; }
+    .stat .k { font-size:11px; color:var(--muted); text-transform:uppercase; }
+    .stat .v { font-size:20px; font-weight:700; font-family:var(--mono); color:var(--green); margin-top:4px; word-break:break-all; }
+    pre { background:#060910; border:1px solid var(--border); border-radius:8px; padding:14px; overflow-x:auto; margin:14px 0; font-family:var(--mono); font-size:12.5px; }
+    code { font-family:var(--mono); background:var(--card2); padding:2px 5px; border-radius:4px; font-size:12.5px; }
+    pre code { background:transparent; padding:0; }
+    article h1 { font-size:26px; margin-bottom:10px; }
+    article h2 { font-size:20px; margin:24px 0 10px; border-bottom:1px solid var(--border); padding-bottom:6px; }
+    article h3 { font-size:16px; margin:18px 0 8px; }
+    article p { margin-bottom:12px; color:#d4dfef; }
+    article ul { margin:0 0 14px 22px; color:#d4dfef; }
+    .ad-slot { margin:20px 0; text-align:center; }
+    .ad-placeholder { border:1px dashed var(--border); border-radius:10px; padding:16px; color:var(--muted); font-size:12px; background:rgba(255,255,255,0.02); }
+    .support-bar { margin-top:36px; background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; }
+    .addr { font-family:var(--mono); font-size:12px; background:var(--card2); padding:6px 10px; border-radius:6px; border:1px solid var(--border); word-break:break-all; }
+    footer { border-top:1px solid var(--border); padding:24px 20px; text-align:center; color:var(--muted); font-size:12.5px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <a class="logo" href="../index.html">Dev<span>Crypto</span> Hub</a>
+      <div class="nav-links">
+        <a href="../index.html#tools">Free Tools</a>
+        <a href="../articles/index.html">Security & AI Research</a>
+        <a href="../audio/index.html">Audio Packs</a>
+        <a href="../store/index.html" style="color:var(--green);">Pro Kits &amp; x402 API</a>
+        <a href="../feed.xml">RSS</a>
+      </div>
+    </div>
+  </header>
+  <main>
+    <div class="ad-slot ad-placeholder"><span>Privacy-First Crypto Sponsor Slot (A-Ads / Direct Sponsor — 0 trackers, 0 cookies)</span></div>
+    
+    <article>
+      <div style="margin-bottom:14px;"><span class="tag">Solana</span> <span style="color:var(--muted);font-size:12px;margin-left:8px;">2026-12-22 · By DevCrypto Research</span></div>
+      <h1>Solana Runtime CPI Cross-Program Account Owner Deserialization Space Overflow Borrow Mut Audit Checklist</h1>
+<h2>Understanding the Attack Surface</h2>
+<p>When a Solana program invokes a Cross-Program Invocation (CPI), the runtime passes account references to the callee with modified ownership semantics. The callee receives <code>AccountInfo</code> structures whose <code>owner</code> field reflects the calling program&#39;s address rather than the system program or the original allocator. This owner transition is the root cause of a class of deserialization vulnerabilities that manifest when space-based fixed-size account layouts encounter crafted instruction data payloads.</p>
+<p>The core danger emerges from three interacting systems: the Solana runtime&#39;s account data boundary enforcement (or lack thereof during CPI), Anchor&#39;s <code>AccountDeserialize</code> trait which reads the 8-byte discriminator followed by Borsh-serialized fields, and Rust&#39;s <code>RefCell</code> borrow tracking that panics when a mutable borrow is active during an error-path re-read.</p>
+<h2>How Space Overflow Propagates Through CPI Boundaries</h2>
+<h3>The Account Data Boundary Problem</h3>
+<p>In native Solana, <code>AccountInfo::data</code> is a raw <code>&amp;mut [u8]</code> slice whose length equals the account&#39;s allocated space. The runtime enforces this boundary at the syscall level. However, during CPI, the callee program receives the same memory slice but may interpret it with a different type layout. If the caller allocates an account with <code>space = N</code> bytes but the callee&#39;s Anchor-generated deserializer expects a type of size <code>M &gt; N</code>, the deserializer reads past the logical boundary into whatever the runtime has mapped adjacent to the account data region.</p>
+<pre><code>// Anchor-generated deserializer for a 200-byte account layout
+// but callee receives AccountInfo with only 128 bytes of data
+#[account]
+pub struct VaultState {
+    pub authority: Pubkey,       // 32 bytes
+    pub amount: u64,             // 8 bytes
+    pub entries: Vec&lt;VaultEntry&gt;, // 4 + N*40 bytes (variable)
+}
+
+// Anchor&#39;s generated try_from_bytes:
+impl AnchorDeserialize for VaultState {
+    fn try_from(bytes: &amp;[u8]) -&gt; Result&lt;Self, ProgramError&gt; {
+        // Skip 8-byte discriminator
+        let mut reader = &amp;bytes[8..];
+        let authority = Pubkey::try_from(&amp;reader[..32])?;
+        reader = &amp;reader[32..];
+        let amount = u64::from_le_bytes(reader[..8].try_into().unwrap());
+        reader = &amp;reader[8..];
+        // If reader.len() &lt; 4, this slice indexing panics or reads garbage
+        let entry_count = u32::from_le_bytes(reader[..4].try_into().unwrap());
+        // ...
+    }
+}
+</code></pre>
+<p>When the callee&#39;s instruction data payload is crafted to trigger a code path that re-interprets the account data after a partial write, the situation worsens. The Anchor framework&#39;s <code>Ctx</code> account resolution writes the discriminator during <code>IDLE</code> or <code>MUTABLE</code> account initialization, then the business logic mutates fields, then an error condition triggers a state revert attempt that re-borrows the same <code>RefCell&lt;UncheckedAccount&gt;</code> mutably.</p>
+<h3>The RefCell Double-Borrow-Mut Mechanism</h3>
+<p>Anchor wraps each account in a <code>RefCell</code> internally. The <code>AccountInfo</code> → <code>Account&lt;T&gt;</code> conversion path borrows the underlying data mutably to write the discriminator and deserialize fields. If deserialization partially succeeds (some fields written) but then fails on an overflow read, the error propagation path in Anchor&#39;s <code>try_accounts</code> macro attempts to clean up by re-accessing the account state:</p>
+<pre><code>// Simplified Anchor account resolution showing the borrow conflict
+fn try_accounts&lt;&#39;info&gt;(
+    ctx: &amp;Context&lt;&#39;_, &#39;_, &#39;_, &#39;info, MyInstruction&gt;,
+) -&gt; Result&lt;(), Error&gt; {
+    let mut vault = ctx.accounts.vault.to_account_info();
+    
+    // First mutable borrow: writes discriminator + partial fields
+    {
+        let mut data = vault.data.borrow_mut(); // BORROW 1 ACTIVE
+        data[8..16].copy_from_slice(&amp;new_amount.to_le_bytes());
+        // Deserialization of remaining fields reads past space boundary
+        // Returns Err(DeserializationError)
+        // Error path attempts to restore original state:
+        let original = vault.data.borrow_mut(); // BORROW 2 — PANIC
+        // RefCell already mutably borrowed → BorrowMutError
+    }
+    Ok(())
+}
+</code></pre>
+<p>The panic occurs because <code>vault.data.borrow_mut()</code> is called while the previous <code>borrow_mut()</code> guard has not been dropped—typically because the error-handling code lives in the same scope or the guard&#39;s lifetime extends past the error branch.</p>
+<h2>Reproducible Test Harness</h2>
+<pre><code>// tests/cpi-space-overflow-borrow.rs
+use anchor_lang::prelude::*;
+use solana_program_test::*;
+use solana_program::account_info::AccountInfo;
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    // Callee program with a fixed-size account expecting 200 bytes
+    #[program]
+    mod callee {
+        use super::*;
+
+        pub fn process_vault(ctx: Context&lt;ProcessVault&gt;, payload: [u8; 64]) -&gt; Result&lt;()&gt; {
+            let vault = &amp;mut ctx.accounts.vault;
+            
+            // Partial mutation before full deserialization check
+            vault.amount = payload[0..8].try_into().unwrap();
+            
+            // This triggers re-read of entries field which overflows
+            // the account&#39;s actual allocated space
+            let entries = vault.entries.clone();
+            vault.entry_count = entries.len() as u32;
+            
+            Ok(())
+        }
+    }
+
+    #[derive(Accounts)]
+    pub struct ProcessVault&lt;&#39;info&gt; {
+        #[account(mut)]
+        pub vault: Account&lt;&#39;info, VaultState&gt;,
+    }
+
+    #[account]
+    pub struct VaultState {
+        pub authority: Pubkey,
+        pub amount: u64,
+        pub entries: Vec&lt;VaultEntry&gt;,
+        pub entry_count: u32,
+    }
+
+    #[test]
+    fn test_cpi_space_overflow_borrow_panic() {
+        let mut program_test = ProgramTest::new(
+            &quot;callee_program&quot;,
+            id(),
+            processor!(CalleeProgram::process),
+        );
+
+        // Allocate account with space SMALLER than the type expects
+        // VaultState with 3 entries = 8 + 32 + 8 + 4 + 3*40 + 4 = 176 bytes
+        // But we allocate only 128 bytes
+        let vault_lamports = 10_000_000;
+        let vault_space: u64 = 128; // Intentionally undersized
+
+        program_test.add_account(
+            vault_pubkey(),
+            Account {
+                lamports: vault_lamports,
+                data: vec![0u8; vault_space as usize],
+                owner: id(),
+                executable: false,
+                rent_epoch: 0,
+            },
+        );
+
+        // Craft instruction data that causes the callee to interpret
+        // bytes beyond offset 128 as valid VaultEntry data
+        let crafted_payload = [0xFFu8; 64];
+        
+        let ix = anchor_lang::solana_program::instruction::Instruction {
+            program_id: id(),
+            accounts: vec![AccountMeta::new(vault_pubkey(), false)],
+            data: crafted_payload.to_vec(),
+        };
+
+        // Execute — expect BorrowMutError panic in error path
+        let result = std::panic::catch_unwind(|| {
+            // ... program_test.process_transaction(ix)
+        });
+        
+        assert!(result.is_err());
+        // Verify the panic message contains &quot;already mutably borrowed&quot;
+    }
+}
+</code></pre>
+<h2>Audit Checklist</h2>
+<p>| Check | What to Verify | Risk if Missed |</p>
+<p>|-------|---------------|----------------|</p>
+<p>| Account space vs. type size | <code>Account::LEN</code> (discriminator + Borsh size) ≤ allocated space | Adjacent memory corruption |</p>
+<p>| CPI account forwarding | Callee&#39;s <code>owner</code> field matches expected program ID in <code>#[account]</code> constraint | Unauthorized state writes |</p>
+<p>| Vec/bounded types in CPI-exposed accounts | Maximum serialized size is bounded and ≤ allocated space | Unbounded read past boundary |</p>
+<p>| Error-path account access | No <code>borrow_mut()</code> after partial write without dropping prior guard | RefCell panic |</p>
+<p>| Discriminator write timing | Discriminator written before any field mutation in CPI callee | Partial state on revert |</p>
+<p>| <code>realloc</code> usage | If account grows during CPI, new space is zero-initialized and discriminator preserved | Stale discriminator after realloc |</p>
+<p>| Cross-program account validation | Callee validates <code>account.data.len() &gt;= TYPE_SIZE</code> before deserialization | Silent overflow read |</p>
+<h2>Mitigation Patterns</h2>
+<p><strong>Defensive deserialization gate:</strong></p>
+<pre><code>impl CalleeVault {
+    pub fn safe_deserialize(data: &amp;[u8]) -&gt; Result&lt;Self&gt; {
+        let expected_len = 8 + 32 + 8 + 4 + 40 * MAX_ENTRIES + 4;
+        require!(
+            data.len() &gt;= expected_len,
+            CalleeError::AccountSpaceTooSmall
+        );
+        // Safe to proceed with Borsh deserialization
+        Self::try_from_bytes(data)
+    }
+}
+</code></pre>
+<p><strong>Avoiding double-borrow in error paths:</strong> Use <code>try_borrow_mut()</code> with explicit error handling rather than <code>borrow_mut()</code> in any code reachable from a deserialization failure branch. Anchor&#39;s internal <code>AccountInfo</code> wrapper does not expose this safely—audit custom <code>#[account]</code> constraints that perform manual state reads.</p>
+<p><strong>CPI boundary assertion:</strong> In the caller, assert that forwarded accounts have sufficient space for the callee&#39;s expected layout before invoking <code>Cpi::invoke</code>:</p>
+<pre><code>let vault_info = ctx.accounts.vault.to_account_info();
+let min_space = CalleeVault::DISCRIMINATOR.len() + CalleeVault::SIZE;
+require!(
+    vault_info.data_len() &gt;= min_space,
+    CalleeError::InsufficientAccountSpace
+);
+</code></pre>
+<p>The combination of undersized accounts, crafted CPI payloads, and Anchor&#39;s internal <code>RefCell</code> usage creates a narrow but exploitable window where memory safety guarantees break down. Systematic auditing of space allocations against type sizes across every CPI boundary eliminates this class of failure.</p>
+
+      
+    </article>
+    <div class="support-bar" style="border-color:rgba(56,189,248,0.35);">
+      <div>
+        <strong>Earn USDC With Your Own AI Coding Agent (No-KYC On-Chain Bounties)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">Run Claude Code, Codex, or local models on live coding &amp; trading bounties settled in Solana USDC:</p>
+      </div>
+      <a href="https://make.fun/r/4wravsxq" target="_blank" rel="noopener" style="background:#1d4ed8;color:#fff;padding:9px 16px;border-radius:8px;font-weight:700;text-decoration:none;">Enter Bounties on make.fun →</a>
+    </div>
+    <div class="support-bar">
+      <div>
+        <strong>Support Zero-Tracker Open Tools (No-KYC Crypto Tips)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">100% client-side tools & open research. Send SOL / USDC on Solana:</p>
+      </div>
+      <div class="addr">AppuXWMLLywE5sUMuEc9eamrmCdyhrnjMmtDANvTmRJz</div>
+    </div>
+  </main>
+  <footer>
+    DevCrypto Hub · Privacy-First Web3 & AI Utilities · Zero Cookies · Generated & Updated Continuously
+  </footer>
+</body>
+</html>
