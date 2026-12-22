@@ -4,9 +4,9 @@
 
 라이브 사이트: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah-limon.github.io/devcrypto-hub/feed.xml** | AI 인덱스: **https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% 브라우저 로컬 실행 · 로그인/쿠키 없음. **637개 개발자 유틸리티**, **820개 보안·AI 수익화 가이드**, **28개 로열티 프리 오디오 팩** 무료 제공.
+> 100% 브라우저 로컬 실행 · 로그인/쿠키 없음. **638개 개발자 유틸리티**, **820개 보안·AI 수익화 가이드**, **28개 로열티 프리 오디오 팩** 무료 제공.
 
-## 무료 온라인 도구 (637개 라이브)
+## 무료 온라인 도구 (638개 라이브)
 - **[Solana Lamports, SOL & Priority Fee Calculator](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html)** (`Solana`) — Convert SOL to Lamports, estimate Solana compute unit priority fees in micro-lamports, and calculate USD cost instantly.
 - **[EVM Wei / Gwei / ETH & Gas Cost Calculator](https://shah-limon.github.io/devcrypto-hub/tools/evm-gas-calculator.html)** (`EVM / Solidity`) — Convert Wei, Gwei, and ETH accurately and estimate EIP-1559 Ethereum, Base, and Arbitrum transaction gas costs.
 - **[DeFi Impermanent Loss & APY/APR Compounding Calculator](https://shah-limon.github.io/devcrypto-hub/tools/defi-il-calculator.html)** (`DeFi Math`) — Simulate Uniswap v2/v3 / Raydium 50-50 liquidity pool impermanent loss vs HODL and compute exact daily compounding APY.
@@ -36,6 +36,7 @@
 - **[x402 HTTP 402 Payment-Required Header Validator & AI Agent Billing Simulator](https://shah-limon.github.io/devcrypto-hub/tools/x402-http-402-payment-required-header-valida.html)** (`AI Agents`) — Validate x402 payment-required response headers, decode USDC/SOL pricing, and simulate AI agent billing flows entirely client-side.
 - **[x402 HTTP 402 Payment Required Header & Agent Billing Retry Audit](https://shah-limon.github.io/devcrypto-hub/tools/x402-http-402-payment-required-header-retry-.html)** (`AI Agents`) — Audit x402 HTTP 402 payment-required challenges, WWW-Authenticate/payment header parsing, retry loops, and per-request agent billing reconciliation entirely in-browser.
 - **[x402 HTTP 402 Payment-Required Parser & Agent Budget Checker](https://shah-limon.github.io/devcrypto-hub/tools/x402-http-402-payment-required-header-parser.html)** (`AI Agents`) — Decode x402 Payment-Required headers, verify price, asset, network, and payee fields, and check them against an AI agent's per-request and per-session budget before signing.
+- **[x402 HTTP 402 Payment Required Header Parser & Tester](https://shah-limon.github.io/devcrypto-hub/tools/x402-http-402-payment-required-header-parser-zf2.html)** (`AI Agents`) — Parse, validate, and test x402 HTTP 402 payment-required headers with interactive diagnostics for AI agent API billing, supporting base64 payment payloads, EIP-712 structured data, and Solana payment proofs.
 - **[x402 HTTP 402 Payment-Required Header Parser & Amount Unit Audit](https://shah-limon.github.io/devcrypto-hub/tools/x402-http-402-payment-required-header-parser-ryx.html)** (`DevTools`) — Parse and validate x402 HTTP 402 Payment-Required headers client-side, decode base64 payment requirements, normalize token amounts and atomic units, and flag scheme, network, recipient, and pricing mismatches before an agent pays.
 - **[x402 HTTP 402 Payment-Required Header Parser & Agent Billing Audit](https://shah-limon.github.io/devcrypto-hub/tools/x402-http-402-payment-required-header-parser-idm.html)** (`AI Agents`) — Parse x402 HTTP 402 Payment-Required headers client-side to validate payment requirements, detect malformed or exploitable billing configs, and audit AI agent per-request payment terms.
 - **[x402 HTTP 402 Payment Required Header Parser & AI Agent Billing Audit](https://shah-limon.github.io/devcrypto-hub/tools/x402-http-402-payment-required-header-parser-cfr.html)** (`AI Agents`) — Parse and validate x402 HTTP 402 Payment Required payment offer headers, verify amount, asset, recipient, network, and expiry fields, and flag billing risks before an AI agent pays.

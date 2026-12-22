@@ -4,9 +4,9 @@
 
 在线站点：**https://shah-limon.github.io/devcrypto-hub/** ｜ RSS：**https://shah-limon.github.io/devcrypto-hub/feed.xml** ｜ AI 索引：**https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **637 款免费开发/链上/AI 计算器**、**820 篇实战安全与无 KYC 变现蓝图**，以及 **28 套免版权游戏音乐与音效包**。
+> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **638 款免费开发/链上/AI 计算器**、**820 篇实战安全与无 KYC 变现蓝图**，以及 **28 套免版权游戏音乐与音效包**。
 
-## 免费在线工具（已上线 637 款）
+## 免费在线工具（已上线 638 款）
 | 工具名称 | 分类 | 在线直达 |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -38,6 +38,7 @@
 | **x402 HTTP 402 Payment-Required Header Validator & AI Agent Billing Simulator** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/x402-http-402-payment-required-header-valida.html) |
 | **x402 HTTP 402 Payment Required Header & Agent Billing Retry Audit** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/x402-http-402-payment-required-header-retry-.html) |
 | **x402 HTTP 402 Payment-Required Parser & Agent Budget Checker** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/x402-http-402-payment-required-header-parser.html) |
+| **x402 HTTP 402 Payment Required Header Parser & Tester** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/x402-http-402-payment-required-header-parser-zf2.html) |
 | **x402 HTTP 402 Payment-Required Header Parser & Amount Unit Audit** | `DevTools` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/x402-http-402-payment-required-header-parser-ryx.html) |
 | **x402 HTTP 402 Payment-Required Header Parser & Agent Billing Audit** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/x402-http-402-payment-required-header-parser-idm.html) |
 | **x402 HTTP 402 Payment Required Header Parser & AI Agent Billing Audit** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/x402-http-402-payment-required-header-parser-cfr.html) |
