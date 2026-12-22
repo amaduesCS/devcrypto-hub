@@ -4,9 +4,9 @@
 
 라이브 사이트: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah-limon.github.io/devcrypto-hub/feed.xml** | AI 인덱스: **https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% 브라우저 로컬 실행 · 로그인/쿠키 없음. **591개 개발자 유틸리티**, **772개 보안·AI 수익화 가이드**, **27개 로열티 프리 오디오 팩** 무료 제공.
+> 100% 브라우저 로컬 실행 · 로그인/쿠키 없음. **592개 개발자 유틸리티**, **772개 보안·AI 수익화 가이드**, **27개 로열티 프리 오디오 팩** 무료 제공.
 
-## 무료 온라인 도구 (591개 라이브)
+## 무료 온라인 도구 (592개 라이브)
 - **[Solana Lamports, SOL & Priority Fee Calculator](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html)** (`Solana`) — Convert SOL to Lamports, estimate Solana compute unit priority fees in micro-lamports, and calculate USD cost instantly.
 - **[EVM Wei / Gwei / ETH & Gas Cost Calculator](https://shah-limon.github.io/devcrypto-hub/tools/evm-gas-calculator.html)** (`EVM / Solidity`) — Convert Wei, Gwei, and ETH accurately and estimate EIP-1559 Ethereum, Base, and Arbitrum transaction gas costs.
 - **[DeFi Impermanent Loss & APY/APR Compounding Calculator](https://shah-limon.github.io/devcrypto-hub/tools/defi-il-calculator.html)** (`DeFi Math`) — Simulate Uniswap v2/v3 / Raydium 50-50 liquidity pool impermanent loss vs HODL and compute exact daily compounding APY.
@@ -307,6 +307,7 @@
 - **[Nostr DM Crypto Compatibility Checker (NIP-04 vs NIP-44 vs NIP-17)](https://shah-limon.github.io/devcrypto-hub/tools/nostr-nip04-nip44-dm-crypto-compatibility-ch.html)** (`DevTools`) — Client-side checker that validates Nostr direct-message payloads against NIP-04, NIP-44, and NIP-17 gift-wrap rules and reports interoperability gaps.
 - **[Nostr NIP-04/NIP-44 DM Crypto Debugger (Client-Side)](https://shah-limon.github.io/devcrypto-hub/tools/nostr-nip04-nip44-dm-crypto-client-side.html)** (`Nostr`) — Decrypt, encrypt, and audit Nostr direct messages locally for NIP-04 and NIP-44 compatibility without a backend.
 - **[Nostr NIP-04/NIP-44 DM Ciphertext Inspector (Client-Side)](https://shah-limon.github.io/devcrypto-hub/tools/nostr-nip04-nip44-dm-ciphertext-inspector-cl.html)** (`DevTools`) — Decrypt, validate, and inspect Nostr NIP-04 and NIP-44 direct-message events entirely in your browser with no backend, no key upload, and no network calls.
+- **[Nostr Event ID, Signature & Relay Filter Verification Audit](https://shah-limon.github.io/devcrypto-hub/tools/nostr-nip01-nip19-nip21-event-signature-id-v.html)** (`Security`) — Verify Nostr event IDs, Schnorr signatures, and relay filter semantics offline to catch forged events, tag parsing mismatches, and subscription scope bugs.
 - **[Nostr Event Signature & Canonical Serialization Debugger](https://shah-limon.github.io/devcrypto-hub/tools/nostr-nip01-event-signature-verification-can.html)** (`DevTools`) — Verify Nostr NIP-01 event signatures, check canonical [id, pubkey, created_at, kind, tags, content] serialization, and catch relay-rejected event formatting errors entirely client-side.
 - **[Nostr Event Signature Verifier & NIP-04/NIP-44 Decryptor](https://shah-limon.github.io/devcrypto-hub/tools/nostr-nip-04-nip-44-event-signature-verify-d.html)** (`Security`) — Verify Nostr event Schnorr signatures (NIP-01), validate event IDs, and decrypt NIP-04/NIP-44 direct messages entirely client-side with no backend.
 - **[Nostr Lightning Zero-KYC Creator Payout Split Simulator](https://shah-limon.github.io/devcrypto-hub/tools/nostr-lightning-zero-kyc-creator-payout-spli.html)** (`DevTools`) — Simulate multi-recipient Lightning payout splits with zap receipts, routing fee drag, and dust-threshold consolidation for zero-KYC creator stacks.
