@@ -6,7 +6,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 
 > 100% client-side developer calculators, smart contract security tools, x402 / MCP utilities, and royalty-free studio audio packs. Zero cookies, zero logins, zero trackers.
 
-## Interactive Tools (820 Live)
+## Interactive Tools (821 Live)
 | Tool | Category | Live Link |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -795,6 +795,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 | **AI Agent Refusal Fallback Chain Builder & Cost Estimator** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/ai-agent-refusal-fallback-chain-builder.html) |
 | **AI Agent Prompt Injection Tester & Vulnerability Scanner** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/ai-agent-prompt-injection-tester.html) |
 | **AI Agent Marketplace Simulator** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/ai-agent-marketplace-sim.html) |
+| **AI Agent KV Cache VRAM & Cost-Per-Request Calculator** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/ai-agent-kv-cache-cost-per-request-calculator.html) |
 | **AI Agent Inference Cost-Per-Task & Token Budget Optimizer** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/ai-agent-inference-cost-per-task-token-budge.html) |
 | **AI Agent Guardrail Violation Risk Scorer & Compliance Gap Analyzer** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/ai-agent-guardrail-violation-risk-scorer.html) |
 | **AI Agent Guardrail Test Suite Generator – Instant Edge-Case Coverage** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/ai-agent-guardrail-test-suite-generator.html) |

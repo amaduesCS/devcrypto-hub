@@ -4,9 +4,9 @@
 
 在线站点：**https://shah-limon.github.io/devcrypto-hub/** ｜ RSS：**https://shah-limon.github.io/devcrypto-hub/feed.xml** ｜ AI 索引：**https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **820 款免费开发/链上/AI 计算器**、**1081 篇实战安全与无 KYC 变现蓝图**，以及 **49 套免版权游戏音乐与音效包**。
+> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **821 款免费开发/链上/AI 计算器**、**1081 篇实战安全与无 KYC 变现蓝图**，以及 **49 套免版权游戏音乐与音效包**。
 
-## 免费在线工具（已上线 820 款）
+## 免费在线工具（已上线 821 款）
 | 工具名称 | 分类 | 在线直达 |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -795,6 +795,7 @@
 | **AI Agent Refusal Fallback Chain Builder & Cost Estimator** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/ai-agent-refusal-fallback-chain-builder.html) |
 | **AI Agent Prompt Injection Tester & Vulnerability Scanner** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/ai-agent-prompt-injection-tester.html) |
 | **AI Agent Marketplace Simulator** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/ai-agent-marketplace-sim.html) |
+| **AI Agent KV Cache VRAM & Cost-Per-Request Calculator** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/ai-agent-kv-cache-cost-per-request-calculator.html) |
 | **AI Agent Inference Cost-Per-Task & Token Budget Optimizer** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/ai-agent-inference-cost-per-task-token-budge.html) |
 | **AI Agent Guardrail Violation Risk Scorer & Compliance Gap Analyzer** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/ai-agent-guardrail-violation-risk-scorer.html) |
 | **AI Agent Guardrail Test Suite Generator – Instant Edge-Case Coverage** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/ai-agent-guardrail-test-suite-generator.html) |

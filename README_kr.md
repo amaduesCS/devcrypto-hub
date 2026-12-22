@@ -4,9 +4,9 @@
 
 라이브 사이트: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah-limon.github.io/devcrypto-hub/feed.xml** | AI 인덱스: **https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% 브라우저 로컬 실행 · 로그인/쿠키 없음. **820개 개발자 유틸리티**, **1081개 보안·AI 수익화 가이드**, **49개 로열티 프리 오디오 팩** 무료 제공.
+> 100% 브라우저 로컬 실행 · 로그인/쿠키 없음. **821개 개발자 유틸리티**, **1081개 보안·AI 수익화 가이드**, **49개 로열티 프리 오디오 팩** 무료 제공.
 
-## 무료 온라인 도구 (820개 라이브)
+## 무료 온라인 도구 (821개 라이브)
 - **[Solana Lamports, SOL & Priority Fee Calculator](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html)** (`Solana`) — Convert SOL to Lamports, estimate Solana compute unit priority fees in micro-lamports, and calculate USD cost instantly.
 - **[EVM Wei / Gwei / ETH & Gas Cost Calculator](https://shah-limon.github.io/devcrypto-hub/tools/evm-gas-calculator.html)** (`EVM / Solidity`) — Convert Wei, Gwei, and ETH accurately and estimate EIP-1559 Ethereum, Base, and Arbitrum transaction gas costs.
 - **[DeFi Impermanent Loss & APY/APR Compounding Calculator](https://shah-limon.github.io/devcrypto-hub/tools/defi-il-calculator.html)** (`DeFi Math`) — Simulate Uniswap v2/v3 / Raydium 50-50 liquidity pool impermanent loss vs HODL and compute exact daily compounding APY.
@@ -793,6 +793,7 @@
 - **[AI Agent Refusal Fallback Chain Builder & Cost Estimator](https://shah-limon.github.io/devcrypto-hub/tools/ai-agent-refusal-fallback-chain-builder.html)** (`AI Agents`) — Visually design multi-model fallback chains for AI agent refusals, estimate per-request cost at scale, and export production-ready JSON config — free, client-side, no signup.
 - **[AI Agent Prompt Injection Tester & Vulnerability Scanner](https://shah-limon.github.io/devcrypto-hub/tools/ai-agent-prompt-injection-tester.html)** (`AI Agents`) — Test your AI agent against 40+ prompt injection attacks and get a detailed vulnerability report with fixes.
 - **[AI Agent Marketplace Simulator](https://shah-limon.github.io/devcrypto-hub/tools/ai-agent-marketplace-sim.html)** (`AI Agents`) — Simulate trading between AI agents with client-side logic
+- **[AI Agent KV Cache VRAM & Cost-Per-Request Calculator](https://shah-limon.github.io/devcrypto-hub/tools/ai-agent-kv-cache-cost-per-request-calculator.html)** (`AI Agents`) — Calculate KV cache VRAM usage, cost-per-request inflation, and context-length breakeven points for any LLM to optimize your AI agent memory costs.
 - **[AI Agent Inference Cost-Per-Task & Token Budget Optimizer](https://shah-limon.github.io/devcrypto-hub/tools/ai-agent-inference-cost-per-task-token-budge.html)** (`AI Agents`) — Calculate the total cost-per-task and optimal token allocation across model tiers (GPT-4o, Claude 3.5 Sonnet, Llama 3, Gemini) for AI agents, including x402 pay-per-call budgeting and retry overhead.
 - **[AI Agent Guardrail Violation Risk Scorer & Compliance Gap Analyzer](https://shah-limon.github.io/devcrypto-hub/tools/ai-agent-guardrail-violation-risk-scorer.html)** (`AI Agents`) — Score your AI agent's guardrail coverage against 40+ real-world violation scenarios, identify compliance gaps, and generate a remediation priority matrix — free, instant, no signup.
 - **[AI Agent Guardrail Test Suite Generator – Instant Edge-Case Coverage](https://shah-limon.github.io/devcrypto-hub/tools/ai-agent-guardrail-test-suite-generator.html)** (`AI Agents`) — Paste your AI agent system prompt and instantly generate a comprehensive test suite of prompt injection attacks, edge cases, and refusal scenarios to validate guardrails before deployment.
