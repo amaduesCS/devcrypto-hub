@@ -4,9 +4,9 @@
 
 在线站点：**https://shah-limon.github.io/devcrypto-hub/** ｜ RSS：**https://shah-limon.github.io/devcrypto-hub/feed.xml** ｜ AI 索引：**https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **561 款免费开发/链上/AI 计算器**、**744 篇实战安全与无 KYC 变现蓝图**，以及 **26 套免版权游戏音乐与音效包**。
+> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **562 款免费开发/链上/AI 计算器**、**744 篇实战安全与无 KYC 变现蓝图**，以及 **26 套免版权游戏音乐与音效包**。
 
-## 免费在线工具（已上线 561 款）
+## 免费在线工具（已上线 562 款）
 | 工具名称 | 分类 | 在线直达 |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -501,6 +501,7 @@
 | **EIP-712 TypedData JSON Schema Validator & Security Auditor** | `EVM / Security` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/eip712-typed-data-validator.html) |
 | **EIP-712 Domain Separator Collision Risk Analyzer** | `Security` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/eip712-signature-replay-domain-separator-ris.html) |
 | **EIP-191 Personal Sign Message Builder & Verifier** | `EVM` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/eip191-personal-sign-payload-builder.html) |
+| **EIP-7702 Delegation & Initcode + ERC-4337 UserOp Calldata Audit** | `EVM` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/eip-7702-delegation-initcode-erc4337-userop-.html) |
 | **EIP-7702 Delegation Designator & 7702 Auth Tuple Decoder** | `EVM` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/eip-7702-delegation-designator-calldata-deco.html) |
 | **EIP-7702 Delegation Code Verification & ERC-4337 Audit Tool** | `EVM` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/eip-7702-delegation-code-verification-erc433.html) |
 | **EIP-7702 Delegation & Calldata Sanity Checker** | `EVM` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/eip-7702-delegation-calldata-sanity-checker.html) |

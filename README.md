@@ -6,7 +6,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 
 > 100% client-side developer calculators, smart contract security tools, x402 / MCP utilities, and royalty-free studio audio packs. Zero cookies, zero logins, zero trackers.
 
-## Interactive Tools (561 Live)
+## Interactive Tools (562 Live)
 | Tool | Category | Live Link |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -501,6 +501,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 | **EIP-712 TypedData JSON Schema Validator & Security Auditor** | `EVM / Security` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/eip712-typed-data-validator.html) |
 | **EIP-712 Domain Separator Collision Risk Analyzer** | `Security` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/eip712-signature-replay-domain-separator-ris.html) |
 | **EIP-191 Personal Sign Message Builder & Verifier** | `EVM` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/eip191-personal-sign-payload-builder.html) |
+| **EIP-7702 Delegation & Initcode + ERC-4337 UserOp Calldata Audit** | `EVM` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/eip-7702-delegation-initcode-erc4337-userop-.html) |
 | **EIP-7702 Delegation Designator & 7702 Auth Tuple Decoder** | `EVM` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/eip-7702-delegation-designator-calldata-deco.html) |
 | **EIP-7702 Delegation Code Verification & ERC-4337 Audit Tool** | `EVM` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/eip-7702-delegation-code-verification-erc433.html) |
 | **EIP-7702 Delegation & Calldata Sanity Checker** | `EVM` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/eip-7702-delegation-calldata-sanity-checker.html) |
