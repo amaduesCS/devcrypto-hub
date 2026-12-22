@@ -4,9 +4,9 @@
 
 라이브 사이트: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah-limon.github.io/devcrypto-hub/feed.xml** | AI 인덱스: **https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% 브라우저 로컬 실행 · 로그인/쿠키 없음. **813개 개발자 유틸리티**, **1064개 보안·AI 수익화 가이드**, **45개 로열티 프리 오디오 팩** 무료 제공.
+> 100% 브라우저 로컬 실행 · 로그인/쿠키 없음. **814개 개발자 유틸리티**, **1064개 보안·AI 수익화 가이드**, **45개 로열티 프리 오디오 팩** 무료 제공.
 
-## 무료 온라인 도구 (813개 라이브)
+## 무료 온라인 도구 (814개 라이브)
 - **[Solana Lamports, SOL & Priority Fee Calculator](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html)** (`Solana`) — Convert SOL to Lamports, estimate Solana compute unit priority fees in micro-lamports, and calculate USD cost instantly.
 - **[EVM Wei / Gwei / ETH & Gas Cost Calculator](https://shah-limon.github.io/devcrypto-hub/tools/evm-gas-calculator.html)** (`EVM / Solidity`) — Convert Wei, Gwei, and ETH accurately and estimate EIP-1559 Ethereum, Base, and Arbitrum transaction gas costs.
 - **[DeFi Impermanent Loss & APY/APR Compounding Calculator](https://shah-limon.github.io/devcrypto-hub/tools/defi-il-calculator.html)** (`DeFi Math`) — Simulate Uniswap v2/v3 / Raydium 50-50 liquidity pool impermanent loss vs HODL and compute exact daily compounding APY.
@@ -781,6 +781,7 @@
 - **[AI Agent Refusal Switch Cost Calculator](https://shah-limon.github.io/devcrypto-hub/tools/ai-agent-refusal-switch-cost-calculator.html)** (`AI Agents`) — Calculate the cost savings and reliability impact of switching AI models when refusals occur, with real-time pricing comparison.
 - **[AI Agent Refusal Pattern Analyzer & Fallback Config Generator](https://shah-limon.github.io/devcrypto-hub/tools/ai-agent-refusal-pattern-analyzer.html)** (`AI Agents`) — Analyze Claude/GPT conversation logs to detect refusal triggers and generate a fallback router config for the open-source 'unrefuse' plugin.
 - **[AI Agent Refusal Fallback Router Config Generator](https://shah-limon.github.io/devcrypto-hub/tools/ai-agent-refusal-fallback-router-config-generato.html)** (`AI Agents`) — Generate a ready-to-use router configuration that automatically switches LLM providers when refusals occur, minimizing downtime and cost.
+- **[AI Agent Refusal Fallback Plugin Config Generator](https://shah-limon.github.io/devcrypto-hub/tools/ai-agent-refusal-fallback-plugin-config-generato.html)** (`AI Agents`) — Generate ready-to-use configuration files for refusal-switching plugins like unrefuse, with cost and latency estimates.
 - **[AI Agent Refusal Fallback Cost Optimizer](https://shah-limon.github.io/devcrypto-hub/tools/ai-agent-refusal-fallback-cost-optimizer.html)** (`AI Agents`) — Calculate the cost impact of switching models on refusal and optimize your fallback strategy for AI agents.
 - **[AI Agent Refusal Fallback Cost Calculator](https://shah-limon.github.io/devcrypto-hub/tools/ai-agent-refusal-fallback-cost-calculator.html)** (`AI Agents`) — Calculate the cost savings of implementing an automatic fallback system when AI agents refuse requests, comparing multiple LLM providers.
 - **[AI Agent Refusal Fallback Chain Builder & Cost Estimator](https://shah-limon.github.io/devcrypto-hub/tools/ai-agent-refusal-fallback-chain-builder.html)** (`AI Agents`) — Visually design multi-model fallback chains for AI agent refusals, estimate per-request cost at scale, and export production-ready JSON config — free, client-side, no signup.
