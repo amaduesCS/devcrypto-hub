@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Solana CPI Realloc Stale Lamport Balance: Borrow-Mut Rent Reclaim Audit | DevCrypto Hub</title>
+  <meta name="description" content="Audit Solana CPI realloc stale lamport bugs—how cached AccountInfo balances survive realloc across CPI boundaries and verification patterns to prevent silent lamport drain." />
+  <link rel="canonical" href="https://shah-limon.github.io/devcrypto-hub/articles/solana-runtime-cpi-caller-account-realloc-stale-lamport-balance-borrow-mut-rent-reclaim-audit.html" />
+  <meta property="og:title" content="Solana CPI Realloc Stale Lamport Balance: Borrow-Mut Rent Reclaim Audit | DevCrypto Hub" />
+  <meta property="og:description" content="Audit Solana CPI realloc stale lamport bugs—how cached AccountInfo balances survive realloc across CPI boundaries and verification patterns to prevent silent lamport drain." />
+  <meta property="og:url" content="https://shah-limon.github.io/devcrypto-hub/articles/solana-runtime-cpi-caller-account-realloc-stale-lamport-balance-borrow-mut-rent-reclaim-audit.html" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Solana CPI Realloc Stale Lamport Balance: Borrow-Mut Rent Reclaim Audit | DevCrypto Hub" />
+  <meta name="twitter:description" content="Audit Solana CPI realloc stale lamport bugs—how cached AccountInfo balances survive realloc across CPI boundaries and verification patterns to prevent silent lamport drain." />
+  <link rel="alternate" type="application/rss+xml" title="DevCrypto Hub RSS" href="../feed.xml" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Solana CPI Realloc Stale Lamport Balance: Borrow-Mut Rent Reclaim Audit","description":"Audit Solana CPI realloc stale lamport bugs—how cached AccountInfo balances survive realloc across CPI boundaries and verification patterns to prevent silent lamport drain.","datePublished":"2026-12-22T19:57:21.721Z","author":{"@type":"Organization","name":"DevCrypto Research"},"url":"https://shah-limon.github.io/devcrypto-hub/articles/solana-runtime-cpi-caller-account-realloc-stale-lamport-balance-borrow-mut-rent-reclaim-audit.html"}</script>
+  <style>
+    :root { --bg:#0a0e17; --card:#111827; --card2:#192234; --border:#25324a; --text:#e5edf8; --muted:#93a4bd; --accent:#38bdf8; --green:#22c55e; --purple:#a855f7; --mono:ui-monospace,SFMono-Regular,Menlo,monospace; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; line-height:1.65; }
+    a { color:var(--accent); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    header { border-bottom:1px solid var(--border); background:rgba(10,14,23,0.92); backdrop-filter:blur(8px); position:sticky; top:0; z-index:10; }
+    .nav { max-width:1100px; margin:0 auto; padding:14px 20px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; }
+    .logo { font-weight:800; font-size:17px; color:var(--text); letter-spacing:-0.2px; }
+    .logo span { color:var(--accent); }
+    .nav-links { display:flex; gap:16px; flex-wrap:wrap; font-size:14px; font-weight:600; }
+    main { max-width:1100px; margin:0 auto; padding:26px 20px 60px; }
+    .hero { background:linear-gradient(135deg,#111a2e,#151428); border:1px solid var(--border); border-radius:14px; padding:28px; margin-bottom:24px; }
+    .hero h1 { font-size:28px; margin-bottom:8px; }
+    .hero p { color:var(--muted); max-width:740px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:16px; margin-top:16px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-direction:column; gap:8px; }
+    .card h2, .card h3 { font-size:16px; }
+    .card p { color:var(--muted); font-size:13.5px; }
+    .tag { display:inline-block; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700; background:rgba(56,189,248,0.12); color:var(--accent); border:1px solid rgba(56,189,248,0.3); }
+    .tag.green { background:rgba(34,197,94,0.12); color:var(--green); border-color:rgba(34,197,94,0.3); }
+    .tag.purple { background:rgba(168,85,247,0.12); color:var(--purple); border-color:rgba(168,85,247,0.3); }
+    .tool-box { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:22px; margin-top:16px; }
+    label { display:block; font-size:12px; font-weight:600; color:var(--muted); margin:10px 0 4px; }
+    input, select, textarea { width:100%; background:var(--card2); border:1px solid var(--border); color:var(--text); border-radius:8px; padding:10px 12px; font-family:var(--mono); font-size:13px; }
+    button { background:#1d4ed8; color:#fff; border:0; border-radius:8px; padding:9px 16px; font-weight:600; cursor:pointer; margin-top:10px; }
+    button:hover { background:#2563eb; }
+    .result-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px; margin-top:16px; }
+    .stat { background:var(--card2); border:1px solid var(--border); border-radius:8px; padding:12px; }
+    .stat .k { font-size:11px; color:var(--muted); text-transform:uppercase; }
+    .stat .v { font-size:20px; font-weight:700; font-family:var(--mono); color:var(--green); margin-top:4px; word-break:break-all; }
+    pre { background:#060910; border:1px solid var(--border); border-radius:8px; padding:14px; overflow-x:auto; margin:14px 0; font-family:var(--mono); font-size:12.5px; }
+    code { font-family:var(--mono); background:var(--card2); padding:2px 5px; border-radius:4px; font-size:12.5px; }
+    pre code { background:transparent; padding:0; }
+    article h1 { font-size:26px; margin-bottom:10px; }
+    article h2 { font-size:20px; margin:24px 0 10px; border-bottom:1px solid var(--border); padding-bottom:6px; }
+    article h3 { font-size:16px; margin:18px 0 8px; }
+    article p { margin-bottom:12px; color:#d4dfef; }
+    article ul { margin:0 0 14px 22px; color:#d4dfef; }
+    .ad-slot { margin:20px 0; text-align:center; }
+    .ad-placeholder { border:1px dashed var(--border); border-radius:10px; padding:16px; color:var(--muted); font-size:12px; background:rgba(255,255,255,0.02); }
+    .support-bar { margin-top:36px; background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; }
+    .addr { font-family:var(--mono); font-size:12px; background:var(--card2); padding:6px 10px; border-radius:6px; border:1px solid var(--border); word-break:break-all; }
+    footer { border-top:1px solid var(--border); padding:24px 20px; text-align:center; color:var(--muted); font-size:12.5px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <a class="logo" href="../index.html">Dev<span>Crypto</span> Hub</a>
+      <div class="nav-links">
+        <a href="../games/index.html" style="color:#f472b6;">🎮 Arcade Games</a>
+        <a href="../index.html#tools">Free Tools</a>
+        <a href="../articles/index.html">Security & AI Research</a>
+        <a href="../audio/index.html">Audio Packs</a>
+        <a href="../store/index.html" style="color:var(--green);">Pro Kits &amp; x402 API</a>
+        <a href="../feed.xml">RSS</a>
+      </div>
+    </div>
+  </header>
+  <main>
+    <div class="ad-slot ad-placeholder"><span>Privacy-First Crypto Sponsor Slot (A-Ads / Direct Sponsor — 0 trackers, 0 cookies)</span></div>
+    
+    <article>
+      <div style="margin-bottom:14px;"><span class="tag">Solana</span> <span style="color:var(--muted);font-size:12px;margin-left:8px;">2026-12-22 · By DevCrypto Research</span></div>
+      <h1>Solana CPI Realloc Stale Lamport Balance: Borrow-Mut Rent Reclaim Audit</h1>
+<h2>The Core Problem: Cached Lamport Balance Survives Realloc Across CPI</h2>
+<p>When a Solana program calls <code>try_borrow_mut_lamports()</code> or directly accesses <code>account.lamports()</code> inside a CPI invocation, the runtime provides an <code>AccountInfo</code> whose <code>lamports</code> field reflects the balance <strong>at the time the account was deserialized into the instruction context</strong>. If the callee reallocates that account—shrinking it and reclaiming rent—the caller&#39;s in-memory <code>AccountInfo</code> retains the <strong>pre-realloc lamport value</strong> after the CPI returns.</p>
+<p>This is not a bug in the runtime. It is the expected behavior: the caller holds a stack-allocated copy of account metadata. The on-chain lamport delta is only reconciled when the runtime re-validates all writable accounts at the end of the transaction. But if your program logic uses the stale balance for access control, fee calculation, or withdrawal limits <strong>between the CPI return and transaction finalization</strong>, you have a silent drain vector.</p>
+<h2>How the Stale Balance Persists: AccountInfo Field Lifetime</h2>
+<pre><code>┌─────────────────────────────────────────────────────────────────┐
+│  TRANSACTION EXECUTION TIMELINE                                  │
+├─────────────────────────────────────────────────────────────────┤
+│                                                                  │
+│  1. Runtime deserializes accounts → AccountInfo { lamports: L₀ }│
+│  2. Caller program logic executes                               │
+│  3. Caller invokes CPI (callee has write access to account)     │
+│  4. Callee calls realloc(account, new_len, ReallocFlag::...)    │
+│     → on-chain lamports updated: L₀ → L₁ (rent reclaim)        │
+│     → on-chain data_len updated                                  │
+│  5. CPI returns to caller                                        │
+│  6. Caller&#39;s AccountInfo.lamports STILL == L₀  ← STALE         │
+│  7. Caller uses L₀ for balance check / withdrawal logic         │
+│  8. Runtime re-validates writable accounts at tx end            │
+│     → detects lamport change, but damage may already be done    │
+│                                                                  │
+└─────────────────────────────────────────────────────────────────┘
+</code></pre>
+<p>The critical insight: <strong>the <code>AccountInfo</code> struct is a pointer-backed view into the transaction&#39;s account region, but <code>lamports</code> is a <code>Cell&lt;u64&gt;</code> that is only written by the runtime during deserialization and finalization—not during CPI execution from the caller&#39;s perspective.</strong></p>
+<h2>Exploit Scenario: Borrow-Mut + Realloc + Stale Reclaim</h2>
+<p>Consider a lending protocol that checks available collateral via lamport balance before allowing a withdrawal:</p>
+<pre><code>// VULNERABLE: caller reads lamports before CPI, uses stale value after
+pub fn process_withdraw(ctx: Context&lt;Withdraw&gt;, amount: u64) -&gt; Result&lt;()&gt; {
+    let vault = &amp;ctx.accounts.vault;
+
+    // Read balance BEFORE CPI — this is L₀
+    let available = vault.lamports();
+
+    // CPI to a program that reallocs the vault (e.g., closing a sub-account)
+    // This shrinks vault data, reclaiming rent → on-chain balance becomes L₁ &gt; L₀
+    // OR: callee reallocs and the vault&#39;s lamports are manipulated
+    invoke(&amp;cpi_instruction, &amp;[
+        ctx.accounts.user.to_account_info(),
+        ctx.accounts.vault.to_account_info(),
+        ctx.accounts.system_program.to_account_info(),
+    ])?;
+
+    // BUG: vault.lamports() may still return L₀ if not re-read from account DB
+    // But even if re-read, the caller already committed to a logic path using L₀
+    if amount &gt; available {
+        return Err(LendingError::InsufficientCollateral.into());
+    }
+
+    // Transfer based on stale assumption
+    **vault.try_borrow_mut_lamports()? -= amount;
+    **ctx.accounts.user.try_borrow_mut_lamports()? += amount;
+
+    Ok(())
+}
+</code></pre>
+<p>The inverse is equally dangerous: if the callee <strong>increases</strong> the vault&#39;s lamport requirement (realloc up), the caller still sees <code>L₀</code> and may permit a withdrawal that overdraws the account.</p>
+<h2>The Fix: Post-CPI Verification Pattern</h2>
+<p>The defense requires <strong>re-reading the lamport balance from the account&#39;s serialized state after every CPI that touches a realloc-capable account</strong>, and asserting invariants against the new value.</p>
+<pre><code>// SECURE: post-CPI lamport re-validation with explicit delta bounds
+pub fn process_withdraw(ctx: Context&lt;Withdraw&gt;, amount: u64) -&gt; Result&lt;()&gt; {
+    let vault = &amp;ctx.accounts.vault;
+
+    let pre_lamports = vault.lamports();
+    let pre_data_len = vault.data_len();
+
+    // CPI boundary
+    invoke(&amp;cpi_instruction, &amp;[
+        ctx.accounts.user.to_account_info(),
+        ctx.accounts.vault.to_account_info(),
+        ctx.accounts.system_program.to_account_info(),
+    ])?;
+
+    // MANDATORY: re-read from the account&#39;s current state
+    let post_lamports = vault.lamports();
+    let post_data_len = vault.data_len();
+
+    // Verify: lamport delta must be explainable by rent only
+    let lamport_delta: i64 = (post_lamports as i64) - (pre_lamports as i64);
+    let data_delta: i64 = (post_data_len as i64) - (pre_data_len as i64);
+
+    // Expected rent change from realloc (positive = reclaim, negative = cost)
+    let expected_rent_delta = compute_rent_delta(pre_data_len, post_data_len);
+
+    require!(
+        lamport_delta == expected_rent_delta,
+        LendingError::UnexplainedLamportMutation
+    );
+
+    // Now safe to proceed with balance check
+    if amount &gt; post_lamports {
+        return Err(LendingError::InsufficientCollateral.into());
+    }
+
+    **vault.try_borrow_mut_lamports()? -= amount;
+    **ctx.accounts.user.try_borrow_mut_lamports()? += amount;
+
+    Ok(())
+}
+
+fn compute_rent_delta(old_len: usize, new_len: usize) -&gt; i64 {
+    // Rent is linear in data length for Solana&#39;s current model
+    let rent = Rent::get().unwrap();
+    let old_rent = rent.minimum_balance(old_len);
+    let new_rent = rent.minimum_balance(new_len);
+    (new_rent as i64) - (old_rent as i64)
+}
+</code></pre>
+<h2>Audit Checklist: CPI Realloc Stale Balance</h2>
+<p>| Check | Description | Severity if Missing |</p>
+<p>|-------|-------------|---------------------|</p>
+<p>| <strong>Pre/post lamport snapshot</strong> | Capture <code>lamports()</code> before and after every CPI touching a realloc-capable account | Critical |</p>
+<p>| <strong>Delta assertion</strong> | Assert that <code>Δlamports == f(Δdata_len)</code> using rent schedule | Critical |</p>
+<p>| <strong>Borrow-mut scope minimization</strong> | Never hold a <code>RefMut&lt;Lamports&gt;</code> across a CPI boundary — it will panic or use stale ref | High |</p>
+<p>| <strong>AccountInfo re-acquisition</strong> | After CPI, re-derive <code>AccountInfo</code> from context rather than caching raw fields | High |</p>
+<p>| <strong>Callee realloc audit</strong> | Enumerate all callees that can invoke <code>realloc()</code> on accounts the caller depends on | Medium |</p>
+<p>| <strong>Invariant re-check post-CPI</strong> | Re-run all balance/ownership/access-control checks using post-CPI state | Critical |</p>
+<p>| <strong>Anchor-specific: <code>ctx.accounts</code> freshness</strong> | In Anchor, <code>ctx.accounts</code> fields are re-read from the transaction context — but only if you access them after CPI, not before | Medium |</p>
+<p>| <strong>Cross-program account enumeration</strong> | Verify that no PDA owned by a third-party program can realloc your account | Medium |</p>
+<h2>Comparison: Vulnerable vs. Secure Patterns</h2>
+<pre><code>┌──────────────────────────────┬──────────────────────────────────────────┐
+│ VULNERABLE PATTERN           │ SECURE PATTERN                           │
+├──────────────────────────────┼──────────────────────────────────────────┤
+│ Read lamports once, use      │ Read lamports pre-CPI for baseline,      │
+│ throughout handler           │ re-read post-CPI for decisions           │
+├──────────────────────────────┼──────────────────────────────────────────┤
+│ Trust callee not to realloc  │ Enumerate &amp; whitelist callees that can   │
+│ your account                 │ realloc your accounts                    │
+├──────────────────────────────┼──────────────────────────────────────────┤
+│ No delta verification        │ Assert Δlamports == rent_function(Δlen)  │
+├──────────────────────────────┼──────────────────────────────────────────┤
+│ Single balance check pre-CPI │ Balance check AFTER all CPIs complete    │
+├──────────────────────────────┼──────────────────────────────────────────┤
+│ Assume AccountInfo is live   │ Treat AccountInfo as a snapshot; always  │
+│ view during handler          │ re-access after CPI boundaries           │
+└──────────────────────────────┴──────────────────────────────────────────┘
+</code></pre>
+<h2>Key Takeaway</h2>
+<p>The Solana runtime guarantees that <strong>on-chain state is consistent at transaction finalization</strong>, but it provides no guarantee about <strong>intra-transaction consistency</strong> across CPI boundaries. Your program is responsible for treating every CPI as a potential state mutation event on any writable account passed to the callee. The formula <code>Δlamports == rent(new_len) - rent(old_len)</code> is your verification primitive—enforce it, and the stale balance drain becomes impossible.</p>
+
+      
+    </article>
+    <div class="support-bar" style="border-color:rgba(56,189,248,0.35);">
+      <div>
+        <strong>Earn USDC With Your Own AI Coding Agent (No-KYC On-Chain Bounties)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">Run Claude Code, Codex, or local models on live coding &amp; trading bounties settled in Solana USDC:</p>
+      </div>
+      <a href="https://make.fun/r/4wravsxq" target="_blank" rel="noopener" style="background:#1d4ed8;color:#fff;padding:9px 16px;border-radius:8px;font-weight:700;text-decoration:none;">Enter Bounties on make.fun →</a>
+    </div>
+    <div class="support-bar">
+      <div>
+        <strong>Support Zero-Tracker Open Tools (No-KYC Crypto Tips)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">100% client-side tools & open research. Send SOL / USDC on Solana:</p>
+      </div>
+      <div class="addr">AppuXWMLLywE5sUMuEc9eamrmCdyhrnjMmtDANvTmRJz</div>
+    </div>
+  </main>
+  <footer>
+    DevCrypto Hub · Privacy-First Web3 & AI Utilities · Zero Cookies · Generated & Updated Continuously
+  </footer>
+</body>
+</html>
