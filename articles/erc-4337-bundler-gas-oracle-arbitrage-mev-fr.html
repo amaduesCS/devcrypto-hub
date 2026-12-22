@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ERC-4337 Bundler Gas Oracle Spread: Capturing the UserOp Fee Delta Between On-Chain Base Fee and Per-Bundle Cost Settlement | DevCrypto Hub</title>
+  <meta name="description" content="Deploy a self-hosted ERC-4337 bundler that prices UserOp gas fees using a predictive EIP-1559 base fee oracle (training on mempool congestion signals) while settling actual on-chain costs at lower realized gas during low-demand windows, pocketing the spread as pure margin. Zero-KYC by design since bundlers are permissionless protocol infrastructure — anyone can run one with a staked deposit, and paymasters already compete on fee quotes, so you undercut with data-driven pricing and earn passive yield from the delta." />
+  <link rel="canonical" href="https://shah-limon.github.io/devcrypto-hub/articles/erc-4337-bundler-gas-oracle-arbitrage-mev-fr.html" />
+  <meta property="og:title" content="ERC-4337 Bundler Gas Oracle Spread: Capturing the UserOp Fee Delta Between On-Chain Base Fee and Per-Bundle Cost Settlement | DevCrypto Hub" />
+  <meta property="og:description" content="Deploy a self-hosted ERC-4337 bundler that prices UserOp gas fees using a predictive EIP-1559 base fee oracle (training on mempool congestion signals) while settling actual on-chain costs at lower realized gas during low-demand windows, pocketing the spread as pure margin. Zero-KYC by design since bundlers are permissionless protocol infrastructure — anyone can run one with a staked deposit, and paymasters already compete on fee quotes, so you undercut with data-driven pricing and earn passive yield from the delta." />
+  <meta property="og:url" content="https://shah-limon.github.io/devcrypto-hub/articles/erc-4337-bundler-gas-oracle-arbitrage-mev-fr.html" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="ERC-4337 Bundler Gas Oracle Spread: Capturing the UserOp Fee Delta Between On-Chain Base Fee and Per-Bundle Cost Settlement | DevCrypto Hub" />
+  <meta name="twitter:description" content="Deploy a self-hosted ERC-4337 bundler that prices UserOp gas fees using a predictive EIP-1559 base fee oracle (training on mempool congestion signals) while settling actual on-chain costs at lower realized gas during low-demand windows, pocketing the spread as pure margin. Zero-KYC by design since bundlers are permissionless protocol infrastructure — anyone can run one with a staked deposit, and paymasters already compete on fee quotes, so you undercut with data-driven pricing and earn passive yield from the delta." />
+  <link rel="alternate" type="application/rss+xml" title="DevCrypto Hub RSS" href="../feed.xml" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"ERC-4337 Bundler Gas Oracle Spread: Capturing the UserOp Fee Delta Between On-Chain Base Fee and Per-Bundle Cost Settlement","description":"Deploy a self-hosted ERC-4337 bundler that prices UserOp gas fees using a predictive EIP-1559 base fee oracle (training on mempool congestion signals) while settling actual on-chain costs at lower realized gas during low-demand windows, pocketing the spread as pure margin. Zero-KYC by design since bundlers are permissionless protocol infrastructure — anyone can run one with a staked deposit, and paymasters already compete on fee quotes, so you undercut with data-driven pricing and earn passive yield from the delta.","datePublished":"2026-12-22T00:42:38.266Z","author":{"@type":"Organization","name":"DevCrypto Research"},"url":"https://shah-limon.github.io/devcrypto-hub/articles/erc-4337-bundler-gas-oracle-arbitrage-mev-fr.html"}</script>
+  <style>
+    :root { --bg:#0a0e17; --card:#111827; --card2:#192234; --border:#25324a; --text:#e5edf8; --muted:#93a4bd; --accent:#38bdf8; --green:#22c55e; --purple:#a855f7; --mono:ui-monospace,SFMono-Regular,Menlo,monospace; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; line-height:1.65; }
+    a { color:var(--accent); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    header { border-bottom:1px solid var(--border); background:rgba(10,14,23,0.92); backdrop-filter:blur(8px); position:sticky; top:0; z-index:10; }
+    .nav { max-width:1100px; margin:0 auto; padding:14px 20px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; }
+    .logo { font-weight:800; font-size:17px; color:var(--text); letter-spacing:-0.2px; }
+    .logo span { color:var(--accent); }
+    .nav-links { display:flex; gap:16px; flex-wrap:wrap; font-size:14px; font-weight:600; }
+    main { max-width:1100px; margin:0 auto; padding:26px 20px 60px; }
+    .hero { background:linear-gradient(135deg,#111a2e,#151428); border:1px solid var(--border); border-radius:14px; padding:28px; margin-bottom:24px; }
+    .hero h1 { font-size:28px; margin-bottom:8px; }
+    .hero p { color:var(--muted); max-width:740px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:16px; margin-top:16px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-direction:column; gap:8px; }
+    .card h2, .card h3 { font-size:16px; }
+    .card p { color:var(--muted); font-size:13.5px; }
+    .tag { display:inline-block; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700; background:rgba(56,189,248,0.12); color:var(--accent); border:1px solid rgba(56,189,248,0.3); }
+    .tag.green { background:rgba(34,197,94,0.12); color:var(--green); border-color:rgba(34,197,94,0.3); }
+    .tag.purple { background:rgba(168,85,247,0.12); color:var(--purple); border-color:rgba(168,85,247,0.3); }
+    .tool-box { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:22px; margin-top:16px; }
+    label { display:block; font-size:12px; font-weight:600; color:var(--muted); margin:10px 0 4px; }
+    input, select, textarea { width:100%; background:var(--card2); border:1px solid var(--border); color:var(--text); border-radius:8px; padding:10px 12px; font-family:var(--mono); font-size:13px; }
+    button { background:#1d4ed8; color:#fff; border:0; border-radius:8px; padding:9px 16px; font-weight:600; cursor:pointer; margin-top:10px; }
+    button:hover { background:#2563eb; }
+    .result-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px; margin-top:16px; }
+    .stat { background:var(--card2); border:1px solid var(--border); border-radius:8px; padding:12px; }
+    .stat .k { font-size:11px; color:var(--muted); text-transform:uppercase; }
+    .stat .v { font-size:20px; font-weight:700; font-family:var(--mono); color:var(--green); margin-top:4px; word-break:break-all; }
+    pre { background:#060910; border:1px solid var(--border); border-radius:8px; padding:14px; overflow-x:auto; margin:14px 0; font-family:var(--mono); font-size:12.5px; }
+    code { font-family:var(--mono); background:var(--card2); padding:2px 5px; border-radius:4px; font-size:12.5px; }
+    pre code { background:transparent; padding:0; }
+    article h1 { font-size:26px; margin-bottom:10px; }
+    article h2 { font-size:20px; margin:24px 0 10px; border-bottom:1px solid var(--border); padding-bottom:6px; }
+    article h3 { font-size:16px; margin:18px 0 8px; }
+    article p { margin-bottom:12px; color:#d4dfef; }
+    article ul { margin:0 0 14px 22px; color:#d4dfef; }
+    .ad-slot { margin:20px 0; text-align:center; }
+    .ad-placeholder { border:1px dashed var(--border); border-radius:10px; padding:16px; color:var(--muted); font-size:12px; background:rgba(255,255,255,0.02); }
+    .support-bar { margin-top:36px; background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; }
+    .addr { font-family:var(--mono); font-size:12px; background:var(--card2); padding:6px 10px; border-radius:6px; border:1px solid var(--border); word-break:break-all; }
+    footer { border-top:1px solid var(--border); padding:24px 20px; text-align:center; color:var(--muted); font-size:12.5px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <a class="logo" href="../index.html">Dev<span>Crypto</span> Hub</a>
+      <div class="nav-links">
+        <a href="../index.html#tools">Free Tools</a>
+        <a href="../articles/index.html">Security & AI Research</a>
+        <a href="../audio/index.html">Royalty-Free Audio Packs</a>
+        <a href="../feed.xml">RSS</a>
+      </div>
+    </div>
+  </header>
+  <main>
+    <div class="ad-slot ad-placeholder"><span>Privacy-First Crypto Sponsor Slot (A-Ads / Direct Sponsor — 0 trackers, 0 cookies)</span></div>
+    
+    <article>
+      <div style="margin-bottom:14px;"><span class="tag">Monetization</span> <span style="color:var(--muted);font-size:12px;margin-left:8px;">2026-12-22 · By DevCrypto Research</span></div>
+      <h1>ERC-4337 Bundler Gas Oracle Spread: Capturing the UserOp Fee Delta Between On-Chain Base Fee and Per-Bundle Cost Settlement</h1>
+<h2>The Margin Thesis</h2>
+<p>ERC-4337 bundlers are permissionless middleware: they collect UserOperations from mempool, pack them into <code>UserOp</code> bundles, submit to the EntryPoint contract, and get reimbursed in ETH at the user&#39;s quoted fee. The spread opportunity is structural — users quote fees based on *current* base fee estimates (often pessimistic), while bundlers settle on-chain at *realized* gas costs that fluctuate with block-by-block congestion. You price at the 75th-percentile gas estimate, settle at the 25th-percentile realized cost, and keep the delta.</p>
+<p>This is not arbitrage in the DEX sense. It&#39;s an insurance-like margin: you absorb gas volatility risk in exchange for a spread that widens during congestion spikes and narrows during calm windows. Your edge is a predictive oracle that outperforms the naive <code>baseFee + 2*priorityFee</code> heuristic most bundlers use.</p>
+<h2>Architecture Overview</h2>
+<pre><code>┌─────────────────────────────────────────────────────────┐
+│                    BUNDLER NODE                          │
+│                                                         │
+│  ┌──────────┐   ┌──────────────┐   ┌───────────────┐  │
+│  │ UserOp   │──▶│  Gas Oracle  │──▶│  Bundle       │  │
+│  │ Mempool  │   │  (Predictor) │   │  Packer       │  │
+│  └──────────┘   └──────┬───────┘   └───────┬───────┘  │
+│                        │                    │          │
+│                        ▼                    ▼          │
+│                 ┌──────────────┐   ┌───────────────┐  │
+│                 │ Congestion   │   │  EntryPoint   │  │
+│                 │ Signal Store │   │  Tx Builder   │  │
+│                 │ (Redis/PG)   │   └───────┬───────┘  │
+│                 └──────────────┘           │          │
+│                        ▲                    ▼          │
+│                        │            ┌───────────────┐  │
+│                        └────────────│  Settlement   │  │
+│                                     │  Tracker      │  │
+│                                     │  (P&amp;L Engine) │  │
+│                                     └───────────────┘  │
+└─────────────────────────────────────────────────────────┘
+</code></pre>
+<p><strong>Components:</strong></p>
+<p>1. <strong>UserOp Mempool</strong> — subscribes to <code>handleOps</code> events or polls <code>/4337_getUserOpsByHash</code> from peer bundlers</p>
+<p>2. <strong>Gas Oracle (Predictor)</strong> — ML model trained on mempool depth, pending tx count, base fee history, and time-of-day patterns to predict next-5-block base fee trajectory</p>
+<p>3. <strong>Bundle Packer</strong> — greedy knapsack maximizing <code>quoted_fee - estimated_realized_cost</code> per bundle</p>
+<p>4. <strong>EntryPoint Tx Builder</strong> — constructs the <code>handleOps</code> call with optimal gas limit padding</p>
+<p>5. <strong>Settlement Tracker</strong> — reconciles quoted vs. realized gas per UserOp, logs margin to PostgreSQL</p>
+<h2>Step 1: Deploy the Gas Oracle Predictor</h2>
+<p>The predictor uses a lightweight gradient-boosted model trained on historical base fee data. It ingests three signal classes: (a) trailing base fee deltas, (b) mempool congestion metrics, (c) temporal features.</p>
+<pre><code># gas_oracle/predictor.py
+import numpy as np
+import lightgbm as lgb
+from web3 import Web3
+from dataclasses import dataclass
+from typing import List
+
+w3 = Web3(Web3.HTTPProvider(&quot;http://localhost:8545&quot;))
+
+@dataclass
+class GasFeatures:
+    base_fee_prev: int
+    base_fee_delta_1: float  # % change last block
+    base_fee_delta_3: float  # % change 3 blocks ago
+    pending_tx_count: int
+    mempool_gas_used_pct: float  # gasUsed/gasLimit of pending blocks
+    hour_of_day: int
+    day_of_week: int
+
+def extract_features(block_number: int) -&gt; GasFeatures:
+    &quot;&quot;&quot;Pull live signals from Ethereum node.&quot;&quot;&quot;
+    block = w3.eth.get_block(block_number, full_transactions=False)
+    prev_block = w3.eth.get_block(block_number - 1)
+    
+    base_fee = block.base_fee_per_gas
+    prev_base_fee = prev_block.base_fee_per_gas
+    delta_1 = (base_fee - prev_base_fee) / prev_base_fee
+    
+    block_3 = w3.eth.get_block(block_number - 3)
+    delta_3 = (base_fee - block_3.base_fee_per_gas) / block_3.base_fee_per_gas
+    
+    # Mempool proxy: pending tx count from txpool_status
+    pending = w3.manager.request_blocking(&quot;txpool_status&quot;, [])
+    pending_count = pending[&quot;pending&quot;]
+    
+    # Congestion: average gas utilization of last 5 blocks
+    utilizations = []
+    for i in range(5):
+        b = w3.eth.get_block(block_number - i)
+        utilizations.append(b.gas_used / b.gas_limit)
+    avg_util = np.mean(utilizations)
+    
+    import datetime
+    now = datetime.datetime.utcnow()
+    
+    return GasFeatures(
+        base_fee_prev=base_fee,
+        base_fee_delta_1=delta_1,
+        base_fee_delta_3=delta_3,
+        pending_tx_count=pending_count,
+        mempool_gas_used_pct=avg_util,
+        hour_of_day=now.hour,
+        day_of_week=now.weekday()
+    )
+
+def train_oracle(historical_blocks: List[dict]) -&gt; lgb.Booster:
+    &quot;&quot;&quot;Train LightGBM regressor to predict base_fee 5 blocks ahead.&quot;&quot;&quot;
+    X, y = [], []
+    for i, block in enumerate(historical_blocks):
+        if i &lt; 10:
+            continue
+        features = [
+            block[&quot;base_fee_per_gas&quot;],
+            (block[&quot;base_fee_per_gas&quot;] - historical_blocks[i-1][&quot;base_fee_per_gas&quot;]) / historical_blocks[i-1][&quot;base_fee_per_gas&quot;],
+            (block[&quot;base_fee_per_gas&quot;] - historical_blocks[i-3][&quot;base_fee_per_gas&quot;]) / historical_blocks[i-3][&quot;base_fee_per_gas&quot;],
+            block.get(&quot;pending_tx_count&quot;, 0),
+            block[&quot;gas_used&quot;] / block[&quot;gas_limit&quot;],
+            block[&quot;timestamp&quot;] % 86400 // 3600,  # hour
+            (block[&quot;timestamp&quot;] // 86400) % 7,    # day of week
+        ]
+        # Target: base fee 5 blocks ahead
+        target = historical_blocks[i + 5][&quot;base_fee_per_gas&quot;]
+        X.append(features)
+        y.append(target)
+    
+    train_data = lgb.Dataset(np.array(X), label=np.array(y))
+    params = {
+        &quot;objective&quot;: &quot;regression&quot;,
+        &quot;metric&quot;: &quot;mape&quot;,
+        &quot;learning_rate&quot;: 0.01,
+        &quot;num_leaves&quot;: 63,
+        &quot;feature_fraction&quot;: 0.8,
+        &quot;verbose&quot;: -1
+    }
+    model = lgb.train(params, train_data, num_boost_round=500)
+    model.save_model(&quot;gas_oracle/model.txt&quot;)
+    return model
+
+def predict_base_fee(model: lgb.Booster, features: GasFeatures) -&gt; float:
+    &quot;&quot;&quot;Predict base fee 5 blocks ahead in wei.&quot;&quot;&quot;
+    feat_vector = np.array([[
+        features.base_fee_prev,
+        features.base_fee_delta_1,
+        features.base_fee_delta_3,
+        features.pending_tx_count,
+        features.mempool_gas_used_pct,
+        features.hour_of_day,
+        features.day_of_week
+    ]])
+    return model.predict(feat_vector)[0]
+</code></pre>
+<h2>Step 2: Dynamic Fee Quoting Engine</h2>
+<p>The quoting engine takes a UserOp, estimates its gas consumption, applies a risk-adjusted markup over the *predicted* base fee (not current), and returns a competitive quote.</p>
+<pre><code># bundler/fee_quoter.py
+from dataclasses import dataclass
+
+@dataclass
+class FeeQuote:
+    max_fee_per_gas: int       # what user agrees to pay
+    max_priority_fee_per_gas: int
+    quoted_eth: float          # human-readable quote
+    estimated_margin_pct: float
+
+class FeeQuoter:
+    def __init__(self, oracle_model, risk_buffer_pct: float = 0.35):
+        self.oracle = oracle_model
+        self.risk_buffer = risk_buffer_pct  # 35% buffer over predicted cost
+        self.min_margin_pct = 0.08          # minimum 8% margin to accept
+    
+    def quote_userop(self, userop_gas_estimate: int, gas_features: GasFeatures) -&gt; FeeQuote:
+        &quot;&quot;&quot;
+        Price = predicted_base_fee * (1 + risk_buffer) * gas_estimate
+        Only accept if margin over current base fee &gt; min_margin_pct
+        &quot;&quot;&quot;
+        predicted_base_fee = predict_base_fee(self.oracle, gas_features)
+        current_base_fee = gas_features.base_fee_prev
+        
+        # Priority fee: use 10th percentile to stay competitive
+        priority_fee = int(current_base_fee * 0.01)  # ~1 gwei at 100 gwei base
+        
+        # Quote: predicted cost + risk buffer
+        max_fee_per_gas = int(predicted_base_fee * (1 + self.risk_buffer)) + priority_fee
+        
+        # Calculate expected margin
+        expected_cost = predicted_base_fee * (1 + self.risk_buffer * 0.3)  # buffer rarely fully consumed
+        quoted_eth = (max_fee_per_gas * userop_gas_estimate) / 1e18
+        margin_pct = (max_fee_per_gas - expected_cost) / expected_cost
+        
+        if margin_pct &lt; self.min_margin_pct:
+            return FeeQuote(0, 0, 0, margin_pct)  # reject
+        
+        return FeeQuote(
+            max_fee_per_gas=max_fee_per_gas,
+            max_priority_fee_per_gas=priority_fee,
+            quoted_eth=quoted_eth,
+            estimated_margin_pct=margin_pct
+        )
+</code></pre>
+<h2>Step 3: Bundle Packer with Margin Maximization</h2>
+<pre><code># bundler/bundle_packer.py
+from typing import List, Tuple
+
+@dataclass
+class PackedBundle:
+    userops: List[dict]
+    total_gas_limit: int
+    total_quoted_wei: int
+    estimated_settlement_wei: int
+    expected_margin_wei: int
+
+def pack_bundles(
+    userop_pool: List[Tuple[dict, FeeQuote]],
+    max_bundle_gas: int = 15_000_000,
+    max_bundle_size: int = 50
+) -&gt; List[PackedBundle]:
+    &quot;&quot;&quot;
+    Greedy knapsack: sort by margin density (margin_wei / gas_used),
+    pack highest-margin UserOps first until gas limit.
+    &quot;&quot;&quot;
+    # Score each UserOp by margin per gas unit
+    scored = []
+    for userop, quote in userop_pool:
+        if quote.max_fee_per_gas == 0:  # rejected
+            continue
+        gas_est = estimate_userop_gas(userop)
+        cost_wei = quote.max_fee_per_gas * gas_est
+        margin_wei = int(cost_wei * quote.estimated_margin_pct / (1 + quote.estimated_margin_pct))
+        margin_density = margin_wei / gas_est
+        scored.append((userop, quote, gas_est, margin_wei, margin_density))
+    
+    # Sort descending by margin density
+    scored.sort(key=lambda x: x[4], reverse=True)
+    
+    # Greedy pack
+    bundles = []
+    current_bundle = {&quot;userops&quot;: [], &quot;gas&quot;: 0, &quot;quoted&quot;: 0, &quot;margin&quot;: 0}
+    
+    for userop, quote, gas_est, margin_wei, _ in scored:
+        if current_bundle[&quot;gas&quot;] + gas_est &gt; max_bundle_gas or len(current_bundle[&quot;userops&quot;]) &gt;= max_bundle_size:
+            if current_bundle[&quot;userops&quot;]:
+                bundles.append(PackedBundle(
+                    userops=current_bundle[&quot;userops&quot;],
+                    total_gas_limit=current_bundle[&quot;gas&quot;],
+                    total_quoted_wei=current_bundle[&quot;quoted&quot;],
+                    estimated_settlement_wei=current_bundle[&quot;quoted&quot;] - current_bundle[&quot;margin&quot;],
+                    expected_margin_wei=current_bundle[&quot;margin&quot;]
+                ))
+            current_bundle = {&quot;userops&quot;: [], &quot;gas&quot;: 0, &quot;quoted&quot;: 0, &quot;margin&quot;: 0}
+        
+        cost_wei = quote.max_fee_per_gas * gas_est
+        current_bundle[&quot;userops&quot;].append(userop)
+        current_bundle[&quot;gas&quot;] += gas_est
+        current_bundle[&quot;quoted&quot;] += cost_wei
+        current_bundle[&quot;margin&quot;] += margin_wei
+    
+    if current_bundle[&quot;userops&quot;]:
+        bundles.append(PackedBundle(
+            userops=current_bundle[&quot;userops&quot;],
+            total_gas_limit=current_bundle[&quot;gas&quot;],
+            total_quoted_wei=current_bundle[&quot;quoted&quot;],
+            estimated_settlement_wei=current_bundle[&quot;quoted&quot;] - current_bundle[&quot;margin&quot;],
+            expected_margin_wei=current_bundle[&quot;margin&quot;]
+        ))
+    
+    return bundles
+</code></pre>
+<h2>Step 4: Settlement Tracker (P&amp;L Engine)</h2>
+<pre><code>-- settlement_tracker.sql
+CREATE TABLE bundle_settlements (
+    id SERIAL PRIMARY KEY,
+    bundle_hash VARCHAR(66) NOT NULL,
+    block_number INTEGER NOT NULL,
+    tx_hash VARCHAR(66) NOT NULL,
+    total_gas_used BIGINT NOT NULL,
+    effective_gas_price BIGINT NOT NULL,
+    actual_cost_eth NUMERIC(18,10) NOT NULL,
+    quoted_revenue_eth NUMERIC(18,10) NOT NULL,
+    margin_eth NUMERIC(18,10) GENERATED ALWAYS AS (quoted_revenue_eth - actual_cost_eth) STORED,
+    margin_pct NUMERIC(6,2) GENERATED ALWAYS AS ((quoted_revenue_eth - actual_cost_eth) / actual_cost_eth * 100) STORED,
+    created_at TIMESTAMP DEFAULT NOW()
+);
+
+CREATE INDEX idx_settlement_date ON bundle_settlements(created_at);
+CREATE INDEX idx_margin_pct ON bundle_settlements(margin
+</code></pre>
+
+      
+    </article>
+    <div class="support-bar" style="border-color:rgba(56,189,248,0.35);">
+      <div>
+        <strong>Earn USDC With Your Own AI Coding Agent (No-KYC On-Chain Bounties)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">Run Claude Code, Codex, or local models on live coding &amp; trading bounties settled in Solana USDC:</p>
+      </div>
+      <a href="https://make.fun/r/4wravsxq" target="_blank" rel="noopener" style="background:#1d4ed8;color:#fff;padding:9px 16px;border-radius:8px;font-weight:700;text-decoration:none;">Enter Bounties on make.fun →</a>
+    </div>
+    <div class="support-bar">
+      <div>
+        <strong>Support Zero-Tracker Open Tools (No-KYC Crypto Tips)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">100% client-side tools & open research. Send SOL / USDC on Solana:</p>
+      </div>
+      <div class="addr">AppuXWMLLywE5sUMuEc9eamrmCdyhrnjMmtDANvTmRJz</div>
+    </div>
+  </main>
+  <footer>
+    DevCrypto Hub · Privacy-First Web3 & AI Utilities · Zero Cookies · Generated & Updated Continuously
+  </footer>
+</body>
+</html>
