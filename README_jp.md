@@ -4,9 +4,9 @@
 
 ライブサイト: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah-limon.github.io/devcrypto-hub/feed.xml** | AIインデックス: **https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% ブラウザ完結・登録不要・Cookieゼロ。**783 個の開発者ツール**、**1004 本のセキュリティ・AI収益化ガイド**、**33 セットのロイヤリティフリー音源**を無料公開中。
+> 100% ブラウザ完結・登録不要・Cookieゼロ。**784 個の開発者ツール**、**1004 本のセキュリティ・AI収益化ガイド**、**33 セットのロイヤリティフリー音源**を無料公開中。
 
-## インタラクティブツール一覧 (783)
+## インタラクティブツール一覧 (784)
 - **[Solana Lamports, SOL & Priority Fee Calculator](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html)** (`Solana`) — Convert SOL to Lamports, estimate Solana compute unit priority fees in micro-lamports, and calculate USD cost instantly.
 - **[EVM Wei / Gwei / ETH & Gas Cost Calculator](https://shah-limon.github.io/devcrypto-hub/tools/evm-gas-calculator.html)** (`EVM / Solidity`) — Convert Wei, Gwei, and ETH accurately and estimate EIP-1559 Ethereum, Base, and Arbitrum transaction gas costs.
 - **[DeFi Impermanent Loss & APY/APR Compounding Calculator](https://shah-limon.github.io/devcrypto-hub/tools/defi-il-calculator.html)** (`DeFi Math`) — Simulate Uniswap v2/v3 / Raydium 50-50 liquidity pool impermanent loss vs HODL and compute exact daily compounding APY.
@@ -790,6 +790,7 @@
 - **[Agent Skill Pay-Per-Use Pricing Calculator & Revenue Simulator](https://shah-limon.github.io/devcrypto-hub/tools/agent-skill-pay-per-use-pricing-calculator.html)** (`AI Agents`) — Calculate optimal per-invocation pricing and projected monthly revenue for AI agent skills sold on pay-per-use marketplaces.
 - **[AI Agent Memory Graph Visualizer](https://shah-limon.github.io/devcrypto-hub/tools/agent-memory-visualizer.html)** (`AI Agents`) — Paste agent conversation logs and visualize the knowledge graph it builds over time
 - **[AI Agent Capability Matcher - Find Compatible Agent Pairs](https://shah-limon.github.io/devcrypto-hub/tools/agent-capability-matcher.html)** (`AI Agents`) — Input two AI agent capability profiles and get a compatibility score with suggested collaboration patterns inspired by Meta Muse Network
+- **[Aave Protocol Version Support Checker](https://shah-limon.github.io/devcrypto-hub/tools/aave-version-checker.html)** (`DeFi`) — 输入合约地址或版本号，检查是否属于Aave已弃维护的遗留版本(V1/V2/V3<3.8)
 
 ## AI コーディングエージェントで Solana USDC 賞金を獲得 (No-KYC)
 [make.fun でバウンティに参加 →](https://make.fun/r/4wravsxq)

@@ -6,7 +6,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 
 > 100% client-side developer calculators, smart contract security tools, x402 / MCP utilities, and royalty-free studio audio packs. Zero cookies, zero logins, zero trackers.
 
-## Interactive Tools (783 Live)
+## Interactive Tools (784 Live)
 | Tool | Category | Live Link |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -792,6 +792,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 | **Agent Skill Pay-Per-Use Pricing Calculator & Revenue Simulator** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/agent-skill-pay-per-use-pricing-calculator.html) |
 | **AI Agent Memory Graph Visualizer** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/agent-memory-visualizer.html) |
 | **AI Agent Capability Matcher - Find Compatible Agent Pairs** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/agent-capability-matcher.html) |
+| **Aave Protocol Version Support Checker** | `DeFi` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/aave-version-checker.html) |
 
 ## Deep Security & AI Monetization Blueprints (1004 Published)
 - **[Zero-KYC GitHub Bounty Winning Playbook: From Discovery to Payout](https://shah-limon.github.io/devcrypto-hub/articles/zero-kyc-github-bounty-winning-playbook-2026.html)** (`Monetization`) — Automate GitHub bounty discovery, scoring, claiming, PR delivery, and Permit2 payouts on Ubiquity/Opire — zero KYC, $0 startup, 3% end-to-end conversion.
