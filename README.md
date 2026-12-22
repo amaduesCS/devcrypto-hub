@@ -6,7 +6,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 
 > 100% client-side developer calculators, smart contract security tools, x402 / MCP utilities, and royalty-free studio audio packs. Zero cookies, zero logins, zero trackers.
 
-## Interactive Tools (878 Live)
+## Interactive Tools (879 Live)
 | Tool | Category | Live Link |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -496,6 +496,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 | **LLM API Quota & Cost Calculator** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/llm-quota-calculator.html) |
 | **LLM Model Capability Comparison Matrix** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/llm-model-compare.html) |
 | **LLM .env Secret Leak Scanner - 检测AI配置中泄露的API Key** | `Security` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/llm-env-leak-scanner.html) |
+| **LLM API Degradation Sentinel — Detect Silent Model Downgrades** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/llm-degradation-sentinel.html) |
 | **LLM API Cost Multiplier Comparator** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/llm-cost-multiplier-compare.html) |
 | **LLM API Cost Estimator - Estimate Monthly AI Fleet Spend** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/llm-cost-estimator.html) |
 | **LLM API Cost Calculator — 多模型Token成本实时对比** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/llm-cost-comparison-calculator.html) |
@@ -915,7 +916,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 - **[x402 HTTP 402 Payment Channel Subscription: Building Metered AI Agent Access with State-Channel Streaming Settlement](https://shah-limon.github.io/devcrypto-hub/articles/x402-payment-channel-subscription-metering-m.html)** (`AI Agents`) — Design and open-source a reusable x402 payment-channel middleware that lets AI agents open persistent state channels for continuous metered billing (per-token, per-request) instead of one-shot 402 responses, eliminating on-chain fees for micro-transactions while maintaining cryptographic settlement guarantees. Package it as a SaaS billing proxy with pre-built integrations for OpenAI-compatible APIs, MCP servers, and Solana/SVM programs so any agent operator can monetize their inference endpoints with zero-KYC subscription tiers settled off-chain.
 - **[Build x402 Payment Channel Streaming for AI Inference APIs with Zero-KYC Passive Revenue](https://shah-limon.github.io/devcrypto-hub/articles/x402-payment-channel-streaming-micropayments.html)** (`AI Agents`) — Build x402 Solana payment-channel AI inference APIs with Anchor escrow, FastAPI metering, sub-cent micropayments, zero KYC, and 6-week payback.
 
-## Royalty-Free Music & Game SFX Packs (68 Packs)
+## Royalty-Free Music & Game SFX Packs (69 Packs)
 Preview and download CC0 previews or unlock commercial licenses via Solana USDC at [Audio Storefront](https://shah-limon.github.io/devcrypto-hub/audio/).
 
 ## Earn Solana USDC With AI Coding Agents (No-KYC)

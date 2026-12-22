@@ -4,9 +4,9 @@
 
 라이브 사이트: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah-limon.github.io/devcrypto-hub/feed.xml** | AI 인덱스: **https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% 브라우저 로컬 실행 · 로그인/쿠키 없음. **878개 개발자 유틸리티**, **1179개 보안·AI 수익화 가이드**, **68개 로열티 프리 오디오 팩** 무료 제공.
+> 100% 브라우저 로컬 실행 · 로그인/쿠키 없음. **879개 개발자 유틸리티**, **1179개 보안·AI 수익화 가이드**, **69개 로열티 프리 오디오 팩** 무료 제공.
 
-## 무료 온라인 도구 (878개 라이브)
+## 무료 온라인 도구 (879개 라이브)
 - **[Solana Lamports, SOL & Priority Fee Calculator](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html)** (`Solana`) — Convert SOL to Lamports, estimate Solana compute unit priority fees in micro-lamports, and calculate USD cost instantly.
 - **[EVM Wei / Gwei / ETH & Gas Cost Calculator](https://shah-limon.github.io/devcrypto-hub/tools/evm-gas-calculator.html)** (`EVM / Solidity`) — Convert Wei, Gwei, and ETH accurately and estimate EIP-1559 Ethereum, Base, and Arbitrum transaction gas costs.
 - **[DeFi Impermanent Loss & APY/APR Compounding Calculator](https://shah-limon.github.io/devcrypto-hub/tools/defi-il-calculator.html)** (`DeFi Math`) — Simulate Uniswap v2/v3 / Raydium 50-50 liquidity pool impermanent loss vs HODL and compute exact daily compounding APY.
@@ -494,6 +494,7 @@
 - **[LLM API Quota & Cost Calculator](https://shah-limon.github.io/devcrypto-hub/tools/llm-quota-calculator.html)** (`DevTools`) — 输入模型名、token量、单价，计算月成本与剩余额度，支持多模型对比
 - **[LLM Model Capability Comparison Matrix](https://shah-limon.github.io/devcrypto-hub/tools/llm-model-compare.html)** (`AI Agents`) — Client-side tool to compare LLM model specs, pricing, and community-reported quality scores side-by-side
 - **[LLM .env Secret Leak Scanner - 检测AI配置中泄露的API Key](https://shah-limon.github.io/devcrypto-hub/tools/llm-env-leak-scanner.html)** (`Security`) — 粘贴.env或配置文件，客户端正则扫描OpenAI/Anthropic/Solana等常见key格式并高亮风险项
+- **[LLM API Degradation Sentinel — Detect Silent Model Downgrades](https://shah-limon.github.io/devcrypto-hub/tools/llm-degradation-sentinel.html)** (`DevTools`) — Paste an OpenAI-compatible API JSON response; instantly flags top_p<1.0, missing audio tokens, or other silent degradation signals.
 - **[LLM API Cost Multiplier Comparator](https://shah-limon.github.io/devcrypto-hub/tools/llm-cost-multiplier-compare.html)** (`AI Agents`) — Compare effective per-token costs across proxy providers by inputting multiplier rates and base prices
 - **[LLM API Cost Estimator - Estimate Monthly AI Fleet Spend](https://shah-limon.github.io/devcrypto-hub/tools/llm-cost-estimator.html)** (`AI Agents`) — Input daily request volume and token counts per model to estimate monthly API costs across providers
 - **[LLM API Cost Calculator — 多模型Token成本实时对比](https://shah-limon.github.io/devcrypto-hub/tools/llm-cost-comparison-calculator.html)** (`DevTools`) — Compare per-request costs across Claude, GPT, Gemini, and relay providers with configurable token ratios

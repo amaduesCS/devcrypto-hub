@@ -4,9 +4,9 @@
 
 在线站点：**https://shah-limon.github.io/devcrypto-hub/** ｜ RSS：**https://shah-limon.github.io/devcrypto-hub/feed.xml** ｜ AI 索引：**https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **878 款免费开发/链上/AI 计算器**、**1179 篇实战安全与无 KYC 变现蓝图**，以及 **68 套免版权游戏音乐与音效包**。
+> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **879 款免费开发/链上/AI 计算器**、**1179 篇实战安全与无 KYC 变现蓝图**，以及 **69 套免版权游戏音乐与音效包**。
 
-## 免费在线工具（已上线 878 款）
+## 免费在线工具（已上线 879 款）
 | 工具名称 | 分类 | 在线直达 |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -496,6 +496,7 @@
 | **LLM API Quota & Cost Calculator** | `DevTools` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/llm-quota-calculator.html) |
 | **LLM Model Capability Comparison Matrix** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/llm-model-compare.html) |
 | **LLM .env Secret Leak Scanner - 检测AI配置中泄露的API Key** | `Security` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/llm-env-leak-scanner.html) |
+| **LLM API Degradation Sentinel — Detect Silent Model Downgrades** | `DevTools` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/llm-degradation-sentinel.html) |
 | **LLM API Cost Multiplier Comparator** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/llm-cost-multiplier-compare.html) |
 | **LLM API Cost Estimator - Estimate Monthly AI Fleet Spend** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/llm-cost-estimator.html) |
 | **LLM API Cost Calculator — 多模型Token成本实时对比** | `DevTools` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/llm-cost-comparison-calculator.html) |
@@ -915,7 +916,7 @@
 - **[x402 HTTP 402 Payment Channel Subscription: Building Metered AI Agent Access with State-Channel Streaming Settlement](https://shah-limon.github.io/devcrypto-hub/articles/x402-payment-channel-subscription-metering-m.html)** (`AI Agents`) — Design and open-source a reusable x402 payment-channel middleware that lets AI agents open persistent state channels for continuous metered billing (per-token, per-request) instead of one-shot 402 responses, eliminating on-chain fees for micro-transactions while maintaining cryptographic settlement guarantees. Package it as a SaaS billing proxy with pre-built integrations for OpenAI-compatible APIs, MCP servers, and Solana/SVM programs so any agent operator can monetize their inference endpoints with zero-KYC subscription tiers settled off-chain.
 - **[Build x402 Payment Channel Streaming for AI Inference APIs with Zero-KYC Passive Revenue](https://shah-limon.github.io/devcrypto-hub/articles/x402-payment-channel-streaming-micropayments.html)** (`AI Agents`) — Build x402 Solana payment-channel AI inference APIs with Anchor escrow, FastAPI metering, sub-cent micropayments, zero KYC, and 6-week payback.
 
-## 免版权 AI 工作室音频与游戏音效包（68 套）
+## 免版权 AI 工作室音频与游戏音效包（69 套）
 在线试听 CC0 音频或通过 Solana USDC 解锁商业授权：[音频商店 →](https://shah-limon.github.io/devcrypto-hub/audio/)
 
 ## 用 AI 编程 Agent 赚取 Solana USDC（0 KYC 链上悬赏）
