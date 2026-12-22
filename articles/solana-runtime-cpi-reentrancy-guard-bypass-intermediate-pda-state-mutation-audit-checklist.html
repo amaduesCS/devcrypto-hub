@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Solana CPI Reentrancy Guard Bypass via Intermediate PDA State Mutation Audit Checklist | DevCrypto Hub</title>
+  <meta name="description" content="Audit checklist for Solana CPI reentrancy guard bypass where per-account write locks allow alternate PDA seed paths to skip boolean lock checks, enabling double-withdrawal and oracle-stale-price attacks." />
+  <link rel="canonical" href="https://shah-limon.github.io/devcrypto-hub/articles/solana-runtime-cpi-reentrancy-guard-bypass-intermediate-pda-state-mutation-audit-checklist.html" />
+  <meta property="og:title" content="Solana CPI Reentrancy Guard Bypass via Intermediate PDA State Mutation Audit Checklist | DevCrypto Hub" />
+  <meta property="og:description" content="Audit checklist for Solana CPI reentrancy guard bypass where per-account write locks allow alternate PDA seed paths to skip boolean lock checks, enabling double-withdrawal and oracle-stale-price attacks." />
+  <meta property="og:url" content="https://shah-limon.github.io/devcrypto-hub/articles/solana-runtime-cpi-reentrancy-guard-bypass-intermediate-pda-state-mutation-audit-checklist.html" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Solana CPI Reentrancy Guard Bypass via Intermediate PDA State Mutation Audit Checklist | DevCrypto Hub" />
+  <meta name="twitter:description" content="Audit checklist for Solana CPI reentrancy guard bypass where per-account write locks allow alternate PDA seed paths to skip boolean lock checks, enabling double-withdrawal and oracle-stale-price attacks." />
+  <link rel="alternate" type="application/rss+xml" title="DevCrypto Hub RSS" href="../feed.xml" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Solana CPI Reentrancy Guard Bypass via Intermediate PDA State Mutation Audit Checklist","description":"Audit checklist for Solana CPI reentrancy guard bypass where per-account write locks allow alternate PDA seed paths to skip boolean lock checks, enabling double-withdrawal and oracle-stale-price attacks.","datePublished":"2026-12-22T21:50:16.137Z","author":{"@type":"Organization","name":"DevCrypto Research"},"url":"https://shah-limon.github.io/devcrypto-hub/articles/solana-runtime-cpi-reentrancy-guard-bypass-intermediate-pda-state-mutation-audit-checklist.html"}</script>
+  <style>
+    :root { --bg:#0a0e17; --card:#111827; --card2:#192234; --border:#25324a; --text:#e5edf8; --muted:#93a4bd; --accent:#38bdf8; --green:#22c55e; --purple:#a855f7; --mono:ui-monospace,SFMono-Regular,Menlo,monospace; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; line-height:1.65; }
+    a { color:var(--accent); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    header { border-bottom:1px solid var(--border); background:rgba(10,14,23,0.92); backdrop-filter:blur(8px); position:sticky; top:0; z-index:10; }
+    .nav { max-width:1100px; margin:0 auto; padding:14px 20px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; }
+    .logo { font-weight:800; font-size:17px; color:var(--text); letter-spacing:-0.2px; }
+    .logo span { color:var(--accent); }
+    .nav-links { display:flex; gap:16px; flex-wrap:wrap; font-size:14px; font-weight:600; }
+    main { max-width:1100px; margin:0 auto; padding:26px 20px 60px; }
+    .hero { background:linear-gradient(135deg,#111a2e,#151428); border:1px solid var(--border); border-radius:14px; padding:28px; margin-bottom:24px; }
+    .hero h1 { font-size:28px; margin-bottom:8px; }
+    .hero p { color:var(--muted); max-width:740px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:16px; margin-top:16px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-direction:column; gap:8px; }
+    .card h2, .card h3 { font-size:16px; }
+    .card p { color:var(--muted); font-size:13.5px; }
+    .tag { display:inline-block; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700; background:rgba(56,189,248,0.12); color:var(--accent); border:1px solid rgba(56,189,248,0.3); }
+    .tag.green { background:rgba(34,197,94,0.12); color:var(--green); border-color:rgba(34,197,94,0.3); }
+    .tag.purple { background:rgba(168,85,247,0.12); color:var(--purple); border-color:rgba(168,85,247,0.3); }
+    .tool-box { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:22px; margin-top:16px; }
+    label { display:block; font-size:12px; font-weight:600; color:var(--muted); margin:10px 0 4px; }
+    input, select, textarea { width:100%; background:var(--card2); border:1px solid var(--border); color:var(--text); border-radius:8px; padding:10px 12px; font-family:var(--mono); font-size:13px; }
+    button { background:#1d4ed8; color:#fff; border:0; border-radius:8px; padding:9px 16px; font-weight:600; cursor:pointer; margin-top:10px; }
+    button:hover { background:#2563eb; }
+    .result-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px; margin-top:16px; }
+    .stat { background:var(--card2); border:1px solid var(--border); border-radius:8px; padding:12px; }
+    .stat .k { font-size:11px; color:var(--muted); text-transform:uppercase; }
+    .stat .v { font-size:20px; font-weight:700; font-family:var(--mono); color:var(--green); margin-top:4px; word-break:break-all; }
+    pre { background:#060910; border:1px solid var(--border); border-radius:8px; padding:14px; overflow-x:auto; margin:14px 0; font-family:var(--mono); font-size:12.5px; }
+    code { font-family:var(--mono); background:var(--card2); padding:2px 5px; border-radius:4px; font-size:12.5px; }
+    pre code { background:transparent; padding:0; }
+    article h1 { font-size:26px; margin-bottom:10px; }
+    article h2 { font-size:20px; margin:24px 0 10px; border-bottom:1px solid var(--border); padding-bottom:6px; }
+    article h3 { font-size:16px; margin:18px 0 8px; }
+    article p { margin-bottom:12px; color:#d4dfef; }
+    article ul { margin:0 0 14px 22px; color:#d4dfef; }
+    .ad-slot { margin:20px 0; text-align:center; }
+    .ad-placeholder { border:1px dashed var(--border); border-radius:10px; padding:16px; color:var(--muted); font-size:12px; background:rgba(255,255,255,0.02); }
+    .support-bar { margin-top:36px; background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; }
+    .addr { font-family:var(--mono); font-size:12px; background:var(--card2); padding:6px 10px; border-radius:6px; border:1px solid var(--border); word-break:break-all; }
+    footer { border-top:1px solid var(--border); padding:24px 20px; text-align:center; color:var(--muted); font-size:12.5px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <a class="logo" href="../index.html">Dev<span>Crypto</span> Hub</a>
+      <div class="nav-links">
+        <a href="../games/index.html" style="color:#f472b6;">🎮 Arcade Games</a>
+        <a href="../index.html#tools">Free Tools</a>
+        <a href="../articles/index.html">Security & AI Research</a>
+        <a href="../audio/index.html">Audio Packs</a>
+        <a href="../store/index.html" style="color:var(--green);">Pro Kits &amp; x402 API</a>
+        <a href="../feed.xml">RSS</a>
+      </div>
+    </div>
+  </header>
+  <main>
+    <div class="ad-slot ad-placeholder"><span>Privacy-First Crypto Sponsor Slot (A-Ads / Direct Sponsor — 0 trackers, 0 cookies)</span></div>
+    
+    <article>
+      <div style="margin-bottom:14px;"><span class="tag">Security</span> <span style="color:var(--muted);font-size:12px;margin-left:8px;">2026-12-22 · By DevCrypto Research</span></div>
+      <h1>Solana CPI Reentrancy Guard Bypass via Intermediate PDA State Mutation Audit Checklist</h1>
+<h2>Understanding the Vulnerability Class</h2>
+<p>Solana&#39;s runtime enforces write locks on a <strong>per-account</strong> basis, not per-program-invocation. This means that when Program A performs a CPI to Program B, and Program B performs a CPI back to Program A, the reentrancy guard pattern common in EVM—where a boolean flag on a single storage slot prevents recursive entry—fails silently on Solana if the guard state lives on a PDA whose seed path differs from the PDA being mutated in the reentrant call.</p>
+<p>The core issue: Anchor&#39;s <code>#[account(...)]</code> constraint system binds write access to a specific PDA derived from a specific seed tuple. If an attacker routes a reentrant callback through a <strong>different PDA seed</strong> that happens to represent the same logical state (e.g., a vault indexed by both <code>user_pubkey</code> and <code>pool_id</code>), the runtime grants a fresh write lock because the account address differs. The guard flag on the original PDA is never checked in this alternate path.</p>
+<h2>Why Per-Account Write Locks Enable the Bypass</h2>
+<p>In the EVM, reentrancy guards work because all state reads/writes go through a single storage namespace. Solana&#39;s account model fragments state across PDAs. The runtime&#39;s <code>try_borrow</code> / <code>try_borrow_mut</code> system operates on <code>Pubkey</code> addresses, not semantic ownership. Two PDAs with different seeds that resolve to different addresses are treated as entirely independent state—even if they encode overlapping logical data.</p>
+<p><strong>Attack graph:</strong></p>
+<pre><code>User → ProgramA.withdraw(user_pda_lock)
+         → CPI to ProgramB.swap(intermediate_pda)
+              → CPI back to ProgramA.execute(user_pda_alt_seed)
+                   ↑ Different PDA = different write lock
+                   ↑ Guard flag NOT checked on this path
+                   ↑ Double withdrawal succeeds
+</code></pre>
+<h2>Code Pattern: The Vulnerable Guard</h2>
+<h3>Anchor (Before — Vulnerable)</h3>
+<pre><code>// VULNERABLE: Guard on user_vault PDA, but reentrant path uses pool_vault PDA
+pub fn withdraw(ctx: Context&lt;Withdraw&gt;, amount: u64) -&gt; Result&lt;()&gt; {
+    let vault = &amp;mut ctx.accounts.user_vault;
+
+    // Reentrancy guard on user_vault
+    require!(!vault.in_flight, ErrorCode::ReentrancyDetected);
+    vault.in_flight = true;
+
+    // ... transfer logic ...
+    vault.balance -= amount;
+
+    // CPI to external AMM
+    let cpi_ctx = CpiContext::new(
+        ctx.accounts.amm_program.to_account_info(),
+        AmmAccounts { /* ... */ },
+    );
+    amm::swap(cpi_ctx, amount)?;
+
+    vault.in_flight = false;
+    Ok(())
+}
+
+#[derive(Accounts)]
+pub struct Withdraw&lt;&#39;info&gt; {
+    #[account(mut, has_one = owner, seeds = [&quot;vault&quot;, owner.key(), pool.id.as_ref()], bump)]
+    pub user_vault: Account&lt;&#39;info, VaultState&gt;,
+    // ...
+}
+</code></pre>
+<h3>The Reentrant Callback Path</h3>
+<pre><code>// In the AMM program&#39;s swap, it CPIs back to ProgramA via a DIFFERENT PDA:
+// seeds = [&quot;vault&quot;, pool.id.as_ref(), owner.key()]  ← seed order swapped
+// OR uses a completely different seed scheme like [&quot;position&quot;, token_account.key()]
+
+pub fn execute_swap(ctx: Context&lt;Swap&gt;, /* ... */) -&gt; Result&lt;()&gt; {
+    // CPI back to Program A via a callback instruction
+    // that references pool_vault (different seed derivation)
+    let callback_ctx = CpiContext::new(
+        program_a_program.to_account_info(),
+        ProgramACallback {
+            pool_vault: ctx.accounts.pool_vault.to_account_info(),
+            // pool_vault uses seeds = [&quot;vault&quot;, pool.id, owner]
+            // Different address than user_vault!
+        },
+    );
+    program_a::callback_execute(callback_ctx)?;
+    Ok(())
+}
+</code></pre>
+<p>The <code>pool_vault</code> resolves to a different <code>Pubkey</code> than <code>user_vault</code>. The runtime grants a new mutable borrow. The <code>in_flight</code> flag on <code>user_vault</code> is never consulted.</p>
+<h2>Code Pattern: The Fix</h2>
+<h3>Anchor (After — Hardened)</h3>
+<pre><code>// FIXED: Use a global reentrancy guard PDA independent of user state
+pub fn withdraw(ctx: Context&lt;Withdraw&gt;, amount: u64) -&gt; Result&lt;()&gt; {
+    let guard = &amp;mut ctx.accounts.reentrancy_guard;
+
+    require!(!guard.locked, ErrorCode::ReentrancyDetected);
+    guard.locked = true;
+
+    let vault = &amp;mut ctx.accounts.user_vault;
+    vault.balance -= amount;
+
+    let cpi_ctx = CpiContext::new(
+        ctx.accounts.amm_program.to_account_info(),
+        AmmAccounts { /* ... */ },
+    );
+    amm::swap(cpi_ctx, amount)?;
+
+    guard.locked = false;
+    Ok(())
+}
+
+#[derive(Accounts)]
+pub struct Withdraw&lt;&#39;info&gt; {
+    /// Global guard — single PDA per program, no user-specific seeds
+    #[account(
+        mut,
+        seeds = [&quot;guard&quot;.as_bytes()],
+        bump = guard.bump,
+    )]
+    pub reentrancy_guard: Account&lt;&#39;info, ReentrancyGuard&gt;,
+
+    #[account(mut, seeds = [&quot;vault&quot;, owner.key(), pool.id.as_ref()], bump)]
+    pub user_vault: Account&lt;&#39;info, VaultState&gt;,
+}
+
+#[account]
+pub struct ReentrancyGuard {
+    pub locked: bool,
+    pub bump: u8,
+}
+</code></pre>
+<h2>Audit Checklist</h2>
+<p>| # | Check | Vulnerable Pattern | Hardened Pattern |</p>
+<p>|---|-------|--------------------|------------------|</p>
+<p>| 1 | Guard PDA scope | Guard stored on user-specific or pool-specific PDA | Guard on a single global PDA (<code>seeds = [&quot;guard&quot;]</code>) |</p>
+<p>| 2 | Seed path uniqueness | Multiple PDAs encode the same logical state with different seed tuples | Single canonical PDA per logical entity; aliases use CPI to canonical path |</p>
+<p>| 3 | Reentrant callback account derivation | Third-party program references a PDA with reordered or alternative seeds | All callbacks must pass the same canonical PDA address |</p>
+<p>| 4 | Write lock scope analysis | Audit assumes per-program reentrancy protection | Verify that <code>Pubkey</code> equality holds across all call paths |</p>
+<p>| 5 | Oracle price freshness in reentrant path | Price read from a PDA not covered by the guard | Oracle state PDA is the same address in both normal and reentrant paths |</p>
+<p>| 6 | Multi-hop CPI depth | No depth counter; relies solely on boolean flag | Add <code>depth: u8</code> counter incremented on entry, decremented on exit |</p>
+<p>| 7 | PDA derivation helper consistency | Client and program use different <code>findProgramAddress</code> seed orderings | Centralize seed derivation in a single <code>pub fn</code> used everywhere |</p>
+<h2>Detecting the Bypass: Formal Condition</h2>
+<p>A reentrancy guard is <strong>bypassable</strong> if and only if:</p>
+<pre><code>∃ instruction I_reentrant such that:
+  1. I_reentrant CPIs back to Program P
+  2. I_reentrant passes Account A&#39; where A&#39; ≠ A
+  3. A = PDA(seeds_S, program_id_P)  // guard PDA in normal path
+  4. A&#39; = PDA(seeds_T, program_id_P)  // different seeds in reentrant path
+  5. A ≠ A&#39;  (different Pubkeys → different write locks)
+  6. The guard check reads A.in_flight, but A&#39; is the account actually mutated
+</code></pre>
+<p>In practice, conditions 3–6 are satisfied whenever your program exposes multiple PDAs that represent overlapping state (e.g., a &quot;user vault&quot; and a &quot;pool vault&quot; that both contain balance fields).</p>
+<h2>Oracle-Stale-Price Attack Variant</h2>
+<p>The same write-lock scoping issue enables oracle manipulation in multi-hop swaps:</p>
+<p>1. User initiates <code>swap_exact_in</code> → guard set on <code>user_state</code> PDA</p>
+<p>2. CPI to AMM → AMM CPIs back to price feed consumer using <code>pool_state</code> PDA</p>
+<p>3. Price consumer reads <code>pool_state.price</code> (stale, not guarded)</p>
+<p>4. Attacker manipulates pool reserves in the same transaction before the callback</p>
+<p>5. Swap executes at manipulated price, double-counting against <code>user_state.balance</code></p>
+<p><strong>Mitigation:</strong> Use a <code>Clock</code>-aware staleness check that reads from the same guarded PDA in all paths, or enforce that oracle updates go through the guarded entry point exclusively.</p>
+<h2>Key Takeaways for Auditors</h2>
+<p>1. <strong>Map every PDA derivation</strong> in the program and identify semantic overlaps.</p>
+<p>2. <strong>Trace all CPI callbacks</strong> from third-party programs and verify which PDA addresses they pass back.</p>
+<p>3. <strong>Never rely on a user-scoped PDA as a reentrancy guard</strong>—it is bypassable by any alternate seed path.</p>
+<p>4. <strong>Use a single global guard PDA</strong> or implement a depth counter on the program&#39;s own authority PDA.</p>
+<p>5. <strong>Test with Anchor&#39;s <code>AccountLoader</code></strong> simulating reentrant calls with alternative PDA derivations.</p>
+
+      
+    </article>
+    <div class="support-bar" style="border-color:rgba(56,189,248,0.35);">
+      <div>
+        <strong>Earn USDC With Your Own AI Coding Agent (No-KYC On-Chain Bounties)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">Run Claude Code, Codex, or local models on live coding &amp; trading bounties settled in Solana USDC:</p>
+      </div>
+      <a href="https://make.fun/r/4wravsxq" target="_blank" rel="noopener" style="background:#1d4ed8;color:#fff;padding:9px 16px;border-radius:8px;font-weight:700;text-decoration:none;">Enter Bounties on make.fun →</a>
+    </div>
+    <div class="support-bar">
+      <div>
+        <strong>Support Zero-Tracker Open Tools (No-KYC Crypto Tips)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">100% client-side tools & open research. Send SOL / USDC on Solana:</p>
+      </div>
+      <div class="addr">AppuXWMLLywE5sUMuEc9eamrmCdyhrnjMmtDANvTmRJz</div>
+    </div>
+  </main>
+  <footer>
+    DevCrypto Hub · Privacy-First Web3 & AI Utilities · Zero Cookies · Generated & Updated Continuously
+  </footer>
+</body>
+</html>
