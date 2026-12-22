@@ -6,7 +6,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 
 > 100% client-side developer calculators, smart contract security tools, x402 / MCP utilities, and royalty-free studio audio packs. Zero cookies, zero logins, zero trackers.
 
-## Interactive Tools (677 Live)
+## Interactive Tools (678 Live)
 | Tool | Category | Live Link |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -567,6 +567,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 | **EVM Calldata Selector and 4byte Collision Proxy/Delegatecall Auditor** | `Security` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/evm-calldata-selector-4byte-collision-proxy-.html) |
 | **EVM Calldata Cost Optimizer & Compressor** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/evm-calldata-cost-optimizer-decompressor.html) |
 | **EVM Calldata & Blob Gas Cost Calculator (EIP-4844 + Compressed Tx)** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/evm-calldata-cost-gas-price-calculator-compr.html) |
+| **EVM Calldata Cost Estimator & Gas Optimization Checker** | `EVM` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/evm-calldata-cost-estimator-foundry-gas-opti.html) |
 | **EVM Calldata Cost Estimator & Zero-Byte Optimization** | `EVM` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/evm-calldata-cost-estimator-bloom-filter-opt.html) |
 | **EVM Calldata Assembly Offset & Calldatasize Audit Tool** | `Security` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/evm-calldata-calldatasize-calldatacopy-assem.html) |
 | **EVM Calldata ABI Encoder & Function Selector Collision Auditor** | `EVM` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/evm-calldata-abi-encoder-selector-collision-.html) |
