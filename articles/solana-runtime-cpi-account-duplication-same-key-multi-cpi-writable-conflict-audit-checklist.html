@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Solana Runtime CPI Account Duplication: Same Key Passed to Multiple CPI Instructions Causing Writable Lock Conflict and Silent State Corruption | DevCrypto Hub</title>
+  <meta name="description" content="Deep-dive into Solana CPI account duplication bugs where the same writable key passed to multiple CPI calls causes stale state reads, RefCell borrows, and silent financial loss." />
+  <link rel="canonical" href="https://shah-limon.github.io/devcrypto-hub/articles/solana-runtime-cpi-account-duplication-same-key-multi-cpi-writable-conflict-audit-checklist.html" />
+  <meta property="og:title" content="Solana Runtime CPI Account Duplication: Same Key Passed to Multiple CPI Instructions Causing Writable Lock Conflict and Silent State Corruption | DevCrypto Hub" />
+  <meta property="og:description" content="Deep-dive into Solana CPI account duplication bugs where the same writable key passed to multiple CPI calls causes stale state reads, RefCell borrows, and silent financial loss." />
+  <meta property="og:url" content="https://shah-limon.github.io/devcrypto-hub/articles/solana-runtime-cpi-account-duplication-same-key-multi-cpi-writable-conflict-audit-checklist.html" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Solana Runtime CPI Account Duplication: Same Key Passed to Multiple CPI Instructions Causing Writable Lock Conflict and Silent State Corruption | DevCrypto Hub" />
+  <meta name="twitter:description" content="Deep-dive into Solana CPI account duplication bugs where the same writable key passed to multiple CPI calls causes stale state reads, RefCell borrows, and silent financial loss." />
+  <link rel="alternate" type="application/rss+xml" title="DevCrypto Hub RSS" href="../feed.xml" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Solana Runtime CPI Account Duplication: Same Key Passed to Multiple CPI Instructions Causing Writable Lock Conflict and Silent State Corruption","description":"Deep-dive into Solana CPI account duplication bugs where the same writable key passed to multiple CPI calls causes stale state reads, RefCell borrows, and silent financial loss.","datePublished":"2026-12-22T17:27:13.837Z","author":{"@type":"Organization","name":"DevCrypto Research"},"url":"https://shah-limon.github.io/devcrypto-hub/articles/solana-runtime-cpi-account-duplication-same-key-multi-cpi-writable-conflict-audit-checklist.html"}</script>
+  <style>
+    :root { --bg:#0a0e17; --card:#111827; --card2:#192234; --border:#25324a; --text:#e5edf8; --muted:#93a4bd; --accent:#38bdf8; --green:#22c55e; --purple:#a855f7; --mono:ui-monospace,SFMono-Regular,Menlo,monospace; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; line-height:1.65; }
+    a { color:var(--accent); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    header { border-bottom:1px solid var(--border); background:rgba(10,14,23,0.92); backdrop-filter:blur(8px); position:sticky; top:0; z-index:10; }
+    .nav { max-width:1100px; margin:0 auto; padding:14px 20px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; }
+    .logo { font-weight:800; font-size:17px; color:var(--text); letter-spacing:-0.2px; }
+    .logo span { color:var(--accent); }
+    .nav-links { display:flex; gap:16px; flex-wrap:wrap; font-size:14px; font-weight:600; }
+    main { max-width:1100px; margin:0 auto; padding:26px 20px 60px; }
+    .hero { background:linear-gradient(135deg,#111a2e,#151428); border:1px solid var(--border); border-radius:14px; padding:28px; margin-bottom:24px; }
+    .hero h1 { font-size:28px; margin-bottom:8px; }
+    .hero p { color:var(--muted); max-width:740px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:16px; margin-top:16px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-direction:column; gap:8px; }
+    .card h2, .card h3 { font-size:16px; }
+    .card p { color:var(--muted); font-size:13.5px; }
+    .tag { display:inline-block; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700; background:rgba(56,189,248,0.12); color:var(--accent); border:1px solid rgba(56,189,248,0.3); }
+    .tag.green { background:rgba(34,197,94,0.12); color:var(--green); border-color:rgba(34,197,94,0.3); }
+    .tag.purple { background:rgba(168,85,247,0.12); color:var(--purple); border-color:rgba(168,85,247,0.3); }
+    .tool-box { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:22px; margin-top:16px; }
+    label { display:block; font-size:12px; font-weight:600; color:var(--muted); margin:10px 0 4px; }
+    input, select, textarea { width:100%; background:var(--card2); border:1px solid var(--border); color:var(--text); border-radius:8px; padding:10px 12px; font-family:var(--mono); font-size:13px; }
+    button { background:#1d4ed8; color:#fff; border:0; border-radius:8px; padding:9px 16px; font-weight:600; cursor:pointer; margin-top:10px; }
+    button:hover { background:#2563eb; }
+    .result-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px; margin-top:16px; }
+    .stat { background:var(--card2); border:1px solid var(--border); border-radius:8px; padding:12px; }
+    .stat .k { font-size:11px; color:var(--muted); text-transform:uppercase; }
+    .stat .v { font-size:20px; font-weight:700; font-family:var(--mono); color:var(--green); margin-top:4px; word-break:break-all; }
+    pre { background:#060910; border:1px solid var(--border); border-radius:8px; padding:14px; overflow-x:auto; margin:14px 0; font-family:var(--mono); font-size:12.5px; }
+    code { font-family:var(--mono); background:var(--card2); padding:2px 5px; border-radius:4px; font-size:12.5px; }
+    pre code { background:transparent; padding:0; }
+    article h1 { font-size:26px; margin-bottom:10px; }
+    article h2 { font-size:20px; margin:24px 0 10px; border-bottom:1px solid var(--border); padding-bottom:6px; }
+    article h3 { font-size:16px; margin:18px 0 8px; }
+    article p { margin-bottom:12px; color:#d4dfef; }
+    article ul { margin:0 0 14px 22px; color:#d4dfef; }
+    .ad-slot { margin:20px 0; text-align:center; }
+    .ad-placeholder { border:1px dashed var(--border); border-radius:10px; padding:16px; color:var(--muted); font-size:12px; background:rgba(255,255,255,0.02); }
+    .support-bar { margin-top:36px; background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; }
+    .addr { font-family:var(--mono); font-size:12px; background:var(--card2); padding:6px 10px; border-radius:6px; border:1px solid var(--border); word-break:break-all; }
+    footer { border-top:1px solid var(--border); padding:24px 20px; text-align:center; color:var(--muted); font-size:12.5px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <a class="logo" href="../index.html">Dev<span>Crypto</span> Hub</a>
+      <div class="nav-links">
+        <a href="../games/index.html" style="color:#f472b6;">🎮 Arcade Games</a>
+        <a href="../index.html#tools">Free Tools</a>
+        <a href="../articles/index.html">Security & AI Research</a>
+        <a href="../audio/index.html">Audio Packs</a>
+        <a href="../store/index.html" style="color:var(--green);">Pro Kits &amp; x402 API</a>
+        <a href="../feed.xml">RSS</a>
+      </div>
+    </div>
+  </header>
+  <main>
+    <div class="ad-slot ad-placeholder"><span>Privacy-First Crypto Sponsor Slot (A-Ads / Direct Sponsor — 0 trackers, 0 cookies)</span></div>
+    
+    <article>
+      <div style="margin-bottom:14px;"><span class="tag">Solana</span> <span style="color:var(--muted);font-size:12px;margin-left:8px;">2026-12-22 · By DevCrypto Research</span></div>
+      <h1>Solana Runtime CPI Account Duplication: Same Key Passed to Multiple CPI Instructions Causing Writable Lock Conflict and Silent State Corruption</h1>
+<h2>The Problem: One Account, Multiple Write Intentions</h2>
+<p>When a Solana program performs multiple Cross-Program Invocations (CPIs) within a single transaction, the runtime enforces write locks on accounts to prevent conflicting mutations. However, when the <strong>same account key</strong> is passed as <code>writable</code> to multiple sequential CPI calls, the runtime&#39;s lock enforcement can produce subtle failures depending on the invocation depth, program composition, and whether the account is re-borrowed between calls.</p>
+<p>This is not a theoretical edge case. It is a recurring class of production bugs in DeFi protocols that orchestrate multi-step operations — swap-then-deposit, withdraw-then-stake — where a shared state account (a vault, a global config, or a user position) appears in multiple CPI account arrays.</p>
+<h2>How the Runtime Handles Write Locks in CPI</h2>
+<p>The Solana runtime maintains a set of <strong>writable locks</strong> per transaction. When a program invokes <code>invoke_signed</code> (or <code>invoke</code>), the runtime:</p>
+<p>1. Validates that all accounts in the CPI account metas are included in the transaction&#39;s account list.</p>
+<p>2. Checks that writable accounts are not already locked by a concurrent instruction at the same privilege level.</p>
+<p>3. Grants temporary write access to the callee program for the duration of the CPI.</p>
+<p>The critical nuance: <strong>sequential CPIs within a single program invocation are not treated as concurrent</strong>. The runtime does not hold a write lock across CPI boundaries within the same instruction handler. This means the same account can be passed as writable to CPI call A, mutated by the callee, and then passed as writable to CPI call B — but the calling program&#39;s <strong>in-memory view</strong> of the account data may be stale if it cached a <code>&amp;mut [u8]</code> or deserialized state before the first CPI.</p>
+<pre><code>// DANGEROUS: Same account passed writable to two CPIs
+// The program&#39;s local copy of vault_data is stale after first CPI
+fn execute_multi_step(
+    ctx: Context&lt;MultiStep&gt;,
+    amount: u64,
+) -&gt; Result&lt;()&gt; {
+    let vault_data = ctx.accounts.vault.load_init()?;
+    let initial_balance = vault_data.balance; // Cached BEFORE first CPI
+
+    // CPI 1: Deposit into vault (mutates vault_data on-chain)
+    let cpi_accounts_1 = DepositCpiAccounts {
+        vault: ctx.accounts.vault.to_account_info(),
+        user_tokens: ctx.accounts.user_tokens.to_account_info(),
+    };
+    let program = crate::program::id();
+    invoke(
+        &amp;Deposit { amount }.instruction(),
+        &amp;[
+            cpi_accounts_1.vault,
+            cpi_accounts_1.user_tokens,
+        ],
+    )?;
+
+    // BUG: vault_data is now stale. initial_balance is wrong.
+    // If we compute a fee based on initial_balance, it&#39;s incorrect.
+    let fee = calculate_fee(initial_balance, amount);
+
+    // CPI 2: Withdraw fee from the same vault
+    let cpi_accounts_2 = WithdrawCpiAccounts {
+        vault: ctx.accounts.vault.to_account_info(),
+        fee_destination: ctx.accounts.fee_destination.to_account_info(),
+    };
+    invoke(
+        &amp;Withdraw { amount: fee }.instruction(),
+        &amp;[
+            cpi_accounts_2.vault,
+            cpi_accounts_2.fee_destination,
+        ],
+    )?;
+
+    Ok(())
+}
+</code></pre>
+<p>In the pattern above, the runtime permits both CPIs because they execute sequentially. But if <code>calculate_fee</code> relies on pre-CPI state, the economic outcome is silently wrong. Worse, if the first CPI&#39;s callee program uses <code>RefCell</code> internally (common in Anchor-derived programs), the borrow may not be released cleanly when the same <code>AccountInfo</code> is re-passed.</p>
+<h2>The RefCell Borrow Conflict</h2>
+<p>Anchor wraps account data in <code>AccountInfo</code> which internally uses <code>RefCell</code> for deserialization. When you pass <code>ctx.accounts.vault.to_account_info()</code> to a CPI, the runtime may hold a mutable borrow on the underlying data buffer. If the calling program then attempts to reload or re-borrow the same account for a second CPI, you get:</p>
+<pre><code>Program failed to complete: A mut borrow conflicted with another borrow in this context
+</code></pre>
+<p>or worse — in release builds with certain Anchor versions — the borrow conflict is <strong>silently swallowed</strong> and the second CPI operates on a stale data slice.</p>
+<pre><code>// Safer pattern: Explicitly reload state between CPIs
+fn execute_multi_step_safe(
+    ctx: Context&lt;MultiStep&gt;,
+    amount: u64,
+) -&gt; Result&lt;()&gt; {
+    // ... CPI 1 executes ...
+    invoke(&amp;deposit_ix, &amp;accounts_1)?;
+
+    // CRITICAL: Drop any existing borrows before re-reading
+    // Force a fresh data load from the runtime&#39;s account state
+    let fresh_vault_data: VaultData = ctx.accounts.vault.load()?;
+    let fee = calculate_fee(fresh_vault_data.balance, amount);
+
+    // ... CPI 2 executes with correct state ...
+}
+</code></pre>
+<h2>Anchor Constraint Validation Gaps</h2>
+<p>Anchor&#39;s <code>#[account(mut)]</code> constraint validates that an account is marked writable in the transaction. It does <strong>not</strong> validate:</p>
+<ul>
+<li>Whether the same writable account appears in multiple CPI account arrays within a single handler.</li>
+<li>Whether the account&#39;s on-chain state was mutated by a prior CPI before being reused.</li>
+<li>Whether the account&#39;s discriminator and data length remain valid after external mutation.</li>
+</ul>
+<p>This means Anchor will happily compile a program that passes the same <code>AccountInfo</code> to three different CPI calls without any warning.</p>
+<h2>Audit Checklist: Duplicate Writable CPI Accounts</h2>
+<p>| Check | Description | Severity |</p>
+<p>|-------|-------------|----------|</p>
+<p>| <strong>Duplicate key detection</strong> | Scan all <code>invoke</code>/<code>invoke_signed</code> calls within a single instruction handler. Flag any <code>Pubkey</code> that appears as writable in more than one CPI account array. | Critical |</p>
+<p>| <strong>Stale state reads</strong> | After each CPI, verify that no cached deserialization of a mutated account is reused without an explicit reload. | High |</p>
+<p>| <strong>RefCell borrow scope</strong> | Ensure no <code>AccountInfo</code> borrow is held across a CPI boundary for the same account. Drop or re-borrow explicitly. | High |</p>
+<p>| <strong>Anchor constraint bypass</strong> | Manually verify that <code>#[account(mut)]</code> accounts used in multiple CPIs are reloaded between invocations. Anchor does not enforce this. | Medium |</p>
+<p>| <strong>Nested CPI depth</strong> | In deeply nested CPI (3+ levels), confirm the runtime&#39;s write-lock release semantics. Older runtimes may not release locks until the top-level instruction completes. | Medium |</p>
+<p>| <strong>Idempotency under re-execution</strong> | If the transaction is retried (e.g., due to compute budget exhaustion), verify that duplicate writable accounts don&#39;t cause double-mutations. | Medium |</p>
+<h2>Detection Script Pattern</h2>
+<p>Use a static analysis pass to detect duplicate writable accounts across CPI calls:</p>
+<pre><code>// Pseudo-code for audit tooling
+fn detect_duplicate_writable_cpi_accounts(
+    instruction_handler: &amp;syn::ItemFn
+) -&gt; Vec&lt;DuplicateWarning&gt; {
+    let mut writable_accounts: HashMap&lt;Pubkey, Vec&lt;CpiCallSite&gt;&gt; = HashMap::new();
+
+    for cpi_call in extract_invoke_calls(instruction_handler) {
+        for account_meta in extract_account_metas(cpi_call) {
+            if account_meta.is_writable {
+                writable_accounts
+                    .entry(account_meta.key)
+                    .or_default()
+                    .push(cpi_call.site);
+            }
+        }
+    }
+
+    writable_accounts
+        .into_iter()
+        .filter(|(_, sites)| sites.len() &gt; 1)
+        .map(|(key, sites)| DuplicateWarning { key, sites })
+        .collect()
+}
+</code></pre>
+<h2>The Formula: When Does Duplication Cause Economic Loss?</h2>
+<p>For a vault with balance <code>B</code> receiving deposit <code>D</code> and paying fee <code>F</code>, if the fee is computed on stale state:</p>
+<pre><code>Correct:    F = f(B + D)     // fee on post-deposit balance
+Buggy:      F = f(B)         // fee on pre-deposit balance
+
+Loss = f(B + D) - f(B)      // silent underpayment to protocol
+</code></pre>
+<p>When <code>f(x) = x * fee_rate</code>, the underpayment equals <code>D * fee_rate</code> per transaction. At scale, this compounds into material revenue leakage.</p>
+<h2>Key Takeaways</h2>
+<p>1. <strong>Never cache account state across CPI boundaries</strong> without an explicit reload from <code>AccountInfo</code>.</p>
+<p>2. <strong>Audit every instruction handler</strong> for duplicate writable keys across multiple <code>invoke</code> calls.</p>
+<p>3. <strong>Anchor&#39;s constraint system does not catch this</strong> — it validates writability, not write-conflict semantics.</p>
+<p>4. <strong>Test with multiple CPI compositions</strong> where the same account is the target of sequential mutations.</p>
+<p>5. <strong>Use <code>AccountInfo::try_borrow_mut()</code> defensively</strong> and handle borrow conflicts explicitly rather than relying on <code>.unwrap()</code>.</p>
+<p>The Solana runtime&#39;s sequential CPI model is permissive by design — it enables powerful composability. But that permissiveness shifts the burden of state coherence entirely onto the program developer. Treat every duplicate writable account across CPI calls as a potential silent corruption vector until proven otherwise.</p>
+
+      <p style="margin-top:20px;font-size:12px;color:var(--muted);">Published permissionlessly on Nostr: <code>517e2b658d8fb8d04b0cf3ce5e2df035fec29a6717ec2a22c1857c91f84347fa</code></p>
+    </article>
+    <div class="support-bar" style="border-color:rgba(56,189,248,0.35);">
+      <div>
+        <strong>Earn USDC With Your Own AI Coding Agent (No-KYC On-Chain Bounties)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">Run Claude Code, Codex, or local models on live coding &amp; trading bounties settled in Solana USDC:</p>
+      </div>
+      <a href="https://make.fun/r/4wravsxq" target="_blank" rel="noopener" style="background:#1d4ed8;color:#fff;padding:9px 16px;border-radius:8px;font-weight:700;text-decoration:none;">Enter Bounties on make.fun →</a>
+    </div>
+    <div class="support-bar">
+      <div>
+        <strong>Support Zero-Tracker Open Tools (No-KYC Crypto Tips)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">100% client-side tools & open research. Send SOL / USDC on Solana:</p>
+      </div>
+      <div class="addr">AppuXWMLLywE5sUMuEc9eamrmCdyhrnjMmtDANvTmRJz</div>
+    </div>
+  </main>
+  <footer>
+    DevCrypto Hub · Privacy-First Web3 & AI Utilities · Zero Cookies · Generated & Updated Continuously
+  </footer>
+</body>
+</html>
