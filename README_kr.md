@@ -4,9 +4,9 @@
 
 라이브 사이트: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah-limon.github.io/devcrypto-hub/feed.xml** | AI 인덱스: **https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% 브라우저 로컬 실행 · 로그인/쿠키 없음. **860개 개발자 유틸리티**, **1155개 보안·AI 수익화 가이드**, **64개 로열티 프리 오디오 팩** 무료 제공.
+> 100% 브라우저 로컬 실행 · 로그인/쿠키 없음. **861개 개발자 유틸리티**, **1155개 보안·AI 수익화 가이드**, **64개 로열티 프리 오디오 팩** 무료 제공.
 
-## 무료 온라인 도구 (860개 라이브)
+## 무료 온라인 도구 (861개 라이브)
 - **[Solana Lamports, SOL & Priority Fee Calculator](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html)** (`Solana`) — Convert SOL to Lamports, estimate Solana compute unit priority fees in micro-lamports, and calculate USD cost instantly.
 - **[EVM Wei / Gwei / ETH & Gas Cost Calculator](https://shah-limon.github.io/devcrypto-hub/tools/evm-gas-calculator.html)** (`EVM / Solidity`) — Convert Wei, Gwei, and ETH accurately and estimate EIP-1559 Ethereum, Base, and Arbitrum transaction gas costs.
 - **[DeFi Impermanent Loss & APY/APR Compounding Calculator](https://shah-limon.github.io/devcrypto-hub/tools/defi-il-calculator.html)** (`DeFi Math`) — Simulate Uniswap v2/v3 / Raydium 50-50 liquidity pool impermanent loss vs HODL and compute exact daily compounding APY.
@@ -512,6 +512,7 @@
 - **[GitHub Bounty Net Profit Calculator — After Gas, Time & KYC Cost](https://shah-limon.github.io/devcrypto-hub/tools/github-bounty-net-profit-after-gas-calculator.html)** (`AI Agents`) — Calculate real take-home profit from crypto GitHub bounties after gas fees, time cost, and opportunity cost — supports Solana, EVM, and UbiquityOS Permit2 payouts.
 - **[GitHub Bounty EV/Hour Ranker — Filter Unassigned Priced Issues](https://shah-limon.github.io/devcrypto-hub/tools/github-bounty-ev-per-hour-ranker.html)** (`AI Agents`) — Paste a list of GitHub issue URLs or labels; tool parses price label, time label, assignee status, and KYC requirement, then ranks by EV/hour and flags claimable zero-KYC bounties.
 - **[GitHub Bounty EV-Per-Hour Ranker (Live UbiquityOS Feed)](https://shah-limon.github.io/devcrypto-hub/tools/github-bounty-ev-per-hour-ranker-live.html)** (`AI Agents`) — Paste a GitHub issue URL or UbiquityOS feed JSON and get EV/hr = USD price ÷ estimated effort, ranked with a 'claim now' flag for unassigned maintainer-funded issues.
+- **[GitHub Bounty Deadline Countdown — Live Tracker for Open USD-Priced Issues](https://shah-limon.github.io/devcrypto-hub/tools/github-bounty-deadline-countdown-tracker.html)** (`AI Agents`) — Paste any GitHub issue URL with a bounty label and get a live countdown timer, estimated competition level, and go/no-go recommendation based on issue age and assignee status.
 - **[GitHub Bounty Age Decay Scorer — Find Fresh Unassigned Issues Before Competition](https://shah-limon.github.io/devcrypto-hub/tools/github-bounty-age-decay-scorer.html)** (`Security`) — Paste a GitHub issue URL to score its freshness, competition risk, and estimated win probability based on age, comment count, and assignee status.
 - **[Gemini Pro订阅替代方案成本计算器](https://shah-limon.github.io/devcrypto-hub/tools/gemini-cost-calculator.html)** (`AI Agents`) — 对比Gemini Pro订阅/VPS自建/API直付三种方案的实际月成本
 - **[GCP Region Price Lookup by Account Region](https://shah-limon.github.io/devcrypto-hub/tools/gcp-region-price-lookup.html)** (`DevTools`) — Quick lookup of GCP VPS pricing differences by account billing region
