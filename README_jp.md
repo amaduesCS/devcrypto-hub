@@ -4,9 +4,9 @@
 
 ライブサイト: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah-limon.github.io/devcrypto-hub/feed.xml** | AIインデックス: **https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% ブラウザ完結・登録不要・Cookieゼロ。**546 個の開発者ツール**、**735 本のセキュリティ・AI収益化ガイド**、**25 セットのロイヤリティフリー音源**を無料公開中。
+> 100% ブラウザ完結・登録不要・Cookieゼロ。**547 個の開発者ツール**、**735 本のセキュリティ・AI収益化ガイド**、**25 セットのロイヤリティフリー音源**を無料公開中。
 
-## インタラクティブツール一覧 (546)
+## インタラクティブツール一覧 (547)
 - **[Solana Lamports, SOL & Priority Fee Calculator](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html)** (`Solana`) — Convert SOL to Lamports, estimate Solana compute unit priority fees in micro-lamports, and calculate USD cost instantly.
 - **[EVM Wei / Gwei / ETH & Gas Cost Calculator](https://shah-limon.github.io/devcrypto-hub/tools/evm-gas-calculator.html)** (`EVM / Solidity`) — Convert Wei, Gwei, and ETH accurately and estimate EIP-1559 Ethereum, Base, and Arbitrum transaction gas costs.
 - **[DeFi Impermanent Loss & APY/APR Compounding Calculator](https://shah-limon.github.io/devcrypto-hub/tools/defi-il-calculator.html)** (`DeFi Math`) — Simulate Uniswap v2/v3 / Raydium 50-50 liquidity pool impermanent loss vs HODL and compute exact daily compounding APY.
@@ -95,6 +95,7 @@
 - **[Token-2022 Metadata On-Chain Validation & JSON Preview Tool](https://shah-limon.github.io/devcrypto-hub/tools/solana-token2022-metadata-json-validation-pr.html)** (`Solana`) — Validate, preview, and debug Solana Token-2022 on-chain metadata extensions (name, symbol, URI) with byte-length checks, PDA derivation, and anchor IDL type hints before deploying your token program.
 - **[Solana Token-2022 Metadata & Creator Fee On-Chain Cost Estimator](https://shah-limon.github.io/devcrypto-hub/tools/solana-token2022-metadata-creator-fee-calcul.html)** (`Solana`) — Estimate exact lamport costs, rent, and token account allocations for Token-2022 metadata, creator configs, and token extensions on Solana mainnet before deploying.
 - **[Token-2022 Interest-Bearing Mint APY & Accrual Auditor](https://shah-limon.github.io/devcrypto-hub/tools/solana-token2022-interest-bearing-mint-apy-a.html)** (`Solana`) — Audit Token-2022 interest-bearing mint APY, compounding, and accrued balance math directly in your browser with no backend.
+- **[Token-2022 Extensions Compatibility Matrix Checker](https://shah-limon.github.io/devcrypto-hub/tools/solana-token2022-extensions-compatibility-ma.html)** (`Solana`) — Instantly verify which Token-2022 extensions are compatible with your proposed extension set, required account sizes, and target program constraints before deployment.
 - **[Token-2022 Extensions Compatibility Checker](https://shah-limon.github.io/devcrypto-hub/tools/solana-token2022-extensions-compatibility-ch.html)** (`Solana`) — Check which SPL Token-2022 extensions a token uses and instantly see if they are compatible with your program's CPI calls, wallets, and DEX pools.
 - **[Solana Token-2022 Extension Inspector & Validator](https://shah-limon.github.io/devcrypto-hub/tools/solana-token2022-extension-inspector.html)** (`Solana`) — Paste any Token-2022 mint address to instantly inspect active extensions, validate extension ordering, detect CPI conflicts, and calculate rent exemption delta.
 - **[Solana Token-2022 Confidential Transfer Proof Verifier & Parameter Validator](https://shah-limon.github.io/devcrypto-hub/tools/solana-token2022-confidential-transfer-proof.html)** (`Solana`) — Client-side verifier for Token-2022 confidential transfer zk-proofs and account parameters that catches malformed proofs, wrong ElGamal commitments, and extension mismatches before submitting a transaction.

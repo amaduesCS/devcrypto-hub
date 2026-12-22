@@ -4,9 +4,9 @@
 
 在线站点：**https://shah-limon.github.io/devcrypto-hub/** ｜ RSS：**https://shah-limon.github.io/devcrypto-hub/feed.xml** ｜ AI 索引：**https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **546 款免费开发/链上/AI 计算器**、**735 篇实战安全与无 KYC 变现蓝图**，以及 **25 套免版权游戏音乐与音效包**。
+> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **547 款免费开发/链上/AI 计算器**、**735 篇实战安全与无 KYC 变现蓝图**，以及 **25 套免版权游戏音乐与音效包**。
 
-## 免费在线工具（已上线 546 款）
+## 免费在线工具（已上线 547 款）
 | 工具名称 | 分类 | 在线直达 |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -97,6 +97,7 @@
 | **Token-2022 Metadata On-Chain Validation & JSON Preview Tool** | `Solana` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-token2022-metadata-json-validation-pr.html) |
 | **Solana Token-2022 Metadata & Creator Fee On-Chain Cost Estimator** | `Solana` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-token2022-metadata-creator-fee-calcul.html) |
 | **Token-2022 Interest-Bearing Mint APY & Accrual Auditor** | `Solana` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-token2022-interest-bearing-mint-apy-a.html) |
+| **Token-2022 Extensions Compatibility Matrix Checker** | `Solana` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-token2022-extensions-compatibility-ma.html) |
 | **Token-2022 Extensions Compatibility Checker** | `Solana` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-token2022-extensions-compatibility-ch.html) |
 | **Solana Token-2022 Extension Inspector & Validator** | `Solana` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-token2022-extension-inspector.html) |
 | **Solana Token-2022 Confidential Transfer Proof Verifier & Parameter Validator** | `Solana` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-token2022-confidential-transfer-proof.html) |
