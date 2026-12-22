@@ -4,9 +4,9 @@
 
 在线站点：**https://shah-limon.github.io/devcrypto-hub/** ｜ RSS：**https://shah-limon.github.io/devcrypto-hub/feed.xml** ｜ AI 索引：**https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **673 款免费开发/链上/AI 计算器**、**860 篇实战安全与无 KYC 变现蓝图**，以及 **29 套免版权游戏音乐与音效包**。
+> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **674 款免费开发/链上/AI 计算器**、**860 篇实战安全与无 KYC 变现蓝图**，以及 **29 套免版权游戏音乐与音效包**。
 
-## 免费在线工具（已上线 673 款）
+## 免费在线工具（已上线 674 款）
 | 工具名称 | 分类 | 在线直达 |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -619,6 +619,7 @@
 | **Token Vesting Cliff & Linear Unlock Schedule Calculator** | `DeFi` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/defi-token-vesting-cliff-schedule-calculator.html) |
 | **Stablecoin Depeg Probability & Historical Stress Test Calculator** | `DeFi` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/defi-stablecoin-peg-depeg-historical-probabi.html) |
 | **Perpetual Funding Rate PnL Calculator** | `DeFi` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/defi-perpetual-funding-rate-pnl-profit-calcu.html) |
+| **Perpetual Funding Rate & PnL Simulator** | `DeFi` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/defi-perpetual-funding-rate-pnl-prediction-s.html) |
 | **Perpetual Funding Rate PnL & Net Yield Calculator** | `DeFi` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/defi-perpetual-funding-rate-pnl-calculator.html) |
 | **Perpetual Funding Rate PnL & Breakeven Calculator** | `DeFi` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/defi-perpetual-funding-rate-pnl-breakeven-li.html) |
 | **DeFi Perp Funding Rate P&L Estimator** | `DeFi` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/defi-perp-funding-rate-pnl-estimator.html) |

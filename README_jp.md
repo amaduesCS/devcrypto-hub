@@ -4,9 +4,9 @@
 
 ライブサイト: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah-limon.github.io/devcrypto-hub/feed.xml** | AIインデックス: **https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% ブラウザ完結・登録不要・Cookieゼロ。**673 個の開発者ツール**、**860 本のセキュリティ・AI収益化ガイド**、**29 セットのロイヤリティフリー音源**を無料公開中。
+> 100% ブラウザ完結・登録不要・Cookieゼロ。**674 個の開発者ツール**、**860 本のセキュリティ・AI収益化ガイド**、**29 セットのロイヤリティフリー音源**を無料公開中。
 
-## インタラクティブツール一覧 (673)
+## インタラクティブツール一覧 (674)
 - **[Solana Lamports, SOL & Priority Fee Calculator](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html)** (`Solana`) — Convert SOL to Lamports, estimate Solana compute unit priority fees in micro-lamports, and calculate USD cost instantly.
 - **[EVM Wei / Gwei / ETH & Gas Cost Calculator](https://shah-limon.github.io/devcrypto-hub/tools/evm-gas-calculator.html)** (`EVM / Solidity`) — Convert Wei, Gwei, and ETH accurately and estimate EIP-1559 Ethereum, Base, and Arbitrum transaction gas costs.
 - **[DeFi Impermanent Loss & APY/APR Compounding Calculator](https://shah-limon.github.io/devcrypto-hub/tools/defi-il-calculator.html)** (`DeFi Math`) — Simulate Uniswap v2/v3 / Raydium 50-50 liquidity pool impermanent loss vs HODL and compute exact daily compounding APY.
@@ -617,6 +617,7 @@
 - **[Token Vesting Cliff & Linear Unlock Schedule Calculator](https://shah-limon.github.io/devcrypto-hub/tools/defi-token-vesting-cliff-schedule-calculator.html)** (`DeFi`) — Calculate token vesting schedules with cliff periods, linear unlocks, and TGE allocations to visualize and quantify emission timelines for DeFi tokenomics.
 - **[Stablecoin Depeg Probability & Historical Stress Test Calculator](https://shah-limon.github.io/devcrypto-hub/tools/defi-stablecoin-peg-depeg-historical-probabi.html)** (`DeFi`) — Calculate stablecoin depeg probability using historical deviation data, peg deviation history, and Monte Carlo simulation directly in your browser — no backend needed.
 - **[Perpetual Funding Rate PnL Calculator](https://shah-limon.github.io/devcrypto-hub/tools/defi-perpetual-funding-rate-pnl-profit-calcu.html)** (`DeFi`) — Calculate funding rate costs, cumulative payment history, and open interest weighted funding APR for any perpetual futures position size across hypothetical funding rate scenarios.
+- **[Perpetual Funding Rate & PnL Simulator](https://shah-limon.github.io/devcrypto-hub/tools/defi-perpetual-funding-rate-pnl-prediction-s.html)** (`DeFi`) — Simulate cumulative funding payments, effective borrow costs, and net PnL across time horizons for perpetual futures positions using varying funding rates to predict yield erosion or extraction.
 - **[Perpetual Funding Rate PnL & Net Yield Calculator](https://shah-limon.github.io/devcrypto-hub/tools/defi-perpetual-funding-rate-pnl-calculator.html)** (`DeFi`) — Calculate cumulative funding rate payments, breakeven hold duration, and net yield after fees for perpetual futures positions across any timeframe.
 - **[Perpetual Funding Rate PnL & Breakeven Calculator](https://shah-limon.github.io/devcrypto-hub/tools/defi-perpetual-funding-rate-pnl-breakeven-li.html)** (`DeFi`) — Calculate cumulative funding costs, breakeven hold duration, and liquidation prices for perpetual futures positions using live-style funding rate formulas to optimize yield and hedging strategies.
 - **[DeFi Perp Funding Rate P&L Estimator](https://shah-limon.github.io/devcrypto-hub/tools/defi-perp-funding-rate-pnl-estimator.html)** (`DeFi`) — Calculate cumulative funding rate payments, estimated APR, and net P&L for perpetual futures positions across Solana and EVM decentralized exchanges.
