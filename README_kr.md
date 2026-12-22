@@ -4,9 +4,9 @@
 
 라이브 사이트: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah-limon.github.io/devcrypto-hub/feed.xml** | AI 인덱스: **https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% 브라우저 로컬 실행 · 로그인/쿠키 없음. **665개 개발자 유틸리티**, **848개 보안·AI 수익화 가이드**, **29개 로열티 프리 오디오 팩** 무료 제공.
+> 100% 브라우저 로컬 실행 · 로그인/쿠키 없음. **666개 개발자 유틸리티**, **848개 보안·AI 수익화 가이드**, **29개 로열티 프리 오디오 팩** 무료 제공.
 
-## 무료 온라인 도구 (665개 라이브)
+## 무료 온라인 도구 (666개 라이브)
 - **[Solana Lamports, SOL & Priority Fee Calculator](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html)** (`Solana`) — Convert SOL to Lamports, estimate Solana compute unit priority fees in micro-lamports, and calculate USD cost instantly.
 - **[EVM Wei / Gwei / ETH & Gas Cost Calculator](https://shah-limon.github.io/devcrypto-hub/tools/evm-gas-calculator.html)** (`EVM / Solidity`) — Convert Wei, Gwei, and ETH accurately and estimate EIP-1559 Ethereum, Base, and Arbitrum transaction gas costs.
 - **[DeFi Impermanent Loss & APY/APR Compounding Calculator](https://shah-limon.github.io/devcrypto-hub/tools/defi-il-calculator.html)** (`DeFi Math`) — Simulate Uniswap v2/v3 / Raydium 50-50 liquidity pool impermanent loss vs HODL and compute exact daily compounding APY.
@@ -512,6 +512,7 @@
 - **[Perpetual Funding Rate & PnL Calculator](https://shah-limon.github.io/devcrypto-hub/tools/evm-perp-funding-rate-pnl-liquidation-calcul-ike.html)** (`DeFi`) — Calculate cumulative funding rate payments, mark price deviation, and liquidation price for perpetual futures positions on GMX, Hyperliquid, or dYdX using live-style math.
 - **[Perpetual Funding Rate APR & Liquidation PnL Calculator](https://shah-limon.github.io/devcrypto-hub/tools/evm-perp-funding-rate-apr-pnl-liquidation-ca.html)** (`DeFi`) — Calculate annualized funding rate APR, cumulative funding payments, entry/mid liquidation price, and liquidation distance for any perpetual futures position across Hyperliquid, GMX, dYdX, or any CEX/DEX perp platform.
 - **[Perpetual Funding Rate to APR Converter](https://shah-limon.github.io/devcrypto-hub/tools/evm-perp-funding-rate-apr-conversion-calcula.html)** (`DeFi`) — Convert perpetual futures funding rates between hourly/8-hour intervals, calculate cumulative funding costs over holding periods, and determine effective APR for long or short positions on EVM DeFi perps protocols.
+- **[EVM MEV Sandwich Profit & Victim Slippage Calculator](https://shah-limon.github.io/devcrypto-hub/tools/evm-mev-sandwich-profit-slippage-calculator.html)** (`DeFi`) — Calculate optimal sandwich attack profit, victim slippage, and break-even gas threshold from AMM pool reserves and swap inputs.
 - **[MEV Bundle Profitability Simulator](https://shah-limon.github.io/devcrypto-hub/tools/evm-mev-bundle-profitability-simulator.html)** (`DeFi`) — Simulate EVM MEV bundle execution with gas costs, priority fees, and revert risk to estimate net profit per block opportunity before submitting bundles.
 - **[EVM MEV Bundle Profit & Break-Even Calculator](https://shah-limon.github.io/devcrypto-hub/tools/evm-mev-builder-bundle-profit-sandwich-backr.html)** (`DeFi`) — Compute net profit, break-even gross output, and required priority tip for two-leg DEX sandwich and backrun bundles from gas, bribe, and slippage inputs.
 - **[EVM MEV Backrun Profit Optimizer Calculator](https://shah-limon.github.io/devcrypto-hub/tools/evm-mev-backrun-profit-optimizer-calculator.html)** (`DeFi`) — Calculate net profit, break-even gas price, and optimal trade size for an EVM backrun arbitrage opportunity across AMM pools.
