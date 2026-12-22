@@ -4,9 +4,9 @@
 
 라이브 사이트: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah-limon.github.io/devcrypto-hub/feed.xml** | AI 인덱스: **https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% 브라우저 로컬 실행 · 로그인/쿠키 없음. **897개 개발자 유틸리티**, **1204개 보안·AI 수익화 가이드**, **74개 로열티 프리 오디오 팩** 무료 제공.
+> 100% 브라우저 로컬 실행 · 로그인/쿠키 없음. **898개 개발자 유틸리티**, **1204개 보안·AI 수익화 가이드**, **74개 로열티 프리 오디오 팩** 무료 제공.
 
-## 무료 온라인 도구 (897개 라이브)
+## 무료 온라인 도구 (898개 라이브)
 - **[Solana Lamports, SOL & Priority Fee Calculator](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html)** (`Solana`) — Convert SOL to Lamports, estimate Solana compute unit priority fees in micro-lamports, and calculate USD cost instantly.
 - **[EVM Wei / Gwei / ETH & Gas Cost Calculator](https://shah-limon.github.io/devcrypto-hub/tools/evm-gas-calculator.html)** (`EVM / Solidity`) — Convert Wei, Gwei, and ETH accurately and estimate EIP-1559 Ethereum, Base, and Arbitrum transaction gas costs.
 - **[DeFi Impermanent Loss & APY/APR Compounding Calculator](https://shah-limon.github.io/devcrypto-hub/tools/defi-il-calculator.html)** (`DeFi Math`) — Simulate Uniswap v2/v3 / Raydium 50-50 liquidity pool impermanent loss vs HODL and compute exact daily compounding APY.
@@ -786,6 +786,7 @@
 - **[Claude Code / OpenClaw / Local LLM Proxy & Env One-Click Config Generator](https://shah-limon.github.io/devcrypto-hub/tools/claude-code-openclaw-proxy-config-generator.html)** (`AI Agents`) — Generate ready-to-paste macOS/Linux/Windows shell scripts, NO_PROXY bypass rules, and local MLX/vLLM/OpenRouter configs for Claude Code, OpenClaw, and Pi.
 - **[Claude Code Autosteer](https://shah-limon.github.io/devcrypto-hub/tools/claude-code-autosteer.html)** (`AI Agents`) — Client-side tool to generate autosteer configs for Claude Code.
 - **[Claude Chinese Degradation Test](https://shah-limon.github.io/devcrypto-hub/tools/claude-chinese-degradation-test.html)** (`AI Agents`) — Compare Claude's accuracy on English vs Chinese prompts to detect language bias.
+- **[Browser-Side Gemini Nano Scam Text Detector — Zero API Cost Demo](https://shah-limon.github.io/devcrypto-hub/tools/chrome-gemini-nano-scam-detector-demo.html)** (`AI Agents`) — Client-side scam detection demo using browser built-in AI or fallback heuristic scoring — replicates Scam Shield's zero-backend approach as an embeddable widget
 - **[Smartest Chess Country - No-Login Country Chess Ranking](https://shah-limon.github.io/devcrypto-hub/tools/chess-country-rank.html)** (`DevTools`) — Play instant chess puzzles ranked by country — viral no-login gamification pattern we can adapt for crypto trivia or DeFi knowledge battles.
 - **[Local Chat Archive Viewer - Telegram/ChatGPT/Claude Export Parser](https://shah-limon.github.io/devcrypto-hub/tools/chat-archive-viewer.html)** (`DevTools`) — 纯前端解析Telegram/ChatGPT/Claude/Gemini聊天导出JSON，本地渲染时间线，零后端零上传
 - **[Captcha Complexity Score Estimator](https://shah-limon.github.io/devcrypto-hub/tools/captcha-bypass-score.html)** (`AI Agents`) — Estimate captcha difficulty and suggest bypass strategy for web scraping pipelines

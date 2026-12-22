@@ -6,7 +6,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 
 > 100% client-side developer calculators, smart contract security tools, x402 / MCP utilities, and royalty-free studio audio packs. Zero cookies, zero logins, zero trackers.
 
-## Interactive Tools (897 Live)
+## Interactive Tools (898 Live)
 | Tool | Category | Live Link |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -788,6 +788,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 | **Claude Code / OpenClaw / Local LLM Proxy & Env One-Click Config Generator** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/claude-code-openclaw-proxy-config-generator.html) |
 | **Claude Code Autosteer** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/claude-code-autosteer.html) |
 | **Claude Chinese Degradation Test** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/claude-chinese-degradation-test.html) |
+| **Browser-Side Gemini Nano Scam Text Detector — Zero API Cost Demo** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/chrome-gemini-nano-scam-detector-demo.html) |
 | **Smartest Chess Country - No-Login Country Chess Ranking** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/chess-country-rank.html) |
 | **Local Chat Archive Viewer - Telegram/ChatGPT/Claude Export Parser** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/chat-archive-viewer.html) |
 | **Captcha Complexity Score Estimator** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/captcha-bypass-score.html) |
