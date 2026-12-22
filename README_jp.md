@@ -4,9 +4,9 @@
 
 ライブサイト: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah-limon.github.io/devcrypto-hub/feed.xml** | AIインデックス: **https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% ブラウザ完結・登録不要・Cookieゼロ。**851 個の開発者ツール**、**1133 本のセキュリティ・AI収益化ガイド**、**60 セットのロイヤリティフリー音源**を無料公開中。
+> 100% ブラウザ完結・登録不要・Cookieゼロ。**852 個の開発者ツール**、**1133 本のセキュリティ・AI収益化ガイド**、**60 セットのロイヤリティフリー音源**を無料公開中。
 
-## インタラクティブツール一覧 (851)
+## インタラクティブツール一覧 (852)
 - **[Solana Lamports, SOL & Priority Fee Calculator](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html)** (`Solana`) — Convert SOL to Lamports, estimate Solana compute unit priority fees in micro-lamports, and calculate USD cost instantly.
 - **[EVM Wei / Gwei / ETH & Gas Cost Calculator](https://shah-limon.github.io/devcrypto-hub/tools/evm-gas-calculator.html)** (`EVM / Solidity`) — Convert Wei, Gwei, and ETH accurately and estimate EIP-1559 Ethereum, Base, and Arbitrum transaction gas costs.
 - **[DeFi Impermanent Loss & APY/APR Compounding Calculator](https://shah-limon.github.io/devcrypto-hub/tools/defi-il-calculator.html)** (`DeFi Math`) — Simulate Uniswap v2/v3 / Raydium 50-50 liquidity pool impermanent loss vs HODL and compute exact daily compounding APY.
@@ -763,6 +763,7 @@
 - **[Multi-Radix Encoder/Decoder: Base58, Base64, Hex, Base32 Converter & Validator](https://shah-limon.github.io/devcrypto-hub/tools/base58-base64-hex-base32-multi-radix-encoder.html)** (`DevTools`) — Convert and validate encoded strings between Base58Check, Base64, Hex, and Base32 formats instantly in your browser with checksum verification and Solana/EVM/Bitcoin address decoding.
 - **[Base58 ↔ Base32 Validator Address Converter & Decoder](https://shah-limon.github.io/devcrypto-hub/tools/base58-base32-convert-validator-address-deco.html)** (`DevTools`) — Free browser tool that converts Solana Base58 addresses, Bitcoin Base58Check addresses, and IPFS Base32 CIDs between encodings, decodes raw bytes to hex, validates checksums, and shows byte-length — no server, no install.
 - **[Audit Finding → GitHub Issue Auto-Publisher](https://shah-limon.github.io/devcrypto-hub/tools/audit-finding-to-github-issue-auto-publisher.html)** (`Security`) — Paste a raw audit finding (severity, description, affected code) and auto-generate a formatted GitHub issue with CVSS-style scoring, PoC code block, and suggested fix — ready to submit to any repo
+- **[BS.1770-4 Loudness & True Peak Checker](https://shah-limon.github.io/devcrypto-hub/tools/audio-loudness-checker.html)** (`DevTools`) — Browser-side EBU R128 loudness measurement for podcast/audio creators
 - **[反重力加密货币价格预测器](https://shah-limon.github.io/devcrypto-hub/tools/antigravity-price-predictor.html)** (`AI Agents`) — 基于Google Antigravity概念的多因子价格趋势分析
 - **[Anchor IDL to TypeScript Client Generator](https://shah-limon.github.io/devcrypto-hub/tools/anchor-idl-to-typescript-client-generator.html)** (`Solana`) — Drag-and-drop an Anchor IDL JSON to instantly generate typed TypeScript client code for accounts, instructions, and events.
 - **[Anchor IDL 8-Byte Discriminator & CPI Cross-Program Serialization Mismatch Checker](https://shah-limon.github.io/devcrypto-hub/tools/anchor-idl-discriminator-8-byte-prefix-cpi-c.html)** (`DevTools`) — Generate and compare Anchor 8-byte instruction discriminators, account struct discriminators, and CPI event discriminators between paired IDL files to detect silent cross-program serialization mismatches before deployment.
