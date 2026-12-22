@@ -6,7 +6,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 
 > 100% client-side developer calculators, smart contract security tools, x402 / MCP utilities, and royalty-free studio audio packs. Zero cookies, zero logins, zero trackers.
 
-## Interactive Tools (660 Live)
+## Interactive Tools (661 Live)
 | Tool | Category | Live Link |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -341,6 +341,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 | **Nostr Event ID, Signature & Relay Filter Verification Audit** | `Security` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/nostr-nip01-nip19-nip21-event-signature-id-v.html) |
 | **Nostr Event Signature & Canonical Serialization Debugger** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/nostr-nip01-event-signature-verification-can.html) |
 | **Nostr Event Signature Verifier & NIP-04/NIP-44 Decryptor** | `Security` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/nostr-nip-04-nip-44-event-signature-verify-d.html) |
+| **Nostr NIP-04 Encrypted DM Relay Read-Receipt & Metadata Leak Audit** | `Security` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/nostr-lightning-zero-kyc-creator-stack-nip04.html) |
 | **Nostr Lightning Zero-KYC Creator Payout Split Simulator** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/nostr-lightning-zero-kyc-creator-payout-spli.html) |
 | **Nostr Lightning Zero-KYC Creator Payout Split Simulator** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/nostr-lightning-zero-kyc-creator-payout-spli-avf.html) |
 | **Nostr Lightning Zap Receipt & LNURL Verification Tool** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/nostr-lightning-zaps-nip57-lnurl-verificatio.html) |

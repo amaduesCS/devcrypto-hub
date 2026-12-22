@@ -4,9 +4,9 @@
 
 라이브 사이트: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah-limon.github.io/devcrypto-hub/feed.xml** | AI 인덱스: **https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% 브라우저 로컬 실행 · 로그인/쿠키 없음. **660개 개발자 유틸리티**, **846개 보안·AI 수익화 가이드**, **29개 로열티 프리 오디오 팩** 무료 제공.
+> 100% 브라우저 로컬 실행 · 로그인/쿠키 없음. **661개 개발자 유틸리티**, **846개 보안·AI 수익화 가이드**, **29개 로열티 프리 오디오 팩** 무료 제공.
 
-## 무료 온라인 도구 (660개 라이브)
+## 무료 온라인 도구 (661개 라이브)
 - **[Solana Lamports, SOL & Priority Fee Calculator](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html)** (`Solana`) — Convert SOL to Lamports, estimate Solana compute unit priority fees in micro-lamports, and calculate USD cost instantly.
 - **[EVM Wei / Gwei / ETH & Gas Cost Calculator](https://shah-limon.github.io/devcrypto-hub/tools/evm-gas-calculator.html)** (`EVM / Solidity`) — Convert Wei, Gwei, and ETH accurately and estimate EIP-1559 Ethereum, Base, and Arbitrum transaction gas costs.
 - **[DeFi Impermanent Loss & APY/APR Compounding Calculator](https://shah-limon.github.io/devcrypto-hub/tools/defi-il-calculator.html)** (`DeFi Math`) — Simulate Uniswap v2/v3 / Raydium 50-50 liquidity pool impermanent loss vs HODL and compute exact daily compounding APY.
@@ -339,6 +339,7 @@
 - **[Nostr Event ID, Signature & Relay Filter Verification Audit](https://shah-limon.github.io/devcrypto-hub/tools/nostr-nip01-nip19-nip21-event-signature-id-v.html)** (`Security`) — Verify Nostr event IDs, Schnorr signatures, and relay filter semantics offline to catch forged events, tag parsing mismatches, and subscription scope bugs.
 - **[Nostr Event Signature & Canonical Serialization Debugger](https://shah-limon.github.io/devcrypto-hub/tools/nostr-nip01-event-signature-verification-can.html)** (`DevTools`) — Verify Nostr NIP-01 event signatures, check canonical [id, pubkey, created_at, kind, tags, content] serialization, and catch relay-rejected event formatting errors entirely client-side.
 - **[Nostr Event Signature Verifier & NIP-04/NIP-44 Decryptor](https://shah-limon.github.io/devcrypto-hub/tools/nostr-nip-04-nip-44-event-signature-verify-d.html)** (`Security`) — Verify Nostr event Schnorr signatures (NIP-01), validate event IDs, and decrypt NIP-04/NIP-44 direct messages entirely client-side with no backend.
+- **[Nostr NIP-04 Encrypted DM Relay Read-Receipt & Metadata Leak Audit](https://shah-limon.github.io/devcrypto-hub/tools/nostr-lightning-zero-kyc-creator-stack-nip04.html)** (`Security`) — Audit NIP-04 encrypted DM events for relay read-receipt leakage, timestamp skew, pubkey correlation, and unencrypted metadata exposure in a zero-KYC creator stack.
 - **[Nostr Lightning Zero-KYC Creator Payout Split Simulator](https://shah-limon.github.io/devcrypto-hub/tools/nostr-lightning-zero-kyc-creator-payout-spli.html)** (`DevTools`) — Simulate multi-recipient Lightning payout splits with zap receipts, routing fee drag, and dust-threshold consolidation for zero-KYC creator stacks.
 - **[Nostr Lightning Zero-KYC Creator Payout Split Simulator](https://shah-limon.github.io/devcrypto-hub/tools/nostr-lightning-zero-kyc-creator-payout-spli-avf.html)** (`DevTools`) — Simulate zero-KYC Nostr creator payout splits across Lightning addresses, zap splits, and fee reserves using client-side tamper-evident calculations.
 - **[Nostr Lightning Zap Receipt & LNURL Verification Tool](https://shah-limon.github.io/devcrypto-hub/tools/nostr-lightning-zaps-nip57-lnurl-verificatio.html)** (`DevTools`) — Client-side verifier that decodes NIP-57 zap receipts, validates LNURL-pay endpoints, and checks zap request-to-invoice binding without any backend.
