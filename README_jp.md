@@ -4,9 +4,9 @@
 
 ライブサイト: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah-limon.github.io/devcrypto-hub/feed.xml** | AIインデックス: **https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% ブラウザ完結・登録不要・Cookieゼロ。**772 個の開発者ツール**、**981 本のセキュリティ・AI収益化ガイド**、**33 セットのロイヤリティフリー音源**を無料公開中。
+> 100% ブラウザ完結・登録不要・Cookieゼロ。**773 個の開発者ツール**、**981 本のセキュリティ・AI収益化ガイド**、**33 セットのロイヤリティフリー音源**を無料公開中。
 
-## インタラクティブツール一覧 (772)
+## インタラクティブツール一覧 (773)
 - **[Solana Lamports, SOL & Priority Fee Calculator](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html)** (`Solana`) — Convert SOL to Lamports, estimate Solana compute unit priority fees in micro-lamports, and calculate USD cost instantly.
 - **[EVM Wei / Gwei / ETH & Gas Cost Calculator](https://shah-limon.github.io/devcrypto-hub/tools/evm-gas-calculator.html)** (`EVM / Solidity`) — Convert Wei, Gwei, and ETH accurately and estimate EIP-1559 Ethereum, Base, and Arbitrum transaction gas costs.
 - **[DeFi Impermanent Loss & APY/APR Compounding Calculator](https://shah-limon.github.io/devcrypto-hub/tools/defi-il-calculator.html)** (`DeFi Math`) — Simulate Uniswap v2/v3 / Raydium 50-50 liquidity pool impermanent loss vs HODL and compute exact daily compounding APY.
@@ -636,6 +636,7 @@
 - **[ERC-4626 Vault Fee Impact & Net APY Simulator](https://shah-limon.github.io/devcrypto-hub/tools/erc4626-vault-fee-impact-simulator.html)** (`DeFi`) — Simulate how management fees, performance fees, and withdrawal fees erode ERC-4626 vault APY with real-time net yield calculation
 - **[ERC-4626 Vault Inflation Attack Profit Calculator](https://shah-limon.github.io/devcrypto-hub/tools/erc4626-inflation-attack-profit-calculator-f.html)** (`DeFi`) — Calculate exact profit from ERC-4626 first-deposit inflation attacks by modeling share price manipulation, gas costs, and deposit/withdrawal amounts with interactive Foundry test generation.
 - **[ERC-4626 Inflation Attack Cost Simulator & Share Price Calculator](https://shah-limon.github.io/devcrypto-hub/tools/erc4626-inflation-attack-cost-simulator-shar.html)** (`Security`) — Simulate first-depositor ERC-4626 vault inflation attacks by computing share price dilution, attacker profit thresholds, and minimum deposit safety margins directly in the browser.
+- **[ERC-4626 Cross-Vault Share Leakage Simulator](https://shah-limon.github.io/devcrypto-hub/tools/erc4626-cross-vault-share-leakage-simulator.html)** (`DeFi`) — Simulate share-price leakage between two ERC-4626 vaults sharing a yield network and detect first-depositor inflation exposure.
 - **[ERC-4337 UserOperation Nonce Gap & Paymaster Validation Audit](https://shah-limon.github.io/devcrypto-hub/tools/erc4337-userop-nonce-sequence-gap-and-paymas.html)** (`EVM`) — Client-side simulator that detects EntryPoint v0.6/v0.7 nonce gaps, key overflow, and paymaster validation failures in raw ERC-4337 UserOperation bundles before submission.
 - **[ERC-4337 UserOperation Calldata & Gas Padding Validator](https://shah-limon.github.io/devcrypto-hub/tools/erc4337-userop-calldata-gas-padding-validato.html)** (`EVM`) — Validate ERC-4337 UserOperation calldata, check paymaster and signature field constraints, and detect gas padding that inflates bundler costs or bypasses simulation.
 - **[ERC-4337 Paymaster Gas Sponsorship & Billing Engine](https://shah-limon.github.io/devcrypto-hub/tools/erc4337-paymaster-gas-sponsorship-billing-engine.html)** (`EVM`) — Simulate and calculate paymaster gas sponsorship costs, userop validation gas, and billing splits for ERC-4337 smart accounts.
