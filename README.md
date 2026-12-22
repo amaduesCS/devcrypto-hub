@@ -6,7 +6,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 
 > 100% client-side developer calculators, smart contract security tools, x402 / MCP utilities, and royalty-free studio audio packs. Zero cookies, zero logins, zero trackers.
 
-## Interactive Tools (548 Live)
+## Interactive Tools (549 Live)
 | Tool | Category | Live Link |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -249,6 +249,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 | **Nostr Zap & Bitcoin Capital Gains Tax Estimator** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/nostr-zap-revenue-tax-estimate-bitcoin-capit.html) |
 | **Nostr Zap Revenue Dashboard & Tax Estimate Generator** | `Nostr` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/nostr-zap-revenue-dashboard-generator.html) |
 | **Nostr Zap Receipt Verifier & LN Invoice Auditor** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/nostr-zap-receipt-verification-tool.html) |
+| **Nostr Zap & Lightning Routing Fee Estimator** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/nostr-zap-lightning-routing-fee-calculator.html) |
 | **Nostr Zap Goal Progress Bar & Widget Generator (NIP-57 Live Stats)** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/nostr-zap-goal-progress-widget-generator.html) |
 | **Nostr Zap Goal Calculator — Lightning Creator Funding Target Estimator** | `DeFi` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/nostr-zap-goal-calculator-lightning-creator-.html) |
 | **Nostr Relay Diversity & Zap Receipt Coverage Auditor** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/nostr-relay-diversity-scoring-zap-receipt-co.html) |
