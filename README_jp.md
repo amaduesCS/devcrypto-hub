@@ -4,9 +4,9 @@
 
 ライブサイト: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah-limon.github.io/devcrypto-hub/feed.xml** | AIインデックス: **https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% ブラウザ完結・登録不要・Cookieゼロ。**740 個の開発者ツール**、**945 本のセキュリティ・AI収益化ガイド**、**33 セットのロイヤリティフリー音源**を無料公開中。
+> 100% ブラウザ完結・登録不要・Cookieゼロ。**741 個の開発者ツール**、**945 本のセキュリティ・AI収益化ガイド**、**33 セットのロイヤリティフリー音源**を無料公開中。
 
-## インタラクティブツール一覧 (740)
+## インタラクティブツール一覧 (741)
 - **[Solana Lamports, SOL & Priority Fee Calculator](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html)** (`Solana`) — Convert SOL to Lamports, estimate Solana compute unit priority fees in micro-lamports, and calculate USD cost instantly.
 - **[EVM Wei / Gwei / ETH & Gas Cost Calculator](https://shah-limon.github.io/devcrypto-hub/tools/evm-gas-calculator.html)** (`EVM / Solidity`) — Convert Wei, Gwei, and ETH accurately and estimate EIP-1559 Ethereum, Base, and Arbitrum transaction gas costs.
 - **[DeFi Impermanent Loss & APY/APR Compounding Calculator](https://shah-limon.github.io/devcrypto-hub/tools/defi-il-calculator.html)** (`DeFi Math`) — Simulate Uniswap v2/v3 / Raydium 50-50 liquidity pool impermanent loss vs HODL and compute exact daily compounding APY.
@@ -90,6 +90,7 @@
 - **[Ultra TTS Generator - 0.7MB Offline Text-to-Speech](https://shah-limon.github.io/devcrypto-hub/tools/ultra-tts-generator.html)** (`DevTools`) — Client-side TTS using distilled KokoroTTS (0.7MB) delivering 600-1200x realtime speed with zero server cost
 - **[UGC Bot Vote Detector & Trust Score Calculator](https://shah-limon.github.io/devcrypto-hub/tools/ugc-bot-vote-detector.html)** (`AI Agents`) — Paste UGC rating data to detect bot-vote clusters and compute a trust score with actionable cleanup recommendations.
 - **[UbiquityOS GitHub Bounty Eligibility Checker — Scan Issues, Estimate Payout & PR Readiness](https://shah-limon.github.io/devcrypto-hub/tools/ubiquityos-bounty-eligibility-checker.html)** (`AI Agents`) — Paste any GitHub issue URL from UbiquityOS on-chain repos to auto-detect USD bounty labels, check if issue is unassigned, estimate time-to-complete, and generate a PR template — the fastest path to claiming no-KYC crypto bounties.
+- **[Token Approval Risk Scanner — 一键检测钱包授权风险](https://shah-limon.github.io/devcrypto-hub/tools/token-approval-risk-scanner.html)** (`Security`) — Client-side tool that parses Etherscan/BscScan approval lists and flags high-risk unlimited approvals with risk scores
 - **[Token-2022 Transfer Hook ExtraAccountMetas CPI Target Account Collision Auditor](https://shah-limon.github.io/devcrypto-hub/tools/token-2022-transfer-hook-extra-account-metas.html)** (`Solana`) — Detect account collisions between Token-2022 transfer hook extraAccountMetas resolution and CPI target accounts that can hijack hook execution.
 - **[SVG Model Arena - AI模型SVG生成对比](https://shah-limon.github.io/devcrypto-hub/tools/svg-model-compare.html)** (`AI Agents`) — 输入prompt，并排展示多个AI模型生成的SVG结果对比
 - **[SQL Explain Plan Visualizer - 浏览器端SQL执行计划可视化](https://shah-limon.github.io/devcrypto-hub/tools/sql-explain-visualizer.html)** (`DevTools`) — 纯前端PostgreSQL 17+DuckDB-WASM SQL调优工作台，可视化EXPLAIN ANALYZE树形图
