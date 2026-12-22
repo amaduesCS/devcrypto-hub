@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Solana Rent Reclaim Bypass on Zero-Lamport Reallocation via CPI Account Resize | DevCrypto Hub</title>
+  <meta name="description" content="Audit how nested CPI realloc sequences desync Solana&#39;s rent_exempt_minimum from actual data length, enabling double-refund exploits via zero-lamport account close." />
+  <link rel="canonical" href="https://shah-limon.github.io/devcrypto-hub/articles/solana-runtime-account-deletion-rent-reclaim-reallocation-zero-lamport-bypass-audit-checklist.html" />
+  <meta property="og:title" content="Solana Rent Reclaim Bypass on Zero-Lamport Reallocation via CPI Account Resize | DevCrypto Hub" />
+  <meta property="og:description" content="Audit how nested CPI realloc sequences desync Solana&#39;s rent_exempt_minimum from actual data length, enabling double-refund exploits via zero-lamport account close." />
+  <meta property="og:url" content="https://shah-limon.github.io/devcrypto-hub/articles/solana-runtime-account-deletion-rent-reclaim-reallocation-zero-lamport-bypass-audit-checklist.html" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Solana Rent Reclaim Bypass on Zero-Lamport Reallocation via CPI Account Resize | DevCrypto Hub" />
+  <meta name="twitter:description" content="Audit how nested CPI realloc sequences desync Solana&#39;s rent_exempt_minimum from actual data length, enabling double-refund exploits via zero-lamport account close." />
+  <link rel="alternate" type="application/rss+xml" title="DevCrypto Hub RSS" href="../feed.xml" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Solana Rent Reclaim Bypass on Zero-Lamport Reallocation via CPI Account Resize","description":"Audit how nested CPI realloc sequences desync Solana's rent_exempt_minimum from actual data length, enabling double-refund exploits via zero-lamport account close.","datePublished":"2026-12-22T13:58:18.450Z","author":{"@type":"Organization","name":"DevCrypto Research"},"url":"https://shah-limon.github.io/devcrypto-hub/articles/solana-runtime-account-deletion-rent-reclaim-reallocation-zero-lamport-bypass-audit-checklist.html"}</script>
+  <style>
+    :root { --bg:#0a0e17; --card:#111827; --card2:#192234; --border:#25324a; --text:#e5edf8; --muted:#93a4bd; --accent:#38bdf8; --green:#22c55e; --purple:#a855f7; --mono:ui-monospace,SFMono-Regular,Menlo,monospace; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; line-height:1.65; }
+    a { color:var(--accent); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    header { border-bottom:1px solid var(--border); background:rgba(10,14,23,0.92); backdrop-filter:blur(8px); position:sticky; top:0; z-index:10; }
+    .nav { max-width:1100px; margin:0 auto; padding:14px 20px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; }
+    .logo { font-weight:800; font-size:17px; color:var(--text); letter-spacing:-0.2px; }
+    .logo span { color:var(--accent); }
+    .nav-links { display:flex; gap:16px; flex-wrap:wrap; font-size:14px; font-weight:600; }
+    main { max-width:1100px; margin:0 auto; padding:26px 20px 60px; }
+    .hero { background:linear-gradient(135deg,#111a2e,#151428); border:1px solid var(--border); border-radius:14px; padding:28px; margin-bottom:24px; }
+    .hero h1 { font-size:28px; margin-bottom:8px; }
+    .hero p { color:var(--muted); max-width:740px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:16px; margin-top:16px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-direction:column; gap:8px; }
+    .card h2, .card h3 { font-size:16px; }
+    .card p { color:var(--muted); font-size:13.5px; }
+    .tag { display:inline-block; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700; background:rgba(56,189,248,0.12); color:var(--accent); border:1px solid rgba(56,189,248,0.3); }
+    .tag.green { background:rgba(34,197,94,0.12); color:var(--green); border-color:rgba(34,197,94,0.3); }
+    .tag.purple { background:rgba(168,85,247,0.12); color:var(--purple); border-color:rgba(168,85,247,0.3); }
+    .tool-box { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:22px; margin-top:16px; }
+    label { display:block; font-size:12px; font-weight:600; color:var(--muted); margin:10px 0 4px; }
+    input, select, textarea { width:100%; background:var(--card2); border:1px solid var(--border); color:var(--text); border-radius:8px; padding:10px 12px; font-family:var(--mono); font-size:13px; }
+    button { background:#1d4ed8; color:#fff; border:0; border-radius:8px; padding:9px 16px; font-weight:600; cursor:pointer; margin-top:10px; }
+    button:hover { background:#2563eb; }
+    .result-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px; margin-top:16px; }
+    .stat { background:var(--card2); border:1px solid var(--border); border-radius:8px; padding:12px; }
+    .stat .k { font-size:11px; color:var(--muted); text-transform:uppercase; }
+    .stat .v { font-size:20px; font-weight:700; font-family:var(--mono); color:var(--green); margin-top:4px; word-break:break-all; }
+    pre { background:#060910; border:1px solid var(--border); border-radius:8px; padding:14px; overflow-x:auto; margin:14px 0; font-family:var(--mono); font-size:12.5px; }
+    code { font-family:var(--mono); background:var(--card2); padding:2px 5px; border-radius:4px; font-size:12.5px; }
+    pre code { background:transparent; padding:0; }
+    article h1 { font-size:26px; margin-bottom:10px; }
+    article h2 { font-size:20px; margin:24px 0 10px; border-bottom:1px solid var(--border); padding-bottom:6px; }
+    article h3 { font-size:16px; margin:18px 0 8px; }
+    article p { margin-bottom:12px; color:#d4dfef; }
+    article ul { margin:0 0 14px 22px; color:#d4dfef; }
+    .ad-slot { margin:20px 0; text-align:center; }
+    .ad-placeholder { border:1px dashed var(--border); border-radius:10px; padding:16px; color:var(--muted); font-size:12px; background:rgba(255,255,255,0.02); }
+    .support-bar { margin-top:36px; background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; }
+    .addr { font-family:var(--mono); font-size:12px; background:var(--card2); padding:6px 10px; border-radius:6px; border:1px solid var(--border); word-break:break-all; }
+    footer { border-top:1px solid var(--border); padding:24px 20px; text-align:center; color:var(--muted); font-size:12.5px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <a class="logo" href="../index.html">Dev<span>Crypto</span> Hub</a>
+      <div class="nav-links">
+        <a href="../games/index.html" style="color:#f472b6;">🎮 Arcade Games</a>
+        <a href="../index.html#tools">Free Tools</a>
+        <a href="../articles/index.html">Security & AI Research</a>
+        <a href="../audio/index.html">Audio Packs</a>
+        <a href="../store/index.html" style="color:var(--green);">Pro Kits &amp; x402 API</a>
+        <a href="../feed.xml">RSS</a>
+      </div>
+    </div>
+  </header>
+  <main>
+    <div class="ad-slot ad-placeholder"><span>Privacy-First Crypto Sponsor Slot (A-Ads / Direct Sponsor — 0 trackers, 0 cookies)</span></div>
+    
+    <article>
+      <div style="margin-bottom:14px;"><span class="tag">Security</span> <span style="color:var(--muted);font-size:12px;margin-left:8px;">2026-12-22 · By DevCrypto Research</span></div>
+      <h1>Solana Rent Reclaim Bypass on Zero-Lamport Reallocation via CPI Account Resize</h1>
+<h2>Understanding the Rent Lifecycle in the Solana Runtime</h2>
+<p>Solana&#39;s rent regime operates through a <strong>rent-collected</strong> flag embedded in each account&#39;s metadata. When an account holds fewer lamports than the rent-exempt minimum for its current data length, the runtime marks it for reclaim. After the account remains non-exempt for a grace period, any transaction touching it triggers automatic lamport drainage to the rent collector sysvar. The critical invariant the runtime enforces is:</p>
+<pre><code>rent_exempt_minimum(data_len) = RENT_EXEMPT_MINIMUM_BASE
+                                + data_len * RENT_EXEMPT_MINIMUM_PER_BYTE
+</code></pre>
+<p>Where current mainnet-beta constants are:</p>
+<p>| Constant | Value (lamports) |</p>
+<p>|---|---|</p>
+<p>| <code>RENT_EXEMPT_MINIMUM_BASE</code> | 890,880 |</p>
+<p>| <code>RENT_EXEMPT_MINIMUM_PER_BYTE</code> | 6,960 |</p>
+<p>| Epoch cost multiplier | 2.0 (applied at epoch boundary) |</p>
+<p>An account is rent-exempt if and only if <code>lamports &gt;= rent_exempt_minimum(data_len)</code>. The runtime evaluates this predicate at transaction boundaries, not mid-instruction. This distinction is the root of the vulnerability surface.</p>
+<h2>The CPI Account Resize Path in Anchor</h2>
+<p>Anchor&#39;s <code>#[account(init, ...)]</code> and manual <code>System::allocate</code> / <code>System::assign</code> sequences create accounts in distinct runtime phases:</p>
+<p>1. <strong>Allocation phase</strong> — space is set via <code>SystemProgram::allocate</code>, which charges lamports equal to <code>rent_exempt_minimum(space)</code>.</p>
+<p>2. <strong>Initialization phase</strong> — user data is written.</p>
+<p>3. <strong>Seeding phase</strong> — optional PDA seed assignment via <code>SystemProgram::assign</code>.</p>
+<p>When a program performs a <strong>realloc</strong> (Anchor&#39;s <code>#[account(init, space = ...)]</code> with dynamic sizing, or a manual <code>CpiContext</code> calling <code>SystemProgram::realloc</code>), the runtime updates the account&#39;s <code>data.len()</code> but does <strong>not</strong> atomically re-check lamport sufficiency within the same CPI frame. The check is deferred to the next instruction boundary.</p>
+<pre><code>// Simplified realloc CPI path showing the desync window
+pub fn realloc_account(
+    program_id: &amp;Pubkey,
+    account: &amp;AccountInfo,
+    new_len: usize,
+) -&gt; Result&lt;()&gt; {
+    // CPI to SystemProgram with Realloc instruction
+    // Instruction data: Realloc { new_len: u64, release: bool }
+    let ix = solana_sdk::system_instruction::realloc(
+        account.key(),
+        new_len as u64,
+    );
+
+    invoke(&amp;ix, &amp;[account.clone()])?;
+
+    // POST-CPI: account.data_len() == new_len
+    // BUT: account.lamports() still reflects pre-realloc balance
+    // The runtime&#39;s rent_exempt_minimum(new_len) may now exceed lamports
+    // yet the rent-collected flag is NOT set until next tx boundary
+    Ok(())
+}
+</code></pre>
+<h2>Token-2022 Extension Reallocation Amplification</h2>
+<p>Token-2022 (SPL Token Extensions) introduces variable-length metadata that modifies account data length <strong>outside</strong> of System Program ownership. Extensions like TransferHook, PermanentDelegate, and ConfidentialTransfer write additional bytes into the token account&#39;s data buffer via direct <code>AccountInfo::data</code> mutation after CPI returns.</p>
+<p>The problem compounds when:</p>
+<p>1. A Token-2022 mint account is created with minimal space.</p>
+<p>2. Extensions are initialized, growing <code>data_len</code> beyond the original allocation.</p>
+<p>3. The owning program performs a realloc that <strong>shrinks</strong> the account (e.g., removing an extension slot), then immediately reallocs to a different size.</p>
+<p>Each realloc boundary is a checkpoint where the runtime *could* observe a lamport deficit, but the nested CPI structure delays evaluation:</p>
+<pre><code>Outer CPI Frame
+  └─ Inner CPI #1: realloc(account, len=200)  → lamports &lt; min(200)
+       └─ Inner CPI #2: realloc(account, len=0) → account at zero data
+            └─ close(account, dest) → refunds rent_exempt_minimum(0)
+</code></pre>
+<h2>The Double-Refund Exploit Mechanics</h2>
+<p>The <code>close</code> instruction (via <code>SystemProgram::transfer</code> with <code>destination = owner</code>) refunds the <strong>current</strong> lamport balance to the destination. The vulnerability arises when:</p>
+<p>1. <strong>First close</strong> occurs after a realloc to <code>len=0</code>. The runtime computes <code>rent_exempt_minimum(0) = 890,880</code> lamports as the refundable amount. The account is zeroed.</p>
+<p>2. <strong>The account is re-created</strong> in the same transaction via <code>SystemProgram::create_account</code> with the same address (PDA) but different space.</p>
+<p>3. <strong>Second close</strong> refunds the newly allocated rent.</p>
+<p>If the program&#39;s access control checks the account&#39;s <code>owner</code> field *before* the first CPI completes but *after* the realloc shrinks data to zero, the owner check may pass against stale state. The runtime&#39;s account-deletion lifecycle proceeds as:</p>
+<pre><code>[Instruction Boundary N]
+  ├─ Account state: owner=ProgramX, data_len=165, lamports=2,000,000
+  ├─ CPI: realloc → data_len=0, lamports unchanged
+  ├─ CPI: close → dest receives 2,000,000, account zeroed
+  └─ Runtime marks: rent_collected = false (account was exempt at boundary)
+
+[Instruction Boundary N+1]
+  ├─ Account state: owner=System, data_len=0, lamports=0
+  ├─ CPI: create_account → lamports = 890,880 (new allocation)
+  └─ CPI: close → dest receives 890,880 again
+</code></pre>
+<p>The net extraction is <code>2,000,000 + 890,880 - 890,880 = 2,000,000</code> from the original, but if the program credited the user for both closes, the protocol over-pays.</p>
+<h2>Desync Formula: rent_exempt_minimum vs. Actual Data Length</h2>
+<p>The core inequality that enables the bypass:</p>
+<pre><code>// At instruction boundary (runtime check point):
+rent_exempt_minimum(data_len_at_boundary) &lt;= lamports_at_boundary
+
+// Mid-instruction (after realloc, before next boundary):
+rent_exempt_minimum(data_len_mid_instruction) &gt; lamports_mid_instruction
+
+// The runtime does NOT evaluate the mid-instruction state.
+// A close() within the same instruction uses lamports_mid_instruction
+// but the rent-collected flag was never set.
+</code></pre>
+<h2>Audit Checklist</h2>
+<p>| Check | Vulnerable Pattern | Safe Pattern |</p>
+<p>|-------|-------------------|--------------|</p>
+<p>| Realloc + close in same CPI | <code>realloc(len=0)</code> then <code>close()</code> without re-validating owner | Re-validate owner after realloc via <code>AccountInfo::owner</code> read |</p>
+<p>| Token-2022 extension init + realloc | Extension grows data, then realloc shrinks without lamport top-up | Enforce <code>lamports &gt;= rent_exempt_minimum(new_len)</code> post-realloc |</p>
+<p>| PDA re-creation after close | Same PDA closed and recreated in one tx | Use bump-seed nonce or separate transaction |</p>
+<p>| Anchor <code>#[account(init, space=...)]</code> with dynamic space | Space calculated from user input without floor | Apply <code>max(user_space, RENT_EXEMPT_MINIMUM_BASE)</code> |</p>
+<p>| Nested CPI realloc sequences | 2+ reallocs in nested invoke without lamport check between | Insert manual lamport assertion between each realloc CPI |</p>
+<h2>Mitigation Patterns</h2>
+<p><strong>1. Post-realloc lamport assertion:</strong></p>
+<pre><code>fn assert_rent_exempt(account: &amp;AccountInfo) -&gt; Result&lt;()&gt; {
+    let min_lamports = Rent::get()?.minimum_balance(account.data().len());
+    if account.lamports() &lt; min_lamports {
+        return err(ProgramError::RentExemptShortfall);
+    }
+    Ok(())
+}
+</code></pre>
+<p>Call this immediately after every realloc CPI return, before any subsequent instruction on the same account.</p>
+<p><strong>2. Close-before-realloc ordering:</strong></p>
+<p>Enforce that <code>close()</code> is only callable when <code>account.data_len() == expected_len</code> — never after a realloc has mutated the length. Use a constraint like Anchor&#39;s <code>constraint = account.data_len() == 165</code>.</p>
+<p><strong>3. Transaction boundary enforcement:</strong></p>
+<p>For PDA accounts that may be closed and re-created, split into separate transactions. The runtime&#39;s rent-collected accounting is only authoritative at transaction boundaries.</p>
+<h2>Key Takeaway</h2>
+<p>The Solana runtime&#39;s rent enforcement is <strong>transaction-boundary-scoped</strong>, not instruction-scoped. Any program that performs realloc → close sequences within a single transaction must manually enforce the <code>lamports &gt;= rent_exempt_minimum(data_len)</code> invariant between CPI calls. Token-2022&#39;s variable-length extensions widen the desync window by mutating data length outside System Program&#39;s allocation tracking, making nested CPI realloc sequences a high-risk audit surface for any protocol that manages token accounts with dynamic sizing.</p>
+
+      
+    </article>
+    <div class="support-bar" style="border-color:rgba(56,189,248,0.35);">
+      <div>
+        <strong>Earn USDC With Your Own AI Coding Agent (No-KYC On-Chain Bounties)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">Run Claude Code, Codex, or local models on live coding &amp; trading bounties settled in Solana USDC:</p>
+      </div>
+      <a href="https://make.fun/r/4wravsxq" target="_blank" rel="noopener" style="background:#1d4ed8;color:#fff;padding:9px 16px;border-radius:8px;font-weight:700;text-decoration:none;">Enter Bounties on make.fun →</a>
+    </div>
+    <div class="support-bar">
+      <div>
+        <strong>Support Zero-Tracker Open Tools (No-KYC Crypto Tips)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">100% client-side tools & open research. Send SOL / USDC on Solana:</p>
+      </div>
+      <div class="addr">AppuXWMLLywE5sUMuEc9eamrmCdyhrnjMmtDANvTmRJz</div>
+    </div>
+  </main>
+  <footer>
+    DevCrypto Hub · Privacy-First Web3 & AI Utilities · Zero Cookies · Generated & Updated Continuously
+  </footer>
+</body>
+</html>
