@@ -4,9 +4,9 @@
 
 라이브 사이트: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah-limon.github.io/devcrypto-hub/feed.xml** | AI 인덱스: **https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% 브라우저 로컬 실행 · 로그인/쿠키 없음. **625개 개발자 유틸리티**, **803개 보안·AI 수익화 가이드**, **28개 로열티 프리 오디오 팩** 무료 제공.
+> 100% 브라우저 로컬 실행 · 로그인/쿠키 없음. **626개 개발자 유틸리티**, **803개 보안·AI 수익화 가이드**, **28개 로열티 프리 오디오 팩** 무료 제공.
 
-## 무료 온라인 도구 (625개 라이브)
+## 무료 온라인 도구 (626개 라이브)
 - **[Solana Lamports, SOL & Priority Fee Calculator](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html)** (`Solana`) — Convert SOL to Lamports, estimate Solana compute unit priority fees in micro-lamports, and calculate USD cost instantly.
 - **[EVM Wei / Gwei / ETH & Gas Cost Calculator](https://shah-limon.github.io/devcrypto-hub/tools/evm-gas-calculator.html)** (`EVM / Solidity`) — Convert Wei, Gwei, and ETH accurately and estimate EIP-1559 Ethereum, Base, and Arbitrum transaction gas costs.
 - **[DeFi Impermanent Loss & APY/APR Compounding Calculator](https://shah-limon.github.io/devcrypto-hub/tools/defi-il-calculator.html)** (`DeFi Math`) — Simulate Uniswap v2/v3 / Raydium 50-50 liquidity pool impermanent loss vs HODL and compute exact daily compounding APY.
@@ -335,6 +335,7 @@
 - **[MEV Sandwich Profit & Slippage Calculator for Constant-Product AMMs](https://shah-limon.github.io/devcrypto-hub/tools/mev-sandwich-profit-slippage-calculator-amms.html)** (`DeFi`) — Calculate a sandwich attack's optimal front-run size, victim slippage, and attacker profit on Uniswap-style constant-product pools with dynamic fees.
 - **[MEV Sandwich & Backrun Profit Calculator](https://shah-limon.github.io/devcrypto-hub/tools/mev-bundle-profit-sandwich-backrun-calculato.html)** (`DeFi`) — Calculate net MEV extraction profit after DEX fees, pool price impact, gas, validator tip, and failed-landing probability for sandwich and backrun strategies.
 - **[MCP Tool Schema Validator & JSON Schema Linter](https://shah-limon.github.io/devcrypto-hub/tools/mcp-tool-schema-validator.html)** (`AI Agents`) — Validate MCP tool definitions against JSON Schema, catch unsafe input patterns, and generate hardened schemas in your browser.
+- **[MCP Tool Schema Token Cost & Context Window Overflow Estimator](https://shah-limon.github.io/devcrypto-hub/tools/mcp-tool-schema-token-cost-estimator-context.html)** (`DevTools`) — Estimate the exact token overhead of your MCP server's tool definitions against any LLM's context window, find schema bloat, and get optimization recommendations before it degrades agent performance.
 - **[MCP Tool Schema Poisoning Audit Checklist](https://shah-limon.github.io/devcrypto-hub/tools/mcp-tool-schema-poisoning-audit-checklist.html)** (`AI Agents`) — Audit MCP server tool definitions for schema poisoning, description injection, and argument-confusion risks before exposing them to local LLMs.
 - **[MCP Tool Schema Breaking-Change Diff Detector](https://shah-limon.github.io/devcrypto-hub/tools/mcp-tool-schema-jsonschema-diff-breaking-cha.html)** (`DevTools`) — Paste two JSON Schema versions and instantly see added/removed/modified properties, new required fields, type changes, and breaking vs non-breaking classification for MCP tool schema migrations.
 - **[MCP Stdio Server Tool Schema & JSON-RPC Conformance Validator](https://shah-limon.github.io/devcrypto-hub/tools/mcp-stdio-server-tool-schema-jsonrpc-conform.html)** (`DevTools`) — Validate an MCP stdio server's JSON-RPC 2.0 handshake, tool schemas, and error responses against the Model Context Protocol spec before wiring it into an LLM agent.

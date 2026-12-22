@@ -4,9 +4,9 @@
 
 在线站点：**https://shah-limon.github.io/devcrypto-hub/** ｜ RSS：**https://shah-limon.github.io/devcrypto-hub/feed.xml** ｜ AI 索引：**https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **625 款免费开发/链上/AI 计算器**、**803 篇实战安全与无 KYC 变现蓝图**，以及 **28 套免版权游戏音乐与音效包**。
+> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **626 款免费开发/链上/AI 计算器**、**803 篇实战安全与无 KYC 变现蓝图**，以及 **28 套免版权游戏音乐与音效包**。
 
-## 免费在线工具（已上线 625 款）
+## 免费在线工具（已上线 626 款）
 | 工具名称 | 分类 | 在线直达 |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -337,6 +337,7 @@
 | **MEV Sandwich Profit & Slippage Calculator for Constant-Product AMMs** | `DeFi` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/mev-sandwich-profit-slippage-calculator-amms.html) |
 | **MEV Sandwich & Backrun Profit Calculator** | `DeFi` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/mev-bundle-profit-sandwich-backrun-calculato.html) |
 | **MCP Tool Schema Validator & JSON Schema Linter** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/mcp-tool-schema-validator.html) |
+| **MCP Tool Schema Token Cost & Context Window Overflow Estimator** | `DevTools` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/mcp-tool-schema-token-cost-estimator-context.html) |
 | **MCP Tool Schema Poisoning Audit Checklist** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/mcp-tool-schema-poisoning-audit-checklist.html) |
 | **MCP Tool Schema Breaking-Change Diff Detector** | `DevTools` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/mcp-tool-schema-jsonschema-diff-breaking-cha.html) |
 | **MCP Stdio Server Tool Schema & JSON-RPC Conformance Validator** | `DevTools` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/mcp-stdio-server-tool-schema-jsonrpc-conform.html) |
