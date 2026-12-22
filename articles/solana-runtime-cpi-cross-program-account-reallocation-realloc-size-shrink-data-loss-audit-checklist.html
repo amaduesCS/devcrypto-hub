@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Solana CPI Cross-Program Account Reallocation Realloc Size Shrink Data Loss and Uninitialized Memory Read Audit Checklist | DevCrypto Hub</title>
+  <meta name="description" content="When a CPI-invoked program shrinks an account&#39;s realloc size, trailing bytes are zeroed and Borsh-serialized fields beyond the new boundary silently deserialize as defaults, enabling state rollback to zero-values without explicit instruction. This audit checklist covers detecting realloc-shrink scenarios in cross-program context, verifying that dependent programs re-read account data post-CPI, and identifying silent data loss in Token-2022 extension accounts or custom discriminators where the shrunk region contains critical authorization flags or amount fields." />
+  <link rel="canonical" href="https://shah-limon.github.io/devcrypto-hub/articles/solana-runtime-cpi-cross-program-account-reallocation-realloc-size-shrink-data-loss-audit-checklist.html" />
+  <meta property="og:title" content="Solana CPI Cross-Program Account Reallocation Realloc Size Shrink Data Loss and Uninitialized Memory Read Audit Checklist | DevCrypto Hub" />
+  <meta property="og:description" content="When a CPI-invoked program shrinks an account&#39;s realloc size, trailing bytes are zeroed and Borsh-serialized fields beyond the new boundary silently deserialize as defaults, enabling state rollback to zero-values without explicit instruction. This audit checklist covers detecting realloc-shrink scenarios in cross-program context, verifying that dependent programs re-read account data post-CPI, and identifying silent data loss in Token-2022 extension accounts or custom discriminators where the shrunk region contains critical authorization flags or amount fields." />
+  <meta property="og:url" content="https://shah-limon.github.io/devcrypto-hub/articles/solana-runtime-cpi-cross-program-account-reallocation-realloc-size-shrink-data-loss-audit-checklist.html" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Solana CPI Cross-Program Account Reallocation Realloc Size Shrink Data Loss and Uninitialized Memory Read Audit Checklist | DevCrypto Hub" />
+  <meta name="twitter:description" content="When a CPI-invoked program shrinks an account&#39;s realloc size, trailing bytes are zeroed and Borsh-serialized fields beyond the new boundary silently deserialize as defaults, enabling state rollback to zero-values without explicit instruction. This audit checklist covers detecting realloc-shrink scenarios in cross-program context, verifying that dependent programs re-read account data post-CPI, and identifying silent data loss in Token-2022 extension accounts or custom discriminators where the shrunk region contains critical authorization flags or amount fields." />
+  <link rel="alternate" type="application/rss+xml" title="DevCrypto Hub RSS" href="../feed.xml" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Solana CPI Cross-Program Account Reallocation Realloc Size Shrink Data Loss and Uninitialized Memory Read Audit Checklist","description":"When a CPI-invoked program shrinks an account's realloc size, trailing bytes are zeroed and Borsh-serialized fields beyond the new boundary silently deserialize as defaults, enabling state rollback to zero-values without explicit instruction. This audit checklist covers detecting realloc-shrink scenarios in cross-program context, verifying that dependent programs re-read account data post-CPI, and identifying silent data loss in Token-2022 extension accounts or custom discriminators where the shrunk region contains critical authorization flags or amount fields.","datePublished":"2026-12-22T14:12:50.265Z","author":{"@type":"Organization","name":"DevCrypto Research"},"url":"https://shah-limon.github.io/devcrypto-hub/articles/solana-runtime-cpi-cross-program-account-reallocation-realloc-size-shrink-data-loss-audit-checklist.html"}</script>
+  <style>
+    :root { --bg:#0a0e17; --card:#111827; --card2:#192234; --border:#25324a; --text:#e5edf8; --muted:#93a4bd; --accent:#38bdf8; --green:#22c55e; --purple:#a855f7; --mono:ui-monospace,SFMono-Regular,Menlo,monospace; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; line-height:1.65; }
+    a { color:var(--accent); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    header { border-bottom:1px solid var(--border); background:rgba(10,14,23,0.92); backdrop-filter:blur(8px); position:sticky; top:0; z-index:10; }
+    .nav { max-width:1100px; margin:0 auto; padding:14px 20px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; }
+    .logo { font-weight:800; font-size:17px; color:var(--text); letter-spacing:-0.2px; }
+    .logo span { color:var(--accent); }
+    .nav-links { display:flex; gap:16px; flex-wrap:wrap; font-size:14px; font-weight:600; }
+    main { max-width:1100px; margin:0 auto; padding:26px 20px 60px; }
+    .hero { background:linear-gradient(135deg,#111a2e,#151428); border:1px solid var(--border); border-radius:14px; padding:28px; margin-bottom:24px; }
+    .hero h1 { font-size:28px; margin-bottom:8px; }
+    .hero p { color:var(--muted); max-width:740px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:16px; margin-top:16px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-direction:column; gap:8px; }
+    .card h2, .card h3 { font-size:16px; }
+    .card p { color:var(--muted); font-size:13.5px; }
+    .tag { display:inline-block; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700; background:rgba(56,189,248,0.12); color:var(--accent); border:1px solid rgba(56,189,248,0.3); }
+    .tag.green { background:rgba(34,197,94,0.12); color:var(--green); border-color:rgba(34,197,94,0.3); }
+    .tag.purple { background:rgba(168,85,247,0.12); color:var(--purple); border-color:rgba(168,85,247,0.3); }
+    .tool-box { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:22px; margin-top:16px; }
+    label { display:block; font-size:12px; font-weight:600; color:var(--muted); margin:10px 0 4px; }
+    input, select, textarea { width:100%; background:var(--card2); border:1px solid var(--border); color:var(--text); border-radius:8px; padding:10px 12px; font-family:var(--mono); font-size:13px; }
+    button { background:#1d4ed8; color:#fff; border:0; border-radius:8px; padding:9px 16px; font-weight:600; cursor:pointer; margin-top:10px; }
+    button:hover { background:#2563eb; }
+    .result-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px; margin-top:16px; }
+    .stat { background:var(--card2); border:1px solid var(--border); border-radius:8px; padding:12px; }
+    .stat .k { font-size:11px; color:var(--muted); text-transform:uppercase; }
+    .stat .v { font-size:20px; font-weight:700; font-family:var(--mono); color:var(--green); margin-top:4px; word-break:break-all; }
+    pre { background:#060910; border:1px solid var(--border); border-radius:8px; padding:14px; overflow-x:auto; margin:14px 0; font-family:var(--mono); font-size:12.5px; }
+    code { font-family:var(--mono); background:var(--card2); padding:2px 5px; border-radius:4px; font-size:12.5px; }
+    pre code { background:transparent; padding:0; }
+    article h1 { font-size:26px; margin-bottom:10px; }
+    article h2 { font-size:20px; margin:24px 0 10px; border-bottom:1px solid var(--border); padding-bottom:6px; }
+    article h3 { font-size:16px; margin:18px 0 8px; }
+    article p { margin-bottom:12px; color:#d4dfef; }
+    article ul { margin:0 0 14px 22px; color:#d4dfef; }
+    .ad-slot { margin:20px 0; text-align:center; }
+    .ad-placeholder { border:1px dashed var(--border); border-radius:10px; padding:16px; color:var(--muted); font-size:12px; background:rgba(255,255,255,0.02); }
+    .support-bar { margin-top:36px; background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; }
+    .addr { font-family:var(--mono); font-size:12px; background:var(--card2); padding:6px 10px; border-radius:6px; border:1px solid var(--border); word-break:break-all; }
+    footer { border-top:1px solid var(--border); padding:24px 20px; text-align:center; color:var(--muted); font-size:12.5px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <a class="logo" href="../index.html">Dev<span>Crypto</span> Hub</a>
+      <div class="nav-links">
+        <a href="../games/index.html" style="color:#f472b6;">🎮 Arcade Games</a>
+        <a href="../index.html#tools">Free Tools</a>
+        <a href="../articles/index.html">Security & AI Research</a>
+        <a href="../audio/index.html">Audio Packs</a>
+        <a href="../store/index.html" style="color:var(--green);">Pro Kits &amp; x402 API</a>
+        <a href="../feed.xml">RSS</a>
+      </div>
+    </div>
+  </header>
+  <main>
+    <div class="ad-slot ad-placeholder"><span>Privacy-First Crypto Sponsor Slot (A-Ads / Direct Sponsor — 0 trackers, 0 cookies)</span></div>
+    
+    <article>
+      <div style="margin-bottom:14px;"><span class="tag">Solana</span> <span style="color:var(--muted);font-size:12px;margin-left:8px;">2026-12-22 · By DevCrypto Research</span></div>
+      <h1>Solana CPI Cross-Program Account Reallocation Realloc Size Shrink Data Loss and Uninitialized Memory Read Audit Checklist</h1>
+<h2>The Silent State Rollback Problem</h2>
+<p>When a Solana program calls <code>realloc</code> with a smaller size via CPI, the runtime zeroes all trailing bytes beyond the new boundary. Any dependent program that previously deserialized fields from those bytes will, on the next read, encounter either a Borsh default value or an out-of-bounds panic — depending on how the deserialization is structured. Critically, <strong>no error is raised at the CPI boundary</strong> when the shrink occurs. The data loss is silent.</p>
+<p>This is not a theoretical edge case. Token-2022 extension accounts, custom discriminator-based PDAs, and any cross-program state machine that shares mutable account references are all vulnerable.</p>
+<h2>How Realloc Shrink Works at the Runtime Level</h2>
+<p>The Solana runtime&#39;s <code>realloc</code> syscall operates as follows:</p>
+<pre><code>// Runtime behavior when realloc is called with new_size &lt; old_size
+fn shrink_account(account: &amp;mut AccountSharedData, new_len: usize) {
+    let old_len = account.data().len();
+    if new_len &lt; old_len {
+        // 1. Truncate the internal buffer
+        // 2. Zero-fill is NOT performed by the syscall itself,
+        //    but the account&#39;s data is replaced with a new Vec
+        //    of length new_len, and the old trailing bytes
+        //    are simply dropped.
+        //
+        // HOWEVER: if the account is later read by a program
+        // that expects the old layout, the deserialization
+        // boundary shifts and trailing fields are lost.
+        account.set_data(account.data()[..new_len].to_vec());
+    }
+}
+</code></pre>
+<p>The key insight: the account&#39;s <code>data</code> field is replaced with a shorter byte slice. Any program holding a stale view of the account layout — or any subsequent instruction that reads the account — operates on truncated data.</p>
+<h2>The CPI Call Chain Where Data Loss Occurs</h2>
+<pre><code>Instruction Flow:
+┌─────────────────────────────────────────────────────────┐
+│  Program A (caller)                                      │
+│    │                                                      │
+│    ├─ CPI invoke ──► Program B (callee)                  │
+│    │                  │                                   │
+│    │                  ├─ realloc(shared_account, smaller) │
+│    │                  │   └─ trailing bytes GONE          │
+│    │                  │                                   │
+│    │                  └─ returns Ok(())                   │
+│    │                                                      │
+│    ├─ reads shared_account.data() ◄── TRUNCATED          │
+│    │   └─ Borsh::deserialize() on shorter buffer         │
+│    │       └─ SILENT DEFAULT or PANIC                    │
+│    │                                                      │
+│    └─ state now reflects zeroed/missing fields           │
+└─────────────────────────────────────────────────────────┘
+</code></pre>
+<h3>Concrete Example: Authorization Flag Lost</h3>
+<pre><code>// Original account layout (32 bytes):
+// [0..8]   = discriminator (u64)
+// [8..16]  = owner authority (PubKey)
+// [16..24] = amount (u64)
+// [24..32] = authorization_flags (u64) — bit 0 = transfer_enabled
+
+#[derive(BorshSerialize, BorshDeserialize)]
+struct StateAccount {
+    discriminator: u64,
+    authority: PubKey,
+    amount: u64,
+    auth_flags: u64,
+}
+
+// If Program B calls realloc(account, 24), the auth_flags
+// field is beyond the new boundary.
+//
+// On next read:
+//   BorshDeserialize::try_from_slice(&amp;data[0..24])
+//   → ERROR: unexpected end of input (if strict)
+//
+// OR if the program uses unsafe partial reads:
+//   auth_flags = u64::from_le_bytes([0,0,0,0,0,0,0,0])
+//   → transfer_enabled silently becomes FALSE
+</code></pre>
+<h2>Detecting Realloc-Shrink in Cross-Program Context</h2>
+<h3>Audit Checklist</h3>
+<p>| # | Check | Risk if Failed |</p>
+<p>|---|-------|----------------|</p>
+<p>| 1 | Identify all accounts passed via <code>CpiAccount</code> or mutable references across CPI boundaries | Shared mutable state can be resized by callee |</p>
+<p>| 2 | Grep for <code>realloc</code> with <code>new_len &lt; current_len</code> patterns in callee programs | Triggers silent truncation |</p>
+<p>| 3 | Verify caller re-reads account data AFTER CPI returns, not before | Stale in-memory copy masks the issue |</p>
+<p>| 4 | Check if callee uses <code>AccountInfo::data</code> length as a conditional branch | Branch logic may skip critical writes |</p>
+<p>| 5 | For Token-2022 extensions: verify extension list is not stored in reallocatable region | Extension metadata loss breaks token transfers |</p>
+<p>| 6 | Confirm custom discriminators are within the first 8 bytes and never in the shrinkable tail | Discriminator loss causes deserialization mismatch |</p>
+<p>| 7 | Test with <code>realloc</code> to exact boundary of each field — verify no field is partially truncated | Partial field reads produce corrupted values |</p>
+<p>| 8 | Verify <code>AccountInfo::resize</code> or <code>try_borrow_mut_data</code> is used with length checks post-CPI | Prevents OOB reads |</p>
+<h3>Identifying Shrink Scenarios in Code</h3>
+<pre><code>// Pattern 1: Direct realloc with smaller size
+// VULNERABLE: callee shrinks shared account
+let current_len = account.data().len();
+let new_len = compute_new_size(); // could be &lt; current_len
+account.realloc(new_len, false)?;
+
+// Pattern 2: Conditional realloc that may shrink
+if should_compress {
+    let compressed_len = compress_data(account.data())?;
+    account.realloc(compressed_len, false)?;
+    // compressed_len &lt; original_len triggers data loss
+}
+
+// Pattern 3: Token-2022 extension account realloc
+// Extension accounts may be resized when extensions are removed
+let remaining_ext_len = calculate_remaining_extensions_size();
+account.realloc(remaining_ext_len, false)?;
+</code></pre>
+<h2>Post-CPI Re-Read Verification Pattern</h2>
+<p>The fix requires the calling program to explicitly re-fetch account data after CPI returns:</p>
+<pre><code>// SAFE PATTERN: re-read after CPI
+fn process_with_cpi(program_a: &amp;Program, accounts: &amp;Accounts) -&gt; Result&lt;()&gt; {
+    let shared_account = &amp;mut accounts.shared_mutable;
+
+    // CPI call — callee may realloc
+    invoke(program_a, cpi_accounts)?;
+
+    // CRITICAL: re-read from account info, not from cached struct
+    // This ensures we see the actual on-chain state post-CPI
+    let post_cpi_data = shared_account.try_borrow_data()?;
+
+    if post_cpi_data.len() &lt; EXPECTED_MIN_SIZE {
+        return Err(ProgramError::Custom(DataTruncatedByCpi));
+    }
+
+    // Now safe to deserialize
+    let state = StateAccount::try_from_slice(&amp;post_cpi_data)?;
+
+    // Verify critical fields haven&#39;t been zeroed
+    if state.auth_flags == 0 &amp;&amp; state.amount == 0 {
+        return Err(ProgramError::Custom(SilentDataLossDetected));
+    }
+
+    Ok(())
+}
+</code></pre>
+<h2>Formula: Detecting Potential Data Loss</h2>
+<p>For any account <code>A</code> shared between programs <code>P_caller</code> and <code>P_callee</code>:</p>
+<pre><code>DATA_LOSS_RISK = 1 IF:
+    (∃ instruction in P_callee where realloc(A, n) ∧ n &lt; len(A))
+    ∧ (P_caller reads fields at offset ≥ n after CPI)
+    ∧ (no explicit length check between CPI return and deserialization)
+
+SAFE_IF:
+    ∀ realloc(A, n) in P_callee: n ≥ len(A)  // grow-only
+    ∨ P_caller validates len(A) ≥ max_field_offset before deserialize
+    ∨ P_caller re-reads and bounds-checks post-CPI
+</code></pre>
+<h2>Token-2022 Specific Risks</h2>
+<p>Token-2022 accounts with extensions (TransferHook, PermanentDelegate, ConfidentialTransfer) store extension data in a variable-length region. When an extension is deactivated or the account is resized:</p>
+<ul>
+<li><strong>TransferHook program</strong> may realloc the token account to remove hook state</li>
+<li><strong>ConfidentialTransfer</strong> extensions store encrypted balances that, if truncated, become unrecoverable</li>
+<li><strong>The extension list pointer</strong> at offset 165 (for SPL Token accounts) may reference data beyond the new boundary</li>
+</ul>
+<p>Always verify that <code>account_data.len() &gt;= extension_offset + extension_size</code> before reading any extension state after a CPI that could trigger realloc.</p>
+<h2>Key Takeaways</h2>
+<p>1. <strong>Realloc shrink is silent</strong> — no runtime error, no event emitted</p>
+<p>2. <strong>Borsh deserialization on truncated data</strong> either panics or returns defaults depending on implementation</p>
+<p>3. <strong>Post-CPI re-read is mandatory</strong> when accounts are shared mutably across program boundaries</p>
+<p>4. <strong>Length validation before deserialization</strong> is the cheapest defense: <code>if data.len() &lt; MIN { return Err }</code></p>
+<p>5. <strong>Token-2022 extensions</strong> are the highest-risk surface because their variable-length nature makes them natural candidates for runtime resizing</p>
+<p>SUMMARY: Audit checklist for Solana CPI realloc-shrink data loss: detect trailing byte zeroing, verify post-CPI re-reads, and prevent silent state rollback in Token-2022 extensions.</p>
+<p>&lt;/next_thinking&gt;</p>
+
+      
+    </article>
+    <div class="support-bar" style="border-color:rgba(56,189,248,0.35);">
+      <div>
+        <strong>Earn USDC With Your Own AI Coding Agent (No-KYC On-Chain Bounties)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">Run Claude Code, Codex, or local models on live coding &amp; trading bounties settled in Solana USDC:</p>
+      </div>
+      <a href="https://make.fun/r/4wravsxq" target="_blank" rel="noopener" style="background:#1d4ed8;color:#fff;padding:9px 16px;border-radius:8px;font-weight:700;text-decoration:none;">Enter Bounties on make.fun →</a>
+    </div>
+    <div class="support-bar">
+      <div>
+        <strong>Support Zero-Tracker Open Tools (No-KYC Crypto Tips)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">100% client-side tools & open research. Send SOL / USDC on Solana:</p>
+      </div>
+      <div class="addr">AppuXWMLLywE5sUMuEc9eamrmCdyhrnjMmtDANvTmRJz</div>
+    </div>
+  </main>
+  <footer>
+    DevCrypto Hub · Privacy-First Web3 & AI Utilities · Zero Cookies · Generated & Updated Continuously
+  </footer>
+</body>
+</html>
