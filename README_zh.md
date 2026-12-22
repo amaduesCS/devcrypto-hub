@@ -4,9 +4,9 @@
 
 在线站点：**https://shah-limon.github.io/devcrypto-hub/** ｜ RSS：**https://shah-limon.github.io/devcrypto-hub/feed.xml** ｜ AI 索引：**https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **531 款免费开发/链上/AI 计算器**、**717 篇实战安全与无 KYC 变现蓝图**，以及 **25 套免版权游戏音乐与音效包**。
+> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **533 款免费开发/链上/AI 计算器**、**717 篇实战安全与无 KYC 变现蓝图**，以及 **25 套免版权游戏音乐与音效包**。
 
-## 免费在线工具（已上线 531 款）
+## 免费在线工具（已上线 533 款）
 | 工具名称 | 分类 | 在线直达 |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -142,6 +142,7 @@
 | **Token-2022 Account Rent Exemption & Extension Cost Calculator** | `Solana` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-token-2022-account-rent-exemption-cal.html) |
 | **Solana Stake Account Rent & Delegation Optimizer** | `Solana` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-stake-account-rent-delegation-optimiz.html) |
 | **Solana Slot Clock Drift & Transaction Confirmation Timing Estimator** | `Solana` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-slot-clock-drift-latency-estimator-co.html) |
+| **Solana CPI Signer Privilege Escalation Readonly-Signer Account Audit** | `Solana` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-runtime-cpi-signer-privilege-escalati.html) |
 | **Solana Rent-Exempt Lamport Cost Calculator — Account Storage & Token Accounts** | `Solana` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-rent-exemption-lamport-cost-calculato.html) |
 | **Solana Rent-Exemption & Account Lifecycle Cost Calculator** | `DevTools` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-rent-exemption-lamport-calculator-anc.html) |
 | **Solana Rent-Exempt Lamport Calculator — Account Storage Cost Estimator** | `Solana` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-rent-exemption-lamport-calculator-acc.html) |
@@ -407,6 +408,7 @@
 | **EVM Storage Layout Visualizer & Proxy Upgrade Safety Checker** | `EVM` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/evm-solidity-storage-layout-visualizer-proxy.html) |
 | **Solidity Function Selector & Method ID Generator** | `EVM` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/evm-solidity-function-selector-signature-kec.html) |
 | **EVM Calldata Gas Cost Calculator & Optimization** | `DevTools` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/evm-solidity-calldata-gas-cost-calculator-op.html) |
+| **Solidity ABI Calldata Encoder/Decoder Debugger** | `EVM` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/evm-solidity-abi-encoding-decoding-calldata-.html) |
 | **EVM Storage Slot0 Layout Visualizer & Upgrade Collision Detector** | `Security` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/evm-slot0-storage-layout-visualizer-foundry-.html) |
 | **EVM Storage Slot Collision & Upgrade Layout Auditor** | `Security` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/evm-slot-storage-layout-collision-auditor.html) |
 | **EVM Slot Number to Block Timestamp Converter** | `DevTools` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/evm-slot-number-to-block-timestamp-converter.html) |
