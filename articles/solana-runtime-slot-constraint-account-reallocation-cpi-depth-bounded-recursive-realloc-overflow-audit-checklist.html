@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Solana Runtime Slot Constraint: Bounded Recursive Realloc CPI Depth Overflow and Heap Metadata Corruption Audit Checklist | DevCrypto Hub</title>
+  <meta name="description" content="Audit Solana SBF heap metadata corruption from nested CPI realloc overflow with custom BPF probes, bounded allocation formulas, and a 10-point security checklist." />
+  <link rel="canonical" href="https://shah-limon.github.io/devcrypto-hub/articles/solana-runtime-slot-constraint-account-reallocation-cpi-depth-bounded-recursive-realloc-overflow-audit-checklist.html" />
+  <meta property="og:title" content="Solana Runtime Slot Constraint: Bounded Recursive Realloc CPI Depth Overflow and Heap Metadata Corruption Audit Checklist | DevCrypto Hub" />
+  <meta property="og:description" content="Audit Solana SBF heap metadata corruption from nested CPI realloc overflow with custom BPF probes, bounded allocation formulas, and a 10-point security checklist." />
+  <meta property="og:url" content="https://shah-limon.github.io/devcrypto-hub/articles/solana-runtime-slot-constraint-account-reallocation-cpi-depth-bounded-recursive-realloc-overflow-audit-checklist.html" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Solana Runtime Slot Constraint: Bounded Recursive Realloc CPI Depth Overflow and Heap Metadata Corruption Audit Checklist | DevCrypto Hub" />
+  <meta name="twitter:description" content="Audit Solana SBF heap metadata corruption from nested CPI realloc overflow with custom BPF probes, bounded allocation formulas, and a 10-point security checklist." />
+  <link rel="alternate" type="application/rss+xml" title="DevCrypto Hub RSS" href="../feed.xml" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Solana Runtime Slot Constraint: Bounded Recursive Realloc CPI Depth Overflow and Heap Metadata Corruption Audit Checklist","description":"Audit Solana SBF heap metadata corruption from nested CPI realloc overflow with custom BPF probes, bounded allocation formulas, and a 10-point security checklist.","datePublished":"2026-12-22T18:25:37.133Z","author":{"@type":"Organization","name":"DevCrypto Research"},"url":"https://shah-limon.github.io/devcrypto-hub/articles/solana-runtime-slot-constraint-account-reallocation-cpi-depth-bounded-recursive-realloc-overflow-audit-checklist.html"}</script>
+  <style>
+    :root { --bg:#0a0e17; --card:#111827; --card2:#192234; --border:#25324a; --text:#e5edf8; --muted:#93a4bd; --accent:#38bdf8; --green:#22c55e; --purple:#a855f7; --mono:ui-monospace,SFMono-Regular,Menlo,monospace; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; line-height:1.65; }
+    a { color:var(--accent); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    header { border-bottom:1px solid var(--border); background:rgba(10,14,23,0.92); backdrop-filter:blur(8px); position:sticky; top:0; z-index:10; }
+    .nav { max-width:1100px; margin:0 auto; padding:14px 20px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; }
+    .logo { font-weight:800; font-size:17px; color:var(--text); letter-spacing:-0.2px; }
+    .logo span { color:var(--accent); }
+    .nav-links { display:flex; gap:16px; flex-wrap:wrap; font-size:14px; font-weight:600; }
+    main { max-width:1100px; margin:0 auto; padding:26px 20px 60px; }
+    .hero { background:linear-gradient(135deg,#111a2e,#151428); border:1px solid var(--border); border-radius:14px; padding:28px; margin-bottom:24px; }
+    .hero h1 { font-size:28px; margin-bottom:8px; }
+    .hero p { color:var(--muted); max-width:740px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:16px; margin-top:16px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-direction:column; gap:8px; }
+    .card h2, .card h3 { font-size:16px; }
+    .card p { color:var(--muted); font-size:13.5px; }
+    .tag { display:inline-block; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700; background:rgba(56,189,248,0.12); color:var(--accent); border:1px solid rgba(56,189,248,0.3); }
+    .tag.green { background:rgba(34,197,94,0.12); color:var(--green); border-color:rgba(34,197,94,0.3); }
+    .tag.purple { background:rgba(168,85,247,0.12); color:var(--purple); border-color:rgba(168,85,247,0.3); }
+    .tool-box { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:22px; margin-top:16px; }
+    label { display:block; font-size:12px; font-weight:600; color:var(--muted); margin:10px 0 4px; }
+    input, select, textarea { width:100%; background:var(--card2); border:1px solid var(--border); color:var(--text); border-radius:8px; padding:10px 12px; font-family:var(--mono); font-size:13px; }
+    button { background:#1d4ed8; color:#fff; border:0; border-radius:8px; padding:9px 16px; font-weight:600; cursor:pointer; margin-top:10px; }
+    button:hover { background:#2563eb; }
+    .result-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px; margin-top:16px; }
+    .stat { background:var(--card2); border:1px solid var(--border); border-radius:8px; padding:12px; }
+    .stat .k { font-size:11px; color:var(--muted); text-transform:uppercase; }
+    .stat .v { font-size:20px; font-weight:700; font-family:var(--mono); color:var(--green); margin-top:4px; word-break:break-all; }
+    pre { background:#060910; border:1px solid var(--border); border-radius:8px; padding:14px; overflow-x:auto; margin:14px 0; font-family:var(--mono); font-size:12.5px; }
+    code { font-family:var(--mono); background:var(--card2); padding:2px 5px; border-radius:4px; font-size:12.5px; }
+    pre code { background:transparent; padding:0; }
+    article h1 { font-size:26px; margin-bottom:10px; }
+    article h2 { font-size:20px; margin:24px 0 10px; border-bottom:1px solid var(--border); padding-bottom:6px; }
+    article h3 { font-size:16px; margin:18px 0 8px; }
+    article p { margin-bottom:12px; color:#d4dfef; }
+    article ul { margin:0 0 14px 22px; color:#d4dfef; }
+    .ad-slot { margin:20px 0; text-align:center; }
+    .ad-placeholder { border:1px dashed var(--border); border-radius:10px; padding:16px; color:var(--muted); font-size:12px; background:rgba(255,255,255,0.02); }
+    .support-bar { margin-top:36px; background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; }
+    .addr { font-family:var(--mono); font-size:12px; background:var(--card2); padding:6px 10px; border-radius:6px; border:1px solid var(--border); word-break:break-all; }
+    footer { border-top:1px solid var(--border); padding:24px 20px; text-align:center; color:var(--muted); font-size:12.5px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <a class="logo" href="../index.html">Dev<span>Crypto</span> Hub</a>
+      <div class="nav-links">
+        <a href="../games/index.html" style="color:#f472b6;">🎮 Arcade Games</a>
+        <a href="../index.html#tools">Free Tools</a>
+        <a href="../articles/index.html">Security & AI Research</a>
+        <a href="../audio/index.html">Audio Packs</a>
+        <a href="../store/index.html" style="color:var(--green);">Pro Kits &amp; x402 API</a>
+        <a href="../feed.xml">RSS</a>
+      </div>
+    </div>
+  </header>
+  <main>
+    <div class="ad-slot ad-placeholder"><span>Privacy-First Crypto Sponsor Slot (A-Ads / Direct Sponsor — 0 trackers, 0 cookies)</span></div>
+    
+    <article>
+      <div style="margin-bottom:14px;"><span class="tag">Security</span> <span style="color:var(--muted);font-size:12px;margin-left:8px;">2026-12-22 · By DevCrypto Research</span></div>
+      <h1>Solana Runtime Slot Constraint: Bounded Recursive Realloc CPI Depth Overflow and Heap Metadata Corruption Audit Checklist</h1>
+<h2>Understanding the Attack Surface</h2>
+<p>The Solana BPF virtual machine (SBF) allocates a fixed-size heap per transaction execution context. This heap is managed by a bump allocator with an internal metadata region that tracks allocation sizes, alignment padding, and free-list pointers. When a program executes <code>solana_alloc</code>, <code>solana_realloc</code>, or <code>solana_free</code>, the runtime updates this metadata region to maintain accounting invariants.</p>
+<p>The critical vulnerability emerges when <strong>deeply nested CPI invocations</strong> combine with <strong>repeated realloc operations</strong>. Each CPI boundary creates a new invocation context that shares the same physical heap but maintains logical tracking through the metadata region. If realloc size calculations are not bounded against the cumulative allocation state across CPI depth, the metadata region can be silently overwritten—corrupting size-tracking fields without triggering a BPF trap.</p>
+<p>The consequence: subsequent account data writes overflow into adjacent memory slots. Because no trap fires, the error propagates silently through remaining CPI frames, potentially corrupting multiple programs&#39; account data within a single transaction slot.</p>
+<h2>The Mechanics of Heap Metadata Corruption Under CPI Depth</h2>
+<h3>SBF Heap Layout</h3>
+<p>The SBF heap is laid out as follows:</p>
+<pre><code>+---------------------------+
+| Metadata Region           |  &lt;- tracks alloc sizes, free pointers
++---------------------------+
+| Allocated Block 0         |
++---------------------------+
+| Allocated Block 1         |
++---------------------------+
+| ...                       |
++---------------------------+
+| Free Space (bump pointer) |
++---------------------------+
+| Heap End (fixed boundary) |
++---------------------------+
+</code></pre>
+<p>The metadata region sits at the <strong>start</strong> of the heap and grows as allocations are tracked. The bump pointer advances toward heap end. Under normal single-level execution, these two regions cannot collide because the total heap is bounded. However, when CPI creates nested invocation contexts, each frame&#39;s realloc operations can cause the metadata region to expand beyond its expected boundary into allocated block territory.</p>
+<h3>The Overflow Condition</h3>
+<p>Let:</p>
+<ul>
+<li><code>H</code> = total heap size (typically 256KB for mainnet)</li>
+<li><code>M_base</code> = initial metadata region size</li>
+<li><code>D</code> = CPI invocation depth</li>
+<li><code>R_i</code> = realloc operations at depth <code>i</code></li>
+<li><code>S_max</code> = maximum realloc size per operation</li>
+</ul>
+<p>The corruption condition is:</p>
+<pre><code>M_base + Σ(i=0 to D) [R_i * metadata_entry_size] + Σ(bump_allocations) &gt; H
+</code></pre>
+<p>When this inequality holds, the metadata region&#39;s growth overwrites the tail of the last allocated block, or the bump pointer advances past heap end without the runtime detecting the collision—particularly when realloc shrinks an allocation (freeing space in the bump region) while simultaneously expanding metadata tracking entries.</p>
+<h3>Why No Trap Fires</h3>
+<p>The SBF runtime checks heap bounds at <code>solana_alloc</code> time but does <strong>not</strong> re-validate metadata integrity after CPI returns. The metadata region is treated as a trusted internal structure. If a realloc at depth <code>D</code> causes the metadata to grow into a region that was previously valid heap space, the runtime has no post-condition check to detect this. The corruption becomes visible only when a subsequent write to an account data slice uses a stale size field from the corrupted metadata.</p>
+<h2>Audit Methodology: Probing Heap State Across CPI Boundaries</h2>
+<h3>Step 1: Custom BPF Syscall for Heap Fragmentation Snapshot</h3>
+<p>Instrument your program with a diagnostic syscall wrapper that reads the heap metadata region directly:</p>
+<pre><code>// diagnostic_heap_probe.c
+// Custom syscall to probe heap fragmentation state
+
+#include &lt;solana/syscalls.h&gt;
+
+#define SOLANA_SYS_PROBE_HEAP_STATE 2000  // custom syscall number
+#define METADATA_ENTRY_SIZE 16  // bytes per tracked allocation
+#define HEAP_START 0x300000000  // SBF heap base address
+
+typedef struct {
+    uint64_t bump_pointer;
+    uint64_t metadata_end;
+    uint64_t heap_end;
+    uint64_t active_allocations;
+    uint64_t cpi_depth;
+    uint64_t fragmentation_ratio;  // (metadata_end - HEAP_START) / (bump_pointer - metadata_end)
+} HeapStateSnapshot;
+
+int probe_heap_state(HeapStateSnapshot *out) {
+    // Read raw heap metadata region
+    volatile uint64_t *heap_base = (volatile uint64_t *)HEAP_START;
+    
+    // The runtime stores metadata header at known offset
+    out-&gt;bump_pointer = heap_base[1];
+    out-&gt;metadata_end = heap_base[2];
+    out-&gt;heap_end = heap_base[3];
+    out-&gt;active_allocations = heap_base[4];
+    out-&gt;cpi_depth = heap_base[5];
+    
+    uint64_t metadata_size = out-&gt;metadata_end - HEAP_START;
+    uint64_t heap_used = out-&gt;bump_pointer - out-&gt;metadata_end;
+    
+    if (heap_used &gt; 0) {
+        out-&gt;fragmentation_ratio = (metadata_size &lt;&lt; 32) / heap_used;
+    } else {
+        out-&gt;fragmentation_ratio = UINT64_MAX;  // fully fragmented
+    }
+    
+    return 0;
+}
+</code></pre>
+<h3>Step 2: Bounded Realloc Verification Formula</h3>
+<p>For each realloc call site, verify:</p>
+<pre><code>realloc(new_size) is SAFE iff:
+
+  (current_metadata_used + metadata_entry_size) &lt; METADATA_REGION_LIMIT
+  AND
+  (bump_pointer + new_size - old_size) &lt;= HEAP_END
+  AND
+  cpi_depth &lt; MAX_SAFE_CPI_DEPTH
+
+Where:
+  MAX_SAFE_CPI_DEPTH = (H - M_base - Σ_max_allocations) / (R_max * METADATA_ENTRY_SIZE)
+</code></pre>
+<p>In practice, for a 256KB heap with 4KB base metadata and 16-byte metadata entries:</p>
+<pre><code>MAX_SAFE_CPI_DEPTH = (262144 - 4096 - 131072) / (10 * 16) = 791
+</code></pre>
+<p>However, adversarial programs can force <code>R_max</code> to be much higher through repeated alloc-free-realloc cycles that fragment the metadata region. The realistic bound under adversarial conditions:</p>
+<pre><code>ADVERSARIAL_MAX_DEPTH = (262144 - 4096 - 65536) / (50 * 16) = 239
+</code></pre>
+<h3>Step 3: Cross-CPI-Boundary Integrity Check</h3>
+<p>Insert integrity assertions at every CPI call boundary:</p>
+<pre><code>// cpi_boundary_check.c
+// Verify metadata integrity before and after CPI
+
+bool verify_metadata_integrity(const HeapStateSnapshot *before, 
+                                const HeapStateSnapshot *after) {
+    // Metadata should not have grown beyond expected bounds
+    // Expected growth = (new_allocations - freed_allocations) * METADATA_ENTRY_SIZE
+    int64_t expected_growth = (int64_t)(after-&gt;active_allocations - before-&gt;active_allocations) 
+                              * METADATA_ENTRY_SIZE;
+    
+    int64_t actual_growth = (int64_t)(after-&gt;metadata_end - before-&gt;metadata_end);
+    
+    // Allow 1 entry of slack for alignment
+    if (actual_growth &gt; expected_growth + METADATA_ENTRY_SIZE) {
+        return false;  // METADATA CORRUPTION DETECTED
+    }
+    
+    // Bump pointer should not have regressed past metadata end
+    if (after-&gt;bump_pointer &lt; after-&gt;metadata_end) {
+        return false;  // BUMP POINTER UNDERFLOW
+    }
+    
+    // Heap end should not be violated
+    if (after-&gt;bump_pointer &gt; after-&gt;heap_end) {
+        return false;  // HEAP OVERFLOW
+    }
+    
+    return true;
+}
+</code></pre>
+<h2>Audit Checklist</h2>
+<p>| Check ID | Category | Description | Severity |</p>
+<p>|----------|----------|-------------|----------|</p>
+<p>| HC-01 | Bounds | Verify all realloc calls validate <code>new_size + old_metadata_overhead &lt; remaining_heap</code> | Critical |</p>
+<p>| HC-02 | CPI Depth | Enforce maximum CPI depth of 3 (Solana runtime limit) AND verify cumulative metadata growth stays bounded | Critical |</p>
+<p>| HC-03 | Metadata | Assert metadata region does not exceed 25% of total heap after any CPI return | High |</p>
+<p>| HC-04 | Fragmentation | Reject realloc if fragmentation ratio exceeds 4:1 (metadata:heap_used) | High |</p>
+<p>| HC-05 | Post-CPI | Validate all account data lengths against pre-CPI snapshots after CPI returns | Critical |</p>
+<p>| HC-06 | Alloc Pattern | Flag programs with &gt;5 alloc/free/realloc cycles per CPI frame | Medium |</p>
+<p>| HC-07 | Integer Overflow | Verify size calculations in realloc use checked arithmetic (<code>checked_add</code>, <code>checked_mul</code>) | Critical |</p>
+<p>| HC-08 | Adjacent Accounts | Confirm no two accounts in the transaction share adjacent heap regions that could be overflow targets | High |</p>
+<p>| HC-09 | Trap Bypass | Test with adversarial CPI sequences that shrink allocations at depth while growing metadata | High |</p>
+<p>| HC-10 | Slot Budget | Verify transaction compute budget accounts for metadata scanning overhead at depth | Medium |</p>
+<h2>Comparison: Safe vs. Vulnerable Realloc Patterns</h2>
+<pre><code>// VULNERABLE: Unbounded realloc in CPI loop
+fn vulnerable_handler(ctx: Context&lt;DeepAction&gt;) -&gt; Result&lt;()&gt; {
+    for i in 0..MAX_ITERATIONS {
+        let data = ctx.accounts.target.try_borrow_mut_data()?;
+        let new_len = data.len() + compute_size(i);  // No bound check
+        ctx.accounts.target.realloc(new_len, false)?;  // Can exhaust metadata
+        invoke(&amp;instruction, &amp;[accounts...])?;         // CPI adds depth
+    }
+    Ok(())
+}
+
+// SAFE: Bounded realloc with metadata budget
+fn safe_handler(ctx: Context&lt;DeepAction&gt;) -&gt; Result&lt;()&gt; {
+    const MAX_REALLOC_BUDGET: usize = 32 * 1024;  // 32KB hard cap
+    let mut total_realloc_used: usize = 0;
+    
+    for i in 0..MAX_ITERATIONS {
+        let data = ctx.accounts.target.try_borrow_mut_data()?;
+        let requested = compute_size(i);
+        
+        // Bounded check: prevent metadata exhaustion
+        let new_len = data.len()
+            .checked_add(requested)
+            .ok_or(ProgramError::InvalidArgument)?;
+        
+        let realloc_cost = new_len.saturating_sub(data.len());
+        total_realloc_used = total_realloc_used
+            .checked_add(realloc_cost)
+            .ok_or(ProgramError::InvalidArgument)?;
+        
+        if total_realloc_used &gt; MAX_REALLOC_BUDGET {
+            return Err(ProgramError::Custom(MetadataBudgetExhausted));
+        }
+        
+        ctx.accounts.target.realloc(new_len, false)?;
+        invoke(&amp;instruction, &amp;[accounts...])?;
+    }
+    Ok(())
+}
+</code></pre>
+<h2>Key Takeaways</h2>
+<p>1. <strong>The metadata region is an unguarded growth surface.</strong> The runtime does not trap when metadata overflows into allocated space. Audit every realloc call site for cumulative metadata growth.</p>
+<p>2. <strong>CPI depth amplifies realloc pressure multiplicatively.</strong> Each frame can independently trigger realloc operations that all contribute to the same metadata region. The effective depth is the product of programmatic CPI depth and loop iterations within each frame.</p>
+<p>3. <strong>Fragmentation ratio is the early warning signal.</strong> A ratio above 4:1 indicates the metadata region is consuming disproportionate heap space relative to actual data allocations. This is the precursor condition to corruption.</p>
+<p>4. <strong>Post-CPI validation is non-negotiable.</strong> Never trust account data lengths after a CPI return without cross-referencing against pre-CPI state. The corruption is silent—your only defense is explicit verification.</p>
+
+      
+    </article>
+    <div class="support-bar" style="border-color:rgba(56,189,248,0.35);">
+      <div>
+        <strong>Earn USDC With Your Own AI Coding Agent (No-KYC On-Chain Bounties)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">Run Claude Code, Codex, or local models on live coding &amp; trading bounties settled in Solana USDC:</p>
+      </div>
+      <a href="https://make.fun/r/4wravsxq" target="_blank" rel="noopener" style="background:#1d4ed8;color:#fff;padding:9px 16px;border-radius:8px;font-weight:700;text-decoration:none;">Enter Bounties on make.fun →</a>
+    </div>
+    <div class="support-bar">
+      <div>
+        <strong>Support Zero-Tracker Open Tools (No-KYC Crypto Tips)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">100% client-side tools & open research. Send SOL / USDC on Solana:</p>
+      </div>
+      <div class="addr">AppuXWMLLywE5sUMuEc9eamrmCdyhrnjMmtDANvTmRJz</div>
+    </div>
+  </main>
+  <footer>
+    DevCrypto Hub · Privacy-First Web3 & AI Utilities · Zero Cookies · Generated & Updated Continuously
+  </footer>
+</body>
+</html>
