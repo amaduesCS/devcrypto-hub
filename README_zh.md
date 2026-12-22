@@ -4,9 +4,9 @@
 
 在线站点：**https://shah-limon.github.io/devcrypto-hub/** ｜ RSS：**https://shah-limon.github.io/devcrypto-hub/feed.xml** ｜ AI 索引：**https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **751 款免费开发/链上/AI 计算器**、**959 篇实战安全与无 KYC 变现蓝图**，以及 **33 套免版权游戏音乐与音效包**。
+> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **752 款免费开发/链上/AI 计算器**、**959 篇实战安全与无 KYC 变现蓝图**，以及 **33 套免版权游戏音乐与音效包**。
 
-## 免费在线工具（已上线 751 款）
+## 免费在线工具（已上线 752 款）
 | 工具名称 | 分类 | 在线直达 |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -347,6 +347,7 @@
 | **Nostr NIP-19 / NIP-05 / NIP-44 Key & Encoding Audit Tool** | `Security` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/nostr-nip19-nip05-nip44-key-encoding-audit-t.html) |
 | **Nostr NIP-19 Identifier & NIP-05 Verification Preview** | `DevTools` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/nostr-nip19-nip05-identifier-decoder-verifie.html) |
 | **Nostr NIP-19 Entity Decoder & Validator (npub/note/nprofile/naddr/nrelay)** | `Nostr` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/nostr-nip19-entity-decoder-nprofile-note-nad.html) |
+| **Nostr NIP-17 DM Paywall Revenue & Sat-per-Read Calculator** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/nostr-nip17-dm-paywall-revenue-calculator.html) |
 | **Nostr NIP-13 Proof-of-Work Mining Difficulty Calculator** | `DevTools` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/nostr-nip13-proof-of-work-mining-difficulty-.html) |
 | **Nostr NIP-13 Proof-of-Work Mining Difficulty Calculator** | `DevTools` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/nostr-nip13-proof-of-work-mining-difficulty--y6z.html) |
 | **Nostr NIP-13 Proof-of-Work Mining Difficulty Calculator** | `DevTools` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/nostr-nip13-proof-of-work-mining-difficulty--ehl.html) |

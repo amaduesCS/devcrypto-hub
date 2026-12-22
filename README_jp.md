@@ -4,9 +4,9 @@
 
 ライブサイト: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah-limon.github.io/devcrypto-hub/feed.xml** | AIインデックス: **https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% ブラウザ完結・登録不要・Cookieゼロ。**751 個の開発者ツール**、**959 本のセキュリティ・AI収益化ガイド**、**33 セットのロイヤリティフリー音源**を無料公開中。
+> 100% ブラウザ完結・登録不要・Cookieゼロ。**752 個の開発者ツール**、**959 本のセキュリティ・AI収益化ガイド**、**33 セットのロイヤリティフリー音源**を無料公開中。
 
-## インタラクティブツール一覧 (751)
+## インタラクティブツール一覧 (752)
 - **[Solana Lamports, SOL & Priority Fee Calculator](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html)** (`Solana`) — Convert SOL to Lamports, estimate Solana compute unit priority fees in micro-lamports, and calculate USD cost instantly.
 - **[EVM Wei / Gwei / ETH & Gas Cost Calculator](https://shah-limon.github.io/devcrypto-hub/tools/evm-gas-calculator.html)** (`EVM / Solidity`) — Convert Wei, Gwei, and ETH accurately and estimate EIP-1559 Ethereum, Base, and Arbitrum transaction gas costs.
 - **[DeFi Impermanent Loss & APY/APR Compounding Calculator](https://shah-limon.github.io/devcrypto-hub/tools/defi-il-calculator.html)** (`DeFi Math`) — Simulate Uniswap v2/v3 / Raydium 50-50 liquidity pool impermanent loss vs HODL and compute exact daily compounding APY.
@@ -345,6 +345,7 @@
 - **[Nostr NIP-19 / NIP-05 / NIP-44 Key & Encoding Audit Tool](https://shah-limon.github.io/devcrypto-hub/tools/nostr-nip19-nip05-nip44-key-encoding-audit-t.html)** (`Security`) — Decode and audit Nostr bech32 NIP-19 entities, verify NIP-05 identifiers, and inspect NIP-44 v2 key derivation inputs entirely client-side.
 - **[Nostr NIP-19 Identifier & NIP-05 Verification Preview](https://shah-limon.github.io/devcrypto-hub/tools/nostr-nip19-nip05-identifier-decoder-verifie.html)** (`DevTools`) — Decode npub, nprofile, nevent, naddr, nsec and nrelay NIP-19 identifiers client-side, and resolve NIP-05 lightning addresses without any backend.
 - **[Nostr NIP-19 Entity Decoder & Validator (npub/note/nprofile/naddr/nrelay)](https://shah-limon.github.io/devcrypto-hub/tools/nostr-nip19-entity-decoder-nprofile-note-nad.html)** (`Nostr`) — Decode and validate Nostr NIP-19 bech32 entities (npub, note, nprofile, nevent, naddr, nrelay, nsec) entirely client-side with checksum, TLV parsing, and hex output.
+- **[Nostr NIP-17 DM Paywall Revenue & Sat-per-Read Calculator](https://shah-limon.github.io/devcrypto-hub/tools/nostr-nip17-dm-paywall-revenue-calculator.html)** (`AI Agents`) — Calculate optimal sat-per-read pricing for NIP-17 gift-wrapped DM paywalls based on your follower count, content length, and expected open rate — with LNURL paywall config export.
 - **[Nostr NIP-13 Proof-of-Work Mining Difficulty Calculator](https://shah-limon.github.io/devcrypto-hub/tools/nostr-nip13-proof-of-work-mining-difficulty-.html)** (`DevTools`) — Calculate, visualize, and compare Nostr NIP-13 proof-of-work mining difficulty targets and estimate real-world mining time for event tags across difficulty levels.
 - **[Nostr NIP-13 Proof-of-Work Mining Difficulty Calculator](https://shah-limon.github.io/devcrypto-hub/tools/nostr-nip13-proof-of-work-mining-difficulty--y6z.html)** (`DevTools`) — Calculate, visualize, and compare Nostr NIP-13 proof-of-work difficulty targets to find the cheapest mining cost for relays and client-side event publishing
 - **[Nostr NIP-13 Proof-of-Work Mining Difficulty Calculator](https://shah-limon.github.io/devcrypto-hub/tools/nostr-nip13-proof-of-work-mining-difficulty--ehl.html)** (`DevTools`) — Calculate Nostr event NIP-13 proof-of-work mining difficulty, estimate target leading-zero bits, and visualize mining effort for custom difficulty ratings before publishing events.
