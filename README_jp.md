@@ -4,9 +4,9 @@
 
 ライブサイト: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah-limon.github.io/devcrypto-hub/feed.xml** | AIインデックス: **https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% ブラウザ完結・登録不要・Cookieゼロ。**617 個の開発者ツール**、**797 本のセキュリティ・AI収益化ガイド**、**28 セットのロイヤリティフリー音源**を無料公開中。
+> 100% ブラウザ完結・登録不要・Cookieゼロ。**618 個の開発者ツール**、**797 本のセキュリティ・AI収益化ガイド**、**28 セットのロイヤリティフリー音源**を無料公開中。
 
-## インタラクティブツール一覧 (617)
+## インタラクティブツール一覧 (618)
 - **[Solana Lamports, SOL & Priority Fee Calculator](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html)** (`Solana`) — Convert SOL to Lamports, estimate Solana compute unit priority fees in micro-lamports, and calculate USD cost instantly.
 - **[EVM Wei / Gwei / ETH & Gas Cost Calculator](https://shah-limon.github.io/devcrypto-hub/tools/evm-gas-calculator.html)** (`EVM / Solidity`) — Convert Wei, Gwei, and ETH accurately and estimate EIP-1559 Ethereum, Base, and Arbitrum transaction gas costs.
 - **[DeFi Impermanent Loss & APY/APR Compounding Calculator](https://shah-limon.github.io/devcrypto-hub/tools/defi-il-calculator.html)** (`DeFi Math`) — Simulate Uniswap v2/v3 / Raydium 50-50 liquidity pool impermanent loss vs HODL and compute exact daily compounding APY.
@@ -361,6 +361,7 @@
 - **[MCP Server Local LLM Tool Schema & Context Budget Auditor](https://shah-limon.github.io/devcrypto-hub/tools/mcp-server-local-llm-tool-schema-context-bud.html)** (`AI Agents`) — Paste an MCP server tool manifest to audit JSON-Schema strictness, token budget, and risky tool capabilities before running it against a local LLM.
 - **[MCP Server Local LLM Tool Poisoning & Stdio Transport Audit Checklist](https://shah-limon.github.io/devcrypto-hub/tools/mcp-server-local-llm-tool-poisoning-stdio-tr.html)** (`AI Agents`) — Audit MCP servers for tool-description poisoning, prompt-injection exposure, stdio transport risks, and unsafe local-LLM tool permissions with a browser-based checklist and scoring rubric.
 - **[MCP Server Local LLM Tool Permission Audit Checklist](https://shah-limon.github.io/devcrypto-hub/tools/mcp-server-local-llm-tool-permission-audit-c.html)** (`AI Agents`) — Audit an MCP server's local LLM tool exposure for least-privilege gaps, risky side effects, and prompt-injection surface before connecting it to an agent.
+- **[MCP Server Local LLM Tool Schema & Context Window Budget Auditor](https://shah-limon.github.io/devcrypto-hub/tools/mcp-server-local-llm-ollama-tool-schema-cont.html)** (`AI Agents`) — Audit an MCP server's tool schemas and Ollama local model context budgets to detect oversized descriptions, token blowups, and prompt-injection surface before deployment.
 - **[MCP Server JSON-RPC Tool Schema Validator & Dry-Run Harness](https://shah-limon.github.io/devcrypto-hub/tools/mcp-server-local-llm-jsonrpc-tool-schema-val.html)** (`DevTools`) — Paste an MCP server tool manifest and sample JSON-RPC requests to validate schema conformance, argument types, and response envelopes fully client-side before wiring up a local LLM.
 - **[MCP Server Local LLM JSON-RPC Tool Schema Audit Checklist](https://shah-limon.github.io/devcrypto-hub/tools/mcp-server-local-llm-json-rpc-tool-schema-au.html)** (`AI Agents`) — Audit a local MCP server's JSON-RPC tool manifest for schema drift, unsafe parameter types, missing auth boundaries, and prompt-injection exposure before connecting an LLM client.
 - **[MCP Server Tool Schema & JSON-RPC Validation Audit](https://shah-limon.github.io/devcrypto-hub/tools/mcp-server-llm-tool-schema-jsonrpc-validatio.html)** (`AI Agents`) — Paste an MCP server tool manifest or JSON-RPC payload to validate schemas, protocol versions, and security pitfalls before shipping an agent integration.
