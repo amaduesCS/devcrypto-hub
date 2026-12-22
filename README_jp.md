@@ -4,9 +4,9 @@
 
 ライブサイト: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah-limon.github.io/devcrypto-hub/feed.xml** | AIインデックス: **https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% ブラウザ完結・登録不要・Cookieゼロ。**530 個の開発者ツール**、**717 本のセキュリティ・AI収益化ガイド**、**25 セットのロイヤリティフリー音源**を無料公開中。
+> 100% ブラウザ完結・登録不要・Cookieゼロ。**531 個の開発者ツール**、**717 本のセキュリティ・AI収益化ガイド**、**25 セットのロイヤリティフリー音源**を無料公開中。
 
-## インタラクティブツール一覧 (530)
+## インタラクティブツール一覧 (531)
 - **[Solana Lamports, SOL & Priority Fee Calculator](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html)** (`Solana`) — Convert SOL to Lamports, estimate Solana compute unit priority fees in micro-lamports, and calculate USD cost instantly.
 - **[EVM Wei / Gwei / ETH & Gas Cost Calculator](https://shah-limon.github.io/devcrypto-hub/tools/evm-gas-calculator.html)** (`EVM / Solidity`) — Convert Wei, Gwei, and ETH accurately and estimate EIP-1559 Ethereum, Base, and Arbitrum transaction gas costs.
 - **[DeFi Impermanent Loss & APY/APR Compounding Calculator](https://shah-limon.github.io/devcrypto-hub/tools/defi-il-calculator.html)** (`DeFi Math`) — Simulate Uniswap v2/v3 / Raydium 50-50 liquidity pool impermanent loss vs HODL and compute exact daily compounding APY.
@@ -85,6 +85,7 @@
 - **[Solana Transaction Fee & Remittance Cost Calculator](https://shah-limon.github.io/devcrypto-hub/tools/solana-transaction-fee-explainer-remittance-.html)** (`Solana`) — Calculate real-world Solana transaction fees in USD, compare against Western Union and Wise remittance costs, and model priority fee strategies to find the cheapest way to send crypto internationally.
 - **[Solana Compute Unit Budget and Instruction Profile Auditor](https://shah-limon.github.io/devcrypto-hub/tools/solana-transaction-cu-budget-instruction-dyn.html)** (`Solana`) — Analyze Solana transaction compute unit usage per instruction, detect budget overruns, and estimate priority-fee exposure from a pasted transaction message or profile JSON.
 - **[Solana Transaction Cost Estimator & Compute Unit Budget Planner](https://shah-limon.github.io/devcrypto-hub/tools/solana-transaction-cost-estimator-compute-un.html)** (`DevTools`) — Estimate Solana transaction fees, compute unit budgets, and priority fee costs for Anchor programs before deploying to mainnet.
+- **[Solana Transaction Base64 Wire Format Byte-Offset Decoder](https://shah-limon.github.io/devcrypto-hub/tools/solana-transaction-base64-wire-format-byte-o.html)** (`Solana`) — Decode a Solana transaction's base64 wire bytes client-side to inspect signatures, message version, account keys, instructions, and exact byte offsets without any RPC backend.
 - **[Token-2022 Transfer Hook Allowlist Diff Audit](https://shah-limon.github.io/devcrypto-hub/tools/solana-token2022-transfer-hook-allowlist-dif.html)** (`Solana`) — Compare two Token-2022 transfer hook extra-account-metas allowlists and map PDA/authority drift before upgrading a mint.
 - **[Solana Token-2022 Transfer Fee & Fee Recipient Split Calculator](https://shah-limon.github.io/devcrypto-hub/tools/solana-token2022-transfer-fee-split-calculat.html)** (`DeFi`) — Calculate exact token amounts received after Token-2022 transfer fees with fee recipient splits, burn distributions, and net output formulas in real time.
 - **[Token-2022 Transfer Fee Net Amount Calculator & Audit](https://shah-limon.github.io/devcrypto-hub/tools/solana-token2022-transfer-fee-net-amount-cal.html)** (`Solana`) — Compute exact Token-2022 transfer fee withheld and net received amounts for any mint and amount, and audit config risks like maximum fee caps and transfer-hook interactions.
