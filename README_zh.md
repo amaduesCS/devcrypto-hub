@@ -4,9 +4,9 @@
 
 在线站点：**https://shah-limon.github.io/devcrypto-hub/** ｜ RSS：**https://shah-limon.github.io/devcrypto-hub/feed.xml** ｜ AI 索引：**https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **846 款免费开发/链上/AI 计算器**、**1124 篇实战安全与无 KYC 变现蓝图**，以及 **58 套免版权游戏音乐与音效包**。
+> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **847 款免费开发/链上/AI 计算器**、**1124 篇实战安全与无 KYC 变现蓝图**，以及 **58 套免版权游戏音乐与音效包**。
 
-## 免费在线工具（已上线 846 款）
+## 免费在线工具（已上线 847 款）
 | 工具名称 | 分类 | 在线直达 |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -507,6 +507,7 @@
 | **GitHub Bounty Net Profit Calculator — After Gas, Time & KYC Cost** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/github-bounty-net-profit-after-gas-calculator.html) |
 | **GitHub Bounty EV/Hour Ranker — Filter Unassigned Priced Issues** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/github-bounty-ev-per-hour-ranker.html) |
 | **GitHub Bounty EV-Per-Hour Ranker (Live UbiquityOS Feed)** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/github-bounty-ev-per-hour-ranker-live.html) |
+| **GitHub Bounty Age Decay Scorer — Find Fresh Unassigned Issues Before Competition** | `Security` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/github-bounty-age-decay-scorer.html) |
 | **Gemini Pro订阅替代方案成本计算器** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/gemini-cost-calculator.html) |
 | **GCP Region Price Lookup by Account Region** | `DevTools` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/gcp-region-price-lookup.html) |
 | **Free AI API Quota Tracker & Expiry Countdown** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/free-ai-quota-tracker.html) |
