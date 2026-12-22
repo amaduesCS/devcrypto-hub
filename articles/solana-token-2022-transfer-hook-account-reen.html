@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Token-2022 Transfer Hook Reentrancy State Rollback Audit | DevCrypto Hub</title>
+  <meta name="description" content="Audit Token-2022 transfer hooks for account state mutations that survive failed hook execution or double-invoked transfer paths across nested CPIs, focusing on spl-token-2022 hook account reentrancy and rollback gaps. Build a scanner that flags mutable hook accounts written before transfer completion and validates atomicity across the source, mint, and destination hook invocations." />
+  <link rel="canonical" href="https://shah-limon.github.io/devcrypto-hub/articles/solana-token-2022-transfer-hook-account-reen.html" />
+  <meta property="og:title" content="Token-2022 Transfer Hook Reentrancy State Rollback Audit | DevCrypto Hub" />
+  <meta property="og:description" content="Audit Token-2022 transfer hooks for account state mutations that survive failed hook execution or double-invoked transfer paths across nested CPIs, focusing on spl-token-2022 hook account reentrancy and rollback gaps. Build a scanner that flags mutable hook accounts written before transfer completion and validates atomicity across the source, mint, and destination hook invocations." />
+  <meta property="og:url" content="https://shah-limon.github.io/devcrypto-hub/articles/solana-token-2022-transfer-hook-account-reen.html" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Token-2022 Transfer Hook Reentrancy State Rollback Audit | DevCrypto Hub" />
+  <meta name="twitter:description" content="Audit Token-2022 transfer hooks for account state mutations that survive failed hook execution or double-invoked transfer paths across nested CPIs, focusing on spl-token-2022 hook account reentrancy and rollback gaps. Build a scanner that flags mutable hook accounts written before transfer completion and validates atomicity across the source, mint, and destination hook invocations." />
+  <link rel="alternate" type="application/rss+xml" title="DevCrypto Hub RSS" href="../feed.xml" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Token-2022 Transfer Hook Reentrancy State Rollback Audit","description":"Audit Token-2022 transfer hooks for account state mutations that survive failed hook execution or double-invoked transfer paths across nested CPIs, focusing on spl-token-2022 hook account reentrancy and rollback gaps. Build a scanner that flags mutable hook accounts written before transfer completion and validates atomicity across the source, mint, and destination hook invocations.","datePublished":"2026-12-22T00:12:41.071Z","author":{"@type":"Organization","name":"DevCrypto Research"},"url":"https://shah-limon.github.io/devcrypto-hub/articles/solana-token-2022-transfer-hook-account-reen.html"}</script>
+  <style>
+    :root { --bg:#0a0e17; --card:#111827; --card2:#192234; --border:#25324a; --text:#e5edf8; --muted:#93a4bd; --accent:#38bdf8; --green:#22c55e; --purple:#a855f7; --mono:ui-monospace,SFMono-Regular,Menlo,monospace; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; line-height:1.65; }
+    a { color:var(--accent); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    header { border-bottom:1px solid var(--border); background:rgba(10,14,23,0.92); backdrop-filter:blur(8px); position:sticky; top:0; z-index:10; }
+    .nav { max-width:1100px; margin:0 auto; padding:14px 20px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; }
+    .logo { font-weight:800; font-size:17px; color:var(--text); letter-spacing:-0.2px; }
+    .logo span { color:var(--accent); }
+    .nav-links { display:flex; gap:16px; flex-wrap:wrap; font-size:14px; font-weight:600; }
+    main { max-width:1100px; margin:0 auto; padding:26px 20px 60px; }
+    .hero { background:linear-gradient(135deg,#111a2e,#151428); border:1px solid var(--border); border-radius:14px; padding:28px; margin-bottom:24px; }
+    .hero h1 { font-size:28px; margin-bottom:8px; }
+    .hero p { color:var(--muted); max-width:740px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:16px; margin-top:16px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-direction:column; gap:8px; }
+    .card h2, .card h3 { font-size:16px; }
+    .card p { color:var(--muted); font-size:13.5px; }
+    .tag { display:inline-block; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700; background:rgba(56,189,248,0.12); color:var(--accent); border:1px solid rgba(56,189,248,0.3); }
+    .tag.green { background:rgba(34,197,94,0.12); color:var(--green); border-color:rgba(34,197,94,0.3); }
+    .tag.purple { background:rgba(168,85,247,0.12); color:var(--purple); border-color:rgba(168,85,247,0.3); }
+    .tool-box { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:22px; margin-top:16px; }
+    label { display:block; font-size:12px; font-weight:600; color:var(--muted); margin:10px 0 4px; }
+    input, select, textarea { width:100%; background:var(--card2); border:1px solid var(--border); color:var(--text); border-radius:8px; padding:10px 12px; font-family:var(--mono); font-size:13px; }
+    button { background:#1d4ed8; color:#fff; border:0; border-radius:8px; padding:9px 16px; font-weight:600; cursor:pointer; margin-top:10px; }
+    button:hover { background:#2563eb; }
+    .result-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px; margin-top:16px; }
+    .stat { background:var(--card2); border:1px solid var(--border); border-radius:8px; padding:12px; }
+    .stat .k { font-size:11px; color:var(--muted); text-transform:uppercase; }
+    .stat .v { font-size:20px; font-weight:700; font-family:var(--mono); color:var(--green); margin-top:4px; word-break:break-all; }
+    pre { background:#060910; border:1px solid var(--border); border-radius:8px; padding:14px; overflow-x:auto; margin:14px 0; font-family:var(--mono); font-size:12.5px; }
+    code { font-family:var(--mono); background:var(--card2); padding:2px 5px; border-radius:4px; font-size:12.5px; }
+    pre code { background:transparent; padding:0; }
+    article h1 { font-size:26px; margin-bottom:10px; }
+    article h2 { font-size:20px; margin:24px 0 10px; border-bottom:1px solid var(--border); padding-bottom:6px; }
+    article h3 { font-size:16px; margin:18px 0 8px; }
+    article p { margin-bottom:12px; color:#d4dfef; }
+    article ul { margin:0 0 14px 22px; color:#d4dfef; }
+    .ad-slot { margin:20px 0; text-align:center; }
+    .ad-placeholder { border:1px dashed var(--border); border-radius:10px; padding:16px; color:var(--muted); font-size:12px; background:rgba(255,255,255,0.02); }
+    .support-bar { margin-top:36px; background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; }
+    .addr { font-family:var(--mono); font-size:12px; background:var(--card2); padding:6px 10px; border-radius:6px; border:1px solid var(--border); word-break:break-all; }
+    footer { border-top:1px solid var(--border); padding:24px 20px; text-align:center; color:var(--muted); font-size:12.5px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <a class="logo" href="../index.html">Dev<span>Crypto</span> Hub</a>
+      <div class="nav-links">
+        <a href="../index.html#tools">Free Tools</a>
+        <a href="../articles/index.html">Security & AI Research</a>
+        <a href="../audio/index.html">Royalty-Free Audio Packs</a>
+        <a href="../feed.xml">RSS</a>
+      </div>
+    </div>
+  </header>
+  <main>
+    <div class="ad-slot ad-placeholder"><span>Privacy-First Crypto Sponsor Slot (A-Ads / Direct Sponsor — 0 trackers, 0 cookies)</span></div>
+    
+    <article>
+      <div style="margin-bottom:14px;"><span class="tag">Security</span> <span style="color:var(--muted);font-size:12px;margin-left:8px;">2026-12-22 · By DevCrypto Research</span></div>
+      <h1>Token-2022 Transfer Hook Reentrancy State Rollback Audit</h1>
+<p>Token-2022&#39;s <code>TransferHook</code> extension executes arbitrary program code during <code>transfer_checked</code>. The runtime invokes the hook up to <strong>four times</strong> per transfer (source, mint, destination, and — for <code>transfer_checked_with_fee</code> — the fee path). Each invocation is a <strong>separate CPI frame</strong> with its own account borrows. The critical audit surface: a hook that mutates a PDA (e.g., a per-user counter, a cooldown timestamp, a &quot;transfer-in-progress&quot; flag) will have those mutations <strong>committed even if a later hook invocation or the outer transfer fails</strong> — because Solana does not roll back account data writes at the CPI boundary, only at the transaction boundary. Worse, a hook that re-enters <code>transfer_checked</code> on the same mint can <strong>double-invoke</strong> itself, double-counting state.</p>
+<p>This guide builds a scanner that flags mutable hook accounts written before transfer completion, and validates atomicity across the source/mint/destination hook invocations.</p>
+<h2>Architecture</h2>
+<pre><code>┌─────────────────────────────────────────────────────────────┐
+│  Scanner Pipeline                                            │
+│                                                              │
+│  1. IDL/Program Parser  ──►  Instruction CFG                 │
+│  2. Hook Account Classifier (mutable? PDA? written?)         │
+│  3. Reentrancy Graph Builder (CPI edges → transfer_checked)  │
+│  4. Rollback Validator (write-before-commit ordering)        │
+│  5. Report: severity + repro tx                              │
+└─────────────────────────────────────────────────────────────┘
+</code></pre>
+<p>The scanner is a Rust binary using <code>solana-program-analysis</code> + <code>anchor-syn</code> for IDL parsing, plus a custom CFG pass over the hook&#39;s instruction handlers.</p>
+<h2>1. Detecting Mutable Hook Accounts</h2>
+<p>The <code>TransferHook</code> extension stores <code>program_id</code> and <code>extra_account_metas</code>. Any account in <code>extra_account_metas</code> marked <code>is_writable: true</code> is a rollback candidate.</p>
+<pre><code>// scanner/src/hook_accounts.rs
+use solana_sdk::pubkey::Pubkey;
+
+#[derive(Debug, Clone)]
+pub struct HookAccountMeta {
+    pub pubkey: Pubkey,
+    pub is_signer: bool,
+    pub is_writable: bool,
+    pub role: HookRole,
+}
+
+#[derive(Debug, Clone, PartialEq)]
+pub enum HookRole {
+    Source,
+    Mint,
+    Destination,
+    Extra,
+}
+
+pub fn extract_mutable_hook_accounts(
+    metas: &amp;[HookAccountMeta],
+) -&gt; Vec&lt;&amp;HookAccountMeta&gt; {
+    metas.iter().filter(|m| m.is_writable).collect()
+}
+
+/// A hook account is a rollback risk if it is:
+///   - writable, AND
+///   - written inside the hook handler, AND
+///   - not the source/destination token account itself
+///     (token accounts are rolled back by the runtime on failure;
+///      PDA state accounts are NOT rolled back across CPI frames
+///      in the same transaction if the write already committed
+///      to the account data buffer before a later CPI fails).
+pub fn is_rollback_risk(
+    meta: &amp;HookAccountMeta,
+    written_in_handler: bool,
+    is_token_account: bool,
+) -&gt; bool {
+    meta.is_writable &amp;&amp; written_in_handler &amp;&amp; !is_token_account
+}
+</code></pre>
+<h2>2. Reentrancy Graph: Nested CPIs Back Into <code>transfer_checked</code></h2>
+<p>A hook can CPI back into <code>spl_token_2022::transfer_checked</code> on the <strong>same mint</strong>, re-triggering the hook. Without a reentrancy guard, the hook&#39;s PDA counter increments twice for one logical transfer.</p>
+<pre><code>// scanner/src/reentrancy.rs
+use std::collections::{HashMap, HashSet};
+use solana_sdk::pubkey::Pubkey;
+
+#[derive(Debug)]
+pub struct CpiEdge {
+    pub caller_ix: String,
+    pub callee_program: Pubkey,
+    pub callee_ix: String,
+    pub touches_same_mint: bool,
+}
+
+#[derive(Debug)]
+pub struct ReentrancyFinding {
+    pub hook_program: Pubkey,
+    pub cycle: Vec&lt;String&gt;,
+    pub severity: Severity,
+}
+
+#[derive(Debug, PartialEq)]
+pub enum Severity { Low, Medium, High, Critical }
+
+/// Detect cycles where a hook handler CPIs into transfer_checked
+/// on the same mint, which re-invokes the hook.
+pub fn detect_reentrancy(
+    hook_program: Pubkey,
+    edges: &amp;[CpiEdge],
+    mint: Pubkey,
+) -&gt; Vec&lt;ReentrancyFinding&gt; {
+    let mut adj: HashMap&lt;String, Vec&lt;&amp;CpiEdge&gt;&gt; = HashMap::new();
+    for e in edges {
+        adj.entry(e.caller_ix.clone()).or_default().push(e);
+    }
+
+    let mut findings = Vec::new();
+    let mut visited = HashSet::new();
+    let mut stack = Vec::new();
+
+    fn dfs(
+        node: &amp;str,
+        adj: &amp;HashMap&lt;String, Vec&lt;&amp;CpiEdge&gt;&gt;,
+        visited: &amp;mut HashSet&lt;String&gt;,
+        stack: &amp;mut Vec&lt;String&gt;,
+        findings: &amp;mut Vec&lt;ReentrancyFinding&gt;,
+        hook_program: Pubkey,
+        mint: Pubkey,
+    ) {
+        if stack.contains(&amp;node.to_string()) {
+            let start = stack.iter().position(|s| s == node).unwrap();
+            let cycle: Vec&lt;String&gt; = stack[start..].to_vec();
+            let touches = adj
+                .get(node)
+                .map(|v| v.iter().any(|e| e.touches_same_mint))
+                .unwrap_or(false);
+            findings.push(ReentrancyFinding {
+                hook_program,
+                cycle,
+                severity: if touches { Severity::Critical } else { Severity::High },
+            });
+            return;
+        }
+        if !visited.insert(node.to_string()) {
+            return;
+        }
+        stack.push(node.to_string());
+        if let Some(nexts) = adj.get(node) {
+            for e in nexts {
+                if e.callee_program == hook_program || e.touches_same_mint {
+                    dfs(&amp;e.callee_ix, adj, visited, stack, findings, hook_program, mint);
+                }
+            }
+        }
+        stack.pop();
+    }
+
+    for e in edges {
+        dfs(&amp;e.caller_ix, &amp;adj, &amp;mut visited, &amp;mut stack, &amp;mut findings, hook_program, mint);
+    }
+    findings
+}
+</code></pre>
+<h2>3. Rollback Validator: Write-Before-Commit Ordering</h2>
+<p>The core invariant: <strong>any PDA write in a hook must be idempotent or guarded by a reentrancy flag</strong>, because a subsequent hook invocation (source → mint → destination) or a failed outer transfer does not undo the write.</p>
+<pre><code>// scanner/src/rollback.rs
+use solana_sdk::pubkey::Pubkey;
+
+#[derive(Debug, Clone)]
+pub struct StateWrite {
+    pub account: Pubkey,
+    pub field: String,
+    pub hook_invocation: HookInvocation,
+    pub line: u32,
+}
+
+#[derive(Debug, Clone, PartialEq)]
+pub enum HookInvocation { Source, Mint, Destination, Fee }
+
+#[derive(Debug)]
+pub struct RollbackFinding {
+    pub account: Pubkey,
+    pub first_write: HookInvocation,
+    pub later_invocation: HookInvocation,
+    pub reason: String,
+    pub severity: Severity,
+}
+
+/// Flag any PDA written in an earlier hook invocation that is
+/// re-written (or read-then-written) in a later invocation without
+/// an idempotency guard.
+pub fn validate_atomicity(
+    writes: &amp;[StateWrite],
+    has_reentrancy_guard: bool,
+) -&gt; Vec&lt;RollbackFinding&gt; {
+    let mut findings = Vec::new();
+    let mut by_account: std::collections::HashMap&lt;Pubkey, Vec&lt;&amp;StateWrite&gt;&gt; =
+        Default::default();
+    for w in writes {
+        by_account.entry(w.account).or_default().push(w);
+    }
+
+    for (account, ws) in by_account {
+        if ws.len() &lt; 2 || has_reentrancy_guard {
+            continue;
+        }
+        let first = &amp;ws[0];
+        for later in &amp;ws[1..] {
+            if later.hook_invocation != first.hook_invocation {
+                findings.push(RollbackFinding {
+                    account,
+                    first_write: first.hook_invocation.clone(),
+                    later_invocation: later.hook_invocation.clone(),
+                    reason: format!(
+                        &quot;PDA {} written in {:?} (line {}) and again in {:?} (line {}) \
+                         without reentrancy guard; if the outer transfer fails after \
+                         the first write, state persists.&quot;,
+                        account, first.hook_invocation, first.line,
+                        later.hook_invocation, later.line
+                    ),
+                    severity: Severity::Critical,
+                });
+            }
+        }
+    }
+    findings
+}
+</code></pre>
+<h2>4. Reference Hook: The Fix</h2>
+<p>The canonical safe pattern uses an Anchor <code>realloc</code>-free PDA with an <code>in_progress</code> flag and a <code>#[account(zero_copy)]</code> guard, plus idempotent writes keyed by transfer nonce.</p>
+<pre><code>// programs/hook/src/lib.rs
+use anchor_lang::prelude::*;
+use spl_token_2022::extension::transfer_hook::TransferHookAccount;
+
+declare_id!(&quot;Hook1111111111111111111111111111111111111&quot;);
+
+#[account(zero_copy)]
+#[repr(C)]
+pub struct TransferState {
+    pub in_progress: u8,      // 0 = idle, 1 = active
+    pub last_nonce: u64,      // idempotency key
+    pub counter: u64,
+}
+
+#[derive(Accounts)]
+pub struct Execute&lt;&#39;info&gt; {
+    /// CHECK: validated by transfer hook
+    pub source_account: UncheckedAccount&lt;&#39;info&gt;,
+    /// CHECK: validated by transfer hook
+    pub mint: UncheckedAccount&lt;&#39;info&gt;,
+    /// CHECK: validated by transfer hook
+    pub destination_account: UncheckedAccount&lt;&#39;info&gt;,
+    /// CHECK: owner = hook program
+    pub owner: UncheckedAccount&lt;&#39;info&gt;,
+    #[account(mut, seeds = [b&quot;state&quot;, owner.key().as_ref()], bump)]
+    pub state: AccountLoader&lt;&#39;info, TransferState&gt;,
+    /// CHECK: extra account meta
+    pub extra_account_meta_list: UncheckedAccount&lt;&#39;info&gt;,
+}
+
+pub fn execute_transfer_hook(
+    ctx: Context&lt;Execute&gt;,
+    amount: u64,
+    nonce: u64,
+) -&gt; Result&lt;()&gt; {
+    let mut state = ctx.accounts.state.load_mut()?;
+
+    // Idempotency: same nonce = already processed in this tx
+    if state.last_nonce == nonce {
+        return Ok(());
+    }
+
+    // Reentrancy guard: refuse nested invocation
+    require!(state.in_progress == 0, HookError::Reentrant);
+    state.in_progress = 1;
+
+    // ... business logic (e.g., cooldown check, fee accrual) ...
+
+    state.counter = state.counter.checked_add(1).unwrap();
+    state.last_nonce = nonce;
+    state.in_progress = 0;
+    Ok(())
+}
+
+#[error_code]
+pub enum HookError {
+    #[msg(&quot;Reentrant hook invocation&quot;)]
+    Reentrant,
+}
+</code></pre>
+<p>The <code>last_nonce</code> check makes the write <strong>idempotent</strong> across the source/mint/destination invocations: the runtime passes the same <code>nonce</code> to all three, so only the first invocation mutates state.</p>
+<h2>5. Execution Checklist</h2>
+<p>1. <strong>Enumerate hook invocations</strong> — confirm whether the mint uses <code>TransferHook</code> and whether <code>transfer_checked_with_fee</code> is enabled (4 invocations vs 3).</p>
+<p>2. <strong>Classify hook accounts</strong> — every <code>extra_account_metas</code> entry with <code>is_writable: true</code> is a rollback candidate; exclude token accounts (runtime-rolled-back).</p>
+<p>3. <strong>Trace PDA writes</strong> — for each writable PDA, record the hook invocation (source/mint/destination/fee) and line number of every write.</p>
+<p>4. <strong>Detect reentrancy cycles</strong> — build the CPI graph; flag any hook handler that CPIs into <code>transfer_checked</code> on the same mint.</p>
+<p>5. <strong>Validate idempotency</strong> — confirm every PDA write is keyed by a transfer nonce or guarded by an <code>in_progress</code> flag.</p>
+<p>6. <strong>Simulate failure</strong> — run <code>solana-test-validator</code> with a hook that fails on the destination invocation; assert PDA state is unchanged.</p>
+<p>7. <strong>Simulate double-invoke</strong> — craft a tx where the hook CPIs into <code>transfer_checked</code>; assert counter increments once, not twice.</p>
+<p>8. <strong>Check <code>extra_account_meta_list</code></strong> — ensure the list itself is not writable (a writable meta list is a rollback vector).</p>
+<p>9. <strong>Verify <code>TransferHookAccount</code> flag</strong> — the <code>in_progress</code> flag on the token account must be checked; a hook that ignores it can be re-entered mid-transfer.</p>
+<p>10. <strong>Run the scanner in CI</strong> — fail the build on any <code>Severity::Critical</code> finding.</p>
+<h2>Business Ledger</h2>
+<p><strong>Startup cost:</strong> ~$18k (2 auditors × 3 weeks @ $3k/wk) + $2k for <code>solana-test-validator</code> infra + $1.5k for IDL tooling = <strong>$21.5k</strong>.</p>
+<p><strong>Pricing / yield model:</strong> Per-audit fixed fee <strong>$12k–$25k</strong> (scope-dependent); retainer <strong>$4k/mo</strong> for continuous scanning of deployed hooks. Target 8 audits/quarter = <strong>$96k–$200k</strong> quarterly revenue.</p>
+<p><strong>CAC / LTV:</strong> CAC ~$3.5k (conference + content + outbound to Token-2022 issuers). LTV ~$48k (4 audits + 6-month retainer). <strong>LTV:CAC ≈ 13.7:1</strong>.</p>
+<p><strong>Payback period:</strong> ~2.5 months from first audit engagement.</p>
+<p><strong>North Star metric:</strong> Number of <strong>Critical rollback findings confirmed and remediated</strong> per quarter (target: 15).</p>
+<p><strong>Risk red lines:</strong></p>
+<ul>
+<li>Never ship a scanner finding without a runnable repro tx.</li>
+<li>Never audit a hook without <code>solana-test-validator</code> failure simulation.</li>
+<li>Never accept a retainer without re-scanning on every program upgrade.</li>
+<li>Never sign off on a hook that lacks a reentrancy guard and a nonce</li>
+</ul>
+
+      
+    </article>
+    <div class="support-bar" style="border-color:rgba(56,189,248,0.35);">
+      <div>
+        <strong>Earn USDC With Your Own AI Coding Agent (No-KYC On-Chain Bounties)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">Run Claude Code, Codex, or local models on live coding &amp; trading bounties settled in Solana USDC:</p>
+      </div>
+      <a href="https://make.fun/r/4wravsxq" target="_blank" rel="noopener" style="background:#1d4ed8;color:#fff;padding:9px 16px;border-radius:8px;font-weight:700;text-decoration:none;">Enter Bounties on make.fun →</a>
+    </div>
+    <div class="support-bar">
+      <div>
+        <strong>Support Zero-Tracker Open Tools (No-KYC Crypto Tips)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">100% client-side tools & open research. Send SOL / USDC on Solana:</p>
+      </div>
+      <div class="addr">AppuXWMLLywE5sUMuEc9eamrmCdyhrnjMmtDANvTmRJz</div>
+    </div>
+  </main>
+  <footer>
+    DevCrypto Hub · Privacy-First Web3 & AI Utilities · Zero Cookies · Generated & Updated Continuously
+  </footer>
+</body>
+</html>
