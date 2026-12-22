@@ -6,7 +6,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 
 > 100% client-side developer calculators, smart contract security tools, x402 / MCP utilities, and royalty-free studio audio packs. Zero cookies, zero logins, zero trackers.
 
-## Interactive Tools (765 Live)
+## Interactive Tools (766 Live)
 | Tool | Category | Live Link |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -93,6 +93,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 | **Ultra TTS Generator - 0.7MB Offline Text-to-Speech** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/ultra-tts-generator.html) |
 | **UGC Bot Vote Detector & Trust Score Calculator** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/ugc-bot-vote-detector.html) |
 | **UbiquityOS GitHub Bounty Eligibility Checker — Scan Issues, Estimate Payout & PR Readiness** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/ubiquityos-bounty-eligibility-checker.html) |
+| **TTS Model Size & Cost Calculator** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/tts-size-calculator.html) |
 | **Token Approval Risk Scanner — 一键检测钱包授权风险** | `Security` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/token-approval-risk-scanner.html) |
 | **Token-2022 Transfer Hook ExtraAccountMetas CPI Target Account Collision Auditor** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/token-2022-transfer-hook-extra-account-metas.html) |
 | **SVG Optimizer & Minifier - Compress SVG Files Client-Side** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/svg-optimizer.html) |
