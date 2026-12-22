@@ -6,7 +6,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 
 > 100% client-side developer calculators, smart contract security tools, x402 / MCP utilities, and royalty-free studio audio packs. Zero cookies, zero logins, zero trackers.
 
-## Interactive Tools (774 Live)
+## Interactive Tools (775 Live)
 | Tool | Category | Live Link |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -722,6 +722,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 | **Base64 Base58 Hex Byte Array Encoding Converter** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/base64-base58-hex-byte-array-encoding-conver.html) |
 | **Multi-Radix Encoder/Decoder: Base58, Base64, Hex, Base32 Converter & Validator** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/base58-base64-hex-base32-multi-radix-encoder.html) |
 | **Base58 ↔ Base32 Validator Address Converter & Decoder** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/base58-base32-convert-validator-address-deco.html) |
+| **Audit Finding → GitHub Issue Auto-Publisher** | `Security` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/audit-finding-to-github-issue-auto-publisher.html) |
 | **反重力加密货币价格预测器** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/antigravity-price-predictor.html) |
 | **Anchor IDL to TypeScript Client Generator** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/anchor-idl-to-typescript-client-generator.html) |
 | **Anchor IDL 8-Byte Discriminator & CPI Cross-Program Serialization Mismatch Checker** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/anchor-idl-discriminator-8-byte-prefix-cpi-c.html) |
