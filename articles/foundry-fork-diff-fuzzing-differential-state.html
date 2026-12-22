@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Foundry Fork-Diff Fuzzing: Differential State-Extraction Across Competing Fork Providers to Surface Consensus-Dependent Logic Divergences | DevCrypto Hub</title>
+  <meta name="description" content="Build an open-source Foundry plugin that simultaneously forks the same block from Alchemy, Infura, and QuickNode, extracts and normalizes full post-tx state diffs (storage slots, account balances, event logs), and automatically flags any contract function whose execution diverges across providers — exposing vulnerabilities where protocols depend on specific RPC node behavior (e.g., stale block hashes, pending-tx visibility, or provider-specific gas oracle values). Package as a paid GitHub Action + Foundry forge snapshot extension that DeFi teams run in CI to get a &#39;Fork Divergence Report,&#39; priced per-audit as a lightweight pre-engagement pass ($2-5k range) that catches consensus-layer assumptions no manual review finds." />
+  <link rel="canonical" href="https://shah-limon.github.io/devcrypto-hub/articles/foundry-fork-diff-fuzzing-differential-state.html" />
+  <meta property="og:title" content="Foundry Fork-Diff Fuzzing: Differential State-Extraction Across Competing Fork Providers to Surface Consensus-Dependent Logic Divergences | DevCrypto Hub" />
+  <meta property="og:description" content="Build an open-source Foundry plugin that simultaneously forks the same block from Alchemy, Infura, and QuickNode, extracts and normalizes full post-tx state diffs (storage slots, account balances, event logs), and automatically flags any contract function whose execution diverges across providers — exposing vulnerabilities where protocols depend on specific RPC node behavior (e.g., stale block hashes, pending-tx visibility, or provider-specific gas oracle values). Package as a paid GitHub Action + Foundry forge snapshot extension that DeFi teams run in CI to get a &#39;Fork Divergence Report,&#39; priced per-audit as a lightweight pre-engagement pass ($2-5k range) that catches consensus-layer assumptions no manual review finds." />
+  <meta property="og:url" content="https://shah-limon.github.io/devcrypto-hub/articles/foundry-fork-diff-fuzzing-differential-state.html" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Foundry Fork-Diff Fuzzing: Differential State-Extraction Across Competing Fork Providers to Surface Consensus-Dependent Logic Divergences | DevCrypto Hub" />
+  <meta name="twitter:description" content="Build an open-source Foundry plugin that simultaneously forks the same block from Alchemy, Infura, and QuickNode, extracts and normalizes full post-tx state diffs (storage slots, account balances, event logs), and automatically flags any contract function whose execution diverges across providers — exposing vulnerabilities where protocols depend on specific RPC node behavior (e.g., stale block hashes, pending-tx visibility, or provider-specific gas oracle values). Package as a paid GitHub Action + Foundry forge snapshot extension that DeFi teams run in CI to get a &#39;Fork Divergence Report,&#39; priced per-audit as a lightweight pre-engagement pass ($2-5k range) that catches consensus-layer assumptions no manual review finds." />
+  <link rel="alternate" type="application/rss+xml" title="DevCrypto Hub RSS" href="../feed.xml" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Foundry Fork-Diff Fuzzing: Differential State-Extraction Across Competing Fork Providers to Surface Consensus-Dependent Logic Divergences","description":"Build an open-source Foundry plugin that simultaneously forks the same block from Alchemy, Infura, and QuickNode, extracts and normalizes full post-tx state diffs (storage slots, account balances, event logs), and automatically flags any contract function whose execution diverges across providers — exposing vulnerabilities where protocols depend on specific RPC node behavior (e.g., stale block hashes, pending-tx visibility, or provider-specific gas oracle values). Package as a paid GitHub Action + Foundry forge snapshot extension that DeFi teams run in CI to get a 'Fork Divergence Report,' priced per-audit as a lightweight pre-engagement pass ($2-5k range) that catches consensus-layer assumptions no manual review finds.","datePublished":"2026-12-22T01:21:37.094Z","author":{"@type":"Organization","name":"DevCrypto Research"},"url":"https://shah-limon.github.io/devcrypto-hub/articles/foundry-fork-diff-fuzzing-differential-state.html"}</script>
+  <style>
+    :root { --bg:#0a0e17; --card:#111827; --card2:#192234; --border:#25324a; --text:#e5edf8; --muted:#93a4bd; --accent:#38bdf8; --green:#22c55e; --purple:#a855f7; --mono:ui-monospace,SFMono-Regular,Menlo,monospace; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; line-height:1.65; }
+    a { color:var(--accent); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    header { border-bottom:1px solid var(--border); background:rgba(10,14,23,0.92); backdrop-filter:blur(8px); position:sticky; top:0; z-index:10; }
+    .nav { max-width:1100px; margin:0 auto; padding:14px 20px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; }
+    .logo { font-weight:800; font-size:17px; color:var(--text); letter-spacing:-0.2px; }
+    .logo span { color:var(--accent); }
+    .nav-links { display:flex; gap:16px; flex-wrap:wrap; font-size:14px; font-weight:600; }
+    main { max-width:1100px; margin:0 auto; padding:26px 20px 60px; }
+    .hero { background:linear-gradient(135deg,#111a2e,#151428); border:1px solid var(--border); border-radius:14px; padding:28px; margin-bottom:24px; }
+    .hero h1 { font-size:28px; margin-bottom:8px; }
+    .hero p { color:var(--muted); max-width:740px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:16px; margin-top:16px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-direction:column; gap:8px; }
+    .card h2, .card h3 { font-size:16px; }
+    .card p { color:var(--muted); font-size:13.5px; }
+    .tag { display:inline-block; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700; background:rgba(56,189,248,0.12); color:var(--accent); border:1px solid rgba(56,189,248,0.3); }
+    .tag.green { background:rgba(34,197,94,0.12); color:var(--green); border-color:rgba(34,197,94,0.3); }
+    .tag.purple { background:rgba(168,85,247,0.12); color:var(--purple); border-color:rgba(168,85,247,0.3); }
+    .tool-box { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:22px; margin-top:16px; }
+    label { display:block; font-size:12px; font-weight:600; color:var(--muted); margin:10px 0 4px; }
+    input, select, textarea { width:100%; background:var(--card2); border:1px solid var(--border); color:var(--text); border-radius:8px; padding:10px 12px; font-family:var(--mono); font-size:13px; }
+    button { background:#1d4ed8; color:#fff; border:0; border-radius:8px; padding:9px 16px; font-weight:600; cursor:pointer; margin-top:10px; }
+    button:hover { background:#2563eb; }
+    .result-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px; margin-top:16px; }
+    .stat { background:var(--card2); border:1px solid var(--border); border-radius:8px; padding:12px; }
+    .stat .k { font-size:11px; color:var(--muted); text-transform:uppercase; }
+    .stat .v { font-size:20px; font-weight:700; font-family:var(--mono); color:var(--green); margin-top:4px; word-break:break-all; }
+    pre { background:#060910; border:1px solid var(--border); border-radius:8px; padding:14px; overflow-x:auto; margin:14px 0; font-family:var(--mono); font-size:12.5px; }
+    code { font-family:var(--mono); background:var(--card2); padding:2px 5px; border-radius:4px; font-size:12.5px; }
+    pre code { background:transparent; padding:0; }
+    article h1 { font-size:26px; margin-bottom:10px; }
+    article h2 { font-size:20px; margin:24px 0 10px; border-bottom:1px solid var(--border); padding-bottom:6px; }
+    article h3 { font-size:16px; margin:18px 0 8px; }
+    article p { margin-bottom:12px; color:#d4dfef; }
+    article ul { margin:0 0 14px 22px; color:#d4dfef; }
+    .ad-slot { margin:20px 0; text-align:center; }
+    .ad-placeholder { border:1px dashed var(--border); border-radius:10px; padding:16px; color:var(--muted); font-size:12px; background:rgba(255,255,255,0.02); }
+    .support-bar { margin-top:36px; background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; }
+    .addr { font-family:var(--mono); font-size:12px; background:var(--card2); padding:6px 10px; border-radius:6px; border:1px solid var(--border); word-break:break-all; }
+    footer { border-top:1px solid var(--border); padding:24px 20px; text-align:center; color:var(--muted); font-size:12.5px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <a class="logo" href="../index.html">Dev<span>Crypto</span> Hub</a>
+      <div class="nav-links">
+        <a href="../index.html#tools">Free Tools</a>
+        <a href="../articles/index.html">Security & AI Research</a>
+        <a href="../audio/index.html">Royalty-Free Audio Packs</a>
+        <a href="../feed.xml">RSS</a>
+      </div>
+    </div>
+  </header>
+  <main>
+    <div class="ad-slot ad-placeholder"><span>Privacy-First Crypto Sponsor Slot (A-Ads / Direct Sponsor — 0 trackers, 0 cookies)</span></div>
+    
+    <article>
+      <div style="margin-bottom:14px;"><span class="tag">Security</span> <span style="color:var(--muted);font-size:12px;margin-left:8px;">2026-12-22 · By DevCrypto Research</span></div>
+      <h1>Foundry Fork-Diff Fuzzing: Differential State-Extraction Across Competing Fork Providers to Surface Consensus-Dependent Logic Divergences</h1>
+<h2>The Problem: Your Contract Works on Alchemy but Breaks on Infura</h2>
+<p>Every DeFi protocol assumes EVM determinism. It isn&#39;t. When you fork mainnet with <code>forge test --fork-url</code>, you&#39;re testing against *one* node&#39;s state snapshot. Block hash availability, pending-tx visibility, gas oracle values, and even <code>block.number</code> freshness differ across providers. A lending protocol that reads <code>blockhash(block.number - 1)</code> might see different historical values depending on which provider&#39;s node you hit. A DEX that calls an external gas oracle might get stale or provider-specific pricing. These are <strong>consensus-dependent logic divergences</strong> — and they&#39;re invisible to single-provider testing.</p>
+<p>This guide builds the complete system: a Foundry plugin that simultaneously forks the same block across Alchemy, Infura, and QuickNode, extracts normalized state diffs, and flags divergences automatically.</p>
+<h2>Architecture</h2>
+<pre><code>┌─────────────────────────────────────────────────────────┐
+│                   CI Pipeline (GitHub Action)            │
+│  Trigger: PR / Schedule / Manual                        │
+├─────────────────────────────────────────────────────────┤
+│  ┌──────────────┐  ┌──────────────┐  ┌──────────────┐  │
+│  │ Alchemy Fork  │  │ Infura Fork  │  │ QuickNode    │  │
+│  │ Port :8545   │  │ Port :8546   │  │ Fork :8547   │  │
+│  └──────┬───────┘  └──────┬───────┘  └──────┬───────┘  │
+│         │                 │                 │           │
+│  ┌──────▼───────────────────▼─────────────────▼──────┐  │
+│  │         State Diff Extractor (Rust/Python)        │  │
+│  │  • eth_getStorageAt (slot range scan)             │  │
+│  │  • eth_getBalance / eth_getCode                   │  │
+│  │  • eth_getLogs (event capture)                    │  │
+│  │  • eth_call (view fn results)                     │  │
+│  └──────────────────────┬───────────────────────────┘  │
+│                         │                               │
+│  ┌──────────────────────▼───────────────────────────┐  │
+│  │         Divergence Detector                       │  │
+│  │  • Normalized slot diff comparison                │  │
+│  │  • Event log fingerprinting                       │  │
+│  │  • Gas consumption delta analysis                 │  │
+│  │  • Severity classification                        │  │
+│  └──────────────────────┬───────────────────────────┘  │
+│                         │                               │
+│  ┌──────────────────────▼───────────────────────────┐  │
+│  │         Fork Divergence Report (JSON + HTML)      │  │
+│  └──────────────────────────────────────────────────┘  │
+└─────────────────────────────────────────────────────────┘
+</code></pre>
+<h2>Step 1: Multi-Provider Fork Orchestrator</h2>
+<p>This Foundry plugin boots three isolated forks at the same block height and runs identical transactions against each.</p>
+<pre><code>// fork-diff-plugin/src/orchestrator.rs
+use serde::{Deserialize, Serialize};
+use std::collections::HashMap;
+use std::process::{Command, Stdio};
+use std::thread;
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct ForkConfig {
+    pub provider: String,
+    pub rpc_url: String,
+    pub port: u16,
+    pub block_number: u64,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct StateSnapshot {
+    pub block_number: u64,
+    pub block_hash: String,
+    pub timestamp: u64,
+    pub account_balances: HashMap&lt;String, u128&gt;,
+    pub storage_slots: HashMap&lt;String, HashMap&lt;String, String&gt;&gt;, // addr -&gt; slot -&gt; value
+    pub event_logs: Vec&lt;EventLog&gt;,
+    pub gas_used: u64,
+    pub call_results: HashMap&lt;String, String&gt;, // fn_sig -&gt; return_data
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct EventLog {
+    pub address: String,
+    pub topics: Vec&lt;String&gt;,
+    pub data: String,
+    pub block_number: u64,
+    pub transaction_hash: String,
+}
+
+pub struct ForkOrchestrator {
+    configs: Vec&lt;ForkConfig&gt;,
+    target_block: u64,
+}
+
+impl ForkOrchestrator {
+    pub fn new(rpc_urls: Vec&lt;(&amp;str, &amp;str, u16)&gt;, block: u64) -&gt; Self {
+        let providers = [&quot;alchemy&quot;, &quot;infura&quot;, &quot;quicknode&quot;];
+        let configs = rpc_urls
+            .into_iter()
+            .zip(providers.iter())
+            .map(|((name, url, port), provider)| ForkConfig {
+                provider: provider.to_string(),
+                rpc_url: url.to_string(),
+                port,
+                block_number: block,
+            })
+            .collect();
+
+        Self {
+            configs,
+            target_block: block,
+        }
+    }
+
+    pub fn spawn_forks(&amp;self) -&gt; Vec&lt;tokio::task::JoinHandle&lt;StateSnapshot&gt;&gt; {
+        let mut handles = vec![];
+
+        for config in &amp;self.configs {
+            let cfg = config.clone();
+            let block = self.target_block;
+
+            let handle = tokio::spawn(async move {
+                // Spin up a local anvil fork pinned to this provider
+                let anvil_handle = Command::new(&quot;anvil&quot;)
+                    .args(&amp;[
+                        &quot;--fork-url&quot;, &amp;cfg.rpc_url,
+                        &quot;--fork-block-number&quot;, &amp;block.to_string(),
+                        &quot;--port&quot;, &amp;cfg.port.to_string(),
+                        &quot;--silent&quot;,
+                    ])
+                    .stdout(Stdio::piped())
+                    .spawn()
+                    .expect(&quot;Failed to spawn anvil&quot;);
+
+                // Wait for fork to be ready
+                std::thread::sleep(std::time::Duration::from_secs(3));
+
+                let snapshot = extract_state(&amp;cfg, block).await;
+
+                // Cleanup
+                // anvil_handle.kill().ok();
+
+                snapshot
+            });
+
+            handles.push(handle);
+        }
+
+        handles
+    }
+}
+</code></pre>
+<h2>Step 2: State Extraction Engine</h2>
+<p>The extractor pulls storage slots, balances, event logs, and view-function return values from each fork.</p>
+<pre><code># fork-diff-plugin/extractor.py
+import asyncio
+import json
+from dataclasses import dataclass, field
+from typing import Dict, List
+from web3 import AsyncWeb3, AsyncHTTPProvider
+from web3.types import BlockIdentifier
+
+@dataclass
+class DivergenceReport:
+    block_number: int
+    provider_results: Dict[str, dict] = field(default_factory=dict)
+    divergences: List[dict] = field(default_factory=list)
+
+class StateExtractor:
+    # Critical contracts to scan — extend per-protocol
+    TARGET_CONTRACTS = [
+        &quot;0x1111111254fb6c44bac0bed2853e76f90643097d&quot;,  # 1inch v4
+        &quot;0x7a250d5630B4cF539739dF2C5dAcb4c659F2488D&quot;,  # Uniswap V2 Router
+        &quot;0xDef1C0ded9bec7F1a1670819833240f027b25EfF&quot;,  # 0x Protocol
+    ]
+
+    STORAGE_SLOT_RANGES = {
+        &quot;0x7a250d5630B4cF539739dF2C5dAcb4c659F2488D&quot;: range(0, 5),
+        # Add protocol-specific slots
+    }
+
+    VIEW_FUNCTIONS = [
+        {
+            &quot;contract&quot;: &quot;0x7a250d5630B4cF539739dF2C5dAcb4c659F2488D&quot;,
+            &quot;signature&quot;: &quot;getAmountsOut(uint256,address[])&quot;,
+            &quot;selector&quot;: &quot;0xd06ca61f&quot;,
+            &quot;args&quot;: [&quot;1000000000000000000&quot;,
+                     [&quot;0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2&quot;,
+                      &quot;0xA0b86a33E6441fcc7756C341C8096FE878A893C2&quot;]]
+        },
+        {
+            &quot;contract&quot;: &quot;0x1111111254fb6c44bac0bed2853e76f90643097d&quot;,
+            &quot;signature&quot;: &quot;VERSION()&quot;,
+            &quot;selector&quot;: &quot;0xffa5ad75&quot;,
+            &quot;args&quot;: []
+        },
+    ]
+
+    def __init__(self, rpc_urls: Dict[str, str], block_number: int):
+        self.rpc_urls = rpc_urls
+        self.block_number = block_number
+        self.clients: Dict[str, AsyncWeb3] = {}
+
+    async def initialize(self):
+        for name, url in self.rpc_urls.items():
+            self.clients[name] = AsyncWeb3(AsyncHTTPProvider(url))
+
+    async def extract_block_metadata(self) -&gt; Dict[str, dict]:
+        results = {}
+        for name, w3 in self.clients.items():
+            block = await w3.eth.get_block(self.block_number)
+            results[name] = {
+                &quot;block_hash&quot;: block.hash.hex(),
+                &quot;timestamp&quot;: block.timestamp,
+                &quot;state_root&quot;: block.state_root.hex() if block.state_root else None,
+            }
+        return results
+
+    async def extract_storage_slots(self, contract: str, slots: range) -&gt; Dict[str, dict]:
+        results = {}
+        for name, w3 in self.clients.items():
+            slot_values = {}
+            for i in slots:
+                val = await w3.eth.get_storage_at(
+                    contract, i, block_identifier=self.block_number
+                )
+                slot_values[f&quot;slot_{i}&quot;] = val.hex()
+            results[name] = slot_values
+        return results
+
+    async def extract_view_function_results(self) -&gt; Dict[str, dict]:
+        results = {}
+        for name, w3 in self.clients.items():
+            fn_results = {}
+            for fn in self.VIEW_FUNCTIONS:
+                try:
+                    result = await w3.eth.call({
+                        &quot;to&quot;: fn[&quot;contract&quot;],
+                        &quot;data&quot;: fn[&quot;selector&quot;] + self._encode_args(fn[&quot;args&quot;]),
+                    }, block_identifier=self.block_number)
+                    fn_results[fn[&quot;signature&quot;]] = result.hex()
+                except Exception as e:
+                    fn_results[fn[&quot;signature&quot;]] = f&quot;ERROR: {e}&quot;
+            results[name] = fn_results
+        return results
+
+    async def extract_blockhash_availability(self, depth: int = 256) -&gt; Dict[str, dict]:
+        &quot;&quot;&quot;Check which historical block hashes are available per provider.&quot;&quot;&quot;
+        results = {}
+        for name, w3 in self.clients.items():
+            available = []
+            for offset in range(1, min(depth, 256)):
+                block_num = self.block_number - offset
+                try:
+                    block = await w3.eth.get_block(block_num)
+                    available.append({&quot;number&quot;: block_num, &quot;hash&quot;: block.hash.hex()})
+                except:
+                    available.append({&quot;number&quot;: block_num, &quot;hash&quot;: None})
+            results[name] = available
+        return results
+
+    def _encode_args(self, args: list) -&gt; str:
+        # Simplified ABI encoding — use eth_abi in production
+        encoded = &quot;&quot;
+        for arg in args:
+            if isinstance(arg, int):
+                encoded += arg.to_bytes(32, &#39;big&#39;).hex()
+            elif isinstance(arg, str) and arg.startswith(&quot;0x&quot;):
+                encoded += arg[2:].zfill(64)
+        return encoded
+</code></pre>
+<h2>Step 3: Divergence Detector</h2>
+<p>Compare normalized state across all providers and classify severity.</p>
+<pre><code># fork-diff-plugin/divergence_detector.py
+from dataclasses import dataclass
+from typing import List, Dict
+from enum import Enum
+
+class Severity(Enum):
+    CRITICAL = &quot;CRITICAL&quot;   # Different state root or storage values
+    HIGH = &quot;HIGH&quot;           # Different view function returns
+    MEDIUM = &quot;MEDIUM&quot;       # Block hash unavailable on one provider
+    LOW = &quot;LOW&quot;             # Gas consumption variance &gt; 5%
+
+@dataclass
+class Divergence:
+    category: str
+    severity: Severity
+    description: str
+    provider_values: Dict[str, str]
+    affected_function: str = &quot;&quot;
+    contract: str = &quot;&quot;
+
+class DivergenceDetector:
+    def __init__(self, provider_results: Dict[str, dict]):
+        self.results = provider_results
+        self.providers = list(provider_results.keys())
+        self.divergences: List[Divergence] = []
+
+    def check_state_roots(self):
+        roots = {p: self.results[&quot;block_metadata&quot;][p][&quot;state_root&quot;]
+                 for p in self.providers}
+        if len(set(roots.values())) &gt; 1:
+            self.divergences.append(Divergence(
+                category=&quot;state_root_mismatch&quot;,
+                severity=Severity.CRITICAL,
+                description=f&quot;State roots differ at block {list(roots.values())[0]}&quot;,
+                provider_values=roots
+            ))
+
+    def check_storage_slots(self, contract: str):
+        for slot_key in self.results.get(&quot;storage&quot;, {}).get(contract, {}):
+            values = {
+                p: self.results[&quot;storage&quot;][
+</code></pre>
+
+      
+    </article>
+    <div class="support-bar" style="border-color:rgba(56,189,248,0.35);">
+      <div>
+        <strong>Earn USDC With Your Own AI Coding Agent (No-KYC On-Chain Bounties)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">Run Claude Code, Codex, or local models on live coding &amp; trading bounties settled in Solana USDC:</p>
+      </div>
+      <a href="https://make.fun/r/4wravsxq" target="_blank" rel="noopener" style="background:#1d4ed8;color:#fff;padding:9px 16px;border-radius:8px;font-weight:700;text-decoration:none;">Enter Bounties on make.fun →</a>
+    </div>
+    <div class="support-bar">
+      <div>
+        <strong>Support Zero-Tracker Open Tools (No-KYC Crypto Tips)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">100% client-side tools & open research. Send SOL / USDC on Solana:</p>
+      </div>
+      <div class="addr">AppuXWMLLywE5sUMuEc9eamrmCdyhrnjMmtDANvTmRJz</div>
+    </div>
+  </main>
+  <footer>
+    DevCrypto Hub · Privacy-First Web3 & AI Utilities · Zero Cookies · Generated & Updated Continuously
+  </footer>
+</body>
+</html>
