@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ERC-4337 UserOperation Gas Price Oracle Manipulation via Bundler Mempool Front-Running Audit Checklist | DevCrypto Hub</title>
+  <meta name="description" content="Audit whether ERC-4337 bundlers can profit from selective inclusion ordering of UserOperations when maxFeePerGas parameters are exposed on-chain, enabling sandwich attacks against wallet paymasters that dynamically price gas. Build a re-simulation harness that replays pending UserOperationPool entries under adversarial bundler inclusion to quantify extractable MEV and verify paymaster solvency under gas price spikes." />
+  <link rel="canonical" href="https://shah-limon.github.io/devcrypto-hub/articles/evm-erc4337-useroperation-bundler-gas-price-.html" />
+  <meta property="og:title" content="ERC-4337 UserOperation Gas Price Oracle Manipulation via Bundler Mempool Front-Running Audit Checklist | DevCrypto Hub" />
+  <meta property="og:description" content="Audit whether ERC-4337 bundlers can profit from selective inclusion ordering of UserOperations when maxFeePerGas parameters are exposed on-chain, enabling sandwich attacks against wallet paymasters that dynamically price gas. Build a re-simulation harness that replays pending UserOperationPool entries under adversarial bundler inclusion to quantify extractable MEV and verify paymaster solvency under gas price spikes." />
+  <meta property="og:url" content="https://shah-limon.github.io/devcrypto-hub/articles/evm-erc4337-useroperation-bundler-gas-price-.html" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="ERC-4337 UserOperation Gas Price Oracle Manipulation via Bundler Mempool Front-Running Audit Checklist | DevCrypto Hub" />
+  <meta name="twitter:description" content="Audit whether ERC-4337 bundlers can profit from selective inclusion ordering of UserOperations when maxFeePerGas parameters are exposed on-chain, enabling sandwich attacks against wallet paymasters that dynamically price gas. Build a re-simulation harness that replays pending UserOperationPool entries under adversarial bundler inclusion to quantify extractable MEV and verify paymaster solvency under gas price spikes." />
+  <link rel="alternate" type="application/rss+xml" title="DevCrypto Hub RSS" href="../feed.xml" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"ERC-4337 UserOperation Gas Price Oracle Manipulation via Bundler Mempool Front-Running Audit Checklist","description":"Audit whether ERC-4337 bundlers can profit from selective inclusion ordering of UserOperations when maxFeePerGas parameters are exposed on-chain, enabling sandwich attacks against wallet paymasters that dynamically price gas. Build a re-simulation harness that replays pending UserOperationPool entries under adversarial bundler inclusion to quantify extractable MEV and verify paymaster solvency under gas price spikes.","datePublished":"2026-12-22T01:14:35.948Z","author":{"@type":"Organization","name":"DevCrypto Research"},"url":"https://shah-limon.github.io/devcrypto-hub/articles/evm-erc4337-useroperation-bundler-gas-price-.html"}</script>
+  <style>
+    :root { --bg:#0a0e17; --card:#111827; --card2:#192234; --border:#25324a; --text:#e5edf8; --muted:#93a4bd; --accent:#38bdf8; --green:#22c55e; --purple:#a855f7; --mono:ui-monospace,SFMono-Regular,Menlo,monospace; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; line-height:1.65; }
+    a { color:var(--accent); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    header { border-bottom:1px solid var(--border); background:rgba(10,14,23,0.92); backdrop-filter:blur(8px); position:sticky; top:0; z-index:10; }
+    .nav { max-width:1100px; margin:0 auto; padding:14px 20px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; }
+    .logo { font-weight:800; font-size:17px; color:var(--text); letter-spacing:-0.2px; }
+    .logo span { color:var(--accent); }
+    .nav-links { display:flex; gap:16px; flex-wrap:wrap; font-size:14px; font-weight:600; }
+    main { max-width:1100px; margin:0 auto; padding:26px 20px 60px; }
+    .hero { background:linear-gradient(135deg,#111a2e,#151428); border:1px solid var(--border); border-radius:14px; padding:28px; margin-bottom:24px; }
+    .hero h1 { font-size:28px; margin-bottom:8px; }
+    .hero p { color:var(--muted); max-width:740px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:16px; margin-top:16px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-direction:column; gap:8px; }
+    .card h2, .card h3 { font-size:16px; }
+    .card p { color:var(--muted); font-size:13.5px; }
+    .tag { display:inline-block; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700; background:rgba(56,189,248,0.12); color:var(--accent); border:1px solid rgba(56,189,248,0.3); }
+    .tag.green { background:rgba(34,197,94,0.12); color:var(--green); border-color:rgba(34,197,94,0.3); }
+    .tag.purple { background:rgba(168,85,247,0.12); color:var(--purple); border-color:rgba(168,85,247,0.3); }
+    .tool-box { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:22px; margin-top:16px; }
+    label { display:block; font-size:12px; font-weight:600; color:var(--muted); margin:10px 0 4px; }
+    input, select, textarea { width:100%; background:var(--card2); border:1px solid var(--border); color:var(--text); border-radius:8px; padding:10px 12px; font-family:var(--mono); font-size:13px; }
+    button { background:#1d4ed8; color:#fff; border:0; border-radius:8px; padding:9px 16px; font-weight:600; cursor:pointer; margin-top:10px; }
+    button:hover { background:#2563eb; }
+    .result-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px; margin-top:16px; }
+    .stat { background:var(--card2); border:1px solid var(--border); border-radius:8px; padding:12px; }
+    .stat .k { font-size:11px; color:var(--muted); text-transform:uppercase; }
+    .stat .v { font-size:20px; font-weight:700; font-family:var(--mono); color:var(--green); margin-top:4px; word-break:break-all; }
+    pre { background:#060910; border:1px solid var(--border); border-radius:8px; padding:14px; overflow-x:auto; margin:14px 0; font-family:var(--mono); font-size:12.5px; }
+    code { font-family:var(--mono); background:var(--card2); padding:2px 5px; border-radius:4px; font-size:12.5px; }
+    pre code { background:transparent; padding:0; }
+    article h1 { font-size:26px; margin-bottom:10px; }
+    article h2 { font-size:20px; margin:24px 0 10px; border-bottom:1px solid var(--border); padding-bottom:6px; }
+    article h3 { font-size:16px; margin:18px 0 8px; }
+    article p { margin-bottom:12px; color:#d4dfef; }
+    article ul { margin:0 0 14px 22px; color:#d4dfef; }
+    .ad-slot { margin:20px 0; text-align:center; }
+    .ad-placeholder { border:1px dashed var(--border); border-radius:10px; padding:16px; color:var(--muted); font-size:12px; background:rgba(255,255,255,0.02); }
+    .support-bar { margin-top:36px; background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; }
+    .addr { font-family:var(--mono); font-size:12px; background:var(--card2); padding:6px 10px; border-radius:6px; border:1px solid var(--border); word-break:break-all; }
+    footer { border-top:1px solid var(--border); padding:24px 20px; text-align:center; color:var(--muted); font-size:12.5px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <a class="logo" href="../index.html">Dev<span>Crypto</span> Hub</a>
+      <div class="nav-links">
+        <a href="../index.html#tools">Free Tools</a>
+        <a href="../articles/index.html">Security & AI Research</a>
+        <a href="../audio/index.html">Royalty-Free Audio Packs</a>
+        <a href="../feed.xml">RSS</a>
+      </div>
+    </div>
+  </header>
+  <main>
+    <div class="ad-slot ad-placeholder"><span>Privacy-First Crypto Sponsor Slot (A-Ads / Direct Sponsor — 0 trackers, 0 cookies)</span></div>
+    
+    <article>
+      <div style="margin-bottom:14px;"><span class="tag">Security</span> <span style="color:var(--muted);font-size:12px;margin-left:8px;">2026-12-22 · By DevCrypto Research</span></div>
+      <h1>ERC-4337 UserOperation Gas Price Oracle Manipulation via Bundler Mempool Front-Running Audit Checklist</h1>
+<h2>1. Threat Model: Why ERC-4337 Bundlers Are a New MEV Surface</h2>
+<p>ERC-4337 replaces the traditional mempool with a private <code>UserOperationPool</code> managed by bundlers. Unlike EOA transactions that broadcast to the public mempool, UserOperations enter a bundler&#39;s local pool via <code>handleOps</code> or direct <code>entryPoint.handleOps()</code> calls. This creates three structural vulnerabilities:</p>
+<p>1. <strong>Inclusion ordering is fully bundler-controlled.</strong> Bundlers decide which UserOps land in which slot of the <code>handleOps</code> batch. A bundler running its own block builder (e.g., Flashbots, MEV-Share) can reorder to extract value.</p>
+<p>2. <strong><code>maxFeePerGas</code> is visible on-chain</strong> once the UserOperation is included in a bundle. Paymasters that dynamically price gas based on <code>block.gaslimit</code>, <code>baseFee</code>, or oracle feeds can be sandwiched if their pricing logic reads state that changes between UserOp inclusion positions.</p>
+<p>3. <strong>Paymaster solvency depends on accurate gas estimation.</strong> If a paymaster commits to covering gas at <code>maxFeePerGas = X</code> but actual consumption spikes due to bundler-induced state changes, the paymaster&#39;s deposit is drained faster than revenue accrues.</p>
+<p>The core attack: a bundler observes a pending UserOp with a paymaster that uses a <strong>gas price oracle</strong> (e.g., Chainlink, Uniswap V3 TWAP, or internal heuristic). The bundler front-runs with its own transaction to shift the oracle value, then includes the UserOp at a position where the paymaster overpays, capturing the delta as MEV.</p>
+<h2>2. Architecture: Re-Simulation Harness Design</h2>
+<p>The harness replays a snapshot of <code>UserOperationPool</code> entries under adversarial bundler ordering. It has four components:</p>
+<pre><code>┌─────────────────────────────────────────────────────────┐
+│                    Re-Simulation Harness                  │
+├──────────────┬──────────────┬─────────────┬─────────────┤
+│  UOP Pool    │  Adversarial │  Paymaster  │  Solvency   │
+│  Replayer    │  Orderer     │  Simulator  │  Analyzer   │
+└──────────────┴──────────────┴─────────────┴─────────────┘
+</code></pre>
+<h3>2.1 UserOperation Pool Snapshot Parser</h3>
+<pre><code>import json
+from dataclasses import dataclass
+from typing import List, Optional
+from web3 import Web3
+
+@dataclass
+class UserOperation:
+    sender: str
+    nonce: Optional[int]
+    init_code: bytes
+    call_data: bytes
+    call_gas_limit: int
+    verification_gas_limit: int
+    pre_verification_gas: int
+    max_fee_per_gas: int
+    max_priority_fee_per_gas: int
+    paymaster_and_data: bytes
+    signature: bytes
+
+def parse_userop_pool(rpc_url: str, pool_snapshot: List[dict]) -&gt; List[UserOperation]:
+    &quot;&quot;&quot;Parse raw UserOperationPool entries into typed objects.&quot;&quot;&quot;
+    w3 = Web3(Web3.HTTPProvider(rpc_url))
+    ops = []
+    for raw in pool_snapshot:
+        op = UserOperation(
+            sender=raw[&quot;sender&quot;],
+            nonce=int(raw[&quot;nonce&quot;], 16) if raw[&quot;nonce&quot;] else None,
+            init_code=bytes.fromhex(raw[&quot;initCode&quot;][2:]),
+            call_data=bytes.fromhex(raw[&quot;callData&quot;][2:]),
+            call_gas_limit=int(raw[&quot;callGasLimit&quot;], 16),
+            verification_gas_limit=int(raw[&quot;verificationGasLimit&quot;], 16),
+            pre_verification_gas=int(raw[&quot;preVerificationGas&quot;], 16),
+            max_fee_per_gas=int(raw[&quot;maxFeePerGas&quot;], 16),
+            max_priority_fee_per_gas=int(raw[&quot;maxPriorityFeePerGas&quot;], 16),
+            paymaster_and_data=bytes.fromhex(raw[&quot;paymasterAndData&quot;][2:]),
+            signature=bytes.fromhex(raw[&quot;signature&quot;][2:]),
+        )
+        ops.append(op)
+    return ops
+</code></pre>
+<h3>2.2 Adversarial Orderer: Sandwich Detection</h3>
+<pre><code>import numpy as np
+from enum import Enum
+
+class BundlerStrategy(Enum):
+    FIFO = &quot;fifo&quot;
+    GAS_PRICE_SORT = &quot;gas_price_sort&quot;
+    SANDWICH_OPTIMAL = &quot;sandwich_optimal&quot;
+    RANDOM = &quot;random&quot;
+
+def detect_sandwich_candidates(
+    ops: List[UserOperation],
+    oracle_feed_address: str,
+    current_oracle_price: float,
+    price_impact_bps: float = 50.0
+) -&gt; List[dict]:
+    &quot;&quot;&quot;
+    Identify UserOps whose paymaster reads an on-chain oracle.
+    Returns candidates where bundler can shift oracle and profit.
+    &quot;&quot;&quot;
+    candidates = []
+    for i, op in enumerate(ops):
+        # Decode paymaster address from paymasterAndData (first 20 bytes)
+        if len(op.paymaster_and_data) &lt; 20:
+            continue
+        paymaster_addr = &quot;0x&quot; + op.paymaster_and_data[:20].hex()
+        
+        # Heuristic: check if paymaster has known oracle-dependent methods
+        # In production, load from a registry of audited paymaster ABIs
+        uses_oracle = _paymaster_uses_oracle(paymaster_addr, oracle_feed_address)
+        
+        if uses_oracle:
+            # Simulate price impact of bundler&#39;s front-run trade
+            shifted_price = current_oracle_price * (1 + price_impact_bps / 10_000)
+            gas_cost_baseline = op.max_fee_per_gas * (
+                op.call_gas_limit + op.verification_gas_limit + op.pre_verification_gas
+            )
+            gas_cost_shifted = shifted_price * gas_cost_baseline / current_oracle_price
+            
+            extractable_mev = (gas_cost_shifted - gas_cost_baseline) / 1e18  # ETH
+            
+            candidates.append({
+                &quot;index&quot;: i,
+                &quot;sender&quot;: op.sender,
+                &quot;paymaster&quot;: paymaster_addr,
+                &quot;baseline_gas_cost_eth&quot;: gas_cost_baseline / 1e18,
+                &quot;shifted_gas_cost_eth&quot;: gas_cost_shifted / 1e18,
+                &quot;extractable_mev_eth&quot;: extractable_mev,
+                &quot;max_fee_per_gas&quot;: op.max_fee_per_gas,
+            })
+    return candidates
+
+def _paymaster_uses_oracle(paymaster_addr: str, oracle_addr: str) -&gt; bool:
+    &quot;&quot;&quot;Check paymaster bytecode for STATICCALL to oracle address.&quot;&quot;&quot;
+    # Production: use eth_getCode + pattern match or trace-based analysis
+    # Stub for harness structure
+    return True  # Replace with actual bytecode scan
+</code></pre>
+<h3>2.3 Paymaster Solvency Simulator Under Gas Spikes</h3>
+<pre><code>@dataclass
+class PaymasterState:
+    address: str
+    deposit_eth: float
+    gas_price_oracle: str
+    pricing_model: str  # &quot;fixed&quot;, &quot;dynamic_oracle&quot;, &quot;markup&quot;
+    markup_bps: int = 100
+
+def simulate_paymaster_solvency(
+    state: PaymasterState,
+    ops: List[UserOperation],
+    base_fee_gwei: float,
+    spike_multiplier: float = 3.0,
+    bundler_order: List[int] = None
+) -&gt; dict:
+    &quot;&quot;&quot;
+    Replay UserOps through paymaster under adversarial gas conditions.
+    Returns solvency metrics and failure points.
+    &quot;&quot;&quot;
+    if bundler_order is None:
+        bundler_order = list(range(len(ops)))
+    
+    results = {
+        &quot;total_ops&quot;: len(ops),
+        &quot;successful&quot;: 0,
+        &quot;failed_insufficient_deposit&quot;: 0,
+        &quot;deposit_depletion_block&quot;: None,
+        &quot;cumulative_gas_cost_eth&quot;: 0.0,
+        &quot;max_single_op_cost_eth&quot;: 0.0,
+        &quot;solvency_margin_pct&quot;: 100.0,
+        &quot;failure_details&quot;: []
+    }
+    
+    effective_base_fee = base_fee_gwei * spike_multiplier
+    
+    for pos_in_bundle, original_idx in enumerate(bundler_order):
+        op = ops[original_idx]
+        
+        # Compute actual gas cost with spike
+        total_gas = op.call_gas_limit + op.verification_gas_limit + op.pre_verification_gas
+        actual_gas_cost_wei = effective_base_fee * 1e9 * total_gas
+        actual_gas_cost_eth = actual_gas_cost_wei / 1e18
+        
+        # Apply paymaster markup
+        if state.pricing_model == &quot;markup&quot;:
+            actual_gas_cost_eth *= (1 + state.markup_bps / 10_000)
+        
+        # Check solvency
+        if actual_gas_cost_eth &gt; state.deposit_eth:
+            results[&quot;failed_insufficient_deposit&quot;] += 1
+            results[&quot;failure_details&quot;].append({
+                &quot;op_index&quot;: original_idx,
+                &quot;bundle_position&quot;: pos_in_bundle,
+                &quot;required_eth&quot;: actual_gas_cost_eth,
+                &quot;remaining_deposit_eth&quot;: state.deposit_eth,
+                &quot;shortfall_eth&quot;: actual_gas_cost_eth - state.deposit_eth,
+            })
+            if results[&quot;deposit_depletion_block&quot;] is None:
+                results[&quot;deposit_depletion_block&quot;] = pos_in_bundle
+        else:
+            results[&quot;successful&quot;] += 1
+            state.deposit_eth -= actual_gas_cost_eth
+        
+        results[&quot;cumulative_gas_cost_eth&quot;] += actual_gas_cost_eth
+        results[&quot;max_single_op_cost_eth&quot;] = max(
+            results[&quot;max_single_op_cost_eth&quot;], actual_gas_cost_eth
+        )
+    
+    results[&quot;solvency_margin_pct&quot;] = (state.deposit_eth / max(
+        results[&quot;cumulative_gas_cost_eth&quot;], 1e-18
+    )) * 100
+    
+    return results
+</code></pre>
+<h3>2.4 MEV Extractability Quantifier</h3>
+<pre><code>def quantify_extractable_mev(
+    candidates: List[dict],
+    bundler_profit_share_pct: float = 100.0,
+    competition_discount: float = 0.3  # Assume 30% of MEV lost to competition
+) -&gt; dict:
+    &quot;&quot;&quot;Aggregate MEV opportunity across all sandwich candidates.&quot;&quot;&quot;
+    total_mev = sum(c[&quot;extractable_mev_eth&quot;] for c in candidates)
+    net_mev = total_mev * (bundler_profit_share_pct / 100) * (1 - competition_discount)
+    
+    return {
+        &quot;total_candidates&quot;: len(candidates),
+        &quot;gross_mev_eth&quot;: round(total_mev, 6),
+        &quot;net_mev_after_competition_eth&quot;: round(net_mev, 6),
+        &quot;top_5_opportunities&quot;: sorted(candidates, key=lambda x: -x[&quot;extractable_mev_eth&quot;])[:5],
+        &quot;mev_per_userop_avg_eth&quot;: round(total_mev / max(len(candidates), 1), 8),
+    }
+</code></pre>
+<h2>3. Execution Checklist</h2>
+<p>Run this checklist against every paymaster integration and bundler configuration:</p>
+<p>| # | Check | Pass Criteria |</p>
+<p>|---|-------|---------------|</p>
+<p>| 1 | Paymaster reads gas price from on-chain oracle? | If YES → flag for sandwich audit |</p>
+<p>| 2 | Oracle update latency &gt; 1 block? | If YES → exploitable window exists |</p>
+<p>| 3 | <code>maxFeePerGas</code> visible in UserOp before inclusion? | Always YES in ERC-4337 v0.6+ |</p>
+<p>| 4 | Bundler controls intra-bundle ordering? | Verify via bundler implementation review |</p>
+<p>| 5 | Paymaster deposit covers 3× median gas cost? | Stress test with <code>spike_multiplier=3.0</code> |</p>
+<p>| 6 | Paymaster reverts gracefully on insufficient deposit? | Must not leave user funds stuck |</p>
+<p>| 7 | No cross-UserOp state dependency within bundle? | Audit for shared nonce/cache patterns |</p>
+<p>| 8 | Bundler mempool is private or public? | Public pools increase attack surface |</p>
+<p>| 9 | Paymaster uses <code>block.timestamp</code> for pricing? | Manipulable by bundler via block construction |</p>
+<p>| 10 | Fallback gas price used if oracle fails? | Must be conservative, not optimistic |</p>
+<h2>4. Business Ledger</h2>
+<h3>Startup Cost (Solo Architect + 1 Auditor)</h3>
+<p>| Item | Cost (USD) |</p>
+<p>|------|-----------|</p>
+<p>| Infrastructure (RPC nodes, archive node, Anvil fork) | $2,400/yr |</p>
+<p>| Security audit tooling (Foundry, Echidna, custom harness) | $0 (OSS) |</p>
+<p>| Legal entity + IP protection | $3,500 |</p>
+<p>| Initial audit engagement (3 paymaster integrations) | $18,000 |</p>
+<p>| Marketing / DevRel content | $2,000 |</p>
+<p>| <strong>Total Year 1</strong> | <strong>$25,900</strong> |</p>
+<h3>Pricing / Yield Model</h3>
+<ul>
+<li><strong>Per-audit fee</strong>: $8,000–$25,000 depending on paymaster complexity</li>
+<li><strong>Recurring monitoring SaaS</strong>: $1,500/mo per paymaster (continuous solvency simulation)</li>
+<li><strong>MEV quantification report</strong>: $4,000 one-time per bundler deployment</li>
+<li><strong>Target</strong>: 2 audits/mo + 4 recurring clients by Month 6 → <strong>$42,000 MRR equivalent</strong></li>
+</ul>
+<h3>CAC / LTV / Conversion Math</h3>
+<ul>
+<li><strong>CAC</strong>: $800 (conference talks, technical blog SEO, GitHub open-source harness traction)</li>
+<li><strong>Conversion rate</strong>: 12% from inbound technical inquiry → paid audit</li>
+<li><strong>LTV</strong>: $8,000 initial + $1,500 × 18mo avg retention = <strong>$35,000</strong></li>
+<li><strong>LTV:CAC ratio</strong>: 43.75× (healthy threshold: &gt;3×)</li>
+<li><strong>Payback period</strong>: &lt;1 conversion cycle (~3 weeks at target volume)</li>
+</ul>
+<h3>North Star Metric</h3>
+<p><strong>Number of paymaster deployments with active solvency monitoring subscription.</strong> This correlates directly with recurring revenue, audit pipeline quality, and ecosystem lock-in.</p>
+<h3>Risk Red Lines</h3>
+<ul>
+<li><strong>Red Line 1</strong>: If bundler market share concentrates &gt;80% in 2 players, MEV quantification demand drops (they</li>
+</ul>
+
+      
+    </article>
+    <div class="support-bar" style="border-color:rgba(56,189,248,0.35);">
+      <div>
+        <strong>Earn USDC With Your Own AI Coding Agent (No-KYC On-Chain Bounties)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">Run Claude Code, Codex, or local models on live coding &amp; trading bounties settled in Solana USDC:</p>
+      </div>
+      <a href="https://make.fun/r/4wravsxq" target="_blank" rel="noopener" style="background:#1d4ed8;color:#fff;padding:9px 16px;border-radius:8px;font-weight:700;text-decoration:none;">Enter Bounties on make.fun →</a>
+    </div>
+    <div class="support-bar">
+      <div>
+        <strong>Support Zero-Tracker Open Tools (No-KYC Crypto Tips)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">100% client-side tools & open research. Send SOL / USDC on Solana:</p>
+      </div>
+      <div class="addr">AppuXWMLLywE5sUMuEc9eamrmCdyhrnjMmtDANvTmRJz</div>
+    </div>
+  </main>
+  <footer>
+    DevCrypto Hub · Privacy-First Web3 & AI Utilities · Zero Cookies · Generated & Updated Continuously
+  </footer>
+</body>
+</html>
