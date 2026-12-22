@@ -6,7 +6,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 
 > 100% client-side developer calculators, smart contract security tools, x402 / MCP utilities, and royalty-free studio audio packs. Zero cookies, zero logins, zero trackers.
 
-## Interactive Tools (799 Live)
+## Interactive Tools (800 Live)
 | Tool | Category | Live Link |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -83,6 +83,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 | **Webpage to Structured JSON Extractor for AI Agents** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/webpage-to-structured-json-agent-extractor.html) |
 | **VPS Spec Value Comparator - Price per Performance** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/vps-spec-compare.html) |
 | **VPS供应商风控评分器 - 输入VPS商名称输出端口/邮件/IP风险评级** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/vps-risk-scorer.html) |
+| **VPS续费陷阱计算器 - 24月总成本对比** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/vps-renewal-cost-calc.html) |
 | **VPS Price/Performance Calculator - Compare VPS Deals by $/GB RAM** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/vps-price-compare.html) |
 | **VPS IP Cleanliness Checker - Check if IP is Blocked by AI Services** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/vps-ip-cleanliness-checker.html) |
 | **VPS Spec to AI Workload Compatibility Checker** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/vps-deploy-checker.html) |
@@ -836,7 +837,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 - **[HTTP 402 Payment Channel State Desync and Timeout Race Condition Audit Checklist for AI Agent Micropayment Streams](https://shah-limon.github.io/devcrypto-hub/articles/x402-payment-channel-state-channel-micropaym.html)** (`Security`) — Audit off-chain payment channel implementations used in x402 agent-to-agent billing for state desync during channel close races, double-spend via concurrent refund transactions, and timeout oracle manipulation. Provide a tokenized security checklist covering channel funding validation, challenge-period bypass vectors, and multi-party channel topology griefing for autonomous AI service billing layers.
 - **[x402 Payment Channel State Machine Race Condition: Concurrent Close Demand Atomic Settlement Bypass Audit](https://shah-limon.github.io/devcrypto-hub/articles/x402-payment-channel-state-channel-closing-r.html)** (`Security`) — Audit the x402 protocol's off-chain payment channel lifecycle where an AI agent can trigger a unilateral channel close with a stale balance proof while the counterparty simultaneously submits a newer close, creating a double-settlement window on-chain; build an automated EVM state-transition fuzzer that interleaves close demands and challenge windows to surface exploitable finality gaps before agents open funded channels.
 
-## Royalty-Free Music & Game SFX Packs (39 Packs)
+## Royalty-Free Music & Game SFX Packs (40 Packs)
 Preview and download CC0 previews or unlock commercial licenses via Solana USDC at [Audio Storefront](https://shah-limon.github.io/devcrypto-hub/audio/).
 
 ## Earn Solana USDC With AI Coding Agents (No-KYC)

@@ -4,9 +4,9 @@
 
 在线站点：**https://shah-limon.github.io/devcrypto-hub/** ｜ RSS：**https://shah-limon.github.io/devcrypto-hub/feed.xml** ｜ AI 索引：**https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **799 款免费开发/链上/AI 计算器**、**1037 篇实战安全与无 KYC 变现蓝图**，以及 **39 套免版权游戏音乐与音效包**。
+> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **800 款免费开发/链上/AI 计算器**、**1037 篇实战安全与无 KYC 变现蓝图**，以及 **40 套免版权游戏音乐与音效包**。
 
-## 免费在线工具（已上线 799 款）
+## 免费在线工具（已上线 800 款）
 | 工具名称 | 分类 | 在线直达 |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -83,6 +83,7 @@
 | **Webpage to Structured JSON Extractor for AI Agents** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/webpage-to-structured-json-agent-extractor.html) |
 | **VPS Spec Value Comparator - Price per Performance** | `DevTools` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/vps-spec-compare.html) |
 | **VPS供应商风控评分器 - 输入VPS商名称输出端口/邮件/IP风险评级** | `DevTools` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/vps-risk-scorer.html) |
+| **VPS续费陷阱计算器 - 24月总成本对比** | `DevTools` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/vps-renewal-cost-calc.html) |
 | **VPS Price/Performance Calculator - Compare VPS Deals by $/GB RAM** | `DevTools` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/vps-price-compare.html) |
 | **VPS IP Cleanliness Checker - Check if IP is Blocked by AI Services** | `DevTools` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/vps-ip-cleanliness-checker.html) |
 | **VPS Spec to AI Workload Compatibility Checker** | `DevTools` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/vps-deploy-checker.html) |
@@ -836,7 +837,7 @@
 - **[HTTP 402 Payment Channel State Desync and Timeout Race Condition Audit Checklist for AI Agent Micropayment Streams](https://shah-limon.github.io/devcrypto-hub/articles/x402-payment-channel-state-channel-micropaym.html)** (`Security`) — Audit off-chain payment channel implementations used in x402 agent-to-agent billing for state desync during channel close races, double-spend via concurrent refund transactions, and timeout oracle manipulation. Provide a tokenized security checklist covering channel funding validation, challenge-period bypass vectors, and multi-party channel topology griefing for autonomous AI service billing layers.
 - **[x402 Payment Channel State Machine Race Condition: Concurrent Close Demand Atomic Settlement Bypass Audit](https://shah-limon.github.io/devcrypto-hub/articles/x402-payment-channel-state-channel-closing-r.html)** (`Security`) — Audit the x402 protocol's off-chain payment channel lifecycle where an AI agent can trigger a unilateral channel close with a stale balance proof while the counterparty simultaneously submits a newer close, creating a double-settlement window on-chain; build an automated EVM state-transition fuzzer that interleaves close demands and challenge windows to surface exploitable finality gaps before agents open funded channels.
 
-## 免版权 AI 工作室音频与游戏音效包（39 套）
+## 免版权 AI 工作室音频与游戏音效包（40 套）
 在线试听 CC0 音频或通过 Solana USDC 解锁商业授权：[音频商店 →](https://shah-limon.github.io/devcrypto-hub/audio/)
 
 ## 用 AI 编程 Agent 赚取 Solana USDC（0 KYC 链上悬赏）

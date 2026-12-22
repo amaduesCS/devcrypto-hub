@@ -4,9 +4,9 @@
 
 ライブサイト: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah-limon.github.io/devcrypto-hub/feed.xml** | AIインデックス: **https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% ブラウザ完結・登録不要・Cookieゼロ。**799 個の開発者ツール**、**1037 本のセキュリティ・AI収益化ガイド**、**39 セットのロイヤリティフリー音源**を無料公開中。
+> 100% ブラウザ完結・登録不要・Cookieゼロ。**800 個の開発者ツール**、**1037 本のセキュリティ・AI収益化ガイド**、**40 セットのロイヤリティフリー音源**を無料公開中。
 
-## インタラクティブツール一覧 (799)
+## インタラクティブツール一覧 (800)
 - **[Solana Lamports, SOL & Priority Fee Calculator](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html)** (`Solana`) — Convert SOL to Lamports, estimate Solana compute unit priority fees in micro-lamports, and calculate USD cost instantly.
 - **[EVM Wei / Gwei / ETH & Gas Cost Calculator](https://shah-limon.github.io/devcrypto-hub/tools/evm-gas-calculator.html)** (`EVM / Solidity`) — Convert Wei, Gwei, and ETH accurately and estimate EIP-1559 Ethereum, Base, and Arbitrum transaction gas costs.
 - **[DeFi Impermanent Loss & APY/APR Compounding Calculator](https://shah-limon.github.io/devcrypto-hub/tools/defi-il-calculator.html)** (`DeFi Math`) — Simulate Uniswap v2/v3 / Raydium 50-50 liquidity pool impermanent loss vs HODL and compute exact daily compounding APY.
@@ -81,6 +81,7 @@
 - **[Webpage to Structured JSON Extractor for AI Agents](https://shah-limon.github.io/devcrypto-hub/tools/webpage-to-structured-json-agent-extractor.html)** (`AI Agents`) — Paste any URL and get clean structured JSON (title, headings, links, main text) ready for agent pipelines — client-side, no API key.
 - **[VPS Spec Value Comparator - Price per Performance](https://shah-limon.github.io/devcrypto-hub/tools/vps-spec-compare.html)** (`DevTools`) — Compare VPS plans by price/CPU/RAM/bandwidth ratio to find best value for AI workloads
 - **[VPS供应商风控评分器 - 输入VPS商名称输出端口/邮件/IP风险评级](https://shah-limon.github.io/devcrypto-hub/tools/vps-risk-scorer.html)** (`DevTools`) — 预置主流VPS商数据库，输入名称即返回25端口可用性/IP干净度/退款政策综合评分
+- **[VPS续费陷阱计算器 - 24月总成本对比](https://shah-limon.github.io/devcrypto-hub/tools/vps-renewal-cost-calc.html)** (`DevTools`) — 输入首年价/续费价/月数，计算真实总成本并标记陷阱
 - **[VPS Price/Performance Calculator - Compare VPS Deals by $/GB RAM](https://shah-limon.github.io/devcrypto-hub/tools/vps-price-compare.html)** (`DevTools`) — Input VPS specs (CPU/RAM/Storage/Bandwidth/Price) to calculate cost-efficiency scores and rank deals
 - **[VPS IP Cleanliness Checker - Check if IP is Blocked by AI Services](https://shah-limon.github.io/devcrypto-hub/tools/vps-ip-cleanliness-checker.html)** (`DevTools`) — Client-side tool that checks if a VPS IP is flagged by major AI services (OpenAI, Anthropic, Grok) via known blocklist patterns
 - **[VPS Spec to AI Workload Compatibility Checker](https://shah-limon.github.io/devcrypto-hub/tools/vps-deploy-checker.html)** (`DevTools`) — 输入VPS配置(CPU/RAM/GPU/带宽)，输出可运行的AI模型列表与推理性能预估
