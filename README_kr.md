@@ -4,9 +4,9 @@
 
 라이브 사이트: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah-limon.github.io/devcrypto-hub/feed.xml** | AI 인덱스: **https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% 브라우저 로컬 실행 · 로그인/쿠키 없음. **555개 개발자 유틸리티**, **743개 보안·AI 수익화 가이드**, **26개 로열티 프리 오디오 팩** 무료 제공.
+> 100% 브라우저 로컬 실행 · 로그인/쿠키 없음. **556개 개발자 유틸리티**, **743개 보안·AI 수익화 가이드**, **26개 로열티 프리 오디오 팩** 무료 제공.
 
-## 무료 온라인 도구 (555개 라이브)
+## 무료 온라인 도구 (556개 라이브)
 - **[Solana Lamports, SOL & Priority Fee Calculator](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html)** (`Solana`) — Convert SOL to Lamports, estimate Solana compute unit priority fees in micro-lamports, and calculate USD cost instantly.
 - **[EVM Wei / Gwei / ETH & Gas Cost Calculator](https://shah-limon.github.io/devcrypto-hub/tools/evm-gas-calculator.html)** (`EVM / Solidity`) — Convert Wei, Gwei, and ETH accurately and estimate EIP-1559 Ethereum, Base, and Arbitrum transaction gas costs.
 - **[DeFi Impermanent Loss & APY/APR Compounding Calculator](https://shah-limon.github.io/devcrypto-hub/tools/defi-il-calculator.html)** (`DeFi Math`) — Simulate Uniswap v2/v3 / Raydium 50-50 liquidity pool impermanent loss vs HODL and compute exact daily compounding APY.
@@ -104,6 +104,7 @@
 - **[Token-2022 Account State Borsh Layout Visualizer & Extension Decoder](https://shah-limon.github.io/devcrypto-hub/tools/solana-token2022-account-state-borsh-layout-.html)** (`Solana`) — Paste any base64 Token-2022 account buffer to decode its Borsh layout, extensions, authorities, and size against on-chain account data in your browser.
 - **[Token-2022 Transfer Queue Throttling Drain Calculator](https://shah-limon.github.io/devcrypto-hub/tools/solana-token-2022-transfer-queue-throttling-.html)** (`Solana`) — Compute how much Token-2022 transfer-queue throttling will drain or delay your held transfer amounts across incoming/outgoing buckets for any base-decimals configuration.
 - **[Token-2022 Transfer Fee Queue & Throttle Calculator](https://shah-limon.github.io/devcrypto-hub/tools/solana-token-2022-transfer-queue-throttle-ca.html)** (`Solana`) — Calculate Token-2022 transfer-fee withholding, queued-withdrawal delays, and per-mint throttled supply bounds for any fee configuration.
+- **[Token-2022 Transfer Hook + Pause + Approval Guard Safety Matrix](https://shah-limon.github.io/devcrypto-hub/tools/solana-token-2022-transfer-hook-pause-approv.html)** (`Solana`) — Interactive checklist that maps every Token-2022 extension (TransferHook, PermanentDelegate, TransferFee, ConfidentialTransfer) against pause and approval guard states to surface unsafe token state combinations your program must handle.
 - **[Token-2022 Transfer Hook Account Resolution Audit](https://shah-limon.github.io/devcrypto-hub/tools/solana-token-2022-transfer-hook-account-reso.html)** (`Solana`) — Audit Token-2022 transfer-hook extra-account metas and PDA validation to catch missing-account, wrong-seed, and authority-confusion bugs before deployment.
 - **[Token-2022 Transfer Hook Account Resolution & PDA Seed Collision Auditor](https://shah-limon.github.io/devcrypto-hub/tools/solana-token-2022-transfer-hook-account-reso-e9y.html)** (`Security`) — Detect PDA seed collisions and account-resolution mismatches in Token-2022 transfer hook implementations where hook PDAs may be confused with source/mint/authority accounts.
 - **[Token-2022 Transfer Hook Account Data Versioning & Migration Audit](https://shah-limon.github.io/devcrypto-hub/tools/solana-token-2022-transfer-hook-account-data.html)** (`Solana`) — Audit Token-2022 transfer hook account data layouts for missing version discriminators, unsafe migrations, and deserialization mismatches across extension state.
