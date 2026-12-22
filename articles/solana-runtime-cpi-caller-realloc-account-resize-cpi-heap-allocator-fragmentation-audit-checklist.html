@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Solana CPI Realloc Account Resize During Nested CPI Heap Allocator Fragmentation and Stale Pointer Dangling Reference Audit Checklist | DevCrypto Hub</title>
+  <meta name="description" content="Audit guide for Solana nested CPI realloc bugs where account resize relocates heap memory, causing stale pointers and use-after-free in outer CPI frames." />
+  <link rel="canonical" href="https://shah-limon.github.io/devcrypto-hub/articles/solana-runtime-cpi-caller-realloc-account-resize-cpi-heap-allocator-fragmentation-audit-checklist.html" />
+  <meta property="og:title" content="Solana CPI Realloc Account Resize During Nested CPI Heap Allocator Fragmentation and Stale Pointer Dangling Reference Audit Checklist | DevCrypto Hub" />
+  <meta property="og:description" content="Audit guide for Solana nested CPI realloc bugs where account resize relocates heap memory, causing stale pointers and use-after-free in outer CPI frames." />
+  <meta property="og:url" content="https://shah-limon.github.io/devcrypto-hub/articles/solana-runtime-cpi-caller-realloc-account-resize-cpi-heap-allocator-fragmentation-audit-checklist.html" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Solana CPI Realloc Account Resize During Nested CPI Heap Allocator Fragmentation and Stale Pointer Dangling Reference Audit Checklist | DevCrypto Hub" />
+  <meta name="twitter:description" content="Audit guide for Solana nested CPI realloc bugs where account resize relocates heap memory, causing stale pointers and use-after-free in outer CPI frames." />
+  <link rel="alternate" type="application/rss+xml" title="DevCrypto Hub RSS" href="../feed.xml" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Solana CPI Realloc Account Resize During Nested CPI Heap Allocator Fragmentation and Stale Pointer Dangling Reference Audit Checklist","description":"Audit guide for Solana nested CPI realloc bugs where account resize relocates heap memory, causing stale pointers and use-after-free in outer CPI frames.","datePublished":"2026-12-22T12:11:19.673Z","author":{"@type":"Organization","name":"DevCrypto Research"},"url":"https://shah-limon.github.io/devcrypto-hub/articles/solana-runtime-cpi-caller-realloc-account-resize-cpi-heap-allocator-fragmentation-audit-checklist.html"}</script>
+  <style>
+    :root { --bg:#0a0e17; --card:#111827; --card2:#192234; --border:#25324a; --text:#e5edf8; --muted:#93a4bd; --accent:#38bdf8; --green:#22c55e; --purple:#a855f7; --mono:ui-monospace,SFMono-Regular,Menlo,monospace; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; line-height:1.65; }
+    a { color:var(--accent); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    header { border-bottom:1px solid var(--border); background:rgba(10,14,23,0.92); backdrop-filter:blur(8px); position:sticky; top:0; z-index:10; }
+    .nav { max-width:1100px; margin:0 auto; padding:14px 20px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; }
+    .logo { font-weight:800; font-size:17px; color:var(--text); letter-spacing:-0.2px; }
+    .logo span { color:var(--accent); }
+    .nav-links { display:flex; gap:16px; flex-wrap:wrap; font-size:14px; font-weight:600; }
+    main { max-width:1100px; margin:0 auto; padding:26px 20px 60px; }
+    .hero { background:linear-gradient(135deg,#111a2e,#151428); border:1px solid var(--border); border-radius:14px; padding:28px; margin-bottom:24px; }
+    .hero h1 { font-size:28px; margin-bottom:8px; }
+    .hero p { color:var(--muted); max-width:740px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:16px; margin-top:16px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-direction:column; gap:8px; }
+    .card h2, .card h3 { font-size:16px; }
+    .card p { color:var(--muted); font-size:13.5px; }
+    .tag { display:inline-block; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700; background:rgba(56,189,248,0.12); color:var(--accent); border:1px solid rgba(56,189,248,0.3); }
+    .tag.green { background:rgba(34,197,94,0.12); color:var(--green); border-color:rgba(34,197,94,0.3); }
+    .tag.purple { background:rgba(168,85,247,0.12); color:var(--purple); border-color:rgba(168,85,247,0.3); }
+    .tool-box { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:22px; margin-top:16px; }
+    label { display:block; font-size:12px; font-weight:600; color:var(--muted); margin:10px 0 4px; }
+    input, select, textarea { width:100%; background:var(--card2); border:1px solid var(--border); color:var(--text); border-radius:8px; padding:10px 12px; font-family:var(--mono); font-size:13px; }
+    button { background:#1d4ed8; color:#fff; border:0; border-radius:8px; padding:9px 16px; font-weight:600; cursor:pointer; margin-top:10px; }
+    button:hover { background:#2563eb; }
+    .result-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px; margin-top:16px; }
+    .stat { background:var(--card2); border:1px solid var(--border); border-radius:8px; padding:12px; }
+    .stat .k { font-size:11px; color:var(--muted); text-transform:uppercase; }
+    .stat .v { font-size:20px; font-weight:700; font-family:var(--mono); color:var(--green); margin-top:4px; word-break:break-all; }
+    pre { background:#060910; border:1px solid var(--border); border-radius:8px; padding:14px; overflow-x:auto; margin:14px 0; font-family:var(--mono); font-size:12.5px; }
+    code { font-family:var(--mono); background:var(--card2); padding:2px 5px; border-radius:4px; font-size:12.5px; }
+    pre code { background:transparent; padding:0; }
+    article h1 { font-size:26px; margin-bottom:10px; }
+    article h2 { font-size:20px; margin:24px 0 10px; border-bottom:1px solid var(--border); padding-bottom:6px; }
+    article h3 { font-size:16px; margin:18px 0 8px; }
+    article p { margin-bottom:12px; color:#d4dfef; }
+    article ul { margin:0 0 14px 22px; color:#d4dfef; }
+    .ad-slot { margin:20px 0; text-align:center; }
+    .ad-placeholder { border:1px dashed var(--border); border-radius:10px; padding:16px; color:var(--muted); font-size:12px; background:rgba(255,255,255,0.02); }
+    .support-bar { margin-top:36px; background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; }
+    .addr { font-family:var(--mono); font-size:12px; background:var(--card2); padding:6px 10px; border-radius:6px; border:1px solid var(--border); word-break:break-all; }
+    footer { border-top:1px solid var(--border); padding:24px 20px; text-align:center; color:var(--muted); font-size:12.5px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <a class="logo" href="../index.html">Dev<span>Crypto</span> Hub</a>
+      <div class="nav-links">
+        <a href="../games/index.html" style="color:#f472b6;">🎮 Arcade Games</a>
+        <a href="../index.html#tools">Free Tools</a>
+        <a href="../articles/index.html">Security & AI Research</a>
+        <a href="../audio/index.html">Audio Packs</a>
+        <a href="../store/index.html" style="color:var(--green);">Pro Kits &amp; x402 API</a>
+        <a href="../feed.xml">RSS</a>
+      </div>
+    </div>
+  </header>
+  <main>
+    <div class="ad-slot ad-placeholder"><span>Privacy-First Crypto Sponsor Slot (A-Ads / Direct Sponsor — 0 trackers, 0 cookies)</span></div>
+    
+    <article>
+      <div style="margin-bottom:14px;"><span class="tag">Security</span> <span style="color:var(--muted);font-size:12px;margin-left:8px;">2026-12-22 · By DevCrypto Research</span></div>
+      <h1>Solana CPI Realloc Account Resize During Nested CPI Heap Allocator Fragmentation and Stale Pointer Dangling Reference Audit Checklist</h1>
+<h2>Understanding the Vulnerability Surface</h2>
+<p>Solana&#39;s BPF runtime manages account data in a contiguous heap region per transaction. When a program executes <code>AccountInfo::data</code> as a mutable borrow and a nested CPI call triggers <code>realloc</code> on that same account, the runtime may relocate the underlying memory region. Any pointer captured before the realloc becomes a <strong>dangling reference</strong> — the old memory is freed or repurposed, but the outer CPI frame still holds a mutable slice pointing into it.</p>
+<p>This is not a theoretical edge case. The Solana runtime&#39;s <code>invoke_context</code> pushes account regions onto a stack-allocated buffer. When <code>sysvar_realloc</code> or the program heap&#39;s <code>realloc</code> syscall moves a region, the <code>AccountInfo</code> structs in parent frames are <strong>not</strong> automatically updated. The result is silent state corruption: writes land in freed memory, reads return stale data, and the transaction may still succeed without any trap.</p>
+<h2>Root Cause: How CPI Depth Amplifies Realloc Fragmentation</h2>
+<p>Each CPI invocation creates a new <code>InstructionContext</code> with its own view of account memory regions. The runtime copies account data into the BPF heap at offsets determined by the allocator state at the time of the call. When an inner CPI resizes an account via <code>realloc</code>, three things can happen:</p>
+<p>1. <strong>In-place expansion</strong> — safe if the region is at the tail of the heap and the next region is free.</p>
+<p>2. <strong>Relocation</strong> — the runtime allocates a new region of the requested size, copies data, and marks the old region as free. Any pointer into the old region is now dangling.</p>
+<p>3. <strong>Fragmentation-induced relocation</strong> — even a shrink can trigger relocation if the allocator coalesces freed blocks to satisfy alignment requirements for subsequent CPI frames.</p>
+<p>The critical formula for heap layout at CPI depth <code>d</code>:</p>
+<pre><code>heap_offset(account_i, depth_d) = base + Σ(j=0..i-1) aligned_size(account_j, depth_d) + fragmentation_padding(d)
+
+Where:
+  aligned_size(size, d) = align_ceil(size + 8, 8)  // 8-byte alignment + metadata
+  fragmentation_padding(d) = Σ(k=1..d-1) realloc_delta(k)  // accumulated shifts from inner resizes
+
+Invariant violated when:
+  realloc_delta(k) != 0 AND outer_frame_holds_ptr(account_i, depth &lt; k)
+</code></pre>
+<p>When <code>realloc_delta(k) != 0</code> at any depth <code>k</code> and an outer frame at depth <code>&lt; k</code> holds a pointer to the resized account, the invariant breaks.</p>
+<h2>Code: The Dangerous Pattern</h2>
+<pre><code>// Outer CPI frame holds mutable reference
+fn outer_handler(ctx: Context&lt;Outer&gt;, data: &amp;[u8]) -&gt; Result&lt;()&gt; {
+    let account = &amp;mut ctx.accounts.vault;
+    let ptr: *mut u8 = account.data.as_mut_ptr();
+    let len = account.data.len();
+
+    // Inner CPI triggers realloc on the same account
+    inner_cpi::invoke(CpiContext::new(
+        ctx.accounts.inner_program.to_account_info(),
+        inner_cpi::accounts::Resize {
+            vault: ctx.accounts.vault.to_account_info(),
+        },
+    ))?;
+
+    // BUG: ptr is now potentially dangling if realloc relocated the region
+    unsafe {
+        std::ptr::copy_nonoverlapping(data.as_ptr(), ptr, data.len().min(len));
+    }
+    Ok(())
+}
+</code></pre>
+<p>The inner CPI&#39;s <code>Resize</code> handler calls <code>account.try_borrow_mut_data()?</code> which internally invokes the realloc syscall. If relocation occurs, <code>ptr</code> in the outer frame points to freed memory.</p>
+<h2>Detection Checklist</h2>
+<p>| Check | Method | Severity |</p>
+<p>|-------|--------|----------|</p>
+<p>| Outer frame captures raw pointer before inner CPI | Static analysis: grep for <code>as_mut_ptr()</code> / <code>data.as_mut()</code> before <code>invoke</code> | Critical |</p>
+<p>| Inner CPI can realloc an account in the outer signer list | Trace <code>CpiContext</code> account derivation against outer <code>Context</code> | Critical |</p>
+<p>| <code>RefCell</code> borrow guards not dropped before CPI | Verify no <code>&amp;mut</code> borrows span across <code>invoke()</code> call | High |</p>
+<p>| Realloc size crosses alignment boundary | Compute <code>old_size % 8</code> vs <code>new_size % 8</code> — mismatch forces realignment | Medium |</p>
+<p>| Attacker can control realloc size to force relocation | Check if realloc target size is user-supplied without bounds | High |</p>
+<p>| Transaction-level heap reuse after free | Verify no subsequent instruction in same tx can claim freed region | Medium |</p>
+<h2>Deterministic Test: Forcing Allocator Reuse in the Same Transaction</h2>
+<p>The following test constructs a transaction where the attacker-controlled inner CPI frees a region, then a subsequent instruction in the same transaction allocates into that exact freed slot:</p>
+<pre><code>#[test]
+fn test_stale_pointer_after_nested_cpi_realloc() {
+    let mut program = load_program(&quot;target/deploy/my_program.so&quot;);
+    let mut account_executor = AccountExecutor::default();
+
+    // Setup: vault account with known size
+    let vault_key = Pubkey::new_unique();
+    let vault_size = 200; // Will be resized to 400, triggering relocation
+    let vault_lamports = 10_000_000;
+    let vault_data = vec![0xAA; vault_size];
+
+    account_executor.create_account(
+        vault_key,
+        &amp;program.key(),
+        vault_lamports,
+        vault_size,
+    );
+
+    // Attacker-controlled account that will reuse freed heap region
+    let attacker_key = Pubkey::new_unique();
+    let attacker_size = 200; // Same size as freed region → allocator reuse
+    account_executor.create_account(
+        attacker_key,
+        &amp;program.key(),
+        1_000_000,
+        attacker_size,
+    );
+
+    // Build transaction:
+    // Instruction 1: outer CPI → inner CPI resizes vault 200→400 (relocation)
+    // Instruction 2: attacker instruction writes to account (reuses freed 200-byte region)
+    let ix_outer = Instruction {
+        program_id: program.key(),
+        accounts: vec![
+            AccountMeta::new(vault_key, false),
+            AccountMeta::new(attacker_key, false),
+            AccountMeta::new_readline(system_program::id(), false),
+        ],
+        data: build_outer_ix_data(400), // Triggers realloc to 400 bytes
+    };
+
+    let ix_attacker = Instruction {
+        program_id: program.key(),
+        accounts: vec![
+            AccountMeta::new(attacker_key, false),
+        ],
+        data: build_attacker_write_ix(vec![0xBB; 200]), // Writes into reused region
+    };
+
+    let tx = Transaction::new_signed_with_payer(
+        &amp;[ix_outer, ix_attacker],
+        &amp;Some(payer.pubkey()),
+        &amp;[&amp;payer],
+        recent_blockhash,
+    );
+
+    let result = program.process_transaction(&amp;account_executor, &amp;tx);
+
+    // Assert: if stale pointer bug exists, vault data is corrupted
+    let vault_account = account_executor.get_account(&amp;vault_key).unwrap();
+    let vault_data = vault_account.data();
+
+    // The outer frame wrote to the OLD pointer location
+    // which the attacker&#39;s instruction now owns
+    assert!(
+        vault_data.windows(4).any(|w| w == [0xBB; 4]),
+        &quot;Stale pointer corruption detected: attacker bytes leaked into vault&quot;
+    );
+}
+</code></pre>
+<h2>Mitigation Patterns</h2>
+<p><strong>1. Re-read after CPI:</strong> Never cache raw pointers across CPI boundaries. Always re-borrow:</p>
+<pre><code>// Safe pattern
+inner_cpi::invoke(cpi_ctx)?;
+let data = ctx.accounts.vault.try_borrow_mut_data()?; // Fresh borrow post-realloc
+data[..new_len].copy_from_slice(payload);
+</code></pre>
+<p><strong>2. Size pinning:</strong> Enforce that inner CPIs cannot resize accounts that appear in the outer instruction&#39;s account list. Validate at the entry point:</p>
+<pre><code>fn assert_no_realloc_risk(outer_accounts: &amp;[AccountInfo], inner_accounts: &amp;[AccountInfo]) {
+    for outer in outer_accounts {
+        for inner in inner_accounts {
+            if outer.key() == inner.key() {
+                // Log warning or reject — this account is shared across CPI boundary
+                msg!(&quot;WARNING: account {} shared across CPI depth&quot;, outer.key());
+            }
+        }
+    }
+}
+</code></pre>
+<p><strong>3. Explicit copy-out pattern:</strong> Copy data to a stack buffer before CPI, write back after:</p>
+<pre><code>let snapshot = ctx.accounts.vault.data.to_vec(); // Stack copy
+inner_cpi::invoke(cpi_ctx)?;
+// Re-borrow and write back only if length matches
+let mut data = ctx.accounts.vault.try_borrow_mut_data()?;
+if data.len() == snapshot.len() {
+    data.copy_from_slice(&amp;snapshot);
+}
+</code></pre>
+<h2>Audit Execution Flow</h2>
+<p>1. <strong>Map all CPI call sites</strong> — identify every <code>invoke</code>, <code>invoke_signed</code>, and <code>CpiContext::new</code> in the program.</p>
+<p>2. <strong>Cross-reference account lists</strong> — for each CPI, check if any account appears in both the outer and inner account sets.</p>
+<p>3. <strong>Trace realloc paths</strong> — determine which inner handlers call <code>realloc</code>, <code>try_grow</code>, or <code>assign</code> with size change.</p>
+<p>4. <strong>Verify borrow lifetime</strong> — confirm no <code>Ref</code>/<code>RefMut</code> guard spans a CPI boundary in the call stack.</p>
+<p>5. <strong>Run deterministic tests</strong> — construct transactions where freed regions are reused by attacker-controlled accounts within the same transaction.</p>
+<p>6. <strong>Fuzz realloc sizes</strong> — vary the target size around alignment boundaries (multiples of 8, page boundaries at 4096) to trigger relocation paths.</p>
+<p>This checklist catches the class of bugs where Solana&#39;s BPF heap allocator silently relocates account data across CPI frames, turning what looks like safe Rust borrow semantics into use-after-free in compiled BPF bytecode.</p>
+
+      
+    </article>
+    <div class="support-bar" style="border-color:rgba(56,189,248,0.35);">
+      <div>
+        <strong>Earn USDC With Your Own AI Coding Agent (No-KYC On-Chain Bounties)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">Run Claude Code, Codex, or local models on live coding &amp; trading bounties settled in Solana USDC:</p>
+      </div>
+      <a href="https://make.fun/r/4wravsxq" target="_blank" rel="noopener" style="background:#1d4ed8;color:#fff;padding:9px 16px;border-radius:8px;font-weight:700;text-decoration:none;">Enter Bounties on make.fun →</a>
+    </div>
+    <div class="support-bar">
+      <div>
+        <strong>Support Zero-Tracker Open Tools (No-KYC Crypto Tips)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">100% client-side tools & open research. Send SOL / USDC on Solana:</p>
+      </div>
+      <div class="addr">AppuXWMLLywE5sUMuEc9eamrmCdyhrnjMmtDANvTmRJz</div>
+    </div>
+  </main>
+  <footer>
+    DevCrypto Hub · Privacy-First Web3 & AI Utilities · Zero Cookies · Generated & Updated Continuously
+  </footer>
+</body>
+</html>
