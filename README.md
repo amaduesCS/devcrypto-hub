@@ -6,7 +6,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 
 > 100% client-side developer calculators, smart contract security tools, x402 / MCP utilities, and royalty-free studio audio packs. Zero cookies, zero logins, zero trackers.
 
-## Interactive Tools (874 Live)
+## Interactive Tools (875 Live)
 | Tool | Category | Live Link |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -514,6 +514,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 | **JSON to TypeScript Interface & Zod Schema Generator** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/json-schema-typescript-converter.html) |
 | **Hyperliquid大额空单实时追踪器** | `DeFi` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/hyperliquid-short-tracker.html) |
 | **HTML Digest Header Strip Validator — Verify no-transform & Content-Digest Compliance** | `Security` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/html-digest-header-strip-validator.html) |
+| **GPU Mining vs AI Rental Revenue Calculator (Per Card Model)** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/gpu-mine-vs-rent-revenue-calculator.html) |
 | **GitHub Bounty Regression Test Checklist Generator** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/github-bounty-regression-test-checklist-generato.html) |
 | **GitHub Bounty Qualifier Scorer — Is This Issue Actually Funded?** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/github-bounty-qualifier-scorer.html) |
 | **GitHub Bounty Net Profit Calculator — Estimate Real Hourly Rate After Agent Costs** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/github-bounty-net-profit-calculator.html) |
