@@ -6,7 +6,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 
 > 100% client-side developer calculators, smart contract security tools, x402 / MCP utilities, and royalty-free studio audio packs. Zero cookies, zero logins, zero trackers.
 
-## Interactive Tools (806 Live)
+## Interactive Tools (807 Live)
 | Tool | Category | Live Link |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -14,6 +14,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 | **DeFi Impermanent Loss & APY/APR Compounding Calculator** | `DeFi Math` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/defi-il-calculator.html) |
 | **Local LLM VRAM, Quantization & Token Cost Estimator** | `AI / Local LLM` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/llm-vram-calculator.html) |
 | **Zero-Upload Dev Workbench: JSON, Base64, JWT & SHA-256** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/dev-workbench.html) |
+| **ZKsync BN254 Elliptic Curve Migration Checker — Verify Your Rollup Contracts** | `EVM` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/zksync-bn254-migration-checker.html) |
 | **x402 HTTP 402 Payment Requirements Parser & Cost Estimator** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/x402-payment-requirements-parser-cost-estima.html) |
 | **x402 Payment-Requirements Offer Negotiation Simulator** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/x402-payment-requirements-offer-negotiation-.html) |
 | **x402 HTTP 402 Payment Required Header Inspector & Debugger** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/x402-payment-required-header-inspector-debug.html) |
