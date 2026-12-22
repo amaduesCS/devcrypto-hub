@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nostr NIP-05 DNS Identity Proof Verification and Zap Receiver Metadata Routing Spoofing Audit Checklist | DevCrypto Hub</title>
+  <meta name="description" content="Audit the gap between NIP-05 DNS identifier proofs and Lightning zap receiver address resolution, where relays and wallets inconsistently validate or skip domain-to-pubkey binding, enabling attackers to register lookalike domains or claim stale zap endpoints to redirect sats from high-profile Zero-KYC creators. Build a repeatable audit checklist coveringnip-05 wildcard abuse, stale DNS TTL windows, relay-side nip-05 caching races, and zap request receipt routing bypasses that silently divert Lightning payments to attacker-controlled LNURL-pay endpoints." />
+  <link rel="canonical" href="https://shah-limon.github.io/devcrypto-hub/articles/nostr-nip-05-dns-proof-zap-receiver-routing-.html" />
+  <meta property="og:title" content="Nostr NIP-05 DNS Identity Proof Verification and Zap Receiver Metadata Routing Spoofing Audit Checklist | DevCrypto Hub" />
+  <meta property="og:description" content="Audit the gap between NIP-05 DNS identifier proofs and Lightning zap receiver address resolution, where relays and wallets inconsistently validate or skip domain-to-pubkey binding, enabling attackers to register lookalike domains or claim stale zap endpoints to redirect sats from high-profile Zero-KYC creators. Build a repeatable audit checklist coveringnip-05 wildcard abuse, stale DNS TTL windows, relay-side nip-05 caching races, and zap request receipt routing bypasses that silently divert Lightning payments to attacker-controlled LNURL-pay endpoints." />
+  <meta property="og:url" content="https://shah-limon.github.io/devcrypto-hub/articles/nostr-nip-05-dns-proof-zap-receiver-routing-.html" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Nostr NIP-05 DNS Identity Proof Verification and Zap Receiver Metadata Routing Spoofing Audit Checklist | DevCrypto Hub" />
+  <meta name="twitter:description" content="Audit the gap between NIP-05 DNS identifier proofs and Lightning zap receiver address resolution, where relays and wallets inconsistently validate or skip domain-to-pubkey binding, enabling attackers to register lookalike domains or claim stale zap endpoints to redirect sats from high-profile Zero-KYC creators. Build a repeatable audit checklist coveringnip-05 wildcard abuse, stale DNS TTL windows, relay-side nip-05 caching races, and zap request receipt routing bypasses that silently divert Lightning payments to attacker-controlled LNURL-pay endpoints." />
+  <link rel="alternate" type="application/rss+xml" title="DevCrypto Hub RSS" href="../feed.xml" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Nostr NIP-05 DNS Identity Proof Verification and Zap Receiver Metadata Routing Spoofing Audit Checklist","description":"Audit the gap between NIP-05 DNS identifier proofs and Lightning zap receiver address resolution, where relays and wallets inconsistently validate or skip domain-to-pubkey binding, enabling attackers to register lookalike domains or claim stale zap endpoints to redirect sats from high-profile Zero-KYC creators. Build a repeatable audit checklist coveringnip-05 wildcard abuse, stale DNS TTL windows, relay-side nip-05 caching races, and zap request receipt routing bypasses that silently divert Lightning payments to attacker-controlled LNURL-pay endpoints.","datePublished":"2026-12-22T01:36:21.035Z","author":{"@type":"Organization","name":"DevCrypto Research"},"url":"https://shah-limon.github.io/devcrypto-hub/articles/nostr-nip-05-dns-proof-zap-receiver-routing-.html"}</script>
+  <style>
+    :root { --bg:#0a0e17; --card:#111827; --card2:#192234; --border:#25324a; --text:#e5edf8; --muted:#93a4bd; --accent:#38bdf8; --green:#22c55e; --purple:#a855f7; --mono:ui-monospace,SFMono-Regular,Menlo,monospace; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; line-height:1.65; }
+    a { color:var(--accent); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    header { border-bottom:1px solid var(--border); background:rgba(10,14,23,0.92); backdrop-filter:blur(8px); position:sticky; top:0; z-index:10; }
+    .nav { max-width:1100px; margin:0 auto; padding:14px 20px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; }
+    .logo { font-weight:800; font-size:17px; color:var(--text); letter-spacing:-0.2px; }
+    .logo span { color:var(--accent); }
+    .nav-links { display:flex; gap:16px; flex-wrap:wrap; font-size:14px; font-weight:600; }
+    main { max-width:1100px; margin:0 auto; padding:26px 20px 60px; }
+    .hero { background:linear-gradient(135deg,#111a2e,#151428); border:1px solid var(--border); border-radius:14px; padding:28px; margin-bottom:24px; }
+    .hero h1 { font-size:28px; margin-bottom:8px; }
+    .hero p { color:var(--muted); max-width:740px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:16px; margin-top:16px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-direction:column; gap:8px; }
+    .card h2, .card h3 { font-size:16px; }
+    .card p { color:var(--muted); font-size:13.5px; }
+    .tag { display:inline-block; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700; background:rgba(56,189,248,0.12); color:var(--accent); border:1px solid rgba(56,189,248,0.3); }
+    .tag.green { background:rgba(34,197,94,0.12); color:var(--green); border-color:rgba(34,197,94,0.3); }
+    .tag.purple { background:rgba(168,85,247,0.12); color:var(--purple); border-color:rgba(168,85,247,0.3); }
+    .tool-box { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:22px; margin-top:16px; }
+    label { display:block; font-size:12px; font-weight:600; color:var(--muted); margin:10px 0 4px; }
+    input, select, textarea { width:100%; background:var(--card2); border:1px solid var(--border); color:var(--text); border-radius:8px; padding:10px 12px; font-family:var(--mono); font-size:13px; }
+    button { background:#1d4ed8; color:#fff; border:0; border-radius:8px; padding:9px 16px; font-weight:600; cursor:pointer; margin-top:10px; }
+    button:hover { background:#2563eb; }
+    .result-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px; margin-top:16px; }
+    .stat { background:var(--card2); border:1px solid var(--border); border-radius:8px; padding:12px; }
+    .stat .k { font-size:11px; color:var(--muted); text-transform:uppercase; }
+    .stat .v { font-size:20px; font-weight:700; font-family:var(--mono); color:var(--green); margin-top:4px; word-break:break-all; }
+    pre { background:#060910; border:1px solid var(--border); border-radius:8px; padding:14px; overflow-x:auto; margin:14px 0; font-family:var(--mono); font-size:12.5px; }
+    code { font-family:var(--mono); background:var(--card2); padding:2px 5px; border-radius:4px; font-size:12.5px; }
+    pre code { background:transparent; padding:0; }
+    article h1 { font-size:26px; margin-bottom:10px; }
+    article h2 { font-size:20px; margin:24px 0 10px; border-bottom:1px solid var(--border); padding-bottom:6px; }
+    article h3 { font-size:16px; margin:18px 0 8px; }
+    article p { margin-bottom:12px; color:#d4dfef; }
+    article ul { margin:0 0 14px 22px; color:#d4dfef; }
+    .ad-slot { margin:20px 0; text-align:center; }
+    .ad-placeholder { border:1px dashed var(--border); border-radius:10px; padding:16px; color:var(--muted); font-size:12px; background:rgba(255,255,255,0.02); }
+    .support-bar { margin-top:36px; background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; }
+    .addr { font-family:var(--mono); font-size:12px; background:var(--card2); padding:6px 10px; border-radius:6px; border:1px solid var(--border); word-break:break-all; }
+    footer { border-top:1px solid var(--border); padding:24px 20px; text-align:center; color:var(--muted); font-size:12.5px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <a class="logo" href="../index.html">Dev<span>Crypto</span> Hub</a>
+      <div class="nav-links">
+        <a href="../index.html#tools">Free Tools</a>
+        <a href="../articles/index.html">Security & AI Research</a>
+        <a href="../audio/index.html">Royalty-Free Audio Packs</a>
+        <a href="../feed.xml">RSS</a>
+      </div>
+    </div>
+  </header>
+  <main>
+    <div class="ad-slot ad-placeholder"><span>Privacy-First Crypto Sponsor Slot (A-Ads / Direct Sponsor — 0 trackers, 0 cookies)</span></div>
+    
+    <article>
+      <div style="margin-bottom:14px;"><span class="tag">Security</span> <span style="color:var(--muted);font-size:12px;margin-left:8px;">2026-12-22 · By DevCrypto Research</span></div>
+      <h1>Nostr NIP-05 DNS Identity Proof Verification and Zap Receiver Metadata Routing Spoofing Audit Checklist</h1>
+<h2>Architecture: Where the Trust Chain Breaks</h2>
+<p>The zap flow chains three independent systems: <strong>NIP-05 DNS identity binding</strong> (domain → pubkey), <strong>NIP-04/NIP-17 DM delivery</strong> (zap request transport), and <strong>LNURL-pay endpoint resolution</strong> (pubkey → Lightning invoice). Each handoff is a spoofing surface.</p>
+<pre><code>┌─────────────┐    NIP-05     ┌──────────────┐   zap req    ┌──────────────┐   LNURL    ┌─────────────┐
+│  DNS Zone    │ ──────────►  │  Relay/       │ ──────────► │  Wallet/      │ ─────────► │  LN Endpoint │
+│  _nostr TXT  │  pubkey bind │  Client Cache │  DM event   │  LNURL Client │  pay req   │  (attacker?) │
+└─────────────┘              └──────────────┘              └──────────────┘            └─────────────┘
+</code></pre>
+<p><strong>Attack vectors at each boundary:</strong></p>
+<p>| Boundary | Vector | Impact |</p>
+<p>|---|---|---|</p>
+<p>| DNS → pubkey | Wildcard/subdomain spoofing, stale TTL | Attacker claims identity |</p>
+<p>| Pubkey → relay cache | Cache race, no re-validation | Stale proof accepted |</p>
+<p>| Zap request → wallet | Missing NIP-05 re-check | Payment to wrong key |</p>
+<p>| LNURL resolution | Stale <code>lnurl</code> field in profile | Sats redirected |</p>
+<h2>Step 1: NIP-05 Wildcard and Subdomain Abuse Detection</h2>
+<p>NIP-05 maps <code>local-part@domain</code> to a pubkey via <code>/.well-known/nostr.json</code>. Attackers register lookalike domains (<code>budgei.com</code>, <code>bugei.com</code>) or exploit wildcard DNS records that resolve multiple subdomains to the same JSON endpoint.</p>
+<pre><code>import dns.resolver
+import httpx
+import asyncio
+from urllib.parse import urlparse
+
+async def audit_nip05_domain(identifier: str) -&gt; dict:
+    &quot;&quot;&quot;
+    Full NIP-05 validation pipeline.
+    Returns audit findings for a given NIP-05 identifier.
+    &quot;&quot;&quot;
+    findings = []
+    
+    # Parse identifier
+    if &quot;@&quot; not in identifier:
+        # NIP-05 allows bare domain (implies local-part is &quot;name&quot; field)
+        findings.append({&quot;severity&quot;: &quot;INFO&quot;, &quot;issue&quot;: &quot;bare_domain_identifier&quot;})
+        domain = identifier
+        local_part = None
+    else:
+        local_part, domain = identifier.rsplit(&quot;@&quot;, 1)
+
+    # 1. Check for wildcard DNS (multiple A/CNAME records)
+    try:
+        answers = dns.resolver.resolve(domain, &quot;A&quot;)
+        if len(answers) &gt; 1:
+            findings.append({
+                &quot;severity&quot;: &quot;HIGH&quot;,
+                &quot;issue&quot;: &quot;wildcard_dns_multiple_a_records&quot;,
+                &quot;detail&quot;: f&quot;{domain} resolves to {len(answers)} IPs - possible wildcard zone&quot;
+            })
+    except dns.resolver.NoAnswer:
+        findings.append({&quot;severity&quot;: &quot;MEDIUM&quot;, &quot;issue&quot;: &quot;no_a_record&quot;, &quot;detail&quot;: f&quot;No A record for {domain}&quot;})
+
+    # 2. Check DNS TTL - stale proofs survive TTL window
+    try:
+        txt_answers = dns.resolver.resolve(domain, &quot;TXT&quot;)
+        for txt in txt_answers:
+            ttl = txt.ttl
+            if ttl &gt; 3600:
+                findings.append({
+                    &quot;severity&quot;: &quot;MEDIUM&quot;,
+                    &quot;issue&quot;: &quot;high_dns_ttl&quot;,
+                    &quot;detail&quot;: f&quot;TTL={ttl}s - stale NIP-05 proofs persist up to {ttl}s after revocation&quot;
+                })
+    except dns.resolver.NoAnswer:
+        pass  # No TXT records is fine for NIP-05
+
+    # 3. Fetch and validate nostr.json
+    well_known_url = f&quot;https://{domain}/.well-known/nostr.json&quot;
+    async with httpx.AsyncClient(timeout=10, follow_redirects=True) as client:
+        resp = await client.get(well_known_url)
+        
+        if resp.status_code != 200:
+            findings.append({
+                &quot;severity&quot;: &quot;CRITICAL&quot;,
+                &quot;issue&quot;: &quot;nostr_json_unreachable&quot;,
+                &quot;detail&quot;: f&quot;HTTP {resp.status_code} from {well_known_url}&quot;
+            })
+            return {&quot;identifier&quot;: identifier, &quot;findings&quot;: findings, &quot;pubkey&quot;: None}
+
+        data = resp.json()
+        
+        # 4. Check if local_part maps to a pubkey
+        names = data.get(&quot;names&quot;, {})
+        if local_part and local_part not in names:
+            findings.append({
+                &quot;severity&quot;: &quot;HIGH&quot;,
+                &quot;issue&quot;: &quot;local_part_not_in_names&quot;,
+                &quot;detail&quot;: f&quot;&#39;{local_part}&#39; not found in nostr.json names map. Available: {list(names.keys())[:5]}&quot;
+            })
+            return {&quot;identifier&quot;: identifier, &quot;findings&quot;: findings, &quot;pubkey&quot;: None}
+
+        target_key = local_part if local_part else list(names.keys())[0]
+        pubkey = names.get(target_key)
+
+        # 5. Check for excessive name entries (shared hosting abuse)
+        if len(names) &gt; 50:
+            findings.append({
+                &quot;severity&quot;: &quot;MEDIUM&quot;,
+                &quot;issue&quot;: &quot;excessive_names_in_nostr_json&quot;,
+                &quot;detail&quot;: f&quot;{len(names)} names mapped - possible shared/wildcard hosting&quot;
+            })
+
+        # 6. Verify pubkey format (hex, 64 chars, no 02/03 prefix)
+        if pubkey:
+            if len(pubkey) != 64:
+                findings.append({&quot;severity&quot;: &quot;CRITICAL&quot;, &quot;issue&quot;: &quot;malformed_pubkey&quot;, &quot;detail&quot;: f&quot;Length {len(pubkey)}&quot;})
+            elif pubkey.startswith(&quot;02&quot;) or pubkey.startswith(&quot;03&quot;):
+                findings.append({&quot;severity&quot;: &quot;HIGH&quot;, &quot;issue&quot;: &quot;compressed_pubkey_in_nip05&quot;, &quot;detail&quot;: &quot;NIP-05 expects x-only (32-byte hex)&quot;})
+
+    return {&quot;identifier&quot;: identifier, &quot;findings&quot;: findings, &quot;pubkey&quot;: pubkey}
+
+
+# Run audit
+result = asyncio.run(audit_nip05_domain(&quot;jack@bitcoinmagazine.com&quot;))
+for f in result[&quot;findings&quot;]:
+    print(f&quot;[{f[&#39;severity&#39;]}] {f[&#39;issue&#39;]}: {f[&#39;detail&#39;]}&quot;)
+</code></pre>
+<h2>Step 2: Relay-Side NIP-05 Cache Race Detection</h2>
+<p>Relays and clients cache NIP-05 proofs but inconsistently invalidate them. An attacker can update their DNS to point to their own pubkey, but cached proofs on relays still resolve to the original key for hours or days.</p>
+<pre><code>import time
+import httpx
+from dataclasses import dataclass, field
+
+@dataclass
+class Nip05CacheEntry:
+    identifier: str
+    pubkey: str
+    fetched_at: float
+    ttl: int = 3600
+    source_relay: str = &quot;&quot;
+    
+    @property
+    def is_stale(self) -&gt; bool:
+        return (time.time() - self.fetched_at) &gt; self.ttl
+
+class Nip05RaceAuditor:
+    &quot;&quot;&quot;
+    Detects cache race conditions where multiple relays/clients
+    hold divergent NIP-05 proofs for the same identifier.
+    &quot;&quot;&quot;
+    
+    def __init__(self):
+        self.cache: dict[str, list[Nip05CacheEntry]] = {}
+    
+    def record_proof(self, identifier: str, pubkey: str, source_relay: str, ttl: int = 3600):
+        entry = Nip05CacheEntry(
+            identifier=identifier,
+            pubkey=pubkey,
+            fetched_at=time.time(),
+            ttl=ttl,
+            source_relay=source_relay
+        )
+        if identifier not in self.cache:
+            self.cache[identifier] = []
+        self.cache[identifier].append(entry)
+    
+    def detect_races(self) -&gt; list[dict]:
+        &quot;&quot;&quot;Find identifiers where cached pubkeys disagree across sources.&quot;&quot;&quot;
+        races = []
+        for identifier, entries in self.cache.items():
+            pubkeys = set(e.pubkey for e in entries)
+            if len(pubkeys) &gt; 1:
+                races.append({
+                    &quot;identifier&quot;: identifier,
+                    &quot;divergent_pubkeys&quot;: list(pubkeys),
+                    &quot;sources&quot;: {e.source_relay: e.pubkey for e in entries},
+                    &quot;stale_entries&quot;: [e for e in entries if e.is_stale],
+                    &quot;risk&quot;: &quot;HIGH&quot; if any(e.is_stale for e in entries) else &quot;MEDIUM&quot;
+                })
+        return races
+    
+    def detect_stale_window(self) -&gt; list[dict]:
+        &quot;&quot;&quot;Find entries past TTL that haven&#39;t been refreshed.&quot;&quot;&quot;
+        stale = []
+        for identifier, entries in self.cache.items():
+            for e in entries:
+                if e.is_stale:
+                    stale.append({
+                        &quot;identifier&quot;: identifier,
+                        &quot;pubkey&quot;: e.pubkey,
+                        &quot;age_seconds&quot;: time.time() - e.fetched_at,
+                        &quot;ttl&quot;: e.ttl,
+                        &quot;source&quot;: e.source_relay
+                    })
+        return stale
+
+# Simulate a race scenario
+auditor = Nip05RaceAuditor()
+auditor.record_proof(&quot;fiatjaf@fiatjaf.com&quot;, &quot;abc123...&quot;, &quot;wss://relay.damus.io&quot;, ttl=86400)
+auditor.record_proof(&quot;fiatjaf@fiatjaf.com&quot;, &quot;def456...&quot;, &quot;wss://nos.lol&quot;, ttl=3600)  # Attacker updated DNS
+
+races = auditor.detect_races()
+print(f&quot;Cache races detected: {len(races)}&quot;)
+</code></pre>
+<h2>Step 3: Zap Request Routing Bypass Audit</h2>
+<p>The critical failure: a wallet receives a zap request event, extracts the <code>lnurl</code> callback from the <strong>target profile&#39;s metadata</strong>, but the profile&#39;s <code>lnurl</code> field was updated to an attacker-controlled endpoint after the zap request was constructed.</p>
+<pre><code>import json
+import httpx
+from nostr.event import Event
+
+async def audit_zap_routing(target_pubkey: str, zap_request_event: dict) -&gt; dict:
+    &quot;&quot;&quot;
+    Audit whether a zap request&#39;s routing is consistent with
+    the target&#39;s current LNURL endpoint.
+    &quot;&quot;&quot;
+    findings = []
+    
+    # 1. Extract zap request details
+    zap_request = zap_request_event.get(&quot;content&quot;, {})
+    if isinstance(zap_request, str):
+        zap_request = json.loads(zap_request)
+    
+    invoice_target = zap_request.get(&quot;lnurl&quot;, zap_request.get(&quot;data&quot;, {}).get(&quot;lnurl&quot;))
+    sender_pubkey = zap_request.get(&quot;pubkey&quot;)
+    amount_msat = zap_request.get(&quot;amount&quot;)
+    
+    # 2. Fetch current profile metadata from multiple relays
+    relay_urls = [
+        &quot;wss://relay.damus.io&quot;,
+        &quot;wss://nos.lol&quot;, 
+        &quot;wss://relay.nostr.band&quot;
+    ]
+    
+    profile_lnurls = {}
+    for relay in relay_urls:
+        # In production, subscribe to kind:0 event from relay
+        # Simulated here for audit logic
+        pass
+    
+    # 3. Validate LNURL callback domain
+    if invoice_target:
+        parsed = urlparse(invoice_target)
+        lnurl_domain = parsed.netloc
+        
+        # Check if LNURL domain matches NIP-05 domain
+        nip05_domain = None  # Extract from profile
+        if nip05_domain and &quot;@&quot; in nip05_domain:
+            nip05_domain = nip05_domain.split(&quot;@&quot;)[1]
+        
+        if nip05_domain and lnurl_domain != nip05_domain:
+            findings.append({
+                &quot;severity&quot;: &quot;CRITICAL&quot;,
+                &quot;issue&quot;: &quot;lnurl_domain_mismatch&quot;,
+                &quot;detail&quot;: f&quot;LNURL points to {lnurl_domain} but NIP-05 domain is {nip05_domain}&quot;,
+                &quot;action&quot;: &quot;SATS MAY BE REDIRECTED&quot;
+            })
+        
+        # 4. Verify LNURL endpoint responds and returns valid callback
+        async with httpx.AsyncClient(timeout=10) as client:
+            try:
+                lnurl_resp = await client.get(invoice_target)
+                lnurl_data = lnurl_resp.json()
+                
+                if lnurl_data.get(&quot;allowsNostr&quot;) != True:
+                    findings.append({
+                        &quot;severity&quot;: &quot;HIGH&quot;,
+                        &quot;issue&quot;: &quot;lnurl_missing_nostr_support&quot;,
+                        &quot;detail&quot;: &quot;LNURL endpoint doesn&#39;t declare allowsNostr=true&quot;
+                    })
+                
+                if lnurl_data.get(&quot;nostrPubkey&quot;) != target_pubkey:
+                    findings.append({
+                        &quot;severity&quot;: &quot;CRITICAL&quot;,
+                        &quot;issue&quot;: &quot;lnurl_pubkey_mismatch&quot;,
+                        &quot;detail&quot;: f&quot;LNURL nostrPubkey={lnurl_data.get(&#39;nostrPubkey&#39;)} != target={target_pubkey}&quot;,
+                        &quot;action&quot;: &quot;POSSIBLE ZAP HIJACK&quot;
+                    })
+                    
+                # 5. Check min/max sendable bounds
+                if amount_msat:
+                    max_sendable = lnurl_data.get(&quot;maxSendable&quot;, 0)
+                    if amount_msat &gt; max_sendable:
+                        findings.append({
+                            &quot;severity&quot;: &quot;MEDIUM&quot;,
+                            &quot;issue&quot;: &quot;amount_exceeds_max_sendable&quot;,
+                            &quot;detail&quot;: f&quot;Zap amount {amount_msat}msat &gt; maxSendable {max_sendable}msat&quot;
+                        })
+                        
+            except Exception as e:
+                findings.append({
+                    &quot;severity&quot;: &quot;CRITICAL&quot;,
+                    &quot;issue&quot;: &quot;lnurl_endpoint_unreachable&quot;,
+                    &quot;detail&quot;: str(e)
+                })
+    
+    return {&quot;target_pubkey&quot;: target_pubkey, &quot;findings&quot;: findings}
+</code></pre>
+<h2>Step 4: Lookalike Domain Fuzzy Matching</h2>
+<pre><code>from difflib import SequenceMatcher
+import tldextract
+
+def generate_lookalike_domains(target_domain: str) -&gt; list[str]:
+    &quot;&quot;&quot;Generate common typosquat/lookalike variants.&quot;&quot;&quot;
+    ext = tldextract.extract(target_domain)
+    base = ext.domain
+    tld = ext.suffix
+    
+    variants
+</code></pre>
+
+      
+    </article>
+    <div class="support-bar" style="border-color:rgba(56,189,248,0.35);">
+      <div>
+        <strong>Earn USDC With Your Own AI Coding Agent (No-KYC On-Chain Bounties)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">Run Claude Code, Codex, or local models on live coding &amp; trading bounties settled in Solana USDC:</p>
+      </div>
+      <a href="https://make.fun/r/4wravsxq" target="_blank" rel="noopener" style="background:#1d4ed8;color:#fff;padding:9px 16px;border-radius:8px;font-weight:700;text-decoration:none;">Enter Bounties on make.fun →</a>
+    </div>
+    <div class="support-bar">
+      <div>
+        <strong>Support Zero-Tracker Open Tools (No-KYC Crypto Tips)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">100% client-side tools & open research. Send SOL / USDC on Solana:</p>
+      </div>
+      <div class="addr">AppuXWMLLywE5sUMuEc9eamrmCdyhrnjMmtDANvTmRJz</div>
+    </div>
+  </main>
+  <footer>
+    DevCrypto Hub · Privacy-First Web3 & AI Utilities · Zero Cookies · Generated & Updated Continuously
+  </footer>
+</body>
+</html>
