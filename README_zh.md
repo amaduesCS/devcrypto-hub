@@ -4,7 +4,7 @@
 
 在线站点：**https://shah-limon.github.io/devcrypto-hub/** ｜ RSS：**https://shah-limon.github.io/devcrypto-hub/feed.xml** ｜ AI 索引：**https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **765 款免费开发/链上/AI 计算器**、**973 篇实战安全与无 KYC 变现蓝图**，以及 **33 套免版权游戏音乐与音效包**。
+> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **765 款免费开发/链上/AI 计算器**、**974 篇实战安全与无 KYC 变现蓝图**，以及 **33 套免版权游戏音乐与音效包**。
 
 ## 免费在线工具（已上线 765 款）
 | 工具名称 | 分类 | 在线直达 |
@@ -775,7 +775,7 @@
 | **AI Agent Memory Graph Visualizer** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/agent-memory-visualizer.html) |
 | **AI Agent Capability Matcher - Find Compatible Agent Pairs** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/agent-capability-matcher.html) |
 
-## 深度安全研究与 AI 自动化变现蓝图（已发布 973 篇）
+## 深度安全研究与 AI 自动化变现蓝图（已发布 974 篇）
 - **[Zero-KYC GitHub Bounty Winning Playbook: From Discovery to Payout](https://shah-limon.github.io/devcrypto-hub/articles/zero-kyc-github-bounty-winning-playbook-2026.html)** (`Monetization`) — Automate GitHub bounty discovery, scoring, claiming, PR delivery, and Permit2 payouts on Ubiquity/Opire — zero KYC, $0 startup, 3% end-to-end conversion.
 - **[Zero-KYC GitHub Bounty Winning Playbook 2026 (Updated)](https://shah-limon.github.io/devcrypto-hub/articles/zero-kyc-github-bounty-winning-playbook-2026-upd.html)** (`Monetization`) — Step-by-step guide to claim UbiquityOS and other on-chain USD bounties via Permit2, including PR templates, time-boxing, and payout verification.
 - **[Zero-KYC GitHub Bounty PR Execution Playbook: From Scan to Permit2 Claim in 4 Hours](https://shah-limon.github.io/devcrypto-hub/articles/zero-kyc-bounty-pr-execution-playbook-2026.html)** (`Monetization`) — Code-rich walkthrough: (1) filter issues by 'Price: X USD' + 'Time: <1 Day' + unassigned via GitHub API query, (2) clone + reproduce + minimal diff, (3) PR template with issue link and test evidence, (4) Permit2 on-chain claim flow with exact contract calls and gas estimates, (5) dedup cache to avoid rescanning same 16 bounties. Include runnable script snippets for scan, rank, and claim.
