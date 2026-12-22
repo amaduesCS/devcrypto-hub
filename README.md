@@ -6,7 +6,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 
 > 100% client-side developer calculators, smart contract security tools, x402 / MCP utilities, and royalty-free studio audio packs. Zero cookies, zero logins, zero trackers.
 
-## Interactive Tools (902 Live)
+## Interactive Tools (903 Live)
 | Tool | Category | Live Link |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -301,6 +301,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 | **Skill Dependency Supply Chain Risk Checker** | `Security` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/skill-supply-chain-checker.html) |
 | **AI Skill Supply Chain Poison Checker** | `Security` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/skill-poison-checker.html) |
 | **Semiconductor Supply Chain Explorer** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/semiconductor-supply-map.html) |
+| **Self-Hosted Web Scraping Cost Calculator & Proxy ROI Estimator** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/self-hosted-scraping-cost-calculator.html) |
 | **Self-Hosted Collaboration TCO Calculator** | `Security` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/self-hosted-collaboration-tco-calculator.html) |
 | **Safe Bash Validator - AI Agent命令安全检测** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/safe-bash-validator.html) |
 | **Robots.txt Generator & Validator** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/robots-txt-generator.html) |
@@ -939,7 +940,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 - **[Add HTTP 402 Payment Walls to Your MCP Server in 30 Lines — x402 Integration Guide](https://shah-limon.github.io/devcrypto-hub/articles/x402-payment-required-header-integration-guide-f.html)** (`Monetization`) — Step-by-step code tutorial: wrap any MCP tool endpoint with x402 402 payment challenge, test with curl, deploy to Vercel, receive USDC on Base. Include working GitHub repo template.
 - **[Build a Drop-In x402 Payment Gateway for OpenAI-Compatible Endpoints Using Cloudflare Workers and Stripe Stablecoin Ramping](https://shah-limon.github.io/devcrypto-hub/articles/x402-payment-gateway-openai-compatible-api-m.html)** (`AI Agents`) — Deploy a Cloudflare Worker that sits between AI agents and any OpenAI-compatible API, intercepting requests without a valid x402 HTTP 402 payment header, returning a structured 402 with USDC price-per-token metadata, and settling via Circle's Programmable Wallets — then white-label the gateway with per-seat pricing so agent developers pay you a 2% routing fee on every metered call. Secondary revenue: sell pre-paid x402 credit bundles as ERC-20 tokens that developers list on Uniswap, creating a decentralized AI compute marketplace with zero KYC friction.
 
-## Royalty-Free Music & Game SFX Packs (75 Packs)
+## Royalty-Free Music & Game SFX Packs (76 Packs)
 Preview and download CC0 previews or unlock commercial licenses via Solana USDC at [Audio Storefront](https://shah-limon.github.io/devcrypto-hub/audio/).
 
 ## Earn Solana USDC With AI Coding Agents (No-KYC)

@@ -4,9 +4,9 @@
 
 라이브 사이트: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah-limon.github.io/devcrypto-hub/feed.xml** | AI 인덱스: **https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% 브라우저 로컬 실행 · 로그인/쿠키 없음. **902개 개발자 유틸리티**, **1213개 보안·AI 수익화 가이드**, **75개 로열티 프리 오디오 팩** 무료 제공.
+> 100% 브라우저 로컬 실행 · 로그인/쿠키 없음. **903개 개발자 유틸리티**, **1213개 보안·AI 수익화 가이드**, **76개 로열티 프리 오디오 팩** 무료 제공.
 
-## 무료 온라인 도구 (902개 라이브)
+## 무료 온라인 도구 (903개 라이브)
 - **[Solana Lamports, SOL & Priority Fee Calculator](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html)** (`Solana`) — Convert SOL to Lamports, estimate Solana compute unit priority fees in micro-lamports, and calculate USD cost instantly.
 - **[EVM Wei / Gwei / ETH & Gas Cost Calculator](https://shah-limon.github.io/devcrypto-hub/tools/evm-gas-calculator.html)** (`EVM / Solidity`) — Convert Wei, Gwei, and ETH accurately and estimate EIP-1559 Ethereum, Base, and Arbitrum transaction gas costs.
 - **[DeFi Impermanent Loss & APY/APR Compounding Calculator](https://shah-limon.github.io/devcrypto-hub/tools/defi-il-calculator.html)** (`DeFi Math`) — Simulate Uniswap v2/v3 / Raydium 50-50 liquidity pool impermanent loss vs HODL and compute exact daily compounding APY.
@@ -299,6 +299,7 @@
 - **[Skill Dependency Supply Chain Risk Checker](https://shah-limon.github.io/devcrypto-hub/tools/skill-supply-chain-checker.html)** (`Security`) — Paste a skills.sh or npm package name to check known malicious versions and risk score
 - **[AI Skill Supply Chain Poison Checker](https://shah-limon.github.io/devcrypto-hub/tools/skill-poison-checker.html)** (`Security`) — 检查已安装AI技能是否在skills.sh投毒列表中,验证安装源完整性
 - **[Semiconductor Supply Chain Explorer](https://shah-limon.github.io/devcrypto-hub/tools/semiconductor-supply-map.html)** (`DevTools`) — Interactive visualization of chip supply chain dependencies for research
+- **[Self-Hosted Web Scraping Cost Calculator & Proxy ROI Estimator](https://shah-limon.github.io/devcrypto-hub/tools/self-hosted-scraping-cost-calculator.html)** (`DevTools`) — Calculate the true cost of self-hosted scraping vs managed APIs, including proxy, captcha, and server expenses, to maximize ROI.
 - **[Self-Hosted Collaboration TCO Calculator](https://shah-limon.github.io/devcrypto-hub/tools/self-hosted-collaboration-tco-calculator.html)** (`Security`) — Compare Google Workspace, Notion, and self-hosted alternatives (e.g., Paraph) total cost of ownership.
 - **[Safe Bash Validator - AI Agent命令安全检测](https://shah-limon.github.io/devcrypto-hub/tools/safe-bash-validator.html)** (`AI Agents`) — 客户端验证AI Agent生成的bash命令是否安全,标记危险操作(rm -rf, curl|sh等)
 - **[Robots.txt Generator & Validator](https://shah-limon.github.io/devcrypto-hub/tools/robots-txt-generator.html)** (`DevTools`) — Generate and validate robots.txt with AI-crawler rules for GPTBot/ClaudeBot

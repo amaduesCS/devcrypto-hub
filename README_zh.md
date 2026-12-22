@@ -4,9 +4,9 @@
 
 在线站点：**https://shah-limon.github.io/devcrypto-hub/** ｜ RSS：**https://shah-limon.github.io/devcrypto-hub/feed.xml** ｜ AI 索引：**https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **902 款免费开发/链上/AI 计算器**、**1213 篇实战安全与无 KYC 变现蓝图**，以及 **75 套免版权游戏音乐与音效包**。
+> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **903 款免费开发/链上/AI 计算器**、**1213 篇实战安全与无 KYC 变现蓝图**，以及 **76 套免版权游戏音乐与音效包**。
 
-## 免费在线工具（已上线 902 款）
+## 免费在线工具（已上线 903 款）
 | 工具名称 | 分类 | 在线直达 |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -301,6 +301,7 @@
 | **Skill Dependency Supply Chain Risk Checker** | `Security` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/skill-supply-chain-checker.html) |
 | **AI Skill Supply Chain Poison Checker** | `Security` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/skill-poison-checker.html) |
 | **Semiconductor Supply Chain Explorer** | `DevTools` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/semiconductor-supply-map.html) |
+| **Self-Hosted Web Scraping Cost Calculator & Proxy ROI Estimator** | `DevTools` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/self-hosted-scraping-cost-calculator.html) |
 | **Self-Hosted Collaboration TCO Calculator** | `Security` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/self-hosted-collaboration-tco-calculator.html) |
 | **Safe Bash Validator - AI Agent命令安全检测** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/safe-bash-validator.html) |
 | **Robots.txt Generator & Validator** | `DevTools` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/robots-txt-generator.html) |
@@ -939,7 +940,7 @@
 - **[Add HTTP 402 Payment Walls to Your MCP Server in 30 Lines — x402 Integration Guide](https://shah-limon.github.io/devcrypto-hub/articles/x402-payment-required-header-integration-guide-f.html)** (`Monetization`) — Step-by-step code tutorial: wrap any MCP tool endpoint with x402 402 payment challenge, test with curl, deploy to Vercel, receive USDC on Base. Include working GitHub repo template.
 - **[Build a Drop-In x402 Payment Gateway for OpenAI-Compatible Endpoints Using Cloudflare Workers and Stripe Stablecoin Ramping](https://shah-limon.github.io/devcrypto-hub/articles/x402-payment-gateway-openai-compatible-api-m.html)** (`AI Agents`) — Deploy a Cloudflare Worker that sits between AI agents and any OpenAI-compatible API, intercepting requests without a valid x402 HTTP 402 payment header, returning a structured 402 with USDC price-per-token metadata, and settling via Circle's Programmable Wallets — then white-label the gateway with per-seat pricing so agent developers pay you a 2% routing fee on every metered call. Secondary revenue: sell pre-paid x402 credit bundles as ERC-20 tokens that developers list on Uniswap, creating a decentralized AI compute marketplace with zero KYC friction.
 
-## 免版权 AI 工作室音频与游戏音效包（75 套）
+## 免版权 AI 工作室音频与游戏音效包（76 套）
 在线试听 CC0 音频或通过 Solana USDC 解锁商业授权：[音频商店 →](https://shah-limon.github.io/devcrypto-hub/audio/)
 
 ## 用 AI 编程 Agent 赚取 Solana USDC（0 KYC 链上悬赏）
