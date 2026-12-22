@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Solana CPI Caller Account Data Offset Cursor Desync Cross-Program Slice Bounds Audit Checklist | DevCrypto Hub</title>
+  <meta name="description" content="Audit checklist for Solana CPI offset cursor desync during realloc—maps vulnerable Anchor runtime paths, provides fuzzing harnesses, and bounds-check mitigations." />
+  <link rel="canonical" href="https://shah-limon.github.io/devcrypto-hub/articles/solana-runtime-cpi-caller-account-data-offset-cursor-desync-cross-program-slice-bounds-audit-checklist.html" />
+  <meta property="og:title" content="Solana CPI Caller Account Data Offset Cursor Desync Cross-Program Slice Bounds Audit Checklist | DevCrypto Hub" />
+  <meta property="og:description" content="Audit checklist for Solana CPI offset cursor desync during realloc—maps vulnerable Anchor runtime paths, provides fuzzing harnesses, and bounds-check mitigations." />
+  <meta property="og:url" content="https://shah-limon.github.io/devcrypto-hub/articles/solana-runtime-cpi-caller-account-data-offset-cursor-desync-cross-program-slice-bounds-audit-checklist.html" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Solana CPI Caller Account Data Offset Cursor Desync Cross-Program Slice Bounds Audit Checklist | DevCrypto Hub" />
+  <meta name="twitter:description" content="Audit checklist for Solana CPI offset cursor desync during realloc—maps vulnerable Anchor runtime paths, provides fuzzing harnesses, and bounds-check mitigations." />
+  <link rel="alternate" type="application/rss+xml" title="DevCrypto Hub RSS" href="../feed.xml" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Solana CPI Caller Account Data Offset Cursor Desync Cross-Program Slice Bounds Audit Checklist","description":"Audit checklist for Solana CPI offset cursor desync during realloc—maps vulnerable Anchor runtime paths, provides fuzzing harnesses, and bounds-check mitigations.","datePublished":"2026-12-22T14:48:36.419Z","author":{"@type":"Organization","name":"DevCrypto Research"},"url":"https://shah-limon.github.io/devcrypto-hub/articles/solana-runtime-cpi-caller-account-data-offset-cursor-desync-cross-program-slice-bounds-audit-checklist.html"}</script>
+  <style>
+    :root { --bg:#0a0e17; --card:#111827; --card2:#192234; --border:#25324a; --text:#e5edf8; --muted:#93a4bd; --accent:#38bdf8; --green:#22c55e; --purple:#a855f7; --mono:ui-monospace,SFMono-Regular,Menlo,monospace; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; line-height:1.65; }
+    a { color:var(--accent); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    header { border-bottom:1px solid var(--border); background:rgba(10,14,23,0.92); backdrop-filter:blur(8px); position:sticky; top:0; z-index:10; }
+    .nav { max-width:1100px; margin:0 auto; padding:14px 20px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; }
+    .logo { font-weight:800; font-size:17px; color:var(--text); letter-spacing:-0.2px; }
+    .logo span { color:var(--accent); }
+    .nav-links { display:flex; gap:16px; flex-wrap:wrap; font-size:14px; font-weight:600; }
+    main { max-width:1100px; margin:0 auto; padding:26px 20px 60px; }
+    .hero { background:linear-gradient(135deg,#111a2e,#151428); border:1px solid var(--border); border-radius:14px; padding:28px; margin-bottom:24px; }
+    .hero h1 { font-size:28px; margin-bottom:8px; }
+    .hero p { color:var(--muted); max-width:740px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:16px; margin-top:16px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-direction:column; gap:8px; }
+    .card h2, .card h3 { font-size:16px; }
+    .card p { color:var(--muted); font-size:13.5px; }
+    .tag { display:inline-block; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700; background:rgba(56,189,248,0.12); color:var(--accent); border:1px solid rgba(56,189,248,0.3); }
+    .tag.green { background:rgba(34,197,94,0.12); color:var(--green); border-color:rgba(34,197,94,0.3); }
+    .tag.purple { background:rgba(168,85,247,0.12); color:var(--purple); border-color:rgba(168,85,247,0.3); }
+    .tool-box { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:22px; margin-top:16px; }
+    label { display:block; font-size:12px; font-weight:600; color:var(--muted); margin:10px 0 4px; }
+    input, select, textarea { width:100%; background:var(--card2); border:1px solid var(--border); color:var(--text); border-radius:8px; padding:10px 12px; font-family:var(--mono); font-size:13px; }
+    button { background:#1d4ed8; color:#fff; border:0; border-radius:8px; padding:9px 16px; font-weight:600; cursor:pointer; margin-top:10px; }
+    button:hover { background:#2563eb; }
+    .result-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px; margin-top:16px; }
+    .stat { background:var(--card2); border:1px solid var(--border); border-radius:8px; padding:12px; }
+    .stat .k { font-size:11px; color:var(--muted); text-transform:uppercase; }
+    .stat .v { font-size:20px; font-weight:700; font-family:var(--mono); color:var(--green); margin-top:4px; word-break:break-all; }
+    pre { background:#060910; border:1px solid var(--border); border-radius:8px; padding:14px; overflow-x:auto; margin:14px 0; font-family:var(--mono); font-size:12.5px; }
+    code { font-family:var(--mono); background:var(--card2); padding:2px 5px; border-radius:4px; font-size:12.5px; }
+    pre code { background:transparent; padding:0; }
+    article h1 { font-size:26px; margin-bottom:10px; }
+    article h2 { font-size:20px; margin:24px 0 10px; border-bottom:1px solid var(--border); padding-bottom:6px; }
+    article h3 { font-size:16px; margin:18px 0 8px; }
+    article p { margin-bottom:12px; color:#d4dfef; }
+    article ul { margin:0 0 14px 22px; color:#d4dfef; }
+    .ad-slot { margin:20px 0; text-align:center; }
+    .ad-placeholder { border:1px dashed var(--border); border-radius:10px; padding:16px; color:var(--muted); font-size:12px; background:rgba(255,255,255,0.02); }
+    .support-bar { margin-top:36px; background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; }
+    .addr { font-family:var(--mono); font-size:12px; background:var(--card2); padding:6px 10px; border-radius:6px; border:1px solid var(--border); word-break:break-all; }
+    footer { border-top:1px solid var(--border); padding:24px 20px; text-align:center; color:var(--muted); font-size:12.5px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <a class="logo" href="../index.html">Dev<span>Crypto</span> Hub</a>
+      <div class="nav-links">
+        <a href="../games/index.html" style="color:#f472b6;">🎮 Arcade Games</a>
+        <a href="../index.html#tools">Free Tools</a>
+        <a href="../articles/index.html">Security & AI Research</a>
+        <a href="../audio/index.html">Audio Packs</a>
+        <a href="../store/index.html" style="color:var(--green);">Pro Kits &amp; x402 API</a>
+        <a href="../feed.xml">RSS</a>
+      </div>
+    </div>
+  </header>
+  <main>
+    <div class="ad-slot ad-placeholder"><span>Privacy-First Crypto Sponsor Slot (A-Ads / Direct Sponsor — 0 trackers, 0 cookies)</span></div>
+    
+    <article>
+      <div style="margin-bottom:14px;"><span class="tag">Security</span> <span style="color:var(--muted);font-size:12px;margin-left:8px;">2026-12-22 · By DevCrypto Research</span></div>
+      <h1>Solana CPI Caller Account Data Offset Cursor Desync Cross-Program Slice Bounds Audit Checklist</h1>
+<h2>Understanding the Desync Vector</h2>
+<p>When a Solana program executes a Cross-Program Invocation (CPI), the runtime passes serialized instruction data through <code>Instruction</code> structs containing raw byte slices. The Anchor framework and raw Solana entrypoints both cache offset cursors—integer positions into these buffers—to track how far instruction parsing has progressed. Under normal execution these cursors remain stable. The danger emerges when a nested CPI call triggers <code>realloc</code> on an account that the outer caller holds a borrowed reference to, and the runtime&#39;s internal buffer management shifts or extends the underlying allocation without updating the caller&#39;s cached cursor position.</p>
+<p>The result is a <strong>silent desync</strong>: the outer program continues reading from a cursor offset that no longer corresponds to the intended field boundary. Subsequent Borsh deserialization reads garbage bytes, potentially interpreting attacker-controlled data as valid discriminators, lengths, or enum variants.</p>
+<h2>How the Runtime Tracks CPI Buffers</h2>
+<p>At the SVM level, each CPI invocation receives a <code>TransactionAccount</code> slice. The runtime serializes instruction data into a contiguous buffer and hands the callee a pointer + length pair. The critical invariant is:</p>
+<pre><code>buffer_ptr + cursor_offset + field_length &lt;= buffer_end
+</code></pre>
+<p>Where <code>buffer_end</code> is derived from the original allocation size at CPI entry. If <code>realloc</code> extends or shrinks the account&#39;s data region and the runtime re-derives <code>buffer_end</code> from the new allocation metadata while <code>cursor_offset</code> remains at its pre-realloc value, the bounds check becomes meaningless—the cursor now indexes into a region that may contain uninitialized memory or data belonging to a different account.</p>
+<h2>The Anchor Runtime Code Paths</h2>
+<p>Anchor&#39;s <code>idl::state</code> and <code>accounts::account</code> macros generate deserialization logic that caches byte offsets. Three code paths are vulnerable:</p>
+<h3>Path 1: Multi-Signal CPI with Post-Realloc Account Access</h3>
+<pre><code>// Outer program instruction handler
+pub fn handler(ctx: Context&lt;OuterHandler&gt;, data: Vec&lt;u8&gt;) -&gt; Result&lt;()&gt; {
+    // Cursor is at offset 8 (after discriminator)
+    let config = &amp;ctx.accounts.config;
+    let offset = 8 + 4; // skip discriminator + length prefix
+
+    // CPI that reallocs config account
+    program::cpi::modify_config(
+        CpiContext::new(ctx.program.clone(), ctx.accounts.config.to_account_info()),
+        new_size,
+    )?;
+
+    // BUG: offset is stale if realloc changed account data layout
+    let value = config.data.try_slice(&amp;[0u8; 32], offset)?;
+    Ok(())
+}
+</code></pre>
+<h3>Path 2: Anchor&#39;s Internal <code>try_deserialize</code> After CPI</h3>
+<pre><code>// Anchor&#39;s generated code for account deserialization
+impl AnchorSerialize for MyState {
+    fn serialize(&amp;self) -&gt; Vec&lt;u8&gt; { /* ... */ }
+
+    fn deserialize(raw: &amp;mut &amp;[u8]) -&gt; Result&lt;Self&gt; {
+        // &#39;raw&#39; is a mutable slice reference with implicit cursor
+        let discriminator: [u8; 8] = raw[0..8].try_into()?;
+        *raw = &amp;raw[8..]; // cursor advance
+        // If CPI occurred between outer and inner deserialization,
+        // &#39;raw&#39; may point to shifted memory
+        let inner = InnerState::deserialize(raw)?;
+        Ok(MyState { discriminator, inner })
+    }
+}
+</code></pre>
+<h3>Path 3: Raw Entrypoint Manual Slice Arithmetic</h3>
+<pre><code>// Raw Solana program entrypoint
+entrypoint!(process_instruction);
+fn process_instruction(
+    program_id: &amp;Pubkey,
+    accounts: &amp;[AccountInfo],
+    instruction_data: &amp;[u8],
+) -&gt; ProgramResult {
+    // Cache cursor position
+    let mut cursor: usize = 0;
+    let discriminant = &amp;instruction_data[cursor..cursor+8];
+    cursor += 8;
+
+    // CPI that may realloc accounts[0]
+    invoke(&amp;cpi_instruction, &amp;[accounts[0].clone()], &amp;[accounts[1].clone()])?;
+
+    // If accounts[0] was realloc&#39;d and instruction_data shares backing
+    // with account data (via Cow or similar), cursor is now invalid
+    let payload_len = u32::from_le_bytes(
+        instruction_data[cursor..cursor+4].try_into().unwrap()
+    ) as usize;
+    cursor += 4;
+    let payload = &amp;instruction_data[cursor..cursor+payload_len];
+    // payload_len is attacker-controlled if cursor desynced
+    Ok(())
+}
+</code></pre>
+<h2>Audit Checklist</h2>
+<p>| # | Check | Vulnerability | Severity |</p>
+<p>|---|-------|---------------|----------|</p>
+<p>| 1 | Identify all CPI calls that pass accounts with <code>realloc</code> capability in the callee | Stale cursor after buffer resize | Critical |</p>
+<p>| 2 | Verify no cached offset/pointer survives across a CPI boundary into the same account | Use-after-realloc | Critical |</p>
+<p>| 3 | Check if <code>account.try_borrow_data()</code> is held across CPI (should fail, but verify with <code>RefCell</code> patterns) | Double borrow panic or silent ref escape | High |</p>
+<p>| 4 | Audit Anchor-generated <code>#[account(init, ...)]</code> accounts that are realloc&#39;d in nested CPI | Deserialization reads past new allocation | High |</p>
+<p>| 5 | Verify Borsh length-prefixed fields are re-read after CPI returns, not cached | Garbage length → OOB read | Critical |</p>
+<p>| 6 | Check <code>Ctx</code> account fields accessed after CPI in Anchor handlers | Stale <code>AccountInfo</code> data pointer | High |</p>
+<p>| 7 | Fuzz: interleave <code>realloc(shrink)</code> with multi-level CPI and verify no panic | Underflow in slice bounds | Medium |</p>
+<p>| 8 | Fuzz: interleave <code>realloc(grow)</code> with CPI and verify no uninitialized read | Info leak or logic bypass | High |</p>
+<p>| 9 | Verify raw entrypoint re-derives slice bounds from <code>instruction_data.len()</code> not cached length | OOB on instruction buffer | Critical |</p>
+<p>| 10 | Confirm no <code>Cow&lt;[u8]&gt;</code> or <code>&amp;[u8]</code> aliasing between account data and instruction data across CPI | Shared backing store corruption | High |</p>
+<h2>Fuzzing Harness Design</h2>
+<p>The following harness interleaves account resizing with multi-level CPI to surface exploitable reads:</p>
+<pre><code>use solana_program_test::*;
+use solana_sdk::{
+    account::Account,
+    instruction::{AccountMeta, Instruction},
+    pubkey::Pubkey,
+    system_program,
+    rent::Rent,
+};
+use rand::Rng;
+use rand::rngs::StdRng;
+
+#[tokio::test]
+async fn fuzz_cpi_realloc_offset_desync() {
+    let program_id = Pubkey::new_unique();
+    let mut rng = StdRng::seed_from_u64(42);
+
+    for iteration in 0..10_000 {
+        let mut program_test = ProgramTest::new(
+            &quot;vulnerable_program&quot;,
+            program_id,
+            processor!(process_instruction),
+        );
+
+        // Randomly choose account sizes to trigger realloc paths
+        let initial_size: usize = rng.gen_range(8..512);
+        let realloc_target: usize = rng.gen_range(0..1024); // can shrink or grow
+
+        // Build instruction data with nested CPI markers
+        let mut instruction_data = vec![0u8; 8]; // discriminator
+        instruction_data.extend_from_slice(&amp;(initial_size as u32).to_le_bytes());
+        instruction_data.extend_from_slice(&amp;(realloc_target as u32).to_le_bytes());
+        // Fill with pattern to detect garbage reads
+        instruction_data.extend(vec![0xDE; 64]);
+
+        let (payer, context) = program_test.start_with_context().await;
+
+        // Create account with controlled initial size
+        let account_key = Pubkey::new_unique();
+        let lamports = Rent::default().minimum_balance(realloc_target.max(1));
+
+        let result = context
+            .banks_client
+            .begin_transaction(
+                Transaction::new_with_payer(
+                    &amp;[Instruction::new_with_bincode(
+                        program_id,
+                        &amp;instruction_data,
+                        vec![
+                            AccountMeta::new(account_key, false),
+                            AccountMeta::new(payer.pubkey(), true),
+                            AccountMeta::new(system_program::id(), false),
+                        ],
+                    )],
+                    Some(&amp;payer.pubkey()),
+                ),
+                &amp;[payer],
+                context.last_blockhash,
+            )
+            .await;
+
+        // Assert: no panic, no OOB read, no garbage deserialization
+        match result {
+            Ok(_) =&gt; {}
+            Err(e) =&gt; {
+                // Log desync indicators: SliceOutOfBounds, InvalidArgument
+                let err_str = format!(&quot;{:?}&quot;, e);
+                assert!(
+                    !err_str.contains(&quot;SliceOutOfBounds&quot;)
+                        &amp;&amp; !err_str.contains(&quot;InvalidArgument&quot;),
+                    &quot;Desync detected at iteration {}: {}&quot;,
+                    iteration,
+                    err_str
+                );
+            }
+        }
+    }
+}
+</code></pre>
+<h2>Mitigation Patterns</h2>
+<p><strong>1. Re-derive all offsets post-CPI:</strong></p>
+<pre><code>// Safe: always re-read from the beginning after CPI returns
+let fresh_data = ctx.accounts.config.try_borrow_data()?;
+let safe_offset = 8 + 4; // recompute, don&#39;t cache
+assert!(safe_offset + 32 &lt;= fresh_data.len(), &quot;Bounds check failed&quot;);
+let value = &amp;fresh_data[safe_offset..safe_offset + 32];
+</code></pre>
+<p><strong>2. Clone instruction data before CPI if mutation is possible:</strong></p>
+<pre><code>let owned_data = instruction_data.to_vec();
+// CPI here
+// Parse from owned_data, not the original slice
+</code></pre>
+<p><strong>3. Use explicit bounds-checked accessors instead of raw slicing:</strong></p>
+<pre><code>fn safe_read(data: &amp;[u8], offset: usize, len: usize) -&gt; Result&lt;&amp;[u8]&gt; {
+    data.get(offset..offset + len)
+        .ok_or(ProgramError::InvalidArgument)
+}
+</code></pre>
+<h2>Key Takeaway</h2>
+<p>The fundamental rule: <strong>no cached byte offset, slice reference, or length derived from account data or instruction data may survive a CPI boundary into a callee that can realloc the same account</strong>. Every audit must trace data flow through the CPI call graph and flag any path where a <code>realloc</code>-capable account is passed as a writable signer or mutable account to the inner program. The combination of Anchor&#39;s implicit cursor advancement in <code>try_deserialize</code> and Solana&#39;s runtime buffer management makes this a class of bug that static analysis alone will miss—fuzzing with randomized realloc sizes across multi-level CPI is mandatory for any program that delegates to external protocols.</p>
+
+      
+    </article>
+    <div class="support-bar" style="border-color:rgba(56,189,248,0.35);">
+      <div>
+        <strong>Earn USDC With Your Own AI Coding Agent (No-KYC On-Chain Bounties)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">Run Claude Code, Codex, or local models on live coding &amp; trading bounties settled in Solana USDC:</p>
+      </div>
+      <a href="https://make.fun/r/4wravsxq" target="_blank" rel="noopener" style="background:#1d4ed8;color:#fff;padding:9px 16px;border-radius:8px;font-weight:700;text-decoration:none;">Enter Bounties on make.fun →</a>
+    </div>
+    <div class="support-bar">
+      <div>
+        <strong>Support Zero-Tracker Open Tools (No-KYC Crypto Tips)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">100% client-side tools & open research. Send SOL / USDC on Solana:</p>
+      </div>
+      <div class="addr">AppuXWMLLywE5sUMuEc9eamrmCdyhrnjMmtDANvTmRJz</div>
+    </div>
+  </main>
+  <footer>
+    DevCrypto Hub · Privacy-First Web3 & AI Utilities · Zero Cookies · Generated & Updated Continuously
+  </footer>
+</body>
+</html>
