@@ -4,9 +4,9 @@
 
 在线站点：**https://shah-limon.github.io/devcrypto-hub/** ｜ RSS：**https://shah-limon.github.io/devcrypto-hub/feed.xml** ｜ AI 索引：**https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **521 款免费开发/链上/AI 计算器**、**700 篇实战安全与无 KYC 变现蓝图**，以及 **24 套免版权游戏音乐与音效包**。
+> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **522 款免费开发/链上/AI 计算器**、**700 篇实战安全与无 KYC 变现蓝图**，以及 **24 套免版权游戏音乐与音效包**。
 
-## 免费在线工具（已上线 521 款）
+## 免费在线工具（已上线 522 款）
 | 工具名称 | 分类 | 在线直达 |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -405,6 +405,7 @@
 | **EVM Slippage & Gas Price Transaction Failure Simulator** | `EVM` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/evm-slippage-tx-failure-simulator-gas-price-.html) |
 | **EVM Proxy Storage Slot Collision & Upgrade Safety Calculator** | `EVM` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/evm-proxy-storage-slot-collision-audit-calcu.html) |
 | **Perpetual Funding Rate PnL & Liquidation Calculator** | `DeFi` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/evm-perp-funding-rate-pnl-liquidation-calcul.html) |
+| **Perpetual Funding Rate & PnL Calculator** | `DeFi` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/evm-perp-funding-rate-pnl-liquidation-calcul-ike.html) |
 | **Perpetual Funding Rate to APR Converter** | `DeFi` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/evm-perp-funding-rate-apr-conversion-calcula.html) |
 | **MEV Bundle Profitability Simulator** | `DeFi` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/evm-mev-bundle-profitability-simulator.html) |
 | **EVM MEV Bundle Profit & Break-Even Calculator** | `DeFi` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/evm-mev-builder-bundle-profit-sandwich-backr.html) |
