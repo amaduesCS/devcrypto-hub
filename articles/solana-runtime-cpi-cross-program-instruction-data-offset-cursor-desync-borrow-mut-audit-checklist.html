@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Solana CPI Instruction Data Offset Cursor Desync After Borrow_mut Deserialization Causes Cross-Program Slice Misalignment | DevCrypto Hub</title>
+  <meta name="description" content="Audit Solana CPI instruction data offset desync when Borsh schemas differ between caller and callee, causing silent state corruption across program boundaries." />
+  <link rel="canonical" href="https://shah-limon.github.io/devcrypto-hub/articles/solana-runtime-cpi-cross-program-instruction-data-offset-cursor-desync-borrow-mut-audit-checklist.html" />
+  <meta property="og:title" content="Solana CPI Instruction Data Offset Cursor Desync After Borrow_mut Deserialization Causes Cross-Program Slice Misalignment | DevCrypto Hub" />
+  <meta property="og:description" content="Audit Solana CPI instruction data offset desync when Borsh schemas differ between caller and callee, causing silent state corruption across program boundaries." />
+  <meta property="og:url" content="https://shah-limon.github.io/devcrypto-hub/articles/solana-runtime-cpi-cross-program-instruction-data-offset-cursor-desync-borrow-mut-audit-checklist.html" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Solana CPI Instruction Data Offset Cursor Desync After Borrow_mut Deserialization Causes Cross-Program Slice Misalignment | DevCrypto Hub" />
+  <meta name="twitter:description" content="Audit Solana CPI instruction data offset desync when Borsh schemas differ between caller and callee, causing silent state corruption across program boundaries." />
+  <link rel="alternate" type="application/rss+xml" title="DevCrypto Hub RSS" href="../feed.xml" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Solana CPI Instruction Data Offset Cursor Desync After Borrow_mut Deserialization Causes Cross-Program Slice Misalignment","description":"Audit Solana CPI instruction data offset desync when Borsh schemas differ between caller and callee, causing silent state corruption across program boundaries.","datePublished":"2026-12-22T22:46:46.673Z","author":{"@type":"Organization","name":"DevCrypto Research"},"url":"https://shah-limon.github.io/devcrypto-hub/articles/solana-runtime-cpi-cross-program-instruction-data-offset-cursor-desync-borrow-mut-audit-checklist.html"}</script>
+  <style>
+    :root { --bg:#0a0e17; --card:#111827; --card2:#192234; --border:#25324a; --text:#e5edf8; --muted:#93a4bd; --accent:#38bdf8; --green:#22c55e; --purple:#a855f7; --mono:ui-monospace,SFMono-Regular,Menlo,monospace; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; line-height:1.65; }
+    a { color:var(--accent); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    header { border-bottom:1px solid var(--border); background:rgba(10,14,23,0.92); backdrop-filter:blur(8px); position:sticky; top:0; z-index:10; }
+    .nav { max-width:1100px; margin:0 auto; padding:14px 20px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; }
+    .logo { font-weight:800; font-size:17px; color:var(--text); letter-spacing:-0.2px; }
+    .logo span { color:var(--accent); }
+    .nav-links { display:flex; gap:16px; flex-wrap:wrap; font-size:14px; font-weight:600; }
+    main { max-width:1100px; margin:0 auto; padding:26px 20px 60px; }
+    .hero { background:linear-gradient(135deg,#111a2e,#151428); border:1px solid var(--border); border-radius:14px; padding:28px; margin-bottom:24px; }
+    .hero h1 { font-size:28px; margin-bottom:8px; }
+    .hero p { color:var(--muted); max-width:740px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:16px; margin-top:16px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-direction:column; gap:8px; }
+    .card h2, .card h3 { font-size:16px; }
+    .card p { color:var(--muted); font-size:13.5px; }
+    .tag { display:inline-block; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700; background:rgba(56,189,248,0.12); color:var(--accent); border:1px solid rgba(56,189,248,0.3); }
+    .tag.green { background:rgba(34,197,94,0.12); color:var(--green); border-color:rgba(34,197,94,0.3); }
+    .tag.purple { background:rgba(168,85,247,0.12); color:var(--purple); border-color:rgba(168,85,247,0.3); }
+    .tool-box { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:22px; margin-top:16px; }
+    label { display:block; font-size:12px; font-weight:600; color:var(--muted); margin:10px 0 4px; }
+    input, select, textarea { width:100%; background:var(--card2); border:1px solid var(--border); color:var(--text); border-radius:8px; padding:10px 12px; font-family:var(--mono); font-size:13px; }
+    button { background:#1d4ed8; color:#fff; border:0; border-radius:8px; padding:9px 16px; font-weight:600; cursor:pointer; margin-top:10px; }
+    button:hover { background:#2563eb; }
+    .result-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px; margin-top:16px; }
+    .stat { background:var(--card2); border:1px solid var(--border); border-radius:8px; padding:12px; }
+    .stat .k { font-size:11px; color:var(--muted); text-transform:uppercase; }
+    .stat .v { font-size:20px; font-weight:700; font-family:var(--mono); color:var(--green); margin-top:4px; word-break:break-all; }
+    pre { background:#060910; border:1px solid var(--border); border-radius:8px; padding:14px; overflow-x:auto; margin:14px 0; font-family:var(--mono); font-size:12.5px; }
+    code { font-family:var(--mono); background:var(--card2); padding:2px 5px; border-radius:4px; font-size:12.5px; }
+    pre code { background:transparent; padding:0; }
+    article h1 { font-size:26px; margin-bottom:10px; }
+    article h2 { font-size:20px; margin:24px 0 10px; border-bottom:1px solid var(--border); padding-bottom:6px; }
+    article h3 { font-size:16px; margin:18px 0 8px; }
+    article p { margin-bottom:12px; color:#d4dfef; }
+    article ul { margin:0 0 14px 22px; color:#d4dfef; }
+    .ad-slot { margin:20px 0; text-align:center; }
+    .ad-placeholder { border:1px dashed var(--border); border-radius:10px; padding:16px; color:var(--muted); font-size:12px; background:rgba(255,255,255,0.02); }
+    .support-bar { margin-top:36px; background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; }
+    .addr { font-family:var(--mono); font-size:12px; background:var(--card2); padding:6px 10px; border-radius:6px; border:1px solid var(--border); word-break:break-all; }
+    footer { border-top:1px solid var(--border); padding:24px 20px; text-align:center; color:var(--muted); font-size:12.5px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <a class="logo" href="../index.html">Dev<span>Crypto</span> Hub</a>
+      <div class="nav-links">
+        <a href="../games/index.html" style="color:#f472b6;">🎮 Arcade Games</a>
+        <a href="../index.html#tools">Free Tools</a>
+        <a href="../articles/index.html">Security & AI Research</a>
+        <a href="../audio/index.html">Audio Packs</a>
+        <a href="../store/index.html" style="color:var(--green);">Pro Kits &amp; x402 API</a>
+        <a href="../feed.xml">RSS</a>
+      </div>
+    </div>
+  </header>
+  <main>
+    <div class="ad-slot ad-placeholder"><span>Privacy-First Crypto Sponsor Slot (A-Ads / Direct Sponsor — 0 trackers, 0 cookies)</span></div>
+    
+    <article>
+      <div style="margin-bottom:14px;"><span class="tag">Security</span> <span style="color:var(--muted);font-size:12px;margin-left:8px;">2026-12-22 · By DevCrypto Research</span></div>
+      <h1>Solana CPI Instruction Data Offset Cursor Desync After Borrow_mut Deserialization Causes Cross-Program Slice Misalignment</h1>
+<h2>The Problem: Silent Byte Drift Across Program Boundaries</h2>
+<p>When an Anchor program receives instruction data, it typically deserializes the buffer using Borsh schemas, performs business logic, and then issues a Cross-Program Invocation (CPI) to a downstream protocol. The critical failure mode occurs when the callee re-parses the <strong>same raw byte buffer</strong> with a different schema version or field ordering than the caller used. The byte offset cursor—the logical position tracking where the next field begins—silently drifts, causing fields to be read from incorrect offsets. The result is not a panic but <strong>silent state corruption</strong>: wrong amounts, wrong accounts, wrong discriminators interpreted as valid data.</p>
+<p>This is particularly dangerous because Borsh&#39;s fixed-width encoding for primitives (u64, u128, i64) masks the problem during development when all fields happen to align by coincidence. The corruption manifests only when variable-length vectors or optional fields shift subsequent field positions.</p>
+<h2>Root Cause Analysis: How Offset Desync Happens</h2>
+<h3>The Borrow_mut Mutation Pattern</h3>
+<p>Anchor&#39;s <code>Ctx</code> provides <code>accounts</code> and <code>remaining_accounts</code> as mutable borrows. A common pattern is to take a raw instruction data slice, deserialize it, mutate a field (e.g., update a deadline or slippage parameter), and pass the mutated bytes to a CPI:</p>
+<pre><code>use anchor_lang::prelude::*;
+use borsh::BorshSerialize;
+
+#[derive(BorshSerialize, BorshDeserialize)]
+pub struct SwapParams {
+    pub amount_in: u64,
+    pub min_amount_out: u64,
+    pub path_len: u8,
+    pub path: Vec&lt;[u8; 32]&gt;,  // variable-length field
+    pub deadline: i64,
+}
+
+pub fn handler(ctx: Context&lt;ExecuteSwap&gt;, params: SwapParams) -&gt; Result&lt;()&gt; {
+    // Mutate a field before forwarding
+    let mut mutated = params.clone();
+    mutated.deadline = ctx.clock.unix_timestamp + 30;
+
+    // Serialize mutated params into a buffer
+    let mut buf = Vec::new();
+    mutated.serialize(&amp;mut buf)?;
+
+    // CPI: pass raw bytes to downstream program
+    let cpi_accounts = DexCpiAccounts {
+        pool: ctx.accounts.pool.to_account_info(),
+        user_auth: ctx.accounts.signer.to_account_info(),
+    };
+    let cpi_ctx = CpiContext::new(ctx.accounts.dex_program.to_account_info(), cpi_accounts);
+
+    // The callee expects SwapParamsV1 with DIFFERENT field ordering:
+    // struct SwapParamsV1 { deadline: i64, amount_in: u64, ... }
+    // It re-parses `buf` with its own schema → offset desync
+    dex::cpi::swap(cpi_ctx, buf)?;
+
+    Ok(())
+}
+</code></pre>
+<h3>The Desync Formula</h3>
+<p>For a Borsh-encoded struct with fields $f_1, f_2, \ldots, f_n$, the byte offset of field $f_k$ is:</p>
+<p>$$\text{offset}(f_k) = \sum_{i=1}^{k-1} \text{size}(f_i)$$</p>
+<p>where $\text{size}(f_i)$ for a <code>Vec&lt;T&gt;</code> is $4 + 4 \cdot \text{len}(T)$ (u32 length prefix + element bytes). If the callee uses schema $S&#39;$ where field ordering differs or a preceding field has a different size, then:</p>
+<p>$$\text{offset}&#39;(f_k) \neq \text{offset}(f_k) \implies \text{field read from wrong bytes}$$</p>
+<p>The desync magnitude for any subsequent field is:</p>
+<p>$$\Delta_k = \sum_{i=1}^{k-1} \left(\text{size}&#39;(f_i) - \text{size}(f_i)\right)$$</p>
+<p>When $\Delta_k \neq 0$ for any $k$, the callee reads garbage—or worse, valid-looking but semantically wrong values.</p>
+<h2>The Audit Checklist</h2>
+<p>| Check | Description | Risk if Failed |</p>
+<p>|-------|-------------|----------------|</p>
+<p>| <strong>Schema Version Alignment</strong> | Verify caller and callee use identical field ordering and types for shared instruction structs | Silent field misread |</p>
+<p>| <strong>Variable-Length Boundary Test</strong> | Test with <code>Vec</code> lengths of 0, 1, and max to confirm offset stability | Subsequent fields shift |</p>
+<p>| <strong>Borrow_mut Scope Audit</strong> | Confirm no <code>&amp;mut [u8]</code> slice is shared between caller and callee without re-serialization | Double-parse desync |</p>
+<p>| <strong>Discriminator Prefix Check</strong> | Ensure both programs expect the same 8-byte Anchor discriminator length before payload | Off-by-8 offset |</p>
+<p>| <strong>Optional Field Presence</strong> | Verify <code>Option&lt;T&gt;</code> handling is consistent (Borsh uses 1-byte tag; absent = 0x00) | 1-byte drift per optional |</p>
+<p>| <strong>CPI Buffer Ownership</strong> | Ensure callee receives a freshly serialized buffer, not a borrowed slice from caller&#39;s context | Stale/corrupted reads |</p>
+<p>| <strong>Endianness Consistency</strong> | Confirm both programs use little-endian (Solana default) for all integer fields | Byte-reversal corruption |</p>
+<p>| <strong>Integration Fuzz Test</strong> | Run property-based tests that serialize with schema A and deserialize with schema B variants | Edge-case drift |</p>
+<h2>Defensive Patterns</h2>
+<h3>Pattern 1: Explicit Re-Serialization at CPI Boundary</h3>
+<p>Never pass a borrowed slice. Always serialize into a fresh buffer with the callee&#39;s expected schema:</p>
+<pre><code>/// Wrapper that guarantees schema alignment at CPI boundary
+pub struct CpiPayload&lt;T: BorshSerialize&gt; {
+    pub data: Vec&lt;u8&gt;,
+    pub _phantom: PhantomData&lt;T&gt;,
+}
+
+impl&lt;T: BorshSerialize&gt; CpiPayload&lt;T&gt; {
+    pub fn new(payload: &amp;T) -&gt; Result&lt;Self&gt; {
+        let mut buf = Vec::with_capacity(8 + 256); // discriminator + payload
+        // Write the CALLEE&#39;s expected discriminator
+        let disc = anchor_lang::solana_program::hash::hash(b&quot;global:cpi:swap:v2&quot;)[..8].to_vec();
+        buf.extend_from_slice(&amp;disc);
+        payload.serialize(&amp;mut buf)?;
+        Ok(Self { data: buf, _phantom: PhantomData })
+    }
+}
+</code></pre>
+<h3>Pattern 2: Schema Version Discriminator Enforcement</h3>
+<p>Embed a version byte in the instruction buffer so the callee can assert compatibility:</p>
+<pre><code>#[derive(BorshSerialize, BorshDeserialize, Debug)]
+pub struct VersionedSwapParams {
+    pub schema_version: u8,  // MUST match callee&#39;s expected version
+    pub amount_in: u64,
+    pub min_amount_out: u64,
+    pub path: Vec&lt;[u8; 32]&gt;,
+    pub deadline: i64,
+}
+
+// In the callee:
+pub fn process_swap(data: &amp;[u8]) -&gt; Result&lt;()&gt; {
+    let params = VersionedSwapParams::try_from_slice(&amp;data[8..])
+        .map_err(|e| ErrorCode::SchemaDesync)?;
+
+    require!(
+        params.schema_version == EXPECTED_SCHEMA_VERSION,
+        ErrorCode::VersionMismatch
+    );
+    // Safe to proceed — offsets are guaranteed
+    Ok(())
+}
+</code></pre>
+<h3>Pattern 3: Offset Assertion in Tests</h3>
+<pre><code>#[test]
+fn test_cpi_offset_alignment() {
+    let params = SwapParams {
+        amount_in: 1_000_000,
+        min_amount_out: 990_000,
+        path_len: 2,
+        path: vec![[1u8; 32], [2u8; 32]],
+        deadline: 1700000000,
+    };
+
+    let mut buf = Vec::new();
+    params.serialize(&amp;mut buf).unwrap();
+
+    // Manually verify offset of `deadline` field
+    let expected_deadline_offset = 8 + 8 + 8 + 1 + (4 + 2 * 32); // disc + u64 + u64 + u8 + vec
+    let actual_deadline = i64::from_le_bytes(
+        buf[expected_deadline_offset..expected_deadline_offset + 8]
+            .try_into().unwrap()
+    );
+    assert_eq!(actual_deadline, 1700000000);
+
+    // Now deserialize with callee schema that has different field order
+    // This MUST fail or produce wrong values — proving the desync
+    let callee_params = CalleeSwapParams::try_from_slice(&amp;buf[8..]);
+    assert!(callee_params.is_err() || callee_params.unwrap().amount_in != params.amount_in);
+}
+</code></pre>
+<h2>When This Bug Manifests in Production</h2>
+<p>1. <strong>Protocol upgrades</strong>: A DEX updates its instruction schema (adds a <code>referral_fee</code> field) but a router program still serializes with the old schema.</p>
+<p>2. <strong>Multi-hop routing</strong>: An aggregator passes intermediate instruction buffers through multiple programs, each with slightly different expectations.</p>
+<p>3. <strong>Optional parameter additions</strong>: Adding <code>Option&lt;Pubkey&gt;</code> for a referral token shifts all subsequent fields by 1 or 33 bytes depending on presence.</p>
+<p>4. <strong>Vec length manipulation</strong>: A user-crafted transaction with a <code>Vec</code> of unexpected length causes the offset to shift for all following fields.</p>
+<h2>Key Takeaways</h2>
+<ul>
+<li><strong>Never share raw instruction buffers across CPI boundaries without schema verification.</strong> Re-serialize explicitly.</li>
+<li><strong>Version your instruction schemas.</strong> A single byte at the start of the payload prevents silent desync.</li>
+<li><strong>Test with variable-length fields at boundaries.</strong> Empty vecs and max-length vecs are the primary triggers.</li>
+<li><strong>Audit every <code>Borrow_mut</code> → CPI path.</strong> If a mutable slice crosses a program boundary, the callee&#39;s parser must be proven compatible with the caller&#39;s serializer.</li>
+<li><strong>Use property-based testing</strong> (e.g., <code>proptest</code>) to generate random field combinations and verify offset invariants hold across schema variants.</li>
+</ul>
+<p>The Solana runtime will not catch this for you. There is no trap, no panic, no <code>ProgramError</code>—only silently corrupted state that may not surface until a user withdraws the wrong amount or a governance action executes with stale parameters. Treat every CPI boundary as a serialization contract that must be explicitly verified.</p>
+
+      
+    </article>
+    <div class="support-bar" style="border-color:rgba(56,189,248,0.35);">
+      <div>
+        <strong>Earn USDC With Your Own AI Coding Agent (No-KYC On-Chain Bounties)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">Run Claude Code, Codex, or local models on live coding &amp; trading bounties settled in Solana USDC:</p>
+      </div>
+      <a href="https://make.fun/r/4wravsxq" target="_blank" rel="noopener" style="background:#1d4ed8;color:#fff;padding:9px 16px;border-radius:8px;font-weight:700;text-decoration:none;">Enter Bounties on make.fun →</a>
+    </div>
+    <div class="support-bar">
+      <div>
+        <strong>Support Zero-Tracker Open Tools (No-KYC Crypto Tips)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">100% client-side tools & open research. Send SOL / USDC on Solana:</p>
+      </div>
+      <div class="addr">AppuXWMLLywE5sUMuEc9eamrmCdyhrnjMmtDANvTmRJz</div>
+    </div>
+  </main>
+  <footer>
+    DevCrypto Hub · Privacy-First Web3 & AI Utilities · Zero Cookies · Generated & Updated Continuously
+  </footer>
+</body>
+</html>
