@@ -4,9 +4,9 @@
 
 라이브 사이트: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah-limon.github.io/devcrypto-hub/feed.xml** | AI 인덱스: **https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% 브라우저 로컬 실행 · 로그인/쿠키 없음. **797개 개발자 유틸리티**, **1030개 보안·AI 수익화 가이드**, **39개 로열티 프리 오디오 팩** 무료 제공.
+> 100% 브라우저 로컬 실행 · 로그인/쿠키 없음. **798개 개발자 유틸리티**, **1030개 보안·AI 수익화 가이드**, **39개 로열티 프리 오디오 팩** 무료 제공.
 
-## 무료 온라인 도구 (797개 라이브)
+## 무료 온라인 도구 (798개 라이브)
 - **[Solana Lamports, SOL & Priority Fee Calculator](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html)** (`Solana`) — Convert SOL to Lamports, estimate Solana compute unit priority fees in micro-lamports, and calculate USD cost instantly.
 - **[EVM Wei / Gwei / ETH & Gas Cost Calculator](https://shah-limon.github.io/devcrypto-hub/tools/evm-gas-calculator.html)** (`EVM / Solidity`) — Convert Wei, Gwei, and ETH accurately and estimate EIP-1559 Ethereum, Base, and Arbitrum transaction gas costs.
 - **[DeFi Impermanent Loss & APY/APR Compounding Calculator](https://shah-limon.github.io/devcrypto-hub/tools/defi-il-calculator.html)** (`DeFi Math`) — Simulate Uniswap v2/v3 / Raydium 50-50 liquidity pool impermanent loss vs HODL and compute exact daily compounding APY.
@@ -252,6 +252,7 @@
 - **[Solana Compute Budget & Fee Optimizer](https://shah-limon.github.io/devcrypto-hub/tools/solana-compute-budget-unit-price-lamport-fee.html)** (`DevTools`) — Estimate Solana transaction fees from compute units, prioritize transactions with dynamic lamport pricing, and optimize compute budget settings before on-chain submission.
 - **[Solana Compute Unit Budget Estimator & Callback Exhaustion Analyzer](https://shah-limon.github.io/devcrypto-hub/tools/solana-compute-budget-cu-estimator-callback-.html)** (`Solana`) — Paste any Solana transaction to estimate per-instruction compute unit allocation, detect callback recursion depth, and calculate whether the compute budget ceiling will be exceeded before mainnet submission.
 - **[Solana Compute Budget & Unit Price Calculator](https://shah-limon.github.io/devcrypto-hub/tools/solana-compute-budget-calculator-fund-transa.html)** (`Solana`) — Calculate optimal compute unit limits, transaction fees, and priority fees for Solana transactions with real-time cost estimates in SOL and USD.
+- **[Solana Bounty ROI Calculator — 计算各链bounty时薪](https://shah-limon.github.io/devcrypto-hub/tools/solana-bounty-tracker.html)** (`Solana`) — Input bounty amount + estimated hours + deadline; output hourly rate, urgency score, and rank across multiple bounties
 - **[Solana Boundary Memory Account Borrow Violation and Syscall Length Audit](https://shah-limon.github.io/devcrypto-hub/tools/solana-boundary-memory-account-borrow-violat.html)** (`Solana`) — Audit Solana BPF programs for account borrow violations caused by arbitrary-length syscall boundary writes across account data slices.
 - **[Solana Base58 / Hex / Byte-Array Converter & Validator](https://shah-limon.github.io/devcrypto-hub/tools/solana-base58-hex-key-converter.html)** (`Solana`) — Convert Solana public keys and signatures between Base58, Hex, and JSON uint8 arrays 100% locally in your browser.
 - **[Solana Base58 vs Base64 Encoding Detection and Decoder](https://shah-limon.github.io/devcrypto-hub/tools/solana-base58-base64-format-encoding-detecti.html)** (`Solana`) — Detect whether a Solana pubkey, signature, seed, or account data blob is Base58 or Base64, then decode it locally to hex, bytes, and byte length for debugging.

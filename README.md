@@ -6,7 +6,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 
 > 100% client-side developer calculators, smart contract security tools, x402 / MCP utilities, and royalty-free studio audio packs. Zero cookies, zero logins, zero trackers.
 
-## Interactive Tools (797 Live)
+## Interactive Tools (798 Live)
 | Tool | Category | Live Link |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -254,6 +254,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 | **Solana Compute Budget & Fee Optimizer** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-compute-budget-unit-price-lamport-fee.html) |
 | **Solana Compute Unit Budget Estimator & Callback Exhaustion Analyzer** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-compute-budget-cu-estimator-callback-.html) |
 | **Solana Compute Budget & Unit Price Calculator** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-compute-budget-calculator-fund-transa.html) |
+| **Solana Bounty ROI Calculator — 计算各链bounty时薪** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-bounty-tracker.html) |
 | **Solana Boundary Memory Account Borrow Violation and Syscall Length Audit** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-boundary-memory-account-borrow-violat.html) |
 | **Solana Base58 / Hex / Byte-Array Converter & Validator** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-base58-hex-key-converter.html) |
 | **Solana Base58 vs Base64 Encoding Detection and Decoder** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-base58-base64-format-encoding-detecti.html) |
