@@ -6,7 +6,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 
 > 100% client-side developer calculators, smart contract security tools, x402 / MCP utilities, and royalty-free studio audio packs. Zero cookies, zero logins, zero trackers.
 
-## Interactive Tools (579 Live)
+## Interactive Tools (583 Live)
 | Tool | Category | Live Link |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -34,6 +34,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 | **x402 HTTP 402 Payment-Required Header & Payment Negotiation Validator** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/x402-http-402-payment-required-header-www-au.html) |
 | **x402 HTTP 402 Payment Required Header Verifier & AI Agent Billing Simulator** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/x402-http-402-payment-required-header-verifi.html) |
 | **x402 HTTP 402 Payment-Required Header Validator & AI Agent Billing Simulator** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/x402-http-402-payment-required-header-valida.html) |
+| **x402 HTTP 402 Payment Required Header & Agent Billing Retry Audit** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/x402-http-402-payment-required-header-retry-.html) |
 | **x402 HTTP 402 Payment-Required Parser & Agent Budget Checker** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/x402-http-402-payment-required-header-parser.html) |
 | **x402 HTTP 402 Payment-Required Header Parser & Amount Unit Audit** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/x402-http-402-payment-required-header-parser-ryx.html) |
 | **x402 HTTP 402 Payment-Required Header Parser & Agent Billing Audit** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/x402-http-402-payment-required-header-parser-idm.html) |
@@ -79,6 +80,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 | **Solidity Storage Layout & Slot Collision Auditor** | `Security` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solidity-storage-layout-mapping-slot-collisi.html) |
 | **Solidity Inline Assembly Memory Safety Analyzer** | `Security` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solidity-inline-assembly-memory-safety-audit.html) |
 | **Solidity Delegatecall Storage Slot Collision Static Analyzer** | `Security` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solidity-delegatecall-storage-slot-collision.html) |
+| **Solidity Storage Slot Calculator (Packed Structs & Arrays)** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solidity-assembly-keccak256-storage-slot-com.html) |
 | **Solidity 4-Byte Function Selector & Event Topic0 Calculator** | `EVM / Solidity` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solidity-abi-selector-calculator.html) |
 | **Solana Transaction Wire Format Parser & Signature Offset Audit Tool** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-transaction-wire-format-parsing-signa.html) |
 | **Solana Transaction Wire Size and Serialization Calculator** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-transaction-size-wire-format-serializ.html) |
@@ -147,6 +149,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 | **Token-2022 Account Rent Exemption & Extension Cost Calculator** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-token-2022-account-rent-exemption-cal.html) |
 | **Solana Stake Account Rent & Delegation Optimizer** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-stake-account-rent-delegation-optimiz.html) |
 | **Solana Slot Clock Drift & Transaction Confirmation Timing Estimator** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-slot-clock-drift-latency-estimator-co.html) |
+| **Solana Instruction Data Regex Parser & Account Meta Mismatch Auditor** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-runtime-regex-instruction-data-parser.html) |
 | **Solana CPI Signer Privilege Escalation Readonly-Signer Account Audit** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-runtime-cpi-signer-privilege-escalati.html) |
 | **Solana CPI Reentrancy Guard Bypass & Account State Audit** | `Security` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-runtime-cpi-reentrancy-guard-bypass-a.html) |
 | **Solana Rent-Exempt Lamport Cost Calculator — Account Storage & Token Accounts** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-rent-exemption-lamport-cost-calculato.html) |
@@ -340,6 +343,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 | **MCP Server Local LLM Tool Schema Token Budget & Context Window Audit** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/mcp-server-local-llm-tool-schema-token-budge.html) |
 | **MCP Server Local LLM Tool Schema Token Budget Audit** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/mcp-server-local-llm-tool-schema-token-budge-vbx.html) |
 | **MCP Server Local LLM Tool Schema & Context Budget Auditor** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/mcp-server-local-llm-tool-schema-context-bud.html) |
+| **MCP Server Local LLM Tool Poisoning & Stdio Transport Audit Checklist** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/mcp-server-local-llm-tool-poisoning-stdio-tr.html) |
 | **MCP Server Local LLM Tool Permission Audit Checklist** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/mcp-server-local-llm-tool-permission-audit-c.html) |
 | **MCP Server JSON-RPC Tool Schema Validator & Dry-Run Harness** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/mcp-server-local-llm-jsonrpc-tool-schema-val.html) |
 | **MCP Server Tool Schema & JSON-RPC Validation Audit** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/mcp-server-llm-tool-schema-jsonrpc-validatio.html) |
@@ -589,7 +593,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 | **AI Agent Business Model Selector & Revenue Estimator** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/ai-agent-business-model-selector.html) |
 | **AI Agent Memory Graph Visualizer** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/agent-memory-visualizer.html) |
 
-## Deep Security & AI Monetization Blueprints (761 Published)
+## Deep Security & AI Monetization Blueprints (762 Published)
 - **[Build x402-Powered State-Channel Streaming Payments for Continuous AI Inference Billing](https://shah-limon.github.io/devcrypto-hub/articles/x402-streaming-payment-channel-ai-inference-.html)** (`AI Agents`) — Design and ship an open-source TypeScript SDK that wraps x402 HTTP 402 responses with a bi-directional payment channel so AI agents can stream micropayments per-token or per-inference-call without per-request blockchain settlement. Monetize by publishing a hosted metering proxy service (free tier + 2% fee) that AI API providers integrate to gain zero-KYC, usage-based billing in USDC, while the channel state settles on-chain only at close.
 - **[Streaming Metered Inference Billing with x402: Per-Token Micro-Charge Settlement over SSE for AI Agent API Consumers](https://shah-limon.github.io/devcrypto-hub/articles/x402-streaming-metered-inference-billing-sse.html)** (`Monetization`) — Build an x402-compatible middleware that wraps an LLM inference endpoint as a streaming SSE service, emitting HTTP 402 payment challenges per chunk-batch (e.g., every 512 tokens) and settling micropayments on-chain via a rolling hash-lock commitment that proves cumulative token delivery without per-request blockchain writes. Ship the open-source middleware as a free tier and charge 0.5% settlement fee on a hosted relay that guarantees delivery-order attestation for agent-to-agent billing disputes.
 - **[x402 Streaming Micro-Payment Meter for AI API Providers: Per-Token Billing Without Subscription Infrastructure](https://shah-limon.github.io/devcrypto-hub/articles/x402-streaming-metered-billing-middleware-ai.html)** (`AI Agents`) — Build a thin HTTP 402 payment-wall middleware that wraps any REST/LLM endpoint, emits x402 Payment-Required headers with per-request EIP-3009 USDC transfers, and meters response streaming in real time so AI API providers charge per-token instead of flat-rate subscriptions. Ship as a zero-KYC Express/Rust crate with a Stripe-equivalent dashboard showing cumulative on-chain settlements, then list it on a template marketplace where non-technical API operators deploy pre-configured instances for a 1% settlement fee.
