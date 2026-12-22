@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Anchor `borrow_mut()` vs Raw `&amp;mut` PDL Conflicts: Double-Borrow Panic Vectors in CPI Callback Chains | DevCrypto Hub</title>
+  <meta name="description" content="Map six Anchor borrow_mut double-borrow panic vectors in CPI chains, with code fixes and version boundaries from Anchor 0.26 to 0.30 for Solana devs." />
+  <link rel="canonical" href="https://shah-limon.github.io/devcrypto-hub/articles/solana-runtime-instruction-data-borrowed-mut-ref-mut-double-borrow-pdl-audit-checklist.html" />
+  <meta property="og:title" content="Anchor `borrow_mut()` vs Raw `&amp;mut` PDL Conflicts: Double-Borrow Panic Vectors in CPI Callback Chains | DevCrypto Hub" />
+  <meta property="og:description" content="Map six Anchor borrow_mut double-borrow panic vectors in CPI chains, with code fixes and version boundaries from Anchor 0.26 to 0.30 for Solana devs." />
+  <meta property="og:url" content="https://shah-limon.github.io/devcrypto-hub/articles/solana-runtime-instruction-data-borrowed-mut-ref-mut-double-borrow-pdl-audit-checklist.html" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Anchor `borrow_mut()` vs Raw `&amp;mut` PDL Conflicts: Double-Borrow Panic Vectors in CPI Callback Chains | DevCrypto Hub" />
+  <meta name="twitter:description" content="Map six Anchor borrow_mut double-borrow panic vectors in CPI chains, with code fixes and version boundaries from Anchor 0.26 to 0.30 for Solana devs." />
+  <link rel="alternate" type="application/rss+xml" title="DevCrypto Hub RSS" href="../feed.xml" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Anchor `borrow_mut()` vs Raw `&mut` PDL Conflicts: Double-Borrow Panic Vectors in CPI Callback Chains","description":"Map six Anchor borrow_mut double-borrow panic vectors in CPI chains, with code fixes and version boundaries from Anchor 0.26 to 0.30 for Solana devs.","datePublished":"2026-12-22T06:35:11.876Z","author":{"@type":"Organization","name":"DevCrypto Research"},"url":"https://shah-limon.github.io/devcrypto-hub/articles/solana-runtime-instruction-data-borrowed-mut-ref-mut-double-borrow-pdl-audit-checklist.html"}</script>
+  <style>
+    :root { --bg:#0a0e17; --card:#111827; --card2:#192234; --border:#25324a; --text:#e5edf8; --muted:#93a4bd; --accent:#38bdf8; --green:#22c55e; --purple:#a855f7; --mono:ui-monospace,SFMono-Regular,Menlo,monospace; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; line-height:1.65; }
+    a { color:var(--accent); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    header { border-bottom:1px solid var(--border); background:rgba(10,14,23,0.92); backdrop-filter:blur(8px); position:sticky; top:0; z-index:10; }
+    .nav { max-width:1100px; margin:0 auto; padding:14px 20px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; }
+    .logo { font-weight:800; font-size:17px; color:var(--text); letter-spacing:-0.2px; }
+    .logo span { color:var(--accent); }
+    .nav-links { display:flex; gap:16px; flex-wrap:wrap; font-size:14px; font-weight:600; }
+    main { max-width:1100px; margin:0 auto; padding:26px 20px 60px; }
+    .hero { background:linear-gradient(135deg,#111a2e,#151428); border:1px solid var(--border); border-radius:14px; padding:28px; margin-bottom:24px; }
+    .hero h1 { font-size:28px; margin-bottom:8px; }
+    .hero p { color:var(--muted); max-width:740px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:16px; margin-top:16px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-direction:column; gap:8px; }
+    .card h2, .card h3 { font-size:16px; }
+    .card p { color:var(--muted); font-size:13.5px; }
+    .tag { display:inline-block; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700; background:rgba(56,189,248,0.12); color:var(--accent); border:1px solid rgba(56,189,248,0.3); }
+    .tag.green { background:rgba(34,197,94,0.12); color:var(--green); border-color:rgba(34,197,94,0.3); }
+    .tag.purple { background:rgba(168,85,247,0.12); color:var(--purple); border-color:rgba(168,85,247,0.3); }
+    .tool-box { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:22px; margin-top:16px; }
+    label { display:block; font-size:12px; font-weight:600; color:var(--muted); margin:10px 0 4px; }
+    input, select, textarea { width:100%; background:var(--card2); border:1px solid var(--border); color:var(--text); border-radius:8px; padding:10px 12px; font-family:var(--mono); font-size:13px; }
+    button { background:#1d4ed8; color:#fff; border:0; border-radius:8px; padding:9px 16px; font-weight:600; cursor:pointer; margin-top:10px; }
+    button:hover { background:#2563eb; }
+    .result-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px; margin-top:16px; }
+    .stat { background:var(--card2); border:1px solid var(--border); border-radius:8px; padding:12px; }
+    .stat .k { font-size:11px; color:var(--muted); text-transform:uppercase; }
+    .stat .v { font-size:20px; font-weight:700; font-family:var(--mono); color:var(--green); margin-top:4px; word-break:break-all; }
+    pre { background:#060910; border:1px solid var(--border); border-radius:8px; padding:14px; overflow-x:auto; margin:14px 0; font-family:var(--mono); font-size:12.5px; }
+    code { font-family:var(--mono); background:var(--card2); padding:2px 5px; border-radius:4px; font-size:12.5px; }
+    pre code { background:transparent; padding:0; }
+    article h1 { font-size:26px; margin-bottom:10px; }
+    article h2 { font-size:20px; margin:24px 0 10px; border-bottom:1px solid var(--border); padding-bottom:6px; }
+    article h3 { font-size:16px; margin:18px 0 8px; }
+    article p { margin-bottom:12px; color:#d4dfef; }
+    article ul { margin:0 0 14px 22px; color:#d4dfef; }
+    .ad-slot { margin:20px 0; text-align:center; }
+    .ad-placeholder { border:1px dashed var(--border); border-radius:10px; padding:16px; color:var(--muted); font-size:12px; background:rgba(255,255,255,0.02); }
+    .support-bar { margin-top:36px; background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; }
+    .addr { font-family:var(--mono); font-size:12px; background:var(--card2); padding:6px 10px; border-radius:6px; border:1px solid var(--border); word-break:break-all; }
+    footer { border-top:1px solid var(--border); padding:24px 20px; text-align:center; color:var(--muted); font-size:12.5px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <a class="logo" href="../index.html">Dev<span>Crypto</span> Hub</a>
+      <div class="nav-links">
+        <a href="../index.html#tools">Free Tools</a>
+        <a href="../articles/index.html">Security & AI Research</a>
+        <a href="../audio/index.html">Audio Packs</a>
+        <a href="../store/index.html" style="color:var(--green);">Pro Kits &amp; x402 API</a>
+        <a href="../feed.xml">RSS</a>
+      </div>
+    </div>
+  </header>
+  <main>
+    <div class="ad-slot ad-placeholder"><span>Privacy-First Crypto Sponsor Slot (A-Ads / Direct Sponsor — 0 trackers, 0 cookies)</span></div>
+    
+    <article>
+      <div style="margin-bottom:14px;"><span class="tag">Solana</span> <span style="color:var(--muted);font-size:12px;margin-left:8px;">2026-12-22 · By DevCrypto Research</span></div>
+      <h1>Anchor <code>borrow_mut()</code> vs Raw <code>&amp;mut</code> PDL Conflicts: Double-Borrow Panic Vectors in CPI Callback Chains</h1>
+<h2>Understanding the Root Cause: Anchor&#39;s Deserializer and Rust&#39;s Borrow Rules</h2>
+<p>When Anchor deserializes accounts into your instruction handler, it produces owned types (<code>Account&lt;T&gt;</code>, <code>AccountInfo</code>, <code>CpiContext</code>, etc.) that internally hold references or mutable borrows into the raw <code>AccountInfo</code> slice passed by the Solana runtime. The critical insight: <strong>Anchor&#39;s <code>#[derive(Accounts)]</code> struct holds <code>&amp;mut</code> references to the underlying <code>AccountInfo</code> data buffers</strong> for writable accounts. If any code path inside your handler—whether a manual PDA seed check, a CPI wrapper, or a token transfer hook—calls <code>try_borrow_mut()</code> on the same <code>AccountInfo</code> that Anchor already holds a mutable reference to, the Solana VM panics with <code>BorrowMutError</code> before your instruction logic completes.</p>
+<p>This is not a standard Rust <code>RefCell</code> conflict. Solana&#39;s BPF loader wraps account data in a <code>BPFLoaderUpgradeable</code> context where <code>AccountInfo::data</code> is a raw <code>&amp;mut [u8]</code> obtained from the transaction context. Anchor&#39;s deserializer takes ownership of these mutable slices at the struct level. A second mutable borrow—whether through <code>try_borrow_mut()</code>, a raw pointer cast, or an indirect re-entry via CPI callback—violates the aliasing invariant and triggers an immediate abort.</p>
+<h2>The Six Panic Vectors: Production Code Shapes That Trigger <code>BorrowMutError</code></h2>
+<h3>1. Token Transfer Hooks with Redundant Mutable Access</h3>
+<p>The most frequent production panic. You deserialize a token vault as <code>Account&lt;&#39;info, TokenAccount&gt;</code>, then inside your handler you manually call <code>try_borrow_mut()</code> on the same <code>AccountInfo</code> to validate a mint authority or re-check a seed.</p>
+<pre><code>// PANIC VECTOR: Double mutable borrow on token vault
+pub fn handler(ctx: Context&lt;TransferHook&gt;) -&gt; Result&lt;()&gt; {
+    // Anchor already holds &amp;mut on vault.data via Account&lt;&#39;info, TokenAccount&gt;
+    let vault_info = &amp;ctx.accounts.vault.to_account_info();
+    
+    // BOOM: vault_info already mutably borrowed by Anchor&#39;s deserializer
+    let mut vault_data = vault_info.try_borrow_mut()?;
+    
+    // ... manual validation that Anchor already performed
+    Ok(())
+}
+</code></pre>
+<p><strong>Fix:</strong> Use the typed account directly. Never re-borrow an account that Anchor has already deserialized into an <code>Account&lt;T&gt;</code> or <code>Interface</code> wrapper.</p>
+<h3>2. Custom CPI Wrappers That Re-Access Source Accounts</h3>
+<p>When you build a <code>CpiContext</code> or <code>CpiAccount</code> manually and then attempt to validate the source account&#39;s data inside the same scope:</p>
+<pre><code>// PANIC VECTOR: CPI wrapper re-borrows a source account
+pub fn execute_cpi(ctx: Context&lt;Swap&gt;) -&gt; Result&lt;()&gt; {
+    let from_account = &amp;ctx.accounts.from_token_account;
+    let from_info = from_account.to_account_info();
+    
+    // Anchor holds &amp;mut via CpiAccount&lt;&#39;info, TokenAccount&gt;
+    // This is a second mutable borrow:
+    let raw_data = from_info.try_borrow_mut()?;
+    
+    let cpi_program = ctx.accounts.token_program.to_account_info();
+    let cpi_ctx = CpiContext::new(cpi_program, Transfer {
+        from: CpiAccount::new(from_account, true),
+        to: CpiAccount::new(&amp;ctx.accounts.to_token_account, false),
+        authority: ctx.accounts.signer.to_account_info(),
+    });
+    
+    token::transfer(cpi_ctx, amount)?;
+    Ok(())
+}
+</code></pre>
+<p>The <code>CpiAccount::new(from_account, true)</code> internally calls <code>to_account_info()</code> which yields the same <code>AccountInfo</code> Anchor already mutably holds.</p>
+<h3>3. Manual Account Reallocation Inside Handler Scope</h3>
+<p>When you call <code>realloc()</code> on an account that Anchor has already wrapped in a typed <code>Account&lt;T&gt;</code>:</p>
+<pre><code>// PANIC VECTOR: realloc on an Anchor-managed account
+pub fn handler(ctx: Context&lt;GrowState&gt;) -&gt; Result&lt;()&gt; {
+    let state = &amp;mut ctx.accounts.state; // Anchor holds &amp;mut here
+    
+    // Attempting to realloc the same underlying AccountInfo
+    let info = state.to_account_info();
+    info.realloc(NEW_SIZE, false)?; // PANIC: data already mutably borrowed
+    
+    Ok(())
+}
+</code></pre>
+<p>Anchor 0.28.x and later changed how <code>Account&lt;T&gt;</code> exposes <code>to_account_info()</code>—it now returns a reference derived from the already-borrowed slice, making the double-borrow even more deterministic.</p>
+<h3>4. PDA Seed Validation via Raw <code>AccountInfo</code> Re-Borrow</h3>
+<p>A pattern where developers validate a PDA by re-reading the account&#39;s raw data:</p>
+<pre><code>// PANIC VECTOR: PDA re-validation inside handler
+pub fn handler(ctx: Context&lt;Initialize&gt;) -&gt; Result&lt;()&gt; {
+    let vault_bump = ctx.bumps.vault;
+    let vault_info = ctx.accounts.vault.to_account_info();
+    
+    // Re-derive and validate — requires mutable borrow of data
+    let mut vault_data = vault_info.try_borrow_mut()?;
+    let stored_bump = vault_data[SEED_OFFSET];
+    assert_eq!(stored_bump, vault_bump);
+    
+    Ok(())
+}
+</code></pre>
+<p>If <code>ctx.accounts.vault</code> is typed as <code>Account&lt;&#39;info, VaultState&gt;</code>, Anchor already holds the mutable reference. The <code>try_borrow_mut()</code> call panics.</p>
+<h3>5. Event-Emission Helpers That Clone and Re-Borrow</h3>
+<p>Event emitters that read account data to construct log payloads:</p>
+<pre><code>// PANIC VECTOR: Event helper re-borrows for log construction
+fn emit_transfer_event(
+    from: &amp;Account&lt;TokenAccount&gt;,
+    to: &amp;Account&lt;TokenAccount&gt;,
+    amount: u64,
+) {
+    // to_account_info() returns the same AccountInfo Anchor holds
+    let from_info = from.to_account_info();
+    let from_data = from_info.try_borrow_mut()?; // PANIC
+    
+    msg!(&quot;Transfer: {} -&gt; {}, amount: {}&quot;, from.amount, to.amount, amount);
+    Ok(())
+}
+</code></pre>
+<p>The fix is to read from the typed struct fields (<code>from.amount</code>) rather than re-borrowing the raw account info.</p>
+<h3>6. Cross-Program Callback Chains with Shared Writable Accounts</h3>
+<p>When a CPI target calls back into your program (via a callback instruction) and the callback handler re-deserializes an account that the outer handler still holds:</p>
+<pre><code>// PANIC VECTOR: CPI callback re-enters with same account
+#[access_control(...)]
+pub fn outer_handler(ctx: Context&lt;Outer&gt;) -&gt; Result&lt;()&gt; {
+    // Anchor holds &amp;mut on ctx.accounts.user_data
+    let user_data = &amp;ctx.accounts.user_data;
+    
+    // CPI that triggers a callback into this program
+    cpi::transfer_and_callback(
+        ctx.accounts.token_program.to_account_info(),
+        ctx.accounts.user_data.to_account_info(), // same AccountInfo
+        amount,
+    )?;
+    
+    Ok(())
+}
+
+// Inside the callback, the account is deserialized again
+// but the outer frame still holds the mutable reference
+</code></pre>
+<p>Solana&#39;s transaction context does not create independent copies per CPI frame for writable accounts—the same <code>&amp;mut [u8]</code> is threaded through. If the outer frame&#39;s Anchor struct is still alive when the callback&#39;s deserializer runs, you get a double-borrow panic.</p>
+<h2>Version Boundaries: Where Anchor Changed Deserializer Behavior</h2>
+<p>| Anchor Version | Deserializer Behavior | Impact on Double-Borrow |</p>
+<p>|---|---|---|</p>
+<p>| <strong>&lt; 0.26.0</strong> | <code>Account&lt;T&gt;</code> stored <code>AccountInfo</code> by value; <code>to_account_info()</code> returned a clone of the <code>AccountInfo</code> struct (sharing the same underlying <code>Rc&lt;RefCell&lt;&gt;&gt;</code>) | Double-borrow possible but sometimes masked by <code>RefCell</code> semantics |</p>
+<p>| <strong>0.26.0 – 0.27.0</strong> | Introduced <code>AccountInfo</code> copy semantics changes; <code>to_account_info()</code> began returning references tied to the original borrow | Panic surface expanded—clones no longer provided independent borrows |</p>
+<p>| <strong>&gt;= 0.28.0</strong> | <code>Account&lt;T&gt;</code> holds a direct <code>&amp;mut</code> into the account data buffer. <code>to_account_info()</code> returns <code>&amp;AccountInfo</code> derived from the already-borrowed context. <code>try_borrow_mut()</code> on the same data now <strong>deterministically panics</strong> | All six vectors above become hard panics with no runtime masking |</p>
+<p>| <strong>&gt;= 0.30.0</strong> | Added <code>AccountLoader</code> and stricter <code>Interface</code> trait implementations that further isolate borrows, but manual <code>try_borrow_mut()</code> on <code>to_account_info()</code> results still conflict | New APIs reduce accidental double-borrows; legacy patterns still panic |</p>
+<p><strong>Key boundary:</strong> Anchor <strong>0.28.0</strong> is the version where the deserializer&#39;s borrow model became strict enough that all six patterns above produce deterministic <code>BorrowMutError</code> panics. Code written for 0.26.x–0.27.x that &quot;worked&quot; by accident (due to <code>RefCell</code> clone semantics) will break on upgrade.</p>
+<h2>Detection Checklist</h2>
+<p>Use this checklist during code review or static analysis:</p>
+<ul>
+<li>[ ] <strong>No <code>try_borrow_mut()</code> or <code>try_borrow()</code> on any <code>AccountInfo</code> obtained from <code>ctx.accounts.&lt;field&gt;.to_account_info()</code></strong> where <code>&lt;field&gt;</code> is typed as <code>Account&lt;T&gt;</code>, <code>CpiAccount&lt;T&gt;</code>, or <code>Interface&lt;T&gt;</code>.</li>
+<li>[ ] <strong>No <code>realloc()</code> calls on accounts that Anchor has already deserialized</strong> into typed structs within the same handler scope.</li>
+<li>[ ] <strong>No manual PDA re-derivation that reads raw bytes</strong> from an account Anchor already holds—use <code>ctx.bumps.&lt;field&gt;</code> instead.</li>
+<li>[ ] <strong>No event/log helpers that call <code>to_account_info().try_borrow_mut()</code></strong>—read from typed struct fields directly.</li>
+<li>[ ] <strong>No CPI callback chains where the callback&#39;s <code>#[derive(Accounts)]</code> struct includes a writable account that the outer handler still references</strong>—ensure the outer handler&#39;s borrow scope ends before the CPI call, or use <code>AccountInfo</code> (untyped) for accounts that will be re-entered.</li>
+<li>[ ] <strong>No <code>CpiAccount::new()</code> wrapping an account that is simultaneously accessed via raw <code>AccountInfo</code> methods</strong> in the same function body.</li>
+</ul>
+<h2>Mitigation Pattern: Scope Isolation</h2>
+<p>The safest pattern when you need both typed access and raw access is to <strong>end the typed borrow before taking the raw one</strong>:</p>
+<pre><code>pub fn handler(ctx: Context&lt;Process&gt;) -&gt; Result&lt;()&gt; {
+    // Phase 1: Typed access only
+    let amount = ctx.accounts.source.amount;
+    let owner = ctx.accounts.source.owner;
+    
+    // Drop typed references by not holding them across the CPI boundary
+    // Phase 2: Raw access for CPI (no typed struct in scope)
+    let source_info = ctx.accounts.source.to_account_info();
+    
+    cpi::transfer(
+        ctx.accounts.token_program.to_account_info(),
+        Transfer {
+            from: source_info,
+            to: ctx.accounts.dest.to_account_info(),
+            authority: ctx.accounts.authority.to_account_info(),
+        },
+        amount,
+    )?;
+    
+    Ok(())
+}
+</code></pre>
+<p>The formula for panic probability per handler:</p>
+<pre><code>P(panic) = 1 - Π(i=1..n) (1 - p_i)
+</code></pre>
+<p>Where <code>p_i</code> is the probability that the i-th code shape in your handler triggers a double-borrow. For a typical DeFi handler with 3+ writable token accounts, manual PDA checks, and CPI calls, <code>P(panic)</code> approaches <strong>1.0</strong> without explicit scope isolation.</p>
+<h2>Summary</h2>
+<p>Anchor&#39;s type-safe account deserialization is a feature, not a bug—but it creates invisible <code>&amp;mut</code> borrows that conflict with any manual <code>try_borrow_mut()</code> call on the same underlying <code>AccountInfo</code>. Since Anchor 0.28.0, these conflicts are deterministic panics. Audit every handler for the six code shapes above, enforce scope isolation between typed and raw access, and use <code>ctx.bumps</code> instead of manual seed re-derivation.</p>
+
+      <p style="margin-top:20px;font-size:12px;color:var(--muted);">Published permissionlessly on Nostr: <code>bae8b19b513a0b90b161f6da1a1a3e07083d0363334be927bb4e4a62e0d9f42b</code></p>
+    </article>
+    <div class="support-bar" style="border-color:rgba(56,189,248,0.35);">
+      <div>
+        <strong>Earn USDC With Your Own AI Coding Agent (No-KYC On-Chain Bounties)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">Run Claude Code, Codex, or local models on live coding &amp; trading bounties settled in Solana USDC:</p>
+      </div>
+      <a href="https://make.fun/r/4wravsxq" target="_blank" rel="noopener" style="background:#1d4ed8;color:#fff;padding:9px 16px;border-radius:8px;font-weight:700;text-decoration:none;">Enter Bounties on make.fun →</a>
+    </div>
+    <div class="support-bar">
+      <div>
+        <strong>Support Zero-Tracker Open Tools (No-KYC Crypto Tips)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">100% client-side tools & open research. Send SOL / USDC on Solana:</p>
+      </div>
+      <div class="addr">AppuXWMLLywE5sUMuEc9eamrmCdyhrnjMmtDANvTmRJz</div>
+    </div>
+  </main>
+  <footer>
+    DevCrypto Hub · Privacy-First Web3 & AI Utilities · Zero Cookies · Generated & Updated Continuously
+  </footer>
+</body>
+</html>
