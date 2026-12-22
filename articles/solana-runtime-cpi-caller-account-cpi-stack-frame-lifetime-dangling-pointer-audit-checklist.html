@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Solana CPI Stack Frame Lifetime: Dangling Pointer Access via Returned Account Data Reference Audit Checklist | DevCrypto Hub</title>
+  <meta name="description" content="Audit checklist for detecting dangling pointer access when Solana CPI callee account references outlive their stack frame, with Anchor and native SBF mitigation patterns." />
+  <link rel="canonical" href="https://shah-limon.github.io/devcrypto-hub/articles/solana-runtime-cpi-caller-account-cpi-stack-frame-lifetime-dangling-pointer-audit-checklist.html" />
+  <meta property="og:title" content="Solana CPI Stack Frame Lifetime: Dangling Pointer Access via Returned Account Data Reference Audit Checklist | DevCrypto Hub" />
+  <meta property="og:description" content="Audit checklist for detecting dangling pointer access when Solana CPI callee account references outlive their stack frame, with Anchor and native SBF mitigation patterns." />
+  <meta property="og:url" content="https://shah-limon.github.io/devcrypto-hub/articles/solana-runtime-cpi-caller-account-cpi-stack-frame-lifetime-dangling-pointer-audit-checklist.html" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Solana CPI Stack Frame Lifetime: Dangling Pointer Access via Returned Account Data Reference Audit Checklist | DevCrypto Hub" />
+  <meta name="twitter:description" content="Audit checklist for detecting dangling pointer access when Solana CPI callee account references outlive their stack frame, with Anchor and native SBF mitigation patterns." />
+  <link rel="alternate" type="application/rss+xml" title="DevCrypto Hub RSS" href="../feed.xml" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Solana CPI Stack Frame Lifetime: Dangling Pointer Access via Returned Account Data Reference Audit Checklist","description":"Audit checklist for detecting dangling pointer access when Solana CPI callee account references outlive their stack frame, with Anchor and native SBF mitigation patterns.","datePublished":"2026-12-22T15:17:35.585Z","author":{"@type":"Organization","name":"DevCrypto Research"},"url":"https://shah-limon.github.io/devcrypto-hub/articles/solana-runtime-cpi-caller-account-cpi-stack-frame-lifetime-dangling-pointer-audit-checklist.html"}</script>
+  <style>
+    :root { --bg:#0a0e17; --card:#111827; --card2:#192234; --border:#25324a; --text:#e5edf8; --muted:#93a4bd; --accent:#38bdf8; --green:#22c55e; --purple:#a855f7; --mono:ui-monospace,SFMono-Regular,Menlo,monospace; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; line-height:1.65; }
+    a { color:var(--accent); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    header { border-bottom:1px solid var(--border); background:rgba(10,14,23,0.92); backdrop-filter:blur(8px); position:sticky; top:0; z-index:10; }
+    .nav { max-width:1100px; margin:0 auto; padding:14px 20px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; }
+    .logo { font-weight:800; font-size:17px; color:var(--text); letter-spacing:-0.2px; }
+    .logo span { color:var(--accent); }
+    .nav-links { display:flex; gap:16px; flex-wrap:wrap; font-size:14px; font-weight:600; }
+    main { max-width:1100px; margin:0 auto; padding:26px 20px 60px; }
+    .hero { background:linear-gradient(135deg,#111a2e,#151428); border:1px solid var(--border); border-radius:14px; padding:28px; margin-bottom:24px; }
+    .hero h1 { font-size:28px; margin-bottom:8px; }
+    .hero p { color:var(--muted); max-width:740px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:16px; margin-top:16px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-direction:column; gap:8px; }
+    .card h2, .card h3 { font-size:16px; }
+    .card p { color:var(--muted); font-size:13.5px; }
+    .tag { display:inline-block; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700; background:rgba(56,189,248,0.12); color:var(--accent); border:1px solid rgba(56,189,248,0.3); }
+    .tag.green { background:rgba(34,197,94,0.12); color:var(--green); border-color:rgba(34,197,94,0.3); }
+    .tag.purple { background:rgba(168,85,247,0.12); color:var(--purple); border-color:rgba(168,85,247,0.3); }
+    .tool-box { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:22px; margin-top:16px; }
+    label { display:block; font-size:12px; font-weight:600; color:var(--muted); margin:10px 0 4px; }
+    input, select, textarea { width:100%; background:var(--card2); border:1px solid var(--border); color:var(--text); border-radius:8px; padding:10px 12px; font-family:var(--mono); font-size:13px; }
+    button { background:#1d4ed8; color:#fff; border:0; border-radius:8px; padding:9px 16px; font-weight:600; cursor:pointer; margin-top:10px; }
+    button:hover { background:#2563eb; }
+    .result-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px; margin-top:16px; }
+    .stat { background:var(--card2); border:1px solid var(--border); border-radius:8px; padding:12px; }
+    .stat .k { font-size:11px; color:var(--muted); text-transform:uppercase; }
+    .stat .v { font-size:20px; font-weight:700; font-family:var(--mono); color:var(--green); margin-top:4px; word-break:break-all; }
+    pre { background:#060910; border:1px solid var(--border); border-radius:8px; padding:14px; overflow-x:auto; margin:14px 0; font-family:var(--mono); font-size:12.5px; }
+    code { font-family:var(--mono); background:var(--card2); padding:2px 5px; border-radius:4px; font-size:12.5px; }
+    pre code { background:transparent; padding:0; }
+    article h1 { font-size:26px; margin-bottom:10px; }
+    article h2 { font-size:20px; margin:24px 0 10px; border-bottom:1px solid var(--border); padding-bottom:6px; }
+    article h3 { font-size:16px; margin:18px 0 8px; }
+    article p { margin-bottom:12px; color:#d4dfef; }
+    article ul { margin:0 0 14px 22px; color:#d4dfef; }
+    .ad-slot { margin:20px 0; text-align:center; }
+    .ad-placeholder { border:1px dashed var(--border); border-radius:10px; padding:16px; color:var(--muted); font-size:12px; background:rgba(255,255,255,0.02); }
+    .support-bar { margin-top:36px; background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; }
+    .addr { font-family:var(--mono); font-size:12px; background:var(--card2); padding:6px 10px; border-radius:6px; border:1px solid var(--border); word-break:break-all; }
+    footer { border-top:1px solid var(--border); padding:24px 20px; text-align:center; color:var(--muted); font-size:12.5px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <a class="logo" href="../index.html">Dev<span>Crypto</span> Hub</a>
+      <div class="nav-links">
+        <a href="../games/index.html" style="color:#f472b6;">🎮 Arcade Games</a>
+        <a href="../index.html#tools">Free Tools</a>
+        <a href="../articles/index.html">Security & AI Research</a>
+        <a href="../audio/index.html">Audio Packs</a>
+        <a href="../store/index.html" style="color:var(--green);">Pro Kits &amp; x402 API</a>
+        <a href="../feed.xml">RSS</a>
+      </div>
+    </div>
+  </header>
+  <main>
+    <div class="ad-slot ad-placeholder"><span>Privacy-First Crypto Sponsor Slot (A-Ads / Direct Sponsor — 0 trackers, 0 cookies)</span></div>
+    
+    <article>
+      <div style="margin-bottom:14px;"><span class="tag">Security</span> <span style="color:var(--muted);font-size:12px;margin-left:8px;">2026-12-22 · By DevCrypto Research</span></div>
+      <h1>Solana CPI Stack Frame Lifetime: Dangling Pointer Access via Returned Account Data Reference Audit Checklist</h1>
+<h2>The Core Problem: Stack-Scoped Lifetimes Meet Heap-Managed Account Buffers</h2>
+<p>When a Solana program executes a Cross-Program Invocation (CPI), the SBF runtime pushes a new invocation frame onto the call stack. This frame owns its own <code>AccountInfo</code> slice, borrow flags, and—critically—a stack-allocated <code>RefCell</code> borrow guard that tracks mutable access to account data buffers during the callee&#39;s execution. When the callee returns, that stack frame is popped. Any reference into the callee&#39;s stack-allocated structures becomes invalid.</p>
+<p>The danger arises when a callee program returns a mutable reference (<code>&amp;mut [u8]</code> or a wrapper like <code>&amp;mut AccountData&lt;T&gt;</code>) that was derived from account data owned by the callee&#39;s invocation frame, and the caller stores or dereferences that pointer after the CPI returns. In safe Rust this would be caught at compile time. But Solana&#39;s SBF environment operates under <code>no_std</code> with custom allocators, and several patterns defeat the borrow checker&#39;s guarantees:</p>
+<p>1. <strong>Raw pointer casts through <code>to_account_info()</code> chains</strong> that erase lifetime annotations.</p>
+<p>2. <strong>Anchor&#39;s <code>CpiContext::new()</code> with <code>accounts</code> that alias the same underlying <code>AccountInfo</code></strong> across frames, where the runtime&#39;s <code>is_writable</code> flag doesn&#39;t prevent the callee from handing back a reference into memory the caller believes it still exclusively owns.</p>
+<p>3. <strong>Deserialized structs holding borrowed slices</strong> (e.g., <code>borsh::try_from_slice</code> into a struct with <code>&amp;&#39;a [u8]</code> fields) that are returned across the CPI boundary.</p>
+<p>The result: the caller writes through a pointer into a buffer that the runtime has already reclaimed or reallocated for a different program&#39;s use in a subsequent CPI within the same transaction.</p>
+<h2>Mechanism: How the Runtime Tracks Borrow State Across CPI Frames</h2>
+<p>The Solana runtime&#39;s <code>InvokeContext</code> maintains a per-invocation <code>RefCell&lt;BTreeSet&lt;&amp;Pubkey&gt;&gt;</code> of writable accounts. When a CPI is dispatched:</p>
+<pre><code>// Simplified from solana_program_runtime/src/invoke_context.rs
+fn invoke_rust(
+    &amp;mut self,
+    program_id: &amp;Pubkey,
+    instruction_data: &amp;[u8],
+    account_infos: &amp;mut [AccountInfo],
+) -&gt; Result&lt;()&gt; {
+    let mut new_refcount = RefCell::new(BTreeSet::new());
+    // Mark accounts as borrowed in the NEW frame
+    for info in account_infos.iter_mut() {
+        if info.is_writable {
+            new_refcount.borrow_mut().insert(info.key);
+        }
+    }
+    // ... execute callee ...
+    // On return: new_refcount is DROPPED. Any &amp;mut [u8] derived from
+    // account_infos[i].data.borrow_mut() loses its guard.
+    Ok(())
+}
+</code></pre>
+<p>The critical insight: <code>account_infos</code> passed into the callee are <strong>moved</strong> (or re-borrowed) into the callee&#39;s frame. The callee&#39;s <code>AccountInfo::data</code> field is a <code>&amp;&#39;a mut RefCell&lt;&amp;&#39;a mut [u8]&gt;</code>. The lifetime <code>&#39;a</code> is tied to the invocation frame. When the frame pops, <code>&#39;a</code> expires. If the caller retained a reference derived from the callee&#39;s view of the data, it now points to a <code>RefCell</code> whose internal state is undefined.</p>
+<h2>Vulnerable Patterns in Practice</h2>
+<h3>Pattern 1: Anchor Callee Returns Deserialized Account State</h3>
+<pre><code>// CALLEE (Anchor program)
+#[program]
+mod vault_reader {
+    use super::*;
+
+    pub fn read_state(ctx: Context&lt;ReadState&gt;) -&gt; Vec&lt;u8&gt; {
+        let vault = &amp;ctx.accounts.vault;
+        // Returns raw bytes — caller may try to re-derive a reference
+        // into the SAME account buffer it passed to the CPI
+        vault.to_vec()
+    }
+}
+
+// CALLER
+pub fn caller_logic(program_id: &amp;Pubkey, accounts: &amp;[AccountInfo]) -&gt; Result&lt;()&gt; {
+    let mut cpi_accounts = ReadState { vault: accounts[0].to_account_info() };
+    let cpi_ctx = CpiContext::new(*program_id, cpi_accounts);
+    let returned_bytes = read_state(cpi_ctx)?;
+
+    // BUG: Caller assumes accounts[0].data.borrow_mut() still points
+    // to the same allocation. If the runtime reallocated during callee
+    // execution (e.g., realloc::realloc inside callee), the original
+    // pointer is dangling.
+    let mut data_ref = accounts[0].data_borrow_mut(); // UNSAFE in edge cases
+    data_ref[..returned_bytes.len()].copy_from_slice(&amp;returned_bytes);
+    Ok(())
+}
+</code></pre>
+<h3>Pattern 2: Native SBF with Lifetime Erasure via <code>transmute</code></h3>
+<pre><code>// Native SBF callee — erases lifetime through raw pointer
+#[no_mangle]
+pub unsafe fn entrypoint(input: *mut u8) -&gt; u64 {
+    let accounts: &amp;[AccountInfo] = /* deserialize from input */;
+    let target_data: &amp;mut [u8] = &amp;mut accounts[0].try_borrow_mut_data()?;
+
+    // Store pointer in a static/thread-local that outlives this frame
+    PERSISTENT_PTR.with(|p| *p.borrow_mut() = target_data.as_mut_ptr());
+
+    // Frame returns — target_data is now dangling
+    0
+}
+</code></pre>
+<h2>Audit Checklist</h2>
+<p>| # | Check | Risk if Present |</p>
+<p>|---|-------|-----------------|</p>
+<p>| 1 | Does the callee return a reference (not a copy) into account data? | Dangling pointer after frame pop |</p>
+<p>| 2 | Does the caller reuse the same <code>AccountInfo</code> object post-CPI for writes? | Stale write to reclaimed buffer |</p>
+<p>| 3 | Does the callee invoke <code>realloc</code> on any account it shares with the caller? | Buffer address invalidated |</p>
+<p>| 4 | Are <code>CpiAccount&lt;T&gt;</code> wrappers used instead of raw <code>Account&lt;T&gt;</code> in the callee? | <code>CpiAccount</code> forces re-serialization on drop, mitigating stale refs |</p>
+<p>| 5 | Does the caller hold a <code>RefMut</code> borrow across the CPI boundary? | Panic or UB if callee also borrows the same account |</p>
+<p>| 6 | Is there a <code>transmute</code> or <code>as *mut u8</code> cast that strips lifetime from account data? | Compiler cannot catch dangling access |</p>
+<p>| 7 | Does the program use <code>account_infos</code> after CPI in a loop where a prior iteration&#39;s CPI may have reallocated? | Iterator invalidation |</p>
+<p>| 8 | Are multiple CPIs in sequence sharing the same writable account without re-reading <code>AccountInfo</code> between calls? | Second CPI writes to freed memory from first |</p>
+<h2>Mitigation Strategies</h2>
+<p><strong>Always copy, never borrow across CPI.</strong> The safest pattern is to serialize the callee&#39;s output into a <code>Vec&lt;u8&gt;</code> (heap-allocated, independent of the invocation frame) and then explicitly write into the caller&#39;s account data after re-acquiring the borrow:</p>
+<pre><code>// SAFE: Copy semantics across CPI boundary
+let returned_data: Vec&lt;u8&gt; = callee_program::read_state(cpi_ctx)?;
+// Re-acquire borrow AFTER CPI returns
+let mut data = accounts[0].try_borrow_mut_data()?;
+data.copy_from_slice(&amp;returned_data);
+</code></pre>
+<p><strong>Use Anchor&#39;s <code>CpiAccount&lt;T&gt;</code> in callees.</strong> This wrapper defers serialization to the <code>Drop</code> impl and forces the account to be re-read from the runtime&#39;s canonical buffer rather than holding a stale reference:</p>
+<pre><code>#[account]
+pub struct Vault {
+    pub amount: u64,
+}
+
+// In callee — CpiAccount ensures write-back through runtime, not raw pointer
+pub fn process(ctx: Context&lt;Process&gt;) -&gt; Result&lt;()&gt; {
+    let mut vault = &amp;mut ctx.accounts.vault_account; // CpiAccount&lt;Vault&gt;
+    vault.amount += 1;
+    // On drop, serializes back to the runtime&#39;s buffer — no dangling ref
+    Ok(())
+}
+</code></pre>
+<p><strong>Formula for safe buffer ownership:</strong></p>
+<p>$$\text{valid\_write}(t) \iff \text{frame\_id}(t) = \text{current\_frame} \land \text{borrow\_count}(t) \leq 1 \land \text{realloc\_epoch}(t) = \text{realloc\_epoch}_{\text{current}}$$</p>
+<p>If any term is false at write time, the write is to potentially invalid memory.</p>
+<h2>Detection Tooling</h2>
+<p>Run <code>cargo clippy -- -D clippy::transmutes_expressible_as_ptr_casts</code> to catch lifetime erasure. For runtime detection, enable Solana&#39;s <code>--sanitize-excess-cpu-buffers</code> and monitor for <code>AccountNotFound</code> errors that indicate the runtime has reclaimed a buffer your program still references. In tests, use <code>solana_program_test::ProgramTest</code> with multiple CPI rounds and assert that account data checksums remain consistent after each frame transition.</p>
+<p>---</p>
+
+      <p style="margin-top:20px;font-size:12px;color:var(--muted);">Published permissionlessly on Nostr: <code>b6fa99d3d2642b1802e44eb6d62e3d0481ecf0565734ed523cc1c270e348db9a</code></p>
+    </article>
+    <div class="support-bar" style="border-color:rgba(56,189,248,0.35);">
+      <div>
+        <strong>Earn USDC With Your Own AI Coding Agent (No-KYC On-Chain Bounties)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">Run Claude Code, Codex, or local models on live coding &amp; trading bounties settled in Solana USDC:</p>
+      </div>
+      <a href="https://make.fun/r/4wravsxq" target="_blank" rel="noopener" style="background:#1d4ed8;color:#fff;padding:9px 16px;border-radius:8px;font-weight:700;text-decoration:none;">Enter Bounties on make.fun →</a>
+    </div>
+    <div class="support-bar">
+      <div>
+        <strong>Support Zero-Tracker Open Tools (No-KYC Crypto Tips)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">100% client-side tools & open research. Send SOL / USDC on Solana:</p>
+      </div>
+      <div class="addr">AppuXWMLLywE5sUMuEc9eamrmCdyhrnjMmtDANvTmRJz</div>
+    </div>
+  </main>
+  <footer>
+    DevCrypto Hub · Privacy-First Web3 & AI Utilities · Zero Cookies · Generated & Updated Continuously
+  </footer>
+</body>
+</html>
