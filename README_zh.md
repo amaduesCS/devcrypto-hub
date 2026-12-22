@@ -4,9 +4,9 @@
 
 在线站点：**https://shah-limon.github.io/devcrypto-hub/** ｜ RSS：**https://shah-limon.github.io/devcrypto-hub/feed.xml** ｜ AI 索引：**https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **876 款免费开发/链上/AI 计算器**、**1177 篇实战安全与无 KYC 变现蓝图**，以及 **68 套免版权游戏音乐与音效包**。
+> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **877 款免费开发/链上/AI 计算器**、**1177 篇实战安全与无 KYC 变现蓝图**，以及 **68 套免版权游戏音乐与音效包**。
 
-## 免费在线工具（已上线 876 款）
+## 免费在线工具（已上线 877 款）
 | 工具名称 | 分类 | 在线直达 |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -295,6 +295,7 @@
 | **Skill Dependency Supply Chain Risk Checker** | `Security` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/skill-supply-chain-checker.html) |
 | **AI Skill Supply Chain Poison Checker** | `Security` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/skill-poison-checker.html) |
 | **Semiconductor Supply Chain Explorer** | `DevTools` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/semiconductor-supply-map.html) |
+| **Self-Hosted Collaboration TCO Calculator** | `Security` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/self-hosted-collaboration-tco-calculator.html) |
 | **Safe Bash Validator - AI Agent命令安全检测** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/safe-bash-validator.html) |
 | **Robots.txt Generator & Validator** | `DevTools` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/robots-txt-generator.html) |
 | **Regex to TypeScript/Zod Runtime Validator Generator** | `DevTools` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/regex-to-typescript-zod-runtime-type-validat.html) |
