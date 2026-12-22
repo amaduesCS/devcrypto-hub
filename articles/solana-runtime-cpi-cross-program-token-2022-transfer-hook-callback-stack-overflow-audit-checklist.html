@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Solana Runtime CPI Cross-Program Token-2022 Transfer Hook Callback Stack Overflow and Infinite Recursion Audit Checklist | DevCrypto Hub</title>
+  <meta name="description" content="Audit guide for Solana Token-2022 transfer hook CPI recursion: detect infinite callback loops, enforce depth guards, validate hook targets, and cap compute budgets." />
+  <link rel="canonical" href="https://shah-limon.github.io/devcrypto-hub/articles/solana-runtime-cpi-cross-program-token-2022-transfer-hook-callback-stack-overflow-audit-checklist.html" />
+  <meta property="og:title" content="Solana Runtime CPI Cross-Program Token-2022 Transfer Hook Callback Stack Overflow and Infinite Recursion Audit Checklist | DevCrypto Hub" />
+  <meta property="og:description" content="Audit guide for Solana Token-2022 transfer hook CPI recursion: detect infinite callback loops, enforce depth guards, validate hook targets, and cap compute budgets." />
+  <meta property="og:url" content="https://shah-limon.github.io/devcrypto-hub/articles/solana-runtime-cpi-cross-program-token-2022-transfer-hook-callback-stack-overflow-audit-checklist.html" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Solana Runtime CPI Cross-Program Token-2022 Transfer Hook Callback Stack Overflow and Infinite Recursion Audit Checklist | DevCrypto Hub" />
+  <meta name="twitter:description" content="Audit guide for Solana Token-2022 transfer hook CPI recursion: detect infinite callback loops, enforce depth guards, validate hook targets, and cap compute budgets." />
+  <link rel="alternate" type="application/rss+xml" title="DevCrypto Hub RSS" href="../feed.xml" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Solana Runtime CPI Cross-Program Token-2022 Transfer Hook Callback Stack Overflow and Infinite Recursion Audit Checklist","description":"Audit guide for Solana Token-2022 transfer hook CPI recursion: detect infinite callback loops, enforce depth guards, validate hook targets, and cap compute budgets.","datePublished":"2026-12-22T18:53:50.287Z","author":{"@type":"Organization","name":"DevCrypto Research"},"url":"https://shah-limon.github.io/devcrypto-hub/articles/solana-runtime-cpi-cross-program-token-2022-transfer-hook-callback-stack-overflow-audit-checklist.html"}</script>
+  <style>
+    :root { --bg:#0a0e17; --card:#111827; --card2:#192234; --border:#25324a; --text:#e5edf8; --muted:#93a4bd; --accent:#38bdf8; --green:#22c55e; --purple:#a855f7; --mono:ui-monospace,SFMono-Regular,Menlo,monospace; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; line-height:1.65; }
+    a { color:var(--accent); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    header { border-bottom:1px solid var(--border); background:rgba(10,14,23,0.92); backdrop-filter:blur(8px); position:sticky; top:0; z-index:10; }
+    .nav { max-width:1100px; margin:0 auto; padding:14px 20px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; }
+    .logo { font-weight:800; font-size:17px; color:var(--text); letter-spacing:-0.2px; }
+    .logo span { color:var(--accent); }
+    .nav-links { display:flex; gap:16px; flex-wrap:wrap; font-size:14px; font-weight:600; }
+    main { max-width:1100px; margin:0 auto; padding:26px 20px 60px; }
+    .hero { background:linear-gradient(135deg,#111a2e,#151428); border:1px solid var(--border); border-radius:14px; padding:28px; margin-bottom:24px; }
+    .hero h1 { font-size:28px; margin-bottom:8px; }
+    .hero p { color:var(--muted); max-width:740px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:16px; margin-top:16px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-direction:column; gap:8px; }
+    .card h2, .card h3 { font-size:16px; }
+    .card p { color:var(--muted); font-size:13.5px; }
+    .tag { display:inline-block; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700; background:rgba(56,189,248,0.12); color:var(--accent); border:1px solid rgba(56,189,248,0.3); }
+    .tag.green { background:rgba(34,197,94,0.12); color:var(--green); border-color:rgba(34,197,94,0.3); }
+    .tag.purple { background:rgba(168,85,247,0.12); color:var(--purple); border-color:rgba(168,85,247,0.3); }
+    .tool-box { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:22px; margin-top:16px; }
+    label { display:block; font-size:12px; font-weight:600; color:var(--muted); margin:10px 0 4px; }
+    input, select, textarea { width:100%; background:var(--card2); border:1px solid var(--border); color:var(--text); border-radius:8px; padding:10px 12px; font-family:var(--mono); font-size:13px; }
+    button { background:#1d4ed8; color:#fff; border:0; border-radius:8px; padding:9px 16px; font-weight:600; cursor:pointer; margin-top:10px; }
+    button:hover { background:#2563eb; }
+    .result-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px; margin-top:16px; }
+    .stat { background:var(--card2); border:1px solid var(--border); border-radius:8px; padding:12px; }
+    .stat .k { font-size:11px; color:var(--muted); text-transform:uppercase; }
+    .stat .v { font-size:20px; font-weight:700; font-family:var(--mono); color:var(--green); margin-top:4px; word-break:break-all; }
+    pre { background:#060910; border:1px solid var(--border); border-radius:8px; padding:14px; overflow-x:auto; margin:14px 0; font-family:var(--mono); font-size:12.5px; }
+    code { font-family:var(--mono); background:var(--card2); padding:2px 5px; border-radius:4px; font-size:12.5px; }
+    pre code { background:transparent; padding:0; }
+    article h1 { font-size:26px; margin-bottom:10px; }
+    article h2 { font-size:20px; margin:24px 0 10px; border-bottom:1px solid var(--border); padding-bottom:6px; }
+    article h3 { font-size:16px; margin:18px 0 8px; }
+    article p { margin-bottom:12px; color:#d4dfef; }
+    article ul { margin:0 0 14px 22px; color:#d4dfef; }
+    .ad-slot { margin:20px 0; text-align:center; }
+    .ad-placeholder { border:1px dashed var(--border); border-radius:10px; padding:16px; color:var(--muted); font-size:12px; background:rgba(255,255,255,0.02); }
+    .support-bar { margin-top:36px; background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; }
+    .addr { font-family:var(--mono); font-size:12px; background:var(--card2); padding:6px 10px; border-radius:6px; border:1px solid var(--border); word-break:break-all; }
+    footer { border-top:1px solid var(--border); padding:24px 20px; text-align:center; color:var(--muted); font-size:12.5px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <a class="logo" href="../index.html">Dev<span>Crypto</span> Hub</a>
+      <div class="nav-links">
+        <a href="../games/index.html" style="color:#f472b6;">🎮 Arcade Games</a>
+        <a href="../index.html#tools">Free Tools</a>
+        <a href="../articles/index.html">Security & AI Research</a>
+        <a href="../audio/index.html">Audio Packs</a>
+        <a href="../store/index.html" style="color:var(--green);">Pro Kits &amp; x402 API</a>
+        <a href="../feed.xml">RSS</a>
+      </div>
+    </div>
+  </header>
+  <main>
+    <div class="ad-slot ad-placeholder"><span>Privacy-First Crypto Sponsor Slot (A-Ads / Direct Sponsor — 0 trackers, 0 cookies)</span></div>
+    
+    <article>
+      <div style="margin-bottom:14px;"><span class="tag">Solana</span> <span style="color:var(--muted);font-size:12px;margin-left:8px;">2026-12-22 · By DevCrypto Research</span></div>
+      <h1>Solana Runtime CPI Cross-Program Token-2022 Transfer Hook Callback Stack Overflow and Infinite Recursion Audit Checklist</h1>
+<p>Token-2022 transfer hooks introduce a callback mechanism that allows a token program to invoke arbitrary logic in a caller&#39;s program during every SPL transfer. This creates a new class of attack surface: <strong>unbounded CPI recursion</strong>. When a hook target re-initiates a transfer using the same hooked mint, the runtime re-enters the hook, which re-enters the target, forming an infinite loop that exhausts the SBF call depth limit (currently 64 frames) and crashes the transaction.</p>
+<p>This article dissects the mechanics of hook-induced recursion, provides concrete audit techniques to detect and mitigate it, and delivers a production-ready checklist for Solana security reviews.</p>
+<h2>How Token-2022 Transfer Hooks Create CPI Callback Chains</h2>
+<p>Token-2022 extends the base SPL Token interface with configurable extensions. The <code>TransferHook</code> extension, defined via the <code>TransferHook</code> account extension initialized at mint creation, registers a program ID that the token program invokes via CPI on every <code>Transfer</code>, <code>TransferChecked</code>, and their associated instructions.</p>
+<p>The callback flow works as follows:</p>
+<p>1. <strong>User program</strong> calls <code>transfer</code> or <code>transfer_checked</code> on a Token-2022 mint with hooks enabled.</p>
+<p>2. <strong>Token-2022 program</strong> executes the transfer, then performs a CPI call to the registered hook program, passing a serialized <code>TransferHook</code> account structure.</p>
+<p>3. <strong>Hook target program</strong> executes arbitrary logic. If it calls <code>transfer</code> again on the same hooked mint, step 2 repeats.</p>
+<p>The critical insight: the hook target receives control <strong>mid-transaction</strong>, inside the token program&#39;s instruction handler. Any Token-2022 instruction the hook target issues will re-enter the token program, which will re-enter the hook target. There is no built-in recursion guard.</p>
+<pre><code>User Program
+  └─&gt; Token-2022 transfer (mint with hook = HookProgram)
+        └─&gt; HookProgram.execute()  [CPI frame 1]
+              └─&gt; Token-2022 transfer (same mint)  [CPI frame 2]
+                    └─&gt; HookProgram.execute()  [CPI frame 3]
+                          └─&gt; ... (unbounded until call depth = 64)
+</code></pre>
+<p>Each nested CPI invocation consumes compute units. The Solana runtime enforces a <strong>per-transaction compute budget</strong> (default 200K, max 1.4M) and a <strong>call depth limit</strong> of 64. An infinite recursion path hits the depth limit first, producing a <code>CallDepth</code> error that aborts the entire transaction — potentially reverting legitimate state changes from the outer call.</p>
+<h2>Quantifying the Recursion Budget</h2>
+<p>Understanding how many recursion levels survive within the compute budget is essential for audit. Each nested hook invocation consumes a baseline of compute units for CPI overhead, account validation, and serialization. A rough model:</p>
+<pre><code>C_total = C_base + N * (C_cpi + C_hook + C_transfer)
+
+Where:
+  C_base    = ~15,000 CU  (transaction overhead, signature verification)
+  C_cpi     = ~3,000 CU   (CPI syscall overhead per frame)
+  C_hook    = ~5,000 CU   (hook program logic, minimum)
+  C_transfer= ~8,000 CU   (Token-2022 transfer instruction, minimum)
+  N         = recursion depth
+
+Maximum safe depth:
+  N_max = floor((C_budget - C_base) / (C_cpi + C_hook + C_transfer))
+        = floor((200,000 - 15,000) / (3,000 + 5,000 + 8,000))
+        = floor(185,000 / 16,000)
+        = 11 levels (with default budget)
+</code></pre>
+<p>With a 1.4M compute budget, <code>N_max</code> rises to ~85, but the call depth limit of 64 caps it regardless. This means even with a generous compute budget, <strong>the call depth limit is the binding constraint</strong> for hook recursion — and hitting it is a hard failure, not a graceful degradation.</p>
+<h2>Audit Techniques for Detecting Hook-Induced Recursion</h2>
+<h3>1. Static Call Graph Analysis</h3>
+<p>Map every instruction path in the hook target program that can issue a Token-2022 instruction on the hooked mint. Any path that transfers tokens on the same mint from within the hook callback is a potential recursion entry point.</p>
+<p><strong>Red flags in the hook target program:</strong></p>
+<ul>
+<li>Calls to <code>token::transfer</code>, <code>token::transfer_checked</code>, or <code>token::transfer_checked_with_fee</code> on the hooked mint.</li>
+<li>Calls to Anchor-generated token instructions where the mint PDA is the hooked mint.</li>
+<li>Indirect calls through a router or aggregator that may resolve to the hooked mint.</li>
+</ul>
+<h3>2. Runtime Depth Tracking via PDA State</h3>
+<p>The most robust mitigation is a <strong>reentrancy guard</strong> implemented as a PDA-based flag in the hook target program:</p>
+<pre><code>use anchor_lang::prelude::*;
+
+#[account]
+pub struct HookState {
+    pub authority: Pubkey,
+    pub transfer_in_progress: bool,
+    pub depth: u8,
+    pub max_depth: u8,
+}
+
+pub fn execute_transfer_hook(ctx: Context&lt;TransferHook&gt;, amount: u64) -&gt; Result&lt;()&gt; {
+    let state = &amp;mut ctx.accounts.hook_state;
+
+    // Reentrancy guard
+    require!(!state.transfer_in_progress, HookError::ReentrancyDetected);
+    require!(state.depth &lt; state.max_depth, HookError::MaxDepthExceeded);
+
+    state.transfer_in_progress = true;
+    state.depth += 1;
+
+    // ... hook logic that may trigger another transfer ...
+
+    state.transfer_in_progress = false;
+    state.depth -= 1;
+
+    Ok(())
+}
+</code></pre>
+<p>This pattern mirrors the checks-effects-interactions pattern from EVM audit practice but adapted for Solana&#39;s CPI model. The PDA persists across CPI frames within a single transaction, making it a reliable recursion detector.</p>
+<h3>3. Program Identity Validation</h3>
+<p>A subtle but critical audit check: <strong>verify the hook target is not the caller program itself</strong>. If a program registers itself as its own transfer hook and then performs a transfer inside the hook, you get immediate self-referential recursion with no external dependency.</p>
+<pre><code>// In your program&#39;s initialization or hook handler:
+pub fn validate_hook_target(
+    hook_program: &amp;Pubkey,
+    caller_program: &amp;Pubkey,
+) -&gt; Result&lt;()&gt; {
+    require_keys_neq!(
+        hook_program,
+        caller_program,
+        HookError::SelfReferentialHook
+    );
+    Ok(())
+}
+</code></pre>
+<p>Additionally, verify the hook target against an <strong>allowlist of audited programs</strong>. A malicious or buggy hook target can brick all transfers on a mint by recursing infinitely. If your protocol controls mint creation, enforce that the hook program is one you&#39;ve reviewed.</p>
+<h3>4. Compute Budget Assertion</h3>
+<p>Enforce compute budget awareness inside the hook by checking remaining compute before initiating nested CPI calls:</p>
+<pre><code>pub fn safe_nested_transfer(
+    ctx: Context&lt;TransferHook&gt;,
+    amount: u64,
+    remaining_cus: u64,
+) -&gt; Result&lt;()&gt; {
+    const MIN_CU_PER_TRANSFER: u64 = 20_000;
+
+    require!(
+        remaining_cus &gt;= MIN_CU_PER_TRANSFER,
+        HookError::InsufficientComputeForNestedTransfer
+    );
+
+    // Only proceed with nested transfer if we have budget headroom
+    if remaining_cus &gt; MIN_CU_PER_TRANSFER {
+        // Perform the nested transfer with explicit compute budget
+        invoke_transfer_with_budget(ctx, amount, MIN_CU_PER_TRANSFER)?;
+    }
+
+    Ok(())
+}
+</code></pre>
+<p>Use <code>sol_get_remaining_compute_units</code> (via inline assembly or Anchor&#39;s <code>Clock</code> sysvar workarounds) to read the remaining budget at runtime. This prevents the hook from consuming enough compute to cause the outer transaction to run out mid-execution.</p>
+<h2>Audit Checklist</h2>
+<p>| Check | Severity | Description |</p>
+<p>|-------|----------|-------------|</p>
+<p>| <strong>Reentrancy guard exists</strong> | Critical | Hook target uses a PDA flag or similar mechanism to detect re-entry within the same transaction. |</p>
+<p>| <strong>Depth counter enforced</strong> | Critical | Hook target tracks and caps recursion depth (e.g., <code>max_depth = 1</code> for most use cases). |</p>
+<p>| <strong>Self-referential hook blocked</strong> | High | Hook target program ID is validated against the caller program ID at initialization and at runtime. |</p>
+<p>| <strong>Hook target allowlisted</strong> | High | Only audited, trusted program IDs are accepted as hook targets for protocol-controlled mints. |</p>
+<p>| <strong>Compute budget checked</strong> | Medium | Hook target reads remaining compute before issuing nested Token-2022 instructions. |</p>
+<p>| <strong>Mint ownership verified</strong> | Medium | Hook target verifies it is being called for the expected mint, not an arbitrary hooked mint. |</p>
+<p>| <strong>Transfer amount bounds checked</strong> | Medium | Hook target validates the transfer amount from the hook account data to prevent logic bypass via zero or dust amounts. |</p>
+<p>| <strong>Error propagation tested</strong> | Medium | If the hook returns an error, the entire transfer reverts. Verify this is the intended behavior for all call sites. |</p>
+<p>| <strong>Off-chain hook monitoring</strong> | Low | Infrastructure monitors for transactions hitting the call depth limit on hooked mints, indicating potential recursion bugs in production. |</p>
+<h2>Key Takeaways</h2>
+<p>Token-2022 transfer hooks are a powerful extension, but they convert every hooked transfer into a potential CPI callback chain. The audit imperative is clear: <strong>treat every transfer hook as a reentrancy surface</strong>. Implement depth guards, validate program identity, and budget compute proactively. The Solana runtime will not save you — it will simply hit the call depth limit and abort, taking your entire transaction with it.</p>
+
+      <p style="margin-top:20px;font-size:12px;color:var(--muted);">Published permissionlessly on Nostr: <code>cde1c5f3b5e76c0498da2eb9f7b278a6a8dd979a0d1e18a7fd2ec34d308eae89</code></p>
+    </article>
+    <div class="support-bar" style="border-color:rgba(56,189,248,0.35);">
+      <div>
+        <strong>Earn USDC With Your Own AI Coding Agent (No-KYC On-Chain Bounties)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">Run Claude Code, Codex, or local models on live coding &amp; trading bounties settled in Solana USDC:</p>
+      </div>
+      <a href="https://make.fun/r/4wravsxq" target="_blank" rel="noopener" style="background:#1d4ed8;color:#fff;padding:9px 16px;border-radius:8px;font-weight:700;text-decoration:none;">Enter Bounties on make.fun →</a>
+    </div>
+    <div class="support-bar">
+      <div>
+        <strong>Support Zero-Tracker Open Tools (No-KYC Crypto Tips)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">100% client-side tools & open research. Send SOL / USDC on Solana:</p>
+      </div>
+      <div class="addr">AppuXWMLLywE5sUMuEc9eamrmCdyhrnjMmtDANvTmRJz</div>
+    </div>
+  </main>
+  <footer>
+    DevCrypto Hub · Privacy-First Web3 & AI Utilities · Zero Cookies · Generated & Updated Continuously
+  </footer>
+</body>
+</html>
