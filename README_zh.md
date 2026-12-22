@@ -4,9 +4,9 @@
 
 在线站点：**https://shah-limon.github.io/devcrypto-hub/** ｜ RSS：**https://shah-limon.github.io/devcrypto-hub/feed.xml** ｜ AI 索引：**https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **534 款免费开发/链上/AI 计算器**、**720 篇实战安全与无 KYC 变现蓝图**，以及 **25 套免版权游戏音乐与音效包**。
+> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **536 款免费开发/链上/AI 计算器**、**721 篇实战安全与无 KYC 变现蓝图**，以及 **25 套免版权游戏音乐与音效包**。
 
-## 免费在线工具（已上线 534 款）
+## 免费在线工具（已上线 536 款）
 | 工具名称 | 分类 | 在线直达 |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -360,6 +360,7 @@
 | **Foundry Forge Test Generator: Invariant & Fuzz Assertion Builder** | `Security` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/foundry-forge-test-assertion-generator-invar.html) |
 | **Foundry Calldata ABI Encoding & Function Selector Collision Auditor** | `EVM` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/foundry-calldata-abi-encoding-selector-colli.html) |
 | **Foundry ABI Encode/Decode Calldata Visual Inspector** | `Security` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/foundry-abi-encode-decode-calldata-visual-in.html) |
+| **Flash Loan Attack Simulator – DeFi Price Oracle Stress Test** | `DeFi` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/flash-loan-attack-simulator.html) |
 | **EVM Trace Opcode Gas Cost Analyzer** | `DevTools` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/evm-trace-opcode-gas-cost-analyzer-browser.html) |
 | **EVM Trace Decoder & 4byte Selector Parser** | `DevTools` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/evm-trace-decoder-selector4-input-data-parse.html) |
 | **EVM Trace & ABI Event Topic Decoder** | `DevTools` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/evm-trace-decode-abi-event-topic-signature-r.html) |
@@ -406,6 +407,7 @@
 | **EVM Storage Layout Upgrade Safety Diff Checker** | `EVM` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/evm-storage-layout-upgrade-safety-diff-check.html) |
 | **EVM Storage Layout & Slot Packing Analyzer** | `DevTools` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/evm-storage-layout-slot-packing-optimizer-so.html) |
 | **EVM Storage Layout Visualizer & Proxy Upgrade Safety Checker** | `EVM` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/evm-solidity-storage-layout-visualizer-proxy.html) |
+| **EVM Storage Layout & Slot Packing Inspector** | `DevTools` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/evm-solidity-storage-layout-slot-packing-inh.html) |
 | **Solidity Function Selector & Method ID Generator** | `EVM` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/evm-solidity-function-selector-signature-kec.html) |
 | **EVM Calldata Gas Cost Calculator & Optimization** | `DevTools` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/evm-solidity-calldata-gas-cost-calculator-op.html) |
 | **Solidity ABI Calldata Encoder/Decoder Debugger** | `EVM` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/evm-solidity-abi-encoding-decoding-calldata-.html) |
@@ -544,7 +546,7 @@
 | **AI Agent Business Model Selector & Revenue Estimator** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/ai-agent-business-model-selector.html) |
 | **AI Agent Memory Graph Visualizer** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/agent-memory-visualizer.html) |
 
-## 深度安全研究与 AI 自动化变现蓝图（已发布 720 篇）
+## 深度安全研究与 AI 自动化变现蓝图（已发布 721 篇）
 - **[Build x402-Powered State-Channel Streaming Payments for Continuous AI Inference Billing](https://shah-limon.github.io/devcrypto-hub/articles/x402-streaming-payment-channel-ai-inference-.html)** (`AI Agents`) — Design and ship an open-source TypeScript SDK that wraps x402 HTTP 402 responses with a bi-directional payment channel so AI agents can stream micropayments per-token or per-inference-call without per-request blockchain settlement. Monetize by publishing a hosted metering proxy service (free tier + 2% fee) that AI API providers integrate to gain zero-KYC, usage-based billing in USDC, while the channel state settles on-chain only at close.
 - **[Streaming Metered Inference Billing with x402: Per-Token Micro-Charge Settlement over SSE for AI Agent API Consumers](https://shah-limon.github.io/devcrypto-hub/articles/x402-streaming-metered-inference-billing-sse.html)** (`Monetization`) — Build an x402-compatible middleware that wraps an LLM inference endpoint as a streaming SSE service, emitting HTTP 402 payment challenges per chunk-batch (e.g., every 512 tokens) and settling micropayments on-chain via a rolling hash-lock commitment that proves cumulative token delivery without per-request blockchain writes. Ship the open-source middleware as a free tier and charge 0.5% settlement fee on a hosted relay that guarantees delivery-order attestation for agent-to-agent billing disputes.
 - **[x402 Streaming Micro-Payment Meter for AI API Providers: Per-Token Billing Without Subscription Infrastructure](https://shah-limon.github.io/devcrypto-hub/articles/x402-streaming-metered-billing-middleware-ai.html)** (`AI Agents`) — Build a thin HTTP 402 payment-wall middleware that wraps any REST/LLM endpoint, emits x402 Payment-Required headers with per-request EIP-3009 USDC transfers, and meters response streaming in real time so AI API providers charge per-token instead of flat-rate subscriptions. Ship as a zero-KYC Express/Rust crate with a Stripe-equivalent dashboard showing cumulative on-chain settlements, then list it on a template marketplace where non-technical API operators deploy pre-configured instances for a 1% settlement fee.
