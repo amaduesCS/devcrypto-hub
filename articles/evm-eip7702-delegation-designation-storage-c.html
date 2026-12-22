@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EIP-7702 Delegation Designation Storage Collision and Sender Authentication Context Loss Audit Checklist | DevCrypto Hub</title>
+  <meta name="description" content="Systematically audit how EIP-7702 delegation designations corrupt existing Solidity storage slots when set on contracts sharing storage layouts, causing silent state overwrites in upgradeable proxies and ERC-4337 entrypoint state. Cross-reference the new EOA-as-contract semantics against msg.sender, tx.origin, and EIP-3074 authentication patterns to identify authorization bypass vectors where delegated EOAs impersonate contract callers in access-controlled functions." />
+  <link rel="canonical" href="https://shah-limon.github.io/devcrypto-hub/articles/evm-eip7702-delegation-designation-storage-c.html" />
+  <meta property="og:title" content="EIP-7702 Delegation Designation Storage Collision and Sender Authentication Context Loss Audit Checklist | DevCrypto Hub" />
+  <meta property="og:description" content="Systematically audit how EIP-7702 delegation designations corrupt existing Solidity storage slots when set on contracts sharing storage layouts, causing silent state overwrites in upgradeable proxies and ERC-4337 entrypoint state. Cross-reference the new EOA-as-contract semantics against msg.sender, tx.origin, and EIP-3074 authentication patterns to identify authorization bypass vectors where delegated EOAs impersonate contract callers in access-controlled functions." />
+  <meta property="og:url" content="https://shah-limon.github.io/devcrypto-hub/articles/evm-eip7702-delegation-designation-storage-c.html" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="EIP-7702 Delegation Designation Storage Collision and Sender Authentication Context Loss Audit Checklist | DevCrypto Hub" />
+  <meta name="twitter:description" content="Systematically audit how EIP-7702 delegation designations corrupt existing Solidity storage slots when set on contracts sharing storage layouts, causing silent state overwrites in upgradeable proxies and ERC-4337 entrypoint state. Cross-reference the new EOA-as-contract semantics against msg.sender, tx.origin, and EIP-3074 authentication patterns to identify authorization bypass vectors where delegated EOAs impersonate contract callers in access-controlled functions." />
+  <link rel="alternate" type="application/rss+xml" title="DevCrypto Hub RSS" href="../feed.xml" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"EIP-7702 Delegation Designation Storage Collision and Sender Authentication Context Loss Audit Checklist","description":"Systematically audit how EIP-7702 delegation designations corrupt existing Solidity storage slots when set on contracts sharing storage layouts, causing silent state overwrites in upgradeable proxies and ERC-4337 entrypoint state. Cross-reference the new EOA-as-contract semantics against msg.sender, tx.origin, and EIP-3074 authentication patterns to identify authorization bypass vectors where delegated EOAs impersonate contract callers in access-controlled functions.","datePublished":"2026-12-22T01:25:27.224Z","author":{"@type":"Organization","name":"DevCrypto Research"},"url":"https://shah-limon.github.io/devcrypto-hub/articles/evm-eip7702-delegation-designation-storage-c.html"}</script>
+  <style>
+    :root { --bg:#0a0e17; --card:#111827; --card2:#192234; --border:#25324a; --text:#e5edf8; --muted:#93a4bd; --accent:#38bdf8; --green:#22c55e; --purple:#a855f7; --mono:ui-monospace,SFMono-Regular,Menlo,monospace; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; line-height:1.65; }
+    a { color:var(--accent); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    header { border-bottom:1px solid var(--border); background:rgba(10,14,23,0.92); backdrop-filter:blur(8px); position:sticky; top:0; z-index:10; }
+    .nav { max-width:1100px; margin:0 auto; padding:14px 20px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; }
+    .logo { font-weight:800; font-size:17px; color:var(--text); letter-spacing:-0.2px; }
+    .logo span { color:var(--accent); }
+    .nav-links { display:flex; gap:16px; flex-wrap:wrap; font-size:14px; font-weight:600; }
+    main { max-width:1100px; margin:0 auto; padding:26px 20px 60px; }
+    .hero { background:linear-gradient(135deg,#111a2e,#151428); border:1px solid var(--border); border-radius:14px; padding:28px; margin-bottom:24px; }
+    .hero h1 { font-size:28px; margin-bottom:8px; }
+    .hero p { color:var(--muted); max-width:740px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:16px; margin-top:16px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-direction:column; gap:8px; }
+    .card h2, .card h3 { font-size:16px; }
+    .card p { color:var(--muted); font-size:13.5px; }
+    .tag { display:inline-block; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700; background:rgba(56,189,248,0.12); color:var(--accent); border:1px solid rgba(56,189,248,0.3); }
+    .tag.green { background:rgba(34,197,94,0.12); color:var(--green); border-color:rgba(34,197,94,0.3); }
+    .tag.purple { background:rgba(168,85,247,0.12); color:var(--purple); border-color:rgba(168,85,247,0.3); }
+    .tool-box { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:22px; margin-top:16px; }
+    label { display:block; font-size:12px; font-weight:600; color:var(--muted); margin:10px 0 4px; }
+    input, select, textarea { width:100%; background:var(--card2); border:1px solid var(--border); color:var(--text); border-radius:8px; padding:10px 12px; font-family:var(--mono); font-size:13px; }
+    button { background:#1d4ed8; color:#fff; border:0; border-radius:8px; padding:9px 16px; font-weight:600; cursor:pointer; margin-top:10px; }
+    button:hover { background:#2563eb; }
+    .result-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px; margin-top:16px; }
+    .stat { background:var(--card2); border:1px solid var(--border); border-radius:8px; padding:12px; }
+    .stat .k { font-size:11px; color:var(--muted); text-transform:uppercase; }
+    .stat .v { font-size:20px; font-weight:700; font-family:var(--mono); color:var(--green); margin-top:4px; word-break:break-all; }
+    pre { background:#060910; border:1px solid var(--border); border-radius:8px; padding:14px; overflow-x:auto; margin:14px 0; font-family:var(--mono); font-size:12.5px; }
+    code { font-family:var(--mono); background:var(--card2); padding:2px 5px; border-radius:4px; font-size:12.5px; }
+    pre code { background:transparent; padding:0; }
+    article h1 { font-size:26px; margin-bottom:10px; }
+    article h2 { font-size:20px; margin:24px 0 10px; border-bottom:1px solid var(--border); padding-bottom:6px; }
+    article h3 { font-size:16px; margin:18px 0 8px; }
+    article p { margin-bottom:12px; color:#d4dfef; }
+    article ul { margin:0 0 14px 22px; color:#d4dfef; }
+    .ad-slot { margin:20px 0; text-align:center; }
+    .ad-placeholder { border:1px dashed var(--border); border-radius:10px; padding:16px; color:var(--muted); font-size:12px; background:rgba(255,255,255,0.02); }
+    .support-bar { margin-top:36px; background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; }
+    .addr { font-family:var(--mono); font-size:12px; background:var(--card2); padding:6px 10px; border-radius:6px; border:1px solid var(--border); word-break:break-all; }
+    footer { border-top:1px solid var(--border); padding:24px 20px; text-align:center; color:var(--muted); font-size:12.5px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <a class="logo" href="../index.html">Dev<span>Crypto</span> Hub</a>
+      <div class="nav-links">
+        <a href="../index.html#tools">Free Tools</a>
+        <a href="../articles/index.html">Security & AI Research</a>
+        <a href="../audio/index.html">Royalty-Free Audio Packs</a>
+        <a href="../feed.xml">RSS</a>
+      </div>
+    </div>
+  </header>
+  <main>
+    <div class="ad-slot ad-placeholder"><span>Privacy-First Crypto Sponsor Slot (A-Ads / Direct Sponsor — 0 trackers, 0 cookies)</span></div>
+    
+    <article>
+      <div style="margin-bottom:14px;"><span class="tag">Security</span> <span style="color:var(--muted);font-size:12px;margin-left:8px;">2026-12-22 · By DevCrypto Research</span></div>
+      <h1>EIP-7702 Delegation Designation Storage Collision and Sender Authentication Context Loss Audit Checklist</h1>
+<h2>Architecture Overview</h2>
+<p>EIP-7702 introduces a transaction type that allows an EOA to temporarily delegate its execution to arbitrary contract code by writing a <code>delegation_designation</code> to its address. The designation is stored in the EOA&#39;s account storage at a deterministic slot derived from <code>keccak256(0xef || 0x01 || delegation_address)</code> — but critically, the EVM writes this designation using <code>SSTORE</code> semantics on the EOA&#39;s storage namespace. When an EOA that was previously a proxy admin, a Safe module owner, or any address whose storage is read by external contracts receives a 7702 delegation, the storage write can collide with slots those contracts already interpret as application state.</p>
+<p>The attack surface expands further: once delegated, the EOA executes contract code with <code>msg.sender</code> set to the original EOA address, but <code>tx.origin</code> diverges from the delegation target&#39;s expected context. Contracts using <code>tx.origin == someEOA</code> or <code>msg.sender</code> checks that assume EOA-vs-contract semantics will silently misauthorize.</p>
+<h2>Storage Collision Vectors</h2>
+<h3>The Delegation Designation Slot</h3>
+<p>EIP-7702 specifies the delegation designation is written at:</p>
+<pre><code>slot = keccak256(abi.encodePacked(uint8(0xef), uint8(0x01), delegation_address))
+</code></pre>
+<p>This is NOT a dedicated namespace — it occupies a real storage slot in the EOA&#39;s account. Any contract that reads from the EOA&#39;s storage (via <code>extcodehash</code>, <code>extcodecopy</code>, or direct <code>SSTORE</code>/<code>SLOAD</code> in a delegatecall chain) will observe this slot.</p>
+<pre><code>// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+/// @title DelegationSlotPredictor
+/// @notice Computes the EIP-7702 delegation designation slot for any address
+library DelegationSlotPredictor {
+    /// @dev Returns the storage slot where EIP-7702 writes the delegation designation
+    function delegationSlot(address account) internal pure returns (bytes32) {
+        return keccak256(abi.encodePacked(uint8(0xef), uint8(0x01), account));
+    }
+
+    /// @dev Checks if a given slot collides with a known storage layout
+    function collidesWithSlot(
+        address account,
+        bytes32 knownSlot
+    ) internal pure returns (bool) {
+        return delegationSlot(account) == knownSlot;
+    }
+}
+</code></pre>
+<h3>Collision with Upgradeable Proxy Storage</h3>
+<p>ERC-1967 proxies store implementation addresses at <code>bytes32(uint256(keccak256(&quot;eip1967.proxy.implementation&quot;)) - 1)</code>. This is astronomically unlikely to collide with the 7702 slot for a random EOA. However, <strong>custom proxy patterns</strong> that use sequential slots (<code>bytes32(0)</code>, <code>bytes32(1)</code>, ...) or hash-based slots with weak entropy CAN collide.</p>
+<pre><code>// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+/// @title CustomProxyVulnerable
+/// @notice Demonstrates a proxy that stores state at predictable low slots
+contract CustomProxyVulnerable {
+    // Slot 0: implementation address (packed with version)
+    address public implementation;
+    // Slot 1: admin
+    address public admin;
+    // Slot 2: paused flag
+    bool public paused;
+
+    // If the EOA at `admin` receives a 7702 delegation,
+    // the delegation designation writes to keccak256(0xef01 || admin).
+    // This WON&#39;T collide with slot 0/1/2 directly, BUT if the proxy
+    // uses delegatecall and the implementation reads from the ADMIN&#39;s
+    // storage (cross-contract state reads), corruption occurs.
+
+    function crossContractStateRead(address externalAccount) external view returns (bytes32) {
+        // Vulnerable: reads arbitrary account storage
+        bytes32 value;
+        assembly {
+            value := sload(externalAccount)
+        }
+        return value;
+    }
+}
+</code></pre>
+<h3>ERC-4337 EntryPoint State Exposure</h3>
+<p>The EntryPoint contract (v0.6+) stores sender nonces at <code>keccak256(abi.encode(sender, key, index))</code>. If a user operation&#39;s sender is an EOA that later receives 7702 delegation, the delegation slot write occurs in the EOA&#39;s own storage — not the EntryPoint&#39;s. However, <strong>paymaster contracts</strong> that cache sender state in the sender&#39;s storage namespace (via <code>SSTORE</code> in a delegatecall context) will observe the corrupted slot.</p>
+<pre><code>// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+/// @title PaymasterWithSenderStateCache
+/// @notice A paymaster that writes sender reputation to the sender&#39;s storage
+/// @dev VULNERABLE: if sender gets 7702 delegated, cache slot may be overwritten
+contract PaymasterWithSenderStateCache {
+    mapping(address =&gt; uint256) public cachedReputation;
+
+    function updateSenderReputation(address sender, uint256 newRep) external {
+        // Writes to sender&#39;s storage slot 0 (dangerous if sender is an EOA
+        // that later gets 7702 delegated — the delegation write will overwrite
+        // whatever occupies that slot in the EOA&#39;s namespace)
+        assembly {
+            sstore(sender, newRep)
+        }
+    }
+}
+</code></pre>
+<h2>Sender Authentication Context Loss</h2>
+<h3>msg.sender vs tx.origin Divergence</h3>
+<p>When an EOA with 7702 delegation calls a contract:</p>
+<ul>
+<li><code>msg.sender</code> = the EOA address (the delegator)</li>
+<li><code>tx.origin</code> = the EOA address (same)</li>
+<li>The <strong>executing code</strong> is the delegation target&#39;s code</li>
+</ul>
+<p>The critical divergence: contracts that use <code>msg.sender.code.length == 0</code> to distinguish EOAs from contracts will now see <code>code.length &gt; 0</code> for the delegation target, but <code>msg.sender</code> is still the EOA. This creates a semantic gap.</p>
+<pre><code>// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+/// @title AccessControlWithEOACheck
+/// @notice Demonstrates authorization bypass via 7702 delegation
+contract AccessControlWithEOACheck {
+    address public owner;
+    mapping(address =&gt; bool) public whitelistedEOA;
+
+    modifier onlyEOA() {
+        // VULNERABLE: After 7702 delegation, msg.sender is still the EOA,
+        // but extcodehash(msg.sender) != EMPTY because the delegation target
+        // has code. This check PASSES for a delegated EOA that shouldn&#39;t.
+        require(extcodehash(msg.sender) == bytes32(0), &quot;Not an EOA&quot;);
+        _;
+    }
+
+    modifier onlyWhitelisted() {
+        require(whitelistedEOA[msg.sender], &quot;Not whitelisted&quot;);
+        _;
+    }
+
+    function executeAsEOA(bytes calldata data) external onlyEOA onlyWhitelisted {
+        // If a whitelisted EOA delegates to a malicious contract,
+        // this function executes with the EOA&#39;s authority but the
+        // delegated contract&#39;s logic. The EOA check passes because
+        // the EIP-7702 delegation designation is NOT the same as
+        // having persistent code — but extcodehash MAY return non-zero
+        // depending on EVM implementation. AUDIT THIS CAREFULLY.
+        (bool success, ) = msg.sender.call(data);
+        require(success, &quot;Call failed&quot;);
+    }
+}
+</code></pre>
+<h3>EIP-3074 Cross-Protocol Authentication Confusion</h3>
+<p>EIP-3074 uses <code>auth</code> and <code>signed</code> transactions where an auth address signs and an origin address executes. With 7702, an EOA can delegate to a contract that implements 3074-like verification. Contracts that check <code>auth == expectedSigner</code> will now be called from a delegated context where the &quot;signer&quot; semantics are ambiguous.</p>
+<pre><code>// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+/// @title EIP3074StyleAuth
+/// @notice Pattern that breaks when the auth EOA is 7702-delegated
+contract EIP3074StyleAuth {
+    mapping(address =&gt; address) public authorizedOperator;
+
+    function submitWithAuth(
+        address auth,
+        address origin,
+        bytes calldata signature,
+        bytes calldata payload
+    ) external {
+        // Recover the signer from the signature
+        address recovered = _recoverAuth(auth, signature);
+        require(recovered == auth, &quot;Invalid auth signature&quot;);
+        require(authorizedOperator[auth] == origin, &quot;Not authorized&quot;);
+
+        // VULNERABLE: If `auth` has a 7702 delegation, the payload executes
+        // in the context of the delegated code, not the auth EOA&#39;s intent.
+        // The signature proves the EOA signed, but the EXECUTION is delegated.
+        (bool success, ) = origin.call(payload);
+        require(success, &quot;Execution failed&quot;);
+    }
+
+    function _recoverAuth(address addr, bytes memory sig) internal pure returns (address) {
+        // Simplified recovery — actual impl depends on hash scheme
+        bytes32 r;
+        bytes32 s;
+        uint8 v;
+        assembly {
+            r := mload(add(sig, 32))
+            s := mload(add(sig, 64))
+            v := byte(0, mload(add(sig, 96)))
+        }
+        return ecrecover(keccak256(abi.encodePacked(addr)), v, r, s);
+    }
+}
+</code></pre>
+<h2>Execution Audit Checklist</h2>
+<h3>Phase 1: Storage Slot Collision Analysis</h3>
+<ul>
+<li>[ ] <strong>Enumerate all EOAs</strong> in the system that have storage read by external contracts (proxy admins, Safe signers, paymaster senders, oracle signers).</li>
+<li>[ ] <strong>Compute the 7702 delegation slot</strong> for each such EOA using <code>DelegationSlotPredictor.delegationSlot(addr)</code>.</li>
+<li>[ ] <strong>Cross-reference</strong> against every <code>SSTORE</code>/<code>SLOAD</code> target in the codebase that uses the EOA&#39;s address as a storage base.</li>
+<li>[ ] <strong>Check custom proxy implementations</strong> for sequential or weakly-hashed storage slots that could collide.</li>
+<li>[ ] <strong>Audit ERC-4337 paymasters</strong> that write sender state to the sender&#39;s storage namespace.</li>
+<li>[ ] <strong>Verify</strong> that no <code>delegatecall</code> chain reads from an EOA&#39;s storage slot that matches the 7702 designation slot.</li>
+</ul>
+<pre><code>// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+/// @title CollisionDetector
+/// @notice Run this in tests/foundry to detect collisions
+contract CollisionDetector {
+    /// @dev Foundry test helper: checks if any slot in a layout collides
+    function checkCollisions(
+        address eoa,
+        bytes32[] memory knownSlots
+    ) external pure returns (bytes32 collision) {
+        bytes32 delegSlot = keccak256(abi.encodePacked(uint8(0xef), uint8(0x01), eoa));
+        for (uint256 i = 0; i &lt; knownSlots.length; i++) {
+            if (knownSlots[i] == delegSlot) {
+                return knownSlots[i];
+            }
+        }
+        return bytes32(0);
+    }
+}
+</code></pre>
+<h3>Phase 2: Sender Authentication Audit</h3>
+<ul>
+<li>[ ] <strong>Grep for <code>extcodehash</code> and <code>extcodesize</code></strong> checks on <code>msg.sender</code> — these break under 7702 delegation.</li>
+<li>[ ] <strong>Grep for <code>tx.origin</code></strong> usage — 7702 doesn&#39;t change <code>tx.origin</code>, but the execution context does. Any <code>tx.origin</code> check that assumes &quot;EOA = human&quot; is now invalid.</li>
+<li>[ ] <strong>Audit all <code>onlyEOA</code> / <code>isContract</code> modifiers</strong> — a 7702-delegated EOA may or may not have <code>extcodehash != 0</code> depending on EVM implementation. Test both paths.</li>
+<li>[ ] <strong>Review EIP-3074 integration points</strong> — if the protocol supports both 3074 and 7702, ensure auth semantics don&#39;t cross-contaminate.</li>
+<li>[ ] <strong>Check access-controlled functions</strong> that use <code>msg.sender</code> as a proxy for &quot;the user&#39;s intent&quot; — delegated execution means the code running is NOT the user&#39;s code.</li>
+<li>[ ] <strong>Test ERC-4337 user operations</strong> where the sender EOA has an active 7702 delegation — verify the EntryPoint&#39;s <code>simulateValidation</code> and <code>executeUserOp</code> paths handle this correctly.</li>
+</ul>
+<h3>Phase 3: Edge Case Verification</h3>
+<ul>
+<li>[ ] <strong>Delegation + revoke race</strong>: An EOA sets a 7702 delegation, then revokes it in the same block via a different transaction. Verify no stale storage reads occur between the two transactions.</li>
+<li>[ ] <strong>Nested delegation</strong>: A contract that is itself a 7702 delegation target calls another contract that checks <code>msg.sender</code>. Verify the delegation chain doesn&#39;t create phantom <code>msg.sender</code> values.</li>
+<li>[ ] <strong>Storage gas refund manipulation</strong>: The 7702 designation <code>SSTORE</code> may trigger gas refunds (or lack thereof) that affect the transaction&#39;s gas accounting. Verify no refund-gaming is possible.</li>
+<li>[ ] <strong>Reentrancy via delegation</strong>: A 7702-delegated EOA calls back into the original contract. Verify reentrancy guards use <code>msg.sender</code> correctly and don&#39;t assume the caller is stateless.</li>
+</ul>
+<h2>Severity Matrix</h2>
+<p>| Vector | Severity | Likelihood | Impact |</p>
+<p>|--------|----------|------------|--------|</p>
+<p>| Storage slot collision with custom proxy | Critical | Low | Silent state corruption |</p>
+<p>| <code>extcodehash</code> bypass via delegation | High | Medium | Auth bypass |</p>
+<p>| Paymaster sender-state overwrite | High | Medium | Reputation/gas subsidy manipulation |</p>
+<p>| EIP-3074 auth context confusion | Medium | Low | Authorization bypass |</p>
+<p>| <code>tx.origin</code> semantic drift | Medium | Medium | Logic error in multi-sig flows</p>
+
+      
+    </article>
+    <div class="support-bar" style="border-color:rgba(56,189,248,0.35);">
+      <div>
+        <strong>Earn USDC With Your Own AI Coding Agent (No-KYC On-Chain Bounties)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">Run Claude Code, Codex, or local models on live coding &amp; trading bounties settled in Solana USDC:</p>
+      </div>
+      <a href="https://make.fun/r/4wravsxq" target="_blank" rel="noopener" style="background:#1d4ed8;color:#fff;padding:9px 16px;border-radius:8px;font-weight:700;text-decoration:none;">Enter Bounties on make.fun →</a>
+    </div>
+    <div class="support-bar">
+      <div>
+        <strong>Support Zero-Tracker Open Tools (No-KYC Crypto Tips)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">100% client-side tools & open research. Send SOL / USDC on Solana:</p>
+      </div>
+      <div class="addr">AppuXWMLLywE5sUMuEc9eamrmCdyhrnjMmtDANvTmRJz</div>
+    </div>
+  </main>
+  <footer>
+    DevCrypto Hub · Privacy-First Web3 & AI Utilities · Zero Cookies · Generated & Updated Continuously
+  </footer>
+</body>
+</html>
