@@ -4,9 +4,9 @@
 
 在线站点：**https://shah-limon.github.io/devcrypto-hub/** ｜ RSS：**https://shah-limon.github.io/devcrypto-hub/feed.xml** ｜ AI 索引：**https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **707 款免费开发/链上/AI 计算器**、**905 篇实战安全与无 KYC 变现蓝图**，以及 **33 套免版权游戏音乐与音效包**。
+> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **708 款免费开发/链上/AI 计算器**、**905 篇实战安全与无 KYC 变现蓝图**，以及 **33 套免版权游戏音乐与音效包**。
 
-## 免费在线工具（已上线 707 款）
+## 免费在线工具（已上线 708 款）
 | 工具名称 | 分类 | 在线直达 |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -81,6 +81,7 @@
 | **VPS供应商风控评分器 - 输入VPS商名称输出端口/邮件/IP风险评级** | `DevTools` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/vps-risk-scorer.html) |
 | **VPS Price/Performance Calculator - Compare VPS Deals by $/GB RAM** | `DevTools` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/vps-price-compare.html) |
 | **VPS IP Cleanliness Checker - Check if IP is Blocked by AI Services** | `DevTools` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/vps-ip-cleanliness-checker.html) |
+| **VPS Spec to AI Workload Compatibility Checker** | `DevTools` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/vps-deploy-checker.html) |
 | **VPS Deal Alert** | `DevTools` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/vps-deal-alert.html) |
 | **VPS Cost per GB Calculator** | `DevTools` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/vps-cost-per-gb-calculator.html) |
 | **VPS Cost-per-Token Calculator for AI Workloads** | `DevTools` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/vps-cost-comparator.html) |
