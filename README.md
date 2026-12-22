@@ -6,7 +6,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 
 > 100% client-side developer calculators, smart contract security tools, x402 / MCP utilities, and royalty-free studio audio packs. Zero cookies, zero logins, zero trackers.
 
-## Interactive Tools (716 Live)
+## Interactive Tools (717 Live)
 | Tool | Category | Live Link |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -646,6 +646,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 | **EIP-7702 Delegation Authorization ChainID & Replay Guard Calculator** | `EVM` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/eip-7702-delegation-authorization-chainid-re.html) |
 | **EIP-7702 Delegation Authorization ChainID & Nonce Replay Audit** | `EVM` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/eip-7702-delegation-authorization-chainid-no.html) |
 | **DX Clock - Terminal World Clock for Ham Radio Operators** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/dx-clock.html) |
+| **Douyin Mini-Station Interactive Game Template Generator** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/douyin-mini-station-game-template-generator.html) |
 | **Token Vesting Cliff & Linear Unlock Schedule Calculator** | `DeFi` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/defi-token-vesting-cliff-schedule-calculator.html) |
 | **Stablecoin Depeg Probability & Historical Stress Test Calculator** | `DeFi` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/defi-stablecoin-peg-depeg-historical-probabi.html) |
 | **Perpetual Funding Rate PnL Calculator** | `DeFi` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/defi-perpetual-funding-rate-pnl-profit-calcu.html) |

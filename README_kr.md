@@ -4,9 +4,9 @@
 
 라이브 사이트: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah-limon.github.io/devcrypto-hub/feed.xml** | AI 인덱스: **https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% 브라우저 로컬 실행 · 로그인/쿠키 없음. **716개 개발자 유틸리티**, **918개 보안·AI 수익화 가이드**, **33개 로열티 프리 오디오 팩** 무료 제공.
+> 100% 브라우저 로컬 실행 · 로그인/쿠키 없음. **717개 개발자 유틸리티**, **918개 보안·AI 수익화 가이드**, **33개 로열티 프리 오디오 팩** 무료 제공.
 
-## 무료 온라인 도구 (716개 라이브)
+## 무료 온라인 도구 (717개 라이브)
 - **[Solana Lamports, SOL & Priority Fee Calculator](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html)** (`Solana`) — Convert SOL to Lamports, estimate Solana compute unit priority fees in micro-lamports, and calculate USD cost instantly.
 - **[EVM Wei / Gwei / ETH & Gas Cost Calculator](https://shah-limon.github.io/devcrypto-hub/tools/evm-gas-calculator.html)** (`EVM / Solidity`) — Convert Wei, Gwei, and ETH accurately and estimate EIP-1559 Ethereum, Base, and Arbitrum transaction gas costs.
 - **[DeFi Impermanent Loss & APY/APR Compounding Calculator](https://shah-limon.github.io/devcrypto-hub/tools/defi-il-calculator.html)** (`DeFi Math`) — Simulate Uniswap v2/v3 / Raydium 50-50 liquidity pool impermanent loss vs HODL and compute exact daily compounding APY.
@@ -644,6 +644,7 @@
 - **[EIP-7702 Delegation Authorization ChainID & Replay Guard Calculator](https://shah-limon.github.io/devcrypto-hub/tools/eip-7702-delegation-authorization-chainid-re.html)** (`EVM`) — Compute and validate EIP-7702 delegation authorization tuples (chain_id, nonce, address, yParity, r, s) client-side to detect cross-chain replay and nonce reuse risks in 7702-enabled accounts.
 - **[EIP-7702 Delegation Authorization ChainID & Nonce Replay Audit](https://shah-limon.github.io/devcrypto-hub/tools/eip-7702-delegation-authorization-chainid-no.html)** (`EVM`) — Paste EIP-7702 authorization tuples and detect chain ID mismatches, nonce reuse, delegatee collisions, and signature malleability risks that enable cross-chain or replay takeover of an EOA.
 - **[DX Clock - Terminal World Clock for Ham Radio Operators](https://shah-limon.github.io/devcrypto-hub/tools/dx-clock.html)** (`DevTools`) — Client-side terminal-style world clock showing UTC, local time, and band propagation conditions for amateur radio operators
+- **[Douyin Mini-Station Interactive Game Template Generator](https://shah-limon.github.io/devcrypto-hub/tools/douyin-mini-station-game-template-generator.html)** (`AI Agents`) — Generate compliant interactive mini-game templates for Douyin Mini-Station with one click, ready for submission and monetization.
 - **[Token Vesting Cliff & Linear Unlock Schedule Calculator](https://shah-limon.github.io/devcrypto-hub/tools/defi-token-vesting-cliff-schedule-calculator.html)** (`DeFi`) — Calculate token vesting schedules with cliff periods, linear unlocks, and TGE allocations to visualize and quantify emission timelines for DeFi tokenomics.
 - **[Stablecoin Depeg Probability & Historical Stress Test Calculator](https://shah-limon.github.io/devcrypto-hub/tools/defi-stablecoin-peg-depeg-historical-probabi.html)** (`DeFi`) — Calculate stablecoin depeg probability using historical deviation data, peg deviation history, and Monte Carlo simulation directly in your browser — no backend needed.
 - **[Perpetual Funding Rate PnL Calculator](https://shah-limon.github.io/devcrypto-hub/tools/defi-perpetual-funding-rate-pnl-profit-calcu.html)** (`DeFi`) — Calculate funding rate costs, cumulative payment history, and open interest weighted funding APR for any perpetual futures position size across hypothetical funding rate scenarios.
