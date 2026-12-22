@@ -4,9 +4,9 @@
 
 ライブサイト: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah-limon.github.io/devcrypto-hub/feed.xml** | AIインデックス: **https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% ブラウザ完結・登録不要・Cookieゼロ。**767 個の開発者ツール**、**976 本のセキュリティ・AI収益化ガイド**、**33 セットのロイヤリティフリー音源**を無料公開中。
+> 100% ブラウザ完結・登録不要・Cookieゼロ。**768 個の開発者ツール**、**976 本のセキュリティ・AI収益化ガイド**、**33 セットのロイヤリティフリー音源**を無料公開中。
 
-## インタラクティブツール一覧 (767)
+## インタラクティブツール一覧 (768)
 - **[Solana Lamports, SOL & Priority Fee Calculator](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html)** (`Solana`) — Convert SOL to Lamports, estimate Solana compute unit priority fees in micro-lamports, and calculate USD cost instantly.
 - **[EVM Wei / Gwei / ETH & Gas Cost Calculator](https://shah-limon.github.io/devcrypto-hub/tools/evm-gas-calculator.html)** (`EVM / Solidity`) — Convert Wei, Gwei, and ETH accurately and estimate EIP-1559 Ethereum, Base, and Arbitrum transaction gas costs.
 - **[DeFi Impermanent Loss & APY/APR Compounding Calculator](https://shah-limon.github.io/devcrypto-hub/tools/defi-il-calculator.html)** (`DeFi Math`) — Simulate Uniswap v2/v3 / Raydium 50-50 liquidity pool impermanent loss vs HODL and compute exact daily compounding APY.
@@ -735,6 +735,7 @@
 - **[AI Content Ops Audit Dashboard & Daily Plan Generator](https://shah-limon.github.io/devcrypto-hub/tools/ai-content-ops-audit-dashboard.html)** (`AI Agents`) — Audit your short-form content metrics, compute CTR and completion ratios, run one-variable A/B experiments, and generate a daily content plan — all client-side.
 - **[AI Content Metrics Auditor & Experiment Planner](https://shah-limon.github.io/devcrypto-hub/tools/ai-content-metrics-auditor.html)** (`AI Agents`) — Audit your AI-generated content metrics, diagnose bottlenecks, and generate a one-variable experiment plan with a client-side calculator.
 - **[AI Client One-Click Config Generator](https://shah-limon.github.io/devcrypto-hub/tools/ai-client-config-generator.html)** (`DevTools`) — Generate one-click config files for Claude Code, Codex, and other AI clients from a single JSON spec
+- **[AI Agent Anomaly Detector - Deterministic Output Validator](https://shah-limon.github.io/devcrypto-hub/tools/ai-anomaly-detector.html)** (`AI Agents`) — Paste AI agent outputs and get deterministic anomaly scores for hallucination, drift, and rule violations — zero backend, pure JS.
 - **[AI Agent Token Cost Per User Journey Mapper & Optimizer](https://shah-limon.github.io/devcrypto-hub/tools/ai-agent-token-cost-per-user-journey-mapper.html)** (`AI Agents`) — Map every step in your AI agent's user journey, calculate cumulative token costs per path, and identify the most expensive branches to optimize—free client-side tool.
 - **[AI Agent Token Cost Calculator – Compare OpenAI, Anthropic & Gemini API Pricing](https://shah-limon.github.io/devcrypto-hub/tools/ai-agent-token-cost-calculator-openai-anthro.html)** (`AI Agents`) — Calculate and compare real API costs for GPT-4o, Claude 3.5 Sonnet, Gemini 1.5 Pro, and more by token usage, context window size, and monthly agent call volume – no signup required.
 - **[AI Agent Skill Monetization Calculator & Pricing Simulator](https://shah-limon.github.io/devcrypto-hub/tools/ai-agent-skill-monetization-calculator.html)** (`AI Agents`) — Calculate potential revenue, break-even points, and optimal pricing for selling AI agent skills, templates, or micro-SaaS tools.
