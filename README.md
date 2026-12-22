@@ -6,7 +6,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 
 > 100% client-side developer calculators, smart contract security tools, x402 / MCP utilities, and royalty-free studio audio packs. Zero cookies, zero logins, zero trackers.
 
-## Interactive Tools (657 Live)
+## Interactive Tools (658 Live)
 | Tool | Category | Live Link |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -518,6 +518,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 | **EVM Gas Cost Optimizer & Savings Calculator** | `EVM` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/evm-gas-cost-optimizer-savings-calculator.html) |
 | **EVM Gas Cost Estimator & Solidity Function Computation Breakdown** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/evm-gas-cost-estimator-solidity-function-com.html) |
 | **AI Agent Gas Cost vs API Cost Break-Even Calculator** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/evm-gas-cost-estimator-llm-api-inference-vs-.html) |
+| **EIP-2612 Permit Signature Decoder & Verifier** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/evm-erc20-permit-eip2612-signature-verificat.html) |
 | **EVM Gas Cost Calculator & ERC-20 Operation Budget Optimizer** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/evm-erc20-gas-cost-calculator-optimization.html) |
 | **ERC-20 Approve Race Condition & Unlimited Allowance Risk Calculator** | `Security` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/evm-erc20-approve-race-condition-spend-limit.html) |
 | **EIP-7702 Delegation Sweeper & ERC-4337 UserOp Authorization Audit** | `EVM` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/evm-eip7702-delegation-sweeper-erc4337-usero.html) |

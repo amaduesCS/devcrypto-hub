@@ -4,9 +4,9 @@
 
 ライブサイト: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah-limon.github.io/devcrypto-hub/feed.xml** | AIインデックス: **https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% ブラウザ完結・登録不要・Cookieゼロ。**657 個の開発者ツール**、**841 本のセキュリティ・AI収益化ガイド**、**29 セットのロイヤリティフリー音源**を無料公開中。
+> 100% ブラウザ完結・登録不要・Cookieゼロ。**658 個の開発者ツール**、**841 本のセキュリティ・AI収益化ガイド**、**29 セットのロイヤリティフリー音源**を無料公開中。
 
-## インタラクティブツール一覧 (657)
+## インタラクティブツール一覧 (658)
 - **[Solana Lamports, SOL & Priority Fee Calculator](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html)** (`Solana`) — Convert SOL to Lamports, estimate Solana compute unit priority fees in micro-lamports, and calculate USD cost instantly.
 - **[EVM Wei / Gwei / ETH & Gas Cost Calculator](https://shah-limon.github.io/devcrypto-hub/tools/evm-gas-calculator.html)** (`EVM / Solidity`) — Convert Wei, Gwei, and ETH accurately and estimate EIP-1559 Ethereum, Base, and Arbitrum transaction gas costs.
 - **[DeFi Impermanent Loss & APY/APR Compounding Calculator](https://shah-limon.github.io/devcrypto-hub/tools/defi-il-calculator.html)** (`DeFi Math`) — Simulate Uniswap v2/v3 / Raydium 50-50 liquidity pool impermanent loss vs HODL and compute exact daily compounding APY.
@@ -516,6 +516,7 @@
 - **[EVM Gas Cost Optimizer & Savings Calculator](https://shah-limon.github.io/devcrypto-hub/tools/evm-gas-cost-optimizer-savings-calculator.html)** (`EVM`) — Free client-side tool that estimates gas costs of common Solidity patterns vs optimized alternatives and calculates total ETH/USD savings across millions of transactions.
 - **[EVM Gas Cost Estimator & Solidity Function Computation Breakdown](https://shah-limon.github.io/devcrypto-hub/tools/evm-gas-cost-estimator-solidity-function-com.html)** (`DevTools`) — Free browser tool that estimates Solidity function gas costs by breaking down EVM opcode computation steps, storage slots, memory expansion, and calldata costs in real time.
 - **[AI Agent Gas Cost vs API Cost Break-Even Calculator](https://shah-limon.github.io/devcrypto-hub/tools/evm-gas-cost-estimator-llm-api-inference-vs-.html)** (`AI Agents`) — Estimate and compare total cost of running an AI agent on-chain (gas per transaction × expected volume) versus off-chain API billing to find the cost crossover point for x402 HTTP 402 payment agent architectures.
+- **[EIP-2612 Permit Signature Decoder & Verifier](https://shah-limon.github.io/devcrypto-hub/tools/evm-erc20-permit-eip2612-signature-verificat.html)** (`DevTools`) — Decode and cryptographically verify ERC-20 Permit EIP-712 typed signatures in-browser to debug gasless approval failures before on-chain submission.
 - **[EVM Gas Cost Calculator & ERC-20 Operation Budget Optimizer](https://shah-limon.github.io/devcrypto-hub/tools/evm-erc20-gas-cost-calculator-optimization.html)** (`DevTools`) — Free browser-based calculator that estimates exact EVM gas costs for every ERC-20 operation (transfer, approve, transferFrom, permit) and shows L1 data blob costs post-Dencun, helping developers budget and optimize transaction spending.
 - **[ERC-20 Approve Race Condition & Unlimited Allowance Risk Calculator](https://shah-limon.github.io/devcrypto-hub/tools/evm-erc20-approve-race-condition-spend-limit.html)** (`Security`) — Calculate the exact financial exposure from ERC-20 approve race conditions, compare allowance strategies (exact vs unlimited vs decremental), and audit your token approval risk profile before signing.
 - **[EIP-7702 Delegation Sweeper & ERC-4337 UserOp Authorization Audit](https://shah-limon.github.io/devcrypto-hub/tools/evm-eip7702-delegation-sweeper-erc4337-usero.html)** (`EVM`) — Audit an EIP-7702 authorization tuple and ERC-4337 UserOperation for delegation-sweeper chains, authority confusion, and signature-replay risk entirely in your browser.

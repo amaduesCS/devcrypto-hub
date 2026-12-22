@@ -4,9 +4,9 @@
 
 在线站点：**https://shah-limon.github.io/devcrypto-hub/** ｜ RSS：**https://shah-limon.github.io/devcrypto-hub/feed.xml** ｜ AI 索引：**https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **657 款免费开发/链上/AI 计算器**、**841 篇实战安全与无 KYC 变现蓝图**，以及 **29 套免版权游戏音乐与音效包**。
+> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **658 款免费开发/链上/AI 计算器**、**841 篇实战安全与无 KYC 变现蓝图**，以及 **29 套免版权游戏音乐与音效包**。
 
-## 免费在线工具（已上线 657 款）
+## 免费在线工具（已上线 658 款）
 | 工具名称 | 分类 | 在线直达 |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -518,6 +518,7 @@
 | **EVM Gas Cost Optimizer & Savings Calculator** | `EVM` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/evm-gas-cost-optimizer-savings-calculator.html) |
 | **EVM Gas Cost Estimator & Solidity Function Computation Breakdown** | `DevTools` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/evm-gas-cost-estimator-solidity-function-com.html) |
 | **AI Agent Gas Cost vs API Cost Break-Even Calculator** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/evm-gas-cost-estimator-llm-api-inference-vs-.html) |
+| **EIP-2612 Permit Signature Decoder & Verifier** | `DevTools` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/evm-erc20-permit-eip2612-signature-verificat.html) |
 | **EVM Gas Cost Calculator & ERC-20 Operation Budget Optimizer** | `DevTools` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/evm-erc20-gas-cost-calculator-optimization.html) |
 | **ERC-20 Approve Race Condition & Unlimited Allowance Risk Calculator** | `Security` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/evm-erc20-approve-race-condition-spend-limit.html) |
 | **EIP-7702 Delegation Sweeper & ERC-4337 UserOp Authorization Audit** | `EVM` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/evm-eip7702-delegation-sweeper-erc4337-usero.html) |
