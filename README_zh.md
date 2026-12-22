@@ -4,9 +4,9 @@
 
 在线站点：**https://shah-limon.github.io/devcrypto-hub/** ｜ RSS：**https://shah-limon.github.io/devcrypto-hub/feed.xml** ｜ AI 索引：**https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **666 款免费开发/链上/AI 计算器**、**849 篇实战安全与无 KYC 变现蓝图**，以及 **29 套免版权游戏音乐与音效包**。
+> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **667 款免费开发/链上/AI 计算器**、**851 篇实战安全与无 KYC 变现蓝图**，以及 **29 套免版权游戏音乐与音效包**。
 
-## 免费在线工具（已上线 666 款）
+## 免费在线工具（已上线 667 款）
 | 工具名称 | 分类 | 在线直达 |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -370,6 +370,7 @@
 | **MCP Server Tool Schema Validator & JSON-RPC Payload Checker** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/mcp-server-tool-schema-json-validator.html) |
 | **MCP Tool Schema JSON Validator & Generator** | `DevTools` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/mcp-server-tool-schema-json-validator-client.html) |
 | **MCP Server Tool Schema Validator** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/mcp-server-tool-schema-json-validate-local.html) |
+| **MCP Server Tool Schema Validator & Timeout Risk Auditor** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/mcp-server-tool-schema-json-schema-validatio.html) |
 | **MCP Server Tool Schema Diff & Compatibility Checker** | `DevTools` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/mcp-server-tool-schema-diff-compatibility-ch.html) |
 | **MCP Server Tool Schema & Capability Manifest Generator** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/mcp-server-tool-schema-capability-manifest-g.html) |
 | **MCP Server Tool-Call Token Budget Calculator** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/mcp-server-tool-call-token-budget-calculator.html) |
@@ -676,7 +677,7 @@
 | **AI Agent Attention Cost Calculator & ROI Estimator** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/ai-agent-attention-cost-calculator.html) |
 | **AI Agent Memory Graph Visualizer** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/agent-memory-visualizer.html) |
 
-## 深度安全研究与 AI 自动化变现蓝图（已发布 849 篇）
+## 深度安全研究与 AI 自动化变现蓝图（已发布 851 篇）
 - **[Build x402-Powered State-Channel Streaming Payments for Continuous AI Inference Billing](https://shah-limon.github.io/devcrypto-hub/articles/x402-streaming-payment-channel-ai-inference-.html)** (`AI Agents`) — Design and ship an open-source TypeScript SDK that wraps x402 HTTP 402 responses with a bi-directional payment channel so AI agents can stream micropayments per-token or per-inference-call without per-request blockchain settlement. Monetize by publishing a hosted metering proxy service (free tier + 2% fee) that AI API providers integrate to gain zero-KYC, usage-based billing in USDC, while the channel state settles on-chain only at close.
 - **[Streaming Metered Inference Billing with x402: Per-Token Micro-Charge Settlement over SSE for AI Agent API Consumers](https://shah-limon.github.io/devcrypto-hub/articles/x402-streaming-metered-inference-billing-sse.html)** (`Monetization`) — Build an x402-compatible middleware that wraps an LLM inference endpoint as a streaming SSE service, emitting HTTP 402 payment challenges per chunk-batch (e.g., every 512 tokens) and settling micropayments on-chain via a rolling hash-lock commitment that proves cumulative token delivery without per-request blockchain writes. Ship the open-source middleware as a free tier and charge 0.5% settlement fee on a hosted relay that guarantees delivery-order attestation for agent-to-agent billing disputes.
 - **[x402 Streaming Micro-Payment Meter for AI API Providers: Per-Token Billing Without Subscription Infrastructure](https://shah-limon.github.io/devcrypto-hub/articles/x402-streaming-metered-billing-middleware-ai.html)** (`AI Agents`) — Build a thin HTTP 402 payment-wall middleware that wraps any REST/LLM endpoint, emits x402 Payment-Required headers with per-request EIP-3009 USDC transfers, and meters response streaming in real time so AI API providers charge per-token instead of flat-rate subscriptions. Ship as a zero-KYC Express/Rust crate with a Stripe-equivalent dashboard showing cumulative on-chain settlements, then list it on a template marketplace where non-technical API operators deploy pre-configured instances for a 1% settlement fee.

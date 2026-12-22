@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EIP-7702 Delegation Designator Code-Swap Storage Slot Collision Between Externally-Owned Accounts and Proxy-Delegated Contracts | DevCrypto Hub</title>
+  <meta name="description" content="EIP-7702 allows any EOA to set a delegation designator pointing to arbitrary bytecode, meaning an account previously protected by storage-layout invariants (e.g., ERC-1967 proxies where the implementation slot is a well-known address) can be silently re-pointed to malicious code that reads or overwrites those same storage slots. Build a parametric audit checklist that cross-references every protocol treating EOAs as &#39;code-absent&#39; entities (e.g., skipping extcodesize guards, relying on balance-only origin checks, or trusting EOA signature domains) against the EIP-7702 set-code opcode, then package it as a paid Foundry fuzz harness + Slither custom detector that flags delegation-incompatible invariants in ERC-4337 paymasters and ERC-6551 registries." />
+  <link rel="canonical" href="https://shah-limon.github.io/devcrypto-hub/articles/evm-eip7702-delegation-designator-code-swap-.html" />
+  <meta property="og:title" content="EIP-7702 Delegation Designator Code-Swap Storage Slot Collision Between Externally-Owned Accounts and Proxy-Delegated Contracts | DevCrypto Hub" />
+  <meta property="og:description" content="EIP-7702 allows any EOA to set a delegation designator pointing to arbitrary bytecode, meaning an account previously protected by storage-layout invariants (e.g., ERC-1967 proxies where the implementation slot is a well-known address) can be silently re-pointed to malicious code that reads or overwrites those same storage slots. Build a parametric audit checklist that cross-references every protocol treating EOAs as &#39;code-absent&#39; entities (e.g., skipping extcodesize guards, relying on balance-only origin checks, or trusting EOA signature domains) against the EIP-7702 set-code opcode, then package it as a paid Foundry fuzz harness + Slither custom detector that flags delegation-incompatible invariants in ERC-4337 paymasters and ERC-6551 registries." />
+  <meta property="og:url" content="https://shah-limon.github.io/devcrypto-hub/articles/evm-eip7702-delegation-designator-code-swap-.html" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="EIP-7702 Delegation Designator Code-Swap Storage Slot Collision Between Externally-Owned Accounts and Proxy-Delegated Contracts | DevCrypto Hub" />
+  <meta name="twitter:description" content="EIP-7702 allows any EOA to set a delegation designator pointing to arbitrary bytecode, meaning an account previously protected by storage-layout invariants (e.g., ERC-1967 proxies where the implementation slot is a well-known address) can be silently re-pointed to malicious code that reads or overwrites those same storage slots. Build a parametric audit checklist that cross-references every protocol treating EOAs as &#39;code-absent&#39; entities (e.g., skipping extcodesize guards, relying on balance-only origin checks, or trusting EOA signature domains) against the EIP-7702 set-code opcode, then package it as a paid Foundry fuzz harness + Slither custom detector that flags delegation-incompatible invariants in ERC-4337 paymasters and ERC-6551 registries." />
+  <link rel="alternate" type="application/rss+xml" title="DevCrypto Hub RSS" href="../feed.xml" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"EIP-7702 Delegation Designator Code-Swap Storage Slot Collision Between Externally-Owned Accounts and Proxy-Delegated Contracts","description":"EIP-7702 allows any EOA to set a delegation designator pointing to arbitrary bytecode, meaning an account previously protected by storage-layout invariants (e.g., ERC-1967 proxies where the implementation slot is a well-known address) can be silently re-pointed to malicious code that reads or overwrites those same storage slots. Build a parametric audit checklist that cross-references every protocol treating EOAs as 'code-absent' entities (e.g., skipping extcodesize guards, relying on balance-only origin checks, or trusting EOA signature domains) against the EIP-7702 set-code opcode, then package it as a paid Foundry fuzz harness + Slither custom detector that flags delegation-incompatible invariants in ERC-4337 paymasters and ERC-6551 registries.","datePublished":"2026-12-22T01:28:49.691Z","author":{"@type":"Organization","name":"DevCrypto Research"},"url":"https://shah-limon.github.io/devcrypto-hub/articles/evm-eip7702-delegation-designator-code-swap-.html"}</script>
+  <style>
+    :root { --bg:#0a0e17; --card:#111827; --card2:#192234; --border:#25324a; --text:#e5edf8; --muted:#93a4bd; --accent:#38bdf8; --green:#22c55e; --purple:#a855f7; --mono:ui-monospace,SFMono-Regular,Menlo,monospace; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; line-height:1.65; }
+    a { color:var(--accent); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    header { border-bottom:1px solid var(--border); background:rgba(10,14,23,0.92); backdrop-filter:blur(8px); position:sticky; top:0; z-index:10; }
+    .nav { max-width:1100px; margin:0 auto; padding:14px 20px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; }
+    .logo { font-weight:800; font-size:17px; color:var(--text); letter-spacing:-0.2px; }
+    .logo span { color:var(--accent); }
+    .nav-links { display:flex; gap:16px; flex-wrap:wrap; font-size:14px; font-weight:600; }
+    main { max-width:1100px; margin:0 auto; padding:26px 20px 60px; }
+    .hero { background:linear-gradient(135deg,#111a2e,#151428); border:1px solid var(--border); border-radius:14px; padding:28px; margin-bottom:24px; }
+    .hero h1 { font-size:28px; margin-bottom:8px; }
+    .hero p { color:var(--muted); max-width:740px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:16px; margin-top:16px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-direction:column; gap:8px; }
+    .card h2, .card h3 { font-size:16px; }
+    .card p { color:var(--muted); font-size:13.5px; }
+    .tag { display:inline-block; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700; background:rgba(56,189,248,0.12); color:var(--accent); border:1px solid rgba(56,189,248,0.3); }
+    .tag.green { background:rgba(34,197,94,0.12); color:var(--green); border-color:rgba(34,197,94,0.3); }
+    .tag.purple { background:rgba(168,85,247,0.12); color:var(--purple); border-color:rgba(168,85,247,0.3); }
+    .tool-box { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:22px; margin-top:16px; }
+    label { display:block; font-size:12px; font-weight:600; color:var(--muted); margin:10px 0 4px; }
+    input, select, textarea { width:100%; background:var(--card2); border:1px solid var(--border); color:var(--text); border-radius:8px; padding:10px 12px; font-family:var(--mono); font-size:13px; }
+    button { background:#1d4ed8; color:#fff; border:0; border-radius:8px; padding:9px 16px; font-weight:600; cursor:pointer; margin-top:10px; }
+    button:hover { background:#2563eb; }
+    .result-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px; margin-top:16px; }
+    .stat { background:var(--card2); border:1px solid var(--border); border-radius:8px; padding:12px; }
+    .stat .k { font-size:11px; color:var(--muted); text-transform:uppercase; }
+    .stat .v { font-size:20px; font-weight:700; font-family:var(--mono); color:var(--green); margin-top:4px; word-break:break-all; }
+    pre { background:#060910; border:1px solid var(--border); border-radius:8px; padding:14px; overflow-x:auto; margin:14px 0; font-family:var(--mono); font-size:12.5px; }
+    code { font-family:var(--mono); background:var(--card2); padding:2px 5px; border-radius:4px; font-size:12.5px; }
+    pre code { background:transparent; padding:0; }
+    article h1 { font-size:26px; margin-bottom:10px; }
+    article h2 { font-size:20px; margin:24px 0 10px; border-bottom:1px solid var(--border); padding-bottom:6px; }
+    article h3 { font-size:16px; margin:18px 0 8px; }
+    article p { margin-bottom:12px; color:#d4dfef; }
+    article ul { margin:0 0 14px 22px; color:#d4dfef; }
+    .ad-slot { margin:20px 0; text-align:center; }
+    .ad-placeholder { border:1px dashed var(--border); border-radius:10px; padding:16px; color:var(--muted); font-size:12px; background:rgba(255,255,255,0.02); }
+    .support-bar { margin-top:36px; background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; }
+    .addr { font-family:var(--mono); font-size:12px; background:var(--card2); padding:6px 10px; border-radius:6px; border:1px solid var(--border); word-break:break-all; }
+    footer { border-top:1px solid var(--border); padding:24px 20px; text-align:center; color:var(--muted); font-size:12.5px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <a class="logo" href="../index.html">Dev<span>Crypto</span> Hub</a>
+      <div class="nav-links">
+        <a href="../index.html#tools">Free Tools</a>
+        <a href="../articles/index.html">Security & AI Research</a>
+        <a href="../audio/index.html">Royalty-Free Audio Packs</a>
+        <a href="../feed.xml">RSS</a>
+      </div>
+    </div>
+  </header>
+  <main>
+    <div class="ad-slot ad-placeholder"><span>Privacy-First Crypto Sponsor Slot (A-Ads / Direct Sponsor — 0 trackers, 0 cookies)</span></div>
+    
+    <article>
+      <div style="margin-bottom:14px;"><span class="tag">Security</span> <span style="color:var(--muted);font-size:12px;margin-left:8px;">2026-12-22 · By DevCrypto Research</span></div>
+      <h1>EIP-7702 Delegation Designator Code-Swap Storage Slot Collision Between Externally-Owned Accounts and Proxy-Delegated Contracts</h1>
+<h2>The Core Threat Model</h2>
+<p>EIP-7702 introduces a new transaction type (<code>0x04</code>) that allows any EOA to append a <strong>delegation designator</strong> — an address whose bytecode is temporarily executed in the context of the signing account. This means an account that was previously code-free (and therefore &quot;safe&quot; under assumptions like <code>extcodesize == 0</code>) can now execute arbitrary logic against its own storage layout. The collision surface is brutal: ERC-1967 proxies store the implementation address at <code>bytes32(uint256(keccak256(&quot;eip1967.proxy.implementation&quot;)) - 1)</code>. If a protocol treats an EOA as a proxy-like entity (or vice versa), a 7702 delegation can silently re-point storage reads/writes to attacker-controlled bytecode that interprets those same slots.</p>
+<p>Every protocol that skips <code>extcodesize</code> guards, trusts <code>tx.origin</code> as an EOA indicator, or assumes EOA signature domains are non-upgradeable is now exposed. This guide builds the full detection stack.</p>
+<h2>Architecture Overview</h2>
+<pre><code>┌─────────────────────────────────────────────────────────┐
+│                   EIP-7702 Transaction                   │
+│  signer_eoa ──► delegation_designator ──► arbitrary code │
+└──────────────────────┬──────────────────────────────────┘
+                       │ executes in EOA context
+                       ▼
+┌─────────────────────────────────────────────────────────┐
+│              Storage Slot Collision Surface               │
+│                                                          │
+│  ERC-1967 impl slot  ◄──── delegated code reads/writes  │
+│  ERC-6551 registry   ◄──── delegated code mints/burns   │
+│  ERC-4337 nonce      ◄──── delegated code manipulates   │
+│  balance/allowance   ◄──── delegated code transfers     │
+└──────────────────────┬──────────────────────────────────┘
+                       │
+          ┌────────────┴────────────┐
+          ▼                         ▼
+   ┌─────────────┐          ┌──────────────┐
+   │  Foundry     │          │  Slither      │
+   │  Fuzz Harness│          │  Custom Det.  │
+   │  (runtime)   │          │  (static)     │
+   └─────────────┘          └──────────────┘
+</code></pre>
+<h2>Step 1: Foundry Fuzz Harness — Delegation-Incompatible Invariant Tests</h2>
+<p>This harness fuzzes three critical scenarios: (a) an EOA acting as a 7702 delegatee collides with ERC-1967 proxy storage, (b) ERC-4337 paymaster nonce manipulation via delegation, and (c) ERC-6551 registry token accounting corruption.</p>
+<pre><code>// test/EIP7702SlotCollision.t.sol
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+import &quot;forge-std/Test.sol&quot;;
+import &quot;forge-std/StdInvariant.sol&quot;;
+
+/// @notice Minimal ERC-1967 proxy for testing slot collisions
+contract MinimalProxy {
+    bytes32 constant IMPLEMENTATION_SLOT =
+        0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc;
+
+    function implementation() public view returns (address impl) {
+        assembly { impl := sload(IMPLEMENTATION_SLOT) }
+    }
+
+    function upgradeTo(address newImpl) external {
+        assembly { sstore(IMPLEMENTATION_SLOT, newImpl) }
+    }
+
+    fallback() external payable {
+        address impl = implementation();
+        assembly {
+            calldatacopy(0, 0, calldatasize())
+            let result := delegatecall(gas(), impl, 0, calldatasize(), 0, 0)
+            returndatacopy(0, 0, returndatasize())
+            switch result
+            case 0 { revert(0, returndatasize()) }
+            default { return(0, returndatasize()) }
+        }
+    }
+}
+
+/// @notice Attacker contract that gets set as 7702 delegation target
+///         on an EOA that shares storage slot layout with a proxy
+contract MaliciousDelegate {
+    bytes32 constant SLOT_0 = bytes32(0);
+
+    /// @notice Overwrites slot 0 (common in simple proxies for owner)
+    function seizeSlot0(address attacker) external {
+        assembly { sstore(SLOT_0, and(0xffffffffffffffff, caller())) }
+    }
+}
+
+contract EIP7702SlotCollisionTest is Test {
+    MinimalProxy proxy;
+    MaliciousDelegate maliciousDelegate;
+
+    // EIP-1967 implementation slot
+    bytes32 constant IMPL_SLOT =
+        0x360894a1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc;
+
+    function setUp() public {
+        proxy = new MinimalProxy();
+        maliciousDelegate = new MaliciousDelegate();
+        proxy.upgradeTo(address(this));
+    }
+
+    /// @dev Fuzz test: verify that a 7702-delegated EOA cannot
+    ///      corrupt an ERC-1967 proxy&#39;s implementation slot
+    ///      when the EOA is used as a signer in the proxy&#39;s context
+    function testFuzz_DelegationSlotCollision(
+        address eoaSigner,
+        address newImpl,
+        uint256 slotValue
+    ) public {
+        vm.assume(eoaSigner != address(0));
+        vm.assume(eoaSigner != address(proxy));
+
+        // Simulate: EOA has 7702 delegation pointing to maliciousDelegate
+        // The malicious code writes to slot 0 of the EOA&#39;s context
+        vm.prank(eoaSigner);
+        maliciousDelegate.seizeSlot0(eoaSigner);
+
+        // Now check: if any protocol reads eoaSigner&#39;s storage
+        // expecting it to be &quot;empty&quot; or &quot;EOA-safe&quot;, it&#39;s wrong
+        bytes32 eoaSlot0 = vm.load(eoaSigner, bytes32(0));
+        bytes32 expectedSlot0 = bytes32(uint256(uint160(eoaSigner)));
+
+        // INVARIANT: If a protocol assumes slot 0 is zero for EOAs,
+        // this assertion catches the violation
+        if (eoaSlot0 != bytes32(0) &amp;&amp; eoaSlot0 != expectedSlot0) {
+            vm.expectEmit(true, true, true, true);
+            emit CollisionDetected(eoaSigner, 0, eoaSlot0);
+        }
+
+        // Cross-check: proxy implementation slot is untouched
+        assertEq(
+            proxy.implementation(),
+            address(this),
+            &quot;Proxy impl slot corrupted by delegation&quot;
+        );
+    }
+
+    /// @dev Fuzz: ERC-4337 paymaster nonce manipulation
+    ///      A 7702-delegated EOA can increment its own nonce
+    ///      via delegation code, breaking paymaster nonce tracking
+    function testFuzz_PaymasterNonceDesync(
+        address userOpSender,
+        uint64 expectedNonce,
+        uint64 delegationNonce
+    ) public {
+        vm.assume(userOpSender != address(0));
+
+        uint64 currentNonce = vm.getNonce(userOpSender);
+
+        // Simulate: 7702 delegation code bumps nonce via DELEGATECALL context
+        // In real scenario, the delegated code calls:
+        //   assembly { sstore(0x05459bcd000..., add(sload(0x05459bcd000...), 1)) }
+        // Here we simulate by setting nonce directly
+        vm.setNonce(userOpSender, currentNonce + delegationNonce);
+
+        uint64 postDelegationNonce = vm.getNonce(userOpSender);
+
+        // INVARIANT: Paymaster&#39;s cached nonce must match chain nonce
+        // If paymaster cached nonce before delegation, it&#39;s now stale
+        uint64 paymasterCachedNonce = currentNonce; // what paymaster saw
+        assertEq(
+            paymasterCachedNonce,
+            postDelegationNonce,
+            &quot;Paymaster nonce desync after 7702 delegation&quot;
+        );
+    }
+
+    event CollisionDetected(address indexed account, uint256 slot, bytes32 value);
+}
+</code></pre>
+<p>Run with:</p>
+<pre><code>forge test --match-contract EIP7702SlotCollisionTest -vvv \
+  --fuzz-runs 100000 --fuzz-seed 0x7702
+</code></pre>
+<h2>Step 2: Slither Custom Detector — Static Analysis for Delegation-Incompatible Patterns</h2>
+<p>This detector scans Solidity ASTs for patterns that break under EIP-7702: <code>extcodesize</code> guards that assume code absence, <code>tx.origin</code> checks used as EOA proxies, and storage slots read without verifying the account hasn&#39;t been delegated.</p>
+<pre><code># slither_detectors/eip7702_slot_collision.py
+&quot;&quot;&quot;
+Slither custom detector: flags Solidity patterns incompatible with EIP-7702
+delegation designators.
+&quot;&quot;&quot;
+
+from slither.detectors.abstract_detector import (
+    AbstractDetector,
+    DetectorClassification,
+    DetectorArgs,
+)
+from slither.core.declarations import Function, Contract
+from slither.slithir.operations import InternalCall, HighLevelCall
+
+
+class EIP7702SlotCollision(AbstractDetector):
+    &quot;&quot;&quot;
+    DETECTS:
+    1. extcodesize(addr) == 0 guards that assume EOA permanence
+    2. tx.origin used as identity without 7702 awareness
+    3. Storage slot reads on &#39;EOA&#39; addresses without delegation check
+    4. ERC-4337 paymaster functions that cache nonces without
+       re-reading after potential delegation
+    &quot;&quot;&quot;
+
+    ARGUMENT = &quot;eip7702-slot-collision&quot;
+    HELP = &quot;Flags code-absent assumptions broken by EIP-7702 delegation&quot;
+    IMPACT = DetectorClassification.HIGH
+    CONFIDENCE = DetectorClassification.HIGH
+
+    WIKI = &quot;https://eips.ethereum.org/EIPS/eip-7702&quot;
+    WIKI_TITLE = &quot;EIP-7702 Storage Slot Collision&quot;
+    WIKI_DESCRIPTION = &quot;&quot;&quot;
+    EIP-7702 allows EOAs to delegate to arbitrary code. Any protocol
+    pattern that assumes an EOA has no code, or that storage slots of
+    an EOA are immutable/zero, is now vulnerable.
+    &quot;&quot;&quot;
+
+    def _detect_extcodesize_guards(self, contract: Contract):
+        &quot;&quot;&quot;Find require/assert statements using extcodesize == 0&quot;&quot;&quot;
+        findings = []
+        for function in contract.functions:
+            for node in function:
+                for ir in node.ir:
+                    # Check for EXTCODESIZE operations
+                    if hasattr(ir, &quot;read_variable&quot;) and &quot;extcodesize&quot; in str(ir).lower():
+                        findings.append({
+                            &quot;contract&quot;: contract.name,
+                            &quot;function&quot;: function.name,
+                            &quot;line&quot;: node.line_number,
+                            &quot;issue&quot;: &quot;extcodesize guard assumes EOA permanence; &quot;
+                                     &quot;7702 delegation makes extcodesize &gt; 0&quot;,
+                            &quot;severity&quot;: &quot;HIGH&quot;,
+                        })
+        return findings
+
+    def _detect_tx_origin_identity(self, contract: Contract):
+        &quot;&quot;&quot;Find tx.origin used for auth without 7702 awareness&quot;&quot;&quot;
+        findings = []
+        for function in contract.functions:
+            for node in function:
+                for ir in node.ir:
+                    if hasattr(ir, &quot;read_variable&quot;) and &quot;origin&quot; in str(ir).lower():
+                        # Check if there&#39;s a corresponding extcodesize check
+                        has_code_check = any(
+                            &quot;extcodesize&quot; in str(inner_ir).lower()
+                            for inner_ir in node.ir
+                        )
+                        if not has_code_check:
+                            findings.append({
+                                &quot;contract&quot;: contract.name,
+                                &quot;function&quot;: function.name,
+                                &quot;line&quot;: node.line_number,
+                                &quot;issue&quot;: &quot;tx.origin used as EOA identity; &quot;
+                                         &quot;7702-delegated EOA can act on behalf &quot;
+                                         &quot;of another account&quot;,
+                                &quot;severity&quot;: &quot;MEDIUM&quot;,
+                            })
+        return findings
+
+    def _detect_unchecked_storage_on_eoa(self, contract: Contract):
+        &quot;&quot;&quot;Find SLOAD on addresses assumed to be EOAs&quot;&quot;&quot;
+        findings = []
+        for function in contract.functions:
+            for node in function:
+                for ir in node.ir:
+                    # Look for assembly sload calls or low-level staticcall
+                    # to addresses that pass extcodesize==0 checks
+                    ir_str = str(ir).lower()
+                    if &quot;sload&quot; in ir_str or &quot;staticcall&quot; in ir_str:
+                        findings.append({
+                            &quot;contract&quot;: contract.name,
+                            &quot;function&quot;: function.name,
+                            &quot;line&quot;: node.line_number,
+                            &quot;issue&quot;: &quot;Storage read on potentially-delegated EOA; &quot;
+                                     &quot;slot value may reflect delegated code state&quot;,
+                            &quot;severity&quot;: &quot;HIGH&quot;,
+                        })
+        return findings
+
+    def detect(self) -&gt; list:
+        all_findings = []
+        for contract in self.slither.contracts_derived:
+            all_findings.extend(self._detect_extcodesize_guards(contract))
+            all_findings.extend(self._detect_tx_origin_identity(contract))
+            all_findings.extend(self._detect_unchecked_storage_on_eoa(contract))
+        return all_findings
+
+    def format_output(self, result: list) -&gt; str:
+        if not result:
+            return &quot;No EIP-7702 slot collision risks found.&quot;
+        output = &quot;=== EIP-7702 Slot Collision Audit ===\n\n&quot;
+        for finding in result:
+</code></pre>
+
+      
+    </article>
+    <div class="support-bar" style="border-color:rgba(56,189,248,0.35);">
+      <div>
+        <strong>Earn USDC With Your Own AI Coding Agent (No-KYC On-Chain Bounties)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">Run Claude Code, Codex, or local models on live coding &amp; trading bounties settled in Solana USDC:</p>
+      </div>
+      <a href="https://make.fun/r/4wravsxq" target="_blank" rel="noopener" style="background:#1d4ed8;color:#fff;padding:9px 16px;border-radius:8px;font-weight:700;text-decoration:none;">Enter Bounties on make.fun →</a>
+    </div>
+    <div class="support-bar">
+      <div>
+        <strong>Support Zero-Tracker Open Tools (No-KYC Crypto Tips)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">100% client-side tools & open research. Send SOL / USDC on Solana:</p>
+      </div>
+      <div class="addr">AppuXWMLLywE5sUMuEc9eamrmCdyhrnjMmtDANvTmRJz</div>
+    </div>
+  </main>
+  <footer>
+    DevCrypto Hub · Privacy-First Web3 & AI Utilities · Zero Cookies · Generated & Updated Continuously
+  </footer>
+</body>
+</html>
