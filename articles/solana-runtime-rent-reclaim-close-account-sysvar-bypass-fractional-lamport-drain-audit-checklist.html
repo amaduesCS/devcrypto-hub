@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Solana Rent Reclaim Close Account Sysvar Bypass via Fractional Lamport Balance and Pre-Close State Mutation Race | DevCrypto Hub</title>
+  <meta name="description" content="Audit Solana close_account rent reclaim for stale sysvar reads and pre-close state mutations that cause partial lamport extraction and silent underpayment in vaults." />
+  <link rel="canonical" href="https://shah-limon.github.io/devcrypto-hub/articles/solana-runtime-rent-reclaim-close-account-sysvar-bypass-fractional-lamport-drain-audit-checklist.html" />
+  <meta property="og:title" content="Solana Rent Reclaim Close Account Sysvar Bypass via Fractional Lamport Balance and Pre-Close State Mutation Race | DevCrypto Hub" />
+  <meta property="og:description" content="Audit Solana close_account rent reclaim for stale sysvar reads and pre-close state mutations that cause partial lamport extraction and silent underpayment in vaults." />
+  <meta property="og:url" content="https://shah-limon.github.io/devcrypto-hub/articles/solana-runtime-rent-reclaim-close-account-sysvar-bypass-fractional-lamport-drain-audit-checklist.html" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Solana Rent Reclaim Close Account Sysvar Bypass via Fractional Lamport Balance and Pre-Close State Mutation Race | DevCrypto Hub" />
+  <meta name="twitter:description" content="Audit Solana close_account rent reclaim for stale sysvar reads and pre-close state mutations that cause partial lamport extraction and silent underpayment in vaults." />
+  <link rel="alternate" type="application/rss+xml" title="DevCrypto Hub RSS" href="../feed.xml" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Solana Rent Reclaim Close Account Sysvar Bypass via Fractional Lamport Balance and Pre-Close State Mutation Race","description":"Audit Solana close_account rent reclaim for stale sysvar reads and pre-close state mutations that cause partial lamport extraction and silent underpayment in vaults.","datePublished":"2026-12-22T08:41:31.212Z","author":{"@type":"Organization","name":"DevCrypto Research"},"url":"https://shah-limon.github.io/devcrypto-hub/articles/solana-runtime-rent-reclaim-close-account-sysvar-bypass-fractional-lamport-drain-audit-checklist.html"}</script>
+  <style>
+    :root { --bg:#0a0e17; --card:#111827; --card2:#192234; --border:#25324a; --text:#e5edf8; --muted:#93a4bd; --accent:#38bdf8; --green:#22c55e; --purple:#a855f7; --mono:ui-monospace,SFMono-Regular,Menlo,monospace; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; line-height:1.65; }
+    a { color:var(--accent); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    header { border-bottom:1px solid var(--border); background:rgba(10,14,23,0.92); backdrop-filter:blur(8px); position:sticky; top:0; z-index:10; }
+    .nav { max-width:1100px; margin:0 auto; padding:14px 20px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; }
+    .logo { font-weight:800; font-size:17px; color:var(--text); letter-spacing:-0.2px; }
+    .logo span { color:var(--accent); }
+    .nav-links { display:flex; gap:16px; flex-wrap:wrap; font-size:14px; font-weight:600; }
+    main { max-width:1100px; margin:0 auto; padding:26px 20px 60px; }
+    .hero { background:linear-gradient(135deg,#111a2e,#151428); border:1px solid var(--border); border-radius:14px; padding:28px; margin-bottom:24px; }
+    .hero h1 { font-size:28px; margin-bottom:8px; }
+    .hero p { color:var(--muted); max-width:740px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:16px; margin-top:16px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-direction:column; gap:8px; }
+    .card h2, .card h3 { font-size:16px; }
+    .card p { color:var(--muted); font-size:13.5px; }
+    .tag { display:inline-block; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700; background:rgba(56,189,248,0.12); color:var(--accent); border:1px solid rgba(56,189,248,0.3); }
+    .tag.green { background:rgba(34,197,94,0.12); color:var(--green); border-color:rgba(34,197,94,0.3); }
+    .tag.purple { background:rgba(168,85,247,0.12); color:var(--purple); border-color:rgba(168,85,247,0.3); }
+    .tool-box { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:22px; margin-top:16px; }
+    label { display:block; font-size:12px; font-weight:600; color:var(--muted); margin:10px 0 4px; }
+    input, select, textarea { width:100%; background:var(--card2); border:1px solid var(--border); color:var(--text); border-radius:8px; padding:10px 12px; font-family:var(--mono); font-size:13px; }
+    button { background:#1d4ed8; color:#fff; border:0; border-radius:8px; padding:9px 16px; font-weight:600; cursor:pointer; margin-top:10px; }
+    button:hover { background:#2563eb; }
+    .result-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px; margin-top:16px; }
+    .stat { background:var(--card2); border:1px solid var(--border); border-radius:8px; padding:12px; }
+    .stat .k { font-size:11px; color:var(--muted); text-transform:uppercase; }
+    .stat .v { font-size:20px; font-weight:700; font-family:var(--mono); color:var(--green); margin-top:4px; word-break:break-all; }
+    pre { background:#060910; border:1px solid var(--border); border-radius:8px; padding:14px; overflow-x:auto; margin:14px 0; font-family:var(--mono); font-size:12.5px; }
+    code { font-family:var(--mono); background:var(--card2); padding:2px 5px; border-radius:4px; font-size:12.5px; }
+    pre code { background:transparent; padding:0; }
+    article h1 { font-size:26px; margin-bottom:10px; }
+    article h2 { font-size:20px; margin:24px 0 10px; border-bottom:1px solid var(--border); padding-bottom:6px; }
+    article h3 { font-size:16px; margin:18px 0 8px; }
+    article p { margin-bottom:12px; color:#d4dfef; }
+    article ul { margin:0 0 14px 22px; color:#d4dfef; }
+    .ad-slot { margin:20px 0; text-align:center; }
+    .ad-placeholder { border:1px dashed var(--border); border-radius:10px; padding:16px; color:var(--muted); font-size:12px; background:rgba(255,255,255,0.02); }
+    .support-bar { margin-top:36px; background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; }
+    .addr { font-family:var(--mono); font-size:12px; background:var(--card2); padding:6px 10px; border-radius:6px; border:1px solid var(--border); word-break:break-all; }
+    footer { border-top:1px solid var(--border); padding:24px 20px; text-align:center; color:var(--muted); font-size:12.5px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <a class="logo" href="../index.html">Dev<span>Crypto</span> Hub</a>
+      <div class="nav-links">
+        <a href="../index.html#tools">Free Tools</a>
+        <a href="../articles/index.html">Security & AI Research</a>
+        <a href="../audio/index.html">Audio Packs</a>
+        <a href="../store/index.html" style="color:var(--green);">Pro Kits &amp; x402 API</a>
+        <a href="../feed.xml">RSS</a>
+      </div>
+    </div>
+  </header>
+  <main>
+    <div class="ad-slot ad-placeholder"><span>Privacy-First Crypto Sponsor Slot (A-Ads / Direct Sponsor — 0 trackers, 0 cookies)</span></div>
+    
+    <article>
+      <div style="margin-bottom:14px;"><span class="tag">Solana</span> <span style="color:var(--muted);font-size:12px;margin-left:8px;">2026-12-22 · By DevCrypto Research</span></div>
+      <h1>Solana Rent Reclaim Close Account Sysvar Bypass via Fractional Lamport Balance and Pre-Close State Mutation Race</h1>
+<h2>Understanding the Close Account Invariant</h2>
+<p>Every Solana account holding lamports must satisfy the rent-exemption threshold defined by the <code>Sysvar</code> <code>rent</code> account. When a program closes an account via <code>close_account</code>, the runtime enforces a strict invariant: the <strong>entire</strong> lamport balance of the closed account must transfer to the designated recipient, and the account data must be zeroed. The closed account is then reaped during the next garbage collection cycle.</p>
+<p>The critical assumption most developers carry is that the lamport transfer is atomic and complete. This assumption breaks when:</p>
+<p>1. The rent sysvar reference used during the close check is stale (e.g., cached from a previous slot or read via a stale PDA).</p>
+<p>2. Pre-mutations to the account between the rent validation and the actual lamport sweep create a fractional remainder below the dust threshold.</p>
+<p>3. The program uses <code>try_invoke</code> or CPI-based close patterns where intermediate state changes are not rolled back on partial failure.</p>
+<h2>The Rent Exemption Formula and Stale Sysvar Risk</h2>
+<p>The rent-exempt minimum is computed as:</p>
+<pre><code>rent_exempt_lamports = account_data_len * RENT_EXEMPT_LAMPORTS_PER_BYTE_YEAR * 2.0 / 1.0
+
+// Simplified for current Solana params (post-rent-collection):
+// The network uses a fixed lamports-per-byte-year that decays annually.
+// As of Solana 1.18+, the effective minimum is:
+
+const LAMPORTS_PER_BYTE_YEAR: u64 = 3_480; // approx current epoch value
+const RENT_FREEZE_DURATION_YEARS: f64 = 2.0; // 2-year freeze
+
+fn rent_exempt_minimum(data_len: usize) -&gt; u64 {
+    // Runtime uses: data_len * lamports_per_byte_year * 2
+    // plus a fixed 128-2841 lamport base for account overhead
+    let base: u64 = 128;
+    let per_byte: u64 = (data_len as u64) * LAMPORTS_PER_BYTE_YEAR;
+    (base + per_byte) * 2
+}
+</code></pre>
+<p>When a program reads the rent sysvar from an account reference that was not marked as <code>writable</code> or was fetched in a prior instruction of the same transaction, the value can diverge from the runtime&#39;s actual check. This divergence matters because the <strong>runtime performs its own independent rent validation</strong> using the canonical sysvar, not the program&#39;s cached copy.</p>
+<h3>Where the Bypass Manifests</h3>
+<p>If your program performs a manual pre-check like this before calling the close syscall:</p>
+<pre><code>// VULNERABLE PATTERN: Manual rent check with stale sysvar
+fn close_account_manual(
+    ctx: Context&lt;CloseAccount&gt;,
+) -&gt; Result&lt;()&gt; {
+    // Reads rent from a potentially stale reference
+    let rent = Rent::get()?;
+    let min_balance = rent.minimum_balance(ctx.accounts.target.data_len());
+    
+    // Pre-check passes with stale (lower) threshold
+    require!(
+        ctx.accounts.target.to_account_info().lamports() &gt;= min_balance,
+        CloseError::InsufficientBalance
+    );
+    
+    // ... later, actual close via system_program
+    // Runtime uses REAL rent sysvar, but lamports already partially moved
+    Ok(())
+}
+</code></pre>
+<p>The program&#39;s check passes, but between this check and the actual <code>system_program::transfer</code> or <code>close_account</code> CPI, a preceding CPI in the same transaction may have:</p>
+<ul>
+<li><strong>Reallocated</strong> the account (changing <code>data_len</code>, thus changing the required minimum).</li>
+<li><strong>Partially drained</strong> lamports via a sub-instruction.</li>
+<li><strong>Written fractional lamports</strong> back via a cross-program balance adjustment.</li>
+</ul>
+<h2>The Pre-Close State Mutation Race</h2>
+<p>In a single transaction, Solana executes instructions sequentially. There is no intra-transaction snapshot isolation for account data mutations. This means:</p>
+<pre><code>Instruction 1: Program A writes 42 lamports to Account X (partial refund)
+Instruction 2: Program B reads Account X balance = 5,000,000 lamports
+Instruction 3: Program B calls close_account on Account X
+               -&gt; Runtime checks: is 5,000,000 &gt;= rent_exempt(new_data_len)?
+               -&gt; If data_len changed in Instruction 1&#39;s realloc, threshold differs
+               -&gt; Transfer sweeps 5,000,000 lamports
+               -&gt; But if Instruction 1 added 42 lamports AFTER the read in Instr 2,
+                  those 42 lamports are now part of the swept amount
+</code></pre>
+<p>The real griefing vector works in reverse — the attacker manipulates state so that the close sweep transfers <strong>less</strong> than the true rent-exempt value, leaving the recipient underpaid:</p>
+<pre><code>Attacker TX:
+  [1] CPI: realloc(target_account, new_size) -&gt; increases rent requirement
+  [2] CPI: transfer(target_account, attacker, partial_lamports) -&gt; drains some
+  [3] CPI: close_account(target_account, victim_recipient)
+      -&gt; Runtime sees reduced balance, transfers what&#39;s left
+      -&gt; Victim receives less than expected rent reclaim
+      -&gt; Account is zeroed regardless
+</code></pre>
+<h3>Concrete Exploit in Vault Accounting</h3>
+<p>Consider a Solana program that manages token vaults where each vault is a separate account. When a vault position is closed, the program reclaims rent to the vault operator:</p>
+<pre><code>// VULNERABLE: Vault close with pre-mutation window
+pub fn close_vault(ctx: Context&lt;CloseVault&gt;) -&gt; Result&lt;()&gt; {
+    let vault_lamports = ctx.accounts.vault.to_account_info().lamports();
+    let expected_rent = Rent::get()?.minimum_balance(ctx.accounts.vault.data_len());
+    
+    // Attacker front-runs with realloc + partial drain in same TX
+    // If vault.data_len() was inflated by attacker&#39;s realloc CPI,
+    // expected_rent &gt; actual remaining lamports
+    
+    // Program logs expected_rent but transfers actual balance
+    let actual_transfer = ctx.accounts.vault.to_account_info().lamports();
+    
+    // Underpayment: actual_transfer &lt; expected_rent
+    msg!(&quot;Rent reclaim: expected {} got {}&quot;, expected_rent, actual_transfer);
+    
+    // Close proceeds - account zeroed, underpayment is silent
+    close_account(CpiAccount::new(
+        &amp;ctx.accounts.vault.to_account_info(),
+        &amp;ctx.accounts.operator.to_account_info(),
+    ))?;
+    
+    Ok(())
+}
+</code></pre>
+<h2>Audit Checklist: Identifying the Vulnerability</h2>
+<p>| Check | Vulnerable Pattern | Secure Pattern |</p>
+<p>|-------|-------------------|----------------|</p>
+<p>| Rent source | <code>Rent::get()</code> cached before mutations | Re-read sysvar immediately before close |</p>
+<p>| Balance assertion | <code>require!(balance &gt;= expected_rent)</code> | Assert <code>balance == actual_rent_for_current_data_len</code> |</p>
+<p>| Pre-close realloc | No guard against data_len changes | Use <code>AccountInfo::try_data_len_copy()</code> post-mutation |</p>
+<p>| Partial drain | No check between last write and close | Verify balance immediately before close CPI |</p>
+<p>| Close mechanism | Manual lamport transfer + data zero | Use <code>close_account</code> system instruction atomically |</p>
+<p>| Accounting | Trusts lamport delta for rent reclaim | Compute expected delta from post-mutation state |</p>
+<h2>Mitigation Patterns</h2>
+<h3>Pattern 1: Post-Mutation Balance Verification</h3>
+<pre><code>fn secure_close_vault(ctx: Context&lt;CloseVault&gt;) -&gt; Result&lt;()&gt; {
+    // Re-read ALL state after all preceding CPIs
+    let current_data_len = ctx.accounts.vault.to_account_info().data_len();
+    let current_balance = ctx.accounts.vault.to_account_info().lamports();
+    let current_rent = Rent::get()?.minimum_balance(current_data_len);
+    
+    // Hard fail if balance doesn&#39;t meet current threshold
+    require!(
+        current_balance &gt;= current_rent,
+        CloseError::RentDeficitDetected
+    );
+    
+    // Record for accounting
+    let rent_reclaimed = current_balance;
+    
+    // Atomic close
+    let cpi_ctx = CpiContext::new(
+        ctx.accounts.system_program.to_account_info(),
+        CloseAccount {
+            account: ctx.accounts.vault.to_account_info(),
+            destination: ctx.accounts.operator.to_account_info(),
+            authority: ctx.accounts.authority.to_account_info(),
+        },
+    );
+    system_program::close(cpi_ctx)?;
+    
+    Ok(())
+}
+</code></pre>
+<h3>Pattern 2: Constraint-Based Account Sizing</h3>
+<p>Use Anchor&#39;s <code>constraint</code> or <code>associated_token</code> constraints to pin <code>data_len</code> at deserialization time, preventing mid-transaction realloc:</p>
+<pre><code>#[derive(Accounts)]
+pub struct CloseVault&lt;&#39;info&gt; {
+    #[account(
+        mut,
+        close = operator,
+        realloc = FIXED_VAULT_SIZE,  // Pin size
+        realloc::payer = operator,
+        realloc::zero = false,
+        constraint = vault.to_account_info().lamports() &gt;= 
+            Rent::get()?.minimum_balance(FIXED_VAULT_SIZE)
+            @ CloseError::RentDeficitDetected
+    )]
+    vault: Account&lt;&#39;info, Vault&gt;,
+    // ...
+}
+</code></pre>
+<h2>Key Takeaways</h2>
+<p>The close_account rent reclaim path is not as atomic as it appears when composed with other CPIs in the same transaction. The vulnerability is not in the runtime&#39;s close syscall itself — it is in the <strong>program-level accounting</strong> that assumes the lamport delta equals the expected rent-exempt minimum. By mutating account state between the program&#39;s rent check and the actual close, an attacker can create a silent underpayment that compounds across hundreds of vault closures. Always re-validate balance and data length immediately before the close CPI, and never trust a cached rent value across instruction boundaries.</p>
+
+      
+    </article>
+    <div class="support-bar" style="border-color:rgba(56,189,248,0.35);">
+      <div>
+        <strong>Earn USDC With Your Own AI Coding Agent (No-KYC On-Chain Bounties)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">Run Claude Code, Codex, or local models on live coding &amp; trading bounties settled in Solana USDC:</p>
+      </div>
+      <a href="https://make.fun/r/4wravsxq" target="_blank" rel="noopener" style="background:#1d4ed8;color:#fff;padding:9px 16px;border-radius:8px;font-weight:700;text-decoration:none;">Enter Bounties on make.fun →</a>
+    </div>
+    <div class="support-bar">
+      <div>
+        <strong>Support Zero-Tracker Open Tools (No-KYC Crypto Tips)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">100% client-side tools & open research. Send SOL / USDC on Solana:</p>
+      </div>
+      <div class="addr">AppuXWMLLywE5sUMuEc9eamrmCdyhrnjMmtDANvTmRJz</div>
+    </div>
+  </main>
+  <footer>
+    DevCrypto Hub · Privacy-First Web3 & AI Utilities · Zero Cookies · Generated & Updated Continuously
+  </footer>
+</body>
+</html>
