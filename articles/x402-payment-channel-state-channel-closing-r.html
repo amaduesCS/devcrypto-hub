@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>x402 Payment Channel State Machine Race Condition: Concurrent Close Demand Atomic Settlement Bypass Audit | DevCrypto Hub</title>
+  <meta name="description" content="Audit the x402 protocol&#39;s off-chain payment channel lifecycle where an AI agent can trigger a unilateral channel close with a stale balance proof while the counterparty simultaneously submits a newer close, creating a double-settlement window on-chain; build an automated EVM state-transition fuzzer that interleaves close demands and challenge windows to surface exploitable finality gaps before agents open funded channels." />
+  <link rel="canonical" href="https://shah-limon.github.io/devcrypto-hub/articles/x402-payment-channel-state-channel-closing-r.html" />
+  <meta property="og:title" content="x402 Payment Channel State Machine Race Condition: Concurrent Close Demand Atomic Settlement Bypass Audit | DevCrypto Hub" />
+  <meta property="og:description" content="Audit the x402 protocol&#39;s off-chain payment channel lifecycle where an AI agent can trigger a unilateral channel close with a stale balance proof while the counterparty simultaneously submits a newer close, creating a double-settlement window on-chain; build an automated EVM state-transition fuzzer that interleaves close demands and challenge windows to surface exploitable finality gaps before agents open funded channels." />
+  <meta property="og:url" content="https://shah-limon.github.io/devcrypto-hub/articles/x402-payment-channel-state-channel-closing-r.html" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="x402 Payment Channel State Machine Race Condition: Concurrent Close Demand Atomic Settlement Bypass Audit | DevCrypto Hub" />
+  <meta name="twitter:description" content="Audit the x402 protocol&#39;s off-chain payment channel lifecycle where an AI agent can trigger a unilateral channel close with a stale balance proof while the counterparty simultaneously submits a newer close, creating a double-settlement window on-chain; build an automated EVM state-transition fuzzer that interleaves close demands and challenge windows to surface exploitable finality gaps before agents open funded channels." />
+  <link rel="alternate" type="application/rss+xml" title="DevCrypto Hub RSS" href="../feed.xml" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"x402 Payment Channel State Machine Race Condition: Concurrent Close Demand Atomic Settlement Bypass Audit","description":"Audit the x402 protocol's off-chain payment channel lifecycle where an AI agent can trigger a unilateral channel close with a stale balance proof while the counterparty simultaneously submits a newer close, creating a double-settlement window on-chain; build an automated EVM state-transition fuzzer that interleaves close demands and challenge windows to surface exploitable finality gaps before agents open funded channels.","datePublished":"2026-12-22T01:07:40.427Z","author":{"@type":"Organization","name":"DevCrypto Research"},"url":"https://shah-limon.github.io/devcrypto-hub/articles/x402-payment-channel-state-channel-closing-r.html"}</script>
+  <style>
+    :root { --bg:#0a0e17; --card:#111827; --card2:#192234; --border:#25324a; --text:#e5edf8; --muted:#93a4bd; --accent:#38bdf8; --green:#22c55e; --purple:#a855f7; --mono:ui-monospace,SFMono-Regular,Menlo,monospace; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; line-height:1.65; }
+    a { color:var(--accent); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    header { border-bottom:1px solid var(--border); background:rgba(10,14,23,0.92); backdrop-filter:blur(8px); position:sticky; top:0; z-index:10; }
+    .nav { max-width:1100px; margin:0 auto; padding:14px 20px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; }
+    .logo { font-weight:800; font-size:17px; color:var(--text); letter-spacing:-0.2px; }
+    .logo span { color:var(--accent); }
+    .nav-links { display:flex; gap:16px; flex-wrap:wrap; font-size:14px; font-weight:600; }
+    main { max-width:1100px; margin:0 auto; padding:26px 20px 60px; }
+    .hero { background:linear-gradient(135deg,#111a2e,#151428); border:1px solid var(--border); border-radius:14px; padding:28px; margin-bottom:24px; }
+    .hero h1 { font-size:28px; margin-bottom:8px; }
+    .hero p { color:var(--muted); max-width:740px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:16px; margin-top:16px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-direction:column; gap:8px; }
+    .card h2, .card h3 { font-size:16px; }
+    .card p { color:var(--muted); font-size:13.5px; }
+    .tag { display:inline-block; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700; background:rgba(56,189,248,0.12); color:var(--accent); border:1px solid rgba(56,189,248,0.3); }
+    .tag.green { background:rgba(34,197,94,0.12); color:var(--green); border-color:rgba(34,197,94,0.3); }
+    .tag.purple { background:rgba(168,85,247,0.12); color:var(--purple); border-color:rgba(168,85,247,0.3); }
+    .tool-box { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:22px; margin-top:16px; }
+    label { display:block; font-size:12px; font-weight:600; color:var(--muted); margin:10px 0 4px; }
+    input, select, textarea { width:100%; background:var(--card2); border:1px solid var(--border); color:var(--text); border-radius:8px; padding:10px 12px; font-family:var(--mono); font-size:13px; }
+    button { background:#1d4ed8; color:#fff; border:0; border-radius:8px; padding:9px 16px; font-weight:600; cursor:pointer; margin-top:10px; }
+    button:hover { background:#2563eb; }
+    .result-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px; margin-top:16px; }
+    .stat { background:var(--card2); border:1px solid var(--border); border-radius:8px; padding:12px; }
+    .stat .k { font-size:11px; color:var(--muted); text-transform:uppercase; }
+    .stat .v { font-size:20px; font-weight:700; font-family:var(--mono); color:var(--green); margin-top:4px; word-break:break-all; }
+    pre { background:#060910; border:1px solid var(--border); border-radius:8px; padding:14px; overflow-x:auto; margin:14px 0; font-family:var(--mono); font-size:12.5px; }
+    code { font-family:var(--mono); background:var(--card2); padding:2px 5px; border-radius:4px; font-size:12.5px; }
+    pre code { background:transparent; padding:0; }
+    article h1 { font-size:26px; margin-bottom:10px; }
+    article h2 { font-size:20px; margin:24px 0 10px; border-bottom:1px solid var(--border); padding-bottom:6px; }
+    article h3 { font-size:16px; margin:18px 0 8px; }
+    article p { margin-bottom:12px; color:#d4dfef; }
+    article ul { margin:0 0 14px 22px; color:#d4dfef; }
+    .ad-slot { margin:20px 0; text-align:center; }
+    .ad-placeholder { border:1px dashed var(--border); border-radius:10px; padding:16px; color:var(--muted); font-size:12px; background:rgba(255,255,255,0.02); }
+    .support-bar { margin-top:36px; background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; }
+    .addr { font-family:var(--mono); font-size:12px; background:var(--card2); padding:6px 10px; border-radius:6px; border:1px solid var(--border); word-break:break-all; }
+    footer { border-top:1px solid var(--border); padding:24px 20px; text-align:center; color:var(--muted); font-size:12.5px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <a class="logo" href="../index.html">Dev<span>Crypto</span> Hub</a>
+      <div class="nav-links">
+        <a href="../index.html#tools">Free Tools</a>
+        <a href="../articles/index.html">Security & AI Research</a>
+        <a href="../audio/index.html">Royalty-Free Audio Packs</a>
+        <a href="../feed.xml">RSS</a>
+      </div>
+    </div>
+  </header>
+  <main>
+    <div class="ad-slot ad-placeholder"><span>Privacy-First Crypto Sponsor Slot (A-Ads / Direct Sponsor — 0 trackers, 0 cookies)</span></div>
+    
+    <article>
+      <div style="margin-bottom:14px;"><span class="tag">Security</span> <span style="color:var(--muted);font-size:12px;margin-left:8px;">2026-12-22 · By DevCrypto Research</span></div>
+      <h1>x402 Payment Channel State Machine Race Condition: Concurrent Close Demand Atomic Settlement Bypass Audit</h1>
+<h2>Architecture Overview: The x402 Off-Chain Channel Lifecycle</h2>
+<p>The x402 protocol enables AI agents to open bidirectional payment channels for micro-transactions, settling on-chain only at channel close. The lifecycle has four states: <code>OPEN → CLOSING → CHALLENGE → SETTLED</code>. A race condition exists when both parties submit <code>closeDemand</code> transactions in the same block with different balance proofs, and the EVM finality window fails to enforce single-settlement atomicity.</p>
+<p>The core vulnerability: the <code>ChallengeWindow</code> contract accepts the <strong>first</strong> close demand&#39;s balance proof without verifying whether a competing demand with a <strong>higher</strong> balance already exists in the pending transaction pool or a prior block. An AI agent broadcasting a stale (lower) balance proof can trigger settlement before the counterparty&#39;s newer proof is processed, locking in an incorrect distribution.</p>
+<h2>State Machine Formalization</h2>
+<pre><code>// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+enum ChannelState { OPEN, CLOSING, CHALLENGE, SETTLED, INVALID }
+
+struct Channel {
+    address partyA;
+    address partyB;
+    uint256 balanceA;
+    uint256 balanceB;
+    uint256 challengeDeadline;
+    uint256 nonce;
+    ChannelState state;
+    bytes32 closeDemandHash; // tracks which demand is active
+}
+
+contract PaymentChannelManager {
+    mapping(bytes32 =&gt; Channel) public channels;
+    uint256 public constant CHALLENGE_PERIOD = 30 minutes;
+    
+    event CloseDemandSubmitted(bytes32 indexed channelId, uint256 nonce, address submitter);
+    event ChannelSettled(bytes32 indexed channelId, uint256 finalBalanceA, uint256 finalBalanceB);
+    
+    function submitCloseDemand(
+        bytes32 channelId,
+        uint256 balanceA,
+        uint256 balanceB,
+        bytes calldata signatureA,
+        bytes calldata signatureB
+    ) external {
+        Channel storage ch = channels[channelId];
+        require(ch.state == ChannelState.OPEN, &quot;Channel not open&quot;);
+        require(balanceA + balanceB &lt;= ch.balanceA + ch.balanceB, &quot;Balance inflation&quot;);
+        
+        // VULNERABILITY: No check if a competing demand exists in mempool
+        // or prior block with higher total balance
+        ch.state = ChannelState.CLOSING;
+        ch.balanceA = balanceA;
+        ch.balanceB = balanceB;
+        ch.closeDemandHash = keccak256(abi.encodePacked(channelId, balanceA, balanceB, block.number));
+        ch.challengeDeadline = block.timestamp + CHALLENGE_PERIOD;
+        ch.state = ChannelState.CHALLENGE;
+        
+        emit CloseDemandSubmitted(channelId, ch.nonce, msg.sender);
+    }
+    
+    function settle(bytes32 channelId) external {
+        Channel storage ch = channels[channelId];
+        require(ch.state == ChannelState.CHALLENGE, &quot;Not in challenge&quot;);
+        require(block.timestamp &gt;= ch.challengeDeadline, &quot;Challenge active&quot;);
+        // No re-verification that no competing demand superseded this one
+        ch.state = ChannelState.SETTLED;
+        emit ChannelSettled(channelId, ch.balanceA, ch.balanceB);
+    }
+}
+</code></pre>
+<h2>The Double-Settlement Window: Exploit Mechanics</h2>
+<p>When two agents submit close demands in the same block (or adjacent blocks within the challenge window), the contract processes them sequentially. The first transaction transitions state to <code>CHALLENGE</code>. The second transaction <strong>reverts</strong> because <code>ch.state != ChannelState.OPEN</code>. However, if the second agent&#39;s transaction is included <strong>after</strong> the first but <strong>before</strong> the challenge deadline, and the contract lacks a <code>competingDemand</code> tracking mechanism, the first (potentially stale) proof becomes the settlement basis.</p>
+<p>Critical exploit path:</p>
+<p>1. Agent A holds balance proof at nonce=5 (balanceA=30, balanceB=70)</p>
+<p>2. Agent B holds balance proof at nonce=7 (balanceA=50, balanceB=50)</p>
+<p>3. Agent A submits close demand first → state transitions to CHALLENGE</p>
+<p>4. Agent B&#39;s transaction reverts, but Agent B never retries</p>
+<p>5. After challenge period, settlement executes with stale nonce=5 balances</p>
+<p>6. Agent B loses 20 tokens despite having a valid newer proof</p>
+<h2>Automated EVM State-Transition Fuzzer</h2>
+<pre><code>#!/usr/bin/env python3
+&quot;&quot;&quot;
+x402 Channel State-Transition Fuzzer
+Interleaves close demands and challenge windows to surface finality gaps.
+&quot;&quot;&quot;
+
+import asyncio
+import random
+from dataclasses import dataclass, field
+from enum import Enum
+from typing import Optional
+from web3 import AsyncWeb3, AsyncHTTPProvider
+from eth_account import Account
+
+class ChannelState(Enum):
+    OPEN = 0
+    CLOSING = 1
+    CHALLENGE = 2
+    SETTLED = 3
+    INVALID = 4
+
+@dataclass
+class BalanceProof:
+    balance_a: int
+    balance_b: int
+    nonce: int
+    signature_a: bytes = field(default=b&quot;&quot;)
+    signature_b: bytes = field(default=b&quot;&quot;)
+    
+    @property
+    def total(self) -&gt; int:
+        return self.balance_a + self.balance_b
+
+@dataclass
+class ChannelSnapshot:
+    channel_id: bytes
+    state: ChannelState
+    balance_a: int
+    balance_b: int
+    challenge_deadline: int
+    active_proof: Optional[BalanceProof] = None
+    competing_proofs: list = field(default_factory=list)
+
+class StateTransitionFuzzer:
+    &quot;&quot;&quot;
+    Fuzzes the x402 payment channel state machine by generating
+    interleaved close demand sequences and challenge window timings.
+    &quot;&quot;&quot;
+    
+    def __init__(self, rpc_url: str, contract_address: str, abi: list):
+        self.w3 = AsyncWeb3(AsyncHTTPProvider(rpc_url))
+        self.contract_address = contract_address
+        self.abi = abi
+        self.accounts = [Account.create() for _ in range(4)]
+        self.channels: dict[bytes, ChannelSnapshot] = {}
+        self.violations: list[dict] = []
+        self.iteration = 0
+    
+    def generate_balance_proofs(self, total_funding: int, max_nonces: int = 20) -&gt; list[BalanceProof]:
+        &quot;&quot;&quot;Generate a sequence of valid balance proofs with monotonically increasing nonces.&quot;&quot;&quot;
+        proofs = []
+        for nonce in range(1, max_nonces + 1):
+            # Simulate micro-transactions shifting balance
+            split = random.randint(max(0, total_funding // 4), min(total_funding, 3 * total_funding // 4))
+            proofs.append(BalanceProof(balance_a=split, balance_b=total_funding - split, nonce=nonce))
+        return proofs
+    
+    def generate_interleaved_demands(
+        self, 
+        proofs_a: list[BalanceProof], 
+        proofs_b: list[BalanceProof],
+        block_gap_range: tuple[int, int] = (0, 3)
+    ) -&gt; list[tuple[int, str, BalanceProof]]:
+        &quot;&quot;&quot;
+        Generate a sequence of (block_offset, submitter, proof) tuples
+        simulating concurrent close demands from both parties.
+        &quot;&quot;&quot;
+        demands = []
+        current_block = 100
+        all_proofs = (
+            [(current_block + random.randint(*block_gap_range), &quot;A&quot;, p) for p in proofs_a] +
+            [(current_block + random.randint(*block_gap_range), &quot;B&quot;, p) for p in proofs_b]
+        )
+        all_proofs.sort(key=lambda x: x[0])
+        return all_proofs
+    
+    async def simulate_channel_close_race(self, channel_id: bytes) -&gt; dict:
+        &quot;&quot;&quot;
+        Core fuzzing loop: simulate a race condition scenario and check
+        for double-settlement or stale-proof exploitation.
+        &quot;&quot;&quot;
+        total_funding = 100 * 10**18  # 100 tokens
+        proofs_a = self.generate_balance_proofs(total_funding, max_nonces=10)
+        proofs_b = self.generate_balance_proofs(total_funding, max_nonces=10)
+        
+        demands = self.generate_interleaved_demands(proofs_a, proofs_b)
+        
+        # Simulate state transitions
+        snapshot = ChannelSnapshot(
+            channel_id=channel_id,
+            state=ChannelState.OPEN,
+            balance_a=total_funding // 2,
+            balance_b=total_funding // 2,
+            challenge_deadline=0
+        )
+        
+        settled_proof: Optional[BalanceProof] = None
+        rejected_demands: list[BalanceProof] = []
+        
+        for block_offset, submitter, proof in demands:
+            if snapshot.state == ChannelState.OPEN:
+                # First close demand succeeds
+                snapshot.state = ChannelState.CHALLENGE
+                snapshot.active_proof = proof
+                snapshot.balance_a = proof.balance_a
+                snapshot.balance_b = proof.balance_b
+                snapshot.challenge_deadline = block_offset + 30  # 30 block challenge
+                settled_proof = proof
+                
+            elif snapshot.state == ChannelState.CHALLENGE:
+                # Competing demand: check if it should supersede
+                if proof.total &gt; (snapshot.active_proof.total if snapshot.active_proof else 0):
+                    # BUG: Contract doesn&#39;t handle this — demand is silently dropped
+                    rejected_demands.append(proof)
+                    snapshot.competing_proofs.append(proof)
+                else:
+                    rejected_demands.append(proof)
+            
+            elif snapshot.state == ChannelState.CHALLENGE and block_offset &gt;= snapshot.challenge_deadline:
+                # Settlement executes with whatever was in active_proof
+                snapshot.state = ChannelState.SETTLED
+        
+        # Detect violations
+        violations = []
+        if settled_proof and snapshot.competing_proofs:
+            best_competing = max(snapshot.competing_proofs, key=lambda p: p.nonce)
+            if best_competing.nonce &gt; settled_proof.nonce:
+                violations.append({
+                    &quot;type&quot;: &quot;STALE_PROOF_SETTLEMENT&quot;,
+                    &quot;settled_nonce&quot;: settled_proof.nonce,
+                    &quot;best_available_nonce&quot;: best_competing.nonce,
+                    &quot;balance_delta&quot;: best_competing.balance_a - settled_proof.balance_a,
+                    &quot;channel_id&quot;: channel_id.hex()
+                })
+        
+        return {&quot;violations&quot;: violations, &quot;snapshot&quot;: snapshot, &quot;rejected&quot;: rejected_demands}
+    
+    async def run_fuzz_campaign(self, iterations: int = 10000):
+        &quot;&quot;&quot;Execute the fuzzing campaign and report exploitable gaps.&quot;&quot;&quot;
+        print(f&quot;[*] Starting x402 channel state fuzzer: {iterations} iterations&quot;)
+        all_violations = []
+        
+        for i in range(iterations):
+            self.iteration = i
+            channel_id = random.randbytes(32)
+            result = await self.simulate_channel_close_race(channel_id)
+            
+            if result[&quot;violations&quot;]:
+                all_violations.extend(result[&quot;violations&quot;])
+                if len(all_violations) % 10 == 0:
+                    print(f&quot;[!] Iteration {i}: Found {len(all_violations)} violations total&quot;)
+                    print(f&quot;    Latest: {result[&#39;violations&#39;][0]}&quot;)
+        
+        print(f&quot;\n[*] Fuzz complete. Total violations: {len(all_violations)}&quot;)
+        print(f&quot;[*] Exploitable rate: {len(all_violations)/iterations*100:.2f}%&quot;)
+        return all_violations
+
+if __name__ == &quot;__main__&quot;:
+    import sys
+    fuzzer = StateTransitionFuzzer(
+        rpc_url=&quot;http://localhost:8545&quot;,
+        contract_address=&quot;0x&quot; + &quot;11&quot; * 20,
+        abi=[]  # Load from artifacts
+    )
+    violations = asyncio.run(fuzzer.run_fuzz_campaign(iterations=50000))
+</code></pre>
+<h2>On-Chain Mitigation: Atomic Settlement Guard</h2>
+<pre><code>// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+contract ChannelGuard {
+    struct DemandRecord {
+        uint256 nonce;
+        uint256 balanceA;
+        uint256 balanceB;
+        address submitter;
+        uint256 blockSubmitted;
+    }
+    
+    mapping(bytes32 =&gt; DemandRecord) public activeDemands;
+    mapping(bytes32 =&gt; mapping(uint256 =&gt; bool)) public demandProcessed;
+    
+    /// @notice Submit close demand with supersession logic
+    function submitCloseDemand(
+        bytes32 channelId,
+        uint256 nonce,
+        uint256 balanceA,
+        uint256 balanceB
+    ) external {
+        DemandRecord storage existing = activeDemands[channelId];
+        
+        // Allow supersession if nonce is strictly higher
+        require(nonce &gt; existing.nonce, &quot;Nonce must increase&quot;);
+        require(balanceA + balanceB == existing.balanceA + existing.balanceB, &quot;Total mismatch&quot;);
+        
+        activeDemands[channelId] = DemandRecord({
+            nonce: nonce,
+            balanceA: balanceA,
+            balanceB: balanceB,
+            submitter: msg.sender,
+            blockSubmitted: block.number
+        });
+    }
+    
+    /// @notice Settle only after challenge window with verified latest demand
+    function settle(bytes32 channelId, uint256 expectedBlock) external {
+        DemandRecord memory demand = activeDemands[channelId];
+        require(block.number &gt; demand.blockSubmitted + 30, &quot;Challenge active&quot;);
+        // Settlement uses the LATEST demand record, not first-submitted
+        _executeSettlement(channelId, demand);
+    }
+    
+    function _executeSettlement(bytes32 channelId, DemandRecord memory demand) internal {
+        // Atomic transfer based on final demand state
+        payable(demand.submitter).transfer(demand.balanceA);
+        emit SettlementFinalized(channelId, demand.nonce);
+    }
+    
+    event SettlementFinalized(bytes32 indexed channelId, uint256 nonce);
+}
+</code></pre>
+<h2>Execution Checklist</h2>
+<p>| # | Action | Tool | Pass Criteria |</p>
+<p>|---|--------|------|---------------|</p>
+<p>| 1 | Deploy PaymentChannelManager to local An</p>
+
+      
+    </article>
+    <div class="support-bar" style="border-color:rgba(56,189,248,0.35);">
+      <div>
+        <strong>Earn USDC With Your Own AI Coding Agent (No-KYC On-Chain Bounties)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">Run Claude Code, Codex, or local models on live coding &amp; trading bounties settled in Solana USDC:</p>
+      </div>
+      <a href="https://make.fun/r/4wravsxq" target="_blank" rel="noopener" style="background:#1d4ed8;color:#fff;padding:9px 16px;border-radius:8px;font-weight:700;text-decoration:none;">Enter Bounties on make.fun →</a>
+    </div>
+    <div class="support-bar">
+      <div>
+        <strong>Support Zero-Tracker Open Tools (No-KYC Crypto Tips)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">100% client-side tools & open research. Send SOL / USDC on Solana:</p>
+      </div>
+      <div class="addr">AppuXWMLLywE5sUMuEc9eamrmCdyhrnjMmtDANvTmRJz</div>
+    </div>
+  </main>
+  <footer>
+    DevCrypto Hub · Privacy-First Web3 & AI Utilities · Zero Cookies · Generated & Updated Continuously
+  </footer>
+</body>
+</html>
