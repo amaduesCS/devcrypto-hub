@@ -6,7 +6,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 
 > 100% client-side developer calculators, smart contract security tools, x402 / MCP utilities, and royalty-free studio audio packs. Zero cookies, zero logins, zero trackers.
 
-## Interactive Tools (827 Live)
+## Interactive Tools (828 Live)
 | Tool | Category | Live Link |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -354,6 +354,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 | **Nostr Zap & Lightning Routing Fee Estimator** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/nostr-zap-lightning-routing-fee-calculator.html) |
 | **Nostr Zap Goal Progress Bar & Widget Generator (NIP-57 Live Stats)** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/nostr-zap-goal-progress-widget-generator.html) |
 | **Nostr Zap Goal Calculator — Lightning Creator Funding Target Estimator** | `DeFi` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/nostr-zap-goal-calculator-lightning-creator-.html) |
+| **Nostr Relay Publish Readiness Checker** | `Security` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/nostr-relay-publish-readiness-checker.html) |
 | **Nostr Relay Diversity & Zap Receipt Coverage Auditor** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/nostr-relay-diversity-scoring-zap-receipt-co.html) |
 | **Nostr npub/nsec/note Encoder-Decoder & Key Validator** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/nostr-nprofile-json-key-validation-generator.html) |
 | **Nostr NIP-46 Bunker Permission Scope Auditor** | `Security` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/nostr-nip46-bunker-permission-scope-audit.html) |
@@ -864,7 +865,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 - **[Build a Streaming x402 Payment Meter in 200 Lines of TypeScript](https://shah-limon.github.io/devcrypto-hub/articles/x402-payment-channel-streaming-metering-implemen.html)** (`Monetization`) — Step-by-step code walkthrough: implement HTTP 402 challenge → payment channel open → per-token streaming settlement → channel close with on-chain receipt. Include working repo link and deploy-to-Vercel one-click.
 - **[HTTP 402 Payment Channel State Machine Replay & Partial Settlement Race Condition Audit Framework](https://shah-limon.github.io/devcrypto-hub/articles/x402-payment-channel-state-machine-replay-do.html)** (`Security`) — Build a reusable audit checklist targeting x402 payment channel race conditions where concurrent 402 challenges allow double-spend of the same payment intent nonce before settlement confirmation. Package it as a paid audit template sold on Gitcoin GP2 and direct to agent framework teams (LangChain, CrewAI) who integrate x402 micropayment gates without formal channel state validation.
 
-## Royalty-Free Music & Game SFX Packs (51 Packs)
+## Royalty-Free Music & Game SFX Packs (52 Packs)
 Preview and download CC0 previews or unlock commercial licenses via Solana USDC at [Audio Storefront](https://shah-limon.github.io/devcrypto-hub/audio/).
 
 ## Earn Solana USDC With AI Coding Agents (No-KYC)
