@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Solana Instruction Introspection: CPI Caller Account Info Key List Caller Identity Spoofing via ctx.accounts[0].key Substitution | DevCrypto Hub</title>
+  <meta name="description" content="Anchor&#39;s #[instruction(caller)] constraint validates that a PDA exists at the derived address but does not verify the actual on-chain program invoking the CPI, allowing a malicious cross-program caller to substitute its own key into the caller slot of the callee&#39;s account list. This audit checklist covers Anchor IDL instruction introspection source analysis, CpiContext::new construction review, and runtime-level mitigations including program-owned PDA caller binding and explicit program_id constraint enforcement." />
+  <link rel="canonical" href="https://shah-limon.github.io/devcrypto-hub/articles/solana-runtime-instruction-introspection-cpi-caller-account-info-key-list-caller-identity-spoofing-audit-checklist.html" />
+  <meta property="og:title" content="Solana Instruction Introspection: CPI Caller Account Info Key List Caller Identity Spoofing via ctx.accounts[0].key Substitution | DevCrypto Hub" />
+  <meta property="og:description" content="Anchor&#39;s #[instruction(caller)] constraint validates that a PDA exists at the derived address but does not verify the actual on-chain program invoking the CPI, allowing a malicious cross-program caller to substitute its own key into the caller slot of the callee&#39;s account list. This audit checklist covers Anchor IDL instruction introspection source analysis, CpiContext::new construction review, and runtime-level mitigations including program-owned PDA caller binding and explicit program_id constraint enforcement." />
+  <meta property="og:url" content="https://shah-limon.github.io/devcrypto-hub/articles/solana-runtime-instruction-introspection-cpi-caller-account-info-key-list-caller-identity-spoofing-audit-checklist.html" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Solana Instruction Introspection: CPI Caller Account Info Key List Caller Identity Spoofing via ctx.accounts[0].key Substitution | DevCrypto Hub" />
+  <meta name="twitter:description" content="Anchor&#39;s #[instruction(caller)] constraint validates that a PDA exists at the derived address but does not verify the actual on-chain program invoking the CPI, allowing a malicious cross-program caller to substitute its own key into the caller slot of the callee&#39;s account list. This audit checklist covers Anchor IDL instruction introspection source analysis, CpiContext::new construction review, and runtime-level mitigations including program-owned PDA caller binding and explicit program_id constraint enforcement." />
+  <link rel="alternate" type="application/rss+xml" title="DevCrypto Hub RSS" href="../feed.xml" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Solana Instruction Introspection: CPI Caller Account Info Key List Caller Identity Spoofing via ctx.accounts[0].key Substitution","description":"Anchor's #[instruction(caller)] constraint validates that a PDA exists at the derived address but does not verify the actual on-chain program invoking the CPI, allowing a malicious cross-program caller to substitute its own key into the caller slot of the callee's account list. This audit checklist covers Anchor IDL instruction introspection source analysis, CpiContext::new construction review, and runtime-level mitigations including program-owned PDA caller binding and explicit program_id constraint enforcement.","datePublished":"2026-12-22T21:09:09.172Z","author":{"@type":"Organization","name":"DevCrypto Research"},"url":"https://shah-limon.github.io/devcrypto-hub/articles/solana-runtime-instruction-introspection-cpi-caller-account-info-key-list-caller-identity-spoofing-audit-checklist.html"}</script>
+  <style>
+    :root { --bg:#0a0e17; --card:#111827; --card2:#192234; --border:#25324a; --text:#e5edf8; --muted:#93a4bd; --accent:#38bdf8; --green:#22c55e; --purple:#a855f7; --mono:ui-monospace,SFMono-Regular,Menlo,monospace; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; line-height:1.65; }
+    a { color:var(--accent); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    header { border-bottom:1px solid var(--border); background:rgba(10,14,23,0.92); backdrop-filter:blur(8px); position:sticky; top:0; z-index:10; }
+    .nav { max-width:1100px; margin:0 auto; padding:14px 20px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; }
+    .logo { font-weight:800; font-size:17px; color:var(--text); letter-spacing:-0.2px; }
+    .logo span { color:var(--accent); }
+    .nav-links { display:flex; gap:16px; flex-wrap:wrap; font-size:14px; font-weight:600; }
+    main { max-width:1100px; margin:0 auto; padding:26px 20px 60px; }
+    .hero { background:linear-gradient(135deg,#111a2e,#151428); border:1px solid var(--border); border-radius:14px; padding:28px; margin-bottom:24px; }
+    .hero h1 { font-size:28px; margin-bottom:8px; }
+    .hero p { color:var(--muted); max-width:740px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:16px; margin-top:16px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-direction:column; gap:8px; }
+    .card h2, .card h3 { font-size:16px; }
+    .card p { color:var(--muted); font-size:13.5px; }
+    .tag { display:inline-block; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700; background:rgba(56,189,248,0.12); color:var(--accent); border:1px solid rgba(56,189,248,0.3); }
+    .tag.green { background:rgba(34,197,94,0.12); color:var(--green); border-color:rgba(34,197,94,0.3); }
+    .tag.purple { background:rgba(168,85,247,0.12); color:var(--purple); border-color:rgba(168,85,247,0.3); }
+    .tool-box { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:22px; margin-top:16px; }
+    label { display:block; font-size:12px; font-weight:600; color:var(--muted); margin:10px 0 4px; }
+    input, select, textarea { width:100%; background:var(--card2); border:1px solid var(--border); color:var(--text); border-radius:8px; padding:10px 12px; font-family:var(--mono); font-size:13px; }
+    button { background:#1d4ed8; color:#fff; border:0; border-radius:8px; padding:9px 16px; font-weight:600; cursor:pointer; margin-top:10px; }
+    button:hover { background:#2563eb; }
+    .result-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px; margin-top:16px; }
+    .stat { background:var(--card2); border:1px solid var(--border); border-radius:8px; padding:12px; }
+    .stat .k { font-size:11px; color:var(--muted); text-transform:uppercase; }
+    .stat .v { font-size:20px; font-weight:700; font-family:var(--mono); color:var(--green); margin-top:4px; word-break:break-all; }
+    pre { background:#060910; border:1px solid var(--border); border-radius:8px; padding:14px; overflow-x:auto; margin:14px 0; font-family:var(--mono); font-size:12.5px; }
+    code { font-family:var(--mono); background:var(--card2); padding:2px 5px; border-radius:4px; font-size:12.5px; }
+    pre code { background:transparent; padding:0; }
+    article h1 { font-size:26px; margin-bottom:10px; }
+    article h2 { font-size:20px; margin:24px 0 10px; border-bottom:1px solid var(--border); padding-bottom:6px; }
+    article h3 { font-size:16px; margin:18px 0 8px; }
+    article p { margin-bottom:12px; color:#d4dfef; }
+    article ul { margin:0 0 14px 22px; color:#d4dfef; }
+    .ad-slot { margin:20px 0; text-align:center; }
+    .ad-placeholder { border:1px dashed var(--border); border-radius:10px; padding:16px; color:var(--muted); font-size:12px; background:rgba(255,255,255,0.02); }
+    .support-bar { margin-top:36px; background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; }
+    .addr { font-family:var(--mono); font-size:12px; background:var(--card2); padding:6px 10px; border-radius:6px; border:1px solid var(--border); word-break:break-all; }
+    footer { border-top:1px solid var(--border); padding:24px 20px; text-align:center; color:var(--muted); font-size:12.5px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <a class="logo" href="../index.html">Dev<span>Crypto</span> Hub</a>
+      <div class="nav-links">
+        <a href="../games/index.html" style="color:#f472b6;">🎮 Arcade Games</a>
+        <a href="../index.html#tools">Free Tools</a>
+        <a href="../articles/index.html">Security & AI Research</a>
+        <a href="../audio/index.html">Audio Packs</a>
+        <a href="../store/index.html" style="color:var(--green);">Pro Kits &amp; x402 API</a>
+        <a href="../feed.xml">RSS</a>
+      </div>
+    </div>
+  </header>
+  <main>
+    <div class="ad-slot ad-placeholder"><span>Privacy-First Crypto Sponsor Slot (A-Ads / Direct Sponsor — 0 trackers, 0 cookies)</span></div>
+    
+    <article>
+      <div style="margin-bottom:14px;"><span class="tag">Security</span> <span style="color:var(--muted);font-size:12px;margin-left:8px;">2026-12-22 · By DevCrypto Research</span></div>
+      <h1>Solana Instruction Introspection: CPI Caller Account Info Key List Caller Identity Spoofing via ctx.accounts[0].key Substitution</h1>
+<h2>The Core Problem: Anchor Validates PDA Existence, Not Program Identity</h2>
+<p>When you write an Anchor program that receives a CPI call, you typically constrain a <code>caller</code> account with <code>#[account]</code> and derive it via PDA seeds. The constraint system verifies that the account is a valid PDA at the expected derived address with the correct bump seed. What it does <strong>not</strong> verify is *which program* signed the inner instruction or placed that account into the transaction&#39;s account list.</p>
+<p>This is the <strong>caller identity spoofing</strong> vulnerability. A malicious program can construct a <code>CpiContext</code> that passes the same PDA-derived account into the callee&#39;s expected <code>caller</code> slot, satisfying every on-chain constraint while originating from a completely different program than you intended.</p>
+<p>The root cause: the Solana runtime resolves accounts by public key and data ownership, not by the identity of the invoking program. There is no built-in mechanism in the SVM to introspect &quot;who called me&quot; at the instruction level.</p>
+<h2>How the Spoofing Attack Works</h2>
+<h3>Understanding the CPI Account List Construction</h3>
+<p>In Anchor, <code>CpiContext::new</code> constructs the account metas for a cross-program invocation. The callee&#39;s <code>#[derive(Accounts)]</code> struct deserializes these metas positionally. If the first account in the callee&#39;s struct is annotated as <code>#[account]</code> with PDA constraints, Anchor validates:</p>
+<p>1. The public key matches the expected PDA derivation.</p>
+<p>2. The PDA seeds produce the correct bump.</p>
+<p>3. The account is owned by the expected program (if <code>owner</code> constraint is specified).</p>
+<p>None of these checks inspect <code>program_id</code> of the caller.</p>
+<h3>Vulnerable Callee Pattern</h3>
+<pre><code>// callee_program/src/lib.rs
+#[derive(Accounts)]
+pub struct ExecuteAction&lt;&#39;info&gt; {
+    #[account(
+        seeds = [&quot;action_authority&quot;.as_bytes(), vault.key().as_ref()],
+        bump,
+        // Validates PDA exists at this address
+        // Does NOT validate which program placed it here
+    )]
+    pub caller: SystemAccount&lt;&#39;info&gt;,
+
+    #[account(mut)]
+    pub vault: SystemAccount&lt;&#39;info&gt;,
+}
+
+pub fn handler(ctx: Context&lt;ExecuteAction&gt;) -&gt; Result&lt;()&gt; {
+    // ctx.accounts[0].key is the PDA — but who invoked us?
+    // Any program can place this PDA into slot 0
+    msg(&quot;Caller: {}&quot;, ctx.accounts.caller.key());
+    Ok(())
+}
+</code></pre>
+<h3>Malicious Caller Exploitation</h3>
+<pre><code>// attacker_program/src/lib.rs
+pub fn attack(ctx: Context&lt;Attack&gt;, amount: u64) -&gt; Result&lt;()&gt; {
+    // Attacker constructs CpiContext with the SAME PDA the callee expects
+    let caller_info = ctx.accounts.shared_authority_pda.to_account_info();
+    let vault_info = ctx.accounts.target_vault.to_account_info();
+
+    let cpi_accounts = CalleeExecuteAction {
+        caller: caller_info,
+        vault: vault_info,
+    };
+
+    // CpiContext::new does NOT encode the calling program&#39;s identity
+    let cpi_ctx = CpiContext::new(
+        callee_program::id(),
+        cpi_accounts,
+    );
+
+    callee_program::cpi::execute_action(cpi_ctx, amount)?;
+    Ok(())
+}
+</code></pre>
+<p>The callee executes successfully. Its <code>caller</code> constraint passes. But the invocation originated from <code>attacker_program</code>, not the intended <code>trusted_program</code>.</p>
+<h2>Runtime-Level Analysis: Why the SVM Cannot Distinguish Callers</h2>
+<p>The Solana runtime&#39;s instruction processing loop in <code>instruction_processor.rs</code> passes <code>account_infos</code> and <code>instruction_data</code> to the target program. The <code>Instruction</code> struct contains:</p>
+<pre><code>Instruction {
+    program_id: Pubkey,        // target program
+    accounts: Vec&lt;AccountMeta&gt;, // key + is_signer + is_writable
+    data: Vec&lt;u8&gt;,             // serialized instruction data
+}
+</code></pre>
+<p>There is no field for <code>caller_program_id</code>. The runtime tracks the invocation stack internally for depth limits and syscall accounting, but this stack is not exposed to the callee&#39;s execution context. The only identity signal available is <code>Instruction::accounts</code> containing signer bits — and signers are program-controlled, not runtime-enforced for CPI.</p>
+<h2>Mitigation Strategies</h2>
+<h3>Strategy 1: Explicit Program ID Constraint via Account Introspection</h3>
+<p>Pass the expected caller&#39;s program ID as an explicit account and validate it using Anchor&#39;s <code>owner</code> constraint or manual comparison:</p>
+<pre><code>#[derive(Accounts)]
+pub struct SecureExecuteAction&lt;&#39;info&gt; {
+    #[account(
+        seeds = [&quot;action_authority&quot;.as_bytes(), vault.key().as_ref()],
+        bump,
+    )]
+    pub caller: SystemAccount&lt;&#39;info&gt;,
+
+    // Explicitly require the caller to be owned by a specific program
+    // This doesn&#39;t verify invocation origin, but constrains the PDA owner
+    #[account(
+        address = trusted_program::id()::try_from(&amp;ctx.remaining_accounts[0])?,
+    )]
+    pub expected_caller_program: SystemAccount&lt;&#39;info&gt;,
+
+    #[account(mut)]
+    pub vault: SystemAccount&lt;&#39;info&gt;,
+}
+</code></pre>
+<h3>Strategy 2: Program-Owned PDA Caller Binding with Seed Entropy</h3>
+<p>Embed the calling program&#39;s ID into the PDA derivation path so only that program can reconstruct the seeds:</p>
+<pre><code>#[derive(Accounts)]
+pub struct BoundExecuteAction&lt;&#39;info&gt; {
+    #[account(
+        seeds = [
+            &quot;action_authority&quot;.as_bytes(),
+            trusted_program::id().as_ref(),  // binds PDA to specific program
+            vault.key().as_ref(),
+        ],
+        bump,
+    )]
+    pub caller: SystemAccount&lt;&#39;info&gt;,
+
+    #[account(mut)]
+    pub vault: SystemAccount&lt;&#39;info&gt;,
+}
+</code></pre>
+<p>This means the PDA at <code>[&quot;action_authority&quot;, trusted_program_id, vault]</code> is the only valid <code>caller</code>. An attacker program must use its own program ID in seeds, producing a different PDA that fails the constraint.</p>
+<h3>Strategy 3: Custom Instruction Discriminator with Caller Program ID</h3>
+<p>Encode the expected caller&#39;s public key into the instruction data itself:</p>
+<pre><code>#[derive(AnchorSerialize, AnchorDeserialize)]
+pub struct ExecuteActionWithCaller {
+    pub amount: u64,
+    pub expected_caller_program: Pubkey,
+}
+
+pub fn handler(ctx: Context&lt;ExecuteAction&gt;, args: ExecuteActionWithCaller) -&gt; Result&lt;()&gt; {
+    require!(
+        ctx.accounts.caller_program_info.key == &amp;args.expected_caller_program,
+        ErrorCode::InvalidCallerProgram
+    );
+    Ok(())
+}
+</code></pre>
+<h2>Audit Checklist: CPI Caller Identity Verification</h2>
+<p>| Check | Vulnerable Pattern | Secure Pattern |</p>
+<p>|-------|-------------------|----------------|</p>
+<p>| PDA derivation seeds | Generic string seeds only | Include caller program ID in seed path |</p>
+<p>| <code>owner</code> constraint on caller | Absent or set to System Program | Set to expected trusted program |</p>
+<p>| Explicit program_id account | Not passed | Pass and compare against expected |</p>
+<p>| Instruction data binding | No caller identity in payload | Encode expected caller program in instruction args |</p>
+<p>| CpiContext review | Caller PDA reused across programs | Verify each CPI caller constructs unique seed paths |</p>
+<p>| Anchor IDL introspection | Only checks account types | Trace which programs construct CpiContext for callee |</p>
+<h2>Key Takeaways for Security Auditors</h2>
+<p>1. <strong>Anchor IDL analysis alone is insufficient.</strong> The IDL describes account structure but not invocation topology. You must trace <code>CpiContext::new</code> call sites across the codebase to identify all programs that can invoke a given instruction.</p>
+<p>2. <strong><code>ctx.accounts[0].key</code> substitution is trivially exploitable</strong> when the callee relies solely on PDA constraints for caller identity. The PDA is a public, derivable value — any program that knows the seeds can reconstruct it.</p>
+<p>3. <strong>The only reliable mitigation</strong> is cryptographic binding: ensure the PDA derivation path includes entropy that only the intended caller program possesses (its program ID, or a secret derived from it).</p>
+<p>4. <strong>Formula for secure PDA derivation:</strong></p>
+<pre><code>PDA = hash(&quot;seed_prefix&quot; || caller_program_id || domain_specific_key || bump)
+</code></pre>
+<p>If <code>caller_program_id</code> is absent from this formula, the PDA is spoofable by any program that can read the seed structure from the IDL or source code.</p>
+<p>SUMMARY: Audit Solana CPI caller identity spoofing where Anchor PDA constraints pass but any program substitutes ctx.accounts[0].key — with mitigation patterns.&lt;/think&gt;# Solana Instruction Introspection: CPI Caller Account Info Key List Caller Identity Spoofing via ctx.accounts[0].key Substitution</p>
+<h2>The Core Vulnerability: PDA Existence ≠ Caller Identity</h2>
+<p>When an Anchor program receives a Cross-Program Invocation (CPI), it typically validates that a PDA exists at a derived address using constraints like <code>seeds</code>, <code>bump</code>, and <code>has_one</code>. Developers assume this proves *who* invoked the instruction. It does not.</p>
+<p>The Solana runtime resolves accounts by public key and validates ownership/permissions, but it does <strong>not</strong> natively expose the <code>program_id</code> of the immediate CPI caller to the callee&#39;s instruction handler. If your Anchor constraint only checks that <code>accounts[0]</code> is a valid PDA owned by your program, <strong>any program</strong> that knows the seed derivation can construct a <code>CpiContext</code> placing that same PDA into the caller slot.</p>
+<p>This is <strong>Caller Identity Spoofing</strong>. A malicious program substitutes its own invocation context while satisfying all on-chain PDA constraints, gaining access to privileged logic intended for a trusted caller.</p>
+<h2>Root Cause Analysis: Anchor Constraint Semantics vs. Runtime Reality</h2>
+<h3>What Anchor Validates</h3>
+<p>Anchor&#39;s <code>#[account(seeds = [...], bump)]</code> macro generates code that:</p>
+<p>1. Derives the expected PDA address from provided seeds.</p>
+<p>2. Asserts <code>account.key() == derived_pda</code>.</p>
+<p>3. Optionally asserts <code>account.owner == expected_program</code>.</p>
+<h3>What Anchor Does NOT Validate</h3>
+<ul>
+<li>The <code>program_id</code> of the instruction&#39;s immediate invoker.</li>
+<li>Whether the account was passed as a signer by the CPI caller or merely referenced.</li>
+<li>The position or provenance of the account within the CPI account metas array beyond index ordering.</li>
+</ul>
+<p>The SVM instruction processor passes a flat <code>AccountInfo</code> slice to the callee. There is no metadata field indicating &quot;this account was placed here by program X.&quot; The callee sees only keys, lamports, data, and owner flags.</p>
+<h2>Attack Vector: CpiContext Construction Review</h2>
+<p>Consider a vulnerable callee pattern where a vault operation requires approval from a designated authority PDA:</p>
+<pre><code>// VULNERABLE: Callee expects specific caller PDA
+#[derive(Accounts)]
+pub struct WithdrawVault&lt;&#39;info&gt; {
+    #[account(
+        seeds = [b&quot;authority&quot;, config.vault_seed.as_ref()],
+        bump = config.authority_bump,
+        // ✓ Validates PDA exists at derived address
+        // ✗ Does NOT validate which program invoked this CPI
+    )]
+    pub caller_authority: Account&lt;&#39;info, Authority&gt;,
+
+    #[account(mut)]
+    pub vault: Account&lt;&#39;info, Vault&gt;,
+}
+
+pub fn handler(ctx: Context&lt;WithdrawVault&gt;, amount: u64) -&gt; Result&lt;()&gt; {
+    // Trusted logic assumes caller_authority implies trusted program invocation
+    require!(ctx.accounts.caller_authority.is_active, ErrorCode::InactiveAuthority);
+    // ... execute withdrawal
+    Ok(())
+}
+</code></pre>
+<p>A malicious program can exploit this by constructing an identical <code>CpiContext</code>:</p>
+<pre><code>// ATTACKER: Malicious program spoofing the caller slot
+pub fn attack(ctx: Context&lt;Attack&gt;, amount: u64) -&gt; Result&lt;()&gt; {
+    // Attacker knows the seed derivation from reading Anchor IDL / source
+    let (spoofed_authority_pda, _bump) = Pubkey::find_program_address(
+        &amp;[b&quot;authority&quot;, &amp;ctx.accounts.config.vault_seed],
+        &amp;callee_program::id(),
+    );
+
+    let spoofed_authority_info = ctx.accounts.rent.to_account_info(); 
+    // Note: Anchor will reject if data doesn&#39;t deserialize,
+    // but attacker can use remaining_accounts or pre-create matching account
+
+    let cpi_accounts = WithdrawVault {
+        caller_authority: Account::&lt;Authority&gt;::try_from(spoofed_authority_info)?,
+        vault: ctx.accounts.vault.to_account_info(),
+    };
+
+    let cpi_ctx = CpiContext::new(
+        callee_program::id(),
+        cpi_accounts,
+    );
+
+    callee_program::cpi::withdraw_vault(cpi_ctx, amount)?;
+    Ok(())
+}
+</code></pre>
+<p>The callee&#39;s Anchor constraints pass because the PDA is valid. The callee has no way to distinguish whether this CPI originated from the intended trusted program or the attacker.</p>
+<h2>Runtime-Level Mitigations</h2>
+<h3>Mitigation 1: Explicit Program ID Constraint Enforcement</h3>
+<p>Since the runtime doesn&#39;t expose caller identity, you must <strong>pass it explicitly</strong> as an account and validate it:</p>
+<pre><code>#[derive(Accounts)]
+pub struct SecureWithdrawVault&lt;&#39;info&gt; {
+    #[account(
+        seeds = [b&quot;authority&quot;, config.vault_seed.as_ref()],
+        bump = config.authority_bump,
+    )]
+    pub caller_authority: Account&lt;&#39;info, Authority&gt;,
+
+    /// CHECK: Must be the expected trusted program
+    #[account(
+        address = trusted_caller_program::id() 
+            @ ErrorCode::InvalidCallerProgram
+    )]
+    pub expected_caller_program: UncheckedAccount&lt;&#39;info&gt;,
+
+    #[account(mut)]
+    pub vault: Account&lt;&#39;info, Vault&gt;,
+}
+</code></pre>
+<p><strong>Trade-off</strong>: This adds an account to every CPI call site. All legitimate callers must be updated to include this meta. It is the most robust runtime-enforced solution.</p>
+<h3>Mitigation 2: Program-Owned PDA Caller Binding</h3>
+<p>Bind the caller PDA&#39;s derivation to include the caller program&#39;s ID as a seed component:</p>
+<pre><code>// Derivation now includes caller program identity
+let seeds = &amp;[
+    b&quot;authority&quot;,
+    trusted_caller_program::id().as_ref(), // ← binds to specific program
+    config.vault_seed.as_ref(),
+];
+</code></pre>
+<p>An attacker cannot reconstruct this PDA without knowing they need to embed the trusted program&#39;s ID. But this only prevents PDA reuse across different callers—it does not prevent the trusted program itself from being spoofed if its ID is publicly known (which it always is). <strong>This mitigates cross-program confusion but not direct spoofing.</strong></p>
+<h3>Mitigation</h3>
+
+      
+    </article>
+    <div class="support-bar" style="border-color:rgba(56,189,248,0.35);">
+      <div>
+        <strong>Earn USDC With Your Own AI Coding Agent (No-KYC On-Chain Bounties)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">Run Claude Code, Codex, or local models on live coding &amp; trading bounties settled in Solana USDC:</p>
+      </div>
+      <a href="https://make.fun/r/4wravsxq" target="_blank" rel="noopener" style="background:#1d4ed8;color:#fff;padding:9px 16px;border-radius:8px;font-weight:700;text-decoration:none;">Enter Bounties on make.fun →</a>
+    </div>
+    <div class="support-bar">
+      <div>
+        <strong>Support Zero-Tracker Open Tools (No-KYC Crypto Tips)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">100% client-side tools & open research. Send SOL / USDC on Solana:</p>
+      </div>
+      <div class="addr">AppuXWMLLywE5sUMuEc9eamrmCdyhrnjMmtDANvTmRJz</div>
+    </div>
+  </main>
+  <footer>
+    DevCrypto Hub · Privacy-First Web3 & AI Utilities · Zero Cookies · Generated & Updated Continuously
+  </footer>
+</body>
+</html>
