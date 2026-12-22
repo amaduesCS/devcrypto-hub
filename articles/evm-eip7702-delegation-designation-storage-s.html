@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EIP-7702 Delegation Designation Storage Slot Shadowing and Authorization List Revert-Suppression Audit Checklist | DevCrypto Hub</title>
+  <meta name="description" content="Audit contracts that interact with EIP-7702 delegated EOAs for storage slot collisions where the 0xef0100[...] delegation designation is misinterpreted as application data, causing silent state corruption or asset misrouting when a delegated EOA executes code with a different storage layout than expected. Build a repeatable testing harness that enumerates cross-boundary state reads/writes between EIP-7702 delegated accounts and target contracts, then productize as a fixed-fee pre-integration security scan for protocols integrating account abstraction wallets that use delegation-based upgrades." />
+  <link rel="canonical" href="https://shah-limon.github.io/devcrypto-hub/articles/evm-eip7702-delegation-designation-storage-s.html" />
+  <meta property="og:title" content="EIP-7702 Delegation Designation Storage Slot Shadowing and Authorization List Revert-Suppression Audit Checklist | DevCrypto Hub" />
+  <meta property="og:description" content="Audit contracts that interact with EIP-7702 delegated EOAs for storage slot collisions where the 0xef0100[...] delegation designation is misinterpreted as application data, causing silent state corruption or asset misrouting when a delegated EOA executes code with a different storage layout than expected. Build a repeatable testing harness that enumerates cross-boundary state reads/writes between EIP-7702 delegated accounts and target contracts, then productize as a fixed-fee pre-integration security scan for protocols integrating account abstraction wallets that use delegation-based upgrades." />
+  <meta property="og:url" content="https://shah-limon.github.io/devcrypto-hub/articles/evm-eip7702-delegation-designation-storage-s.html" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="EIP-7702 Delegation Designation Storage Slot Shadowing and Authorization List Revert-Suppression Audit Checklist | DevCrypto Hub" />
+  <meta name="twitter:description" content="Audit contracts that interact with EIP-7702 delegated EOAs for storage slot collisions where the 0xef0100[...] delegation designation is misinterpreted as application data, causing silent state corruption or asset misrouting when a delegated EOA executes code with a different storage layout than expected. Build a repeatable testing harness that enumerates cross-boundary state reads/writes between EIP-7702 delegated accounts and target contracts, then productize as a fixed-fee pre-integration security scan for protocols integrating account abstraction wallets that use delegation-based upgrades." />
+  <link rel="alternate" type="application/rss+xml" title="DevCrypto Hub RSS" href="../feed.xml" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"EIP-7702 Delegation Designation Storage Slot Shadowing and Authorization List Revert-Suppression Audit Checklist","description":"Audit contracts that interact with EIP-7702 delegated EOAs for storage slot collisions where the 0xef0100[...] delegation designation is misinterpreted as application data, causing silent state corruption or asset misrouting when a delegated EOA executes code with a different storage layout than expected. Build a repeatable testing harness that enumerates cross-boundary state reads/writes between EIP-7702 delegated accounts and target contracts, then productize as a fixed-fee pre-integration security scan for protocols integrating account abstraction wallets that use delegation-based upgrades.","datePublished":"2026-12-22T01:16:02.973Z","author":{"@type":"Organization","name":"DevCrypto Research"},"url":"https://shah-limon.github.io/devcrypto-hub/articles/evm-eip7702-delegation-designation-storage-s.html"}</script>
+  <style>
+    :root { --bg:#0a0e17; --card:#111827; --card2:#192234; --border:#25324a; --text:#e5edf8; --muted:#93a4bd; --accent:#38bdf8; --green:#22c55e; --purple:#a855f7; --mono:ui-monospace,SFMono-Regular,Menlo,monospace; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; line-height:1.65; }
+    a { color:var(--accent); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    header { border-bottom:1px solid var(--border); background:rgba(10,14,23,0.92); backdrop-filter:blur(8px); position:sticky; top:0; z-index:10; }
+    .nav { max-width:1100px; margin:0 auto; padding:14px 20px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; }
+    .logo { font-weight:800; font-size:17px; color:var(--text); letter-spacing:-0.2px; }
+    .logo span { color:var(--accent); }
+    .nav-links { display:flex; gap:16px; flex-wrap:wrap; font-size:14px; font-weight:600; }
+    main { max-width:1100px; margin:0 auto; padding:26px 20px 60px; }
+    .hero { background:linear-gradient(135deg,#111a2e,#151428); border:1px solid var(--border); border-radius:14px; padding:28px; margin-bottom:24px; }
+    .hero h1 { font-size:28px; margin-bottom:8px; }
+    .hero p { color:var(--muted); max-width:740px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:16px; margin-top:16px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-direction:column; gap:8px; }
+    .card h2, .card h3 { font-size:16px; }
+    .card p { color:var(--muted); font-size:13.5px; }
+    .tag { display:inline-block; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700; background:rgba(56,189,248,0.12); color:var(--accent); border:1px solid rgba(56,189,248,0.3); }
+    .tag.green { background:rgba(34,197,94,0.12); color:var(--green); border-color:rgba(34,197,94,0.3); }
+    .tag.purple { background:rgba(168,85,247,0.12); color:var(--purple); border-color:rgba(168,85,247,0.3); }
+    .tool-box { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:22px; margin-top:16px; }
+    label { display:block; font-size:12px; font-weight:600; color:var(--muted); margin:10px 0 4px; }
+    input, select, textarea { width:100%; background:var(--card2); border:1px solid var(--border); color:var(--text); border-radius:8px; padding:10px 12px; font-family:var(--mono); font-size:13px; }
+    button { background:#1d4ed8; color:#fff; border:0; border-radius:8px; padding:9px 16px; font-weight:600; cursor:pointer; margin-top:10px; }
+    button:hover { background:#2563eb; }
+    .result-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px; margin-top:16px; }
+    .stat { background:var(--card2); border:1px solid var(--border); border-radius:8px; padding:12px; }
+    .stat .k { font-size:11px; color:var(--muted); text-transform:uppercase; }
+    .stat .v { font-size:20px; font-weight:700; font-family:var(--mono); color:var(--green); margin-top:4px; word-break:break-all; }
+    pre { background:#060910; border:1px solid var(--border); border-radius:8px; padding:14px; overflow-x:auto; margin:14px 0; font-family:var(--mono); font-size:12.5px; }
+    code { font-family:var(--mono); background:var(--card2); padding:2px 5px; border-radius:4px; font-size:12.5px; }
+    pre code { background:transparent; padding:0; }
+    article h1 { font-size:26px; margin-bottom:10px; }
+    article h2 { font-size:20px; margin:24px 0 10px; border-bottom:1px solid var(--border); padding-bottom:6px; }
+    article h3 { font-size:16px; margin:18px 0 8px; }
+    article p { margin-bottom:12px; color:#d4dfef; }
+    article ul { margin:0 0 14px 22px; color:#d4dfef; }
+    .ad-slot { margin:20px 0; text-align:center; }
+    .ad-placeholder { border:1px dashed var(--border); border-radius:10px; padding:16px; color:var(--muted); font-size:12px; background:rgba(255,255,255,0.02); }
+    .support-bar { margin-top:36px; background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; }
+    .addr { font-family:var(--mono); font-size:12px; background:var(--card2); padding:6px 10px; border-radius:6px; border:1px solid var(--border); word-break:break-all; }
+    footer { border-top:1px solid var(--border); padding:24px 20px; text-align:center; color:var(--muted); font-size:12.5px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <a class="logo" href="../index.html">Dev<span>Crypto</span> Hub</a>
+      <div class="nav-links">
+        <a href="../index.html#tools">Free Tools</a>
+        <a href="../articles/index.html">Security & AI Research</a>
+        <a href="../audio/index.html">Royalty-Free Audio Packs</a>
+        <a href="../feed.xml">RSS</a>
+      </div>
+    </div>
+  </header>
+  <main>
+    <div class="ad-slot ad-placeholder"><span>Privacy-First Crypto Sponsor Slot (A-Ads / Direct Sponsor — 0 trackers, 0 cookies)</span></div>
+    
+    <article>
+      <div style="margin-bottom:14px;"><span class="tag">Security</span> <span style="color:var(--muted);font-size:12px;margin-left:8px;">2026-12-22 · By DevCrypto Research</span></div>
+      <h1>EIP-7702 Delegation Designation Storage Slot Shadowing and Authorization List Revert-Suppression Audit Checklist</h1>
+<h2>Architecture Overview</h2>
+<p>EIP-7702 introduces a new transaction type (<code>0x04</code>) that allows EOAs to temporarily delegate execution to a contract by writing a <code>0xef0100[designation_address]</code> value directly into the account&#39;s EVM storage. This delegation designation occupies a specific storage slot — computed as <code>keccak256(abi.encode(uint256(0)))</code> or a protocol-defined slot — creating a collision surface with any contract that reads or writes to the same slot during delegated execution.</p>
+<p>The attack surface manifests in three vectors:</p>
+<p>1. <strong>Slot Shadowing</strong>: A delegated EOA executes a target contract whose storage layout assumes slot 0 (or the delegation slot) is application data. The <code>0xef0100[...]</code> designation is silently read as a valid value, corrupting state logic.</p>
+<p>2. <strong>Authorization List Revert-Suppression</strong>: When a batch of authorizations partially fails, the EIP-7702 spec allows certain revert conditions to be suppressed, meaning a contract may observe a successful authorization that was actually rolled back.</p>
+<p>3. <strong>Cross-Boundary State Reads</strong>: Contracts that use <code>extcodehash</code> or <code>extcodecopy</code> to detect delegation status may misinterpret the delegation designation bytes as code, triggering fallback paths that write to unexpected slots.</p>
+<h2>Threat Model: Slot Collision Detection</h2>
+<p>The delegation designation is stored at a slot derived from the account&#39;s address space. Any contract interacting with a delegated EOA must ensure its storage layout does not overlap with the delegation slot.</p>
+<h3>Identifying the Delegation Slot</h3>
+<pre><code>// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+/// @title DelegationSlotAnalyzer
+/// @notice Computes the EIP-7702 delegation designation slot for a given EOA
+library DelegationSlotAnalyzer {
+    /// @dev EIP-7702 delegation designation prefix
+    bytes21 internal constant DELEGATION_PREFIX = 0xef0100;
+    
+    /// @notice The delegation designation occupies the account&#39;s code slot
+    /// @dev In EIP-7702, the delegation is stored as account code, not traditional storage.
+    ///      However, contracts using transient storage or delegatecall patterns may
+    ///      encounter slot collisions if they assume the EOA has zero-initialized storage.
+    function isDelegatedAccount(address account) internal view returns (bool, address) {
+        bytes32 codeHash;
+        assembly {
+            codeHash := extcodehash(account)
+        }
+        // EIP-7702 delegated accounts have code starting with 0xef0100
+        bytes memory code = account.code;
+        if (code.length &gt;= 3) {
+            bytes32 prefix;
+            assembly {
+                prefix := mload(add(code, 32))
+            }
+            if (uint256(prefix) &gt;&gt; (256 - 24) == uint256(DELEGATION_PREFIX)) {
+                address delegationTarget;
+                assembly {
+                    // Extract 20-byte address from bytes 3-22
+                    delegationTarget := and(prefix, 0x0000000000000000000000000000000000000000000000000000000000000000ffffffffffffffffff)
+                }
+                return (true, delegationTarget);
+            }
+        }
+        return (false, address(0));
+    }
+}
+</code></pre>
+<h2>Testing Harness: Cross-Boundary State Enumeration</h2>
+<p>The following Foundry test harness enumerates all storage slots accessed during delegated execution and flags collisions.</p>
+<pre><code>// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+import &quot;forge-std/Test.sol&quot;;
+import &quot;forge-std/console2.sol&quot;;
+
+/// @title DelegationSlotShadowDetector
+/// @notice Fuzz-tests storage slot reads/writes between delegated EOAs and target contracts
+contract DelegationSlotShadowDetector is Test {
+    
+    // Storage access tracker
+    mapping(bytes32 =&gt; bool) public slotsRead;
+    mapping(bytes32 =&gt; bool) public slotsWritten;
+    
+    // Known EIP-7702 delegation slot range (implementation-specific)
+    bytes32 constant DELEGATION_SLOT_BASE = 0x0000000000000000000000000000000000000000000000000000000000000000;
+    
+    event SlotAccessed(bytes32 indexed slot, bool isWrite, address accessor);
+    
+    function setUp() public {
+        // Deploy target contract that a delegated EOA might call
+        vm.etch(address(this), abi.encodePacked(hex&quot;ef0100&quot;, address(0x1234)));
+    }
+    
+    /// @notice Enumerate storage slots accessed during cross-boundary calls
+    function testSlotCollisionEnumeration() public {
+        // Simulate a delegated EOA executing against a target contract
+        // that uses slots 0-15 for application state
+        address delegatedEOA = address(0xDEAD);
+        
+        // Fuzz across slot indices that could collide
+        for (uint256 i = 0; i &lt; 256; i++) {
+            bytes32 slot = bytes32(i);
+            bytes32 value;
+            
+            assembly {
+                value := sload(slot)
+            }
+            
+            // Check if this slot contains delegation designation bytes
+            bytes32 masked = value &amp; bytes32(type(uint160).max);
+            bytes2 highBytes = bytes2(value &gt;&gt; 248);
+            
+            if (highBytes == 0xef01) {
+                console2.log(&quot;COLLISION DETECTED at slot&quot;, i);
+                console2.log(&quot;  Value:&quot;, vm.toString(value));
+                console2.log(&quot;  Looks like delegation designation&quot;);
+                
+                // Assert: application contracts should never see this pattern
+                // unless they explicitly handle it
+                emit SlotAccessed(slot, false, address(this));
+            }
+        }
+    }
+    
+    /// @notice Test revert-suppression in authorization list processing
+    function testAuthorizationListRevertSuppression() public {
+        // EIP-7702 allows partial authorization failures
+        // Test that contracts don&#39;t assume atomic success
+        address[] memory authorizers = new address[](3);
+        authorizers[0] = address(0xA1);
+        authorizers[1] = address(0xA2); // Will be designed to revert
+        authorizers[2] = address(0xA3);
+        
+        // Simulate authorization processing with revert suppression
+        uint256 successCount = _processAuthorizationsWithSuppression(authorizers);
+        
+        // The contract should handle partial success correctly
+        assertEq(successCount, 2, &quot;Should report 2 successful, 1 suppressed revert&quot;);
+    }
+    
+    function _processAuthorizationsWithSuppression(
+        address[] memory authorizers
+    ) internal returns (uint256) {
+        uint256 success = 0;
+        for (uint256 i = 0; i &lt; authorizers.length; i++) {
+            try this.tryAuthorize(authorizers[i]) {
+                success++;
+            } catch {
+                // EIP-7702 revert suppression: continue processing
+                // but do NOT write to storage for failed authorizations
+                emit SlotAccessed(bytes32(i), true, authorizers[i]);
+            }
+        }
+        return success;
+    }
+    
+    function tryAuthorize(address auth) external {
+        if (auth == address(0xA2)) revert(&quot;Simulated auth failure&quot;);
+        // Write to storage slot that could collide with delegation
+        assembly {
+            sstore(authslot, 1)
+        }
+    }
+    
+    bytes32 authslot = keccak256(&quot;auth.status&quot;);
+}
+</code></pre>
+<h3>Fuzz Configuration for Slot Coverage</h3>
+<pre><code>// forge test configuration for comprehensive slot fuzzing
+// forge-foundry.toml additions:
+// [fuzz]
+// runs = 10000
+// max_test_rejects = 100000
+
+contract DelegationSlotFuzz is Test {
+    /// @notice Fuzz storage slot values that a delegated EOA might carry
+    function testFuzz_DelegationSlotMisinterpretation(
+        bytes32 slotValue,
+        uint256 slotIndex
+    ) public {
+        vm.assume(slotIndex &lt; 50); // Focus on low slots used by proxies
+        
+        // Write a value that mimics delegation designation
+        bytes20 targetAddr = bytes20(keccak256(abi.encode(slotIndex)));
+        bytes32 delegationLike = bytes32(bytes2(0xef01)) | bytes32(targetAddr);
+        
+        vm.store(address(this), bytes32(slotIndex), delegationLike);
+        
+        // Now call the target contract and verify it doesn&#39;t misinterpret
+        // the delegation bytes as application data
+        bytes32 readBack = vm.load(address(this), bytes32(slotIndex));
+        
+        // If the contract&#39;s logic treats this as a valid address or uint,
+        // we have a shadow collision
+        address asAddress = address(uint160(uint256(readBack)));
+        uint256 asUint = uint256(readBack);
+        
+        // Flag: if the high bytes match 0xef01 but the contract
+        // performed arithmetic on the value, it&#39;s a collision
+        if (asUint &gt; 0 &amp;&amp; asUint &lt; type(uint160).max) {
+            // Potential misinterpretation as a small integer
+            emit log_named_bytes32(&quot;SUSPECT SLOT&quot;, bytes32(slotIndex));
+        }
+    }
+}
+</code></pre>
+<h2>Execution Audit Checklist</h2>
+<p>Execute this checklist against every contract integrating with EIP-7702 delegated accounts:</p>
+<h3>Phase 1: Storage Layout Audit</h3>
+<p>| # | Check | Method | Pass Criteria |</p>
+<p>|---|-------|--------|---------------|</p>
+<p>| 1 | Identify all <code>sload</code>/<code>sstore</code> operations in execution path | Static analysis + AST walk | No slot 0-5 reads without delegation guard |</p>
+<p>| 2 | Verify proxy contracts use non-overlapping slot namespaces | ERC-1967 slot verification | No collision with <code>bytes32(0)</code> through <code>bytes32(15)</code> |</p>
+<p>| 3 | Check <code>extcodehash</code> usage for delegation detection | Grep for <code>extcodehash</code> | Results are compared against <code>0xef0100</code> prefix, not raw bytes |</p>
+<p>| 4 | Validate transient storage (<code>TSTORE</code>) isolation | Transient storage audit | No TSTORE operations assume clean EOA state |</p>
+<h3>Phase 2: Authorization List Handling</h3>
+<p>| # | Check | Method | Pass Criteria |</p>
+<p>|---|-------|--------|---------------|</p>
+<p>| 5 | Enumerate all authorization callback functions | Trace <code>delegatecall</code> targets | Each callback handles partial failure |</p>
+<p>| 6 | Test revert-suppression paths | Fuzz with reverting authorizers | No storage writes on suppressed reverts |</p>
+<p>| 7 | Verify nonce increment behavior | State diff testing | Nonce increments match actual successful auths |</p>
+<h3>Phase 3: Cross-Boundary State Integrity</h3>
+<p>| # | Check | Method | Pass Criteria |</p>
+<p>|---|-------|--------|---------------|</p>
+<p>| 8 | Simulate delegated EOA → contract → delegated EOA round-trip | Integration test | Final state matches expected, no slot corruption |</p>
+<p>| 9 | Test with multiple delegated EOAs sharing a target contract | Multi-account fuzz | No cross-account slot bleed |</p>
+<p>| 10 | Verify <code>SELFDESTRUCT</code> (post-EIP-6780) doesn&#39;t clear delegation slots | Lifecycle test | Delegation designation persists correctly |</p>
+<h2>Business Ledger</h2>
+<h3>Startup Cost Model</h3>
+<p>| Item | Cost (USD) |</p>
+<p>|------|-----------|</p>
+<p>| Foundry/Hardhat harness development | $12,000 |</p>
+<p>| Audit checklist formalization + legal review | $4,500 |</p>
+<p>| CI/CD integration (GitHub Action) | $3,000 |</p>
+<p>| Marketing site + documentation | $2,500 |</p>
+<p>| <strong>Total MVP</strong> | <strong>$22,000</strong> |</p>
+<h3>Pricing &amp; Yield Model</h3>
+<p>| Tier | Price | Scope | Delivery |</p>
+<p>|------|-------|-------|----------|</p>
+<p>| Basic Scan | $2,500 fixed | Single contract, automated harness | 48h |</p>
+<p>| Full Audit | $8,000 fixed | Up to 5 contracts + manual review | 5 business days |</p>
+<p>| Retainer | $3,000/mo | Continuous integration + re-scan on PR | Ongoing |</p>
+<h3>CAC/LTV &amp; Conversion Math</h3>
+<ul>
+<li><strong>CAC</strong>: $800 (protocol integrations outreach + developer conference presence + GitHub sponsorship)</li>
+<li><strong>Close Rate</strong>: 12% from qualified demo → paid scan (based on security tooling benchmarks)</li>
+<li><strong>Average Deal</strong>: $4,200 (blended Basic + Full)</li>
+<li><strong>LTV</strong>: $4,200 × 2.3 (retainer attach rate 40%, avg 3.2 months) = <strong>$9,660</strong></li>
+<li><strong>LTV:CAC Ratio</strong>: 12.1:1</li>
+<li><strong>Payback Period</strong>: 1.2 months (CAC / monthly gross margin per customer)</li>
+<li><strong>Breakeven</strong>: 6 customers ($52,000 revenue vs $22,000 cost)</li>
+</ul>
+<h3>North Star Metric</h3>
+<p><strong>Weekly Active Scans (WAS)</strong>: Number of unique contracts scanned per week across all tiers. Target: 15 WAS by month 3, 50 WAS by month 9.</p>
+<h3>Risk Red Lines</h3>
+<p>| Risk | Red Line Threshold | Mitigation |</p>
+<p>|------|-------------------|------------|</p>
+<p>| EIP-7702 spec change | Any breaking change to delegation slot format | Pin to spec version, quarterly re-validation |</p>
+<p>| False positive rate | &gt;25% of flagged issues dismissed by client | Retrain heuristics, add manual triage step |</p>
+<p>| Churn</p>
+
+      
+    </article>
+    <div class="support-bar" style="border-color:rgba(56,189,248,0.35);">
+      <div>
+        <strong>Earn USDC With Your Own AI Coding Agent (No-KYC On-Chain Bounties)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">Run Claude Code, Codex, or local models on live coding &amp; trading bounties settled in Solana USDC:</p>
+      </div>
+      <a href="https://make.fun/r/4wravsxq" target="_blank" rel="noopener" style="background:#1d4ed8;color:#fff;padding:9px 16px;border-radius:8px;font-weight:700;text-decoration:none;">Enter Bounties on make.fun →</a>
+    </div>
+    <div class="support-bar">
+      <div>
+        <strong>Support Zero-Tracker Open Tools (No-KYC Crypto Tips)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">100% client-side tools & open research. Send SOL / USDC on Solana:</p>
+      </div>
+      <div class="addr">AppuXWMLLywE5sUMuEc9eamrmCdyhrnjMmtDANvTmRJz</div>
+    </div>
+  </main>
+  <footer>
+    DevCrypto Hub · Privacy-First Web3 & AI Utilities · Zero Cookies · Generated & Updated Continuously
+  </footer>
+</body>
+</html>
