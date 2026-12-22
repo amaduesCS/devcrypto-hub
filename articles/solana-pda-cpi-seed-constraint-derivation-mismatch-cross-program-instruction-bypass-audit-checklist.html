@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Solana PDA Seed Constraint Derivation Mismatch: Cross-Program Instruction Authentication Bypass via Alternative Seed Reconstruction | DevCrypto Hub</title>
+  <meta name="description" content="Audit how Anchor&#39;s #[account(seeds, bump)] constraints can be circumvented when a dependent program reconstructs PDA seeds from user-controlled account data rather than the original derivation context, enabling instruction dispatch to the wrong handler. Systematically verify that all downstream programs re-derive PDAs using the same canonical seed tuple and bump, and test for seed permutation collisions that route instructions across trust boundaries." />
+  <link rel="canonical" href="https://shah-limon.github.io/devcrypto-hub/articles/solana-pda-cpi-seed-constraint-derivation-mismatch-cross-program-instruction-bypass-audit-checklist.html" />
+  <meta property="og:title" content="Solana PDA Seed Constraint Derivation Mismatch: Cross-Program Instruction Authentication Bypass via Alternative Seed Reconstruction | DevCrypto Hub" />
+  <meta property="og:description" content="Audit how Anchor&#39;s #[account(seeds, bump)] constraints can be circumvented when a dependent program reconstructs PDA seeds from user-controlled account data rather than the original derivation context, enabling instruction dispatch to the wrong handler. Systematically verify that all downstream programs re-derive PDAs using the same canonical seed tuple and bump, and test for seed permutation collisions that route instructions across trust boundaries." />
+  <meta property="og:url" content="https://shah-limon.github.io/devcrypto-hub/articles/solana-pda-cpi-seed-constraint-derivation-mismatch-cross-program-instruction-bypass-audit-checklist.html" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Solana PDA Seed Constraint Derivation Mismatch: Cross-Program Instruction Authentication Bypass via Alternative Seed Reconstruction | DevCrypto Hub" />
+  <meta name="twitter:description" content="Audit how Anchor&#39;s #[account(seeds, bump)] constraints can be circumvented when a dependent program reconstructs PDA seeds from user-controlled account data rather than the original derivation context, enabling instruction dispatch to the wrong handler. Systematically verify that all downstream programs re-derive PDAs using the same canonical seed tuple and bump, and test for seed permutation collisions that route instructions across trust boundaries." />
+  <link rel="alternate" type="application/rss+xml" title="DevCrypto Hub RSS" href="../feed.xml" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Solana PDA Seed Constraint Derivation Mismatch: Cross-Program Instruction Authentication Bypass via Alternative Seed Reconstruction","description":"Audit how Anchor's #[account(seeds, bump)] constraints can be circumvented when a dependent program reconstructs PDA seeds from user-controlled account data rather than the original derivation context, enabling instruction dispatch to the wrong handler. Systematically verify that all downstream programs re-derive PDAs using the same canonical seed tuple and bump, and test for seed permutation collisions that route instructions across trust boundaries.","datePublished":"2026-12-22T12:32:48.442Z","author":{"@type":"Organization","name":"DevCrypto Research"},"url":"https://shah-limon.github.io/devcrypto-hub/articles/solana-pda-cpi-seed-constraint-derivation-mismatch-cross-program-instruction-bypass-audit-checklist.html"}</script>
+  <style>
+    :root { --bg:#0a0e17; --card:#111827; --card2:#192234; --border:#25324a; --text:#e5edf8; --muted:#93a4bd; --accent:#38bdf8; --green:#22c55e; --purple:#a855f7; --mono:ui-monospace,SFMono-Regular,Menlo,monospace; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; line-height:1.65; }
+    a { color:var(--accent); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    header { border-bottom:1px solid var(--border); background:rgba(10,14,23,0.92); backdrop-filter:blur(8px); position:sticky; top:0; z-index:10; }
+    .nav { max-width:1100px; margin:0 auto; padding:14px 20px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; }
+    .logo { font-weight:800; font-size:17px; color:var(--text); letter-spacing:-0.2px; }
+    .logo span { color:var(--accent); }
+    .nav-links { display:flex; gap:16px; flex-wrap:wrap; font-size:14px; font-weight:600; }
+    main { max-width:1100px; margin:0 auto; padding:26px 20px 60px; }
+    .hero { background:linear-gradient(135deg,#111a2e,#151428); border:1px solid var(--border); border-radius:14px; padding:28px; margin-bottom:24px; }
+    .hero h1 { font-size:28px; margin-bottom:8px; }
+    .hero p { color:var(--muted); max-width:740px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:16px; margin-top:16px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-direction:column; gap:8px; }
+    .card h2, .card h3 { font-size:16px; }
+    .card p { color:var(--muted); font-size:13.5px; }
+    .tag { display:inline-block; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700; background:rgba(56,189,248,0.12); color:var(--accent); border:1px solid rgba(56,189,248,0.3); }
+    .tag.green { background:rgba(34,197,94,0.12); color:var(--green); border-color:rgba(34,197,94,0.3); }
+    .tag.purple { background:rgba(168,85,247,0.12); color:var(--purple); border-color:rgba(168,85,247,0.3); }
+    .tool-box { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:22px; margin-top:16px; }
+    label { display:block; font-size:12px; font-weight:600; color:var(--muted); margin:10px 0 4px; }
+    input, select, textarea { width:100%; background:var(--card2); border:1px solid var(--border); color:var(--text); border-radius:8px; padding:10px 12px; font-family:var(--mono); font-size:13px; }
+    button { background:#1d4ed8; color:#fff; border:0; border-radius:8px; padding:9px 16px; font-weight:600; cursor:pointer; margin-top:10px; }
+    button:hover { background:#2563eb; }
+    .result-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px; margin-top:16px; }
+    .stat { background:var(--card2); border:1px solid var(--border); border-radius:8px; padding:12px; }
+    .stat .k { font-size:11px; color:var(--muted); text-transform:uppercase; }
+    .stat .v { font-size:20px; font-weight:700; font-family:var(--mono); color:var(--green); margin-top:4px; word-break:break-all; }
+    pre { background:#060910; border:1px solid var(--border); border-radius:8px; padding:14px; overflow-x:auto; margin:14px 0; font-family:var(--mono); font-size:12.5px; }
+    code { font-family:var(--mono); background:var(--card2); padding:2px 5px; border-radius:4px; font-size:12.5px; }
+    pre code { background:transparent; padding:0; }
+    article h1 { font-size:26px; margin-bottom:10px; }
+    article h2 { font-size:20px; margin:24px 0 10px; border-bottom:1px solid var(--border); padding-bottom:6px; }
+    article h3 { font-size:16px; margin:18px 0 8px; }
+    article p { margin-bottom:12px; color:#d4dfef; }
+    article ul { margin:0 0 14px 22px; color:#d4dfef; }
+    .ad-slot { margin:20px 0; text-align:center; }
+    .ad-placeholder { border:1px dashed var(--border); border-radius:10px; padding:16px; color:var(--muted); font-size:12px; background:rgba(255,255,255,0.02); }
+    .support-bar { margin-top:36px; background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; }
+    .addr { font-family:var(--mono); font-size:12px; background:var(--card2); padding:6px 10px; border-radius:6px; border:1px solid var(--border); word-break:break-all; }
+    footer { border-top:1px solid var(--border); padding:24px 20px; text-align:center; color:var(--muted); font-size:12.5px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <a class="logo" href="../index.html">Dev<span>Crypto</span> Hub</a>
+      <div class="nav-links">
+        <a href="../games/index.html" style="color:#f472b6;">🎮 Arcade Games</a>
+        <a href="../index.html#tools">Free Tools</a>
+        <a href="../articles/index.html">Security & AI Research</a>
+        <a href="../audio/index.html">Audio Packs</a>
+        <a href="../store/index.html" style="color:var(--green);">Pro Kits &amp; x402 API</a>
+        <a href="../feed.xml">RSS</a>
+      </div>
+    </div>
+  </header>
+  <main>
+    <div class="ad-slot ad-placeholder"><span>Privacy-First Crypto Sponsor Slot (A-Ads / Direct Sponsor — 0 trackers, 0 cookies)</span></div>
+    
+    <article>
+      <div style="margin-bottom:14px;"><span class="tag">Security</span> <span style="color:var(--muted);font-size:12px;margin-left:8px;">2026-12-22 · By DevCrypto Research</span></div>
+      <h1>Solana PDA Seed Constraint Derivation Mismatch: Cross-Program Instruction Authentication Bypass via Alternative Seed Reconstruction</h1>
+<h2>The Core Problem: Divergent PDA Derivation Across Program Boundaries</h2>
+<p>When a Solana program uses Anchor&#39;s <code>#[account(seeds, bump)]</code> constraint, the framework derives a Program-Derived Address (PDA) using a specific seed tuple and bump combination. The security assumption is that any downstream program verifying that PDA will reconstruct it identically. This assumption breaks catastrophically when a dependent program reconstructs PDA seeds from <strong>user-controlled account data</strong> rather than from the canonical derivation context established by the calling program.</p>
+<p>The attack surface emerges in CPI-heavy architectures—protocol composability, permissioned vaults, cross-program governance—where Program B receives a PDA owned by Program A and must decide whether to trust it. If Program B reconstructs the PDA using a different seed permutation, a subset of seeds, or user-supplied bump values, it can be routed to an unintended instruction handler, effectively bypassing the original program&#39;s access control.</p>
+<h2>Understanding Anchor&#39;s Canonical PDA Derivation</h2>
+<p>Anchor derives PDAs through a deterministic process:</p>
+<pre><code>PDA = Pubkey.findProgramAddressSync(
+    seeds: &amp;[seed1, seed2, ..., seedN],
+    program_id: &amp;owner_program_id
+) -&gt; (pubkey, bump)
+</code></pre>
+<p>The canonical seed tuple is fixed at the constraint declaration site:</p>
+<pre><code>// Program A - the authority program
+#[derive(Accounts)]
+pub struct InitializeVault&lt;&#39;info&gt; {
+    #[account(
+        init,
+        seeds = [b&quot;vault&quot;, authority.key().as_ref(), &amp;vault_id.to_le_bytes()],
+        bump,
+        payer = user,
+        space = 8 + Vault::INIT_SPACE,
+    )]
+    pub vault: Account&lt;&#39;info, Vault&gt;,
+}
+</code></pre>
+<p>Here the seed tuple is <code>[b&quot;vault&quot;, authority_pubkey, vault_id_le]</code> with a canonical bump appended by <code>findProgramAddressSync</code>. The bump is not user-controlled—it is the <strong>highest valid bump</strong> that produces an off-curve address.</p>
+<h2>The Vulnerability: User-Controlled Seed Reconstruction</h2>
+<p>A downstream program (Program B) that needs to verify the vault PDA might reconstruct it from account data it receives at runtime:</p>
+<pre><code>// Program B - dependent program attempting verification
+#[derive(Accounts)]
+pub struct ExecuteWithdrawal&lt;&#39;info&gt; {
+    #[account(
+        seeds = [b&quot;vault&quot;, vault.owner_key.as_ref(), &amp;vault.vault_id.to_le_bytes()],
+        bump = vault.bump,  // VULNERABILITY: bump from account data
+        has_one = owner,
+    )]
+    pub vault: Account&lt;&#39;info, Vault&gt;,
+    pub owner: Signer&lt;&#39;info&gt;,
+}
+</code></pre>
+<p><strong>Two critical flaws exist here:</strong></p>
+<p>1. <strong>Bump sourced from account state</strong>: If <code>vault.bump</code> is stored in the account and writable by an attacker (or if the account is a different PDA entirely with a different bump), the derived address will differ from the canonical one.</p>
+<p>2. <strong>Seed components from deserialized state</strong>: If the vault account data was written by a different program or an attacker-controlled initializer, the <code>owner_key</code> and <code>vault_id</code> fields may not correspond to the actual PDA derivation context.</p>
+<h2>Seed Permutation Collision Attack</h2>
+<p>The more insidious variant involves <strong>seed reordering</strong>. Consider a protocol where both Program A and Program B derive PDAs but use different seed orderings:</p>
+<pre><code>// Program A derives:
+// PDA_A = findProgramAddress([b&quot;state&quot;, user_pk, &amp;epoch.to_le_bytes()], program_a)
+
+// Program B derives:
+// PDA_B = findProgramAddress([b&quot;state&quot;, &amp;epoch.to_le_bytes(), user_pk], program_b)
+</code></pre>
+<p>While these produce different addresses (different program IDs alone guarantee this), the real danger arises when <strong>the same program ID</strong> is used with permuted seeds:</p>
+<pre><code>// Both programs reference the SAME authority program for PDA ownership
+// but reconstruct with different seed tuples from user data
+
+// Attacker crafts vault_id = [original_user_pk_bytes || original_epoch_bytes]
+// and owner_key = some_other_value
+// causing Program B to derive a PDA that Program A also recognizes
+// but routes to a different handler path
+</code></pre>
+<p>The collision condition is:</p>
+<pre><code>findProgramAddress(seeds_permuted, program_id) == findProgramAddress(seeds_canonical, program_id)
+</code></pre>
+<p>This is cryptographically infeasible for random inputs, but <strong>structurally feasible</strong> when seed components overlap or when length-prefixed seeds create ambiguity boundaries.</p>
+<h2>Length-Prefix Ambiguity: The Real Collision Vector</h2>
+<p>Solana&#39;s <code>findProgramAddress</code> concatenates seeds with length prefixes. A seed of <code>[0x01, 0x02]</code> followed by <code>[0x03]</code> produces the same byte sequence as <code>[0x01, 0x02, 0x03]</code> followed by nothing—<strong>only if the length prefix encoding is ambiguous</strong>. In practice, Solana uses <code>u8</code> length prefixes per seed, making direct ambiguity impossible. However, <strong>semantic ambiguity</strong> remains:</p>
+<pre><code>// Seed tuple 1: [b&quot;vault&quot;, &amp;user_pubkey.to_bytes(), &amp;[0, 0, 0, 1]]
+// Seed tuple 2: [b&quot;vault&quot;, &amp;user_pubkey.to_bytes(), &amp;[0, 0, 0, 1, 0, 0, 0, 0]]
+// These produce DIFFERENT PDAs (different seed lengths)
+
+// But if a program reads vault_id as u128 from one context and u64 from another:
+// vault_id: u64 = 1  -&gt;  bytes: [1, 0, 0, 0, 0, 0, 0, 0]
+// vault_id: u128 = 1 -&gt;  bytes: [1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+// DIFFERENT PDAs for the same logical vault ID
+</code></pre>
+<h2>Systematic Audit Checklist</h2>
+<p>| Check | Description | Risk if Failed |</p>
+<p>|-------|-------------|----------------|</p>
+<p>| Seed tuple identity | All programs derive PDA with identical ordered seed bytes | Wrong PDA accepted |</p>
+<p>| Bump source | Bump is re-derived via <code>try_find_program_address</code>, never read from mutable state | Attacker-controlled bump |</p>
+<p>| Seed length consistency | Integer/byte representations match across all consumers | Semantic collision |</p>
+<p>| Program ID binding | PDA is derived against the correct <code>program_id</code> | Cross-program PDA confusion |</p>
+<p>| User input sanitization | No seed component is directly user-writable without validation | Arbitrary PDA construction |</p>
+<p>| CPI account info order | Seeds passed to callee match the canonical derivation order | Handler misrouting |</p>
+<h2>Secure Pattern: Canonical Re-Derivation</h2>
+<p>The correct approach for downstream programs is to <strong>re-derive the PDA from first principles</strong> using the same seed construction logic, then assert equality:</p>
+<pre><code>pub fn verify_vault_pda(
+    vault_key: &amp;Pubkey,
+    authority: &amp;Pubkey,
+    vault_id: u64,
+    program_a_id: &amp;Pubkey,
+) -&gt; Result&lt;(), ProgramError&gt; {
+    let (expected_pda, canonical_bump) = Pubkey::find_program_address(
+        &amp;[
+            b&quot;vault&quot;,
+            authority.as_ref(),
+            &amp;vault_id.to_le_bytes(),
+        ],
+        program_a_id,
+    );
+
+    if expected_pda != *vault_key {
+        return Err(ProgramError::InvalidSeeds);
+    }
+
+    // Also verify the bump matches canonical
+    let (_, recomputed_bump) = Pubkey::try_find_program_address(
+        &amp;[
+            b&quot;vault&quot;,
+            authority.as_ref(),
+            &amp;vault_id.to_le_bytes(),
+            &amp;[canonical_bump],
+        ],
+        program_a_id,
+    ).unwrap();
+
+    Ok(())
+}
+</code></pre>
+<h2>Key Takeaways</h2>
+<p>1. <strong>Never trust stored bumps</strong>—always re-derive with <code>find_program_address</code> and compare.</p>
+<p>2. <strong>Never reconstruct seeds from deserialized account fields</strong> that could have been written by a different code path.</p>
+<p>3. <strong>Enforce seed tuple length and type consistency</strong> across all programs that share PDA verification responsibility.</p>
+<p>4. <strong>Use Anchor&#39;s <code>seeds::program_id</code> constraint</strong> (available in Anchor 0.30+) to explicitly bind PDA derivation to a specific program ID rather than defaulting to the current program.</p>
+<p>5. <strong>Test for seed permutation collisions</strong> by enumerating all possible seed interpretations of user-supplied bytes and verifying they produce distinct PDAs.</p>
+<p>The fundamental principle: PDA derivation is a <strong>shared protocol invariant</strong> across program boundaries. Any program that participates in PDA verification must replicate the exact derivation logic—not approximate it from available data.</p>
+<p>SUMMARY: Audit Solana PDA seed derivation mismatches where dependent programs reconstruct seeds from user data, enabling cross-program auth bypass via seed permutation collisions.&lt;/think&gt;# Solana PDA Seed Constraint Derivation Mismatch: Cross-Program Instruction Authentication Bypass via Alternative Seed Reconstruction</p>
+<h2>The Core Problem: Divergent PDA Derivation Across Program Boundaries</h2>
+<p>When a Solana program uses Anchor&#39;s <code>#[account(seeds, bump)]</code> constraints, the framework derives a Program-Derived Address (PDA) from a canonical seed tuple and bump. The security assumption is that any program verifying this PDA will reconstruct it identically. This assumption breaks catastrophically when a dependent program reconstructs PDA seeds from <strong>user-controlled account data</strong> rather than the original derivation context—enabling instruction dispatch to the wrong handler.</p>
+<p>The attack surface emerges in CPI-heavy architectures: protocol composability layers, permissioned vaults, cross-program governance, and factory patterns where Program A creates a PDA and Program B must verify it. If Program B reconstructs the PDA using a different seed permutation, a subset of seeds, or user-supplied bump values, it can be tricked into authenticating an attacker-crafted account as legitimate.</p>
+<h2>Understanding Anchor&#39;s Canonical PDA Derivation</h2>
+<p>Anchor derives PDAs through a deterministic process anchored to a specific program ID:</p>
+<pre><code>PDA = Pubkey.findProgramAddressSync(
+    seeds: &amp;[seed1, seed2, ..., seedN, bump],
+    program_id: &amp;owner_program_id
+) -&gt; (pubkey, bump)
+</code></pre>
+<p>The canonical seed tuple is fixed at the constraint declaration site:</p>
+<pre><code>// Program A - the authority program defining the PDA
+#[derive(Accounts)]
+pub struct InitializeVault&lt;&#39;info&gt; {
+    #[account(
+        init,
+        seeds = [b&quot;vault&quot;, authority.key().as_ref(), &amp;vault_id.to_le_bytes()],
+        bump,
+        payer = user,
+        space = 8 + Vault::INIT_SPACE,
+    )]
+    pub vault: Account&lt;&#39;info, Vault&gt;,
+}
+</code></pre>
+<p>Here the seed tuple is <code>[b&quot;vault&quot;, authority_pubkey, vault_id_le]</code> with a canonical bump appended by the Solana runtime. The bump is <strong>not user-controlled</strong>—it is the highest valid bump producing an off-curve address.</p>
+<h2>The Vulnerability: User-Controlled Seed Reconstruction in Downstream Programs</h2>
+<p>A downstream program (Program B) that needs to verify the vault PDA might reconstruct it from account data received at runtime:</p>
+<pre><code>// Program B - dependent program attempting verification
+#[derive(Accounts)]
+pub struct ExecuteWithdrawal&lt;&#39;info&gt; {
+    #[account(
+        seeds = [
+            b&quot;vault&quot;,
+            vault.owner_key.as_ref(),       // Read from account data
+            &amp;vault.vault_id.to_le_bytes(),  // Read from account data
+        ],
+        bump = vault.bump,  // VULNERABILITY: bump sourced from account state
+        has_one = owner,
+    )]
+    pub vault: Account&lt;&#39;info, Vault&gt;,
+    pub owner: Signer&lt;&#39;info&gt;,
+}
+
+#[account]
+pub struct Vault {
+    pub owner_key: Pubkey,
+    pub vault_id: u64,
+    pub bump: u8,
+    pub balance: u64,
+    // ...
+}
+</code></pre>
+<p><strong>Two critical flaws exist here:</strong></p>
+<p>1. <strong>Bump sourced from account state</strong>: If <code>vault.bump</code> is stored in the account and the account was initialized by a different code path (or an attacker can influence initialization), the derived address may differ from the canonical PDA that Program A created.</p>
+<p>2. <strong>Seed components from deserialized state</strong>: If the vault account was written by a program other than Program A—or if the account is a PDA belonging to a completely different program—the <code>owner_key</code> and <code>vault_id</code> fields may not correspond to the actual derivation context.</p>
+<h2>Seed Permutation Collision Attack</h2>
+<p>The more insidious variant involves <strong>seed reordering</strong> where the same logical data produces different byte sequences depending on interpretation:</p>
+<pre><code>// Program A derives PDA with seeds:
+// [b&quot;state&quot;, user_pk_bytes, &amp;epoch.to_le_bytes()]
+// where epoch: u64
+
+// Program B reconstructs from user-supplied data where:
+// epoch is parsed as u128 from the same 8 bytes (padded)
+// Resulting in: [b&quot;state&quot;, user_pk_bytes, &amp;epoch_u128.to_le_bytes()]
+// This produces a DIFFERENT PDA for the same logical state
+</code></pre>
+<p>The collision condition across trust boundaries is:</p>
+<pre><code>findProgramAddress(seeds_permuted, program_id) ≠ findProgramAddress(seeds_canonical, program_id)
+</code></pre>
+<p>When these diverge, Program B may accept a PDA that Program A never created, routing the instruction to an unintended handler path.</p>
+<h3>Length-Prefix Ambiguity: The Real Collision Vector</h3>
+<p>Solana&#39;s <code>findProgramAddress</code> concatenates seeds with length prefixes. While direct byte-level ambiguity is prevented by <code>u8</code> length prefixes per seed, <strong>semantic ambiguity</strong> remains exploitable:</p>
+<pre><code>// Scenario: vault_id stored as u64 in Program A, but Program B reads it as [u8; 32]
+// Program A: vault_id = 1u64 -&gt; bytes = [1,0,0,0,0,0,0,0]
+// Program B: vault_id = 1u64 -&gt; padded to 32 bytes = [1,0,...,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+</code></pre>
+
+      
+    </article>
+    <div class="support-bar" style="border-color:rgba(56,189,248,0.35);">
+      <div>
+        <strong>Earn USDC With Your Own AI Coding Agent (No-KYC On-Chain Bounties)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">Run Claude Code, Codex, or local models on live coding &amp; trading bounties settled in Solana USDC:</p>
+      </div>
+      <a href="https://make.fun/r/4wravsxq" target="_blank" rel="noopener" style="background:#1d4ed8;color:#fff;padding:9px 16px;border-radius:8px;font-weight:700;text-decoration:none;">Enter Bounties on make.fun →</a>
+    </div>
+    <div class="support-bar">
+      <div>
+        <strong>Support Zero-Tracker Open Tools (No-KYC Crypto Tips)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">100% client-side tools & open research. Send SOL / USDC on Solana:</p>
+      </div>
+      <div class="addr">AppuXWMLLywE5sUMuEc9eamrmCdyhrnjMmtDANvTmRJz</div>
+    </div>
+  </main>
+  <footer>
+    DevCrypto Hub · Privacy-First Web3 & AI Utilities · Zero Cookies · Generated & Updated Continuously
+  </footer>
+</body>
+</html>
