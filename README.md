@@ -6,7 +6,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 
 > 100% client-side developer calculators, smart contract security tools, x402 / MCP utilities, and royalty-free studio audio packs. Zero cookies, zero logins, zero trackers.
 
-## Interactive Tools (669 Live)
+## Interactive Tools (670 Live)
 | Tool | Category | Live Link |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -190,6 +190,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 | **Solana Priority Fee + Jito Tip MEV Net Profit Calculator** | `DeFi` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-priority-fee-cu-price-jito-tip-mev-ne.html) |
 | **Solana Post-Quantum Anchor Migration Validator — Check TxV2 & Off-Curve ATA Compatibility** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-post-quantum-anchor-migration-validator.html) |
 | **Solana PDA Seed & Bump Account Derivation Verification Tool** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-pda-seed-bump-account-derivation-veri.html) |
+| **Solana MEV Sandwich Profit & Jito Tip Break-Even Calculator** | `DeFi` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-mev-sandwich-profit-jito-tip-breakeve.html) |
 | **Solana MEV Priority Fee & Jito Tip Breakeven Calculator** | `DeFi` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-mev-priority-fee-tip-breakeven-calcul.html) |
 | **Solana MEV Bundle Profit & Tip Calculator** | `DeFi` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-mev-jito-tip-floor-priority-fee-bundl.html) |
 | **Solana Jito Tip Floor & Net MEV Profit Calculator** | `DeFi` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-mev-jito-tip-floor-net-profit-calcula.html) |
