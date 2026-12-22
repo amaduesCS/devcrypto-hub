@@ -6,7 +6,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 
 > 100% client-side developer calculators, smart contract security tools, x402 / MCP utilities, and royalty-free studio audio packs. Zero cookies, zero logins, zero trackers.
 
-## Interactive Tools (802 Live)
+## Interactive Tools (803 Live)
 | Tool | Category | Live Link |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -748,6 +748,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 | **AI Model Refusal Fallback Switch Config Generator (Claude / GPT / OpenCode)** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/ai-refusal-fallback-switch-config-generator.html) |
 | **AI Refusal Fallback Router Cost & Latency Simulator** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/ai-refusal-fallback-router-cost-simulator.html) |
 | **AI Refusal Fallback Plugin Config Generator – Auto-Switch Models on Refusal** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/ai-refusal-fallback-plugin-config-generator.html) |
+| **AI Agent Refusal Fallback Chain Cost & Success Rate Optimizer** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/ai-refusal-fallback-chain-cost-optimizer.html) |
 | **AI Model Router Checker - Verify Which LLM Model Actually Responds** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/ai-model-router-checker.html) |
 | **AI Model Fingerprint Checker** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/ai-model-fingerprint-checker.html) |
 | **AI Model Cost-per-Task Comparator & Budget Planner** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/ai-model-cost-per-task-comparator.html) |
