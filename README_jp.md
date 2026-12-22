@@ -4,9 +4,9 @@
 
 ライブサイト: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah-limon.github.io/devcrypto-hub/feed.xml** | AIインデックス: **https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% ブラウザ完結・登録不要・Cookieゼロ。**551 個の開発者ツール**、**741 本のセキュリティ・AI収益化ガイド**、**25 セットのロイヤリティフリー音源**を無料公開中。
+> 100% ブラウザ完結・登録不要・Cookieゼロ。**552 個の開発者ツール**、**741 本のセキュリティ・AI収益化ガイド**、**25 セットのロイヤリティフリー音源**を無料公開中。
 
-## インタラクティブツール一覧 (551)
+## インタラクティブツール一覧 (552)
 - **[Solana Lamports, SOL & Priority Fee Calculator](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html)** (`Solana`) — Convert SOL to Lamports, estimate Solana compute unit priority fees in micro-lamports, and calculate USD cost instantly.
 - **[EVM Wei / Gwei / ETH & Gas Cost Calculator](https://shah-limon.github.io/devcrypto-hub/tools/evm-gas-calculator.html)** (`EVM / Solidity`) — Convert Wei, Gwei, and ETH accurately and estimate EIP-1559 Ethereum, Base, and Arbitrum transaction gas costs.
 - **[DeFi Impermanent Loss & APY/APR Compounding Calculator](https://shah-limon.github.io/devcrypto-hub/tools/defi-il-calculator.html)** (`DeFi Math`) — Simulate Uniswap v2/v3 / Raydium 50-50 liquidity pool impermanent loss vs HODL and compute exact daily compounding APY.
@@ -81,6 +81,7 @@
 - **[Solana Transaction Wire Format Parser & Signature Offset Audit Tool](https://shah-limon.github.io/devcrypto-hub/tools/solana-transaction-wire-format-parsing-signa.html)** (`Solana`) — Parse Solana legacy and versioned transaction wire bytes client-side to inspect signatures, account keys, blockhash, compiled instructions, and compact-u16 offsets.
 - **[Solana Transaction Wire Size and Serialization Calculator](https://shah-limon.github.io/devcrypto-hub/tools/solana-transaction-size-wire-format-serializ.html)** (`Solana`) — Calculate the exact serialized byte size of a Solana legacy or v0 transaction from signatures, account keys, instructions, and address table lookups before sending.
 - **[Solana Transaction Size Calculator (1280-Byte Wire Limit)](https://shah-limon.github.io/devcrypto-hub/tools/solana-transaction-size-wire-format-calculat.html)** (`Solana`) — Calculate Solana transaction wire size in bytes across legacy and v0 versioned transactions, including signatures, signatures count, address lookup tables, and compute the exact headroom under the 1280-byte limit.
+- **[Solana Transaction Size & Byte Budget Calculator](https://shah-limon.github.io/devcrypto-hub/tools/solana-transaction-size-limit-byte-budget-ca.html)** (`Solana`) — Calculate whether your Solana transaction fits the 1232-byte limit by adding up accounts, instructions, signer metadata, and program data length before you build it on-chain.
 - **[Solana Transaction Size & Compute Budget Calculator](https://shah-limon.github.io/devcrypto-hub/tools/solana-transaction-size-cu-budget-encoder-ca.html)** (`Solana`) — Calculate Solana transaction wire size, signature overhead, and compute unit budgets for instructions before sending to mainnet.
 - **[Solana Transaction Log Regex Extractor & Anomaly Audit](https://shah-limon.github.io/devcrypto-hub/tools/solana-transaction-log-regex-extractor-signe.html)** (`Solana`) — Paste Solana program logs or transaction JSON to extract signers, program IDs, invocations, and flag suspicious patterns with client-side regex rules.
 - **[Solana Transaction Fee & Remittance Cost Calculator](https://shah-limon.github.io/devcrypto-hub/tools/solana-transaction-fee-explainer-remittance-.html)** (`Solana`) — Calculate real-world Solana transaction fees in USD, compare against Western Union and Wise remittance costs, and model priority fee strategies to find the cheapest way to send crypto internationally.
