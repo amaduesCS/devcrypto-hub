@@ -6,7 +6,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 
 > 100% client-side developer calculators, smart contract security tools, x402 / MCP utilities, and royalty-free studio audio packs. Zero cookies, zero logins, zero trackers.
 
-## Interactive Tools (554 Live)
+## Interactive Tools (555 Live)
 | Tool | Category | Live Link |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -170,6 +170,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 | **Solana Jito Bundle Tip Floor & Priority Fee Simulator** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-jito-bundle-tip-floor-priority-fee-si.html) |
 | **Solana Jito Bundle Tip Floor & Bribe Yield Calculator** | `DeFi` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-jito-bundle-tip-floor-bribe-yield-cal.html) |
 | **Solana Instruction Data Discriminator Converter (Base58 / Base64 / Hex)** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-instruction-data-discriminator-base58.html) |
+| **Solana CPI Inner Instruction Account Write-Lock Escalation Audit** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-cpi-inner-instruction-account-write-l.html) |
 | **Solana CPI Account Meta Writable Signer Escalation Audit** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-cpi-account-meta-writable-signer-esca.html) |
 | **Solana CPI Account Meta Privilege Escalation Audit Simulator** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-cpi-account-meta-privilege-escalation.html) |
 | **Solana CPI Account Meta Duplicate Writable Signer Privilege Escalation Audit** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-cpi-account-meta-duplicate-writable-s.html) |
