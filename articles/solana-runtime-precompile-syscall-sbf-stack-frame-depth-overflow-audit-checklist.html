@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Solana SBF Precompile Syscall Stack Frame Depth Exhaustion and Return Address Corruption Audit | DevCrypto Hub</title>
+  <meta name="description" content="Audit Solana SBF stack frame exhaustion in nested CPI calls where 4096-byte limits cause silent return-address corruption and non-deterministic validator divergence." />
+  <link rel="canonical" href="https://shah-limon.github.io/devcrypto-hub/articles/solana-runtime-precompile-syscall-sbf-stack-frame-depth-overflow-audit-checklist.html" />
+  <meta property="og:title" content="Solana SBF Precompile Syscall Stack Frame Depth Exhaustion and Return Address Corruption Audit | DevCrypto Hub" />
+  <meta property="og:description" content="Audit Solana SBF stack frame exhaustion in nested CPI calls where 4096-byte limits cause silent return-address corruption and non-deterministic validator divergence." />
+  <meta property="og:url" content="https://shah-limon.github.io/devcrypto-hub/articles/solana-runtime-precompile-syscall-sbf-stack-frame-depth-overflow-audit-checklist.html" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Solana SBF Precompile Syscall Stack Frame Depth Exhaustion and Return Address Corruption Audit | DevCrypto Hub" />
+  <meta name="twitter:description" content="Audit Solana SBF stack frame exhaustion in nested CPI calls where 4096-byte limits cause silent return-address corruption and non-deterministic validator divergence." />
+  <link rel="alternate" type="application/rss+xml" title="DevCrypto Hub RSS" href="../feed.xml" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Solana SBF Precompile Syscall Stack Frame Depth Exhaustion and Return Address Corruption Audit","description":"Audit Solana SBF stack frame exhaustion in nested CPI calls where 4096-byte limits cause silent return-address corruption and non-deterministic validator divergence.","datePublished":"2026-12-22T11:35:44.142Z","author":{"@type":"Organization","name":"DevCrypto Research"},"url":"https://shah-limon.github.io/devcrypto-hub/articles/solana-runtime-precompile-syscall-sbf-stack-frame-depth-overflow-audit-checklist.html"}</script>
+  <style>
+    :root { --bg:#0a0e17; --card:#111827; --card2:#192234; --border:#25324a; --text:#e5edf8; --muted:#93a4bd; --accent:#38bdf8; --green:#22c55e; --purple:#a855f7; --mono:ui-monospace,SFMono-Regular,Menlo,monospace; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; line-height:1.65; }
+    a { color:var(--accent); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    header { border-bottom:1px solid var(--border); background:rgba(10,14,23,0.92); backdrop-filter:blur(8px); position:sticky; top:0; z-index:10; }
+    .nav { max-width:1100px; margin:0 auto; padding:14px 20px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; }
+    .logo { font-weight:800; font-size:17px; color:var(--text); letter-spacing:-0.2px; }
+    .logo span { color:var(--accent); }
+    .nav-links { display:flex; gap:16px; flex-wrap:wrap; font-size:14px; font-weight:600; }
+    main { max-width:1100px; margin:0 auto; padding:26px 20px 60px; }
+    .hero { background:linear-gradient(135deg,#111a2e,#151428); border:1px solid var(--border); border-radius:14px; padding:28px; margin-bottom:24px; }
+    .hero h1 { font-size:28px; margin-bottom:8px; }
+    .hero p { color:var(--muted); max-width:740px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:16px; margin-top:16px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-direction:column; gap:8px; }
+    .card h2, .card h3 { font-size:16px; }
+    .card p { color:var(--muted); font-size:13.5px; }
+    .tag { display:inline-block; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700; background:rgba(56,189,248,0.12); color:var(--accent); border:1px solid rgba(56,189,248,0.3); }
+    .tag.green { background:rgba(34,197,94,0.12); color:var(--green); border-color:rgba(34,197,94,0.3); }
+    .tag.purple { background:rgba(168,85,247,0.12); color:var(--purple); border-color:rgba(168,85,247,0.3); }
+    .tool-box { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:22px; margin-top:16px; }
+    label { display:block; font-size:12px; font-weight:600; color:var(--muted); margin:10px 0 4px; }
+    input, select, textarea { width:100%; background:var(--card2); border:1px solid var(--border); color:var(--text); border-radius:8px; padding:10px 12px; font-family:var(--mono); font-size:13px; }
+    button { background:#1d4ed8; color:#fff; border:0; border-radius:8px; padding:9px 16px; font-weight:600; cursor:pointer; margin-top:10px; }
+    button:hover { background:#2563eb; }
+    .result-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px; margin-top:16px; }
+    .stat { background:var(--card2); border:1px solid var(--border); border-radius:8px; padding:12px; }
+    .stat .k { font-size:11px; color:var(--muted); text-transform:uppercase; }
+    .stat .v { font-size:20px; font-weight:700; font-family:var(--mono); color:var(--green); margin-top:4px; word-break:break-all; }
+    pre { background:#060910; border:1px solid var(--border); border-radius:8px; padding:14px; overflow-x:auto; margin:14px 0; font-family:var(--mono); font-size:12.5px; }
+    code { font-family:var(--mono); background:var(--card2); padding:2px 5px; border-radius:4px; font-size:12.5px; }
+    pre code { background:transparent; padding:0; }
+    article h1 { font-size:26px; margin-bottom:10px; }
+    article h2 { font-size:20px; margin:24px 0 10px; border-bottom:1px solid var(--border); padding-bottom:6px; }
+    article h3 { font-size:16px; margin:18px 0 8px; }
+    article p { margin-bottom:12px; color:#d4dfef; }
+    article ul { margin:0 0 14px 22px; color:#d4dfef; }
+    .ad-slot { margin:20px 0; text-align:center; }
+    .ad-placeholder { border:1px dashed var(--border); border-radius:10px; padding:16px; color:var(--muted); font-size:12px; background:rgba(255,255,255,0.02); }
+    .support-bar { margin-top:36px; background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; }
+    .addr { font-family:var(--mono); font-size:12px; background:var(--card2); padding:6px 10px; border-radius:6px; border:1px solid var(--border); word-break:break-all; }
+    footer { border-top:1px solid var(--border); padding:24px 20px; text-align:center; color:var(--muted); font-size:12.5px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <a class="logo" href="../index.html">Dev<span>Crypto</span> Hub</a>
+      <div class="nav-links">
+        <a href="../index.html#tools">Free Tools</a>
+        <a href="../articles/index.html">Security & AI Research</a>
+        <a href="../audio/index.html">Audio Packs</a>
+        <a href="../store/index.html" style="color:var(--green);">Pro Kits &amp; x402 API</a>
+        <a href="../feed.xml">RSS</a>
+      </div>
+    </div>
+  </header>
+  <main>
+    <div class="ad-slot ad-placeholder"><span>Privacy-First Crypto Sponsor Slot (A-Ads / Direct Sponsor — 0 trackers, 0 cookies)</span></div>
+    
+    <article>
+      <div style="margin-bottom:14px;"><span class="tag">Solana</span> <span style="color:var(--muted);font-size:12px;margin-left:8px;">2026-12-22 · By DevCrypto Research</span></div>
+      <h1>Solana SBF Precompile Syscall Stack Frame Depth Exhaustion and Return Address Corruption Audit</h1>
+<h2>Understanding the SBF Stack Architecture</h2>
+<p>Solana&#39;s programs execute within a constrained SBF (Solana Bytecode Format) virtual machine that enforces a <strong>4096-byte stack</strong> per invocation frame. This limit is not a soft guideline—it is a hard boundary enforced by the verifier at load time and by the runtime at execution time. When a program makes a Cross-Program Invocation (CPI), the runtime allocates a new stack frame for the callee, but the accounting is deceptively complex because syscall invocations, precompile entrypoints, and the CPI dispatch mechanism each consume stack space through different allocation paths.</p>
+<p>The critical audit surface is the interaction between three independent stack consumers:</p>
+<p>1. <strong>Program instruction frames</strong> allocated during CPI dispatch</p>
+<p>2. <strong>Syscall frame allocations</strong> for BPF-to-runtime transitions</p>
+<p>3. <strong>Precompile internal frames</strong> that the SBF JIT compiler generates for indirect calls</p>
+<p>Each consumer operates under the same 4096-byte ceiling but is tracked by different subsystems, creating gaps where the combined depth can exceed the limit without triggering a clean trap.</p>
+<h2>Stack Frame Allocation Mechanics</h2>
+<p>Every SBF program invocation begins with a stack frame containing the return address, saved frame pointers, and local variable storage. The frame layout is determined at compile time by the LLVM backend:</p>
+<pre><code>; Typical SBF function prologue
+r1 = r11
+r11 = r10
+r10 -= 128          ; allocate 128 bytes of local stack
+*(u64 *)(r11 - 8) = r10
+*(u64 *)(r10 - 16) = fp
+fp = r10
+</code></pre>
+<p>Each CPI call through <code>sol_invoke_signed_r1</code> or the legacy <code>sol_invoke_signed</code> syscall adds a <strong>minimum of 256 bytes</strong> for the callee&#39;s frame, but this grows with the callee&#39;s local variable requirements. The runtime enforces the stack ceiling at the syscall boundary, not at the SBF instruction level, which means deeply nested SBF-to-SBF calls can accumulate stack usage that the verifier cannot fully statically analyze.</p>
+<p>The effective stack depth formula for a nested CPI chain is:</p>
+<pre><code>TotalStackDepth = Σ(i=0 to n) [FrameBase + LocalVars(i) + SyscallOverhead(i)]
+
+Where:
+  FrameBase       = 128 bytes (return address + saved FP + alignment)
+  LocalVars(i)    = compile-time determined per program i
+  SyscallOverhead = 64-192 bytes per syscall transition
+  n               = CPI nesting depth (max 64 per runtime policy)
+</code></pre>
+<p>When <code>TotalStackDepth &gt; 4096</code>, the behavior diverges depending on *where* the overflow occurs.</p>
+<h2>The Silent Corruption Vector</h2>
+<p>The most dangerous failure mode is not a clean <code>SBF_ERR_STACK_OVERFLOW</code> trap. It is the case where a syscall consumes the last few bytes of stack, pushes the stack pointer past the boundary, and the runtime&#39;s guard page check fires *after* the return address has already been partially overwritten.</p>
+<p>Here is the sequence that produces non-deterministic execution:</p>
+<p>1. Program A invokes Program B via CPI (stack depth ~2048 bytes consumed)</p>
+<p>2. Program B makes an additional CPI to Program C (stack depth ~3200 bytes consumed)</p>
+<p>3. Program C calls a syscall (e.g., <code>sol_log_data</code>) that requires 128 bytes of syscall frame overhead</p>
+<p>4. The syscall frame allocation pushes <code>r10</code> to within 4 bytes of the stack boundary</p>
+<p>5. The syscall writes its return value to the stack, partially overwriting the saved return address of Program C&#39;s frame</p>
+<p>6. The runtime detects the overflow and attempts to unwind, but the unwind metadata references a corrupted frame pointer</p>
+<p>The result: the runtime may either trap with a generic <code>ProgramFailedToComplete</code> error, or—on validators running different LLVM versions or different microarchitectures—may return control to a partially valid address, producing divergent execution outcomes.</p>
+<pre><code>// Simplified runtime stack check (conceptual)
+fn check_stack_overflow(current_sp: *mut u8, stack_bottom: *mut u8) -&gt; bool {
+    let used = stack_bottom.offset_from(current_sp) as usize;
+    if used &gt; STACK_SIZE {  // 4096
+        // The trap fires HERE, but the return address at
+        // current_sp - 8 may already be corrupted
+        // if a prior syscall wrote past the boundary
+        return false;
+    }
+    true
+}
+</code></pre>
+<h2>Validator Divergence Root Causes</h2>
+<p>Non-deterministic outcomes arise from three sources of validator-level variance:</p>
+<p>| Factor | Impact on Stack Behavior |</p>
+<p>|--------|------------------------|</p>
+<p>| <strong>LLVM/SBF compiler version</strong> | Different register allocation strategies change local variable stack offsets by 8-32 bytes per function |</p>
+<p>| <strong>Microarchitecture</strong> | x86-64 vs ARM64 JIT compilation produces different alignment padding (typically 8 vs 16 bytes) |</p>
+<p>| <strong>Runtime version</strong> | Agave vs Anza fork differences in syscall frame sizing and CPI depth accounting |</p>
+<p>| <strong>Precompile implementation</strong> | Native syscall wrappers may consume 64 or 128 bytes depending on whether they use the C ABI or a custom calling convention |</p>
+<p>A program that executes deterministically on a validator running LLVM 14 with 8-byte alignment may overflow on a validator running LLVM 16 with 16-byte alignment, because the larger alignment padding pushes the cumulative stack usage past 4096 bytes on the latter.</p>
+<h2>Audit Checklist</h2>
+<p>Use this checklist when auditing programs that perform deep CPI chains or heavy syscall usage:</p>
+<ul>
+<li>[ ] <strong>Measure worst-case stack depth</strong> for every CPI path by summing the <code>.rodata</code> frame sizes of all callee programs in the chain</li>
+<li>[ ] <strong>Identify syscall-heavy paths</strong> where <code>sol_log_*</code>, <code>sol_memcmp</code>, or <code>syscalls::sha256</code> are called inside deeply nested CPI frames</li>
+<li>[ ] <strong>Verify the verifier&#39;s stack analysis</strong> covers indirect calls—programs using function pointers may have unbounded stack depth from the static analyzer&#39;s perspective</li>
+<li>[ ] <strong>Test across validator configurations</strong> by running the program on local test validators with different Solana SDK versions</li>
+<li>[ ] <strong>Check for partial frame writes</strong> by instrumenting the program to log <code>r10</code> (stack pointer) before and after each syscall</li>
+<li>[ ] <strong>Confirm CPI depth limits</strong> are respected—while the runtime enforces a 64-level CPI depth, the *stack* depth limit of 4096 bytes is typically exhausted well before 64 levels with realistic frame sizes</li>
+</ul>
+<h2>Mitigation Strategies</h2>
+<p><strong>Reduce frame sizes</strong> by minimizing local variables in hot-path functions. Each function in a CPI chain contributes its full frame to the cumulative depth. Moving computation to a flat dispatch pattern rather than recursive nesting reduces the multiplicative effect.</p>
+<p><strong>Preflight stack budget checks</strong> by computing the maximum possible stack depth at program entry:</p>
+<pre><code>const MAX_CPI_DEPTH: usize = 64;
+const FRAME_BASE: usize = 128;
+const MAX_LOCALS: usize = 256;  // per program
+const SYSCALL_OVERHEAD: usize = 192;
+
+fn worst_case_stack_depth(chain_len: usize) -&gt; usize {
+    chain_len * (FRAME_BASE + MAX_LOCALS + SYSCALL_OVERHEAD)
+}
+
+// If worst_case_stack_depth(n) &gt; 4096, the chain is unsafe
+// Safe depth: n &lt;= 4096 / 576 ≈ 7 levels
+</code></pre>
+<p><strong>Use the <code>alt_bn128</code> and other precompiles at the top level</strong> rather than inside CPI chains. Precompile syscalls have the largest frame overhead and should never appear at depth &gt; 3 in a CPI chain.</p>
+<p><strong>Monitor stack pointer in production</strong> by embedding <code>sol_log_</code> calls that report the current stack pointer offset during development, then removing them for mainnet deployment.</p>
+<h2>Conclusion</h2>
+<p>The 4096-byte SBF stack limit is a hard constraint with soft enforcement boundaries. The gap between the verifier&#39;s static analysis and the runtime&#39;s dynamic checks creates a window where stack frame exhaustion produces silent return-address corruption rather than clean traps. Auditing for this requires understanding the full stack consumption model across CPI chains, syscall transitions, and precompile boundaries—and testing across the validator configuration matrix that determines whether your program lands on the safe or unsafe side of the boundary.</p>
+
+      
+    </article>
+    <div class="support-bar" style="border-color:rgba(56,189,248,0.35);">
+      <div>
+        <strong>Earn USDC With Your Own AI Coding Agent (No-KYC On-Chain Bounties)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">Run Claude Code, Codex, or local models on live coding &amp; trading bounties settled in Solana USDC:</p>
+      </div>
+      <a href="https://make.fun/r/4wravsxq" target="_blank" rel="noopener" style="background:#1d4ed8;color:#fff;padding:9px 16px;border-radius:8px;font-weight:700;text-decoration:none;">Enter Bounties on make.fun →</a>
+    </div>
+    <div class="support-bar">
+      <div>
+        <strong>Support Zero-Tracker Open Tools (No-KYC Crypto Tips)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">100% client-side tools & open research. Send SOL / USDC on Solana:</p>
+      </div>
+      <div class="addr">AppuXWMLLywE5sUMuEc9eamrmCdyhrnjMmtDANvTmRJz</div>
+    </div>
+  </main>
+  <footer>
+    DevCrypto Hub · Privacy-First Web3 & AI Utilities · Zero Cookies · Generated & Updated Continuously
+  </footer>
+</body>
+</html>
