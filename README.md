@@ -6,7 +6,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 
 > 100% client-side developer calculators, smart contract security tools, x402 / MCP utilities, and royalty-free studio audio packs. Zero cookies, zero logins, zero trackers.
 
-## Interactive Tools (511 Live)
+## Interactive Tools (512 Live)
 | Tool | Category | Live Link |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -190,6 +190,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 | **Regex to TypeScript/Zod Runtime Validator Generator** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/regex-to-typescript-zod-runtime-type-validat.html) |
 | **Regex ReDoS Catastrophic Backtracking Tester** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/regex-redos-catastrophic-backtracking-tester.html) |
 | **Regex ReDoS Catastrophic Backtracking Fuzzer (Client-Side)** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/regex-redos-catastrophic-backtracking-fuzzer.html) |
+| **Regex ReDoS Backtracking Vulnerability Tester** | `Security` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/regex-redos-backtracking-vulnerability-test.html) |
 | **Regex ReDoS Backtracking Complexity Analyzer** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/regex-redos-backtracking-complexity-analyzer.html) |
 | **Regex ReDoS Catastrophic Backtracking Pattern Audit** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/regex-redos-backtracking-catastrophic-patter.html) |
 | **Regex ReDoS Backtracking Complexity Analyzer** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/regex-redos-backtracking-catastrophic-comple.html) |

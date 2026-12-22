@@ -4,9 +4,9 @@
 
 ライブサイト: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah-limon.github.io/devcrypto-hub/feed.xml** | AIインデックス: **https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% ブラウザ完結・登録不要・Cookieゼロ。**511 個の開発者ツール**、**689 本のセキュリティ・AI収益化ガイド**、**24 セットのロイヤリティフリー音源**を無料公開中。
+> 100% ブラウザ完結・登録不要・Cookieゼロ。**512 個の開発者ツール**、**689 本のセキュリティ・AI収益化ガイド**、**24 セットのロイヤリティフリー音源**を無料公開中。
 
-## インタラクティブツール一覧 (511)
+## インタラクティブツール一覧 (512)
 - **[Solana Lamports, SOL & Priority Fee Calculator](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html)** (`Solana`) — Convert SOL to Lamports, estimate Solana compute unit priority fees in micro-lamports, and calculate USD cost instantly.
 - **[EVM Wei / Gwei / ETH & Gas Cost Calculator](https://shah-limon.github.io/devcrypto-hub/tools/evm-gas-calculator.html)** (`EVM / Solidity`) — Convert Wei, Gwei, and ETH accurately and estimate EIP-1559 Ethereum, Base, and Arbitrum transaction gas costs.
 - **[DeFi Impermanent Loss & APY/APR Compounding Calculator](https://shah-limon.github.io/devcrypto-hub/tools/defi-il-calculator.html)** (`DeFi Math`) — Simulate Uniswap v2/v3 / Raydium 50-50 liquidity pool impermanent loss vs HODL and compute exact daily compounding APY.
@@ -188,6 +188,7 @@
 - **[Regex to TypeScript/Zod Runtime Validator Generator](https://shah-limon.github.io/devcrypto-hub/tools/regex-to-typescript-zod-runtime-type-validat.html)** (`DevTools`) — Paste any regex pattern and instantly generate TypeScript type guards, Zod schemas, or runtime validator functions with named capture group extraction and inline comments.
 - **[Regex ReDoS Catastrophic Backtracking Tester](https://shah-limon.github.io/devcrypto-hub/tools/regex-redos-catastrophic-backtracking-tester.html)** (`DevTools`) — Test any JavaScript regex for catastrophic backtracking with adversarial input generators and per-pattern step counts, entirely in your browser.
 - **[Regex ReDoS Catastrophic Backtracking Fuzzer (Client-Side)](https://shah-limon.github.io/devcrypto-hub/tools/regex-redos-catastrophic-backtracking-fuzzer.html)** (`DevTools`) — Detect catastrophic backtracking and ReDoS-prone regular expressions in your browser by fuzzing suspect patterns against adversarial inputs with step-count and timeout measurement.
+- **[Regex ReDoS Backtracking Vulnerability Tester](https://shah-limon.github.io/devcrypto-hub/tools/regex-redos-backtracking-vulnerability-test.html)** (`Security`) — Test whether a regular expression is vulnerable to catastrophic backtracking (ReDoS) by measuring execution time and step count on adversarial inputs in your browser.
 - **[Regex ReDoS Backtracking Complexity Analyzer](https://shah-limon.github.io/devcrypto-hub/tools/regex-redos-backtracking-complexity-analyzer.html)** (`DevTools`) — Paste any JavaScript or PCRE regular expression to detect catastrophic backtracking, nested quantifiers, and overlapping alternations that cause ReDoS denial-of-service.
 - **[Regex ReDoS Catastrophic Backtracking Pattern Audit](https://shah-limon.github.io/devcrypto-hub/tools/regex-redos-backtracking-catastrophic-patter.html)** (`DevTools`) — Detect catastrophic backtracking and nested-quantifier ReDoS risks in JavaScript regex patterns with a browser-side static analyzer and adversarial sample tester.
 - **[Regex ReDoS Backtracking Complexity Analyzer](https://shah-limon.github.io/devcrypto-hub/tools/regex-redos-backtracking-catastrophic-comple.html)** (`DevTools`) — Detect catastrophic backtracking, nested quantifiers, and polynomial ReDoS risk in JavaScript and PCRE regex patterns entirely client-side.
