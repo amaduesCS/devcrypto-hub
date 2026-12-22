@@ -4,9 +4,9 @@
 
 ライブサイト: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah-limon.github.io/devcrypto-hub/feed.xml** | AIインデックス: **https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% ブラウザ完結・登録不要・Cookieゼロ。**651 個の開発者ツール**、**837 本のセキュリティ・AI収益化ガイド**、**29 セットのロイヤリティフリー音源**を無料公開中。
+> 100% ブラウザ完結・登録不要・Cookieゼロ。**652 個の開発者ツール**、**837 本のセキュリティ・AI収益化ガイド**、**29 セットのロイヤリティフリー音源**を無料公開中。
 
-## インタラクティブツール一覧 (651)
+## インタラクティブツール一覧 (652)
 - **[Solana Lamports, SOL & Priority Fee Calculator](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html)** (`Solana`) — Convert SOL to Lamports, estimate Solana compute unit priority fees in micro-lamports, and calculate USD cost instantly.
 - **[EVM Wei / Gwei / ETH & Gas Cost Calculator](https://shah-limon.github.io/devcrypto-hub/tools/evm-gas-calculator.html)** (`EVM / Solidity`) — Convert Wei, Gwei, and ETH accurately and estimate EIP-1559 Ethereum, Base, and Arbitrum transaction gas costs.
 - **[DeFi Impermanent Loss & APY/APR Compounding Calculator](https://shah-limon.github.io/devcrypto-hub/tools/defi-il-calculator.html)** (`DeFi Math`) — Simulate Uniswap v2/v3 / Raydium 50-50 liquidity pool impermanent loss vs HODL and compute exact daily compounding APY.
@@ -536,6 +536,7 @@
 - **[EIP-7702 Delegation Authorization Code, Chain ID and Nonce Recovery Auditor](https://shah-limon.github.io/devcrypto-hub/tools/evm-eip-7702-delegation-authorization-code-r.html)** (`EVM`) — Paste an EIP-7702 authorization tuple and recover its signing payload, authority address, chain ID, nonce and delegation code while flagging replay, zero-address and malformed-designator risks.
 - **[EVM Deployment Bytecode Verification Diff Checker](https://shah-limon.github.io/devcrypto-hub/tools/evm-deployment-bytecode-verification-diff-ch.html)** (`EVM`) — Paste two EVM deployment bytecode strings to instantly detect differing opcode ranges, auto-strip constructor arguments, decode PUSH opcodes, and highlight constructor argument boundaries to verify contract deployments match across chains.
 - **[EIP-7702 Delegation Designator Gas Calculator & Safety Checker](https://shah-limon.github.io/devcrypto-hub/tools/evm-delegation-designator-eip7702-calculator.html)** (`EVM`) — Calculate the exact gas overhead of an EIP-7702 authorization tuple, preview delegation effects on any EOA, and validate designator safety before signing — entirely client-side.
+- **[Impermanent Loss & Fee Compensation Calculator](https://shah-limon.github.io/devcrypto-hub/tools/evm-defi-liquidity-pool-impermanent-loss-fee.html)** (`DeFi`) — Calculate impermanent loss, fee revenue, and net yield for any AMM liquidity pool position to determine if providing liquidity is profitable versus holding.
 - **[EVM CREATE2 Cross-Chain Address Collision Safety Audit](https://shah-limon.github.io/devcrypto-hub/tools/evm-create2-cross-chain-address-collision-sa.html)** (`EVM`) — Detect whether CREATE2 deployments collide with already-occupied addresses across chains and verify salt/deployer/initcode inputs before deploying.
 - **[EVM Calldata Selector Collision & Proxy Upgrade Function Clash Auditor](https://shah-limon.github.io/devcrypto-hub/tools/evm-calldata-selector-collision-proxy-upgrad.html)** (`EVM`) — Check Solidity ABI function selectors for 4-byte collisions and proxy upgrade storage/function clashes before deployment.
 - **[EVM Calldata & Function Selector Decoder (Offline, Client-Side)](https://shah-limon.github.io/devcrypto-hub/tools/evm-calldata-selector-calldata-decoder-offli.html)** (`EVM`) — Decode raw EVM transaction calldata into a 4-byte function selector and ABI-typed arguments entirely in your browser, with zero backend calls.

@@ -4,9 +4,9 @@
 
 在线站点：**https://shah-limon.github.io/devcrypto-hub/** ｜ RSS：**https://shah-limon.github.io/devcrypto-hub/feed.xml** ｜ AI 索引：**https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **651 款免费开发/链上/AI 计算器**、**837 篇实战安全与无 KYC 变现蓝图**，以及 **29 套免版权游戏音乐与音效包**。
+> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **652 款免费开发/链上/AI 计算器**、**837 篇实战安全与无 KYC 变现蓝图**，以及 **29 套免版权游戏音乐与音效包**。
 
-## 免费在线工具（已上线 651 款）
+## 免费在线工具（已上线 652 款）
 | 工具名称 | 分类 | 在线直达 |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -538,6 +538,7 @@
 | **EIP-7702 Delegation Authorization Code, Chain ID and Nonce Recovery Auditor** | `EVM` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/evm-eip-7702-delegation-authorization-code-r.html) |
 | **EVM Deployment Bytecode Verification Diff Checker** | `EVM` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/evm-deployment-bytecode-verification-diff-ch.html) |
 | **EIP-7702 Delegation Designator Gas Calculator & Safety Checker** | `EVM` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/evm-delegation-designator-eip7702-calculator.html) |
+| **Impermanent Loss & Fee Compensation Calculator** | `DeFi` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/evm-defi-liquidity-pool-impermanent-loss-fee.html) |
 | **EVM CREATE2 Cross-Chain Address Collision Safety Audit** | `EVM` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/evm-create2-cross-chain-address-collision-sa.html) |
 | **EVM Calldata Selector Collision & Proxy Upgrade Function Clash Auditor** | `EVM` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/evm-calldata-selector-collision-proxy-upgrad.html) |
 | **EVM Calldata & Function Selector Decoder (Offline, Client-Side)** | `EVM` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/evm-calldata-selector-calldata-decoder-offli.html) |
