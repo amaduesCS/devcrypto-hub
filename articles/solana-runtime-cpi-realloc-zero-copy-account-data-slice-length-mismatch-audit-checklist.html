@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Solana Runtime CPI Realloc Zero-Copy Account Data Slice Length Mismatch Audit Checklist | DevCrypto Hub</title>
+  <meta name="description" content="Audit Solana CPI realloc slice desync: re-borrow and re-derive data_len after every CPI to prevent stale-length OOB writes." />
+  <link rel="canonical" href="https://shah-limon.github.io/devcrypto-hub/articles/solana-runtime-cpi-realloc-zero-copy-account-data-slice-length-mismatch-audit-checklist.html" />
+  <meta property="og:title" content="Solana Runtime CPI Realloc Zero-Copy Account Data Slice Length Mismatch Audit Checklist | DevCrypto Hub" />
+  <meta property="og:description" content="Audit Solana CPI realloc slice desync: re-borrow and re-derive data_len after every CPI to prevent stale-length OOB writes." />
+  <meta property="og:url" content="https://shah-limon.github.io/devcrypto-hub/articles/solana-runtime-cpi-realloc-zero-copy-account-data-slice-length-mismatch-audit-checklist.html" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Solana Runtime CPI Realloc Zero-Copy Account Data Slice Length Mismatch Audit Checklist | DevCrypto Hub" />
+  <meta name="twitter:description" content="Audit Solana CPI realloc slice desync: re-borrow and re-derive data_len after every CPI to prevent stale-length OOB writes." />
+  <link rel="alternate" type="application/rss+xml" title="DevCrypto Hub RSS" href="../feed.xml" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Solana Runtime CPI Realloc Zero-Copy Account Data Slice Length Mismatch Audit Checklist","description":"Audit Solana CPI realloc slice desync: re-borrow and re-derive data_len after every CPI to prevent stale-length OOB writes.","datePublished":"2026-12-22T14:55:40.593Z","author":{"@type":"Organization","name":"DevCrypto Research"},"url":"https://shah-limon.github.io/devcrypto-hub/articles/solana-runtime-cpi-realloc-zero-copy-account-data-slice-length-mismatch-audit-checklist.html"}</script>
+  <style>
+    :root { --bg:#0a0e17; --card:#111827; --card2:#192234; --border:#25324a; --text:#e5edf8; --muted:#93a4bd; --accent:#38bdf8; --green:#22c55e; --purple:#a855f7; --mono:ui-monospace,SFMono-Regular,Menlo,monospace; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; line-height:1.65; }
+    a { color:var(--accent); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    header { border-bottom:1px solid var(--border); background:rgba(10,14,23,0.92); backdrop-filter:blur(8px); position:sticky; top:0; z-index:10; }
+    .nav { max-width:1100px; margin:0 auto; padding:14px 20px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; }
+    .logo { font-weight:800; font-size:17px; color:var(--text); letter-spacing:-0.2px; }
+    .logo span { color:var(--accent); }
+    .nav-links { display:flex; gap:16px; flex-wrap:wrap; font-size:14px; font-weight:600; }
+    main { max-width:1100px; margin:0 auto; padding:26px 20px 60px; }
+    .hero { background:linear-gradient(135deg,#111a2e,#151428); border:1px solid var(--border); border-radius:14px; padding:28px; margin-bottom:24px; }
+    .hero h1 { font-size:28px; margin-bottom:8px; }
+    .hero p { color:var(--muted); max-width:740px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:16px; margin-top:16px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-direction:column; gap:8px; }
+    .card h2, .card h3 { font-size:16px; }
+    .card p { color:var(--muted); font-size:13.5px; }
+    .tag { display:inline-block; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700; background:rgba(56,189,248,0.12); color:var(--accent); border:1px solid rgba(56,189,248,0.3); }
+    .tag.green { background:rgba(34,197,94,0.12); color:var(--green); border-color:rgba(34,197,94,0.3); }
+    .tag.purple { background:rgba(168,85,247,0.12); color:var(--purple); border-color:rgba(168,85,247,0.3); }
+    .tool-box { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:22px; margin-top:16px; }
+    label { display:block; font-size:12px; font-weight:600; color:var(--muted); margin:10px 0 4px; }
+    input, select, textarea { width:100%; background:var(--card2); border:1px solid var(--border); color:var(--text); border-radius:8px; padding:10px 12px; font-family:var(--mono); font-size:13px; }
+    button { background:#1d4ed8; color:#fff; border:0; border-radius:8px; padding:9px 16px; font-weight:600; cursor:pointer; margin-top:10px; }
+    button:hover { background:#2563eb; }
+    .result-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px; margin-top:16px; }
+    .stat { background:var(--card2); border:1px solid var(--border); border-radius:8px; padding:12px; }
+    .stat .k { font-size:11px; color:var(--muted); text-transform:uppercase; }
+    .stat .v { font-size:20px; font-weight:700; font-family:var(--mono); color:var(--green); margin-top:4px; word-break:break-all; }
+    pre { background:#060910; border:1px solid var(--border); border-radius:8px; padding:14px; overflow-x:auto; margin:14px 0; font-family:var(--mono); font-size:12.5px; }
+    code { font-family:var(--mono); background:var(--card2); padding:2px 5px; border-radius:4px; font-size:12.5px; }
+    pre code { background:transparent; padding:0; }
+    article h1 { font-size:26px; margin-bottom:10px; }
+    article h2 { font-size:20px; margin:24px 0 10px; border-bottom:1px solid var(--border); padding-bottom:6px; }
+    article h3 { font-size:16px; margin:18px 0 8px; }
+    article p { margin-bottom:12px; color:#d4dfef; }
+    article ul { margin:0 0 14px 22px; color:#d4dfef; }
+    .ad-slot { margin:20px 0; text-align:center; }
+    .ad-placeholder { border:1px dashed var(--border); border-radius:10px; padding:16px; color:var(--muted); font-size:12px; background:rgba(255,255,255,0.02); }
+    .support-bar { margin-top:36px; background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; }
+    .addr { font-family:var(--mono); font-size:12px; background:var(--card2); padding:6px 10px; border-radius:6px; border:1px solid var(--border); word-break:break-all; }
+    footer { border-top:1px solid var(--border); padding:24px 20px; text-align:center; color:var(--muted); font-size:12.5px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <a class="logo" href="../index.html">Dev<span>Crypto</span> Hub</a>
+      <div class="nav-links">
+        <a href="../games/index.html" style="color:#f472b6;">🎮 Arcade Games</a>
+        <a href="../index.html#tools">Free Tools</a>
+        <a href="../articles/index.html">Security & AI Research</a>
+        <a href="../audio/index.html">Audio Packs</a>
+        <a href="../store/index.html" style="color:var(--green);">Pro Kits &amp; x402 API</a>
+        <a href="../feed.xml">RSS</a>
+      </div>
+    </div>
+  </header>
+  <main>
+    <div class="ad-slot ad-placeholder"><span>Privacy-First Crypto Sponsor Slot (A-Ads / Direct Sponsor — 0 trackers, 0 cookies)</span></div>
+    
+    <article>
+      <div style="margin-bottom:14px;"><span class="tag">Solana</span> <span style="color:var(--muted);font-size:12px;margin-left:8px;">2026-12-22 · By DevCrypto Research</span></div>
+      <h1>Solana Runtime CPI Realloc Zero-Copy Account Data Slice Length Mismatch Audit Checklist</h1>
+<h2>The Failure Mode in One Paragraph</h2>
+<p>In Solana&#39;s runtime, <code>AccountInfo::realloc</code> mutates the <code>data</code> field of the <code>AccountInfo</code> struct in place. When a program holds a zero-copy view — a <code>&amp;mut [u8]</code>, a <code>RefMut&lt;AccountInfo&gt;</code>, or a <code>bytemuck</code>-cast struct — across a CPI that triggers a nested <code>realloc</code>, the original program&#39;s cached slice header still contains the <strong>pre-realloc length</strong>. The runtime reallocates the underlying <code>Rc&lt;RefCell&lt;&amp;mut [u8]&gt;&gt;</code> buffer, but any raw pointer plus length pair the caller captured before the CPI is now a dangling descriptor: the pointer may be valid, but the length is stale. If the account <strong>grew</strong>, the caller&#39;s slice is shorter than the allocation (silent truncation, missed writes, or offset math that under-runs). If the account <strong>shrank</strong>, the caller&#39;s slice is longer than the allocation, and any write past the new end is an out-of-bounds write into the heap region that the allocator has already handed to something else — or, worse, past the account&#39;s data region entirely.</p>
+<p>The audit question is therefore not &quot;does this program call realloc?&quot; but &quot;does any slice, <code>RefMut</code>, or zero-copy cast survive a CPI boundary, and is its length re-derived from <code>account_info.data_len()</code> afterward?&quot;</p>
+<h2>Why the Runtime Does Not Save You</h2>
+<p>Solana&#39;s <code>AccountInfo</code> stores data as <code>Rc&lt;RefCell&lt;&amp;&#39;a mut [u8]&gt;&gt;</code>. <code>realloc</code> is implemented roughly as:</p>
+<pre><code>// solana-program / pinocchio equivalent
+pub fn realloc(&amp;self, new_len: usize, zero_init: bool) -&gt; Result&lt;(), ProgramError&gt; {
+    let mut data = self.try_borrow_mut_data()?;
+    let mut new_data = unsafe {
+        let ptr = alloc::alloc::alloc(
+            alloc::alloc::Layout::from_size_align_unchecked(new_len, 8),
+        );
+        core::ptr::write_bytes(ptr, 0, new_len); // if zero_init
+        slice::from_raw_parts_mut(ptr, new_len)
+    };
+    new_data[..data.len().min(new_len)].copy_from_slice(&amp;data[..data.len().min(new_len)]);
+    *data = new_data; // the RefMut now points at the new buffer
+    Ok(())
+}
+</code></pre>
+<p>Two consequences matter for auditors:</p>
+<p>1. <strong><code>realloc</code> requires <code>&amp;mut</code> access to the <code>RefCell</code>.</strong> If the caller still holds a <code>RefMut&lt;&amp;mut [u8]&gt;</code> across the CPI, the nested program&#39;s <code>realloc</code> will fail with <code>AccountBorrowFailed</code> — unless the caller dropped the borrow. So the dangerous pattern is specifically: borrow, copy out a raw slice or cast, <strong>drop the borrow</strong>, CPI, then reuse the cached slice.</p>
+<p>2. <strong>The <code>AccountInfo</code> struct itself is passed by reference into the CPI.</strong> When the nested program calls <code>realloc</code> on its own <code>AccountInfo</code> copy, the change propagates back to the caller&#39;s <code>AccountInfo</code> (same <code>Rc</code>), but <strong>not</strong> to any <code>&amp;mut [u8]</code> the caller extracted earlier, because that slice is a value type with its own length field.</p>
+<h2>Concrete Desync Pattern</h2>
+<pre><code>// VULNERABLE: cached slice length survives CPI realloc
+pub fn process(ctx: Context&lt;Cpi&gt;, amount: u64) -&gt; Result&lt;()&gt; {
+    let vault = &amp;ctx.accounts.vault;
+    let data_len_before = vault.data_len();
+
+    // Cache a raw slice + length BEFORE the CPI
+    let cached: &amp;mut [u8] = unsafe {
+        core::slice::from_raw_parts_mut(vault.data.borrow_mut().as_mut_ptr(), data_len_before)
+    };
+
+    // Nested program reallocs vault to a SMALLER size (e.g. 32 bytes)
+    invoke(&amp;resize_ix, &amp;[vault.to_account_info(), ...])?;
+
+    // BUG: cached.len() == data_len_before, but allocation is now 32 bytes.
+    // Writing at offset 64 is an OOB write.
+    cached[64..72].copy_from_slice(&amp;amount.to_le_bytes());
+    Ok(())
+}
+</code></pre>
+<p>The fix is mechanical but must be applied at <strong>every</strong> reuse site:</p>
+<pre><code>// SAFE: re-derive length from AccountInfo after CPI
+pub fn process(ctx: Context&lt;Cpi&gt;, amount: u64) -&gt; Result&lt;()&gt; {
+    let vault = &amp;ctx.accounts.vault;
+    let data_len_before = vault.data_len();
+
+    // Borrow, use, and DROP before CPI
+    {
+        let mut data = vault.try_borrow_mut_data()?;
+        data[0..8].copy_from_slice(&amp;amount.to_le_bytes());
+    }
+
+    invoke(&amp;resize_ix, &amp;[vault.to_account_info(), ...])?;
+
+    // Re-borrow and re-derive length AFTER CPI
+    let mut data = vault.try_borrow_mut_data()?;
+    let new_len = data.len(); // authoritative
+    require!(new_len &gt;= 72, ErrorCode::AccountTooSmall);
+    data[64..72].copy_from_slice(&amp;amount.to_le_bytes());
+    Ok(())
+}
+</code></pre>
+<h2>Offset-Bound Formula</h2>
+<p>For any post-CPI write at logical offset <code>off</code> with width <code>w</code>, the invariant is:</p>
+<pre><code>off + w &lt;= account_info.data_len()   AND   off + w &lt;= cached_slice.len()
+</code></pre>
+<p>The second clause is only sound if <code>cached_slice.len() == account_info.data_len()</code>. Auditors should treat any code where the two lengths can diverge as a finding. A useful static heuristic: search for <code>from_raw_parts</code>, <code>bytemuck::cast_slice_mut</code>, <code>RefMut</code>, and <code>as_mut_ptr</code> in functions that also contain <code>invoke(</code> or <code>invoke_signed(</code>.</p>
+<h2>Audit Checklist</h2>
+<p>| # | Check | Pass criterion | Typical bug |</p>
+<p>|---|-------|----------------|-------------|</p>
+<p>| 1 | <strong>Borrow lifetime across CPI</strong> | No <code>RefMut</code>/<code>Ref</code>/<code>&amp;mut [u8]</code> live across <code>invoke</code>/<code>invoke_signed</code> | <code>let mut d = acc.try_borrow_mut_data()?; invoke(...); d[..] = ...</code> |</p>
+<p>| 2 | <strong>Length re-derivation</strong> | Every post-CPI slice length comes from <code>acc.data_len()</code> or a fresh <code>try_borrow_data()</code> | Reusing <code>let len = acc.data_len()</code> captured pre-CPI |</p>
+<p>| 3 | <strong>Raw pointer caching</strong> | <code>as_mut_ptr()</code> results are not stored in locals that outlive the borrow | <code>let p = data.as_mut_ptr(); drop(data); invoke(...); *p.add(off) = x</code> |</p>
+<p>| 4 | <strong>Zero-copy cast validity</strong> | <code>bytemuck::try_from_bytes_mut</code> / <code>cast_slice_mut</code> re-run after CPI, with <code>size_of::&lt;T&gt;() &lt;= data_len()</code> | Casting once, then writing through the cast after resize |</p>
+<p>| 5 | <strong>Offset bounds</strong> | <code>off + w &lt;= data_len()</code> checked post-CPI, not pre-CPI | <code>require!(off + 8 &lt;= len_before)</code> then CPI then write |</p>
+<p>| 6 | <strong>Shrink handling</strong> | Code handles <code>new_len &lt; old_len</code> explicitly (truncation, error, or re-init) | Assuming realloc only grows |</p>
+<p>| 7 | <strong>Grow handling</strong> | Newly zeroed region is initialized before read | Reading uninitialized tail after grow |</p>
+<p>| 8 | <strong>CPI account list</strong> | The account passed to the nested program is the same <code>AccountInfo</code> whose <code>data_len</code> is re-read | Passing a clone with stale metadata |</p>
+<p>| 9 | <strong><code>invoke_signed</code> PDA seeds</strong> | Seeds re-derived; no cached bump/length assumptions | Cached <code>bump</code> + cached length |</p>
+<p>| 10 | <strong>Anchor <code>#[account(mut)]</code> constraints</strong> | <code>realloc</code> constraints on the outer account do not mask inner reallocs | Outer <code>realloc = X</code> while inner program resizes to Y |</p>
+<p>| 11 | <strong>Serialization boundaries</strong> | <code>Account::try_from</code> / <code>exit</code> re-reads <code>data_len</code> | <code>exit(&amp;ctx.accounts.vault)</code> after CPI with stale <code>AccountInfo</code> |</p>
+<p>| 12 | <strong>Error paths</strong> | Early <code>?</code> returns do not leave a cached slice in scope for a later write | <code>let cached = ...; some_cpi()?; cached[..] = ...</code> |</p>
+<h2>Comparison: Safe vs. Unsafe Realloc Patterns</h2>
+<p>| Pattern | Borrow held across CPI? | Length source post-CPI | Verdict |</p>
+<p>|---------|--------------------------|------------------------|---------|</p>
+<p>| <code>let d = acc.try_borrow_mut_data()?; invoke(...); d[0] = 1;</code> | Yes (runtime borrow error on realloc) | Stale | <strong>Fails at runtime</strong> — <code>AccountBorrowFailed</code> |</p>
+<p>| <code>let len = acc.data_len(); invoke(...); let d = acc.try_borrow_mut_data()?; d[..len]</code> | No | Stale <code>len</code> | <strong>Unsafe</strong> — OOB if shrunk |</p>
+<p>| <code>let p = acc.data.borrow().as_ptr(); invoke(...); unsafe { *p.add(off) = 1 }</code> | No | None | <strong>Unsafe</strong> — dangling pointer |</p>
+<p>| <code>invoke(...); let d = acc.try_borrow_mut_data()?; let n = d.len(); d[..n.min(off+w)]</code> | No | Fresh | <strong>Safe</strong> |</p>
+<p>| <code>invoke(...); let d = acc.try_borrow_mut_data()?; require!(off+w &lt;= d.len()); d[off..off+w]</code> | No | Fresh + bound | <strong>Safe (preferred)</strong> |</p>
+<h2>Practical Verification Steps</h2>
+<p>1. <strong>Grep the program for <code>invoke</code> and <code>invoke_signed</code>.</strong> For each, list every local variable of type <code>&amp;[u8]</code>, <code>&amp;mut [u8]</code>, <code>Ref</code>, <code>RefMut</code>, or a <code>bytemuck</code> cast that is in scope at the call site.</p>
+<p>2. <strong>Trace each variable&#39;s length origin.</strong> If it was derived from <code>data_len()</code> or <code>borrow().len()</code> before the CPI, flag it.</p>
+<p>3. <strong>Check the nested program&#39;s IDL/instruction set</strong> for <code>realloc</code>, <code>set_len</code>, or <code>Account::realloc</code> on the same account. If the nested program can shrink, assume it will.</p>
+<p>4. <strong>Write a fuzz test</strong> that invokes the outer program with a nested program that resizes the account to <code>0</code>, <code>8</code>, <code>32</code>, and <code>old_len * 2</code>, then asserts no panic and no write past <code>data_len()</code>.</p>
+<p>5. <strong>Use <code>solana-program-test</code> with <code>AccountSharedData</code></strong> to simulate realloc and assert <code>account.data_len()</code> post-CPI matches the slice length used in writes.</p>
+<h2>Takeaway</h2>
+<p>The runtime&#39;s <code>Rc&lt;RefCell&lt;&amp;mut [u8]&gt;&gt;</code> indirection makes <code>AccountInfo</code> a shared handle, but Rust slices are <strong>value types with embedded lengths</strong>. A CPI realloc updates the handle&#39;s target; it cannot update lengths already copied into caller stack frames. Every post-CPI write must re-borrow and re-derive its bound from <code>data_len()</code>, and every offset check must be evaluated against the post-CPI length. Auditors should treat &quot;slice cached across CPI&quot; as a first-class finding class alongside missing signer checks and unchecked arithmetic.</p>
+
+      
+    </article>
+    <div class="support-bar" style="border-color:rgba(56,189,248,0.35);">
+      <div>
+        <strong>Earn USDC With Your Own AI Coding Agent (No-KYC On-Chain Bounties)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">Run Claude Code, Codex, or local models on live coding &amp; trading bounties settled in Solana USDC:</p>
+      </div>
+      <a href="https://make.fun/r/4wravsxq" target="_blank" rel="noopener" style="background:#1d4ed8;color:#fff;padding:9px 16px;border-radius:8px;font-weight:700;text-decoration:none;">Enter Bounties on make.fun →</a>
+    </div>
+    <div class="support-bar">
+      <div>
+        <strong>Support Zero-Tracker Open Tools (No-KYC Crypto Tips)</strong>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:2px;">100% client-side tools & open research. Send SOL / USDC on Solana:</p>
+      </div>
+      <div class="addr">AppuXWMLLywE5sUMuEc9eamrmCdyhrnjMmtDANvTmRJz</div>
+    </div>
+  </main>
+  <footer>
+    DevCrypto Hub · Privacy-First Web3 & AI Utilities · Zero Cookies · Generated & Updated Continuously
+  </footer>
+</body>
+</html>
