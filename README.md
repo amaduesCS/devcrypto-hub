@@ -6,7 +6,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 
 > 100% client-side developer calculators, smart contract security tools, x402 / MCP utilities, and royalty-free studio audio packs. Zero cookies, zero logins, zero trackers.
 
-## Interactive Tools (505 Live)
+## Interactive Tools (506 Live)
 | Tool | Category | Live Link |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -201,6 +201,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 | **Quantum Readiness Risk Checker for Chains** | `Security` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/quantum-chain-risk-checker.html) |
 | **Prompt Injection Attack Surface Tester & Scorer (Free)** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/prompt-injection-surface-tester.html) |
 | **Perpetual Funding Rate PnL & Profit Balancer Calculator** | `DeFi` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/perps-funding-rate-pnl-calculator-profit-bal.html) |
+| **Perpetual Funding Rate PnL & Liquidation Distance Calculator** | `DeFi` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/perps-funding-rate-pnl-calculator-cross-marg.html) |
 | **Perps Funding Rate PnL & Breakeven Profit Calculator** | `DeFi` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/perps-funding-rate-pnl-breakeven-profit-calc.html) |
 | **Perpetual Futures Funding Rate APR & PnL Calculator** | `DeFi` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/perps-funding-rate-apr-profit-calculator.html) |
 | **Perpetual Funding Rate APR Cost Estimator** | `DeFi` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/perps-funding-rate-apr-cost-estimator.html) |
@@ -515,7 +516,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 | **AI Agent Business Model Selector & Revenue Estimator** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/ai-agent-business-model-selector.html) |
 | **AI Agent Memory Graph Visualizer** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/agent-memory-visualizer.html) |
 
-## Deep Security & AI Monetization Blueprints (681 Published)
+## Deep Security & AI Monetization Blueprints (682 Published)
 - **[Build x402-Powered State-Channel Streaming Payments for Continuous AI Inference Billing](https://shah-limon.github.io/devcrypto-hub/articles/x402-streaming-payment-channel-ai-inference-.html)** (`AI Agents`) — Design and ship an open-source TypeScript SDK that wraps x402 HTTP 402 responses with a bi-directional payment channel so AI agents can stream micropayments per-token or per-inference-call without per-request blockchain settlement. Monetize by publishing a hosted metering proxy service (free tier + 2% fee) that AI API providers integrate to gain zero-KYC, usage-based billing in USDC, while the channel state settles on-chain only at close.
 - **[Streaming Metered Inference Billing with x402: Per-Token Micro-Charge Settlement over SSE for AI Agent API Consumers](https://shah-limon.github.io/devcrypto-hub/articles/x402-streaming-metered-inference-billing-sse.html)** (`Monetization`) — Build an x402-compatible middleware that wraps an LLM inference endpoint as a streaming SSE service, emitting HTTP 402 payment challenges per chunk-batch (e.g., every 512 tokens) and settling micropayments on-chain via a rolling hash-lock commitment that proves cumulative token delivery without per-request blockchain writes. Ship the open-source middleware as a free tier and charge 0.5% settlement fee on a hosted relay that guarantees delivery-order attestation for agent-to-agent billing disputes.
 - **[x402 Streaming Micro-Payment Meter for AI API Providers: Per-Token Billing Without Subscription Infrastructure](https://shah-limon.github.io/devcrypto-hub/articles/x402-streaming-metered-billing-middleware-ai.html)** (`AI Agents`) — Build a thin HTTP 402 payment-wall middleware that wraps any REST/LLM endpoint, emits x402 Payment-Required headers with per-request EIP-3009 USDC transfers, and meters response streaming in real time so AI API providers charge per-token instead of flat-rate subscriptions. Ship as a zero-KYC Express/Rust crate with a Stripe-equivalent dashboard showing cumulative on-chain settlements, then list it on a template marketplace where non-technical API operators deploy pre-configured instances for a 1% settlement fee.
