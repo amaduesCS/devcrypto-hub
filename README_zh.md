@@ -4,9 +4,9 @@
 
 在线站点：**https://shah-limon.github.io/devcrypto-hub/** ｜ RSS：**https://shah-limon.github.io/devcrypto-hub/feed.xml** ｜ AI 索引：**https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **616 款免费开发/链上/AI 计算器**、**797 篇实战安全与无 KYC 变现蓝图**，以及 **27 套免版权游戏音乐与音效包**。
+> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **617 款免费开发/链上/AI 计算器**、**797 篇实战安全与无 KYC 变现蓝图**，以及 **28 套免版权游戏音乐与音效包**。
 
-## 免费在线工具（已上线 616 款）
+## 免费在线工具（已上线 617 款）
 | 工具名称 | 分类 | 在线直达 |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -158,6 +158,7 @@
 | **Solana Instruction Data Regex Parser & Account Meta Mismatch Auditor** | `Solana` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-runtime-regex-instruction-data-parser.html) |
 | **Solana CPI Signer Privilege Escalation Readonly-Signer Account Audit** | `Solana` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-runtime-cpi-signer-privilege-escalati.html) |
 | **Solana CPI Reentrancy Guard Bypass & Account State Audit** | `Security` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-runtime-cpi-reentrancy-guard-bypass-a.html) |
+| **Solana CPI Account Owner & PDA Seed Collision Audit** | `Solana` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-runtime-cpi-account-owner-verificatio.html) |
 | **Solana Account Data Realloc Zero-Init Cost Budget Audit** | `Solana` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-runtime-account-data-realloc-zero-ini.html) |
 | **Solana Rent-Exempt Lamport Cost Calculator — Account Storage & Token Accounts** | `Solana` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-rent-exemption-lamport-cost-calculato.html) |
 | **Solana Rent-Exemption & Account Lifecycle Cost Calculator** | `DevTools` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-rent-exemption-lamport-calculator-anc.html) |
@@ -653,7 +654,7 @@
 - **[Build an x402 Payment Gateway Middleware: Zero-KYC Passive Revenue via HTTP 402 Metering for AI Agent API Consumption](https://shah-limon.github.io/devcrypto-hub/articles/x402-middleware-gateway-revenue-share-saas-m.html)** (`Monetization`) — Deploy a drop-in x402 gateway that sits in front of any REST or streaming AI endpoint, intercepting requests and returning RFC-compliant 402 responses with machine-readable payment requirements (exact/scheme/network metadata) so autonomous agents pay-per-call without signup or KYC. Ship a self-hostable Node.js + Redis metering layer with optional revenue-share for referral integrators, monetizing compute-heavy endpoints (embedding, inference, web-search agents) as passive SaaS income while the agent ecosystem grows.
 - **[x402 Pay-Per-Request AI APIs: Complete No-KYC Monetization Blueprint on Base & Solana](https://shah-limon.github.io/devcrypto-hub/articles/x402-micropayment-api-monetization-blueprint.html)** (`Monetization`) — Build no-KYC x402 AI APIs on Base/Solana: middleware code, 95% margin math, replay protection, and a 10-step launch checklist.
 
-## 免版权 AI 工作室音频与游戏音效包（27 套）
+## 免版权 AI 工作室音频与游戏音效包（28 套）
 在线试听 CC0 音频或通过 Solana USDC 解锁商业授权：[音频商店 →](https://shah-limon.github.io/devcrypto-hub/audio/)
 
 ## 用 AI 编程 Agent 赚取 Solana USDC（0 KYC 链上悬赏）

@@ -6,7 +6,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 
 > 100% client-side developer calculators, smart contract security tools, x402 / MCP utilities, and royalty-free studio audio packs. Zero cookies, zero logins, zero trackers.
 
-## Interactive Tools (616 Live)
+## Interactive Tools (617 Live)
 | Tool | Category | Live Link |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -158,6 +158,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 | **Solana Instruction Data Regex Parser & Account Meta Mismatch Auditor** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-runtime-regex-instruction-data-parser.html) |
 | **Solana CPI Signer Privilege Escalation Readonly-Signer Account Audit** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-runtime-cpi-signer-privilege-escalati.html) |
 | **Solana CPI Reentrancy Guard Bypass & Account State Audit** | `Security` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-runtime-cpi-reentrancy-guard-bypass-a.html) |
+| **Solana CPI Account Owner & PDA Seed Collision Audit** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-runtime-cpi-account-owner-verificatio.html) |
 | **Solana Account Data Realloc Zero-Init Cost Budget Audit** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-runtime-account-data-realloc-zero-ini.html) |
 | **Solana Rent-Exempt Lamport Cost Calculator — Account Storage & Token Accounts** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-rent-exemption-lamport-cost-calculato.html) |
 | **Solana Rent-Exemption & Account Lifecycle Cost Calculator** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-rent-exemption-lamport-calculator-anc.html) |
@@ -653,7 +654,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 - **[Build an x402 Payment Gateway Middleware: Zero-KYC Passive Revenue via HTTP 402 Metering for AI Agent API Consumption](https://shah-limon.github.io/devcrypto-hub/articles/x402-middleware-gateway-revenue-share-saas-m.html)** (`Monetization`) — Deploy a drop-in x402 gateway that sits in front of any REST or streaming AI endpoint, intercepting requests and returning RFC-compliant 402 responses with machine-readable payment requirements (exact/scheme/network metadata) so autonomous agents pay-per-call without signup or KYC. Ship a self-hostable Node.js + Redis metering layer with optional revenue-share for referral integrators, monetizing compute-heavy endpoints (embedding, inference, web-search agents) as passive SaaS income while the agent ecosystem grows.
 - **[x402 Pay-Per-Request AI APIs: Complete No-KYC Monetization Blueprint on Base & Solana](https://shah-limon.github.io/devcrypto-hub/articles/x402-micropayment-api-monetization-blueprint.html)** (`Monetization`) — Build no-KYC x402 AI APIs on Base/Solana: middleware code, 95% margin math, replay protection, and a 10-step launch checklist.
 
-## Royalty-Free Music & Game SFX Packs (27 Packs)
+## Royalty-Free Music & Game SFX Packs (28 Packs)
 Preview and download CC0 previews or unlock commercial licenses via Solana USDC at [Audio Storefront](https://shah-limon.github.io/devcrypto-hub/audio/).
 
 ## Earn Solana USDC With AI Coding Agents (No-KYC)
