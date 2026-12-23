@@ -4,9 +4,9 @@
 
 라이브 사이트: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah-limon.github.io/devcrypto-hub/feed.xml** | AI 인덱스: **https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% 브라우저 로컬 실행 · 로그인/쿠키 없음. **1070개 개발자 유틸리티**, **1344개 보안·AI 수익화 가이드**, **77개 로열티 프리 오디오 팩** 무료 제공.
+> 100% 브라우저 로컬 실행 · 로그인/쿠키 없음. **1071개 개발자 유틸리티**, **1344개 보안·AI 수익화 가이드**, **77개 로열티 프리 오디오 팩** 무료 제공.
 
-## 무료 온라인 도구 (1070개 라이브)
+## 무료 온라인 도구 (1071개 라이브)
 - **[Solana Lamports, SOL & Priority Fee Calculator](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html)** (`Solana`) — Convert SOL to Lamports, estimate Solana compute unit priority fees in micro-lamports, and calculate USD cost instantly.
 - **[EVM Wei / Gwei / ETH & Gas Cost Calculator](https://shah-limon.github.io/devcrypto-hub/tools/evm-gas-calculator.html)** (`EVM / Solidity`) — Convert Wei, Gwei, and ETH accurately and estimate EIP-1559 Ethereum, Base, and Arbitrum transaction gas costs.
 - **[DeFi Impermanent Loss & APY/APR Compounding Calculator](https://shah-limon.github.io/devcrypto-hub/tools/defi-il-calculator.html)** (`DeFi Math`) — Simulate Uniswap v2/v3 / Raydium 50-50 liquidity pool impermanent loss vs HODL and compute exact daily compounding APY.
@@ -518,6 +518,7 @@
 - **[MCP Server Transport & Token Budget Audit](https://shah-limon.github.io/devcrypto-hub/tools/mcp-server-stdio-sse-transport-token-budget-.html)** (`AI Agents`) — Audit a Model Context Protocol server config for stdio/SSE transport safety, tool-description token bloat, and prompt-injection-exposed tool schemas before you wire it into an agent.
 - **[MCP Server Transport & JSON-RPC Error Handling Audit Checklist](https://shah-limon.github.io/devcrypto-hub/tools/mcp-server-stdio-sse-transport-json-rpc-erro.html)** (`AI Agents`) — Audit MCP servers for stdio/SSE transport framing bugs, JSON-RPC error leakage, session hijacking, and missing capability negotiation.
 - **[MCP Server Stdio JSON-RPC Framing and Newline-DoS Audit](https://shah-limon.github.io/devcrypto-hub/tools/mcp-server-stdio-jsonrpc-framing-newline-dos.html)** (`AI Agents`) — Audit an MCP server's stdio JSON-RPC framing for newline injection, oversized line DoS, and missing Content-Length handling before deployment.
+- **[MCP Server Pay-Per-Call Revenue Calculator](https://shah-limon.github.io/devcrypto-hub/tools/mcp-server-pay-per-call-revenue-calculator.html)** (`AI Agents`) — Estimate monthly revenue from an MCP server charging per tool call via x402 or Stripe metered billing.
 - **[MCP Server Local LLM Tool Schema Token Budget & Context Window Audit](https://shah-limon.github.io/devcrypto-hub/tools/mcp-server-local-llm-tool-schema-token-budge.html)** (`AI Agents`) — Audit an MCP server's tool schemas against a local LLM's context window to detect token budget overruns, schema bloat, and tool-selection risk before deployment.
 - **[MCP Server Local LLM Tool Schema Token Budget Audit](https://shah-limon.github.io/devcrypto-hub/tools/mcp-server-local-llm-tool-schema-token-budge-vbx.html)** (`AI Agents`) — Paste an MCP server tools/list schema to estimate per-call token overhead, flag oversized descriptions, and cap context budget for local LLM agents.
 - **[MCP Server Local LLM Tool Schema & Context Budget Auditor](https://shah-limon.github.io/devcrypto-hub/tools/mcp-server-local-llm-tool-schema-context-bud.html)** (`AI Agents`) — Paste an MCP server tool manifest to audit JSON-Schema strictness, token budget, and risky tool capabilities before running it against a local LLM.
