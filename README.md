@@ -6,7 +6,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 
 > 100% client-side developer calculators, smart contract security tools, x402 / MCP utilities, and royalty-free studio audio packs. Zero cookies, zero logins, zero trackers.
 
-## Interactive Tools (1062 Live)
+## Interactive Tools (1063 Live)
 | Tool | Category | Live Link |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -787,6 +787,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 | **EVM Calldata ABI Encoder & Function Selector Collision Auditor** | `EVM` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/evm-calldata-abi-encoder-selector-collision-.html) |
 | **EVM Calldata & 4-Byte Selector Decoder** | `EVM` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/evm-calldata-4byte-selector-decoder.html) |
 | **EU Stock API Cost & Rate Limit Calculator** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/eu-stock-api-cost-calculator.html) |
+| **EU AI Act Agent Compliance Cost Calculator** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/eu-ai-act-agent-compliance-cost-calculator.html) |
 | **ERC-20 Approve Race Condition Risk Checker** | `Security` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/ethereum-erc20-approve-race-condition-front-.html) |
 | **EIP-4844 Blob Gas Fee Calculator (L1 + Blob Cost Comparator)** | `EVM` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/eth-blob-gas-fee-calculator-eip-4844-blob-ba.html) |
 | **ERC-4337 Account Abstraction Gas Cost vs EOA Comparison Simulator** | `EVM` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/eth-account-abstraction-erc4337-gas-cost-com.html) |

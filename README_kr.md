@@ -4,9 +4,9 @@
 
 라이브 사이트: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah-limon.github.io/devcrypto-hub/feed.xml** | AI 인덱스: **https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% 브라우저 로컬 실행 · 로그인/쿠키 없음. **1062개 개발자 유틸리티**, **1339개 보안·AI 수익화 가이드**, **77개 로열티 프리 오디오 팩** 무료 제공.
+> 100% 브라우저 로컬 실행 · 로그인/쿠키 없음. **1063개 개발자 유틸리티**, **1339개 보안·AI 수익화 가이드**, **77개 로열티 프리 오디오 팩** 무료 제공.
 
-## 무료 온라인 도구 (1062개 라이브)
+## 무료 온라인 도구 (1063개 라이브)
 - **[Solana Lamports, SOL & Priority Fee Calculator](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html)** (`Solana`) — Convert SOL to Lamports, estimate Solana compute unit priority fees in micro-lamports, and calculate USD cost instantly.
 - **[EVM Wei / Gwei / ETH & Gas Cost Calculator](https://shah-limon.github.io/devcrypto-hub/tools/evm-gas-calculator.html)** (`EVM / Solidity`) — Convert Wei, Gwei, and ETH accurately and estimate EIP-1559 Ethereum, Base, and Arbitrum transaction gas costs.
 - **[DeFi Impermanent Loss & APY/APR Compounding Calculator](https://shah-limon.github.io/devcrypto-hub/tools/defi-il-calculator.html)** (`DeFi Math`) — Simulate Uniswap v2/v3 / Raydium 50-50 liquidity pool impermanent loss vs HODL and compute exact daily compounding APY.
@@ -785,6 +785,7 @@
 - **[EVM Calldata ABI Encoder & Function Selector Collision Auditor](https://shah-limon.github.io/devcrypto-hub/tools/evm-calldata-abi-encoder-selector-collision-.html)** (`EVM`) — Client-side EVM calldata encoder and function selector collision auditor that packs ABI arguments, computes keccak256 selectors, and detects 4-byte selector clashes across contract ABIs.
 - **[EVM Calldata & 4-Byte Selector Decoder](https://shah-limon.github.io/devcrypto-hub/tools/evm-calldata-4byte-selector-decoder.html)** (`EVM`) — Decode Ethereum calldata and 4-byte function selectors offline using a built-in signature lookup table and ABI type parser.
 - **[EU Stock API Cost & Rate Limit Calculator](https://shah-limon.github.io/devcrypto-hub/tools/eu-stock-api-cost-calculator.html)** (`DevTools`) — Estimate API costs, rate limits, and data volume for EU stock price APIs under MiFID II free-tier constraints.
+- **[EU AI Act Agent Compliance Cost Calculator](https://shah-limon.github.io/devcrypto-hub/tools/eu-ai-act-agent-compliance-cost-calculator.html)** (`AI Agents`) — Calculate your EU AI Act compliance costs for AI agents using EU-hosted models like REAX 1.5 at $0.041/1M tokens.
 - **[ERC-20 Approve Race Condition Risk Checker](https://shah-limon.github.io/devcrypto-hub/tools/ethereum-erc20-approve-race-condition-front-.html)** (`Security`) — Analyze whether your ERC-20 token approval amount is vulnerable to the approve race condition front-running attack and calculate safe approval limits.
 - **[EIP-4844 Blob Gas Fee Calculator (L1 + Blob Cost Comparator)](https://shah-limon.github.io/devcrypto-hub/tools/eth-blob-gas-fee-calculator-eip-4844-blob-ba.html)** (`EVM`) — Calculate total transaction cost including EIP-4844 blob gas fees versus legacy calldata costs and find the breakeven point for blob-carrying transactions.
 - **[ERC-4337 Account Abstraction Gas Cost vs EOA Comparison Simulator](https://shah-limon.github.io/devcrypto-hub/tools/eth-account-abstraction-erc4337-gas-cost-com.html)** (`EVM`) — Compare real gas costs between EOA transactions and ERC-4337 UserOperation flows including bundler markup, paymaster subsidy, and verification gas overhead to optimize account abstraction deployment.
