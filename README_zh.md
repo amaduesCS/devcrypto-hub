@@ -4,9 +4,9 @@
 
 在线站点：**https://shah-limon.github.io/devcrypto-hub/** ｜ RSS：**https://shah-limon.github.io/devcrypto-hub/feed.xml** ｜ AI 索引：**https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **924 款免费开发/链上/AI 计算器**、**1237 篇实战安全与无 KYC 变现蓝图**，以及 **77 套免版权游戏音乐与音效包**。
+> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **925 款免费开发/链上/AI 计算器**、**1237 篇实战安全与无 KYC 变现蓝图**，以及 **77 套免版权游戏音乐与音效包**。
 
-## 免费在线工具（已上线 924 款）
+## 免费在线工具（已上线 925 款）
 | 工具名称 | 分类 | 在线直达 |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -281,6 +281,7 @@
 | **Solana Base58 / Hex / Byte-Array Converter & Validator** | `Solana` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-base58-hex-key-converter.html) |
 | **Solana Base58 vs Base64 Encoding Detection and Decoder** | `Solana` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-base58-base64-format-encoding-detecti.html) |
 | **Solana Base58/Base64 Account Data Encoding Decoder** | `Solana` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-base58-base64-account-data-encoding-d.html) |
+| **Post-Quantum Signature Size Checker - Compare Bitcoin/Solana Sig Schemes** | `Solana` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-antiquantum-sig-checker.html) |
 | **Solana Anchor Instruction Discriminator Calculator** | `DevTools` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-anchor-instruction-discriminator-8byt.html) |
 | **Anchor 8-Byte Instruction Discriminator Calculator** | `DevTools` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-anchor-idl-discriminator-borsh-8-byte.html) |
 | **Solana AMM Constant-Product Fee, Slippage & MEV Sandwich Profit Calculator** | `DeFi` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-amm-constant-product-fee-slippage-mev.html) |

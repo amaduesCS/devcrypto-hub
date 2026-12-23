@@ -6,7 +6,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 
 > 100% client-side developer calculators, smart contract security tools, x402 / MCP utilities, and royalty-free studio audio packs. Zero cookies, zero logins, zero trackers.
 
-## Interactive Tools (924 Live)
+## Interactive Tools (925 Live)
 | Tool | Category | Live Link |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -281,6 +281,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 | **Solana Base58 / Hex / Byte-Array Converter & Validator** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-base58-hex-key-converter.html) |
 | **Solana Base58 vs Base64 Encoding Detection and Decoder** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-base58-base64-format-encoding-detecti.html) |
 | **Solana Base58/Base64 Account Data Encoding Decoder** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-base58-base64-account-data-encoding-d.html) |
+| **Post-Quantum Signature Size Checker - Compare Bitcoin/Solana Sig Schemes** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-antiquantum-sig-checker.html) |
 | **Solana Anchor Instruction Discriminator Calculator** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-anchor-instruction-discriminator-8byt.html) |
 | **Anchor 8-Byte Instruction Discriminator Calculator** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-anchor-idl-discriminator-borsh-8-byte.html) |
 | **Solana AMM Constant-Product Fee, Slippage & MEV Sandwich Profit Calculator** | `DeFi` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-amm-constant-product-fee-slippage-mev.html) |
