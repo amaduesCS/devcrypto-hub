@@ -4,9 +4,9 @@
 
 在线站点：**https://shah-limon.github.io/devcrypto-hub/** ｜ RSS：**https://shah-limon.github.io/devcrypto-hub/feed.xml** ｜ AI 索引：**https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **1157 款免费开发/链上/AI 计算器**、**1448 篇实战安全与无 KYC 变现蓝图**，以及 **77 套免版权游戏音乐与音效包**。
+> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **1158 款免费开发/链上/AI 计算器**、**1448 篇实战安全与无 KYC 变现蓝图**，以及 **77 套免版权游戏音乐与音效包**。
 
-## 免费在线工具（已上线 1157 款）
+## 免费在线工具（已上线 1158 款）
 | 工具名称 | 分类 | 在线直达 |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -644,6 +644,7 @@
 | **Grok Build vs Cursor Cost Calculator & Migration Savings Estimator** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/grok-build-vs-cursor-cost-calculator.html) |
 | **Grok Build (Cursor Rebrand) Migration Effort & Risk Scorer** | `DevTools` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/grok-build-migration-effort-risk-scorer.html) |
 | **Grok Build vs Cursor Migration Cost & Risk Auditor** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/grok-build-migration-cost-risk-auditor.html) |
+| **Grok Build Migration Cost & Risk Auditor** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/grok-build-migration-cost-risk-auditor-v2.html) |
 | **GPU Rental vs Mining Profit Calculator** | `DeFi` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/gpu-rental-vs-mining-profit-calculator.html) |
 | **GPU Mining vs AI Rental Revenue Calculator (Per Card Model)** | `DevTools` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/gpu-mine-vs-rent-revenue-calculator.html) |
 | **GPU Mine vs Rent Arbitrage Calculator** | `DeFi` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/gpu-mine-vs-rent-arbitrage-calculator.html) |
