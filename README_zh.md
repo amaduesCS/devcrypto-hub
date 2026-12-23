@@ -4,9 +4,9 @@
 
 在线站点：**https://shah-limon.github.io/devcrypto-hub/** ｜ RSS：**https://shah-limon.github.io/devcrypto-hub/feed.xml** ｜ AI 索引：**https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **1094 款免费开发/链上/AI 计算器**、**1363 篇实战安全与无 KYC 变现蓝图**，以及 **77 套免版权游戏音乐与音效包**。
+> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **1095 款免费开发/链上/AI 计算器**、**1363 篇实战安全与无 KYC 变现蓝图**，以及 **77 套免版权游戏音乐与音效包**。
 
-## 免费在线工具（已上线 1094 款）
+## 免费在线工具（已上线 1095 款）
 | 工具名称 | 分类 | 在线直达 |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -901,6 +901,7 @@
 | **LTV Health Factor & Liquidation Distance Calculator** | `DeFi` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/defi-borrow-ltv-health-factor-liquidation-di.html) |
 | **DeFi APY Risk Checker** | `DeFi` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/defi-apy-risk-checker.html) |
 | **CVE Priority Scorer – CISA KEV + EPSS Quick Triage** | `Security` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/cve-priority-scorer.html) |
+| **Cursor Screen Annotator - Instant Screenshot Markup** | `DevTools` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/cursor-screen-annotator.html) |
 | **Tokenomics Vesting, Cliff & Unlock Schedule Simulator** | `DeFi Math` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/crypto-token-vesting-cliff-simulator.html) |
 | **Crypto Scam Detector - 本地AI检测可疑交易/消息** | `Security` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/crypto-scam-detector.html) |
 | **Crypto Portfolio Cut Optimizer - Maximize Allocation Efficiency** | `DeFi` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/crypto-cut-optimizer.html) |
