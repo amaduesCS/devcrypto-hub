@@ -6,7 +6,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 
 > 100% client-side developer calculators, smart contract security tools, x402 / MCP utilities, and royalty-free studio audio packs. Zero cookies, zero logins, zero trackers.
 
-## Interactive Tools (981 Live)
+## Interactive Tools (982 Live)
 | Tool | Category | Live Link |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -391,6 +391,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 | **Nostr Zap & Bitcoin Capital Gains Tax Estimator** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/nostr-zap-revenue-tax-estimate-bitcoin-capit.html) |
 | **Nostr Zap Revenue Projection Calculator — NIP-05 + NIP-57 Lightning Creator Earnings Estimator** | `Nostr` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/nostr-zap-revenue-projection-calculator-nip05-ni.html) |
 | **Nostr Zap Revenue Dashboard & Tax Estimate Generator** | `Nostr` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/nostr-zap-revenue-dashboard-generator.html) |
+| **Nostr Zap Revenue Calculator — Lightning Income Estimator** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/nostr-zap-revenue-calculator.html) |
 | **Nostr Zap Revenue Annualized ROI Calculator — Zero-KYC Creator Income Projection** | `Nostr` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/nostr-zap-revenue-annualized-roi-calculator.html) |
 | **Nostr Zap Receipt Verifier & LN Invoice Auditor** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/nostr-zap-receipt-verification-tool.html) |
 | **Nostr Zap & Lightning Routing Fee Estimator** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/nostr-zap-lightning-routing-fee-calculator.html) |

@@ -4,9 +4,9 @@
 
 라이브 사이트: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah-limon.github.io/devcrypto-hub/feed.xml** | AI 인덱스: **https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% 브라우저 로컬 실행 · 로그인/쿠키 없음. **981개 개발자 유틸리티**, **1267개 보안·AI 수익화 가이드**, **77개 로열티 프리 오디오 팩** 무료 제공.
+> 100% 브라우저 로컬 실행 · 로그인/쿠키 없음. **982개 개발자 유틸리티**, **1267개 보안·AI 수익화 가이드**, **77개 로열티 프리 오디오 팩** 무료 제공.
 
-## 무료 온라인 도구 (981개 라이브)
+## 무료 온라인 도구 (982개 라이브)
 - **[Solana Lamports, SOL & Priority Fee Calculator](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html)** (`Solana`) — Convert SOL to Lamports, estimate Solana compute unit priority fees in micro-lamports, and calculate USD cost instantly.
 - **[EVM Wei / Gwei / ETH & Gas Cost Calculator](https://shah-limon.github.io/devcrypto-hub/tools/evm-gas-calculator.html)** (`EVM / Solidity`) — Convert Wei, Gwei, and ETH accurately and estimate EIP-1559 Ethereum, Base, and Arbitrum transaction gas costs.
 - **[DeFi Impermanent Loss & APY/APR Compounding Calculator](https://shah-limon.github.io/devcrypto-hub/tools/defi-il-calculator.html)** (`DeFi Math`) — Simulate Uniswap v2/v3 / Raydium 50-50 liquidity pool impermanent loss vs HODL and compute exact daily compounding APY.
@@ -389,6 +389,7 @@
 - **[Nostr Zap & Bitcoin Capital Gains Tax Estimator](https://shah-limon.github.io/devcrypto-hub/tools/nostr-zap-revenue-tax-estimate-bitcoin-capit.html)** (`DevTools`) — Estimate taxable Bitcoin capital gains from Nostr zap income across the year using real block-time BTC/USD prices and calculate your after-tax creator earnings client-side.
 - **[Nostr Zap Revenue Projection Calculator — NIP-05 + NIP-57 Lightning Creator Earnings Estimator](https://shah-limon.github.io/devcrypto-hub/tools/nostr-zap-revenue-projection-calculator-nip05-ni.html)** (`Nostr`) — Estimate monthly Nostr zap revenue: input your NIP-05 identifier, average daily zaps, average sat amount, and relay count to project monthly/annual earnings after Lightning routing fees — with LNURL+at saturation curve overlay.
 - **[Nostr Zap Revenue Dashboard & Tax Estimate Generator](https://shah-limon.github.io/devcrypto-hub/tools/nostr-zap-revenue-dashboard-generator.html)** (`Nostr`) — Paste your Nostr pubkey to fetch zap receipts from public relays, auto-generate a revenue dashboard with sats/USD conversion, monthly breakdown, and estimated tax liability.
+- **[Nostr Zap Revenue Calculator — Lightning Income Estimator](https://shah-limon.github.io/devcrypto-hub/tools/nostr-zap-revenue-calculator.html)** (`Solana`) — Calculate expected sats revenue from Nostr zaps given follower count, zap rate, and average zap size.
 - **[Nostr Zap Revenue Annualized ROI Calculator — Zero-KYC Creator Income Projection](https://shah-limon.github.io/devcrypto-hub/tools/nostr-zap-revenue-annualized-roi-calculator.html)** (`Nostr`) — Project annualized ROI from Nostr Lightning zaps based on follower count, posting frequency, and historical zap rates — with BTC price sensitivity analysis.
 - **[Nostr Zap Receipt Verifier & LN Invoice Auditor](https://shah-limon.github.io/devcrypto-hub/tools/nostr-zap-receipt-verification-tool.html)** (`DevTools`) — Verify Nostr zap receipts client-side by decoding NIP-57 zap request events, checking Lightning invoice validity, and confirmingLNURL bolt11 payment hashes — entirely in the browser with no backend.
 - **[Nostr Zap & Lightning Routing Fee Estimator](https://shah-limon.github.io/devcrypto-hub/tools/nostr-zap-lightning-routing-fee-calculator.html)** (`DevTools`) — Estimate Lightning routing fees and effective Nostr zap amounts before sending zaps, accounting for CLTV expiry, multi-hop fees, and receiver sats-vs-dust limits.
