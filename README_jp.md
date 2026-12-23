@@ -4,9 +4,9 @@
 
 ライブサイト: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah-limon.github.io/devcrypto-hub/feed.xml** | AIインデックス: **https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% ブラウザ完結・登録不要・Cookieゼロ。**1133 個の開発者ツール**、**1422 本のセキュリティ・AI収益化ガイド**、**77 セットのロイヤリティフリー音源**を無料公開中。
+> 100% ブラウザ完結・登録不要・Cookieゼロ。**1134 個の開発者ツール**、**1422 本のセキュリティ・AI収益化ガイド**、**77 セットのロイヤリティフリー音源**を無料公開中。
 
-## インタラクティブツール一覧 (1133)
+## インタラクティブツール一覧 (1134)
 - **[Solana Lamports, SOL & Priority Fee Calculator](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html)** (`Solana`) — Convert SOL to Lamports, estimate Solana compute unit priority fees in micro-lamports, and calculate USD cost instantly.
 - **[EVM Wei / Gwei / ETH & Gas Cost Calculator](https://shah-limon.github.io/devcrypto-hub/tools/evm-gas-calculator.html)** (`EVM / Solidity`) — Convert Wei, Gwei, and ETH accurately and estimate EIP-1559 Ethereum, Base, and Arbitrum transaction gas costs.
 - **[DeFi Impermanent Loss & APY/APR Compounding Calculator](https://shah-limon.github.io/devcrypto-hub/tools/defi-il-calculator.html)** (`DeFi Math`) — Simulate Uniswap v2/v3 / Raydium 50-50 liquidity pool impermanent loss vs HODL and compute exact daily compounding APY.
@@ -152,6 +152,7 @@
 - **[Three.js 3D Card Preview Generator](https://shah-limon.github.io/devcrypto-hub/tools/threejs-3d-card-preview.html)** (`DevTools`) — 输入文本/颜色参数，客户端生成可嵌入的3D卡片组件
 - **[Text to 3D Printable Model Prompt Builder](https://shah-limon.github.io/devcrypto-hub/tools/text-to-3d-print-prompt.html)** (`DevTools`) — Turn an object description into print-ready 3D generation prompts.
 - **[Terminal to MP4 Converter](https://shah-limon.github.io/devcrypto-hub/tools/terminal-to-mp4.html)** (`DevTools`) — Convert terminal session logs into shareable MP4 videos client-side.
+- **[Telegram Channel Fake-Sub Audit](https://shah-limon.github.io/devcrypto-hub/tools/telegram-fake-sub-audit.html)** (`DevTools`) — Client-side heuristic audit of Telegram channel subscriber authenticity from pasted member data.
 - **[SVG Optimizer & Minifier - Compress SVG Files Client-Side](https://shah-limon.github.io/devcrypto-hub/tools/svg-optimizer.html)** (`DevTools`) — Zero-backend SVG compression tool inspired by Hyvector launch; strip metadata, optimize paths in-browser
 - **[SVG Model Arena - AI模型SVG生成对比](https://shah-limon.github.io/devcrypto-hub/tools/svg-model-compare.html)** (`AI Agents`) — 输入prompt，并排展示多个AI模型生成的SVG结果对比
 - **[SVG Complexity Estimator - Preview LLM SVG Generation Cost](https://shah-limon.github.io/devcrypto-hub/tools/svg-complexity-estimator.html)** (`DevTools`) — Paste SVG code to estimate rendering complexity, node count, and approximate LLM token cost for generation
