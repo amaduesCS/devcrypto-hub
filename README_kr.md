@@ -4,9 +4,9 @@
 
 라이브 사이트: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah-limon.github.io/devcrypto-hub/feed.xml** | AI 인덱스: **https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% 브라우저 로컬 실행 · 로그인/쿠키 없음. **1011개 개발자 유틸리티**, **1294개 보안·AI 수익화 가이드**, **77개 로열티 프리 오디오 팩** 무료 제공.
+> 100% 브라우저 로컬 실행 · 로그인/쿠키 없음. **1012개 개발자 유틸리티**, **1294개 보안·AI 수익화 가이드**, **77개 로열티 프리 오디오 팩** 무료 제공.
 
-## 무료 온라인 도구 (1011개 라이브)
+## 무료 온라인 도구 (1012개 라이브)
 - **[Solana Lamports, SOL & Priority Fee Calculator](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html)** (`Solana`) — Convert SOL to Lamports, estimate Solana compute unit priority fees in micro-lamports, and calculate USD cost instantly.
 - **[EVM Wei / Gwei / ETH & Gas Cost Calculator](https://shah-limon.github.io/devcrypto-hub/tools/evm-gas-calculator.html)** (`EVM / Solidity`) — Convert Wei, Gwei, and ETH accurately and estimate EIP-1559 Ethereum, Base, and Arbitrum transaction gas costs.
 - **[DeFi Impermanent Loss & APY/APR Compounding Calculator](https://shah-limon.github.io/devcrypto-hub/tools/defi-il-calculator.html)** (`DeFi Math`) — Simulate Uniswap v2/v3 / Raydium 50-50 liquidity pool impermanent loss vs HODL and compute exact daily compounding APY.
@@ -160,6 +160,7 @@
 - **[Solana Transaction Base64 Wire Format Byte-Offset Decoder](https://shah-limon.github.io/devcrypto-hub/tools/solana-transaction-base64-wire-format-byte-o.html)** (`Solana`) — Decode a Solana transaction's base64 wire bytes client-side to inspect signatures, message version, account keys, instructions, and exact byte offsets without any RPC backend.
 - **[Token-2022 Transfer Hook Allowlist Diff Audit](https://shah-limon.github.io/devcrypto-hub/tools/solana-token2022-transfer-hook-allowlist-dif.html)** (`Solana`) — Compare two Token-2022 transfer hook extra-account-metas allowlists and map PDA/authority drift before upgrading a mint.
 - **[Solana Token-2022 Transfer Fee & Fee Recipient Split Calculator](https://shah-limon.github.io/devcrypto-hub/tools/solana-token2022-transfer-fee-split-calculat.html)** (`DeFi`) — Calculate exact token amounts received after Token-2022 transfer fees with fee recipient splits, burn distributions, and net output formulas in real time.
+- **[Solana Token-2022 Transfer Fee Revenue Split Calculator](https://shah-limon.github.io/devcrypto-hub/tools/solana-token2022-transfer-fee-revenue-split-calc.html)** (`Solana`) — Model revenue splits from Token-2022 transfer fees across multiple recipients and calculate net creator earnings.
 - **[Token-2022 Transfer Fee Net Amount Calculator & Audit](https://shah-limon.github.io/devcrypto-hub/tools/solana-token2022-transfer-fee-net-amount-cal.html)** (`Solana`) — Compute exact Token-2022 transfer fee withheld and net received amounts for any mint and amount, and audit config risks like maximum fee caps and transfer-hook interactions.
 - **[Token-2022 Transfer Fee Decimal Precision Calculator](https://shah-limon.github.io/devcrypto-hub/tools/solana-token2022-transfer-fee-decimal-precis.html)** (`Solana`) — Calculate exact post-fee token amounts for Solana Token-2022 transfer fees, preventing dust losses and rounding errors across arbitrary decimal precisions.
 - **[Token-2022 Transfer Fee Net Amount Calculator & Extension Audit](https://shah-limon.github.io/devcrypto-hub/tools/solana-token2022-transfer-fee-calculate-net-.html)** (`Solana`) — Compute exact Token-2022 transfer fee net received, fee withheld, and rounding for any amount and basis-point rate, and audit which Token-2022 extensions a mint enables before you send.
