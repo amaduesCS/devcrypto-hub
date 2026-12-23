@@ -4,9 +4,9 @@
 
 在线站点：**https://shah-limon.github.io/devcrypto-hub/** ｜ RSS：**https://shah-limon.github.io/devcrypto-hub/feed.xml** ｜ AI 索引：**https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **1020 款免费开发/链上/AI 计算器**、**1302 篇实战安全与无 KYC 变现蓝图**，以及 **77 套免版权游戏音乐与音效包**。
+> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **1021 款免费开发/链上/AI 计算器**、**1302 篇实战安全与无 KYC 变现蓝图**，以及 **77 套免版权游戏音乐与音效包**。
 
-## 免费在线工具（已上线 1020 款）
+## 免费在线工具（已上线 1021 款）
 | 工具名称 | 分类 | 在线直达 |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -909,6 +909,7 @@
 | **AI Skill Marketplace Fee & Payout Comparator** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/ai-skill-marketplace-fee-comparator.html) |
 | **AI Skill Marketplace Fee Comparator & Profit Calculator** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/ai-skill-marketplace-fee-comparator-v2.html) |
 | **AI Skill Malware Scanner** | `Security` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/ai-skill-malware-scanner.html) |
+| **AI Skill Marketplace Listing SEO Audit Generator** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/ai-skill-listing-seo-audit-generator.html) |
 | **AI Search Free-Tier Quota Arbitrage Calculator** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/ai-search-free-tier-quota-arbitrage-calculator.html) |
 | **AI Search Free-Tier Quota Arbitrage Calculator (Keenable, Tavily, Brave, Serper)** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/ai-search-free-tier-quota-arbitrage-calculator-v.html) |
 | **AI Search API Free-Tier Quota Optimizer & Router Config Generator** | `DevTools` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/ai-search-api-free-tier-quota-optimizer.html) |
