@@ -4,9 +4,9 @@
 
 在线站点：**https://shah-limon.github.io/devcrypto-hub/** ｜ RSS：**https://shah-limon.github.io/devcrypto-hub/feed.xml** ｜ AI 索引：**https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **1060 款免费开发/链上/AI 计算器**、**1337 篇实战安全与无 KYC 变现蓝图**，以及 **77 套免版权游戏音乐与音效包**。
+> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **1061 款免费开发/链上/AI 计算器**、**1337 篇实战安全与无 KYC 变现蓝图**，以及 **77 套免版权游戏音乐与音效包**。
 
-## 免费在线工具（已上线 1060 款）
+## 免费在线工具（已上线 1061 款）
 | 工具名称 | 分类 | 在线直达 |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -920,6 +920,7 @@
 | **Audit Finding → GitHub Issue Auto-Publisher** | `Security` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/audit-finding-to-github-issue-auto-publisher.html) |
 | **BS.1770-4 Loudness & True Peak Checker** | `DevTools` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/audio-loudness-checker.html) |
 | **反重力加密货币价格预测器** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/antigravity-price-predictor.html) |
+| **AnimCut Clone: Browser Explainer Video Maker** | `DevTools` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/animcut-clone.html) |
 | **Anchor IDL to TypeScript Client Generator** | `Solana` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/anchor-idl-to-typescript-client-generator.html) |
 | **Anchor IDL 8-Byte Discriminator & CPI Cross-Program Serialization Mismatch Checker** | `DevTools` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/anchor-idl-discriminator-8-byte-prefix-cpi-c.html) |
 | **AIRC-20 Mint Prompt Generator & Cost Estimator** | `Solana` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/airc20-mint-prompt-generator.html) |
