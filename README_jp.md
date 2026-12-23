@@ -4,9 +4,9 @@
 
 ライブサイト: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah-limon.github.io/devcrypto-hub/feed.xml** | AIインデックス: **https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% ブラウザ完結・登録不要・Cookieゼロ。**1001 個の開発者ツール**、**1282 本のセキュリティ・AI収益化ガイド**、**77 セットのロイヤリティフリー音源**を無料公開中。
+> 100% ブラウザ完結・登録不要・Cookieゼロ。**1002 個の開発者ツール**、**1282 本のセキュリティ・AI収益化ガイド**、**77 セットのロイヤリティフリー音源**を無料公開中。
 
-## インタラクティブツール一覧 (1001)
+## インタラクティブツール一覧 (1002)
 - **[Solana Lamports, SOL & Priority Fee Calculator](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html)** (`Solana`) — Convert SOL to Lamports, estimate Solana compute unit priority fees in micro-lamports, and calculate USD cost instantly.
 - **[EVM Wei / Gwei / ETH & Gas Cost Calculator](https://shah-limon.github.io/devcrypto-hub/tools/evm-gas-calculator.html)** (`EVM / Solidity`) — Convert Wei, Gwei, and ETH accurately and estimate EIP-1559 Ethereum, Base, and Arbitrum transaction gas costs.
 - **[DeFi Impermanent Loss & APY/APR Compounding Calculator](https://shah-limon.github.io/devcrypto-hub/tools/defi-il-calculator.html)** (`DeFi Math`) — Simulate Uniswap v2/v3 / Raydium 50-50 liquidity pool impermanent loss vs HODL and compute exact daily compounding APY.
@@ -864,6 +864,7 @@
 - **[Smartest Chess Country - No-Login Country Chess Ranking](https://shah-limon.github.io/devcrypto-hub/tools/chess-country-rank.html)** (`DevTools`) — Play instant chess puzzles ranked by country — viral no-login gamification pattern we can adapt for crypto trivia or DeFi knowledge battles.
 - **[Local Chat Archive Viewer - Telegram/ChatGPT/Claude Export Parser](https://shah-limon.github.io/devcrypto-hub/tools/chat-archive-viewer.html)** (`DevTools`) — 纯前端解析Telegram/ChatGPT/Claude/Gemini聊天导出JSON，本地渲染时间线，零后端零上传
 - **[Captcha Complexity Score Estimator](https://shah-limon.github.io/devcrypto-hub/tools/captcha-bypass-score.html)** (`AI Agents`) — Estimate captcha difficulty and suggest bypass strategy for web scraping pipelines
+- **[Bug Root Cause Analyzer](https://shah-limon.github.io/devcrypto-hub/tools/bug-root-cause-analyzer.html)** (`DevTools`) — Client-side tool that analyzes error logs and suggests root causes using pattern matching.
 - **[Browser ARM64 Sandbox — Run ARM Binaries in WebAssembly](https://shah-limon.github.io/devcrypto-hub/tools/browser-arm64-sandbox.html)** (`DevTools`) — Client-side ARM64 emulator demo inspired by TinyARM; upload binary, see output in browser without server
 - **[GitHub Bounty EV/Hour Calculator — Filter Funded Issues by Real Payout](https://shah-limon.github.io/devcrypto-hub/tools/bounty-ev-hour-calculator-live.html)** (`AI Agents`) — Paste any GitHub issue URL to auto-extract bounty amount, estimate effort from issue complexity keywords, and rank by $/hr — filters out unfunded issues instantly.
 - **[Bitcoin PSBT Multisig Step-by-Step Construction & Co-Signer Flow Visualizer](https://shah-limon.github.io/devcrypto-hub/tools/bitcoin-psbt-multisig-construction-co-signer.html)** (`DevTools`) — Visually construct, validate, and debug Bitcoin PSBT (BIP-174) multisig wallets step-by-step, showing exactly how each co-signer adds signatures and how to verify final transaction validity without trusting any server.
