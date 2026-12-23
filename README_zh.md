@@ -4,9 +4,9 @@
 
 在线站点：**https://shah-limon.github.io/devcrypto-hub/** ｜ RSS：**https://shah-limon.github.io/devcrypto-hub/feed.xml** ｜ AI 索引：**https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **1151 款免费开发/链上/AI 计算器**、**1439 篇实战安全与无 KYC 变现蓝图**，以及 **77 套免版权游戏音乐与音效包**。
+> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **1152 款免费开发/链上/AI 计算器**、**1439 篇实战安全与无 KYC 变现蓝图**，以及 **77 套免版权游戏音乐与音效包**。
 
-## 免费在线工具（已上线 1151 款）
+## 免费在线工具（已上线 1152 款）
 | 工具名称 | 分类 | 在线直达 |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -629,6 +629,7 @@
 | **Judge.pics - 图片对比投票工具** | `DevTools` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/judge-pics-voting.html) |
 | **JSON to TypeScript Interface & Zod Schema Generator** | `DevTools` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/json-schema-typescript-converter.html) |
 | **Web iperf3 TUI** | `DevTools` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/iperf3-tui-web.html) |
+| **IP Quality Checker - Residential vs Datacenter** | `DevTools` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/ip-quality-checker.html) |
 | **iOS HTTPS 流量篡改自检工具** | `Security` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/ios-https-tamper-check.html) |
 | **InfiniteGPU LLM Split Calculator** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/infinitegpu-split-calculator.html) |
 | **Inferrax 95B MoE VRAM & Throughput Calculator** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/inferrax-moe-vram-throughput-calculator.html) |

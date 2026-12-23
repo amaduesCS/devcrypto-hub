@@ -4,9 +4,9 @@
 
 ライブサイト: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah-limon.github.io/devcrypto-hub/feed.xml** | AIインデックス: **https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% ブラウザ完結・登録不要・Cookieゼロ。**1151 個の開発者ツール**、**1439 本のセキュリティ・AI収益化ガイド**、**77 セットのロイヤリティフリー音源**を無料公開中。
+> 100% ブラウザ完結・登録不要・Cookieゼロ。**1152 個の開発者ツール**、**1439 本のセキュリティ・AI収益化ガイド**、**77 セットのロイヤリティフリー音源**を無料公開中。
 
-## インタラクティブツール一覧 (1151)
+## インタラクティブツール一覧 (1152)
 - **[Solana Lamports, SOL & Priority Fee Calculator](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html)** (`Solana`) — Convert SOL to Lamports, estimate Solana compute unit priority fees in micro-lamports, and calculate USD cost instantly.
 - **[EVM Wei / Gwei / ETH & Gas Cost Calculator](https://shah-limon.github.io/devcrypto-hub/tools/evm-gas-calculator.html)** (`EVM / Solidity`) — Convert Wei, Gwei, and ETH accurately and estimate EIP-1559 Ethereum, Base, and Arbitrum transaction gas costs.
 - **[DeFi Impermanent Loss & APY/APR Compounding Calculator](https://shah-limon.github.io/devcrypto-hub/tools/defi-il-calculator.html)** (`DeFi Math`) — Simulate Uniswap v2/v3 / Raydium 50-50 liquidity pool impermanent loss vs HODL and compute exact daily compounding APY.
@@ -627,6 +627,7 @@
 - **[Judge.pics - 图片对比投票工具](https://shah-limon.github.io/devcrypto-hub/tools/judge-pics-voting.html)** (`DevTools`) — 上传两张图片，生成投票链接，收集并展示投票结果。
 - **[JSON to TypeScript Interface & Zod Schema Generator](https://shah-limon.github.io/devcrypto-hub/tools/json-schema-typescript-converter.html)** (`DevTools`) — Paste any JSON API response to generate strict TypeScript interfaces and Zod validation schemas instantly offline.
 - **[Web iperf3 TUI](https://shah-limon.github.io/devcrypto-hub/tools/iperf3-tui-web.html)** (`DevTools`) — Browser-based iperf3 speed test interface with server selection and real-time results.
+- **[IP Quality Checker - Residential vs Datacenter](https://shah-limon.github.io/devcrypto-hub/tools/ip-quality-checker.html)** (`DevTools`) — Score whether a VPS IP looks residential for AI account pools.
 - **[iOS HTTPS 流量篡改自检工具](https://shah-limon.github.io/devcrypto-hub/tools/ios-https-tamper-check.html)** (`Security`) — 检测当前网络是否存在 TLS 中间人攻击迹象，提醒更新 iOS。
 - **[InfiniteGPU LLM Split Calculator](https://shah-limon.github.io/devcrypto-hub/tools/infinitegpu-split-calculator.html)** (`AI Agents`) — Estimate sharding a large LLM across multiple local PCs by VRAM.
 - **[Inferrax 95B MoE VRAM & Throughput Calculator](https://shah-limon.github.io/devcrypto-hub/tools/inferrax-moe-vram-throughput-calculator.html)** (`AI Agents`) — Calculate exact VRAM requirements and token throughput for running 95B MoE models like Inferrax on Apple Silicon and DGX hardware.
