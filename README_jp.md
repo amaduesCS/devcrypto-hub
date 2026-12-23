@@ -4,9 +4,9 @@
 
 ライブサイト: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah-limon.github.io/devcrypto-hub/feed.xml** | AIインデックス: **https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% ブラウザ完結・登録不要・Cookieゼロ。**915 個の開発者ツール**、**1232 本のセキュリティ・AI収益化ガイド**、**77 セットのロイヤリティフリー音源**を無料公開中。
+> 100% ブラウザ完結・登録不要・Cookieゼロ。**916 個の開発者ツール**、**1232 本のセキュリティ・AI収益化ガイド**、**77 セットのロイヤリティフリー音源**を無料公開中。
 
-## インタラクティブツール一覧 (915)
+## インタラクティブツール一覧 (916)
 - **[Solana Lamports, SOL & Priority Fee Calculator](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html)** (`Solana`) — Convert SOL to Lamports, estimate Solana compute unit priority fees in micro-lamports, and calculate USD cost instantly.
 - **[EVM Wei / Gwei / ETH & Gas Cost Calculator](https://shah-limon.github.io/devcrypto-hub/tools/evm-gas-calculator.html)** (`EVM / Solidity`) — Convert Wei, Gwei, and ETH accurately and estimate EIP-1559 Ethereum, Base, and Arbitrum transaction gas costs.
 - **[DeFi Impermanent Loss & APY/APR Compounding Calculator](https://shah-limon.github.io/devcrypto-hub/tools/defi-il-calculator.html)** (`DeFi Math`) — Simulate Uniswap v2/v3 / Raydium 50-50 liquidity pool impermanent loss vs HODL and compute exact daily compounding APY.
@@ -850,6 +850,7 @@
 - **[AI Context Token Waste Auditor & Context Mode Savings Calculator](https://shah-limon.github.io/devcrypto-hub/tools/ai-context-token-waste-auditor.html)** (`AI Agents`) — Estimate how much context window and token budget your coding agent wastes on large files, command outputs, and web pages, and calculate savings from local-sandbox context modes.
 - **[AI Content Ops Audit Dashboard & Daily Plan Generator](https://shah-limon.github.io/devcrypto-hub/tools/ai-content-ops-audit-dashboard.html)** (`AI Agents`) — Audit your short-form content metrics, compute CTR and completion ratios, run one-variable A/B experiments, and generate a daily content plan — all client-side.
 - **[AI Content Metrics Auditor & Experiment Planner](https://shah-limon.github.io/devcrypto-hub/tools/ai-content-metrics-auditor.html)** (`AI Agents`) — Audit your AI-generated content metrics, diagnose bottlenecks, and generate a one-variable experiment plan with a client-side calculator.
+- **[AI Cloud Credit Arbitrage Calculator & Resale Profit Estimator](https://shah-limon.github.io/devcrypto-hub/tools/ai-cloud-credit-arbitrage-calculator.html)** (`AI Agents`) — Calculate potential profit from exploiting promotional AI cloud credits across multiple providers with our free arbitrage calculator.
 - **[AI Client One-Click Config Generator](https://shah-limon.github.io/devcrypto-hub/tools/ai-client-config-generator.html)** (`DevTools`) — Generate one-click config files for Claude Code, Codex, and other AI clients from a single JSON spec
 - **[AI Certification Subsidy ROI Calculator](https://shah-limon.github.io/devcrypto-hub/tools/ai-certification-subsidy-roi-calculator.html)** (`AI Agents`) — Calculate your net profit from AI certification subsidies and course costs in seconds.
 - **[AI Certification Subsidy Eligibility Calculator & Grant Matcher](https://shah-limon.github.io/devcrypto-hub/tools/ai-certification-subsidy-eligibility-calculator.html)** (`AI Agents`) — Calculate your net cost for AI certifications after government subsidies and match eligible upskilling grants in seconds—free, no signup.
