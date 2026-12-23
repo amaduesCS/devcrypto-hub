@@ -4,9 +4,9 @@
 
 라이브 사이트: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah-limon.github.io/devcrypto-hub/feed.xml** | AI 인덱스: **https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% 브라우저 로컬 실행 · 로그인/쿠키 없음. **1102개 개발자 유틸리티**, **1376개 보안·AI 수익화 가이드**, **77개 로열티 프리 오디오 팩** 무료 제공.
+> 100% 브라우저 로컬 실행 · 로그인/쿠키 없음. **1103개 개발자 유틸리티**, **1376개 보안·AI 수익화 가이드**, **77개 로열티 프리 오디오 팩** 무료 제공.
 
-## 무료 온라인 도구 (1102개 라이브)
+## 무료 온라인 도구 (1103개 라이브)
 - **[Solana Lamports, SOL & Priority Fee Calculator](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html)** (`Solana`) — Convert SOL to Lamports, estimate Solana compute unit priority fees in micro-lamports, and calculate USD cost instantly.
 - **[EVM Wei / Gwei / ETH & Gas Cost Calculator](https://shah-limon.github.io/devcrypto-hub/tools/evm-gas-calculator.html)** (`EVM / Solidity`) — Convert Wei, Gwei, and ETH accurately and estimate EIP-1559 Ethereum, Base, and Arbitrum transaction gas costs.
 - **[DeFi Impermanent Loss & APY/APR Compounding Calculator](https://shah-limon.github.io/devcrypto-hub/tools/defi-il-calculator.html)** (`DeFi Math`) — Simulate Uniswap v2/v3 / Raydium 50-50 liquidity pool impermanent loss vs HODL and compute exact daily compounding APY.
@@ -675,6 +675,7 @@
 - **[Foundry/Anchor Account Constraint Verifier](https://shah-limon.github.io/devcrypto-hub/tools/foundry-anchor-idl-account-constraint-verify.html)** (`Solana`) — Paste an Anchor IDL or Rust struct and find mismatched #[account(...)] constraints, missing signer/mut checks, and PDA seed drift before deployment.
 - **[Foundry ABI Encode/Decode Calldata Visual Inspector](https://shah-limon.github.io/devcrypto-hub/tools/foundry-abi-encode-decode-calldata-visual-in.html)** (`Security`) — Decode raw EVM calldata into readable ABI parameters and re-encode edited arguments to verify function selectors and encode/decode correctness offline.
 - **[Flash Loan Attack Simulator – DeFi Price Oracle Stress Test](https://shah-limon.github.io/devcrypto-hub/tools/flash-loan-attack-simulator.html)** (`DeFi`) — 输入池子TVN和闪电贷金额，模拟价格操纵后各合约盈亏，可视化攻击路径
+- **[FITQ2 Quantization VRAM & Fidelity Calculator](https://shah-limon.github.io/devcrypto-hub/tools/fitq2-quantization-vram-fidelity-calculator.html)** (`DevTools`) — Calculate VRAM savings and fidelity trade-offs for FITQ2 3-bit quantization vs FP16/BF16 on your local GPU.
 - **[Lossless EXIF/GPS Metadata Stripper](https://shah-limon.github.io/devcrypto-hub/tools/exif-gps-stripper.html)** (`Security`) — Remove EXIF/GPS metadata from images client-side without re-encoding.
 - **[Uniswap v3 Concentrated Liquidity Position Calculator (IL & Fee Yield)](https://shah-limon.github.io/devcrypto-hub/tools/evm-uniswap-v3-liquidity-position-il-imperma.html)** (`DeFi`) — Calculate impermanent loss, fee yield, and net returns for Uniswap v3 concentrated liquidity positions with real-time range optimization.
 - **[EVM Trace Opcode Gas Cost Analyzer](https://shah-limon.github.io/devcrypto-hub/tools/evm-trace-opcode-gas-cost-analyzer-browser.html)** (`DevTools`) — Paste any EVM geth trace to instantly break down gas spent per opcode category, find hotspots, and optimize contract execution costs — entirely in-browser.
