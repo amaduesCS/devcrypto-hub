@@ -6,7 +6,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 
 > 100% client-side developer calculators, smart contract security tools, x402 / MCP utilities, and royalty-free studio audio packs. Zero cookies, zero logins, zero trackers.
 
-## Interactive Tools (994 Live)
+## Interactive Tools (995 Live)
 | Tool | Category | Live Link |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -905,6 +905,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 | **AI Model Retirement Tracker** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/ai-model-retirement-tracker.html) |
 | **AI Model Retirement Migration Planner — GPT-5.6 Sol/Terra Sunset Tracker** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/ai-model-retirement-migration-planner.html) |
 | **AI Model Refusal Rate Comparator & Fallback Cost Calculator** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/ai-model-refusal-rate-comparator.html) |
+| **AI Model Price Comparator** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/ai-model-price-comparator.html) |
 | **AI Model Fingerprint Checker** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/ai-model-fingerprint-checker.html) |
 | **AI Model Cost-per-Task Comparator & Budget Planner** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/ai-model-cost-per-task-comparator.html) |
 | **AI Model Cost Calculator - Compare GPT/Claude/Gemini API Pricing** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/ai-model-cost-compare.html) |

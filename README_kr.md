@@ -4,9 +4,9 @@
 
 라이브 사이트: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah-limon.github.io/devcrypto-hub/feed.xml** | AI 인덱스: **https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% 브라우저 로컬 실행 · 로그인/쿠키 없음. **994개 개발자 유틸리티**, **1277개 보안·AI 수익화 가이드**, **77개 로열티 프리 오디오 팩** 무료 제공.
+> 100% 브라우저 로컬 실행 · 로그인/쿠키 없음. **995개 개발자 유틸리티**, **1277개 보안·AI 수익화 가이드**, **77개 로열티 프리 오디오 팩** 무료 제공.
 
-## 무료 온라인 도구 (994개 라이브)
+## 무료 온라인 도구 (995개 라이브)
 - **[Solana Lamports, SOL & Priority Fee Calculator](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html)** (`Solana`) — Convert SOL to Lamports, estimate Solana compute unit priority fees in micro-lamports, and calculate USD cost instantly.
 - **[EVM Wei / Gwei / ETH & Gas Cost Calculator](https://shah-limon.github.io/devcrypto-hub/tools/evm-gas-calculator.html)** (`EVM / Solidity`) — Convert Wei, Gwei, and ETH accurately and estimate EIP-1559 Ethereum, Base, and Arbitrum transaction gas costs.
 - **[DeFi Impermanent Loss & APY/APR Compounding Calculator](https://shah-limon.github.io/devcrypto-hub/tools/defi-il-calculator.html)** (`DeFi Math`) — Simulate Uniswap v2/v3 / Raydium 50-50 liquidity pool impermanent loss vs HODL and compute exact daily compounding APY.
@@ -903,6 +903,7 @@
 - **[AI Model Retirement Tracker](https://shah-limon.github.io/devcrypto-hub/tools/ai-model-retirement-tracker.html)** (`AI Agents`) — Track upcoming AI model deprecations and retirement dates to avoid broken agents.
 - **[AI Model Retirement Migration Planner — GPT-5.6 Sol/Terra Sunset Tracker](https://shah-limon.github.io/devcrypto-hub/tools/ai-model-retirement-migration-planner.html)** (`AI Agents`) — Enter your current model IDs and get a retirement-risk timeline, migration cost estimate, and fallback model recommendation for upcoming OpenAI/Anthropic deprecations (e.g., GPT-5.6 Sol/Terra retiring 2026-12-24).
 - **[AI Model Refusal Rate Comparator & Fallback Cost Calculator](https://shah-limon.github.io/devcrypto-hub/tools/ai-model-refusal-rate-comparator.html)** (`AI Agents`) — Compare refusal rates across GPT-4o, Claude, Gemini, and Llama models, simulate fallback chain costs, and find the cheapest reliable model combination for your workload.
+- **[AI Model Price Comparator](https://shah-limon.github.io/devcrypto-hub/tools/ai-model-price-comparator.html)** (`AI Agents`) — Compare pricing across AI model providers like DeepSeek, GLM, Kimi, Qwen.
 - **[AI Model Fingerprint Checker](https://shah-limon.github.io/devcrypto-hub/tools/ai-model-fingerprint-checker.html)** (`AI Agents`) — Detect if an API endpoint is secretly downgrading your LLM model by comparing response fingerprints.
 - **[AI Model Cost-per-Task Comparator & Budget Planner](https://shah-limon.github.io/devcrypto-hub/tools/ai-model-cost-per-task-comparator.html)** (`DevTools`) — Compare AI model pricing (Claude, GPT, Gemini, Kimi) by cost-per-task with your real token volumes—get exact monthly budgets, savings estimates, and model switch recommendations instantly.
 - **[AI Model Cost Calculator - Compare GPT/Claude/Gemini API Pricing](https://shah-limon.github.io/devcrypto-hub/tools/ai-model-cost-compare.html)** (`DevTools`) — 输入预估token量，实时对比各模型API调用成本，帮助选择最优性价比模型
