@@ -1,498 +1,256 @@
-/* ==================== SECTOR ZERO 2007 - ORIGINAL STORY, FILES & DATA ==================== */
+/* ==================== SECTOR ZERO 2007 - ORIGINAL BILINGUAL STORY, FILES & DATA ==================== */
 window.SZStory = (function () {
-  const DOCUMENTS = {
-    C_ORDER: {
-      id: 'C_ORDER',
-      name: '2007-07-14_接单流水.txt',
-      title: '客户接单登记表.txt - 记事本',
-      content: [
-        '============================================================',
-        '  星火数据恢复中心（锦江市星火电脑城 B区14号）',
-        '  2007年7月14日 值班接单流水 · 经手技术员：周沉',
-        '============================================================',
-        '',
-        '[#20070714-07] 16:20 | 王先生 | 40GB迈拓盘误格式化 | 已交付 ¥180',
-        '[#20070714-08] 19:45 | 锦江二中财务室 | U盘报表修复 | 已交付 ¥120',
-        '',
-        '------------------------------------------------------------',
-        '[#20070714-09] 23:08 | 匿名客户（女，黑防水雨衣，压低帽檐）',
-        '  送修介质：Seagate Barracuda ST380011A 80GB IDE（外壳严重锈蚀）',
-        '  预付费用：现金 ¥300（三张旧百元纸币，带有潮湿纸钱味）',
-        '  证件登记：无（客户拒绝出示身份证，称“只是老照片”）',
-        '  客户便签原文：',
-        '    “锦江老照相馆旧盘，零点前把误删的底片和台账恢复出来，我回来取。”',
-        '  初步检测：BIOS 报 SMART BAD SECTORS 警告，已挂载为 F: 只读镜像。',
-        '------------------------------------------------------------',
-        '',
-        '备注：店长老周今晚在家，接单后需在内网工单系统核对，',
-        '      涉及坏道抢救请使用「命令提示符」按作业规范操作。'
-      ].join('\n')
-    },
-
-    C_SOP: {
-      id: 'C_SOP',
-      name: '作业规范与CMD工具说明.txt',
-      title: '作业规范与CMD工具说明.txt - 记事本',
-      content: [
-        '============================================================',
-        '  星火数据恢复 · Windows XP 命令行工具使用手册 (2007版)',
-        '============================================================',
-        '',
-        '面对老式 IDE 硬盘（希捷/迈拓/西数）出现 SMART 坏道报警时，',
-        '禁止直接在资源管理器强行拷贝，应打开「命令提示符 (cmd.exe)」按步骤操作：',
-        '',
-        '  1. diskinfo          查看当前主机挂载的物理硬盘型号与 SMART 状态',
-        '  2. chkdsk F:         检查 F: 盘 NTFS 文件系统完整性与孤立簇',
-        '  3. scanbad F:        深度扫描被标记为“物理坏道”的隔离扇区，识别残留文件头',
-        '  4. recover <扇区号>  对指定扇区执行强行抢救提取，导出至 F:\\已恢复扇区_<号>\\',
-        '  5. dir F:            列举 F: 盘根目录与已恢复目录',
-        '  6. format F:         【危险】永久抹除 F: 盘数据（仅限客户书面申请销毁）',
-        '',
-        '特别提醒：',
-        '  某些老练的技术员会故意用磁盘工具把敏感文件写入“人工标记的坏道扇区”，',
-        '  常规扫描会直接跳过这些扇区，必须用 scanbad 与 recover 才能把文件捞出来。',
-        '  —— 隔壁老陈 2006年整理'
-      ].join('\n')
-    },
-
-    D_ARCHIVE: {
-      id: 'D_ARCHIVE',
-      name: '老客户维修档案_2005.txt',
-      title: '老客户维修档案_2005.txt - 记事本',
-      content: [
-        '============================================================',
-        '  星火电脑城 B区14号 · 2005年老客户硬件购销与维修档案',
-        '============================================================',
-        '',
-        '[档案编号：2005-0318-B14]',
-        '  客户姓名：顾明（老街建设路64号 · 锦江老照相馆）',
-        '  联系QQ：  21905319（网名：暗房老顾）',
-        '  购置配件：希捷 Barracuda 7200.7 ST380011A 80GB IDE 硬盘 × 1',
-        '  来访时间：2005年3月18日 20:55（打烊前急匆匆赶来）',
-        '',
-        '  技术员老陈手记：',
-        '    “顾明昨晚脸色白得吓人，平时买刻录盘都会聊半天摄影，这回一句话不多说，',
-        '     现金买了一块 80G 希捷盘，还特意问我：如果有人冲进店里抢硬盘、强行格式化，',
-        '     有没有办法把最要命的几份底片和录音藏进坏道里，让外行找不着？”',
-        '    “我随口教了他用扇区工具手标孤立坏道的方法。结果第二天（3月19日）',
-        '     听说建设路老照相馆就关门停业了，人都找不着。真是怪事。”'
-      ].join('\n')
-    },
-
-    D_SHUTTER: {
-      id: 'D_SHUTTER',
-      name: 'B区卷帘门应急手册.txt',
-      title: 'B区卷帘门应急手册.txt - 记事本',
-      content: [
-        '【星火电脑城 B区 夜间值班安全须知】',
-        '',
-        '1. 每晚 22:30 后，B区通道只留半盏应急灯，卷帘门须放到底并落下内部钢制防撬插销。',
-        '2. 若发现陌生人在玻璃门外徘徊、拍照或试探撬门，切勿私自开门对峙！',
-        '3. 通过桌面「门店卷帘门中控」可实时反锁内插销，并查看 B-14 门外走廊状态。',
-        '4. 遇紧急违法线索，请第一时间登录「锦江市公安局经侦/刑侦网络线索直报平台」：',
-        '   http://jubao.jinjiang-ga.gov.cn/'
-      ].join('\n')
-    },
-
-    F_SUMMARY: {
-      id: 'F_SUMMARY',
-      name: '补拍修图记录_摘要.txt',
-      title: '补拍修图记录_摘要.txt - 记事本',
-      content: [
-        '锦江老照相馆 · 特殊委托修图手记（顾明）',
-        '------------------------------------------------------------',
-        '近半年城西「福寿堂」多次高价转介“加急黑白遗照补拍”业务，',
-        '要求按老人旧生活照抠净背景、精修成12寸庄重黑白肖像，且交片极急：',
-        '',
-        '  委托单 #01 | 周建民（棉纺厂旧区） | 2004/10/11 交片 -> 10/18 报道家中煤气意外',
-        '  委托单 #02 | 李德福（建设巷平房） | 2004/11/06 交片 -> 11/13 报道楼梯失足身故',
-        '  委托单 #03 | 孙桂芳（西门外宿舍） | 2005/01/15 交片 -> 01/22 报道夜间服药过量',
-        '  委托单 #04 | 沈国安（老棉纺厂3栋402） | 2005/03/12 下单 -> 要求 03/19 交片',
-        '',
-        '我越查越发冷：前三位独居老人全部在交片后整整【七天】出事！',
-        '而今天我去送样片，四号单的沈国安大爷明明还好好活着！',
-        '我把扫描单据和原始暗部底片存进了「原始底片_补拍委托」，',
-        '完整保单往来账目已锁进「损坏扇区_加密卷」。',
-        '（加密口令用我最不会忘的那四个数字——照相馆开业日，也是挂历上红字标着的那天。）'
-      ].join('\n')
-    },
-
-    F_LEDGER: {
-      id: 'F_LEDGER',
-      name: '福寿堂黑金保单台账_2004-2005.txt',
-      title: '福寿堂黑金保单台账_2004-2005.txt [已解密] - 记事本',
-      content: [
-        '============================================================',
-        '  【高度机密 · 已解密】福寿堂“颐养意外险”异常理赔核查台账',
-        '  整理人：顾明（锦江老照相馆）   封存时间：2005-03-19 01:50',
-        '  涉案证据编号：JJ-2005-0319-FS',
-        '============================================================',
-        '',
-        '一、作案链条核查结论：',
-        '  城西「福寿堂殡葬礼仪」幕后老板周德海勾结保险黑代理，',
-        '  专挑城西无子女或子女在外省的独居老人，以“社区免费体检/养老补贴”为名，',
-        '  骗签高额人身意外伤害险（保额 ¥300,000 - ¥500,000），并将指定受益人变更为',
-        '  福寿堂关联空壳代办机构。',
-        '',
-        '  每次动手前一周，他们会提前把老人照片送到我店里加急精修黑白遗照，',
-        '  单据上用黑墨遮盖内部保单核验号。交片七日内，老人必定“居家意外身故”，',
-        '  福寿堂随即包办火化迅速销证、骗领巨额理赔款！',
-        '',
-        '二、四起关联保单明细：',
-        '  [01] 周建民 | 保单 FS-2004-1018 | 理赔 ¥320,000（已结案）',
-        '  [02] 李德福 | 保单 FS-2004-1113 | 理赔 ¥380,000（已结案，见成片库委托单#02）',
-        '  [03] 孙桂芳 | 保单 FS-2005-0122 | 理赔 ¥410,000（已结案）',
-        '  [04] 沈国安 | 业务单 No.0047    | 预计保额 ¥450,000',
-        '       *注：沈大爷对应的完整保单核验码，被福寿堂的人用墨水涂黑在',
-        '        No.0047 业务单右下角，并在 04 号 RAW 暗房底片背景幕布阴影中留有实拍！',
-        '        请务必在「图片查看器」中将曝光增益拉高至 320% 以上显影取证！',
-        '',
-        '三、紧急坏道藏匿说明（写给未来的恢复技术员）：',
-        '  楼下已经传来撬卷帘门的声音，他们发现我在查账了。',
-        '  我把最后一段录音和底片校验信息强行写进了本盘人工标记坏道：',
-        '  >>> 损坏扇区编号：0714 <<<',
-        '  请立刻打开「命令提示符」，输入  recover 0714  抢救出扇区里的文件！',
-        '  切记：绝对不要把这块硬盘交回给找上门的人，立刻向锦江公安经侦网举报！'
-      ].join('\n')
-    },
-
-    R_WARN: {
-      id: 'R_WARN',
-      name: '已删除_上任技术员交接警告.txt',
-      title: '已删除_上任技术员交接警告.txt - 记事本',
-      content: [
-        '小周：',
-        '  我离职前顺手删掉了草稿，不过还是给你留个醒：',
-        '  这半个月，城西「福寿堂」那边有人在星火电脑城打听一块 2005 年的 80G 希捷旧盘，',
-        '  说是老街那家失踪照相馆流出来的，开价两千块私下买走、不走工单。',
-        '  老陈说那帮人眼神不对劲，穿深色雨衣在 B 区走廊转过两回。',
-        '  真碰上无身份证、给现金催着半夜取盘的，千万多留个心眼！',
-        '  —— 上任技术员 小赵 2007-06-28'
-      ].join('\n')
-    },
-
-    R_FLYER: {
-      id: 'R_FLYER',
-      name: '已删除_福寿堂广告单.txt',
-      title: '已删除_福寿堂广告单.txt - 记事本',
-      content: [
-        '【锦江市福寿堂殡葬礼仪服务中心】',
-        '24小时尊享一条龙服务 · 独居长者身后事托付专家',
-        '地址：锦江区西门外大街 118 号',
-        '黄页登记主页：http://yp.jinjiang.cn/fushoutang/',
-        '（注：保洁昨晚在 B 区走廊地上扫到的传单，顺手扔进回收站了）'
-      ].join('\n')
-    }
+  const unlockState = {
+    photoShutter: false,
+    audioLast: false
   };
 
-  const PHOTOS = [
-    {
-      id: 'portrait01',
-      fileName: 'studio-portrait-01.jpg',
-      label: '委托单#02',
-      src: 'assets/photos/studio-portrait-01.jpg',
-      exif: '2004/11/06 | 锦江照相馆 委托单 #02（李德福）| 原始成片',
-      unlocked: true,
-      hasPuzzle: false
-    },
-    {
-      id: 'order04',
-      fileName: 'studio-order04-raw.jpg',
-      label: '委托单#04(RAW)',
-      src: 'assets/photos/studio-order04-raw.jpg',
-      exif: '2005/03/12 | 委托单 #04 RAW 底片 | 暗部严重欠曝（可尝试暗房曝光增益）',
-      unlocked: true,
-      hasPuzzle: true,
-      revealClueId: 'photo_order04',
-      revealText: '【暗部显影成功】右侧深色绒布幕帘后显现出一道苍白人影，手提写有「福寿堂」的白色灯笼，胸前标牌清晰露出保单核验号：FS-2005-0419！'
-    },
-    {
-      id: 'receipt0047',
-      fileName: 'fushoutang-receipt-scan.jpg',
-      label: '业务单No.0047',
-      src: 'assets/photos/fushoutang-receipt-scan.jpg',
-      exif: '2005/03/12 | 业务单 No.0047 扫描件 | 右下角核验栏被厚重黑墨涂抹',
-      unlocked: true,
-      hasPuzzle: true,
-      revealClueId: 'photo_receipt',
-      revealText: '【墨渍透视成功】提高曝光与反差后，右下角黑色墨团下透出清晰印刷与钢笔字迹：CODE: 714-FS ／ 保单核验: FS-2005-0419！'
-    },
-    {
-      id: 'desk2005',
-      fileName: 'guming-desk-2005.jpg',
-      label: '暗房工作台2005',
-      src: 'assets/photos/guming-desk-2005.jpg',
-      exif: '2005/03/19 | 顾明暗房工作台实拍 | 挂历：2005年3月19日 · 桌上留有纸牌警示',
-      unlocked: true,
-      hasPuzzle: false,
-      inspectClueId: 'photo_desk'
-    },
-    {
-      id: 'shutter0714',
-      fileName: 'shop-shutter-0714.jpg',
-      label: '坏道0714实拍',
-      src: 'assets/photos/shop-shutter-0714.jpg',
-      exif: '2007/07/14 23:04 | 坏道 0714 抢救图像 | 拍摄地：星火电脑城 B区14号门外！！',
-      unlocked: false,
-      urgent: true,
-      hasPuzzle: true,
-      revealClueId: 'photo_shutter',
-      revealText: '【毛骨悚然的倒影显影】左侧漆黑玻璃倒影中，一名身披黑色防水雨衣的连帽人影正双手举着便携数码相机紧贴你 14 号铺玻璃，在 23:04 偷拍了正在主机前值班的你！！'
-    }
+  const DOC_IDS = ['C_ORDER', 'C_SOP', 'D_ARCHIVE', 'D_SHUTTER', 'F_SUMMARY', 'F_LEDGER', 'R_WARN', 'R_FLYER'];
+
+  const PHOTO_BASE = [
+    { id: 'portrait01', fileName: 'studio-portrait-01.jpg', src: 'assets/photos/studio-portrait-01.jpg', hasPuzzle: false },
+    { id: 'order04', fileName: 'studio-order04-raw.jpg', src: 'assets/photos/studio-order04-raw.jpg', hasPuzzle: true, revealClueId: 'photo_order04' },
+    { id: 'receipt0047', fileName: 'fushoutang-receipt-scan.jpg', src: 'assets/photos/fushoutang-receipt-scan.jpg', hasPuzzle: true, revealClueId: 'photo_receipt' },
+    { id: 'desk2005', fileName: 'guming-desk-2005.jpg', src: 'assets/photos/guming-desk-2005.jpg', hasPuzzle: false, inspectClueId: 'photo_desk' },
+    { id: 'shutter0714', fileName: 'shop-shutter-0714.jpg', src: 'assets/photos/shop-shutter-0714.jpg', urgent: true, hasPuzzle: true, revealClueId: 'photo_shutter' }
   ];
 
-  const AUDIO_TRACKS = [
-    {
-      id: 'radio',
-      title: 'FM 94.0 锦江深夜雨声电台.mp3',
-      src: 'assets/audio/radio_2007_rain.mp3',
-      durationSec: 26,
-      unlocked: true,
-      cues: [
-        { t: 0, text: '【FM 94.0 锦江音乐广播 · 午夜雨声钢琴曲】2007年7月14日，锦江市气象台发布暴雨橙色预警……' },
-        { t: 10, text: '【电台提示】夜间值班的朋友请注意关好门窗，远离老旧积水路段。' },
-        { t: 19, text: '（窗外雨点敲打铁皮卷帘门，柔和的旧钢琴声在寂静的电脑城里循环回荡……）' }
-      ]
-    },
-    {
-      id: 'memo01',
-      title: 'REC_20050312_顾明工作备忘.mp3',
-      src: 'assets/audio/rec_guming_01.mp3',
-      durationSec: 28.5,
-      unlocked: true,
-      clueId: 'audio_memo01',
-      cues: [
-        { t: 0, text: '（奥林巴斯录音笔按键声……）' },
-        { t: 1.2, text: '“2005年3月12日，顾明备忘。”' },
-        { t: 4.5, text: '“今天又接到福寿堂转来的第四单加急补拍，客户姓沈。”' },
-        { t: 9.2, text: '“奇怪的是，我按单子上的地址去送样片，亲眼看见照片里那个老人好端端在阳台浇花。”' },
-        { t: 16.5, text: '“可他们已经让我把照片修成了黑白遗照，还提前写好了下周的忌日。”' },
-        { t: 21.8, text: '“前三个单子也是这样，全在交片七天后出了意外。”' }
-      ]
-    },
-    {
-      id: 'memolast',
-      title: 'REC_20050319_最后留言.mp3',
-      src: 'assets/audio/rec_guming_last.mp3',
-      durationSec: 33.4,
-      unlocked: false,
-      clueId: 'audio_memolast',
-      cues: [
-        { t: 0, text: '（暴雨声与急促的金属撬门撞击声……）' },
-        { t: 1.0, text: '“3月19日凌晨，他们发现我在查单子，楼下有人在撬照相馆的卷帘门。”' },
-        { t: 6.8, text: '“我来不及报警了，只能把四份原始底片、保单号和福寿堂的往来台账，”' },
-        { t: 12.8, text: '“强行写进这块 80G 硬盘的 0714 号坏道里，再把主目录删掉。”' },
-        { t: 18.0, text: '“密码是我照相馆开业日期 0319。”' },
-        { t: 21.6, text: '“如果以后有修电脑的人把这块盘恢复出来，千万别把盘交给找上门的陌生人，”' },
-        { t: 26.8, text: '“立刻用命令行恢复 0714 扇区，把证据传给锦江经侦！”' }
-      ]
-    }
+  const AUDIO_BASE = [
+    { id: 'radio', src: 'assets/audio/radio_2007_rain.mp3', durationSec: 26, times: [0, 10, 19] },
+    { id: 'memo01', src: 'assets/audio/rec_guming_01.mp3', durationSec: 28.5, clueId: 'audio_memo01', times: [0, 1.2, 4.5, 9.2, 16.5, 21.8] },
+    { id: 'memolast', src: 'assets/audio/rec_guming_last.mp3', durationSec: 33.4, clueId: 'audio_memolast', times: [0, 1.0, 6.8, 12.8, 18.0, 21.6, 26.8] }
   ];
 
-  const QQ_CONTACTS = {
+  const QQ_BASE = {
     dianzhang: {
       id: 'dianzhang',
-      name: '店长老周',
       uid: '38410922',
-      group: '门店与同事',
+      groupKey: 'colleagues',
       online: true,
       avatar: 'assets/avatars/dianzhang.png',
-      sig: '星火B区14号 · 诚信数据恢复十年老店',
       homeUrl: 'http://192.168.0.14/workorder/',
-      sharedFile: {
-        label: '查看今晚内部工单与物业供电状态 (192.168.0.14)',
-        action: 'ie',
-        target: 'http://192.168.0.14/workorder/'
-      },
-      history: [
-        { date: '2007-07-12 18:10', who: '店长老周', text: '小周，这周暴雨多，夜班别忘了把卷帘门放一半，防雨也防贼。' },
-        { date: '2007-07-14 21:30', who: '店长老周', text: '我先回家了，今晚如果没大单子十二点准时拉闸下班。' }
+      sharedAction: { action: 'ie', target: 'http://192.168.0.14/workorder/' },
+      historyDates: ['2007-07-12 18:10', '2007-07-14 21:30'],
+      initialMeta: [
+        { from: 'other', time: '23:09' },
+        { from: 'other', time: '23:10', linkAction: 'ie', linkTarget: 'http://192.168.0.14/workorder/' }
       ],
-      initialMsgs: [
-        { from: 'other', time: '23:09', text: '小周，还没关门吧？外面雨下疯了，刚看到内网多了一笔 ¥300 现金单？' },
-        {
-          from: 'other',
-          time: '23:10',
-          text: '记着按规矩进工单系统核对一下，客户私密文件夹别瞎翻，除非需要抢救坏道。',
-          link: { label: '打开星火内部工单系统', action: 'ie', target: 'http://192.168.0.14/workorder/' }
-        }
-      ],
-      replies: [
-        { id: 'dz_1', text: '店长，这盘是锦江老照相馆的 80G 希捷，客户连身份证都不肯给。', response: '锦江老照相馆？两年前建设路那家？不对劲啊，你问问隔壁修主板的老陈，当年老陈跟那家店老板顾明挺熟。实在觉得烫手就拉下卷帘门，别单独跟怪人纠缠！' },
-        { id: 'dz_2', text: '盘里有 SMART 坏道报警，我准备进命令行扫一下。', response: '行，记得用只读镜像扫，别手抖给格式化了。C 盘里老陈留了 CMD 作业规范，照着走稳妥。' }
+      replyMeta: [
+        { id: 'dz_1' },
+        { id: 'dz_2' }
       ]
     },
-
     laochen: {
       id: 'laochen',
-      name: '隔壁老陈_修主板',
       uid: '45109283',
-      group: '门店与同事',
+      groupKey: 'colleagues',
       online: true,
       avatar: 'assets/avatars/laochen.png',
-      sig: 'B区12号芯片级维修 · 希捷固件专修',
       homeUrl: 'http://bbs.jinjiangrx.cn/',
-      sharedFile: {
-        label: '老陈2005年维修档案记录 (D:\\门店备份\\老客户维修档案_2005.txt)',
-        action: 'notepad',
-        target: 'D_ARCHIVE'
-      },
-      history: [
-        { date: '2005-03-18 21:15', who: '隔壁老陈_修主板', text: '刚卖了块 80G 希捷给建设路照相馆老顾，这哥们今晚紧张得手都在抖。' },
-        { date: '2007-07-09 22:02', who: '隔壁老陈_修主板', text: '最近 B 区走廊老有陌生人晃悠，问我收没收到 2005 年的旧盘。' }
+      sharedAction: { action: 'notepad', target: 'D_ARCHIVE' },
+      historyDates: ['2005-03-18 21:15', '2007-07-09 22:02'],
+      initialMeta: [
+        { from: 'other', time: '23:10' }
       ],
-      initialMsgs: [
-        { from: 'other', time: '23:10', text: '小周，刚看你铺子灯还亮着，谁这么大雨天跑来送盘？' }
-      ],
-      replies: [
-        {
-          id: 'lc_1',
-          text: '老陈，刚来个穿黑雨衣的送了块「锦江老照相馆」的 80G 希捷盘！',
-          response: '卧槽？！锦江老照相馆的 80G 希捷 ST380011A？！那不是顾明 2005 年 3 月 18 号晚上在我这买的吗！他第二天人就失踪了，锦江热线论坛至今还有帖子议论这事！你快去翻 D 盘我当年记的档案，再去论坛搜搜！',
-          link: { label: '打开「锦江热线」本地论坛', action: 'ie', target: 'http://bbs.jinjiangrx.cn/' },
-          clueId: 'qq_laochen_guming'
-        },
-        {
-          id: 'lc_2',
-          text: '这块盘报坏道，怎么把藏在坏道里的东西挖出来？',
-          response: '老顾失踪前一晚专门问过我“怎么把关键文件藏进人工坏道”。你打开命令提示符，先跑 diskinfo 和 chkdsk F:，再用 scanbad F: 找出他标记的坏道扇区号，最后 recover 那个扇区号就能强行拽出来！'
-        }
+      replyMeta: [
+        { id: 'lc_1', linkAction: 'ie', linkTarget: 'http://bbs.jinjiangrx.cn/', clueId: 'qq_laochen_guming' },
+        { id: 'lc_2' }
       ]
     },
-
     baoan_li: {
       id: 'baoan_li',
-      name: '夜班保安老李',
       uid: '61904410',
-      group: '门店与同事',
+      groupKey: 'colleagues',
       online: true,
       avatar: 'assets/avatars/baoan_li.png',
-      sig: '星火物业夜班值守 · B区巡逻',
       homeUrl: 'http://192.168.0.14/workorder/',
-      sharedFile: {
-        label: '打开 B区14号 卷帘门中控与门外状态',
-        action: 'shutter',
-        target: ''
-      },
-      history: [
-        { date: '2007-07-13 23:40', who: '夜班保安老李', text: 'B区大门十一点半锁铁链，加班的师傅走南侧小门。' }
+      sharedAction: { action: 'shutter', target: '' },
+      historyDates: ['2007-07-13 23:40'],
+      initialMeta: [
+        { from: 'other', time: '23:10' }
       ],
-      initialMsgs: [
-        { from: 'other', time: '23:10', text: '小周啊，外面雨太大了，B区大通道门我都拉一半了。你一会儿弄完早点锁门，我巡完 A 区再绕过来。' }
-      ],
-      replies: [
-        { id: 'bl_1', text: '李叔，刚才来我店里送硬盘那位穿黑雨衣的老太太出大楼了吗？', response: '哎？我刚在走廊拐角瞄了一眼，没看见她出大门啊……等等，等我巡完 A 区拐回来帮你看看对面柱子后面！' },
-        { id: 'bl_2', text: '李叔，走廊监控和卷帘门这边现在正常吗？', response: '这会儿还行，不过刚雷打得凶，弱电箱跳了一下。你有事直接把内插销死锁住，别轻易拉门！' }
+      replyMeta: [
+        { id: 'bl_1' },
+        { id: 'bl_2' }
       ]
     },
-
     guming: {
       id: 'guming',
-      name: '顾明_锦江照相馆',
       uid: '21905319',
-      group: '历史客户存档',
+      groupKey: 'archive',
       online: false,
       avatar: 'assets/avatars/guming.png',
-      sig: '数码摄影人论坛ID：暗房老顾 · 建设路64号',
       homeUrl: 'http://www.dpnet2007.cn/thread-50312',
-      sharedFile: {
-        label: '访问顾明 2005 年在「数码摄影人论坛」的求助帖',
-        action: 'ie',
-        target: 'http://www.dpnet2007.cn/thread-50312'
-      },
-      history: [
-        { date: '2004-12-03 15:20', who: '顾明_锦江照相馆', text: '老陈在不在？订两桶三菱 50 片刻录盘，顺便帮我留一块 80G 希捷。' },
-        { date: '2005-03-13 02:11', who: '顾明_锦江照相馆', text: '我在数码摄影人论坛发了个修图技术帖，有些话在店里不方便讲，写进签名档了。' },
-        { date: '2005-03-18 20:40', who: '顾明_锦江照相馆', text: '我十分钟后到星火 B 区，急用一块 80G IDE 盘，别跟别人提我来过。' }
+      sharedAction: { action: 'ie', target: 'http://www.dpnet2007.cn/thread-50312' },
+      historyDates: ['2004-12-03 15:20', '2005-03-13 02:11', '2005-03-18 20:40'],
+      initialMeta: [
+        { from: 'sys', time: '2005-03-18' },
+        { from: 'other', time: '2005-03-13', linkAction: 'ie', linkTarget: 'http://www.dpnet2007.cn/thread-50312' },
+        { from: 'other', time: '2005-03-18' }
       ],
-      initialMsgs: [
-        { from: 'sys', time: '2005-03-18', text: '【系统提示】该账号自 2005年3月19日 后再未登录，当前仅可查阅本地历史会话与主页链接。' },
-        {
-          from: 'other',
-          time: '2005-03-13',
-          text: '老陈，刚在「数码摄影人论坛」发了个修图求助帖，总觉得城西福寿堂那几单不对劲。',
-          link: { label: '打开顾明的 2005 年论坛原帖', action: 'ie', target: 'http://www.dpnet2007.cn/thread-50312' }
-        },
-        { from: 'other', time: '2005-03-18', text: '今晚过来拿一块 80G 希捷盘。如果哪天我铺子突然关了，别信外面传的欠债跑路。' }
-      ],
-      replies: []
+      replyMeta: []
     }
   };
 
-  const CLUE_DEFS = [
-    { id: 'qq_laochen_guming', title: '失踪的修图师顾明', desc: '老陈证实 80G 希捷盘是锦江老照相馆老板顾明在 2005-03-18 失踪前一晚匆忙购买的。' },
-    { id: 'audio_memo01', title: '2005-03-12 语音备忘', desc: '顾明亲口录下：委托单 #04 的沈国安大爷明明还活着在阳台浇花，福寿堂却已提前订制黑白遗照并写好忌日！' },
-    { id: 'photo_desk', title: '暗房挂历与警告便签', desc: '暗房工作台照片中挂历定格在「2005年3月19日」(开业纪念日 0319)，桌上留字：别信穿雨衣来取盘的人！' },
-    { id: 'decrypt_ledger', title: '福寿堂黑金保单台账', desc: '用密码 0319 解密台账，获知福寿堂联合保险黑代理骗保害命链条及核心涉案编号 JJ-2005-0319-FS。' },
-    { id: 'photo_order04', title: '04号底片暗部显影', desc: '将 studio-order04-raw.jpg 曝光提亮至 >=320%，幕布后现出福寿堂灯笼与保单号 FS-2005-0419。' },
-    { id: 'photo_receipt', title: 'No.0047 收据墨渍透视', desc: '提亮业务单扫描件右下角黑墨，显现 CODE: 714-FS 与保单核验 FS-2005-0419。' },
-    { id: 'sector_0714', title: '抢救 0714 人工坏道', desc: '在命令提示符执行 recover 0714，成功抢救顾明最后遗言录音与 23:04 门外偷拍实照！' },
-    { id: 'audio_memolast', title: '2005-03-19 顾明最后留言', desc: '顾明临危前录下：楼下有人撬门，他将铁证藏进 0714 坏道，密码 0319，切勿交盘并立即上报锦江经侦！' },
-    { id: 'photo_shutter', title: '玻璃倒影里的黑雨衣', desc: '提亮 shop-shutter-0714.jpg 曝光，看清黑衣人 23:04 正贴着 B区14号 玻璃偷拍主机前的你！' }
+  const CLUE_IDS = [
+    'qq_laochen_guming',
+    'audio_memo01',
+    'photo_desk',
+    'decrypt_ledger',
+    'photo_order04',
+    'photo_receipt',
+    'sector_0714',
+    'audio_memolast',
+    'photo_shutter'
   ];
 
-  const ENDINGS = {
-    ENDING_01: {
-      id: 'ENDING_01',
-      badge: 'ENDING 01 / 04 · 妥协求生',
-      title: '毁盘灭迹',
-      subtitle: '2007-07-14 23:54 · 星火电脑城 B区14号',
-      isTrue: false,
-      prose: [
-        '你握着发抖的手，执行了不可逆的销毁操作——磁头在刺耳的刮擦声中彻底停转，两年前顾明拼死藏进坏道里的底片、台账与语音备忘，瞬间化作一串冰冷的零。',
-        '你把发烫的旧硬盘从卷帘门底缝推了出去。门外沉默了五秒，随后传来黑雨衣拖过湿水泥地的摩擦声。那人没有再敲门，也没有给承诺的两千块钱，只留下一地混着泥水的脚印消失在暴雨深处。',
-        '你活过了这个雨夜。但七天后，你在《锦江晚报》社会版角落看见一则两百字简讯：老棉纺厂宿舍一名独居老人“夜间意外失足身故”，由城西福寿堂代办善后。而 2005 年失踪的顾明，从此再也没有人提起过。'
-      ],
-      tip: '提示：千万不要销毁或交出硬盘！反锁卷帘门后，请通过 IE 浏览器进入「锦江市公安局经侦线索直报平台」提交从加密台账与暗部底片中获取的证据编号。'
-    },
-    ENDING_02: {
-      id: 'ENDING_02',
-      badge: 'ENDING 02 / 04 · 致命失策',
-      title: '开门交盘',
-      subtitle: '2007-07-14 23:56 · 星火电脑城 B区14号',
-      isTrue: false,
-      prose: [
-        '暴雨和撬门声压垮了你的神经。你拉起沉重的铁皮卷帘门，把那块 80GB 希捷旧硬盘递向站在暗处的人影。',
-        '帽檐下根本不是什么寻回旧照的老妇——那双带着湿冷手套的手一把攥住硬盘，另一只手顺势将沉重的铁门从外侧猛地拉落！走廊应急灯熄灭的瞬间，你在黑暗中听见一声清脆的快门响，紧凑型相机刺眼的红色对焦灯正对准你的脸。',
-        '三天后，星火电脑城 B区14号拉起封条，门口贴出“旺铺急转”的红纸。隔壁老陈在论坛发帖寻人，却始终没人知道那晚 23:56 之后你去了哪里。'
-      ],
-      tip: '提示：顾明在工作台便签与录音里反复警告“别信穿雨衣来取盘的人”。请反锁卷帘门内插销，完成取证并在「锦江公安线索直报平台」上报！'
-    },
-    ENDING_03: {
-      id: 'ENDING_03',
-      badge: 'ENDING 03 / 04 · 标准破局',
-      title: '暴雨破晓 · 紧急封存',
-      subtitle: '2007-07-15 00:08 · 星火电脑城 B区',
-      isTrue: false,
-      prose: [
-        '你死死扣住卷帘门钢制防撬插销，顶着门外令人窒息的撞击声，在零点前将台账证据编号 JJ-2005-0319-FS 上传至锦江市公安局经侦直报平台。',
-        '00:08，刺破雨幕的警笛声在星火电脑城楼下骤然响起！保安老李带着三名值班民警冲进 B 区走廊，将正持撬棍试图破门的黑衣送盘人当场按倒在地。那块 80GB 希捷旧盘作为核心物证被当场封存。',
-        '顾明失踪案由此正式重启侦查。然而由于缺少完整的暗部保单核验链与 0714 坏道原始取证闭环，福寿堂幕后主谋周德海以“员工私下违法”为由连夜销毁外围账目、侥幸脱身。暴雨虽停，但城西暗影尚未彻底散去。'
-      ],
-      tip: '真结局提示：想要将福寿堂幕后团伙一网打尽，请凑齐完整证据链——①在「图片查看器」把 04 号底片或 No.0047 收据曝光拉至 320% 以上获取保单核验码；②在「命令提示符」运行 recover 0714 抢救坏道并核对校验码 714-FS；③在公安直报平台三码齐填！'
-    },
-    ENDING_04: {
-      id: 'ENDING_04',
-      badge: 'TRUE SECRET ENDING 04 / 04 · 隐藏真结局',
-      title: '底片显影 · 尘埃落定',
-      subtitle: '2007-07-15 06:15 · 锦江市公安局经侦与刑侦联合专案组',
-      isTrue: true,
-      prose: [
-        '你在卷帘门外撬棍擦出火花的倒计时里，稳稳输入了三组铁证——加密台账编号 JJ-2005-0319-FS、经暗房曝光显影透视出的保单核验码 FS-2005-0419、以及由 0714 坏道抢救并经源代码交叉印证的校验暗号 714-FS，连同顾明两段奥林巴斯录音与 23:04 门外偷拍倒影实照一并打包上传。',
-        '00:06，警车合围星火电脑城，持撬棍的福寿堂打手在 B区14号门外束手就擒；02:30，锦江警方依据完整保单号突袭西门外大街 118 号福寿堂总店，将主谋周德海及三名涉案保险黑代理全部抓获，连夜查封了暗室里的伪造病历与意外险保单！',
-        '最令人动容的消息在清晨 06:15 传来：当年顾明拼死拖延交片、藏匿底片，意外逼退了团伙对第四位老人沈国安的下手——棉纺厂宿舍 3 栋 402 的沈大爷如今依旧安康。而专案组也在老街暗房地下夹层找到了顾明生前留下的全套纸质底片副本，两年沉冤终于昭雪。',
-        '暴雨停歇，清晨的阳光穿过电脑城沾满水珠的玻璃，照亮你那台嗡嗡运转的旧 CRT 显示器。Windows XP 的蓝天绿草壁纸重新映入眼帘——这一次，坏道里的底片，终于迎来了天亮。'
-      ],
-      tip: ''
-    }
+  const ENDING_META = {
+    ENDING_01: { id: 'ENDING_01', isTrue: false },
+    ENDING_02: { id: 'ENDING_02', isTrue: false },
+    ENDING_03: { id: 'ENDING_03', isTrue: false },
+    ENDING_04: { id: 'ENDING_04', isTrue: true }
   };
 
+  function d(lang) {
+    return window.SZI18n.dict(lang);
+  }
+
+  function getDocuments(lang) {
+    const src = d(lang).DOCUMENTS;
+    const out = {};
+    DOC_IDS.forEach(function (id) {
+      out[id] = Object.assign({ id: id }, src[id]);
+    });
+    return out;
+  }
+
+  function getPhotos(lang) {
+    const src = d(lang).PHOTOS;
+    return PHOTO_BASE.map(function (base) {
+      const loc = src[base.id] || {};
+      return Object.assign({}, base, loc, {
+        unlocked: base.id === 'shutter0714' ? unlockState.photoShutter : true
+      });
+    });
+  }
+
+  function getAudioTracks(lang) {
+    const src = d(lang).AUDIO_TRACKS;
+    return AUDIO_BASE.map(function (base) {
+      const loc = src[base.id] || { title: base.id, cues: [] };
+      const cues = base.times.map(function (t, idx) {
+        return { t: t, text: (loc.cues && loc.cues[idx]) || '' };
+      });
+      return Object.assign({}, base, {
+        title: loc.title,
+        unlocked: base.id === 'memolast' ? unlockState.audioLast : true,
+        cues: cues
+      });
+    });
+  }
+
+  function getQQContacts(lang) {
+    const src = d(lang).QQ_CONTACTS;
+    const out = {};
+    Object.keys(QQ_BASE).forEach(function (cid) {
+      const base = QQ_BASE[cid];
+      const loc = src[cid];
+      const history = base.historyDates.map(function (date, idx) {
+        const h = loc.history[idx] || {};
+        return { date: date, who: h.who || loc.name, text: h.text || '' };
+      });
+      const initialMsgs = base.initialMeta.map(function (m, idx) {
+        const lm = loc.initialMsgs[idx] || {};
+        const msg = {
+          msgKey: 'init_' + cid + '_' + idx,
+          from: m.from,
+          time: m.time,
+          text: lm.text || ''
+        };
+        if (m.linkAction) {
+          msg.link = {
+            label: lm.linkLabel || '',
+            action: m.linkAction,
+            target: m.linkTarget
+          };
+        }
+        return msg;
+      });
+      const replies = base.replyMeta.map(function (rm, idx) {
+        const lr = (loc.replies && loc.replies[idx]) || {};
+        const rep = {
+          id: rm.id,
+          text: lr.text || '',
+          response: lr.response || '',
+          clueId: rm.clueId || null
+        };
+        if (rm.linkAction) {
+          rep.link = {
+            label: lr.linkLabel || '',
+            action: rm.linkAction,
+            target: rm.linkTarget
+          };
+        }
+        return rep;
+      });
+
+      out[cid] = {
+        id: base.id,
+        uid: base.uid,
+        groupKey: base.groupKey,
+        group: loc.group,
+        name: loc.name,
+        online: base.online,
+        avatar: base.avatar,
+        sig: loc.sig,
+        homeUrl: base.homeUrl,
+        sharedFile: {
+          label: loc.sharedFileLabel,
+          action: base.sharedAction.action,
+          target: base.sharedAction.target
+        },
+        history: history,
+        initialMsgs: initialMsgs,
+        replies: replies
+      };
+    });
+    return out;
+  }
+
+  function getClueDefs(lang) {
+    const src = d(lang).CLUE_DEFS;
+    return CLUE_IDS.map(function (id) {
+      return Object.assign({ id: id }, src[id]);
+    });
+  }
+
+  function getEndings(lang) {
+    const src = d(lang).ENDINGS;
+    const out = {};
+    Object.keys(ENDING_META).forEach(function (id) {
+      out[id] = Object.assign({}, ENDING_META[id], src[id]);
+    });
+    return out;
+  }
+
+  function setRecoveredUnlocked(flag) {
+    unlockState.photoShutter = !!flag;
+    unlockState.audioLast = !!flag;
+  }
+
   return {
-    DOCUMENTS,
-    PHOTOS,
-    AUDIO_TRACKS,
-    QQ_CONTACTS,
-    CLUE_DEFS,
-    ENDINGS
+    get DOCUMENTS() { return getDocuments(); },
+    get PHOTOS() { return getPhotos(); },
+    get AUDIO_TRACKS() { return getAudioTracks(); },
+    get QQ_CONTACTS() { return getQQContacts(); },
+    get CLUE_DEFS() { return getClueDefs(); },
+    get ENDINGS() { return getEndings(); },
+    getDocuments,
+    getPhotos,
+    getAudioTracks,
+    getQQContacts,
+    getClueDefs,
+    getEndings,
+    setRecoveredUnlocked
   };
 })();

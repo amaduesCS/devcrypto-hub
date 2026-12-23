@@ -1,7 +1,5 @@
-/* ==================== SECTOR ZERO 2007 - WINDOWS XP LUNA OS RUNTIME ==================== */
+/* ==================== SECTOR ZERO 2007 - BILINGUAL WINDOWS XP LUNA OS RUNTIME ==================== */
 (function () {
-  const SAVE_KEY = 'sector_zero_2007_save_v1';
-
   const state = {
     started: false,
     act: 1,
@@ -37,6 +35,12 @@
     viewerExp: 100,
     viewerCont: 100,
     playerTrackId: 'radio',
+    playerCurSec: 0,
+    playerEnded: false,
+    notepadMode: null, // { type: 'doc', docId } | { type: 'source', pageUrl }
+    shutterLogs: [],
+    climaxReasonKey: 'reasonLedger',
+    activeEndingId: null,
     cmdHistory: [],
     cmdHistIdx: -1,
     cmdBusy: false,
@@ -45,77 +49,162 @@
     openWins: new Set(['winQQMain'])
   };
 
-  /* -------------------- DOM Helpers -------------------- */
   const $ = function (id) { return document.getElementById(id); };
+  function I() { return window.SZI18n.dict(); }
+  function t(path, fb) { return window.SZI18n.t(path, fb); }
 
+  function escapeHtml(s) {
+    return String(s || '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  /* -------------------- Initial Bilingual Logs -------------------- */
   function initQQLogs() {
-    Object.keys(window.SZStory.QQ_CONTACTS).forEach(function (cid) {
-      const c = window.SZStory.QQ_CONTACTS[cid];
-      state.qqLogs[cid] = c.initialMsgs.map(function (m) {
-        return Object.assign({}, m);
+    const contacts = window.SZStory.getQQContacts();
+    Object.keys(contacts).forEach(function (cid) {
+      const c = contacts[cid];
+      state.qqLogs[cid] = c.initialMsgs.map(function (m, idx) {
+        return {
+          kind: 'init',
+          cid: cid,
+          idx: idx,
+          from: m.from,
+          time: m.time,
+          linkAction: m.link ? m.link.action : null,
+          linkTarget: m.link ? m.link.target : null
+        };
       });
     });
   }
 
-  /* -------------------- Save / Load -------------------- */
+  function initShutterLogs() {
+    state.shutterLogs = [{ kind: 'i18n', key: 'SHUTTER_CLUES_END.logInit' }];
+  }
+
+  /* -------------------- Snapshot / Save / Load via SteamBridge -------------------- */
+  function buildStateSnapshot() {
+    return {
+      act: state.act,
+      clock: state.clock,
+      decryptedLedger: state.decryptedLedger,
+      recovered0714: state.recovered0714,
+      scanbadDone: state.scanbadDone,
+      shutterLocked: state.shutterLocked,
+      climaxTriggered: state.climaxTriggered,
+      act2Triggered: state.act2Triggered,
+      revealedOrder04: state.revealedOrder04,
+      revealedReceipt: state.revealedReceipt,
+      revealedShutter: state.revealedShutter,
+      inspectedFushoutangSource: state.inspectedFushoutangSource,
+      restoredRecycle: state.restoredRecycle.slice(),
+      clues: Object.assign({}, state.clues),
+      qqUsedReplies: Object.assign({}, state.qqUsedReplies)
+    };
+  }
+
   function saveProgress() {
-    try {
-      const payload = {
-        act: state.act,
-        clock: state.clock,
-        decryptedLedger: state.decryptedLedger,
-        recovered0714: state.recovered0714,
-        scanbadDone: state.scanbadDone,
-        shutterLocked: state.shutterLocked,
-        climaxTriggered: state.climaxTriggered,
-        act2Triggered: state.act2Triggered,
-        revealedOrder04: state.revealedOrder04,
-        revealedReceipt: state.revealedReceipt,
-        revealedShutter: state.revealedShutter,
-        inspectedFushoutangSource: state.inspectedFushoutangSource,
-        restoredRecycle: state.restoredRecycle,
-        clues: state.clues
-      };
-      localStorage.setItem(SAVE_KEY, JSON.stringify(payload));
-    } catch (_) {}
+    window.SteamBridge.saveSlot('auto', buildStateSnapshot());
+    renderSavesWindow();
+    updateTitleSaveButtons();
   }
 
-  function hasSavedProgress() {
-    try {
-      return !!localStorage.getItem(SAVE_KEY);
-    } catch (_) {
-      return false;
+  function applyStateSnapshot(p) {
+    if (!p || typeof p !== 'object') return false;
+    state.act = p.act || 1;
+    state.clock = p.clock || '23:10';
+    state.decryptedLedger = !!p.decryptedLedger;
+    state.recovered0714 = !!p.recovered0714;
+    state.scanbadDone = !!p.scanbadDone;
+    state.shutterLocked = !!p.shutterLocked;
+    state.climaxTriggered = !!p.climaxTriggered;
+    state.act2Triggered = !!p.act2Triggered;
+    state.revealedOrder04 = !!p.revealedOrder04;
+    state.revealedReceipt = !!p.revealedReceipt;
+    state.revealedShutter = !!p.revealedShutter;
+    state.inspectedFushoutangSource = !!p.inspectedFushoutangSource;
+    state.restoredRecycle = Array.isArray(p.restoredRecycle) ? p.restoredRecycle.slice() : [];
+    state.clues = p.clues && typeof p.clues === 'object' ? Object.assign({}, p.clues) : {};
+    state.qqUsedReplies = p.qqUsedReplies && typeof p.qqUsedReplies === 'object' ? Object.assign({}, p.qqUsedReplies) : {};
+
+    // Rebuild dynamic logs & UI states consistently
+    initQQLogs();
+    initShutterLogs();
+    window.SZStory.setRecoveredUnlocked(state.recovered0714);
+
+    if (state.act2Triggered) {
+      state.qqLogs.baoan_li.push({ kind: 'act2', from: 'other', time: '23:24', urgent: true });
+    }
+    if (state.climaxTriggered) {
+      state.qqLogs.baoan_li.push({ kind: 'act3', from: 'other', time: '23:44', urgent: true });
+      state.shutterLogs.push({ kind: 'alert1', reasonKey: state.climaxReasonKey || 'reasonLedger' });
+      state.shutterLogs.push({ kind: 'i18n', key: 'SHUTTER_CLUES_END.logAlert2' });
+    }
+    if (state.shutterLocked) {
+      state.shutterLogs.push({ kind: 'locked', clock: state.clock });
+    }
+
+    $('xpDesktop').classList.toggle('act3-storm', state.act >= 3);
+    setClock(state.clock);
+    if (state.scanbadDone || state.recovered0714) {
+      ensureRecoverChipVisible();
+    }
+    syncShutterUI();
+    renderQQBuddyList();
+    if (!$('winQQ').classList.contains('hidden')) {
+      renderQQMessages();
+      renderQQQuickReplies();
+    }
+    renderViewerTabs();
+    renderPlaylist();
+    renderCluesWindow();
+    renderAchievementsWindow();
+    renderSavesWindow();
+    navigateExplorer(state.expPath, true);
+    navigateIE(state.ieUrl, true);
+    return true;
+  }
+
+  function updateTitleSaveButtons() {
+    const btnCont = $('btnContinueSave');
+    if (btnCont) {
+      btnCont.classList.toggle('hidden', !window.SteamBridge.hasAnySave());
     }
   }
 
-  function loadProgress() {
-    try {
-      const raw = localStorage.getItem(SAVE_KEY);
-      if (!raw) return false;
-      const p = JSON.parse(raw);
-      Object.assign(state, p);
-      if (state.recovered0714) {
-        unlockRecoveredAssets(true);
-      }
-      if (state.act >= 3) {
-        $('xpDesktop').classList.add('act3-storm');
-      }
-      return true;
-    } catch (_) {
-      return false;
-    }
+  /* -------------------- Achievements Helper -------------------- */
+  function unlockAchievement(id) {
+    window.SteamBridge.unlockAchievement(id);
   }
+
+  window.SteamBridge.onAchievementUnlock(function (achId) {
+    renderAchievementsWindow();
+    const meta = I().ACHIEVEMENTS.list[achId];
+    if (!meta) return;
+    window.SZAudio.playSuccess();
+    showToast(
+      I().ACHIEVEMENTS.toastTitle + ': ' + meta.title,
+      meta.desc,
+      false,
+      'assets/icons/achievements.svg',
+      true
+    );
+  });
 
   /* -------------------- Toast & Clock -------------------- */
   let toastTimer = null;
-  function showToast(title, msg, isWarn) {
+  function showToast(title, msg, isWarn, customIcon, isAch) {
     $('toastTitle').textContent = title;
     $('toastMsg').textContent = msg;
-    $('toastIcon').src = isWarn ? 'assets/icons/warn-xp.svg' : 'assets/icons/info-xp.svg';
-    $('xpToast').classList.remove('hidden');
+    $('toastIcon').src = customIcon || (isWarn ? 'assets/icons/warn-xp.svg' : 'assets/icons/info-xp.svg');
+    const toast = $('xpToast');
+    toast.classList.toggle('ach-toast', !!isAch);
+    toast.classList.remove('hidden');
     clearTimeout(toastTimer);
     toastTimer = setTimeout(function () {
-      $('xpToast').classList.add('hidden');
+      toast.classList.add('hidden');
     }, 5200);
   }
 
@@ -132,10 +221,12 @@
     renderCluesWindow();
     saveProgress();
 
-    const def = window.SZStory.CLUE_DEFS.find(function (c) { return c.id === clueId; });
+    const def = window.SZStory.getClueDefs().find(function (c) { return c.id === clueId; });
     if (def && !silent) {
-      showToast('证据笔记本已更新', '新线索：' + def.title);
+      showToast(I().SHUTTER_CLUES_END.clueUpdatedTitle, I().SHUTTER_CLUES_END.clueNewPrefix + def.title);
     }
+
+    unlockAchievement('ACH_FIRST_CLUE');
 
     const count = Object.keys(state.clues).length;
     if (count >= 2 && !state.act2Triggered) {
@@ -149,19 +240,19 @@
     setClock('23:24');
 
     pushQQMessage('baoan_li', {
+      kind: 'act2',
       from: 'other',
       time: '23:24',
-      urgent: true,
-      text: '小周！！刚巡完 A 区拐回来——刚才给你送硬盘那个穿黑雨衣的根本没出电脑城！她就躲在对面走廊柱子后面，一直死死盯着你们 14 号铺玻璃看！！',
-      link: { label: '立刻检查门店卷帘门中控', action: 'shutter', target: '' }
+      urgent: true
     });
     renderCluesWindow();
     saveProgress();
   }
 
-  function triggerAct3Climax(reasonText) {
+  function triggerAct3Climax(reasonKey) {
     if (state.climaxTriggered) return;
     state.climaxTriggered = true;
+    state.climaxReasonKey = reasonKey || 'reasonLedger';
     state.act = 3;
     setClock('23:44');
 
@@ -172,38 +263,20 @@
     window.SZAudio.playThunder();
     setTimeout(function () { window.SZAudio.playShutterBang(); }, 550);
 
-    // Urgent QQ Alert from Security Guard Old Li
     pushQQMessage('baoan_li', {
+      kind: 'act3',
       from: 'other',
       time: '23:44',
-      urgent: true,
-      text: '小周出大事了！！B区走廊灯刚被人拉闸断电了！那个黑雨衣贴到你卷帘门外头，手里拿的根本不是拐杖，是一根铁撬棍！！我正往 B 区跑，千万死锁内插销，别开门，赶紧网上报经侦！！',
-      link: { label: '立即打开锦江公安线索直报平台', action: 'ie', target: 'http://jubao.jinjiang-ga.gov.cn/' }
+      urgent: true
     });
 
-    // Update Shutter Control Window to Climax State
-    $('deskIconShutter').classList.add('alert-pulse');
-    $('shutterTitleIcon').src = 'assets/icons/warn-xp.svg';
-    $('shutterTitleText').textContent = '【紧急告警】B区14号 卷帘门遭到撬动！！';
-    $('shutterCamBox').classList.add('climax-flicker');
-    $('shutterCamLabel').textContent = '告警 · B-14 门外走廊（照明被切断）';
-    $('shutterPowerState').textContent = '走廊照明被拉闸！';
-    $('shutterPowerState').className = 'danger';
-
-    const voiceBox = $('shutterVoiceBox');
-    voiceBox.innerHTML = '<div><strong>[卷帘门外闷沉男声 · 伴随金属撬棍摩擦声]：</strong></div>' +
-      '<div>“小伙子，快零点了。里面机器停了吧？把那块 80G 硬盘从门缝递出来，我再多给你两千块……别白费力气打座机了，B区弱电箱我已经拉了。别让我撬门。”</div>';
-    voiceBox.classList.remove('hidden');
-
-    appendShutterLog('[23:44] 告警：B区走廊照明电路异常断电！' + (reasonText || '检测到外部撞击卷帘门！'));
-    appendShutterLog('[23:45] 门外传出低沉声音，要求你立刻交出 80GB 希捷旧盘！');
+    state.shutterLogs.push({ kind: 'alert1', reasonKey: state.climaxReasonKey });
+    state.shutterLogs.push({ kind: 'i18n', key: 'SHUTTER_CLUES_END.logAlert2' });
     setClock('23:45');
 
-    $('btnDestroyDrive').classList.remove('hidden');
-    $('btnOpenShutter').classList.remove('hidden');
-
+    syncShutterUI();
     openWindow('winShutter');
-    showToast('SMART 与物业双重告警', 'F: 盘磁头剧烈抖动，且 B区走廊电路已被人为拉闸！请立即反锁卷帘门并上报经侦！', true);
+    showToast(I().SHUTTER_CLUES_END.climaxToastTitle, I().SHUTTER_CLUES_END.climaxToastMsg, true);
 
     if (state.ieUrl === 'http://192.168.0.14/workorder/') {
       navigateIE('http://192.168.0.14/workorder/', true);
@@ -212,11 +285,62 @@
     saveProgress();
   }
 
-  function appendShutterLog(line) {
-    const div = document.createElement('div');
-    div.textContent = line;
-    $('shutterLog').appendChild(div);
-    $('shutterLog').scrollTop = $('shutterLog').scrollHeight;
+  function syncShutterUI() {
+    const S = I().SHUTTER_CLUES_END;
+    const isClimax = state.climaxTriggered;
+    const isLocked = state.shutterLocked;
+
+    $('deskIconShutter').classList.toggle('alert-pulse', isClimax && !isLocked);
+    $('shutterTitleIcon').src = isClimax ? 'assets/icons/warn-xp.svg' : 'assets/icons/adsl.svg';
+    $('shutterTitleText').textContent = isClimax ? S.shutterAlertTitle : S.shutterTitle;
+    $('shutterCamBox').classList.toggle('climax-flicker', isClimax);
+    $('shutterCamLabel').textContent = isClimax ? S.camAlert : S.camNormal;
+    $('shutterCamTime').textContent = '2007-07-14 ' + state.clock;
+
+    $('shutterDoorState').textContent = isLocked ? S.doorClosed : S.doorHalf;
+    $('shutterDoorState').className = isLocked ? 'safe' : '';
+    $('shutterBoltState').textContent = isLocked ? S.boltLocked : S.boltOpen;
+    $('shutterBoltState').className = isLocked ? 'safe' : '';
+    $('shutterPowerState').textContent = isClimax ? S.powerCut : S.powerOk;
+    $('shutterPowerState').className = isClimax ? 'danger' : '';
+
+    $('btnLockShutter').textContent = isLocked ? S.btnLocked : S.btnLock;
+    $('btnDestroyDrive').textContent = S.btnDestroy;
+    $('btnOpenShutter').textContent = S.btnOpen;
+    $('btnDestroyDrive').classList.toggle('hidden', !isClimax);
+    $('btnOpenShutter').classList.toggle('hidden', !isClimax);
+
+    const voiceBox = $('shutterVoiceBox');
+    if (isClimax) {
+      voiceBox.innerHTML = '<div><strong>' + escapeHtml(S.intruderHead) + '</strong></div>' +
+        '<div>' + escapeHtml(S.intruderLine) + '</div>';
+      voiceBox.classList.remove('hidden');
+    } else {
+      voiceBox.classList.add('hidden');
+    }
+
+    renderShutterLogs();
+    renderTaskbar();
+  }
+
+  function renderShutterLogs() {
+    const S = I().SHUTTER_CLUES_END;
+    const box = $('shutterLog');
+    box.innerHTML = '';
+    state.shutterLogs.forEach(function (entry) {
+      const div = document.createElement('div');
+      if (entry.kind === 'i18n') {
+        div.textContent = t(entry.key);
+      } else if (entry.kind === 'alert1') {
+        div.textContent = S.logAlert1 + ' ' + (S[entry.reasonKey] || '');
+      } else if (entry.kind === 'locked') {
+        div.textContent = '[' + (entry.clock || state.clock) + '] ' + S.logLocked;
+      } else {
+        div.textContent = entry.text || '';
+      }
+      box.appendChild(div);
+    });
+    box.scrollTop = box.scrollHeight;
   }
 
   /* -------------------- XP Window Manager -------------------- */
@@ -298,14 +422,6 @@
     $('trayQQDot').classList.toggle('hidden', totalUnread === 0);
   }
 
-  function escapeHtml(s) {
-    return String(s || '')
-      .replace(/&/g, '&amp;')
-      .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;');
-  }
-
   /* Window Dragging */
   function setupWindowDragging() {
     let dragWin = null;
@@ -348,12 +464,12 @@
   /* -------------------- XP Modal Dialog Helper -------------------- */
   function showXpModal(opts) {
     $('dlgIcon').src = opts.icon || 'assets/icons/info-xp.svg';
-    $('dlgTitle').textContent = opts.title || 'Windows 系统提示';
+    $('dlgTitle').textContent = opts.title || I().UI_COMMON.sysPrompt;
     $('dlgBody').innerHTML = opts.bodyHtml || '';
     const footer = $('dlgFooter');
     footer.innerHTML = '';
 
-    (opts.buttons || [{ label: '确定', onClick: closeXpModal }]).forEach(function (b) {
+    (opts.buttons || [{ label: I().UI_COMMON.ok, onClick: closeXpModal }]).forEach(function (b) {
       const btn = document.createElement('button');
       btn.className = 'xp-btn';
       btn.textContent = b.label;
@@ -375,15 +491,77 @@
     return Object.values(state.unreadQQ).reduce(function (a, b) { return a + (b || 0); }, 0);
   }
 
+  function resolveQQMessage(m) {
+    const contacts = window.SZStory.getQQContacts();
+    const Q = I().QQ_UI;
+
+    if (m.kind === 'init') {
+      const c = contacts[m.cid];
+      const orig = c && c.initialMsgs[m.idx];
+      return {
+        from: m.from,
+        time: m.time,
+        text: orig ? orig.text : '',
+        link: orig && orig.link ? orig.link : null
+      };
+    }
+    if (m.kind === 'reply_self') {
+      const c = contacts[m.cid];
+      const rep = c && c.replies.find(function (r) { return r.id === m.replyId; });
+      return { from: 'self', time: m.time, text: rep ? rep.text : '' };
+    }
+    if (m.kind === 'reply_other') {
+      const c = contacts[m.cid];
+      const rep = c && c.replies.find(function (r) { return r.id === m.replyId; });
+      return { from: 'other', time: m.time, text: rep ? rep.response : '', link: rep ? rep.link : null };
+    }
+    if (m.kind === 'act2') {
+      return {
+        from: 'other',
+        time: m.time,
+        urgent: true,
+        text: Q.act2Baoan,
+        link: { label: Q.act2Link, action: 'shutter', target: '' }
+      };
+    }
+    if (m.kind === 'act3') {
+      return {
+        from: 'other',
+        time: m.time,
+        urgent: true,
+        text: Q.act3Baoan,
+        link: { label: Q.act3Link, action: 'ie', target: 'http://jubao.jinjiang-ga.gov.cn/' }
+      };
+    }
+    if (m.kind === 'i18n_sys') {
+      return { from: 'sys', time: m.time, text: t(m.key) };
+    }
+    if (m.kind === 'i18n_other') {
+      return { from: 'other', time: m.time, text: t(m.key) };
+    }
+    if (m.kind === 'shared') {
+      const c = contacts[m.cid];
+      return {
+        from: 'sys',
+        time: m.time,
+        text: Q.sharedPrefix,
+        link: c ? c.sharedFile : null
+      };
+    }
+    return { from: m.from, time: m.time, text: m.text || '', urgent: m.urgent, link: m.link || null };
+  }
+
   function renderQQBuddyList() {
     const filter = ($('qqBuddyFilter').value || '').trim().toLowerCase();
     const list = $('qqBuddyList');
     list.innerHTML = '';
 
-    const groups = ['门店与同事', '历史客户存档'];
-    groups.forEach(function (gName) {
-      const members = Object.values(window.SZStory.QQ_CONTACTS).filter(function (c) {
-        if (c.group !== gName) return false;
+    const contacts = window.SZStory.getQQContacts();
+    const groupKeys = ['colleagues', 'archive'];
+
+    groupKeys.forEach(function (gKey) {
+      const members = Object.values(contacts).filter(function (c) {
+        if (c.groupKey !== gKey) return false;
         if (!filter) return true;
         return c.name.toLowerCase().includes(filter) || c.sig.toLowerCase().includes(filter);
       });
@@ -392,7 +570,7 @@
       const onlineCount = members.filter(function (m) { return m.online; }).length;
       const gHead = document.createElement('div');
       gHead.className = 'qq-group-head';
-      gHead.textContent = gName + ' (' + onlineCount + '/' + members.length + ')';
+      gHead.textContent = members[0].group + ' (' + onlineCount + '/' + members.length + ')';
       list.appendChild(gHead);
 
       members.forEach(function (c) {
@@ -417,20 +595,28 @@
     renderTaskbar();
   }
 
-  function openQQChat(contactId) {
-    const c = window.SZStory.QQ_CONTACTS[contactId];
+  function syncQQChatHeader() {
+    const contacts = window.SZStory.getQQContacts();
+    const c = contacts[state.activeQQContact];
     if (!c) return;
-    state.activeQQContact = contactId;
-    state.unreadQQ[contactId] = 0;
+    const Q = I().QQ_UI;
 
-    $('qqChatTitle').textContent = '与 ' + c.name + ' 交谈中';
+    $('qqChatTitle').textContent = Q.chatTitlePrefix + c.name + Q.chatTitleSuffix;
     $('qqChatAvatar').src = c.avatar;
     $('qqChatName').textContent = c.name;
     $('qqChatUid').textContent = '(' + c.uid + ')';
-    $('qqChatState').textContent = c.online ? '在线' : '2005 停用';
+    $('qqChatState').textContent = c.online ? Q.stateOnline : Q.stateOffline;
     $('qqChatState').className = 'qq-state-pill ' + (c.online ? 'online' : 'offline');
     $('qqChatSig').textContent = c.sig;
+  }
 
+  function openQQChat(contactId) {
+    const contacts = window.SZStory.getQQContacts();
+    if (!contacts[contactId]) return;
+    state.activeQQContact = contactId;
+    state.unreadQQ[contactId] = 0;
+
+    syncQQChatHeader();
     renderQQMessages();
     renderQQQuickReplies();
     renderQQHistory(contactId);
@@ -451,9 +637,10 @@
 
     if (msgObj.from !== 'self') {
       window.SZAudio.playQqMsg();
-      const c = window.SZStory.QQ_CONTACTS[contactId];
-      if (msgObj.urgent) {
-        showToast('QQ 紧急消息 - ' + c.name, msgObj.text.slice(0, 48) + '...', true);
+      const resolved = resolveQQMessage(msgObj);
+      const c = window.SZStory.getQQContacts()[contactId];
+      if (resolved.urgent && c) {
+        showToast(I().QQ_UI.urgentToastPrefix + c.name, resolved.text.slice(0, 64) + '...', true);
       }
     }
     renderQQBuddyList();
@@ -461,17 +648,20 @@
 
   function renderQQMessages() {
     const cid = state.activeQQContact;
-    const c = window.SZStory.QQ_CONTACTS[cid];
+    const c = window.SZStory.getQQContacts()[cid];
+    if (!c) return;
+    const Q = I().QQ_UI;
     const msgs = state.qqLogs[cid] || [];
     const box = $('qqMessages');
     box.innerHTML = '';
 
-    msgs.forEach(function (m) {
+    msgs.forEach(function (rawMsg) {
+      const m = resolveQQMessage(rawMsg);
       const wrap = document.createElement('div');
       const cls = m.from === 'self' ? 'from-self' : (m.from === 'sys' ? 'from-sys' : 'from-other');
       wrap.className = 'qq-msg ' + cls + (m.urgent ? ' qq-msg-urgent' : '');
 
-      const senderLabel = m.from === 'self' ? '周沉_数据恢复' : (m.from === 'sys' ? '系统消息' : c.name);
+      const senderLabel = m.from === 'self' ? Q.selfName : (m.from === 'sys' ? Q.sysSender : c.name);
       const meta = document.createElement('div');
       meta.className = 'qq-msg-meta';
       meta.textContent = senderLabel + '  ' + (m.time || state.clock);
@@ -499,7 +689,9 @@
 
   function renderQQQuickReplies() {
     const cid = state.activeQQContact;
-    const c = window.SZStory.QQ_CONTACTS[cid];
+    const c = window.SZStory.getQQContacts()[cid];
+    if (!c) return;
+    const Q = I().QQ_UI;
     const bar = $('qqQuickReplies');
     bar.innerHTML = '';
 
@@ -507,7 +699,7 @@
       const note = document.createElement('span');
       note.style.fontSize = '11px';
       note.style.color = '#666';
-      note.textContent = '历史停用账号：可点击上方「主页」「传文件」或「历史记录」查阅顾明生前留存线索。';
+      note.textContent = Q.offlineNote;
       bar.appendChild(note);
       return;
     }
@@ -517,7 +709,7 @@
       const note = document.createElement('span');
       note.style.fontSize = '11px';
       note.style.color = '#556';
-      note.textContent = '可直接在下方输入文字提问（如：坏道、0319、福寿堂、卷帘门、报警）。';
+      note.textContent = Q.freeTextNote;
       bar.appendChild(note);
       return;
     }
@@ -528,9 +720,9 @@
       btn.textContent = r.text;
       btn.addEventListener('click', function () {
         state.qqUsedReplies[r.id] = true;
-        pushQQMessage(cid, { from: 'self', time: state.clock, text: r.text });
+        pushQQMessage(cid, { kind: 'reply_self', cid: cid, replyId: r.id, from: 'self', time: state.clock });
         setTimeout(function () {
-          pushQQMessage(cid, { from: 'other', time: state.clock, text: r.response, link: r.link || null });
+          pushQQMessage(cid, { kind: 'reply_other', cid: cid, replyId: r.id, from: 'other', time: state.clock });
           if (r.clueId) discoverClue(r.clueId);
         }, 380);
         renderQQQuickReplies();
@@ -540,7 +732,8 @@
   }
 
   function renderQQHistory(contactId) {
-    const c = window.SZStory.QQ_CONTACTS[contactId];
+    const c = window.SZStory.getQQContacts()[contactId];
+    if (!c) return;
     const body = $('qqHistoryBody');
     body.innerHTML = '';
     c.history.forEach(function (h) {
@@ -559,62 +752,69 @@
     if (!txt) return;
     inp.value = '';
     const cid = state.activeQQContact;
-    const c = window.SZStory.QQ_CONTACTS[cid];
+    const c = window.SZStory.getQQContacts()[cid];
+    if (!c) return;
 
-    pushQQMessage(cid, { from: 'self', time: state.clock, text: txt });
+    pushQQMessage(cid, { kind: 'raw', from: 'self', time: state.clock, text: txt });
 
     if (!c.online) {
       setTimeout(function () {
-        pushQQMessage(cid, { from: 'sys', time: state.clock, text: '发送失败：对方账号 21905319 已于 2005年3月 停用，无法接收离线消息。' });
+        pushQQMessage(cid, { kind: 'i18n_sys', from: 'sys', time: state.clock, key: 'QQ_UI.offlineFail' });
       }, 260);
       return;
     }
 
-    let reply = '收到，外面雨太大信号断断续续的，你先注意锁好门！';
+    const low = txt.toLowerCase();
+    let replyKey = 'QQ_UI.freeFallback';
     if (cid === 'laochen') {
-      if (txt.includes('坏道') || txt.includes('0714') || txt.includes('命令')) {
-        reply = '用 cmd.exe 跑 scanbad F: 查到坏道号后，执行 recover 0714 就能强行把顾明藏的文件拽出来！';
-      } else if (txt.includes('密码') || txt.includes('0319')) {
-        reply = '顾明最记挂他照相馆的开业纪念日，好像是三月十九号，你可以看看他暗房照片里的挂历。';
+      if (txt.includes('坏道') || txt.includes('0714') || txt.includes('命令') || low.includes('bad') || low.includes('sector') || low.includes('cmd') || low.includes('recover')) {
+        replyKey = 'QQ_UI.laochenBad';
+      } else if (txt.includes('密码') || txt.includes('0319') || low.includes('pass') || low.includes('code') || low.includes('cipher')) {
+        replyKey = 'QQ_UI.laochenPwd';
       } else {
-        reply = '老顾当年人很靠谱，绝不是欠债跑路。你快去翻翻 F: 盘底片和论坛老帖！';
+        replyKey = 'QQ_UI.laochenOther';
       }
     } else if (cid === 'baoan_li') {
-      if (txt.includes('报警') || txt.includes('公安') || txt.includes('救')) {
-        reply = '你赶紧在浏览器上锦江公安经侦直报网提交证据编号，我这边也拿对讲机叫总控室打 110！记住死锁卷帘门！';
+      if (txt.includes('报警') || txt.includes('公安') || txt.includes('救') || low.includes('police') || low.includes('psb') || low.includes('help') || low.includes('110')) {
+        replyKey = 'QQ_UI.baoanPolice';
       } else {
-        reply = 'B区走廊灯光忽明忽暗的，你把卷帘门防撬插销插紧，千万别拉门出去！';
+        replyKey = 'QQ_UI.baoanOther';
       }
     } else if (cid === 'dianzhang') {
-      reply = '安全第一！要是这盘真牵扯人命和骗保，别管那三百块了，留好恢复证据直接报锦江经侦网！';
+      replyKey = 'QQ_UI.dianzhangOther';
     }
 
     setTimeout(function () {
-      pushQQMessage(cid, { from: 'other', time: state.clock, text: reply });
+      pushQQMessage(cid, { kind: 'i18n_other', from: 'other', time: state.clock, key: replyKey });
     }, 420);
   }
 
   /* -------------------- 2. WINDOWS EXPLORER & VIRTUAL FS -------------------- */
   function getFolderEntries(path) {
-    const docs = window.SZStory.DOCUMENTS;
+    const docs = window.SZStory.getDocuments();
+    const E = I().EXPLORER.items;
+    const photos = window.SZStory.getPhotos();
+    const audios = window.SZStory.getAudioTracks();
+    const isEn = window.SZI18n.isEn();
+
     switch (path) {
       case 'ROOT':
         return [
-          { id: 'C', name: '本地磁盘 (C:) - 星火工作站', sub: '可用空间 82.4 GB', icon: 'assets/icons/drive-hdd.svg', type: 'dir', target: 'C', detail: '系统盘：包含数据恢复作业规范与今晚接单流水。' },
-          { id: 'D', name: '本地磁盘 (D:) - 门店备份盘', sub: '可用空间 46.1 GB', icon: 'assets/icons/drive-hdd.svg', type: 'dir', target: 'D', detail: '备份盘：保存 2005 年起的老客户维修档案与安全手册。' },
-          { id: 'F', name: '损坏硬盘镜像 (F:) - 锦江照相馆', sub: 'SMART 警告：存在坏道扇区', subClass: 'bad-sub', icon: 'assets/icons/hdd-bad.svg', type: 'dir', target: 'F', detail: 'Seagate ST380011A 80GB IDE 只读镜像，检测到人工隔离坏道。' },
-          { id: 'RECYCLE', name: '回收站', sub: (2 - state.restoredRecycle.length) + ' 个已删除项目', icon: 'assets/icons/recycle-bin.svg', type: 'dir', target: 'RECYCLE', detail: '存放门店近期删除的草稿与传单，可查看或还原。' }
+          { id: 'C', name: E.C_name, sub: E.C_sub, icon: 'assets/icons/drive-hdd.svg', type: 'dir', target: 'C', detail: E.C_det },
+          { id: 'D', name: E.D_name, sub: E.D_sub, icon: 'assets/icons/drive-hdd.svg', type: 'dir', target: 'D', detail: E.D_det },
+          { id: 'F', name: E.F_name, sub: E.F_sub, subClass: 'bad-sub', icon: 'assets/icons/hdd-bad.svg', type: 'dir', target: 'F', detail: E.F_det },
+          { id: 'RECYCLE', name: I().DESKTOP.recycleBin, sub: (2 - state.restoredRecycle.length) + ' ' + E.REC_sub_suffix, icon: 'assets/icons/recycle-bin.svg', type: 'dir', target: 'RECYCLE', detail: E.REC_det }
         ];
 
       case 'C': {
         const items = [
-          { id: 'C_SOP', name: docs.C_SOP.name, sub: '文本文档 · 2 KB', icon: 'assets/icons/file-txt.svg', type: 'doc', target: 'C_SOP', detail: '老陈整理的 CMD 坏道扫描与 recover 工具说明。' },
-          { id: 'C_ORDER', name: docs.C_ORDER.name, sub: '文本文档 · 2 KB', icon: 'assets/icons/file-txt.svg', type: 'doc', target: 'C_ORDER', detail: '2007-07-14 夜班接单流水，含 23:08 神秘现金单。' }
+          { id: 'C_SOP', name: docs.C_SOP.name, sub: isEn ? 'Text Document · 2 KB' : '文本文档 · 2 KB', icon: 'assets/icons/file-txt.svg', type: 'doc', target: 'C_SOP', detail: isEn ? 'Old Chen\'s guide to CMD bad-sector scanning and recover.' : '老陈整理的 CMD 坏道扫描与 recover 工具说明。' },
+          { id: 'C_ORDER', name: docs.C_ORDER.name, sub: isEn ? 'Text Document · 2 KB' : '文本文档 · 2 KB', icon: 'assets/icons/file-txt.svg', type: 'doc', target: 'C_ORDER', detail: isEn ? '2007-07-14 night-shift intake log including the 23:08 cash order.' : '2007-07-14 夜班接单流水，含 23:08 神秘现金单。' }
         ];
         state.restoredRecycle.forEach(function (rid) {
           const d = docs[rid];
           if (d) {
-            items.push({ id: rid, name: '[已还原] ' + d.name, sub: '从回收站还原', icon: 'assets/icons/file-txt.svg', type: 'doc', target: rid, detail: '已从回收站安全还原至 C:\\星火数据恢复\\。' });
+            items.push({ id: rid, name: E.restoredTag + d.name, sub: E.restoredSub, icon: 'assets/icons/file-txt.svg', type: 'doc', target: rid, detail: E.restoredDet });
           }
         });
         return items;
@@ -622,27 +822,27 @@
 
       case 'D':
         return [
-          { id: 'D_ARCHIVE', name: docs.D_ARCHIVE.name, sub: '文本文档 · 2 KB', icon: 'assets/icons/file-txt.svg', type: 'doc', target: 'D_ARCHIVE', detail: '记录顾明 2005-03-18 紧急购盘与询问坏道隐藏术的经过。' },
-          { id: 'D_SHUTTER', name: docs.D_SHUTTER.name, sub: '文本文档 · 1 KB', icon: 'assets/icons/file-txt.svg', type: 'doc', target: 'D_SHUTTER', detail: '星火电脑城 B 区夜间卷帘门反锁与应急处置说明。' }
+          { id: 'D_ARCHIVE', name: docs.D_ARCHIVE.name, sub: isEn ? 'Text Document · 2 KB' : '文本文档 · 2 KB', icon: 'assets/icons/file-txt.svg', type: 'doc', target: 'D_ARCHIVE', detail: isEn ? 'Records Gu Ming\'s rushed 2005-03-18 drive purchase and bad-sector inquiry.' : '记录顾明 2005-03-18 紧急购盘与询问坏道隐藏术的经过。' },
+          { id: 'D_SHUTTER', name: docs.D_SHUTTER.name, sub: isEn ? 'Text Document · 1 KB' : '文本文档 · 1 KB', icon: 'assets/icons/file-txt.svg', type: 'doc', target: 'D_SHUTTER', detail: isEn ? 'Xinghuo Hall B night-shift roller shutter and emergency lockdown rules.' : '星火电脑城 B 区夜间卷帘门反锁与应急处置说明。' }
         ];
 
       case 'F': {
         const fItems = [
-          { id: 'F_PORTRAITS', name: '客户成片库', sub: '文件夹 · 2 项', icon: 'assets/icons/folder.svg', type: 'dir', target: 'F_PORTRAITS', detail: '2004-2005 委托精修黑白成片与修图手记。' },
-          { id: 'F_RAW', name: '原始底片_补拍委托', sub: '文件夹 · 3 项', icon: 'assets/icons/folder.svg', type: 'dir', target: 'F_RAW', detail: '高动态暗房 RAW 底片、业务单扫描件与暗房工作台照片。' },
-          { id: 'F_AUDIO', name: '奥林巴斯录音笔', sub: '文件夹 · 1 项', icon: 'assets/icons/folder.svg', type: 'dir', target: 'F_AUDIO', detail: '顾明 2005 年 3 月用奥林巴斯数字录音笔录制的语音备忘。' },
-          { id: 'F_ENC', name: '损坏扇区_加密卷', sub: '文件夹 · ' + (state.decryptedLedger ? '已解密' : '口令锁定'), icon: 'assets/icons/folder.svg', type: 'dir', target: 'F_ENC', detail: '顾明使用 4 位数字口令加密封存的核心账目。' }
+          { id: 'F_PORTRAITS', name: E.F_PORTRAITS_name, sub: E.F_PORTRAITS_sub, icon: 'assets/icons/folder.svg', type: 'dir', target: 'F_PORTRAITS', detail: E.F_PORTRAITS_det },
+          { id: 'F_RAW', name: E.F_RAW_name, sub: E.F_RAW_sub, icon: 'assets/icons/folder.svg', type: 'dir', target: 'F_RAW', detail: E.F_RAW_det },
+          { id: 'F_AUDIO', name: E.F_AUDIO_name, sub: E.F_AUDIO_sub, icon: 'assets/icons/folder.svg', type: 'dir', target: 'F_AUDIO', detail: E.F_AUDIO_det },
+          { id: 'F_ENC', name: E.F_ENC_name, sub: state.decryptedLedger ? E.F_ENC_sub_open : E.F_ENC_sub_lock, icon: 'assets/icons/folder.svg', type: 'dir', target: 'F_ENC', detail: E.F_ENC_det }
         ];
         if (state.recovered0714) {
           fItems.push({
             id: 'F_RECOVERED',
-            name: '已恢复扇区_0714',
-            sub: 'CMD 抢救成功 · 2 项',
+            name: E.F_REC_name,
+            sub: E.F_REC_sub,
             subClass: 'bad-sub',
             icon: 'assets/icons/hdd-bad.svg',
             type: 'dir',
             target: 'F_RECOVERED',
-            detail: '通过 recover 0714 强行抢救出的 2 个孤立坏道文件！'
+            detail: E.F_REC_det
           });
         }
         return fItems;
@@ -650,44 +850,44 @@
 
       case 'F_PORTRAITS':
         return [
-          { id: 'p01', name: 'studio-portrait-01.jpg', sub: 'JPEG 图像 · 委托单 #02', icon: 'assets/icons/file-img.svg', type: 'photo', target: 'portrait01', detail: '2004/11/06 委托单 #02（李德福老人肖像）。' },
-          { id: 'F_SUMMARY', name: docs.F_SUMMARY.name, sub: '文本文档 · 2 KB', icon: 'assets/icons/file-txt.svg', type: 'doc', target: 'F_SUMMARY', detail: '顾明记录四单福寿堂加急遗照的七日死亡规律。' }
+          { id: 'p01', name: 'studio-portrait-01.jpg', sub: photos[0].label, icon: 'assets/icons/file-img.svg', type: 'photo', target: 'portrait01', detail: photos[0].exif },
+          { id: 'F_SUMMARY', name: docs.F_SUMMARY.name, sub: isEn ? 'Text Document · 2 KB' : '文本文档 · 2 KB', icon: 'assets/icons/file-txt.svg', type: 'doc', target: 'F_SUMMARY', detail: isEn ? 'Gu Ming\'s notes on the eerie 7-day pattern behind Fushoutang\'s rush portraits.' : '顾明记录四单福寿堂加急遗照的七日死亡规律。' }
         ];
 
       case 'F_RAW':
         return [
-          { id: 'p04', name: 'studio-order04-raw.jpg', sub: 'RAW 底片 · 严重欠曝', icon: 'assets/icons/photo-neg.svg', type: 'photo', target: 'order04', detail: '2005/03/12 委托单 #04 RAW 底片，建议在图片查看器提高曝光。' },
-          { id: 'prc', name: 'fushoutang-receipt-scan.jpg', sub: '业务单 No.0047 扫描件', icon: 'assets/icons/file-img.svg', type: 'photo', target: 'receipt0047', detail: '沈国安业务单存根，右下角核验栏被厚重黑墨遮盖。' },
-          { id: 'pdk', name: 'guming-desk-2005.jpg', sub: '暗房工作台留影_2005', icon: 'assets/icons/file-img.svg', type: 'photo', target: 'desk2005', detail: '2005 年 3 月 19 日顾明暗房桌面留影，含挂历与纸牌警告。' }
+          { id: 'p04', name: 'studio-order04-raw.jpg', sub: photos[1].label, icon: 'assets/icons/photo-neg.svg', type: 'photo', target: 'order04', detail: photos[1].exif },
+          { id: 'prc', name: 'fushoutang-receipt-scan.jpg', sub: photos[2].label, icon: 'assets/icons/file-img.svg', type: 'photo', target: 'receipt0047', detail: photos[2].exif },
+          { id: 'pdk', name: 'guming-desk-2005.jpg', sub: photos[3].label, icon: 'assets/icons/file-img.svg', type: 'photo', target: 'desk2005', detail: photos[3].exif }
         ];
 
       case 'F_AUDIO':
         return [
-          { id: 'aud1', name: 'REC_20050312_顾明工作备忘.mp3', sub: 'MP3 音频 · 00:28', icon: 'assets/icons/file-audio.svg', type: 'audio', target: 'memo01', detail: '点击将在千千静听中播放顾明 2005-03-12 真实中文语音备忘。' }
+          { id: 'aud1', name: audios[1].title, sub: isEn ? 'MP3 Audio · 00:28' : 'MP3 音频 · 00:28', icon: 'assets/icons/file-audio.svg', type: 'audio', target: 'memo01', detail: isEn ? 'Opens in TTPlayer to play Gu Ming\'s 2005-03-12 Chinese voice memo with synced subtitles.' : '点击将在千千静听中播放顾明 2005-03-12 真实中文语音备忘。' }
         ];
 
       case 'F_ENC': {
         const list = [
           {
             id: 'enc_vol',
-            name: '台账与真相_加密卷.enc',
-            sub: state.decryptedLedger ? '已解密 (密码: 0319)' : '4位数字口令加密卷',
+            name: E.enc_name,
+            sub: state.decryptedLedger ? E.enc_sub_open : E.enc_sub_lock,
             icon: 'assets/icons/file-lock.svg',
             type: 'enc',
             target: 'F_LEDGER',
-            detail: state.decryptedLedger ? '加密卷已成功解开，可直接打开下方台账原文。' : '需要顾明照相馆开业日期 4 位数字密码方可解密。'
+            detail: state.decryptedLedger ? E.enc_det_open : E.enc_det_lock
           }
         ];
         if (state.decryptedLedger) {
           list.push({
             id: 'F_LEDGER',
             name: docs.F_LEDGER.name,
-            sub: '已解密证据文本 · 3 KB',
+            sub: isEn ? 'Decrypted Evidence · 3 KB' : '已解密证据文本 · 3 KB',
             subClass: 'bad-sub',
             icon: 'assets/icons/file-txt.svg',
             type: 'doc',
             target: 'F_LEDGER',
-            detail: '福寿堂骗保害命核心台账，含证据编号 JJ-2005-0319-FS 及坏道 0714 提示！'
+            detail: isEn ? 'Core Fushoutang fraud ledger with case code JJ-2005-0319-FS and Sector 0714 alert.' : '福寿堂骗保害命核心台账，含证据编号 JJ-2005-0319-FS 及坏道 0714 提示！'
           });
         }
         return list;
@@ -695,17 +895,17 @@
 
       case 'F_RECOVERED':
         return [
-          { id: 'aud2', name: 'REC_20050319_最后留言.mp3', sub: 'MP3 音频 · 00:33 [坏道抢救]', subClass: 'bad-sub', icon: 'assets/icons/file-audio.svg', type: 'audio', target: 'memolast', detail: '顾明 2005-03-19 凌晨遇险前录制的最后紧急语音遗言！' },
-          { id: 'pshut', name: 'shop-shutter-0714.jpg', sub: 'JPEG · 2007/07/14 23:04 [!]', subClass: 'bad-sub', icon: 'assets/icons/photo-neg.svg', type: 'photo', target: 'shutter0714', detail: '竟是在今晚 23:04 拍自你 14 号铺门外的实拍照片！请立即拉高曝光检查黑暗玻璃倒影！' }
+          { id: 'aud2', name: audios[2].title, sub: isEn ? 'MP3 Audio · 00:33 [Salvaged]' : 'MP3 音频 · 00:33 [坏道抢救]', subClass: 'bad-sub', icon: 'assets/icons/file-audio.svg', type: 'audio', target: 'memolast', detail: isEn ? 'Gu Ming\'s desperate final recording from 2005-03-19 before they pried his shutter.' : '顾明 2005-03-19 凌晨遇险前录制的最后紧急语音遗言！' },
+          { id: 'pshut', name: 'shop-shutter-0714.jpg', sub: 'JPEG · 2007/07/14 23:04 [!]', subClass: 'bad-sub', icon: 'assets/icons/photo-neg.svg', type: 'photo', target: 'shutter0714', detail: photos[4].exif }
         ];
 
       case 'RECYCLE': {
         const recItems = [];
         if (!state.restoredRecycle.includes('R_WARN')) {
-          recItems.push({ id: 'R_WARN', name: docs.R_WARN.name, sub: '已删除 · 2007-06-28', icon: 'assets/icons/file-txt.svg', type: 'doc', target: 'R_WARN', detail: '上任技术员小赵留下的离职警示草稿。' });
+          recItems.push({ id: 'R_WARN', name: docs.R_WARN.name, sub: (isEn ? 'Deleted · ' : '已删除 · ') + '2007-06-28', icon: 'assets/icons/file-txt.svg', type: 'doc', target: 'R_WARN', detail: isEn ? 'Handover warning left by previous technician Xiao Zhao.' : '上任技术员小赵留下的离职警示草稿。' });
         }
         if (!state.restoredRecycle.includes('R_FLYER')) {
-          recItems.push({ id: 'R_FLYER', name: docs.R_FLYER.name, sub: '已删除 · 2007-07-13', icon: 'assets/icons/file-txt.svg', type: 'doc', target: 'R_FLYER', detail: '走廊扫到的福寿堂传单，附带 2007 黄页网址。' });
+          recItems.push({ id: 'R_FLYER', name: docs.R_FLYER.name, sub: (isEn ? 'Deleted · ' : '已删除 · ') + '2007-07-13', icon: 'assets/icons/file-txt.svg', type: 'doc', target: 'R_FLYER', detail: isEn ? 'Fushoutang flyer swept up in the Hall B corridor with Yellow Pages URL.' : '走廊扫到的福寿堂传单，附带 2007 黄页网址。' });
         }
         return recItems;
       }
@@ -715,29 +915,9 @@
     }
   }
 
-  const PATH_LABELS = {
-    ROOT: '我的电脑',
-    C: 'C:\\星火数据恢复',
-    D: 'D:\\门店备份',
-    F: 'F:\\坏道镜像_锦江照相馆',
-    F_PORTRAITS: 'F:\\坏道镜像_锦江照相馆\\客户成片库',
-    F_RAW: 'F:\\坏道镜像_锦江照相馆\\原始底片_补拍委托',
-    F_AUDIO: 'F:\\坏道镜像_锦江照相馆\\奥林巴斯录音笔',
-    F_ENC: 'F:\\坏道镜像_锦江照相馆\\损坏扇区_加密卷',
-    F_RECOVERED: 'F:\\坏道镜像_锦江照相馆\\已恢复扇区_0714',
-    RECYCLE: '回收站'
-  };
-
   const PATH_PARENTS = {
-    C: 'ROOT',
-    D: 'ROOT',
-    F: 'ROOT',
-    RECYCLE: 'ROOT',
-    F_PORTRAITS: 'F',
-    F_RAW: 'F',
-    F_AUDIO: 'F',
-    F_ENC: 'F',
-    F_RECOVERED: 'F'
+    C: 'ROOT', D: 'ROOT', F: 'ROOT', RECYCLE: 'ROOT',
+    F_PORTRAITS: 'F', F_RAW: 'F', F_AUDIO: 'F', F_ENC: 'F', F_RECOVERED: 'F'
   };
 
   function navigateExplorer(path, skipHistory) {
@@ -748,7 +928,8 @@
     state.expPath = path;
     state.expSelected = null;
 
-    const label = PATH_LABELS[path] || path;
+    const E = I().EXPLORER;
+    const label = E.paths[path] || path;
     $('expAddressInput').value = label;
     $('expTitleText').textContent = label;
     $('expTitleIcon').src = path === 'RECYCLE'
@@ -758,21 +939,22 @@
     $('expBack').disabled = state.expBackStack.length === 0;
     $('expFwd').disabled = state.expFwdStack.length === 0;
     $('expUp').disabled = !PATH_PARENTS[path];
+    $('expDetailBox').textContent = E.sideDetailEmpty;
 
     const banner = $('expBanner');
     if (path === 'F') {
       banner.classList.remove('hidden');
       banner.innerHTML = state.recovered0714
-        ? '<span>已通过命令行抢救 <strong>0714 坏道</strong>，请进入「已恢复扇区_0714」检查关键语音与实拍照片！</span>'
-        : '<span><strong>SMART 坏道提示：</strong>本盘检测到 1 个隔离坏道未在目录树显示，可点击上方「坏道检测」进入命令行排查。</span><button class="xp-btn xp-btn-xs" id="expBannerCmdBtn">打开 cmd.exe</button>';
+        ? '<span>' + escapeHtml(E.bannerFRecovered) + '</span>'
+        : '<span>' + escapeHtml(E.bannerFNormal) + '</span><button class="xp-btn xp-btn-xs" id="expBannerCmdBtn">' + escapeHtml(E.bannerOpenCmd) + '</button>';
       const bBtn = $('expBannerCmdBtn');
       if (bBtn) bBtn.addEventListener('click', function () { openWindow('winCmd'); });
     } else if (path === 'RECYCLE') {
       banner.classList.remove('hidden');
       const rem = 2 - state.restoredRecycle.length;
       banner.innerHTML = rem > 0
-        ? '<span>回收站内有 ' + rem + ' 个被删除的门店文件，可直接点击查阅，或一键还原至 C:\\星火数据恢复\\。</span><button class="xp-btn xp-btn-xs" id="expRestoreAllBtn">还原全部文件</button>'
-        : '<span>回收站已清空，原文件已全部还原至 C:\\星火数据恢复\\。</span>';
+        ? '<span>' + escapeHtml(E.bannerRecHas) + '</span><button class="xp-btn xp-btn-xs" id="expRestoreAllBtn">' + escapeHtml(E.bannerRestoreAll) + '</button>'
+        : '<span>' + escapeHtml(E.bannerRecEmpty) + '</span>';
       const rBtn = $('expRestoreAllBtn');
       if (rBtn) {
         rBtn.addEventListener('click', function () {
@@ -780,7 +962,7 @@
             if (!state.restoredRecycle.includes(rid)) state.restoredRecycle.push(rid);
           });
           window.SZAudio.playSuccess();
-          showToast('回收站还原成功', '已将 2 个文件还原至 C:\\星火数据恢复\\。');
+          showToast(E.restoredAllToastTitle, E.restoredAllToastMsg);
           navigateExplorer('RECYCLE', true);
           saveProgress();
         });
@@ -795,7 +977,7 @@
     grid.innerHTML = '';
 
     if (!items.length) {
-      grid.innerHTML = '<div style="color:#666; padding:16px;">此文件夹为空。</div>';
+      grid.innerHTML = '<div style="color:#666; padding:16px;">' + escapeHtml(E.emptyFolder) + '</div>';
     } else {
       items.forEach(function (item) {
         const el = document.createElement('button');
@@ -813,8 +995,8 @@
           el.classList.add('selected');
           state.expSelected = item;
           $('expDetailBox').innerHTML = '<strong>' + escapeHtml(item.name) + '</strong><br><span style="color:#445;">' + escapeHtml(item.sub) + '</span><p style="margin-top:6px;">' + escapeHtml(item.detail) + '</p>' +
-            '<div style="margin-top:8px;"><button class="xp-btn xp-btn-xs" id="expSideOpenBtn">打开此项</button>' +
-            (path === 'RECYCLE' ? ' <button class="xp-btn xp-btn-xs" id="expSideRestoreBtn">还原文件</button>' : '') + '</div>';
+            '<div style="margin-top:8px;"><button class="xp-btn xp-btn-xs" id="expSideOpenBtn">' + escapeHtml(E.sideOpen) + '</button>' +
+            (path === 'RECYCLE' ? ' <button class="xp-btn xp-btn-xs" id="expSideRestoreBtn">' + escapeHtml(E.sideRestore) + '</button>' : '') + '</div>';
 
           $('expSideOpenBtn').addEventListener('click', function () { openExplorerItem(item); });
           const sr = $('expSideRestoreBtn');
@@ -823,7 +1005,7 @@
               if (!state.restoredRecycle.includes(item.id)) {
                 state.restoredRecycle.push(item.id);
                 window.SZAudio.playSuccess();
-                showToast('文件已还原', item.name + ' 已还原至 C:\\星火数据恢复\\');
+                showToast(E.restoredToastTitle, item.name + ' -> ' + E.paths.C);
                 navigateExplorer('RECYCLE', true);
                 saveProgress();
               }
@@ -839,7 +1021,7 @@
       });
     }
 
-    $('expStatusLeft').textContent = items.length + ' 个对象';
+    $('expStatusLeft').textContent = items.length + ' ' + I().UI_COMMON.objects;
     $('expStatusRight').textContent = label;
     renderTaskbar();
   }
@@ -864,17 +1046,18 @@
   }
 
   function openDecryptDialog() {
+    const E = I().EXPLORER;
     showXpModal({
       icon: 'assets/icons/file-lock.svg',
-      title: '解密加密卷 - 台账与真相_加密卷.enc',
+      title: E.decryptTitle,
       bodyHtml: '<div class="dlg-row">' +
         '<img src="assets/icons/file-lock.svg" alt="" class="dlg-big-icon">' +
-        '<div><div>此卷由顾明使用 4 位数字口令加密（提示：顾明照相馆开业日期，可在暗房照片挂历或数码摄影人论坛查找）。</div>' +
-        '<input type="password" id="encPwdInput" class="dlg-input" maxlength="8" placeholder="输入 4 位数字密码..." autocomplete="off">' +
-        '<div id="encPwdErr" class="dlg-error hidden">密码错误！请确认照相馆开业纪念日的四位月日数字。</div></div></div>',
+        '<div><div>' + escapeHtml(E.decryptDesc) + '</div>' +
+        '<input type="password" id="encPwdInput" class="dlg-input" maxlength="8" placeholder="' + escapeHtml(E.decryptPh) + '" autocomplete="off">' +
+        '<div id="encPwdErr" class="dlg-error hidden">' + escapeHtml(E.decryptErr) + '</div></div></div>',
       buttons: [
         {
-          label: '解密打开',
+          label: E.decryptBtn,
           onClick: function () {
             const val = ($('encPwdInput').value || '').trim();
             if (val === '0319') {
@@ -882,10 +1065,11 @@
               state.decryptedLedger = true;
               window.SZAudio.playSuccess();
               discoverClue('decrypt_ledger');
+              unlockAchievement('ACH_CIPHER_0319');
               if (state.expPath === 'F_ENC') navigateExplorer('F_ENC', true);
               openNotepadDoc('F_LEDGER');
               setTimeout(function () {
-                triggerAct3Climax('台账刚一解密，卷帘门外就传来了沉重的铁器刮擦声！');
+                triggerAct3Climax('reasonLedger');
               }, 900);
             } else {
               window.SZAudio.playXpWarn();
@@ -893,7 +1077,7 @@
             }
           }
         },
-        { label: '取消', onClick: closeXpModal }
+        { label: I().UI_COMMON.cancel, onClick: closeXpModal }
       ]
     });
     setTimeout(function () {
@@ -911,26 +1095,52 @@
 
   /* -------------------- 3. NOTEPAD -------------------- */
   function openNotepadDoc(docId) {
-    const d = window.SZStory.DOCUMENTS[docId];
+    const d = window.SZStory.getDocuments()[docId];
     if (!d) return;
+    state.notepadMode = { type: 'doc', docId: docId };
     $('npTitleText').textContent = d.title;
     $('npContent').textContent = d.content;
-    $('npStatusLeft').textContent = '档案：' + d.name;
+    $('npStatusLeft').textContent = I().VIEWER_PLAYER_NP_IE.npArchivePrefix + d.name;
     const lines = d.content.split('\n').length;
-    $('npStatusRight').textContent = '共 ' + lines + ' 行';
+    $('npStatusRight').textContent = lines + ' ' + I().UI_COMMON.lines;
     openWindow('winNotepad');
   }
 
-  function openNotepadSource(title, sourceCode) {
-    $('npTitleText').textContent = title + ' - 网页源代码 [记事本]';
+  function openNotepadSource(title, sourceCode, pageUrl) {
+    state.notepadMode = { type: 'source', pageUrl: pageUrl || state.ieUrl };
+    $('npTitleText').textContent = title + I().VIEWER_PLAYER_NP_IE.npSourceSuffix;
     $('npContent').textContent = sourceCode;
-    $('npStatusLeft').textContent = 'HTML 源代码检查模式';
-    $('npStatusRight').textContent = '共 ' + sourceCode.split('\n').length + ' 行';
+    $('npStatusLeft').textContent = I().VIEWER_PLAYER_NP_IE.npSourceMode;
+    $('npStatusRight').textContent = sourceCode.split('\n').length + ' ' + I().UI_COMMON.lines;
     openWindow('winNotepad');
+  }
+
+  function refreshNotepadLanguage() {
+    if (!state.notepadMode || $('winNotepad').classList.contains('hidden')) return;
+    if (state.notepadMode.type === 'doc') {
+      openNotepadDoc(state.notepadMode.docId);
+    } else if (state.notepadMode.type === 'source') {
+      const page = window.SZPages.renderPage(state.notepadMode.pageUrl, state);
+      openNotepadSource(page.title, page.source, state.notepadMode.pageUrl);
+    }
   }
 
   /* -------------------- 4. INTERNET EXPLORER 6.0 -------------------- */
   let currentPageObj = null;
+
+  function renderIEFavoritesMenu() {
+    const drop = $('ieFavMenuDrop');
+    if (!drop) return;
+    drop.innerHTML = '';
+    window.SZPages.getFavorites().forEach(function (f) {
+      const btn = document.createElement('button');
+      btn.textContent = f.title;
+      btn.addEventListener('click', function () {
+        navigateIE(f.url);
+      });
+      drop.appendChild(btn);
+    });
+  }
 
   function navigateIE(rawUrl, skipStack) {
     let url = (rawUrl || 'http://www.jinjiang-so.cn/').trim();
@@ -957,8 +1167,8 @@
     $('ieViewport').scrollTop = 0;
     $('ieBack').disabled = state.ieBackStack.length === 0;
     $('ieFwd').disabled = state.ieFwdStack.length === 0;
-    $('ieStatusLeft').textContent = '已完成';
-    $('ieStatusRight').textContent = url.includes('192.168.') ? '本地 Intranet' : 'Internet';
+    $('ieStatusLeft').textContent = I().UI_COMMON.done;
+    $('ieStatusRight').textContent = url.includes('192.168.') ? 'Local Intranet' : 'Internet';
 
     bindIEPageEvents();
     renderTaskbar();
@@ -991,11 +1201,11 @@
     }
   }
 
-  function openIESidepane(mode) {
+  function openIESidepane(mode, keepOpen) {
     const pane = $('ieSidepane');
     const list = $('ieSideList');
     const isSameOpen = !pane.classList.contains('hidden') && pane.getAttribute('data-mode') === mode;
-    if (isSameOpen) {
+    if (isSameOpen && !keepOpen) {
       pane.classList.add('hidden');
       return;
     }
@@ -1004,8 +1214,8 @@
     list.innerHTML = '';
 
     if (mode === 'favorites') {
-      $('ieSideTitle').textContent = '收藏夹';
-      window.SZPages.FAVORITES.forEach(function (f) {
+      $('ieSideTitle').textContent = I().VIEWER_PLAYER_NP_IE.ieFavPane;
+      window.SZPages.getFavorites().forEach(function (f) {
         const b = document.createElement('button');
         b.className = 'ie-side-item';
         b.textContent = f.title;
@@ -1013,7 +1223,7 @@
         list.appendChild(b);
       });
     } else {
-      $('ieSideTitle').textContent = '历史记录';
+      $('ieSideTitle').textContent = I().VIEWER_PLAYER_NP_IE.ieHistPane;
       state.ieHistory.forEach(function (u) {
         const b = document.createElement('button');
         b.className = 'ie-side-item';
@@ -1032,7 +1242,7 @@
 
     if (caseCode !== 'JJ-2005-0319-FS') {
       window.SZAudio.playXpWarn();
-      fb.textContent = '核验失败：涉案台账证据编号无效！请先解密 F:\\损坏扇区_加密卷\\台账与真相_加密卷.enc 获取准确编号（格式：JJ-XXXX-XXXX-XX）。';
+      fb.textContent = I().PAGES.police.errInvalid;
       fb.classList.remove('hidden');
       return;
     }
@@ -1049,7 +1259,7 @@
   function renderViewerTabs() {
     const bar = $('viewerPhotoSelect');
     bar.innerHTML = '';
-    window.SZStory.PHOTOS.forEach(function (p) {
+    window.SZStory.getPhotos().forEach(function (p) {
       if (!p.unlocked) return;
       const btn = document.createElement('button');
       btn.className = 'v-tab' + (p.id === state.viewerPhotoId ? ' active' : '') + (p.urgent ? ' urgent' : '');
@@ -1063,20 +1273,22 @@
     });
   }
 
-  function openPhotoViewer(photoId) {
-    const p = window.SZStory.PHOTOS.find(function (x) { return x.id === photoId && x.unlocked; }) || window.SZStory.PHOTOS[0];
+  function openPhotoViewer(photoId, preserveFilters) {
+    const photos = window.SZStory.getPhotos();
+    const p = photos.find(function (x) { return x.id === photoId && x.unlocked; }) || photos[0];
     state.viewerPhotoId = p.id;
-    state.viewerZoom = 1;
-    state.viewerRot = 0;
-    state.viewerExp = 100;
-    state.viewerCont = 100;
+    if (!preserveFilters) {
+      state.viewerZoom = 1;
+      state.viewerRot = 0;
+      state.viewerExp = 100;
+      state.viewerCont = 100;
+      $('expSlider').value = 100;
+      $('contSlider').value = 100;
+    }
 
-    $('expSlider').value = 100;
-    $('contSlider').value = 100;
-    $('viewerTitleText').textContent = p.fileName + ' - 图片和传真查看器';
+    $('viewerTitleText').textContent = p.fileName + ' - ' + I().VIEWER_PLAYER_NP_IE.viewerTitle;
     $('viewerImg').src = p.src;
     $('viewerExif').textContent = p.exif;
-    $('viewerDiscovery').classList.add('hidden');
 
     if (p.inspectClueId) {
       discoverClue(p.inspectClueId);
@@ -1100,7 +1312,7 @@
     img.style.filter = 'brightness(' + (exp / 100).toFixed(2) + ') contrast(' + (cont / 100).toFixed(2) + ')';
     img.style.transform = 'scale(' + state.viewerZoom.toFixed(2) + ') rotate(' + state.viewerRot + 'deg)';
 
-    const p = window.SZStory.PHOTOS.find(function (x) { return x.id === state.viewerPhotoId; });
+    const p = window.SZStory.getPhotos().find(function (x) { return x.id === state.viewerPhotoId; });
     const discBox = $('viewerDiscovery');
     if (p && p.hasPuzzle && exp >= 320) {
       discBox.textContent = p.revealText;
@@ -1110,6 +1322,10 @@
       if (p.id === 'order04' && !state.revealedOrder04) { state.revealedOrder04 = true; firstTime = true; }
       if (p.id === 'receipt0047' && !state.revealedReceipt) { state.revealedReceipt = true; firstTime = true; }
       if (p.id === 'shutter0714' && !state.revealedShutter) { state.revealedShutter = true; firstTime = true; }
+
+      if (p.id === 'order04' || p.id === 'receipt0047') {
+        unlockAchievement('ACH_DARKROOM_EXPOSE');
+      }
 
       if (firstTime) {
         window.SZAudio.playRevealSting();
@@ -1129,7 +1345,7 @@
   }
 
   function cyclePhoto(delta) {
-    const unlocked = window.SZStory.PHOTOS.filter(function (p) { return p.unlocked; });
+    const unlocked = window.SZStory.getPhotos().filter(function (p) { return p.unlocked; });
     const idx = unlocked.findIndex(function (p) { return p.id === state.viewerPhotoId; });
     const nextIdx = (idx + delta + unlocked.length) % unlocked.length;
     openPhotoViewer(unlocked[nextIdx].id);
@@ -1145,10 +1361,15 @@
     return mm + ':' + ss;
   }
 
+  function getActiveTrack() {
+    const tracks = window.SZStory.getAudioTracks();
+    return tracks.find(function (t) { return t.id === state.playerTrackId && t.unlocked; }) || tracks[0];
+  }
+
   function renderPlaylist() {
     const box = $('ttpPlaylist');
     box.innerHTML = '';
-    window.SZStory.AUDIO_TRACKS.forEach(function (t, i) {
+    window.SZStory.getAudioTracks().forEach(function (t, i) {
       if (!t.unlocked) return;
       const btn = document.createElement('button');
       btn.className = 'ttp-pl-item' + (t.id === state.playerTrackId ? ' active' : '');
@@ -1162,20 +1383,40 @@
   }
 
   function updateTranscript(track, curSec) {
-    let line = track.cues[0].text;
+    state.playerCurSec = curSec;
+    let line = track.cues[0] ? track.cues[0].text : '';
     for (let i = 0; i < track.cues.length; i++) {
       if (curSec >= track.cues[i].t) line = track.cues[i].text;
     }
-    $('ttpSubLine').textContent = line;
+    $('ttpSubLine').textContent = state.playerEnded
+      ? I().VIEWER_PLAYER_NP_IE.subDonePrefix + (track.cues[track.cues.length - 1] ? track.cues[track.cues.length - 1].text : '')
+      : line;
+  }
+
+  function syncPlayerLanguage() {
+    const track = getActiveTrack();
+    if (!track) return;
+    $('ttpTrackTitle').textContent = track.title;
+    $('ttpPlayPause').textContent = window.SZAudio.isPlaying() ? I().VIEWER_PLAYER_NP_IE.pause : I().VIEWER_PLAYER_NP_IE.play;
+    if (window.SZAudio.isPlaying() || state.playerCurSec > 0 || state.playerEnded) {
+      updateTranscript(track, state.playerCurSec);
+    } else {
+      $('ttpSubLine').textContent = I().VIEWER_PLAYER_NP_IE.subIdle;
+    }
+    renderPlaylist();
   }
 
   function openPlayerTrack(trackId) {
-    const track = window.SZStory.AUDIO_TRACKS.find(function (t) { return t.id === trackId && t.unlocked; }) || window.SZStory.AUDIO_TRACKS[0];
+    const tracks = window.SZStory.getAudioTracks();
+    const track = tracks.find(function (t) { return t.id === trackId && t.unlocked; }) || tracks[0];
     state.playerTrackId = track.id;
+    state.playerCurSec = 0;
+    state.playerEnded = false;
+
     $('ttpTrackTitle').textContent = track.title;
     $('ttpTime').textContent = '00:00 / ' + formatSec(track.durationSec);
     $('ttpSeek').value = 0;
-    $('ttpPlayPause').textContent = '暂停';
+    $('ttpPlayPause').textContent = I().VIEWER_PLAYER_NP_IE.pause;
     updateTranscript(track, 0);
     renderPlaylist();
     openWindow('winPlayer');
@@ -1187,14 +1428,17 @@
     window.SZAudio.playTrack(
       track,
       function (cur, dur) {
-        const total = isFinite(dur) && dur > 0 ? dur : track.durationSec;
+        const latestTrack = getActiveTrack();
+        const total = isFinite(dur) && dur > 0 ? dur : latestTrack.durationSec;
         $('ttpTime').textContent = formatSec(cur) + ' / ' + formatSec(total);
         $('ttpSeek').value = total > 0 ? ((cur / total) * 100).toFixed(1) : 0;
-        updateTranscript(track, cur);
+        updateTranscript(latestTrack, cur);
       },
       function () {
-        $('ttpPlayPause').textContent = '播放';
-        $('ttpSubLine').textContent = '【播放完毕】' + track.cues[track.cues.length - 1].text;
+        state.playerEnded = true;
+        const latestTrack = getActiveTrack();
+        $('ttpPlayPause').textContent = I().VIEWER_PLAYER_NP_IE.play;
+        updateTranscript(latestTrack, latestTrack.durationSec);
       }
     );
     startSpectrum();
@@ -1236,20 +1480,20 @@
   }
 
   function initCmdBanner() {
+    const C = I().CMD;
     $('cmdOutput').innerHTML = '';
-    cmdPrint('Microsoft Windows XP [版本 5.1.2600]');
-    cmdPrint('(C) 版权所有 1985-2001 Microsoft Corp.');
-    cmdPrint('星火数据恢复专用命令行已挂载只读镜像盘 F: (Seagate ST380011A 80GB IDE)。');
-    cmdPrint('输入 help 查看可用数据恢复指令。', 'cmd-line-cyan');
+    $('cmdPrompt').textContent = C.prompt;
+    $('cmdInput').placeholder = C.inputPh;
+    cmdPrint(C.banner1);
+    cmdPrint(C.banner2);
+    cmdPrint(C.banner3);
+    cmdPrint(C.banner4, 'cmd-line-cyan');
     cmdPrint('');
   }
 
   function unlockRecoveredAssets(silent) {
     state.recovered0714 = true;
-    const shutterPhoto = window.SZStory.PHOTOS.find(function (p) { return p.id === 'shutter0714'; });
-    if (shutterPhoto) shutterPhoto.unlocked = true;
-    const lastAudio = window.SZStory.AUDIO_TRACKS.find(function (t) { return t.id === 'memolast'; });
-    if (lastAudio) lastAudio.unlocked = true;
+    window.SZStory.setRecoveredUnlocked(true);
 
     renderViewerTabs();
     renderPlaylist();
@@ -1258,6 +1502,7 @@
     }
     if (!silent) {
       discoverClue('sector_0714');
+      unlockAchievement('ACH_SECTOR_0714');
       saveProgress();
     }
   }
@@ -1280,10 +1525,12 @@
   function runCmd(raw) {
     const cmdLine = (raw || '').trim();
     if (!cmdLine || state.cmdBusy) return;
+    const C = I().CMD;
+    const E = I().EXPLORER.items;
 
     state.cmdHistory.push(cmdLine);
     state.cmdHistIdx = state.cmdHistory.length;
-    cmdPrint('C:\\星火数据恢复>' + cmdLine);
+    cmdPrint(C.prompt + cmdLine);
 
     const lower = cmdLine.toLowerCase().replace(/\s+/g, ' ');
 
@@ -1298,14 +1545,9 @@
     }
 
     if (lower === 'help') {
-      cmdPrint('可用数据恢复命令列表：', 'cmd-line-cyan');
-      cmdPrint('  diskinfo           查看挂载硬盘型号与 SMART 健康表');
-      cmdPrint('  chkdsk F:          检查 F: 盘 NTFS 文件系统与孤立坏簇');
-      cmdPrint('  scanbad F:         深度扫描被标记为坏道的物理扇区');
-      cmdPrint('  recover <扇区号>   强制抢救指定坏道扇区中的隐藏文件');
-      cmdPrint('  dir [盘符]         列举 C: / D: / F: 目录内容');
-      cmdPrint('  format F:          【危险】永久销毁格式化 F: 盘');
-      cmdPrint('  cls / exit         清屏 / 退出命令行');
+      C.helpLines.forEach(function (ln, idx) {
+        cmdPrint(ln, idx === 0 ? 'cmd-line-cyan' : '');
+      });
       cmdPrint('');
       return;
     }
@@ -1313,24 +1555,24 @@
     if (lower === 'diskinfo' || lower === 'smart f:') {
       window.SZAudio.playHddSeek();
       cmdPrint('------------------------------------------------------------');
-      cmdPrint(' [0] WDC WD1600AAJB-00WRA0   160GB IDE   状态: 正常 (C:, D:)');
-      cmdPrint(' [1] Seagate ST380011A        80GB IDE   状态: SMART 警告 (F:)', 'cmd-line-warn');
-      cmdPrint('     - 固件版本: 3.06 | 通电时长: 6,412 小时 | 温度: 47 C');
-      cmdPrint('     - 05 Reallocated Sectors Count : 1  [人工标记异常]', 'cmd-line-err');
-      cmdPrint('     - C5 Current Pending Sector    : 1  [疑似藏匿数据]', 'cmd-line-warn');
+      cmdPrint(C.diskinfo[0]);
+      cmdPrint(C.diskinfo[1], 'cmd-line-warn');
+      cmdPrint(C.diskinfo[2]);
+      cmdPrint(C.diskinfo[3], 'cmd-line-err');
+      cmdPrint(C.diskinfo[4], 'cmd-line-warn');
       cmdPrint('------------------------------------------------------------');
-      cmdPrint('建议执行 chkdsk F: 或 scanbad F: 定位异常扇区。', 'cmd-line-cyan');
+      cmdPrint(C.diskinfo[5], 'cmd-line-cyan');
       cmdPrint('');
       return;
     }
 
     if (lower === 'chkdsk f:' || lower === 'chkdsk') {
       window.SZAudio.playHddSeek();
-      cmdPrint('文件系统的类型是 NTFS。卷标是 锦江照相馆_80G。');
-      cmdPrint('正在校验文件 (阶段 1/3)... 完成。已索引 4 个可见文件夹。');
-      cmdPrint('正在校验坏簇表 (阶段 2/3)...');
-      cmdPrint('发现 1 个被人为标记为 $BadClus 的隔离扇区：Sector 0714 (LBA 0x02CA)！', 'cmd-line-warn');
-      cmdPrint('提示：常规系统跳过该扇区，请运行 scanbad F: 识别内部文件头。', 'cmd-line-cyan');
+      cmdPrint(C.chkdsk[0]);
+      cmdPrint(C.chkdsk[1]);
+      cmdPrint(C.chkdsk[2]);
+      cmdPrint(C.chkdsk[3], 'cmd-line-warn');
+      cmdPrint(C.chkdsk[4], 'cmd-line-cyan');
       cmdPrint('');
       return;
     }
@@ -1338,22 +1580,23 @@
     if (lower === 'scanbad f:' || lower === 'scanbad') {
       state.cmdBusy = true;
       window.SZAudio.playHddSeek();
-      const prog = cmdPrint('正在深度扫描 ST380011A 坏道表 [----------] 0%', 'cmd-line-cyan');
+      const prog = cmdPrint(C.scanProg + ' [----------] 0%', 'cmd-line-cyan');
       let step = 0;
       const timer = setInterval(function () {
         step += 2;
         const filled = '█'.repeat(step);
         const empty = '-'.repeat(10 - step);
-        prog.textContent = '正在深度扫描 ST380011A 坏道表 [' + filled + empty + '] ' + (step * 10) + '%';
+        prog.textContent = I().CMD.scanProg + ' [' + filled + empty + '] ' + (step * 10) + '%';
         if (step >= 10) {
           clearInterval(timer);
           state.cmdBusy = false;
           state.scanbadDone = true;
-          cmdPrint('扫描完成！锁定人工隔离坏道扇区：0714 (LBA 0x02CA)', 'cmd-line-ok');
-          cmdPrint('检测到 2 个完整文件签名：', 'cmd-line-warn');
-          cmdPrint('  [1] ID3v2 / MP3 音频流  (2005-03-19 02:09) — REC_20050319_最后留言.mp3');
-          cmdPrint('  [2] EXIF  / JPEG 图像流 (2007-07-14 23:04) — shop-shutter-0714.jpg  <!! 时间异常 !!>', 'cmd-line-err');
-          cmdPrint('请输入  recover 0714  强制抢救该扇区全部文件！', 'cmd-line-ok');
+          const CC = I().CMD;
+          cmdPrint(CC.scanDone1, 'cmd-line-ok');
+          cmdPrint(CC.scanDone2, 'cmd-line-warn');
+          cmdPrint(CC.scanDone3);
+          cmdPrint(CC.scanDone4, 'cmd-line-err');
+          cmdPrint(CC.scanDone5, 'cmd-line-ok');
           cmdPrint('');
           ensureRecoverChipVisible();
         }
@@ -1363,36 +1606,37 @@
 
     if (lower === 'recover 0714') {
       if (state.recovered0714) {
-        cmdPrint('扇区 0714 已成功抢救至 F:\\已恢复扇区_0714\\，请直接在「我的电脑」或「图片查看器 / 千千静听」打开！', 'cmd-line-ok');
+        cmdPrint(C.recAlready, 'cmd-line-ok');
         cmdPrint('');
         return;
       }
       state.cmdBusy = true;
       window.SZAudio.playHddSeek();
-      cmdPrint('警告：正在绕过 $BadClus 坏道屏蔽表，强行读取物理扇区 0714...', 'cmd-line-warn');
-      const prog = cmdPrint('强行提取坏道数据 [----------] 0%', 'cmd-line-cyan');
+      cmdPrint(C.recStart, 'cmd-line-warn');
+      const prog = cmdPrint(C.recProg + ' [----------] 0%', 'cmd-line-cyan');
       let step = 0;
       const timer = setInterval(function () {
         step += 2;
         const filled = '█'.repeat(step);
         const empty = '-'.repeat(10 - step);
-        prog.textContent = '强行提取坏道数据 [' + filled + empty + '] ' + (step * 10) + '%';
+        prog.textContent = I().CMD.recProg + ' [' + filled + empty + '] ' + (step * 10) + '%';
         if (step === 6) window.SZAudio.playHddSeek();
         if (step >= 10) {
           clearInterval(timer);
           state.cmdBusy = false;
           window.SZAudio.playSuccess();
           unlockRecoveredAssets(false);
-          prog.textContent = '强行提取坏道数据 [██████████] 100% — 2 files salvaged!';
+          const CC = I().CMD;
+          prog.textContent = CC.recProg + ' [██████████] 100% — 2 files salvaged!';
           prog.className = 'cmd-line-ok';
-          cmdPrint('成功导出至目录：F:\\已恢复扇区_0714\\', 'cmd-line-ok');
-          cmdPrint('  -> REC_20050319_最后留言.mp3 （已同步加入千千静听列表）', 'cmd-line-ok');
-          cmdPrint('  -> shop-shutter-0714.jpg     （已同步加入图片查看器 · 拍摄于今晚 23:04！）', 'cmd-line-err');
-          cmdPrint('警告：检测到 23:04 照片拍摄地点即为星火电脑城 B区14号 门外！', 'cmd-line-err');
+          cmdPrint(CC.recExport, 'cmd-line-ok');
+          cmdPrint(CC.recF1, 'cmd-line-ok');
+          cmdPrint(CC.recF2, 'cmd-line-err');
+          cmdPrint(CC.recWarn, 'cmd-line-err');
           cmdPrint('');
-          showToast('坏道 0714 抢救成功', '已解锁《最后留言.mp3》与今晚 23:04 门外实拍《shop-shutter-0714.jpg》！', true);
+          showToast(CC.recToastTitle, CC.recToastMsg, true);
           setTimeout(function () {
-            triggerAct3Climax('你刚刚提取出 0714 坏道里的 23:04 门外偷拍照片，门外立刻传来撬门巨响！');
+            triggerAct3Climax('reason0714');
           }, 850);
         }
       }, 130);
@@ -1400,78 +1644,82 @@
     }
 
     if (lower.startsWith('recover')) {
-      cmdPrint('错误：未指定有效坏道扇区号。请先运行 scanbad F: 确认坏道编号（如 recover 0714）。', 'cmd-line-err');
+      cmdPrint(C.recErr, 'cmd-line-err');
       cmdPrint('');
       return;
     }
 
     if (lower === 'dir' || lower === 'dir f:' || lower === 'dir f:\\') {
-      cmdPrint(' 驱动器 F 中的卷是 锦江照相馆_80G');
-      cmdPrint(' 2005-03-18  <DIR>  客户成片库');
-      cmdPrint(' 2005-03-18  <DIR>  原始底片_补拍委托');
-      cmdPrint(' 2005-03-18  <DIR>  奥林巴斯录音笔');
-      cmdPrint(' 2005-03-19  <DIR>  损坏扇区_加密卷');
+      cmdPrint(' Volume in drive F is JINJIANG_80G');
+      cmdPrint(' 2005-03-18  <DIR>  ' + E.F_PORTRAITS_name);
+      cmdPrint(' 2005-03-18  <DIR>  ' + E.F_RAW_name);
+      cmdPrint(' 2005-03-18  <DIR>  ' + E.F_AUDIO_name);
+      cmdPrint(' 2005-03-19  <DIR>  ' + E.F_ENC_name);
       if (state.recovered0714) {
-        cmdPrint(' 2007-07-14  <DIR>  已恢复扇区_0714   [REC_20050319_最后留言.mp3, shop-shutter-0714.jpg]', 'cmd-line-ok');
+        cmdPrint(' 2007-07-14  <DIR>  ' + E.F_REC_name + '  [REC_20050319, shop-shutter-0714.jpg]', 'cmd-line-ok');
       }
       cmdPrint('');
       return;
     }
 
     if (lower === 'dir c:' || lower === 'dir c:\\') {
-      cmdPrint(' C:\\星火数据恢复\\ : 作业规范与CMD工具说明.txt, 2007-07-14_接单流水.txt');
+      const docs = window.SZStory.getDocuments();
+      cmdPrint(' ' + I().EXPLORER.paths.C + '\\ : ' + docs.C_SOP.name + ', ' + docs.C_ORDER.name);
       cmdPrint('');
       return;
     }
 
     if (lower === 'dir d:' || lower === 'dir d:\\') {
-      cmdPrint(' D:\\门店备份\\ : 老客户维修档案_2005.txt, B区卷帘门应急手册.txt');
+      const docs = window.SZStory.getDocuments();
+      cmdPrint(' ' + I().EXPLORER.paths.D + '\\ : ' + docs.D_ARCHIVE.name + ', ' + docs.D_SHUTTER.name);
       cmdPrint('');
       return;
     }
 
     if (lower === 'format f:') {
       window.SZAudio.playXpWarn();
-      cmdPrint('【高危操作警告】格式化将彻底销毁 F: 盘全部底片、录音与犯罪证据！', 'cmd-line-err');
-      cmdPrint('如果执意销毁证据以换取脱身，请输入：format F: /y', 'cmd-line-warn');
+      cmdPrint(C.formatWarn1, 'cmd-line-err');
+      cmdPrint(C.formatWarn2, 'cmd-line-warn');
       cmdPrint('');
       return;
     }
 
     if (lower === 'format f: /y') {
-      cmdPrint('正在执行全盘低级覆写 0x00 ... [██████████] 100% 完成。', 'cmd-line-err');
+      cmdPrint(C.formatExec, 'cmd-line-err');
       setTimeout(function () { triggerEnding('ENDING_01'); }, 450);
       return;
     }
 
-    cmdPrint("'" + cmdLine + "' 不是内部或外部命令，也不是可运行的程序。输入 help 查看可用命令。", 'cmd-line-warn');
+    cmdPrint("'" + cmdLine + "' " + C.unknownCmd, 'cmd-line-warn');
     cmdPrint('');
   }
 
   /* -------------------- 8. EVIDENCE NOTEBOOK -------------------- */
   function renderCluesWindow() {
-    const actLabels = { 1: '第一幕：接单与初探', 2: '第二幕：抽丝剥茧', 3: '第三幕：暴雨围城' };
+    const S = I().SHUTTER_CLUES_END;
+    const actLabels = { 1: S.act1, 2: S.act2, 3: S.act3 };
     $('cluesActName').textContent = actLabels[state.act] || actLabels[1];
 
-    const foundCount = window.SZStory.CLUE_DEFS.filter(function (d) { return !!state.clues[d.id]; }).length;
-    $('cluesCount').textContent = foundCount + ' / ' + window.SZStory.CLUE_DEFS.length;
+    const defs = window.SZStory.getClueDefs();
+    const foundCount = defs.filter(function (d) { return !!state.clues[d.id]; }).length;
+    $('cluesCount').textContent = foundCount + ' / ' + defs.length;
 
     const passFound = state.decryptedLedger || !!state.clues.photo_desk;
     const caseFound = state.decryptedLedger;
     const policyFound = state.revealedOrder04 || state.revealedReceipt;
     const sectorFound = state.revealedReceipt || state.inspectedFushoutangSource;
 
-    setCodeChip('codePass', passFound, '0319', '未破译');
-    setCodeChip('codeCase', caseFound, 'JJ-2005-0319-FS', '未获取');
-    setCodeChip('codePolicy', policyFound, 'FS-2005-0419', '未显影');
-    setCodeChip('codeSector', sectorFound, '714-FS', '未确认');
+    setCodeChip('codePass', passFound, '0319', S.stUnkPass);
+    setCodeChip('codeCase', caseFound, 'JJ-2005-0319-FS', S.stUnkCase);
+    setCodeChip('codePolicy', policyFound, 'FS-2005-0419', S.stUnkPolicy);
+    setCodeChip('codeSector', sectorFound, '714-FS', S.stUnkSector);
 
     const list = $('cluesList');
     list.innerHTML = '';
     if (!foundCount) {
-      list.innerHTML = '<div style="color:#666; padding:12px;">尚未记录关键铁证。建议从 QQ 联系人（隔壁老陈、顾明历史记录）与 F:\\ 盘底片/录音入手。</div>';
+      list.innerHTML = '<div style="color:#666; padding:12px;">' + escapeHtml(S.cluesEmpty) + '</div>';
     } else {
-      window.SZStory.CLUE_DEFS.forEach(function (def) {
+      defs.forEach(function (def) {
         if (!state.clues[def.id]) return;
         const item = document.createElement('div');
         item.className = 'clue-entry';
@@ -1480,15 +1728,15 @@
       });
     }
 
-    let hint = '先看看 QQ 里的隔壁老陈与顾明历史记录，并进入「我的电脑 -> F: 盘」浏览照片与录音。';
+    let hint = S.hint1;
     if (!state.decryptedLedger) {
-      hint = '线索方向：检查 F:\\原始底片_补拍委托\\ 里的暗房工作台照片挂历或数码摄影人论坛签名档，找出加密卷 4 位密码！';
+      hint = S.hint1;
     } else if (!state.recovered0714) {
-      hint = '线索方向：打开「命令提示符 (cmd.exe)」运行 scanbad F: 与 recover 0714，抢救坏道里的最终语音与门外实拍！';
+      hint = S.hint2;
     } else if (!policyFound || !sectorFound) {
-      hint = '真结局方向：在「图片查看器」将 04 号底片与 No.0047 收据曝光拉高至 320% 以上，或查看福寿堂黄页源代码！';
+      hint = S.hint3;
     } else {
-      hint = '全套铁证已齐备！确认反锁卷帘门后，立刻前往「锦江公安经侦线索直报平台」三码齐填触发隐藏真结局！';
+      hint = S.hint4;
     }
     $('cluesHintText').textContent = hint;
   }
@@ -1499,10 +1747,201 @@
     el.className = isFound ? 'found' : '';
   }
 
-  /* -------------------- 9. ENDINGS -------------------- */
-  function triggerEnding(endingId) {
-    const end = window.SZStory.ENDINGS[endingId];
+  /* -------------------- 9. ACHIEVEMENTS CASE BOARD -------------------- */
+  function renderAchievementsWindow() {
+    const A = I().ACHIEVEMENTS;
+    const unlockedMap = window.SteamBridge.getAchievements();
+    const endingsMap = window.SteamBridge.getDiscoveredEndings();
+    const totalAch = window.SteamBridge.ACHIEVEMENT_IDS.length;
+    const unlockedCount = window.SteamBridge.getUnlockedCount();
+    const endingsCount = window.SteamBridge.ENDING_IDS.filter(function (id) { return !!endingsMap[id]; }).length;
+
+    $('achProgressVal').textContent = unlockedCount + ' / ' + totalAch;
+    $('achEndingsVal').textContent = endingsCount + ' / 4';
+
+    // 4 Endings strip
+    const strip = $('achEndingsStrip');
+    strip.innerHTML = '';
+    const endingsData = window.SZStory.getEndings();
+    window.SteamBridge.ENDING_IDS.forEach(function (eid, idx) {
+      const done = !!endingsMap[eid];
+      const ed = endingsData[eid];
+      const div = document.createElement('div');
+      div.className = 'ach-end-badge' + (done ? ' unlocked' : '') + (eid === 'ENDING_04' ? ' true-end' : '');
+      div.textContent = done ? ('0' + (idx + 1) + ' ' + ed.title) : ('END 0' + (idx + 1) + ' [???]');
+      div.title = done ? ed.title : eid;
+      strip.appendChild(div);
+    });
+
+    // 8 Achievement cards
+    const grid = $('achGrid');
+    grid.innerHTML = '';
+    window.SteamBridge.ACHIEVEMENT_IDS.forEach(function (aid) {
+      const unlocked = !!unlockedMap[aid];
+      const meta = A.list[aid] || { title: aid, desc: '' };
+      const card = document.createElement('div');
+      card.className = 'ach-card ' + (unlocked ? 'unlocked' : 'locked');
+      card.setAttribute('data-ach-id', aid);
+      card.innerHTML = '<img src="assets/icons/achievements.svg" alt="" class="ach-card-icon">' +
+        '<div class="ach-card-info">' +
+        '  <div class="ach-card-head">' +
+        '    <span class="ach-card-title">' + escapeHtml(meta.title) + '</span>' +
+        '    <span class="ach-card-tag">' + escapeHtml(unlocked ? A.unlockedTag : A.lockedTag) + '</span>' +
+        '  </div>' +
+        '  <div class="ach-card-desc">' + escapeHtml(meta.desc) + '</div>' +
+        '</div>';
+      grid.appendChild(card);
+    });
+
+    const env = window.SteamBridge.getEnv();
+    $('achBridgeStatus').textContent = env.steamConnected ? A.steamStatusOnline : A.steamStatusWeb;
+  }
+
+  /* -------------------- 10. SAVE-SLOT MANAGER -------------------- */
+  function formatIsoStamp(iso) {
+    if (!iso) return '';
+    try {
+      const d = new Date(iso);
+      return d.toLocaleString(window.SZI18n.isEn() ? 'en-US' : 'zh-CN', {
+        month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit'
+      });
+    } catch (_) {
+      return String(iso).slice(0, 19);
+    }
+  }
+
+  function renderSavesWindow() {
+    const SV = I().SAVES;
+    const S = I().SHUTTER_CLUES_END;
+    const actLabels = { 1: S.act1, 2: S.act2, 3: S.act3 };
+    const list = $('savesList');
+    if (!list) return;
+    list.innerHTML = '';
+
+    window.SteamBridge.listSlots().forEach(function (entry, idx) {
+      const k = entry.key;
+      const rec = entry.record;
+      const isAuto = k === 'auto';
+      const label = isAuto ? SV.slotAuto : (SV.slotManual + ' #' + idx);
+
+      const card = document.createElement('div');
+      card.className = 'save-slot-card' + (rec ? ' has-data' : '');
+      card.setAttribute('data-slot-key', k);
+
+      const metaDiv = document.createElement('div');
+      metaDiv.className = 'save-slot-meta';
+      if (rec) {
+        const flags = [];
+        if (rec.decryptedLedger) flags.push('0319');
+        if (rec.recovered0714) flags.push('0714');
+        if (rec.darkroomRevealed) flags.push('320%');
+        if (rec.shutterLocked) flags.push('LOCK');
+        metaDiv.innerHTML = '<div class="save-slot-title">' + escapeHtml(label) + ' · ' + escapeHtml(formatIsoStamp(rec.savedAt)) + '</div>' +
+          '<div class="save-slot-details">' + escapeHtml(actLabels[rec.act] || S.act1) + ' | ' + escapeHtml(rec.clock || '23:10') + ' | ' + escapeHtml(S.cluesCountLbl) + ' ' + (rec.clueCount || 0) + '/9</div>' +
+          (flags.length ? '<div class="save-slot-flags">' + flags.map(function (fl) { return '<span class="save-flag-chip">' + fl + '</span>'; }).join('') + '</div>' : '');
+      } else {
+        metaDiv.innerHTML = '<div class="save-slot-title">' + escapeHtml(label) + '</div>' +
+          '<div class="save-slot-details">' + escapeHtml(SV.emptySlot) + '</div>';
+      }
+
+      const actionsDiv = document.createElement('div');
+      actionsDiv.className = 'save-slot-actions';
+
+      if (!isAuto && state.started) {
+        const btnSave = document.createElement('button');
+        btnSave.className = 'xp-btn xp-btn-xs';
+        btnSave.textContent = SV.btnSave;
+        btnSave.setAttribute('data-save-act', 'save-' + k);
+        btnSave.addEventListener('click', function () {
+          window.SZAudio.playSuccess();
+          window.SteamBridge.saveSlot(k, buildStateSnapshot());
+          renderSavesWindow();
+          updateTitleSaveButtons();
+          showToast(SV.savedToastTitle, label);
+        });
+        actionsDiv.appendChild(btnSave);
+      }
+
+      if (rec) {
+        const btnLoad = document.createElement('button');
+        btnLoad.className = 'xp-btn xp-btn-xs';
+        btnLoad.textContent = SV.btnLoad;
+        btnLoad.setAttribute('data-save-act', 'load-' + k);
+        btnLoad.addEventListener('click', function () {
+          const snap = window.SteamBridge.loadSlot(k);
+          if (!snap) return;
+          window.SZAudio.playSuccess();
+          if (!state.started) {
+            $('titleOverlay').classList.add('hidden');
+            finishBoot();
+          }
+          applyStateSnapshot(snap);
+          showToast(SV.loadedToastTitle, label);
+        });
+        actionsDiv.appendChild(btnLoad);
+
+        const btnDel = document.createElement('button');
+        btnDel.className = 'xp-btn xp-btn-xs';
+        btnDel.textContent = SV.btnDelete;
+        btnDel.setAttribute('data-save-act', 'del-' + k);
+        btnDel.addEventListener('click', function () {
+          window.SZAudio.playClick();
+          window.SteamBridge.deleteSlot(k);
+          renderSavesWindow();
+          updateTitleSaveButtons();
+          showToast(SV.deletedToastTitle, label);
+        });
+        actionsDiv.appendChild(btnDel);
+      }
+
+      card.appendChild(metaDiv);
+      card.appendChild(actionsDiv);
+      list.appendChild(card);
+    });
+  }
+
+  /* -------------------- 11. ENDINGS -------------------- */
+  function renderEndingCard(endingId) {
+    const end = window.SZStory.getEndings()[endingId];
     if (!end) return;
+    const S = I().SHUTTER_CLUES_END;
+
+    const card = $('endingCard');
+    card.className = 'ending-card' + (end.isTrue ? ' true-end' : '');
+    $('endingBadge').textContent = end.badge;
+    $('endingTitle').textContent = end.title;
+    $('endingSubtitle').textContent = end.subtitle;
+    $('endingProse').innerHTML = end.prose.map(function (p) { return '<p>' + escapeHtml(p) + '</p>'; }).join('');
+
+    const defs = window.SZStory.getClueDefs();
+    const foundCount = defs.filter(function (d) { return !!state.clues[d.id]; }).length;
+    $('endingSummary').innerHTML =
+      '<div><strong>' + escapeHtml(S.endReportHead) + '</strong></div>' +
+      '<div>· ' + escapeHtml(S.endClues) + ' ' + foundCount + ' / ' + defs.length + '</div>' +
+      '<div>· ' + escapeHtml(S.endDecrypt) + ' ' + escapeHtml(state.decryptedLedger ? S.doneYes : S.doneNo) + '</div>' +
+      '<div>· ' + escapeHtml(S.end0714) + ' ' + escapeHtml(state.recovered0714 ? S.salvagedYes : S.salvagedNo) + '</div>' +
+      '<div>· ' + escapeHtml(S.endDarkroom) + ' ' + escapeHtml((state.revealedOrder04 || state.revealedReceipt) ? S.exposedYes : S.doneNo) + '</div>';
+
+    const tipEl = $('endingTip');
+    if (end.tip) {
+      tipEl.textContent = end.tip;
+      tipEl.classList.remove('hidden');
+    } else {
+      tipEl.classList.add('hidden');
+    }
+
+    $('btnRewindClimax').textContent = S.btnRewind;
+    $('btnEndingAchBoard').textContent = I().DESKTOP.achievements;
+    $('btnPlayAgain').textContent = S.btnPlayAgain;
+  }
+
+  function triggerEnding(endingId) {
+    const end = window.SZStory.getEndings()[endingId];
+    if (!end) return;
+
+    state.activeEndingId = endingId;
+    window.SteamBridge.recordEnding(endingId);
+    renderAchievementsWindow();
 
     window.SZAudio.stopTrack();
     if (end.isTrue) {
@@ -1513,30 +1952,108 @@
       window.SZAudio.playXpWarn();
     }
 
-    const card = $('endingCard');
-    card.className = 'ending-card' + (end.isTrue ? ' true-end' : '');
-    $('endingBadge').textContent = end.badge;
-    $('endingTitle').textContent = end.title;
-    $('endingSubtitle').textContent = end.subtitle;
-    $('endingProse').innerHTML = end.prose.map(function (p) { return '<p>' + escapeHtml(p) + '</p>'; }).join('');
+    renderEndingCard(endingId);
+    $('endingOverlay').classList.remove('hidden');
+  }
 
-    const foundCount = window.SZStory.CLUE_DEFS.filter(function (d) { return !!state.clues[d.id]; }).length;
-    $('endingSummary').innerHTML =
-      '<div><strong>本次值班取证报告：</strong></div>' +
-      '<div>· 已收集关键线索：' + foundCount + ' / ' + window.SZStory.CLUE_DEFS.length + '</div>' +
-      '<div>· 加密台账解密 (0319)：' + (state.decryptedLedger ? '已完成' : '未完成') + '</div>' +
-      '<div>· 坏道 0714 扇区抢救：' + (state.recovered0714 ? '已抢救 (2 份核心物证)' : '未抢救') + '</div>' +
-      '<div>· 暗部显影 / 墨渍透视：' + ((state.revealedOrder04 || state.revealedReceipt) ? '已显影 (FS-2005-0419 / 714-FS)' : '未完成') + '</div>';
+  /* -------------------- 12. LIVE BILINGUAL SYNC -------------------- */
+  function applyLanguage() {
+    const lang = window.SZI18n.getLang();
+    const D = I();
 
-    const tipEl = $('endingTip');
-    if (end.tip) {
-      tipEl.textContent = end.tip;
-      tipEl.classList.remove('hidden');
-    } else {
-      tipEl.classList.add('hidden');
+    document.title = D.TITLE.pageTitle;
+    $('xpToast').classList.add('hidden');
+
+    // Title Screen language pills
+    $('btnLangZhTitle').classList.toggle('active', lang === 'zh');
+    $('btnLangEnTitle').classList.toggle('active', lang === 'en');
+    $('trayLangBtn').textContent = lang === 'zh' ? '中文 / EN' : 'EN / 中文';
+    $('trayLangBtn').title = D.DESKTOP.trayLangTitle;
+
+    // Title Screen content
+    $('titleLoc').textContent = D.TITLE.loc;
+    $('titleMain').textContent = D.TITLE.main;
+    $('titleSub').textContent = D.TITLE.sub;
+    $('intakeSlipHead').textContent = D.TITLE.slipHead;
+    $('intakeSlipNo').textContent = D.TITLE.slipNo;
+    $('intakeP1').textContent = D.TITLE.p1;
+    $('intakeP2').textContent = D.TITLE.p2;
+    $('intakeP3').textContent = D.TITLE.p3;
+    $('intakeSpecMedia').textContent = D.TITLE.specMedia;
+    $('intakeSpecSmart').textContent = D.TITLE.specSmart;
+    $('intakeSpecReq').textContent = D.TITLE.specReq;
+    $('btnPowerOnTxt').textContent = D.TITLE.btnPowerOn;
+    $('btnContinueSaveTxt').textContent = D.TITLE.btnContinue;
+    $('btnTitleSavesAchTxt').textContent = D.TITLE.btnSaveSlots;
+    $('titleFoot1').textContent = D.TITLE.footer1;
+    $('titleFoot2').textContent = D.TITLE.footer2;
+    $('titleFoot3').textContent = D.TITLE.footer3;
+
+    // Boot screen
+    $('btnSkipBoot').textContent = D.BOOT.skip;
+    $('bootXpHint').textContent = D.BOOT.xpHint;
+    $('bootWelcomeText').textContent = D.BOOT.welcome;
+    $('bootWelcomeBot').textContent = D.BOOT.welcomeBot;
+
+    // All declarative data-i18n nodes
+    document.querySelectorAll('[data-i18n]').forEach(function (el) {
+      const key = el.getAttribute('data-i18n');
+      const val = t(key);
+      if (typeof val === 'string') el.textContent = val;
+    });
+
+    // QQ static fields
+    $('qqSelfName').textContent = D.QQ_UI.selfName;
+    $('qqOptOnline').textContent = D.QQ_UI.stOnline;
+    $('qqOptBusy').textContent = D.QQ_UI.stBusy;
+    $('qqOptAway').textContent = D.QQ_UI.stAway;
+    const statusMap = { online: D.QQ_UI.sigOnline, busy: D.QQ_UI.sigBusy, away: D.QQ_UI.sigAway };
+    $('qqSelfSig').textContent = statusMap[$('qqSelfStatus').value] || D.QQ_UI.sigOnline;
+    $('qqBuddyFilter').placeholder = D.QQ_UI.searchPh;
+    $('qqInput').placeholder = D.QQ_UI.inputPh;
+
+    // Tray tooltips
+    $('trayNet').title = D.DESKTOP.trayNetTitle;
+    $('trayQQ').title = D.DESKTOP.trayQQTitle;
+    $('traySound').title = D.DESKTOP.traySoundTitle;
+    $('trayAch').title = D.DESKTOP.achievements;
+    $('trayClock').title = D.DESKTOP.trayClockTitle;
+
+    // CMD prompt & placeholder
+    $('cmdPrompt').textContent = D.CMD.prompt;
+    $('cmdInput').placeholder = D.CMD.inputPh;
+    if (state.cmdHistory.length === 0) {
+      initCmdBanner();
     }
 
-    $('endingOverlay').classList.remove('hidden');
+    // Re-render all dynamic components cleanly without losing game state
+    renderIEFavoritesMenu();
+    renderQQBuddyList();
+    syncQQChatHeader();
+    renderQQMessages();
+    renderQQQuickReplies();
+    renderQQHistory(state.activeQQContact);
+    navigateExplorer(state.expPath, true);
+    navigateIE(state.ieUrl, true);
+    const ieSide = $('ieSidepane');
+    if (ieSide && !ieSide.classList.contains('hidden')) {
+      openIESidepane(ieSide.getAttribute('data-mode') || 'favorites', true);
+    }
+    if (!$('winViewer').classList.contains('hidden')) {
+      openPhotoViewer(state.viewerPhotoId, true);
+    } else {
+      renderViewerTabs();
+    }
+    syncPlayerLanguage();
+    refreshNotepadLanguage();
+    syncShutterUI();
+    renderCluesWindow();
+    renderAchievementsWindow();
+    renderSavesWindow();
+    if (!$('endingOverlay').classList.contains('hidden') && state.activeEndingId) {
+      renderEndingCard(state.activeEndingId);
+    }
+    renderTaskbar();
   }
 
   /* -------------------- Universal App Launcher -------------------- */
@@ -1562,7 +2079,7 @@
         openPhotoViewer(target || state.viewerPhotoId);
         break;
       case 'player':
-        renderPlaylist();
+        syncPlayerLanguage();
         openWindow('winPlayer');
         startSpectrum();
         break;
@@ -1574,11 +2091,20 @@
         openNotepadDoc(target || 'C_ORDER');
         break;
       case 'shutter':
+        syncShutterUI();
         openWindow('winShutter');
         break;
       case 'clues':
         renderCluesWindow();
         openWindow('winClues');
+        break;
+      case 'achievements':
+        renderAchievementsWindow();
+        openWindow('winAchievements');
+        break;
+      case 'saves':
+        renderSavesWindow();
+        openWindow('winSaves');
         break;
       default:
         break;
@@ -1646,42 +2172,64 @@
     state.started = true;
 
     window.SZAudio.initAmbientRadio();
-    renderQQBuddyList();
-    renderViewerTabs();
-    renderPlaylist();
-    renderCluesWindow();
-    navigateExplorer('ROOT', true);
-    navigateIE('http://www.jinjiang-so.cn/', true);
+    applyLanguage();
     openWindow('winQQMain');
 
     setTimeout(function () {
       window.SZAudio.playQqMsg();
-      showToast('F: 盘镜像已挂载', '检测到 ST380011A 80GB 存在坏道，且 QQ 有 3 条新消息。');
+      showToast(I().UI_COMMON.bootToastTitle, I().UI_COMMON.bootToastMsg);
     }, 450);
   }
 
   /* -------------------- Event Binding -------------------- */
   function bindEvents() {
-    // Title screen
-    if (hasSavedProgress()) {
-      $('btnContinueSave').classList.remove('hidden');
-    }
+    updateTitleSaveButtons();
+
+    // Language Switches (Title screen + Taskbar tray + Start menu)
+    document.querySelectorAll('[data-lang-pick]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        window.SZAudio.playClick();
+        window.SZI18n.setLang(btn.getAttribute('data-lang-pick'));
+      });
+    });
+    $('trayLangBtn').addEventListener('click', function () {
+      window.SZAudio.playClick();
+      window.SZI18n.toggleLang();
+    });
+    $('smSwitchLang').addEventListener('click', function () {
+      window.SZAudio.playClick();
+      $('startMenu').classList.add('hidden');
+      window.SZI18n.toggleLang();
+    });
+
+    // Title screen actions
     $('btnPowerOn').addEventListener('click', function () {
-      try { localStorage.removeItem(SAVE_KEY); } catch (_) {}
       startBootSequence(false);
     });
     $('btnContinueSave').addEventListener('click', function () {
-      loadProgress();
+      const recentKey = window.SteamBridge.getMostRecentSlotKey();
+      const snap = recentKey ? window.SteamBridge.loadSlot(recentKey) : null;
       startBootSequence(true);
+      if (snap) applyStateSnapshot(snap);
+    });
+    $('btnTitleSavesAch').addEventListener('click', function () {
+      startBootSequence(true);
+      handleAppAction('achievements');
+      handleAppAction('saves');
     });
     $('btnSkipBoot').addEventListener('click', finishBoot);
+
     window.addEventListener('keydown', function (e) {
       if (e.key === 'Escape' && !$('bootOverlay').classList.contains('hidden')) {
         finishBoot();
       }
+      if (e.key === 'F11') {
+        e.preventDefault();
+        window.SteamBridge.toggleFullscreen();
+      }
     });
 
-    // Desktop icons (single click selects & opens cleanly on click OR double click — let's open on single click for snappy web UX while highlighting!)
+    // Desktop icons
     document.querySelectorAll('.desk-icon').forEach(function (btn) {
       btn.addEventListener('click', function () {
         document.querySelectorAll('.desk-icon').forEach(function (x) { x.classList.remove('selected'); });
@@ -1692,7 +2240,7 @@
       });
     });
 
-    // Window buttons (minimize, maximize, close) & focus on mousedown
+    // Window buttons & focus
     document.querySelectorAll('.xp-win').forEach(function (win) {
       win.addEventListener('mousedown', function () {
         if (win.id && win.id !== 'xpDialogBox') focusWindow(win.id);
@@ -1710,7 +2258,7 @@
       });
     });
 
-    // Dropdown menu items inside XP windows
+    // Dropdown menus
     document.querySelectorAll('.menu-item').forEach(function (mi) {
       mi.addEventListener('click', function (e) {
         e.stopPropagation();
@@ -1745,16 +2293,15 @@
     });
     $('smToggleSound').addEventListener('click', toggleGlobalMute);
     $('smRestartGame').addEventListener('click', function () {
-      try { localStorage.removeItem(SAVE_KEY); } catch (_) {}
+      window.SteamBridge.deleteSlot('auto');
       window.location.reload();
     });
 
+    $('trayAch').addEventListener('click', function () { handleAppAction('achievements'); });
     $('trayNet').addEventListener('click', function () {
-      showToast('ADSL 宽带状态', '已连接至锦江电信 ADSL (2.0 Mbps) · 内网 192.168.0.14 畅通。');
+      showToast(I().UI_COMMON.adslTitle, I().UI_COMMON.adslMsg);
     });
-    $('trayQQ').addEventListener('click', function () {
-      handleAppAction('qqmain');
-    });
+    $('trayQQ').addEventListener('click', function () { handleAppAction('qqmain'); });
     $('traySound').addEventListener('click', toggleGlobalMute);
     $('toastClose').addEventListener('click', function () { $('xpToast').classList.add('hidden'); });
     $('dlgCloseX').addEventListener('click', closeXpModal);
@@ -1762,11 +2309,12 @@
     // QQ Controls
     $('qqBuddyFilter').addEventListener('input', renderQQBuddyList);
     $('qqSelfStatus').addEventListener('change', function () {
-      const m = { online: 'B区14号夜班 · 硬盘恢复接单中', busy: '专注抢救坏道中，请稍候', away: '巡查卷帘门，暂时离开' };
+      const Q = I().QQ_UI;
+      const m = { online: Q.sigOnline, busy: Q.sigBusy, away: Q.sigAway };
       $('qqSelfSig').textContent = m[$('qqSelfStatus').value] || m.online;
     });
     $('qqBtnSysNotice').addEventListener('click', function () {
-      showToast('QQ 2007 安全提示', '请勿轻信陌生人转账要求；如需查证本地商户，请使用 IE 访问锦江热线或黄页。');
+      showToast(I().QQ_UI.sysNoticeTitle, I().QQ_UI.sysNoticeMsg);
     });
     $('qqBtnOpenForum').addEventListener('click', function () { handleAppAction('ie', 'http://bbs.jinjiangrx.cn/'); });
     $('qqBtnOpenHistory').addEventListener('click', function () {
@@ -1783,28 +2331,17 @@
       w.classList.remove('nudge-shake');
       void w.offsetWidth;
       w.classList.add('nudge-shake');
-      pushQQMessage(state.activeQQContact, { from: 'sys', time: state.clock, text: '你发送了一个窗口抖动。' });
+      pushQQMessage(state.activeQQContact, { kind: 'i18n_sys', from: 'sys', time: state.clock, key: 'QQ_UI.nudgeSent' });
     });
     $('qqActFile').addEventListener('click', function () {
-      const c = window.SZStory.QQ_CONTACTS[state.activeQQContact];
-      if (!c || !c.sharedFile) return;
-      pushQQMessage(c.id, {
-        from: 'sys',
-        time: state.clock,
-        text: '已调出与 ' + c.name + ' 关联的共享文件/快捷链接：',
-        link: c.sharedFile
-      });
+      pushQQMessage(state.activeQQContact, { kind: 'shared', cid: state.activeQQContact, from: 'sys', time: state.clock });
     });
     $('qqActHome').addEventListener('click', function () {
-      const c = window.SZStory.QQ_CONTACTS[state.activeQQContact];
+      const c = window.SZStory.getQQContacts()[state.activeQQContact];
       if (c && c.homeUrl) handleAppAction('ie', c.homeUrl);
     });
-    $('qqActHist').addEventListener('click', function () {
-      $('qqHistoryDrawer').classList.toggle('hidden');
-    });
-    $('qqHistClose').addEventListener('click', function () {
-      $('qqHistoryDrawer').classList.add('hidden');
-    });
+    $('qqActHist').addEventListener('click', function () { $('qqHistoryDrawer').classList.toggle('hidden'); });
+    $('qqHistClose').addEventListener('click', function () { $('qqHistoryDrawer').classList.add('hidden'); });
 
     // Explorer Controls
     $('expBack').addEventListener('click', function () {
@@ -1846,7 +2383,7 @@
         if (cmd === 'go-f') navigateExplorer('F');
         if (cmd === 'go-recycle') navigateExplorer('RECYCLE');
         if (cmd === 'open-sop') openNotepadDoc('C_SOP');
-        if (cmd === 'about') showXpModal({ title: '关于 Windows XP', bodyHtml: 'Microsoft Windows XP Professional Service Pack 2 (2007 星火数据恢复定制版)。' });
+        if (cmd === 'about') showXpModal({ title: I().EXPLORER.mAbout, bodyHtml: escapeHtml(I().EXPLORER.aboutXp) });
       });
     });
 
@@ -1861,7 +2398,7 @@
       state.ieBackStack.push(state.ieUrl);
       navigateIE(state.ieFwdStack.pop(), true);
     });
-    $('ieStop').addEventListener('click', function () { $('ieStatusLeft').textContent = '已停止加载'; });
+    $('ieStop').addEventListener('click', function () { $('ieStatusLeft').textContent = I().UI_COMMON.stopped; });
     $('ieRefresh').addEventListener('click', function () { navigateIE(state.ieUrl, true); });
     $('ieHome').addEventListener('click', function () { navigateIE('http://www.jinjiang-so.cn/'); });
     $('ieFavToggle').addEventListener('click', function () { openIESidepane('favorites'); });
@@ -1873,9 +2410,6 @@
     });
     $('ieViewSource').addEventListener('click', triggerViewSource);
 
-    document.querySelectorAll('[data-ie-url]').forEach(function (btn) {
-      btn.addEventListener('click', function () { navigateIE(btn.getAttribute('data-ie-url')); });
-    });
     document.querySelectorAll('[data-ie-cmd]').forEach(function (btn) {
       btn.addEventListener('click', function () {
         const c = btn.getAttribute('data-ie-cmd');
@@ -1885,7 +2419,7 @@
         if (c === 'source') triggerViewSource();
         if (c === 'favorites') openIESidepane('favorites');
         if (c === 'history') openIESidepane('history');
-        if (c === 'about') showXpModal({ title: '关于 Internet Explorer', bodyHtml: 'Microsoft Internet Explorer 6.0.2900.2180 (SP2) · 128位密码强度。' });
+        if (c === 'about') showXpModal({ title: 'About Internet Explorer', bodyHtml: escapeHtml(I().VIEWER_PLAYER_NP_IE.ieAbout) });
       });
     });
 
@@ -1932,12 +2466,12 @@
       if (!playing && !window.SZAudio.isPlaying()) {
         openPlayerTrack(state.playerTrackId);
       } else {
-        $('ttpPlayPause').textContent = playing ? '暂停' : '播放';
+        $('ttpPlayPause').textContent = playing ? I().VIEWER_PLAYER_NP_IE.pause : I().VIEWER_PLAYER_NP_IE.play;
       }
     });
     $('ttpStop').addEventListener('click', function () {
       window.SZAudio.stopTrack();
-      $('ttpPlayPause').textContent = '播放';
+      $('ttpPlayPause').textContent = I().VIEWER_PLAYER_NP_IE.play;
       $('ttpSeek').value = 0;
     });
     $('ttpPrev').addEventListener('click', function () { cycleAudio(-1); });
@@ -1980,7 +2514,7 @@
         const c = btn.getAttribute('data-np-cmd');
         if (c === 'copy') {
           if (navigator.clipboard) navigator.clipboard.writeText($('npContent').textContent).catch(function () {});
-          showToast('记事本', '已复制当前文档内容。');
+          showToast(I().VIEWER_PLAYER_NP_IE.npCopiedTitle, I().VIEWER_PLAYER_NP_IE.npCopiedMsg);
         }
         if (c === 'close') closeWindow('winNotepad');
         if (c === 'wrap') {
@@ -1994,39 +2528,39 @@
 
     // Shutter Control Climax Actions
     $('btnLockShutter').addEventListener('click', function () {
-      state.shutterLocked = true;
-      window.SZAudio.playDeadboltLock();
-      $('shutterDoorState').textContent = '已彻底拉落贴地';
-      $('shutterDoorState').className = 'safe';
-      $('shutterBoltState').textContent = '钢制防撬插销已死锁！';
-      $('shutterBoltState').className = 'safe';
-      $('btnLockShutter').textContent = '内插销已死锁（正在坚守取证）';
-      $('deskIconShutter').classList.remove('alert-pulse');
-      appendShutterLog('[' + state.clock + '] 已将卷帘门拉落到底并扣死钢制内插销！门外撬棍暂时无法破门，请立刻在 IE 前往锦江公安经侦直报网提交证据！');
-      showToast('卷帘门已死锁', '钢制插销已扣死！请尽快通过 IE 浏览器向锦江市公安局经侦直报平台提交证据！');
-      saveProgress();
+      if (!state.shutterLocked) {
+        state.shutterLocked = true;
+        state.shutterLogs.push({ kind: 'locked', clock: state.clock });
+        window.SZAudio.playDeadboltLock();
+        unlockAchievement('ACH_DEADBOLT_LOCK');
+        syncShutterUI();
+        showToast(I().SHUTTER_CLUES_END.lockToastTitle, I().SHUTTER_CLUES_END.lockToastMsg);
+        saveProgress();
+      }
     });
 
     $('btnDestroyDrive').addEventListener('click', function () {
+      const S = I().SHUTTER_CLUES_END;
       showXpModal({
         icon: 'assets/icons/warn-xp.svg',
-        title: '确认强行毁盘并丢出门外？',
-        bodyHtml: '一旦砸毁/抹除 80GB 旧硬盘，顾明留下的全部底片与犯罪证据将永久消失，你将进入【结局 01：毁盘灭迹】。确定执行吗？',
+        title: S.destroyModalTitle,
+        bodyHtml: escapeHtml(S.destroyModalBody),
         buttons: [
-          { label: '确认毁盘求生', onClick: function () { closeXpModal(); triggerEnding('ENDING_01'); } },
-          { label: '取消，坚持取证', onClick: closeXpModal }
+          { label: S.destroyConfirm, onClick: function () { closeXpModal(); triggerEnding('ENDING_01'); } },
+          { label: S.destroyCancel, onClick: closeXpModal }
         ]
       });
     });
 
     $('btnOpenShutter').addEventListener('click', function () {
+      const S = I().SHUTTER_CLUES_END;
       showXpModal({
         icon: 'assets/icons/warn-xp.svg',
-        title: '高危确认：拉开卷帘门交出硬盘？',
-        bodyHtml: '顾明在工作台和录音里反复警告“千万别信穿雨衣来取盘的人”，且保安老李看到门外人手握铁撬棍！你确定要现在拉开卷帘门吗？',
+        title: S.openModalTitle,
+        bodyHtml: escapeHtml(S.openModalBody),
         buttons: [
-          { label: '拉开卷帘门交盘', onClick: function () { closeXpModal(); triggerEnding('ENDING_02'); } },
-          { label: '绝不开门！', onClick: closeXpModal }
+          { label: S.openConfirm, onClick: function () { closeXpModal(); triggerEnding('ENDING_02'); } },
+          { label: S.openCancel, onClick: closeXpModal }
         ]
       });
     });
@@ -2036,34 +2570,79 @@
       handleAppAction('ie', 'http://jubao.jinjiang-ga.gov.cn/');
     });
 
+    // Save Export / Import JSON
+    $('btnExportSaveJson').addEventListener('click', function () {
+      const dataStr = window.SteamBridge.exportJson();
+      const blob = new Blob([dataStr], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'sector-zero-2007-saves.json';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+    });
+
+    $('btnImportSaveJson').addEventListener('click', function () {
+      $('saveImportFileInput').click();
+    });
+
+    $('saveImportFileInput').addEventListener('change', function (e) {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function () {
+        const ok = window.SteamBridge.importJson(String(reader.result || ''));
+        if (ok) {
+          window.SZAudio.playSuccess();
+          renderSavesWindow();
+          renderAchievementsWindow();
+          updateTitleSaveButtons();
+          showToast(I().SAVES.loadedToastTitle, file.name);
+        } else {
+          window.SZAudio.playXpWarn();
+          showToast(I().UI_COMMON.sysPrompt, I().SAVES.importErr, true);
+        }
+      };
+      reader.readAsText(file);
+      e.target.value = '';
+    });
+
     // Ending overlay buttons
     $('btnRewindClimax').addEventListener('click', function () {
       $('endingOverlay').classList.add('hidden');
+      state.activeEndingId = null;
       if (state.act >= 3) $('xpDesktop').classList.add('act3-storm');
       setClock('23:45');
       openWindow('winIE');
       navigateIE('http://jubao.jinjiang-ga.gov.cn/', true);
     });
+    $('btnEndingAchBoard').addEventListener('click', function () {
+      $('endingOverlay').classList.add('hidden');
+      state.activeEndingId = null;
+      handleAppAction('achievements');
+    });
     $('btnPlayAgain').addEventListener('click', function () {
-      try { localStorage.removeItem(SAVE_KEY); } catch (_) {}
+      window.SteamBridge.deleteSlot('auto');
       window.location.reload();
     });
   }
 
   function triggerViewSource() {
     if (!currentPageObj) return;
-    openNotepadSource(currentPageObj.title, currentPageObj.source);
+    openNotepadSource(currentPageObj.title, currentPageObj.source, state.ieUrl);
     if (currentPageObj.isFushoutangSource && !state.inspectedFushoutangSource) {
       state.inspectedFushoutangSource = true;
       window.SZAudio.playRevealSting();
-      showToast('源代码惊人发现', '福寿堂黄页 HTML 注释中隐藏了内部核验暗号：714-FS 与保单前缀 FS-2005！', true);
+      showToast(I().VIEWER_PLAYER_NP_IE.ieSourceFoundTitle, I().VIEWER_PLAYER_NP_IE.ieSourceFoundMsg, true);
       renderCluesWindow();
       saveProgress();
     }
   }
 
   function cycleAudio(delta) {
-    const unlocked = window.SZStory.AUDIO_TRACKS.filter(function (t) { return t.unlocked; });
+    const unlocked = window.SZStory.getAudioTracks().filter(function (t) { return t.unlocked; });
     const idx = unlocked.findIndex(function (t) { return t.id === state.playerTrackId; });
     const nextIdx = (idx + delta + unlocked.length) % unlocked.length;
     openPlayerTrack(unlocked[nextIdx].id);
@@ -2072,12 +2651,26 @@
   function toggleGlobalMute() {
     const nowMuted = window.SZAudio.setMuted(!window.SZAudio.isMuted());
     $('traySound').classList.toggle('muted', nowMuted);
-    showToast('音频设置', nowMuted ? '已静音全部环境雨声与系统音效。' : '已恢复系统声音与语音监听。');
+    showToast(I().UI_COMMON.audioTitle, nowMuted ? I().UI_COMMON.audioMuted : I().UI_COMMON.audioUnmuted);
   }
 
   /* -------------------- Bootstrap -------------------- */
   initQQLogs();
-  initCmdBanner();
+  initShutterLogs();
   setupWindowDragging();
   bindEvents();
+
+  window.SZI18n.onChange(function () {
+    applyLanguage();
+  });
+
+  // Sync with Electron SteamBridge asynchronously if inside Desktop build
+  window.SteamBridge.init().then(function () {
+    updateTitleSaveButtons();
+    renderAchievementsWindow();
+    renderSavesWindow();
+  });
+
+  // Apply initial language immediately
+  applyLanguage();
 })();
