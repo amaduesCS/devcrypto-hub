@@ -4,9 +4,9 @@
 
 在线站点：**https://shah-limon.github.io/devcrypto-hub/** ｜ RSS：**https://shah-limon.github.io/devcrypto-hub/feed.xml** ｜ AI 索引：**https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **1085 款免费开发/链上/AI 计算器**、**1357 篇实战安全与无 KYC 变现蓝图**，以及 **77 套免版权游戏音乐与音效包**。
+> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **1086 款免费开发/链上/AI 计算器**、**1357 篇实战安全与无 KYC 变现蓝图**，以及 **77 套免版权游戏音乐与音效包**。
 
-## 免费在线工具（已上线 1085 款）
+## 免费在线工具（已上线 1086 款）
 | 工具名称 | 分类 | 在线直达 |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -1023,6 +1023,7 @@
 | **AI Agent Refusal Rate Benchmark Comparator** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/ai-agent-refusal-rate-benchmark-comparator.html) |
 | **AI Agent Refusal Proof Export Pack Generator** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/ai-agent-refusal-proof-export-pack-generator.html) |
 | **AI Agent Refusal Proof Compliance Pack Generator** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/ai-agent-refusal-proof-compliance-pack-generator.html) |
+| **AI Agent Refusal Proof Audit Report Generator** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/ai-agent-refusal-proof-audit-report-generator-v2.html) |
 | **AI Agent Refusal Proof & Audit Log Generator** | `AI Agents|Security` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/ai-agent-refusal-proof-audit-log-generator.html) |
 | **AI Agent Refusal Pattern Analyzer & Fallback Config Generator** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/ai-agent-refusal-pattern-analyzer.html) |
 | **AI Agent Refusal Fallback Router Cost Simulator** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/ai-agent-refusal-fallback-router-cost-simulator.html) |

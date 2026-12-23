@@ -6,7 +6,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 
 > 100% client-side developer calculators, smart contract security tools, x402 / MCP utilities, and royalty-free studio audio packs. Zero cookies, zero logins, zero trackers.
 
-## Interactive Tools (1085 Live)
+## Interactive Tools (1086 Live)
 | Tool | Category | Live Link |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -1023,6 +1023,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 | **AI Agent Refusal Rate Benchmark Comparator** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/ai-agent-refusal-rate-benchmark-comparator.html) |
 | **AI Agent Refusal Proof Export Pack Generator** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/ai-agent-refusal-proof-export-pack-generator.html) |
 | **AI Agent Refusal Proof Compliance Pack Generator** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/ai-agent-refusal-proof-compliance-pack-generator.html) |
+| **AI Agent Refusal Proof Audit Report Generator** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/ai-agent-refusal-proof-audit-report-generator-v2.html) |
 | **AI Agent Refusal Proof & Audit Log Generator** | `AI Agents|Security` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/ai-agent-refusal-proof-audit-log-generator.html) |
 | **AI Agent Refusal Pattern Analyzer & Fallback Config Generator** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/ai-agent-refusal-pattern-analyzer.html) |
 | **AI Agent Refusal Fallback Router Cost Simulator** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/ai-agent-refusal-fallback-router-cost-simulator.html) |
