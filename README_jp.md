@@ -4,9 +4,9 @@
 
 ライブサイト: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah-limon.github.io/devcrypto-hub/feed.xml** | AIインデックス: **https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% ブラウザ完結・登録不要・Cookieゼロ。**951 個の開発者ツール**、**1252 本のセキュリティ・AI収益化ガイド**、**77 セットのロイヤリティフリー音源**を無料公開中。
+> 100% ブラウザ完結・登録不要・Cookieゼロ。**952 個の開発者ツール**、**1252 本のセキュリティ・AI収益化ガイド**、**77 セットのロイヤリティフリー音源**を無料公開中。
 
-## インタラクティブツール一覧 (951)
+## インタラクティブツール一覧 (952)
 - **[Solana Lamports, SOL & Priority Fee Calculator](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html)** (`Solana`) — Convert SOL to Lamports, estimate Solana compute unit priority fees in micro-lamports, and calculate USD cost instantly.
 - **[EVM Wei / Gwei / ETH & Gas Cost Calculator](https://shah-limon.github.io/devcrypto-hub/tools/evm-gas-calculator.html)** (`EVM / Solidity`) — Convert Wei, Gwei, and ETH accurately and estimate EIP-1559 Ethereum, Base, and Arbitrum transaction gas costs.
 - **[DeFi Impermanent Loss & APY/APR Compounding Calculator](https://shah-limon.github.io/devcrypto-hub/tools/defi-il-calculator.html)** (`DeFi Math`) — Simulate Uniswap v2/v3 / Raydium 50-50 liquidity pool impermanent loss vs HODL and compute exact daily compounding APY.
@@ -518,6 +518,7 @@
 - **[Local LLM Hardware Compatibility Checker & Performance Estimator](https://shah-limon.github.io/devcrypto-hub/tools/local-llm-hardware-compatibility-checker.html)** (`AI Agents`) — Check if your laptop, desktop, or server can run popular local LLMs like Loyal Puli 30B, and estimate tokens/sec, memory usage, and cost savings vs. cloud APIs.
 - **[LNURL + Nostr Zap Memo Length Safety Checker](https://shah-limon.github.io/devcrypto-hub/tools/lnurl-nostr-zap-memo-length-limit-safety-che.html)** (`DevTools`) — Paste a Nostr event or LNURL-pay callback to verify whether zap receipt memos, message fields, and no-relay URLs stay within BOLT11, LNURL, and Nostr protocol byte limits before signing.
 - **[LLM VRAM & RAM Estimator - Calculate GPU/Mac Memory for Any Model](https://shah-limon.github.io/devcrypto-hub/tools/llm-vram-estimator.html)** (`DevTools`) — Client-side calculator that estimates VRAM/RAM needed to run any LLM at various quantization levels on consumer hardware
+- **[LLM Training Cost Estimator](https://shah-limon.github.io/devcrypto-hub/tools/llm-training-cost-estimator.html)** (`AI Agents`) — Estimate GPU hours and cloud cost for fine-tuning small LLMs based on model size and dataset.
 - **[LLM Token Cost Estimator - 估算AI API调用成本](https://shah-limon.github.io/devcrypto-hub/tools/llm-token-cost-estimator.html)** (`DevTools`) — 输入模型名+预估token量，实时计算各厂商API费用对比
 - **[LLM Token Cost Comparator - Compare API Pricing](https://shah-limon.github.io/devcrypto-hub/tools/llm-token-cost-compare.html)** (`AI Agents`) — Client-side tool to compare token costs across Claude/GPT/Gemini models for same prompt
 - **[LLM API Token Budget Planner - Estimate Monthly AI Costs](https://shah-limon.github.io/devcrypto-hub/tools/llm-token-budget.html)** (`AI Agents`) — Calculate monthly LLM API costs based on daily requests, avg tokens, and model pricing tiers
