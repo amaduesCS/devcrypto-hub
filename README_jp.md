@@ -4,9 +4,9 @@
 
 ライブサイト: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah-limon.github.io/devcrypto-hub/feed.xml** | AIインデックス: **https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% ブラウザ完結・登録不要・Cookieゼロ。**984 個の開発者ツール**、**1268 本のセキュリティ・AI収益化ガイド**、**77 セットのロイヤリティフリー音源**を無料公開中。
+> 100% ブラウザ完結・登録不要・Cookieゼロ。**985 個の開発者ツール**、**1268 本のセキュリティ・AI収益化ガイド**、**77 セットのロイヤリティフリー音源**を無料公開中。
 
-## インタラクティブツール一覧 (984)
+## インタラクティブツール一覧 (985)
 - **[Solana Lamports, SOL & Priority Fee Calculator](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html)** (`Solana`) — Convert SOL to Lamports, estimate Solana compute unit priority fees in micro-lamports, and calculate USD cost instantly.
 - **[EVM Wei / Gwei / ETH & Gas Cost Calculator](https://shah-limon.github.io/devcrypto-hub/tools/evm-gas-calculator.html)** (`EVM / Solidity`) — Convert Wei, Gwei, and ETH accurately and estimate EIP-1559 Ethereum, Base, and Arbitrum transaction gas costs.
 - **[DeFi Impermanent Loss & APY/APR Compounding Calculator](https://shah-limon.github.io/devcrypto-hub/tools/defi-il-calculator.html)** (`DeFi Math`) — Simulate Uniswap v2/v3 / Raydium 50-50 liquidity pool impermanent loss vs HODL and compute exact daily compounding APY.
@@ -528,6 +528,7 @@
 - **[MCP App Landing Page Generator – Instant Marketing Site from Manifest](https://shah-limon.github.io/devcrypto-hub/tools/mcp-app-landing-page-generator.html)** (`DevTools`) — Generate a production-ready MCP app landing page with hero, features, pricing, and install snippet from your manifest JSON – free, client-side, no signup.
 - **[Markdown to Nostr NIP-23 Event JSON & Tag Builder](https://shah-limon.github.io/devcrypto-hub/tools/markdown-to-nostr-nip23-formatter.html)** (`Web3 / Nostr`) — Format Markdown articles into valid NIP-23 kind-30023 Nostr event JSON with d-tag, summary, hashtags, and reading time.
 - **[Mac Local LLM VRAM & Context Window Calculator](https://shah-limon.github.io/devcrypto-hub/tools/mac-local-llm-vram-context-calculator.html)** (`AI Agents`) — Calculate whether a local LLM fits your Mac's unified memory and estimate maximum context length without double-counting KV cache.
+- **[Mac Key Remapper (Web)](https://shah-limon.github.io/devcrypto-hub/tools/mac-key-remapper.html)** (`DevTools`) — Client-side tool to remap keyboard/mouse/remote inputs for Mac, no backend.
 - **[SEO-friendly Tool Title (e.g. MCP Server Config Generator & Validator)](https://shah-limon.github.io/devcrypto-hub/tools/lowercase-hyphen-tool-slug.html)** (`AI Agents|Solana|EVM|DeFi|DevTools|x402`) — 1-sentence high-intent meta description
 - **[Lockfree Programming Mental Model Visualizer](https://shah-limon.github.io/devcrypto-hub/tools/lockfree-visualizer.html)** (`DevTools`) — Interactive visualization of lockfree/lock-based concurrency patterns to teach mental models from xorvoid.com article
 - **[Local LLM VRAM & KV Cache Budget Calculator](https://shah-limon.github.io/devcrypto-hub/tools/local-llm-vram-kv-cache-quantization-memory-.html)** (`AI Agents`) — Calculate whether a quantized local LLM fits in your GPU VRAM after weights, KV cache, activations, and context length, with quantization and batch-size tradeoffs.
