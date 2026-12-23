@@ -3,6 +3,7 @@
 // Delegation Graph Visualizer, and powers the Zero-Key Sandbox Replay & Peer Federation Inspector.
 import { App } from "./js/app.js";
 import { CatalogData } from "./js/catalog-data.js";
+import { boot } from "./runtime/index.js";
 
 export class AssistantMount {
   static GREETING = "I coordinate AgentMesh Studio's 4 specialist agents: I can filter our indie dev and smart-contract catalog, run deterministic security and license audits, compose bundles, commit SHA-256 manifests with your confirmation, or ask the AgentMesh Partner Catalog about verified partner endpoints.";
@@ -26,11 +27,14 @@ export class AssistantMount {
     const siteBase = new URL("./", import.meta.url).href;
     AssistantMount.bindSandboxControls();
     try {
-      const { boot } = await import("./runtime/index.js");
       const booted = await boot("#agent-app", {
         originUrl: siteBase,
         sandboxWorkerUrl: new URL("runtime/sandbox-worker.js", siteBase).href,
       });
+      const replayBtn = document.getElementById("sandbox-replay-btn");
+      if (replayBtn) {
+        replayBtn.disabled = false;
+      }
       AssistantMount.engine = booted.engine;
       AssistantMount.trace = booted.trace;
       AssistantMount.defaultReview = booted.engine.onActionConfirm;
@@ -51,6 +55,10 @@ export class AssistantMount {
     } catch (error) {
       if (status) {
         status.textContent = "The assistant could not load. You can still use the catalog and bundle composer directly.";
+      }
+      const replayBtn = document.getElementById("sandbox-replay-btn");
+      if (replayBtn) {
+        replayBtn.disabled = false;
       }
       console.error("Assistant startup failed", error);
       return null;
@@ -421,7 +429,7 @@ export class AssistantMount {
       const agentMcp = mcpRes.ok ? await mcpRes.json() : null;
       const agents = (network.tools || []).filter((t) => !t.toolbox && !t.class).map((t) => t.name);
       const summary = {
-        status: "CONNECTED (Cross-Origin CORS Verified)",
+        status: "CONNECTED (Live HTTPS CORS Verified)",
         peerOrigin: peerBase,
         networkUrl: CatalogData.PARTNER_REGISTRY.networkUrl,
         brand: manifest.brand,
@@ -444,10 +452,9 @@ export class AssistantMount {
     } catch (error) {
       if (out) {
         out.textContent = JSON.stringify({
-          status: "PEER SERVER NOT RUNNING LOCALLY",
+          status: "PEER UNREACHABLE",
           expectedPeerUrl: CatalogData.PARTNER_REGISTRY.networkUrl,
           error: String(error.message || error),
-          howToStartBothPeers: "Run `node scripts/serve.mjs` to serve AgentMesh Studio on 127.0.0.1:8080 and Peer Catalog on localhost:8081 simultaneously.",
         }, null, 2);
       }
       App.page.recordTrace({
@@ -456,7 +463,7 @@ export class AssistantMount {
         node: "peer_catalog",
         edge: "orchestrator->peer_catalog",
         status: "error",
-        detail: `Peer origin ${peerBase} unreachable (${error.message}). Start with node scripts/serve.mjs.`,
+        detail: `Peer origin ${peerBase} unreachable (${error.message}).`,
       });
     }
   }

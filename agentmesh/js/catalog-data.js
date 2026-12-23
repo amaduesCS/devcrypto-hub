@@ -4,8 +4,8 @@
 export class CatalogData {
   static PARTNER_REGISTRY = {
     name: "AgentMesh Partner Catalog",
-    pageUrl: "http://localhost:8081/",
-    networkUrl: "http://localhost:8081/peer_catalog",
+    pageUrl: "https://shah-limon.github.io/devcrypto-hub/peer-catalog/",
+    networkUrl: "https://shah-limon.github.io/devcrypto-hub/peer-catalog/peer_catalog",
     description: "Federated peer site publishing verified third-party MCP endpoints, Web3 audit datasets, and indie creator asset packs.",
   };
 
