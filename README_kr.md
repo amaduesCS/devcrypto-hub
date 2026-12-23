@@ -4,9 +4,9 @@
 
 라이브 사이트: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah-limon.github.io/devcrypto-hub/feed.xml** | AI 인덱스: **https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% 브라우저 로컬 실행 · 로그인/쿠키 없음. **911개 개발자 유틸리티**, **1226개 보안·AI 수익화 가이드**, **77개 로열티 프리 오디오 팩** 무료 제공.
+> 100% 브라우저 로컬 실행 · 로그인/쿠키 없음. **912개 개발자 유틸리티**, **1226개 보안·AI 수익화 가이드**, **77개 로열티 프리 오디오 팩** 무료 제공.
 
-## 무료 온라인 도구 (911개 라이브)
+## 무료 온라인 도구 (912개 라이브)
 - **[Solana Lamports, SOL & Priority Fee Calculator](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html)** (`Solana`) — Convert SOL to Lamports, estimate Solana compute unit priority fees in micro-lamports, and calculate USD cost instantly.
 - **[EVM Wei / Gwei / ETH & Gas Cost Calculator](https://shah-limon.github.io/devcrypto-hub/tools/evm-gas-calculator.html)** (`EVM / Solidity`) — Convert Wei, Gwei, and ETH accurately and estimate EIP-1559 Ethereum, Base, and Arbitrum transaction gas costs.
 - **[DeFi Impermanent Loss & APY/APR Compounding Calculator](https://shah-limon.github.io/devcrypto-hub/tools/defi-il-calculator.html)** (`DeFi Math`) — Simulate Uniswap v2/v3 / Raydium 50-50 liquidity pool impermanent loss vs HODL and compute exact daily compounding APY.
@@ -493,6 +493,7 @@
 - **[MCP App Live Demo Security Auditor & Manifest Hardener](https://shah-limon.github.io/devcrypto-hub/tools/mcp-app-live-demo-security-auditor.html)** (`AI Agents`) — Audit MCP app manifests and live demo configs for prompt-injection surfaces, excessive permissions, and unsafe tool schemas in one click.
 - **[MCP App Landing Page Generator – Instant Marketing Site from Manifest](https://shah-limon.github.io/devcrypto-hub/tools/mcp-app-landing-page-generator.html)** (`DevTools`) — Generate a production-ready MCP app landing page with hero, features, pricing, and install snippet from your manifest JSON – free, client-side, no signup.
 - **[Markdown to Nostr NIP-23 Event JSON & Tag Builder](https://shah-limon.github.io/devcrypto-hub/tools/markdown-to-nostr-nip23-formatter.html)** (`Web3 / Nostr`) — Format Markdown articles into valid NIP-23 kind-30023 Nostr event JSON with d-tag, summary, hashtags, and reading time.
+- **[Mac Local LLM VRAM & Context Window Calculator](https://shah-limon.github.io/devcrypto-hub/tools/mac-local-llm-vram-context-calculator.html)** (`AI Agents`) — Calculate whether a local LLM fits your Mac's unified memory and estimate maximum context length without double-counting KV cache.
 - **[Lockfree Programming Mental Model Visualizer](https://shah-limon.github.io/devcrypto-hub/tools/lockfree-visualizer.html)** (`DevTools`) — Interactive visualization of lockfree/lock-based concurrency patterns to teach mental models from xorvoid.com article
 - **[Local LLM VRAM & KV Cache Budget Calculator](https://shah-limon.github.io/devcrypto-hub/tools/local-llm-vram-kv-cache-quantization-memory-.html)** (`AI Agents`) — Calculate whether a quantized local LLM fits in your GPU VRAM after weights, KV cache, activations, and context length, with quantization and batch-size tradeoffs.
 - **[Local LLM Quantization ROI Calculator](https://shah-limon.github.io/devcrypto-hub/tools/local-llm-quantization-roi-calculator.html)** (`AI Agents`) — Calculate VRAM usage, tokens/sec, and cloud cost savings for running quantized LLMs locally on consumer GPUs.
