@@ -6,7 +6,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 
 > 100% client-side developer calculators, smart contract security tools, x402 / MCP utilities, and royalty-free studio audio packs. Zero cookies, zero logins, zero trackers.
 
-## Interactive Tools (1142 Live)
+## Interactive Tools (1143 Live)
 | Tool | Category | Live Link |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -379,6 +379,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 | **Rain Riot - 单文件 HTML5 摩托竞速游戏** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/rain-riot-html5-game.html) |
 | **Quantum Wallet Risk Checker - secp256k1 & Sapling** | `Security` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/quantum-wallet-risk-checker.html) |
 | **Quantum Readiness Risk Checker for Chains** | `Security` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/quantum-chain-risk-checker.html) |
+| **Free Public Holiday Annual Leave Planner** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/public-holiday-leave-planner.html) |
 | **Proxy Protocol Latency Comparator** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/proxy-protocol-benchmark.html) |
 | **Proxy Coupon Aggregator** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/proxy-coupon-aggregator.html) |
 | **Prompt Injection Attack Surface Tester & Scorer (Free)** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/prompt-injection-surface-tester.html) |
