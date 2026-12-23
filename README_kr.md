@@ -4,9 +4,9 @@
 
 라이브 사이트: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah-limon.github.io/devcrypto-hub/feed.xml** | AI 인덱스: **https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% 브라우저 로컬 실행 · 로그인/쿠키 없음. **1061개 개발자 유틸리티**, **1337개 보안·AI 수익화 가이드**, **77개 로열티 프리 오디오 팩** 무료 제공.
+> 100% 브라우저 로컬 실행 · 로그인/쿠키 없음. **1062개 개발자 유틸리티**, **1337개 보안·AI 수익화 가이드**, **77개 로열티 프리 오디오 팩** 무료 제공.
 
-## 무료 온라인 도구 (1061개 라이브)
+## 무료 온라인 도구 (1062개 라이브)
 - **[Solana Lamports, SOL & Priority Fee Calculator](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html)** (`Solana`) — Convert SOL to Lamports, estimate Solana compute unit priority fees in micro-lamports, and calculate USD cost instantly.
 - **[EVM Wei / Gwei / ETH & Gas Cost Calculator](https://shah-limon.github.io/devcrypto-hub/tools/evm-gas-calculator.html)** (`EVM / Solidity`) — Convert Wei, Gwei, and ETH accurately and estimate EIP-1559 Ethereum, Base, and Arbitrum transaction gas costs.
 - **[DeFi Impermanent Loss & APY/APR Compounding Calculator](https://shah-limon.github.io/devcrypto-hub/tools/defi-il-calculator.html)** (`DeFi Math`) — Simulate Uniswap v2/v3 / Raydium 50-50 liquidity pool impermanent loss vs HODL and compute exact daily compounding APY.
@@ -121,6 +121,7 @@
 - **[UGC Bot Vote Detector & Trust Score Calculator](https://shah-limon.github.io/devcrypto-hub/tools/ugc-bot-vote-detector.html)** (`AI Agents`) — Paste UGC rating data to detect bot-vote clusters and compute a trust score with actionable cleanup recommendations.
 - **[UbiquityOS Bounty EV/Hour Ranker (Live)](https://shah-limon.github.io/devcrypto-hub/tools/ubiquityos-bounty-ev-per-hour-ranker-live-v4.html)** (`AI Agents`) — Rank unassigned UbiquityOS USD bounties by expected value per hour after merge-probability discount.
 - **[UbiquityOS Bounty EV/Hour Ranker (Live)](https://shah-limon.github.io/devcrypto-hub/tools/ubiquityos-bounty-ev-per-hour-ranker-live-v3.html)** (`AI Agents`) — Rank live UbiquityOS USD bounties by expected value per agent-hour using price label, effort tag, and win probability.
+- **[UbiquityOS Bounty EV-Per-Hour Live Ranker v8](https://shah-limon.github.io/devcrypto-hub/tools/ubiquityos-bounty-ev-per-hour-live-v8.html)** (`AI Agents`) — Client-side ranker that ingests UbiquityOS issue JSON (price, time label, assignee) and outputs EV/hr with a Permit2 payout-readiness flag.
 - **[UbiquityOS Bounty EV-Per-Hour Ranker (Live v5)](https://shah-limon.github.io/devcrypto-hub/tools/ubiquityos-bounty-ev-per-hour-live-v5.html)** (`AI Agents`) — Paste a UbiquityOS issue feed JSON and rank unassigned USD-priced bounties by EV/hour with KYC-free payout eligibility flags.
 - **[UbiquityOS GitHub Bounty Eligibility Checker — Scan Issues, Estimate Payout & PR Readiness](https://shah-limon.github.io/devcrypto-hub/tools/ubiquityos-bounty-eligibility-checker.html)** (`AI Agents`) — Paste any GitHub issue URL from UbiquityOS on-chain repos to auto-detect USD bounty labels, check if issue is unassigned, estimate time-to-complete, and generate a PR template — the fastest path to claiming no-KYC crypto bounties.
 - **[UbiquityOS Bounty Batch PR Planner](https://shah-limon.github.io/devcrypto-hub/tools/ubiquityos-bounty-batch-pr-planner.html)** (`AI Agents`) — Paste UbiquityOS issue URLs and get a batched PR plan ranked by $/hr with same-repo grouping and Permit2 claim checklist.
