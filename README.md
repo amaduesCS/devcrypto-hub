@@ -6,7 +6,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 
 > 100% client-side developer calculators, smart contract security tools, x402 / MCP utilities, and royalty-free studio audio packs. Zero cookies, zero logins, zero trackers.
 
-## Interactive Tools (962 Live)
+## Interactive Tools (963 Live)
 | Tool | Category | Live Link |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -783,6 +783,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 | **EIP-7702 Delegation Authorization ChainID & Replay Guard Calculator** | `EVM` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/eip-7702-delegation-authorization-chainid-re.html) |
 | **EIP-7702 Delegation Authorization ChainID & Nonce Replay Audit** | `EVM` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/eip-7702-delegation-authorization-chainid-no.html) |
 | **Free .edu Email Perk Stack ROI Calculator** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/edu-email-perk-stack-calculator.html) |
+| **Edu Email Perk Stack Auditor & Savings Calculator** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/edu-email-perk-stack-auditor.html) |
 | **Edu Email Perk Eligibility & Value Calculator** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/edu-email-perk-eligibility-calculator.html) |
 | **DX Clock - Terminal World Clock for Ham Radio Operators** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/dx-clock.html) |
 | **DraftBlind 盲选体育求解器** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/draftblind-solver.html) |
