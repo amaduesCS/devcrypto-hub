@@ -4,9 +4,9 @@
 
 ライブサイト: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah-limon.github.io/devcrypto-hub/feed.xml** | AIインデックス: **https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% ブラウザ完結・登録不要・Cookieゼロ。**1116 個の開発者ツール**、**1394 本のセキュリティ・AI収益化ガイド**、**77 セットのロイヤリティフリー音源**を無料公開中。
+> 100% ブラウザ完結・登録不要・Cookieゼロ。**1117 個の開発者ツール**、**1394 本のセキュリティ・AI収益化ガイド**、**77 セットのロイヤリティフリー音源**を無料公開中。
 
-## インタラクティブツール一覧 (1116)
+## インタラクティブツール一覧 (1117)
 - **[Solana Lamports, SOL & Priority Fee Calculator](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html)** (`Solana`) — Convert SOL to Lamports, estimate Solana compute unit priority fees in micro-lamports, and calculate USD cost instantly.
 - **[EVM Wei / Gwei / ETH & Gas Cost Calculator](https://shah-limon.github.io/devcrypto-hub/tools/evm-gas-calculator.html)** (`EVM / Solidity`) — Convert Wei, Gwei, and ETH accurately and estimate EIP-1559 Ethereum, Base, and Arbitrum transaction gas costs.
 - **[DeFi Impermanent Loss & APY/APR Compounding Calculator](https://shah-limon.github.io/devcrypto-hub/tools/defi-il-calculator.html)** (`DeFi Math`) — Simulate Uniswap v2/v3 / Raydium 50-50 liquidity pool impermanent loss vs HODL and compute exact daily compounding APY.
@@ -141,6 +141,7 @@
 - **[TTS Model Size & Cost Calculator](https://shah-limon.github.io/devcrypto-hub/tools/tts-size-calculator.html)** (`AI Agents`) — Compare TTS model sizes, latency, and cost for voice feature planning
 - **[TTS Cost Per Minute Calculator – Compare Cloud vs Self-Hosted Voice AI Pricing](https://shah-limon.github.io/devcrypto-hub/tools/tts-cost-per-minute-calculator.html)** (`DevTools`) — Calculate exact cost-per-minute for OpenAI TTS, Google Cloud TTS, Azure Speech, ElevenLabs, and self-hosted KokoroTTS across 1K–10M minute volumes. Find the cheapest TTS provider for your scale instantly.
 - **[TTS Cost Comparison Calculator](https://shah-limon.github.io/devcrypto-hub/tools/tts-cost-comparison-calculator.html)** (`AI Agents`) — Compare cloud TTS pricing (OpenAI, Google, Azure, ElevenLabs) vs self-hosted distilled models across volume tiers and latency requirements.
+- **[Token-2022 Transfer Hook & Extensions Live Decoder](https://shah-limon.github.io/devcrypto-hub/tools/token2022-transfer-hook-extension-decode-live.html)** (`Solana`) — Paste a Token-2022 mint address and decode all extensions (transfer hook, transfer fee, confidential transfer, permanent delegate) client-side.
 - **[AI Token Subsidy Calculator](https://shah-limon.github.io/devcrypto-hub/tools/token-subsidy-calculator.html)** (`DevTools`) — Estimate monthly AI token subsidy eligibility for micro-teams.
 - **[Token Approval Risk Scanner — 一键检测钱包授权风险](https://shah-limon.github.io/devcrypto-hub/tools/token-approval-risk-scanner.html)** (`Security`) — Client-side tool that parses Etherscan/BscScan approval lists and flags high-risk unlimited approvals with risk scores
 - **[Token Allowance Auditor](https://shah-limon.github.io/devcrypto-hub/tools/token-allowance-auditor.html)** (`EVM`) — Scan wallet for risky token approvals and revoke suggestions.

@@ -6,7 +6,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 
 > 100% client-side developer calculators, smart contract security tools, x402 / MCP utilities, and royalty-free studio audio packs. Zero cookies, zero logins, zero trackers.
 
-## Interactive Tools (1116 Live)
+## Interactive Tools (1117 Live)
 | Tool | Category | Live Link |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -143,6 +143,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 | **TTS Model Size & Cost Calculator** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/tts-size-calculator.html) |
 | **TTS Cost Per Minute Calculator – Compare Cloud vs Self-Hosted Voice AI Pricing** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/tts-cost-per-minute-calculator.html) |
 | **TTS Cost Comparison Calculator** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/tts-cost-comparison-calculator.html) |
+| **Token-2022 Transfer Hook & Extensions Live Decoder** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/token2022-transfer-hook-extension-decode-live.html) |
 | **AI Token Subsidy Calculator** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/token-subsidy-calculator.html) |
 | **Token Approval Risk Scanner — 一键检测钱包授权风险** | `Security` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/token-approval-risk-scanner.html) |
 | **Token Allowance Auditor** | `EVM` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/token-allowance-auditor.html) |
