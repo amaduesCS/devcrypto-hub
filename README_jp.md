@@ -4,9 +4,9 @@
 
 ライブサイト: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah-limon.github.io/devcrypto-hub/feed.xml** | AIインデックス: **https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% ブラウザ完結・登録不要・Cookieゼロ。**1084 個の開発者ツール**、**1355 本のセキュリティ・AI収益化ガイド**、**77 セットのロイヤリティフリー音源**を無料公開中。
+> 100% ブラウザ完結・登録不要・Cookieゼロ。**1085 個の開発者ツール**、**1355 本のセキュリティ・AI収益化ガイド**、**77 セットのロイヤリティフリー音源**を無料公開中。
 
-## インタラクティブツール一覧 (1084)
+## インタラクティブツール一覧 (1085)
 - **[Solana Lamports, SOL & Priority Fee Calculator](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html)** (`Solana`) — Convert SOL to Lamports, estimate Solana compute unit priority fees in micro-lamports, and calculate USD cost instantly.
 - **[EVM Wei / Gwei / ETH & Gas Cost Calculator](https://shah-limon.github.io/devcrypto-hub/tools/evm-gas-calculator.html)** (`EVM / Solidity`) — Convert Wei, Gwei, and ETH accurately and estimate EIP-1559 Ethereum, Base, and Arbitrum transaction gas costs.
 - **[DeFi Impermanent Loss & APY/APR Compounding Calculator](https://shah-limon.github.io/devcrypto-hub/tools/defi-il-calculator.html)** (`DeFi Math`) — Simulate Uniswap v2/v3 / Raydium 50-50 liquidity pool impermanent loss vs HODL and compute exact daily compounding APY.
@@ -133,6 +133,7 @@
 - **[UbiquityOS Bounty Net Profit Calculator — After Gas, Time & Permit2 Claim Fees](https://shah-limon.github.io/devcrypto-hub/tools/ubiquity-bounty-net-profit-after-gas-calculator.html)** (`DeFi`) — Calculate real take-home USD from UbiquityOS GitHub bounties after gas costs, Permit2 claim fees, and estimated dev time — instantly see which bounties are worth your hours.
 - **[UbiquityOS Bounty Label Query Builder — Fix Empty Feed Filters](https://shah-limon.github.io/devcrypto-hub/tools/ubiquity-bounty-label-query-builder.html)** (`AI Agents`) — Generate correct GitHub Search API queries for UbiquityOS/Ubiquity bounty labels (handles label migration, prefix matching, and rate-limit-safe pagination).
 - **[Ubiquity Bounty EV/Hour Ranker (Live)](https://shah-limon.github.io/devcrypto-hub/tools/ubiquity-bounty-ev-per-hour-ranker-live-v2.html)** (`AI Agents`) — Rank open Ubiquity/UbiquityOS GitHub bounties by expected value per hour after gas and Permit2 fees.
+- **[Ubiquity Bounty EV/Hour Live Ranker v9](https://shah-limon.github.io/devcrypto-hub/tools/ubiquity-bounty-ev-per-hour-live-v9.html)** (`AI Agents`) — Rank live Ubiquity USD bounties by expected value per hour using price label, effort tag, and assignment status.
 - **[Ubiquity Bounty EV-Per-Hour Live Ranker v6](https://shah-limon.github.io/devcrypto-hub/tools/ubiquity-bounty-ev-per-hour-live-v6.html)** (`AI Agents`) — Live-ranks UbiquityOS unassigned USD-labeled GitHub bounties by expected value per hour to prioritize the fastest-paying PRs.
 - **[UbiquityOS Bounty EV/Hour Live Ranker](https://shah-limon.github.io/devcrypto-hub/tools/ubiquity-bounty-ev-hour-ranker-live.html)** (`AI Agents`) — Rank live UbiquityOS GitHub bounties by estimated USD-per-hour EV using issue price, label, and time-to-fix heuristics.
 - **[UbiquityOS Bounty EV/Hour Calculator — Instant ROI Ranking](https://shah-limon.github.io/devcrypto-hub/tools/ubiquity-bounty-ev-hour-calculator.html)** (`AI Agents`) — Paste any UbiquityOS bounty issue URL to auto-extract USD prize, estimated effort, and rank by EV/hour with no-KYC eligibility check
