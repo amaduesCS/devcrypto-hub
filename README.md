@@ -6,7 +6,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 
 > 100% client-side developer calculators, smart contract security tools, x402 / MCP utilities, and royalty-free studio audio packs. Zero cookies, zero logins, zero trackers.
 
-## Interactive Tools (949 Live)
+## Interactive Tools (950 Live)
 | Tool | Category | Live Link |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -118,6 +118,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 | **TTS Cost Comparison Calculator** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/tts-cost-comparison-calculator.html) |
 | **Token Approval Risk Scanner — 一键检测钱包授权风险** | `Security` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/token-approval-risk-scanner.html) |
 | **Token-2022 Transfer Hook ExtraAccountMetas CPI Target Account Collision Auditor** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/token-2022-transfer-hook-extra-account-metas.html) |
+| **Timezone & Day/Night Terminator Map** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/timezone-terminator-map.html) |
 | **Watch TikTok Anonymously - No Account Needed** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/tiktok-anon-viewer.html) |
 | **Three.js 3D Card Preview Generator** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/threejs-3d-card-preview.html) |
 | **SVG Optimizer & Minifier - Compress SVG Files Client-Side** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/svg-optimizer.html) |

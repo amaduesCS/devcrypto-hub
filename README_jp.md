@@ -4,9 +4,9 @@
 
 ライブサイト: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah-limon.github.io/devcrypto-hub/feed.xml** | AIインデックス: **https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% ブラウザ完結・登録不要・Cookieゼロ。**949 個の開発者ツール**、**1251 本のセキュリティ・AI収益化ガイド**、**77 セットのロイヤリティフリー音源**を無料公開中。
+> 100% ブラウザ完結・登録不要・Cookieゼロ。**950 個の開発者ツール**、**1251 本のセキュリティ・AI収益化ガイド**、**77 セットのロイヤリティフリー音源**を無料公開中。
 
-## インタラクティブツール一覧 (949)
+## インタラクティブツール一覧 (950)
 - **[Solana Lamports, SOL & Priority Fee Calculator](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html)** (`Solana`) — Convert SOL to Lamports, estimate Solana compute unit priority fees in micro-lamports, and calculate USD cost instantly.
 - **[EVM Wei / Gwei / ETH & Gas Cost Calculator](https://shah-limon.github.io/devcrypto-hub/tools/evm-gas-calculator.html)** (`EVM / Solidity`) — Convert Wei, Gwei, and ETH accurately and estimate EIP-1559 Ethereum, Base, and Arbitrum transaction gas costs.
 - **[DeFi Impermanent Loss & APY/APR Compounding Calculator](https://shah-limon.github.io/devcrypto-hub/tools/defi-il-calculator.html)** (`DeFi Math`) — Simulate Uniswap v2/v3 / Raydium 50-50 liquidity pool impermanent loss vs HODL and compute exact daily compounding APY.
@@ -116,6 +116,7 @@
 - **[TTS Cost Comparison Calculator](https://shah-limon.github.io/devcrypto-hub/tools/tts-cost-comparison-calculator.html)** (`AI Agents`) — Compare cloud TTS pricing (OpenAI, Google, Azure, ElevenLabs) vs self-hosted distilled models across volume tiers and latency requirements.
 - **[Token Approval Risk Scanner — 一键检测钱包授权风险](https://shah-limon.github.io/devcrypto-hub/tools/token-approval-risk-scanner.html)** (`Security`) — Client-side tool that parses Etherscan/BscScan approval lists and flags high-risk unlimited approvals with risk scores
 - **[Token-2022 Transfer Hook ExtraAccountMetas CPI Target Account Collision Auditor](https://shah-limon.github.io/devcrypto-hub/tools/token-2022-transfer-hook-extra-account-metas.html)** (`Solana`) — Detect account collisions between Token-2022 transfer hook extraAccountMetas resolution and CPI target accounts that can hijack hook execution.
+- **[Timezone & Day/Night Terminator Map](https://shah-limon.github.io/devcrypto-hub/tools/timezone-terminator-map.html)** (`DevTools`) — Interactive world clock with real-time day/night terminator overlay, client-side only.
 - **[Watch TikTok Anonymously - No Account Needed](https://shah-limon.github.io/devcrypto-hub/tools/tiktok-anon-viewer.html)** (`DevTools`) — Input a TikTok video URL, embed and watch without login via oEmbed API
 - **[Three.js 3D Card Preview Generator](https://shah-limon.github.io/devcrypto-hub/tools/threejs-3d-card-preview.html)** (`DevTools`) — 输入文本/颜色参数，客户端生成可嵌入的3D卡片组件
 - **[SVG Optimizer & Minifier - Compress SVG Files Client-Side](https://shah-limon.github.io/devcrypto-hub/tools/svg-optimizer.html)** (`DevTools`) — Zero-backend SVG compression tool inspired by Hyvector launch; strip metadata, optimize paths in-browser
