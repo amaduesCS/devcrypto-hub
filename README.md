@@ -6,7 +6,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 
 > 100% client-side developer calculators, smart contract security tools, x402 / MCP utilities, and royalty-free studio audio packs. Zero cookies, zero logins, zero trackers.
 
-## Interactive Tools (1035 Live)
+## Interactive Tools (1036 Live)
 | Tool | Category | Live Link |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -96,6 +96,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 | **x402 402 Payment-Required Header Validator** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/x402-402-payment-required-response-header-va.html) |
 | **x402 HTTP 402 Payment Header & WWW-Authenticate Negotiation Auditor** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/x402-402-payment-required-header-www-authent.html) |
 | **x402 402 Payment-Required Header Builder & Validator** | `x402` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/x402-402-payment-required-header-builder.html) |
+| **Street Wikipedia Cards** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/wikimile-street-cards.html) |
 | **Webpage to Structured JSON Extractor for AI Agents** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/webpage-to-structured-json-agent-extractor.html) |
 | **WebGPU Linux Terminal Demo - Browser VM Playground** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/webgpu-linux-terminal.html) |
 | **VPS Spec Value Comparator - Price per Performance** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/vps-spec-compare.html) |

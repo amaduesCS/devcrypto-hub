@@ -4,9 +4,9 @@
 
 ライブサイト: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah-limon.github.io/devcrypto-hub/feed.xml** | AIインデックス: **https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% ブラウザ完結・登録不要・Cookieゼロ。**1035 個の開発者ツール**、**1319 本のセキュリティ・AI収益化ガイド**、**77 セットのロイヤリティフリー音源**を無料公開中。
+> 100% ブラウザ完結・登録不要・Cookieゼロ。**1036 個の開発者ツール**、**1319 本のセキュリティ・AI収益化ガイド**、**77 セットのロイヤリティフリー音源**を無料公開中。
 
-## インタラクティブツール一覧 (1035)
+## インタラクティブツール一覧 (1036)
 - **[Solana Lamports, SOL & Priority Fee Calculator](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html)** (`Solana`) — Convert SOL to Lamports, estimate Solana compute unit priority fees in micro-lamports, and calculate USD cost instantly.
 - **[EVM Wei / Gwei / ETH & Gas Cost Calculator](https://shah-limon.github.io/devcrypto-hub/tools/evm-gas-calculator.html)** (`EVM / Solidity`) — Convert Wei, Gwei, and ETH accurately and estimate EIP-1559 Ethereum, Base, and Arbitrum transaction gas costs.
 - **[DeFi Impermanent Loss & APY/APR Compounding Calculator](https://shah-limon.github.io/devcrypto-hub/tools/defi-il-calculator.html)** (`DeFi Math`) — Simulate Uniswap v2/v3 / Raydium 50-50 liquidity pool impermanent loss vs HODL and compute exact daily compounding APY.
@@ -94,6 +94,7 @@
 - **[x402 402 Payment-Required Header Validator](https://shah-limon.github.io/devcrypto-hub/tools/x402-402-payment-required-response-header-va.html)** (`DevTools`) — Validate x402 HTTP 402 responses client-side: check Payment-Required header structure, scheme, network, asset, amount, payTo, and nonce fields for spec compliance and common agent-billing bugs.
 - **[x402 HTTP 402 Payment Header & WWW-Authenticate Negotiation Auditor](https://shah-limon.github.io/devcrypto-hub/tools/x402-402-payment-required-header-www-authent.html)** (`AI Agents`) — Audit x402 HTTP 402 payment-required responses for WWW-Authenticate challenge correctness, payment header parsing, network/asset mismatch, and agent retry-safety before an AI agent pays.
 - **[x402 402 Payment-Required Header Builder & Validator](https://shah-limon.github.io/devcrypto-hub/tools/x402-402-payment-required-header-builder.html)** (`x402`) — Build and validate x402 HTTP 402 Payment-Required headers for AI agent metered billing — paste a header, get schema errors and a corrected header.
+- **[Street Wikipedia Cards](https://shah-limon.github.io/devcrypto-hub/tools/wikimile-street-cards.html)** (`DevTools`) — Display Wikipedia cards for any street address using geolocation.
 - **[Webpage to Structured JSON Extractor for AI Agents](https://shah-limon.github.io/devcrypto-hub/tools/webpage-to-structured-json-agent-extractor.html)** (`AI Agents`) — Paste any URL and get clean structured JSON (title, headings, links, main text) ready for agent pipelines — client-side, no API key.
 - **[WebGPU Linux Terminal Demo - Browser VM Playground](https://shah-limon.github.io/devcrypto-hub/tools/webgpu-linux-terminal.html)** (`DevTools`) — Client-side WebGPU terminal emulator showcasing browser-native Linux VM concept for DevCrypto Hub interactive docs
 - **[VPS Spec Value Comparator - Price per Performance](https://shah-limon.github.io/devcrypto-hub/tools/vps-spec-compare.html)** (`DevTools`) — Compare VPS plans by price/CPU/RAM/bandwidth ratio to find best value for AI workloads
