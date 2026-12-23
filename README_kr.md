@@ -4,9 +4,9 @@
 
 라이브 사이트: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah-limon.github.io/devcrypto-hub/feed.xml** | AI 인덱스: **https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% 브라우저 로컬 실행 · 로그인/쿠키 없음. **976개 개발자 유틸리티**, **1264개 보안·AI 수익화 가이드**, **77개 로열티 프리 오디오 팩** 무료 제공.
+> 100% 브라우저 로컬 실행 · 로그인/쿠키 없음. **977개 개발자 유틸리티**, **1264개 보안·AI 수익화 가이드**, **77개 로열티 프리 오디오 팩** 무료 제공.
 
-## 무료 온라인 도구 (976개 라이브)
+## 무료 온라인 도구 (977개 라이브)
 - **[Solana Lamports, SOL & Priority Fee Calculator](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html)** (`Solana`) — Convert SOL to Lamports, estimate Solana compute unit priority fees in micro-lamports, and calculate USD cost instantly.
 - **[EVM Wei / Gwei / ETH & Gas Cost Calculator](https://shah-limon.github.io/devcrypto-hub/tools/evm-gas-calculator.html)** (`EVM / Solidity`) — Convert Wei, Gwei, and ETH accurately and estimate EIP-1559 Ethereum, Base, and Arbitrum transaction gas costs.
 - **[DeFi Impermanent Loss & APY/APR Compounding Calculator](https://shah-limon.github.io/devcrypto-hub/tools/defi-il-calculator.html)** (`DeFi Math`) — Simulate Uniswap v2/v3 / Raydium 50-50 liquidity pool impermanent loss vs HODL and compute exact daily compounding APY.
@@ -874,6 +874,7 @@
 - **[AI Skill Pack Marketplace Pricing & Revenue Calculator](https://shah-limon.github.io/devcrypto-hub/tools/ai-skill-pack-marketplace-pricing-calculator.html)** (`AI Agents`) — Calculate optimal pricing, break-even units, and net revenue for selling AI agent skill packs on marketplaces like Gumroad, Lemon Squeezy, or self-hosted Stripe.
 - **[AI Skill Marketplace Listing Optimizer & Pricing Calculator](https://shah-limon.github.io/devcrypto-hub/tools/ai-skill-marketplace-listing-optimizer.html)** (`AI Agents`) — Optimize your AI skill marketplace listings with SEO-friendly titles, descriptions, and competitive pricing based on real-time demand.
 - **[AI Skill Marketplace Fee & Payout Comparator](https://shah-limon.github.io/devcrypto-hub/tools/ai-skill-marketplace-fee-comparator.html)** (`AI Agents`) — Compare fees, payout times, and net revenue across no-KYC marketplaces for selling AI skills and agent packages.
+- **[AI Skill Malware Scanner](https://shah-limon.github.io/devcrypto-hub/tools/ai-skill-malware-scanner.html)** (`Security`) — Scan AI skill manifests for suspicious permissions and wallet access patterns.
 - **[AI Search Free-Tier Quota Arbitrage Calculator](https://shah-limon.github.io/devcrypto-hub/tools/ai-search-free-tier-quota-arbitrage-calculator.html)** (`AI Agents`) — Calculate how much profit you can extract from free AI search and scraping API tiers by reselling quota to paying developers.
 - **[AI Search Free-Tier Quota Arbitrage Calculator (Keenable, Tavily, Brave, Serper)](https://shah-limon.github.io/devcrypto-hub/tools/ai-search-free-tier-quota-arbitrage-calculator-v.html)** (`AI Agents`) — Calculate monthly profit from stacking free AI-search API tiers (Keenable, Tavily, Brave, Serper) and reselling quota to agent builders.
 - **[AI Search API Free-Tier Quota Optimizer & Router Config Generator](https://shah-limon.github.io/devcrypto-hub/tools/ai-search-api-free-tier-quota-optimizer.html)** (`DevTools`) — Compare free-tier limits across 10+ search/scraping APIs (Keenable, SerpAPI, Brave, etc.) and generate optimal routing configs to maximize free monthly calls—no signup required.
