@@ -4,9 +4,9 @@
 
 在线站点：**https://shah-limon.github.io/devcrypto-hub/** ｜ RSS：**https://shah-limon.github.io/devcrypto-hub/feed.xml** ｜ AI 索引：**https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **1080 款免费开发/链上/AI 计算器**、**1353 篇实战安全与无 KYC 变现蓝图**，以及 **77 套免版权游戏音乐与音效包**。
+> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **1081 款免费开发/链上/AI 计算器**、**1353 篇实战安全与无 KYC 变现蓝图**，以及 **77 套免版权游戏音乐与音效包**。
 
-## 免费在线工具（已上线 1080 款）
+## 免费在线工具（已上线 1081 款）
 | 工具名称 | 分类 | 在线直达 |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -904,6 +904,7 @@
 | **Free Content Pipeline Builder - Auto-Configure OSS Tool Stacks** | `DevTools` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/content-pipeline-configurator.html) |
 | **Code Tx - AI代码变更事务预览器** | `DevTools` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/code-tx-preview.html) |
 | **Cloudflare Turnstile Bypass Checker** | `DevTools` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/cloudflare-turnstile-bypass-checker.html) |
+| **Cloudflare Email Client** | `DevTools` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/cloudflare-email-client.html) |
 | **CLMM Liquidity Range IL & Fee Yield Calculator** | `DeFi` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/clmm-liquidity-range-il-fee-yield-calculator.html) |
 | **Claude Quota Tracker** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/claude-quota-tracker.html) |
 | **Claude API Quota & Cost Calculator** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/claude-quota-calculator.html) |
