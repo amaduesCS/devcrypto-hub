@@ -6,7 +6,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 
 > 100% client-side developer calculators, smart contract security tools, x402 / MCP utilities, and royalty-free studio audio packs. Zero cookies, zero logins, zero trackers.
 
-## Interactive Tools (1082 Live)
+## Interactive Tools (1083 Live)
 | Tool | Category | Live Link |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -617,6 +617,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 | **Hyperliquid大额空单实时追踪器** | `DeFi` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/hyperliquid-short-tracker.html) |
 | **HTML Digest Header Strip Validator — Verify no-transform & Content-Digest Compliance** | `Security` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/html-digest-header-strip-validator.html) |
 | **Hot Wallet Exposure Calculator - Paribu Hack Risk Checker** | `Security` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/hot-wallet-exposure-calculator.html) |
+| **Guitar Tab Follower** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/guitar-tab-follower.html) |
 | **Grok Build vs Cursor vs Alternatives — Migration Cost Calculator** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/grok-build-vs-cursor-migration-cost-calculator.html) |
 | **Grok Build vs Cursor Cost Calculator & Migration Savings Estimator** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/grok-build-vs-cursor-cost-calculator.html) |
 | **Grok Build (Cursor Rebrand) Migration Effort & Risk Scorer** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/grok-build-migration-effort-risk-scorer.html) |
