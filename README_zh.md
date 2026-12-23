@@ -4,9 +4,9 @@
 
 在线站点：**https://shah-limon.github.io/devcrypto-hub/** ｜ RSS：**https://shah-limon.github.io/devcrypto-hub/feed.xml** ｜ AI 索引：**https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **1083 款免费开发/链上/AI 计算器**、**1355 篇实战安全与无 KYC 变现蓝图**，以及 **77 套免版权游戏音乐与音效包**。
+> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **1084 款免费开发/链上/AI 计算器**、**1355 篇实战安全与无 KYC 变现蓝图**，以及 **77 套免版权游戏音乐与音效包**。
 
-## 免费在线工具（已上线 1083 款）
+## 免费在线工具（已上线 1084 款）
 | 工具名称 | 分类 | 在线直达 |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -633,6 +633,7 @@
 | **GitHub Bounty Qualifier Scorer — Is This Issue Actually Funded?** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/github-bounty-qualifier-scorer.html) |
 | **GitHub Bounty PR Readiness Gate** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/github-bounty-pr-readiness-gate.html) |
 | **GitHub Bounty Payout Rail Verifier — Zero-KYC Claim Readiness Checker** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/github-bounty-payout-rail-verifier.html) |
+| **GitHub Bounty Payout Rail Verifier v2** | `Security` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/github-bounty-payout-rail-verifier-v2.html) |
 | **GitHub Bounty Net Profit Calculator — Estimate Real Hourly Rate After Agent Costs** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/github-bounty-net-profit-calculator.html) |
 | **GitHub Bounty Net Profit Calculator — After Gas, Time & KYC Cost** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/github-bounty-net-profit-after-gas-calculator.html) |
 | **GitHub Bounty Issue Filter — Live USD-Priced Unassigned Issues** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/github-bounty-issue-filter-live.html) |
