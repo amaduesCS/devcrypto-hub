@@ -4,9 +4,9 @@
 
 ライブサイト: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah-limon.github.io/devcrypto-hub/feed.xml** | AIインデックス: **https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% ブラウザ完結・登録不要・Cookieゼロ。**1105 個の開発者ツール**、**1380 本のセキュリティ・AI収益化ガイド**、**77 セットのロイヤリティフリー音源**を無料公開中。
+> 100% ブラウザ完結・登録不要・Cookieゼロ。**1106 個の開発者ツール**、**1380 本のセキュリティ・AI収益化ガイド**、**77 セットのロイヤリティフリー音源**を無料公開中。
 
-## インタラクティブツール一覧 (1105)
+## インタラクティブツール一覧 (1106)
 - **[Solana Lamports, SOL & Priority Fee Calculator](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html)** (`Solana`) — Convert SOL to Lamports, estimate Solana compute unit priority fees in micro-lamports, and calculate USD cost instantly.
 - **[EVM Wei / Gwei / ETH & Gas Cost Calculator](https://shah-limon.github.io/devcrypto-hub/tools/evm-gas-calculator.html)** (`EVM / Solidity`) — Convert Wei, Gwei, and ETH accurately and estimate EIP-1559 Ethereum, Base, and Arbitrum transaction gas costs.
 - **[DeFi Impermanent Loss & APY/APR Compounding Calculator](https://shah-limon.github.io/devcrypto-hub/tools/defi-il-calculator.html)** (`DeFi Math`) — Simulate Uniswap v2/v3 / Raydium 50-50 liquidity pool impermanent loss vs HODL and compute exact daily compounding APY.
@@ -1007,6 +1007,7 @@
 - **[AI Certification Subsidy ROI Calculator](https://shah-limon.github.io/devcrypto-hub/tools/ai-certification-subsidy-roi-calculator.html)** (`AI Agents`) — Calculate your net profit from AI certification subsidies and course costs in seconds.
 - **[AI Certification Subsidy Eligibility Calculator & Grant Matcher](https://shah-limon.github.io/devcrypto-hub/tools/ai-certification-subsidy-eligibility-calculator.html)** (`AI Agents`) — Calculate your net cost for AI certifications after government subsidies and match eligible upskilling grants in seconds—free, no signup.
 - **[AI App Store Listing SEO Optimizer & Keyword Generator](https://shah-limon.github.io/devcrypto-hub/tools/ai-app-store-listing-seo-optimizer.html)** (`AI Agents`) — Optimize your AI app store listing with keyword suggestions, competitor analysis, and SEO scoring to maximize discoverability.
+- **[AI App Secret Scanner](https://shah-limon.github.io/devcrypto-hub/tools/ai-app-secret-scanner.html)** (`Security`) — Client-side tool to scan deployed web apps for exposed API keys and source maps.
 - **[AI API Relay Token Stack Optimizer & Arbitrage Calculator](https://shah-limon.github.io/devcrypto-hub/tools/ai-api-relay-token-stack-optimizer.html)** (`AI Agents`) — Calculate optimal token allocation across multiple AI API relay providers to maximize free tier usage and minimize costs.
 - **[AI API Relay Free-Token Stack Arbitrage Calculator](https://shah-limon.github.io/devcrypto-hub/tools/ai-api-relay-free-token-stack-arbitrage-calculat.html)** (`AI Agents`) — Calculate daily free-token arbitrage profit across multiple AI API relay stations (A6API, HyperAPI, etc.) by stacking signup credits, daily claims, and referral bonuses against your actual token burn.
 - **[AI API Relay Free-Token Arbitrage Calculator](https://shah-limon.github.io/devcrypto-hub/tools/ai-api-relay-free-token-arbitrage-calculator.html)** (`AI Agents`) — Calculate the true effective cost per million tokens across AI API relay promotions, signup bonuses, and daily free-token claims to find the cheapest provider.
