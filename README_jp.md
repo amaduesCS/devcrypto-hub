@@ -4,9 +4,9 @@
 
 ライブサイト: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah-limon.github.io/devcrypto-hub/feed.xml** | AIインデックス: **https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% ブラウザ完結・登録不要・Cookieゼロ。**933 個の開発者ツール**、**1240 本のセキュリティ・AI収益化ガイド**、**77 セットのロイヤリティフリー音源**を無料公開中。
+> 100% ブラウザ完結・登録不要・Cookieゼロ。**934 個の開発者ツール**、**1240 本のセキュリティ・AI収益化ガイド**、**77 セットのロイヤリティフリー音源**を無料公開中。
 
-## インタラクティブツール一覧 (933)
+## インタラクティブツール一覧 (934)
 - **[Solana Lamports, SOL & Priority Fee Calculator](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html)** (`Solana`) — Convert SOL to Lamports, estimate Solana compute unit priority fees in micro-lamports, and calculate USD cost instantly.
 - **[EVM Wei / Gwei / ETH & Gas Cost Calculator](https://shah-limon.github.io/devcrypto-hub/tools/evm-gas-calculator.html)** (`EVM / Solidity`) — Convert Wei, Gwei, and ETH accurately and estimate EIP-1559 Ethereum, Base, and Arbitrum transaction gas costs.
 - **[DeFi Impermanent Loss & APY/APR Compounding Calculator](https://shah-limon.github.io/devcrypto-hub/tools/defi-il-calculator.html)** (`DeFi Math`) — Simulate Uniswap v2/v3 / Raydium 50-50 liquidity pool impermanent loss vs HODL and compute exact daily compounding APY.
@@ -799,6 +799,7 @@
 - **[Tokenomics Vesting, Cliff & Unlock Schedule Simulator](https://shah-limon.github.io/devcrypto-hub/tools/crypto-token-vesting-cliff-simulator.html)** (`DeFi Math`) — Model linear/monthly token vesting schedules, cliff unlocks, circulating supply inflation, and FDV dilution.
 - **[Crypto Scam Detector - 本地AI检测可疑交易/消息](https://shah-limon.github.io/devcrypto-hub/tools/crypto-scam-detector.html)** (`Security`) — 粘贴可疑消息/合约地址/交易描述，客户端AI模型判断是否为常见骗局模式
 - **[Crypto Portfolio Cut Optimizer - Maximize Allocation Efficiency](https://shah-limon.github.io/devcrypto-hub/tools/crypto-cut-optimizer.html)** (`DeFi`) — Browser-based tool that optimizes crypto portfolio allocation across chains/protocols to minimize gas waste and maximize yield, inspired by CutListKit pattern.
+- **[Cross-Chain Asset Migration Cost Calculator](https://shah-limon.github.io/devcrypto-hub/tools/cross-chain-asset-migrator.html)** (`DeFi`) — 计算LayerZero→CCIP等跨链桥迁移的gas成本与时间窗口
 - **[Cron Expression & CRON_TZ Next-Runs Visualizer](https://shah-limon.github.io/devcrypto-hub/tools/cron-expression-timezone-visualizer.html)** (`DevTools`) — Parse 5-field cron schedules with IANA timezones, explain in plain English, and preview the next 10 run timestamps.
 - **[Content Slop Score — Instant AI Content Quality Checker](https://shah-limon.github.io/devcrypto-hub/tools/content-slop-score.html)** (`DevTools`) — Client-side heuristic that scores pasted text for AI-generated slop patterns (repetition, filler phrases, low information density)
 - **[Free Content Pipeline Builder - Auto-Configure OSS Tool Stacks](https://shah-limon.github.io/devcrypto-hub/tools/content-pipeline-configurator.html)** (`DevTools`) — Select desired pipeline stages (topic discovery, transcription, translation, dubbing, scheduling) and get a ready-to-deploy docker-compose + config for free OSS tools
