@@ -4,9 +4,9 @@
 
 라이브 사이트: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah-limon.github.io/devcrypto-hub/feed.xml** | AI 인덱스: **https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% 브라우저 로컬 실행 · 로그인/쿠키 없음. **1040개 개발자 유틸리티**, **1322개 보안·AI 수익화 가이드**, **77개 로열티 프리 오디오 팩** 무료 제공.
+> 100% 브라우저 로컬 실행 · 로그인/쿠키 없음. **1041개 개발자 유틸리티**, **1322개 보안·AI 수익화 가이드**, **77개 로열티 프리 오디오 팩** 무료 제공.
 
-## 무료 온라인 도구 (1040개 라이브)
+## 무료 온라인 도구 (1041개 라이브)
 - **[Solana Lamports, SOL & Priority Fee Calculator](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html)** (`Solana`) — Convert SOL to Lamports, estimate Solana compute unit priority fees in micro-lamports, and calculate USD cost instantly.
 - **[EVM Wei / Gwei / ETH & Gas Cost Calculator](https://shah-limon.github.io/devcrypto-hub/tools/evm-gas-calculator.html)** (`EVM / Solidity`) — Convert Wei, Gwei, and ETH accurately and estimate EIP-1559 Ethereum, Base, and Arbitrum transaction gas costs.
 - **[DeFi Impermanent Loss & APY/APR Compounding Calculator](https://shah-limon.github.io/devcrypto-hub/tools/defi-il-calculator.html)** (`DeFi Math`) — Simulate Uniswap v2/v3 / Raydium 50-50 liquidity pool impermanent loss vs HODL and compute exact daily compounding APY.
@@ -605,6 +605,7 @@
 - **[Google AI Pro Student Perk Arbitrage Calculator](https://shah-limon.github.io/devcrypto-hub/tools/google-ai-pro-student-perk-arbitrage-calculator.html)** (`AI Agents`) — Calculate potential savings and ROI from regional Google AI Pro student discounts and arbitrage opportunities.
 - **[Google AI Pro Refund Risk & Perk Stack Calculator](https://shah-limon.github.io/devcrypto-hub/tools/google-ai-pro-refund-risk-calculator.html)** (`AI Agents`) — Calculate your net Google AI Pro value after refunds, stacked perks, and regional pricing—free client-side tool.
 - **[Google Workspace Account Risk Score - Check Ban Probability](https://shah-limon.github.io/devcrypto-hub/tools/google-account-risk-checker.html)** (`DevTools`) — Score your Google account ban risk based on region, payment method, usage patterns, and student verification status
+- **[GitHub Funded Bounty EV-Per-Hour Live Ranker v7](https://shah-limon.github.io/devcrypto-hub/tools/github-funded-bounty-ev-per-hour-live-v7.html)** (`AI Agents`) — Live-rank maintainer-funded GitHub bounties by USD label, unassigned status, and EV/hour to prioritize PR submission.
 - **[GitHub Bounty Regression Test Checklist Generator](https://shah-limon.github.io/devcrypto-hub/tools/github-bounty-regression-test-checklist-generato.html)** (`AI Agents`) — Generate the exact regression test checklist a maintainer will demand before merging your bounty PR, based on issue labels and changed files.
 - **[GitHub Bounty Qualifier Scorer — Is This Issue Actually Funded?](https://shah-limon.github.io/devcrypto-hub/tools/github-bounty-qualifier-scorer.html)** (`AI Agents`) — Paste any GitHub issue URL and get an instant qualification score: is it funded, unassigned, from an active repo, and what's the estimated payout range based on label patterns and maintainer history.
 - **[GitHub Bounty PR Readiness Gate](https://shah-limon.github.io/devcrypto-hub/tools/github-bounty-pr-readiness-gate.html)** (`AI Agents`) — Paste a GitHub issue URL and get an instant go/no-go score for submitting a bounty PR based on assignee status, USD price label, effort label, and repo activity.
