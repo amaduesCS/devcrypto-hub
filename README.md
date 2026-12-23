@@ -6,7 +6,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 
 > 100% client-side developer calculators, smart contract security tools, x402 / MCP utilities, and royalty-free studio audio packs. Zero cookies, zero logins, zero trackers.
 
-## Interactive Tools (971 Live)
+## Interactive Tools (972 Live)
 | Tool | Category | Live Link |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -27,6 +27,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 | **x402 Payment-Rail Readiness Auditor for AI Agent APIs** | `x402` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/x402-payment-rail-readiness-auditor.html) |
 | **x402 Payment Protocol Integration Cost Estimator** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/x402-payment-protocol-integration-cost-estim.html) |
 | **x402 Payment Protocol Header Builder & Agent API Budget Estimator** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/x402-payment-protocol-header-cost-estimator-.html) |
+| **x402 402 Payment Required Header Validator & Cost Estimator** | `x402` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/x402-payment-header-validator-live.html) |
 | **x402 Payment Header Inspector & Decoder** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/x402-payment-header-inspector-decoder.html) |
 | **x402 HTTP 402 Payment Header Builder & Payload Inspector** | `x402 / AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/x402-payment-header-builder.html) |
 | **x402 Payment Gateway 402 Response Flow Simulator** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/x402-payment-gateway-solana-402-response-flo.html) |
