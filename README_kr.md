@@ -4,9 +4,9 @@
 
 라이브 사이트: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah-limon.github.io/devcrypto-hub/feed.xml** | AI 인덱스: **https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% 브라우저 로컬 실행 · 로그인/쿠키 없음. **909개 개발자 유틸리티**, **1226개 보안·AI 수익화 가이드**, **77개 로열티 프리 오디오 팩** 무료 제공.
+> 100% 브라우저 로컬 실행 · 로그인/쿠키 없음. **910개 개발자 유틸리티**, **1226개 보안·AI 수익화 가이드**, **77개 로열티 프리 오디오 팩** 무료 제공.
 
-## 무료 온라인 도구 (909개 라이브)
+## 무료 온라인 도구 (910개 라이브)
 - **[Solana Lamports, SOL & Priority Fee Calculator](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html)** (`Solana`) — Convert SOL to Lamports, estimate Solana compute unit priority fees in micro-lamports, and calculate USD cost instantly.
 - **[EVM Wei / Gwei / ETH & Gas Cost Calculator](https://shah-limon.github.io/devcrypto-hub/tools/evm-gas-calculator.html)** (`EVM / Solidity`) — Convert Wei, Gwei, and ETH accurately and estimate EIP-1559 Ethereum, Base, and Arbitrum transaction gas costs.
 - **[DeFi Impermanent Loss & APY/APR Compounding Calculator](https://shah-limon.github.io/devcrypto-hub/tools/defi-il-calculator.html)** (`DeFi Math`) — Simulate Uniswap v2/v3 / Raydium 50-50 liquidity pool impermanent loss vs HODL and compute exact daily compounding APY.
@@ -913,6 +913,7 @@
 - **[Agent Skill Pay-Per-Use Pricing Calculator & Revenue Simulator](https://shah-limon.github.io/devcrypto-hub/tools/agent-skill-pay-per-use-pricing-calculator.html)** (`AI Agents`) — Calculate optimal per-invocation pricing and projected monthly revenue for AI agent skills sold on pay-per-use marketplaces.
 - **[AI Agent Memory Graph Visualizer](https://shah-limon.github.io/devcrypto-hub/tools/agent-memory-visualizer.html)** (`AI Agents`) — Paste agent conversation logs and visualize the knowledge graph it builds over time
 - **[Agent Memory Store Preview - Visualize Markdown Knowledge Base](https://shah-limon.github.io/devcrypto-hub/tools/agent-memory-preview.html)** (`AI Agents`) — Paste Markdown docs, see how they'd be chunked/embedded for agent memory retrieval; pure client-side demo
+- **[AI Agent Log Secret Scanner - Detect Leaked API Keys in Cursor/Claude Logs](https://shah-limon.github.io/devcrypto-hub/tools/agent-leak-scan.html)** (`Security`) — Client-side scanner that detects leaked API keys, tokens, and secrets in AI coding assistant logs
 - **[Agent Chat Memory Viewer - 本地AI对话记录可视化](https://shah-limon.github.io/devcrypto-hub/tools/agent-chat-memory-viewer.html)** (`AI Agents`) — 零后端浏览器端工具, 粘贴AI对话JSON即可可视化时间线与token用量统计
 - **[AI Agent Capability Matcher - Find Compatible Agent Pairs](https://shah-limon.github.io/devcrypto-hub/tools/agent-capability-matcher.html)** (`AI Agents`) — Input two AI agent capability profiles and get a compatibility score with suggested collaboration patterns inspired by Meta Muse Network
 - **[Aave Protocol Version Support Checker](https://shah-limon.github.io/devcrypto-hub/tools/aave-version-checker.html)** (`DeFi`) — 输入合约地址或版本号，检查是否属于Aave已弃维护的遗留版本(V1/V2/V3<3.8)
