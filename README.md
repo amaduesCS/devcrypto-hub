@@ -6,7 +6,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 
 > 100% client-side developer calculators, smart contract security tools, x402 / MCP utilities, and royalty-free studio audio packs. Zero cookies, zero logins, zero trackers.
 
-## Interactive Tools (965 Live)
+## Interactive Tools (966 Live)
 | Tool | Category | Live Link |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -971,6 +971,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 | **AI Agent Memory Graph Visualizer** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/agent-memory-visualizer.html) |
 | **Agent Memory Store Preview - Visualize Markdown Knowledge Base** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/agent-memory-preview.html) |
 | **AI Agent Log Secret Scanner - Detect Leaked API Keys in Cursor/Claude Logs** | `Security` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/agent-leak-scan.html) |
+| **Agent Context Share** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/agent-context-share.html) |
 | **Agent Chat Memory Viewer - 本地AI对话记录可视化** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/agent-chat-memory-viewer.html) |
 | **AI Agent Capability Matcher - Find Compatible Agent Pairs** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/agent-capability-matcher.html) |
 | **Aave Protocol Version Support Checker** | `DeFi` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/aave-version-checker.html) |

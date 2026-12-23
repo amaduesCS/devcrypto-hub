@@ -4,9 +4,9 @@
 
 在线站点：**https://shah-limon.github.io/devcrypto-hub/** ｜ RSS：**https://shah-limon.github.io/devcrypto-hub/feed.xml** ｜ AI 索引：**https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **965 款免费开发/链上/AI 计算器**、**1258 篇实战安全与无 KYC 变现蓝图**，以及 **77 套免版权游戏音乐与音效包**。
+> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **966 款免费开发/链上/AI 计算器**、**1258 篇实战安全与无 KYC 变现蓝图**，以及 **77 套免版权游戏音乐与音效包**。
 
-## 免费在线工具（已上线 965 款）
+## 免费在线工具（已上线 966 款）
 | 工具名称 | 分类 | 在线直达 |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -971,6 +971,7 @@
 | **AI Agent Memory Graph Visualizer** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/agent-memory-visualizer.html) |
 | **Agent Memory Store Preview - Visualize Markdown Knowledge Base** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/agent-memory-preview.html) |
 | **AI Agent Log Secret Scanner - Detect Leaked API Keys in Cursor/Claude Logs** | `Security` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/agent-leak-scan.html) |
+| **Agent Context Share** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/agent-context-share.html) |
 | **Agent Chat Memory Viewer - 本地AI对话记录可视化** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/agent-chat-memory-viewer.html) |
 | **AI Agent Capability Matcher - Find Compatible Agent Pairs** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/agent-capability-matcher.html) |
 | **Aave Protocol Version Support Checker** | `DeFi` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/aave-version-checker.html) |
