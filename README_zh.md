@@ -4,9 +4,9 @@
 
 在线站点：**https://shah-limon.github.io/devcrypto-hub/** ｜ RSS：**https://shah-limon.github.io/devcrypto-hub/feed.xml** ｜ AI 索引：**https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **1125 款免费开发/链上/AI 计算器**、**1405 篇实战安全与无 KYC 变现蓝图**，以及 **77 套免版权游戏音乐与音效包**。
+> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **1126 款免费开发/链上/AI 计算器**、**1405 篇实战安全与无 KYC 变现蓝图**，以及 **77 套免版权游戏音乐与音效包**。
 
-## 免费在线工具（已上线 1125 款）
+## 免费在线工具（已上线 1126 款）
 | 工具名称 | 分类 | 在线直达 |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -989,6 +989,7 @@
 | **AI Relay Daily Claim Stack Optimizer & Arbitrage Calculator** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/ai-relay-daily-claim-stack-optimizer-v4.html) |
 | **AI Relay Daily Claim Stack Optimizer & Effective Token Cost Calculator** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/ai-relay-daily-claim-stack-optimizer-v3.html) |
 | **AI Relay Daily Claim Stack Optimizer & Token Arbitrage Calculator** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/ai-relay-daily-claim-stack-optimizer-v2.html) |
+| **AI Relay Daily Claim Stack Optimizer & Token Arbitrage Calculator** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/ai-relay-daily-claim-stack-optimizer-v10.html) |
 | **AI Refusal Proof Compliance Pack Generator** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/ai-refusal-proof-compliance-pack-generator.html) |
 | **AI Refusal Pattern Analyzer & Fallback Config Generator** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/ai-refusal-pattern-analyzer-config-generator.html) |
 | **AI Model Refusal Fallback Switch Config Generator (Claude / GPT / OpenCode)** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/ai-refusal-fallback-switch-config-generator.html) |
