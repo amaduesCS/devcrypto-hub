@@ -4,9 +4,9 @@
 
 라이브 사이트: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah-limon.github.io/devcrypto-hub/feed.xml** | AI 인덱스: **https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% 브라우저 로컬 실행 · 로그인/쿠키 없음. **913개 개발자 유틸리티**, **1230개 보안·AI 수익화 가이드**, **77개 로열티 프리 오디오 팩** 무료 제공.
+> 100% 브라우저 로컬 실행 · 로그인/쿠키 없음. **914개 개발자 유틸리티**, **1230개 보안·AI 수익화 가이드**, **77개 로열티 프리 오디오 팩** 무료 제공.
 
-## 무료 온라인 도구 (913개 라이브)
+## 무료 온라인 도구 (914개 라이브)
 - **[Solana Lamports, SOL & Priority Fee Calculator](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html)** (`Solana`) — Convert SOL to Lamports, estimate Solana compute unit priority fees in micro-lamports, and calculate USD cost instantly.
 - **[EVM Wei / Gwei / ETH & Gas Cost Calculator](https://shah-limon.github.io/devcrypto-hub/tools/evm-gas-calculator.html)** (`EVM / Solidity`) — Convert Wei, Gwei, and ETH accurately and estimate EIP-1559 Ethereum, Base, and Arbitrum transaction gas costs.
 - **[DeFi Impermanent Loss & APY/APR Compounding Calculator](https://shah-limon.github.io/devcrypto-hub/tools/defi-il-calculator.html)** (`DeFi Math`) — Simulate Uniswap v2/v3 / Raydium 50-50 liquidity pool impermanent loss vs HODL and compute exact daily compounding APY.
@@ -534,6 +534,7 @@
 - **[GPU Rental vs Mining Profit Calculator](https://shah-limon.github.io/devcrypto-hub/tools/gpu-rental-vs-mining-profit-calculator.html)** (`DeFi`) — Calculate and compare daily net profit from GPU mining versus renting your GPU for AI compute.
 - **[GPU Mining vs AI Rental Revenue Calculator (Per Card Model)](https://shah-limon.github.io/devcrypto-hub/tools/gpu-mine-vs-rent-revenue-calculator.html)** (`DevTools`) — Calculate whether your GPU earns more mining crypto or renting to AI workloads—compare daily/monthly revenue for RTX 4070 Ti SUPER, 4080, 4090, 5090 with real-time electricity and coin prices.
 - **[GPU Mine vs Rent Arbitrage Calculator](https://shah-limon.github.io/devcrypto-hub/tools/gpu-mine-vs-rent-arbitrage-calculator.html)** (`DeFi`) — Compare GPU mining revenue vs AI compute rental revenue per card model, factoring electricity and rental rates.
+- **[Google Workspace Account Risk Score - Check Ban Probability](https://shah-limon.github.io/devcrypto-hub/tools/google-account-risk-checker.html)** (`DevTools`) — Score your Google account ban risk based on region, payment method, usage patterns, and student verification status
 - **[GitHub Bounty Regression Test Checklist Generator](https://shah-limon.github.io/devcrypto-hub/tools/github-bounty-regression-test-checklist-generato.html)** (`AI Agents`) — Generate the exact regression test checklist a maintainer will demand before merging your bounty PR, based on issue labels and changed files.
 - **[GitHub Bounty Qualifier Scorer — Is This Issue Actually Funded?](https://shah-limon.github.io/devcrypto-hub/tools/github-bounty-qualifier-scorer.html)** (`AI Agents`) — Paste any GitHub issue URL and get an instant qualification score: is it funded, unassigned, from an active repo, and what's the estimated payout range based on label patterns and maintainer history.
 - **[GitHub Bounty Net Profit Calculator — Estimate Real Hourly Rate After Agent Costs](https://shah-limon.github.io/devcrypto-hub/tools/github-bounty-net-profit-calculator.html)** (`AI Agents`) — Calculate your true hourly rate on GitHub bounties after subtracting LLM API costs, compute time, and rejection risk — stop chasing $18 bounties that cost $12 in tokens.
