@@ -4,9 +4,9 @@
 
 在线站点：**https://shah-limon.github.io/devcrypto-hub/** ｜ RSS：**https://shah-limon.github.io/devcrypto-hub/feed.xml** ｜ AI 索引：**https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **1154 款免费开发/链上/AI 计算器**、**1443 篇实战安全与无 KYC 变现蓝图**，以及 **77 套免版权游戏音乐与音效包**。
+> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **1155 款免费开发/链上/AI 计算器**、**1443 篇实战安全与无 KYC 变现蓝图**，以及 **77 套免版权游戏音乐与音效包**。
 
-## 免费在线工具（已上线 1154 款）
+## 免费在线工具（已上线 1155 款）
 | 工具名称 | 分类 | 在线直达 |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -160,6 +160,7 @@
 | **SVG Model Arena - AI模型SVG生成对比** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/svg-model-compare.html) |
 | **SVG Complexity Estimator - Preview LLM SVG Generation Cost** | `DevTools` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/svg-complexity-estimator.html) |
 | **Superteam Earn Bounty Deadline & CN-Eligibility EV Queue (Live USDC Pool Tracker)** | `Solana` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/superteam-earn-bounty-deadline-countdown-ev-queu.html) |
+| **Superteam Earn Bounty EV & Deadline-Decay Ranker (Live USDC, China-Eligible Filter)** | `Solana` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/superteam-bounty-ev-deadline-decay-ranker.html) |
 | **Indie Horror Steam Creator Outreach Email Generator (Wishlist Campaign Kit)** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/steam-creator-outreach-email-generator-indie-hor.html) |
 | **Startup Idea Killer - Instant Viability Score** | `DevTools` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/startup-idea-killer.html) |
 | **SQL Explain Plan Visualizer - 浏览器端SQL执行计划可视化** | `DevTools` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/sql-explain-visualizer.html) |

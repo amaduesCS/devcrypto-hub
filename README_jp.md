@@ -4,9 +4,9 @@
 
 ライブサイト: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah-limon.github.io/devcrypto-hub/feed.xml** | AIインデックス: **https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% ブラウザ完結・登録不要・Cookieゼロ。**1154 個の開発者ツール**、**1443 本のセキュリティ・AI収益化ガイド**、**77 セットのロイヤリティフリー音源**を無料公開中。
+> 100% ブラウザ完結・登録不要・Cookieゼロ。**1155 個の開発者ツール**、**1443 本のセキュリティ・AI収益化ガイド**、**77 セットのロイヤリティフリー音源**を無料公開中。
 
-## インタラクティブツール一覧 (1154)
+## インタラクティブツール一覧 (1155)
 - **[Solana Lamports, SOL & Priority Fee Calculator](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html)** (`Solana`) — Convert SOL to Lamports, estimate Solana compute unit priority fees in micro-lamports, and calculate USD cost instantly.
 - **[EVM Wei / Gwei / ETH & Gas Cost Calculator](https://shah-limon.github.io/devcrypto-hub/tools/evm-gas-calculator.html)** (`EVM / Solidity`) — Convert Wei, Gwei, and ETH accurately and estimate EIP-1559 Ethereum, Base, and Arbitrum transaction gas costs.
 - **[DeFi Impermanent Loss & APY/APR Compounding Calculator](https://shah-limon.github.io/devcrypto-hub/tools/defi-il-calculator.html)** (`DeFi Math`) — Simulate Uniswap v2/v3 / Raydium 50-50 liquidity pool impermanent loss vs HODL and compute exact daily compounding APY.
@@ -158,6 +158,7 @@
 - **[SVG Model Arena - AI模型SVG生成对比](https://shah-limon.github.io/devcrypto-hub/tools/svg-model-compare.html)** (`AI Agents`) — 输入prompt，并排展示多个AI模型生成的SVG结果对比
 - **[SVG Complexity Estimator - Preview LLM SVG Generation Cost](https://shah-limon.github.io/devcrypto-hub/tools/svg-complexity-estimator.html)** (`DevTools`) — Paste SVG code to estimate rendering complexity, node count, and approximate LLM token cost for generation
 - **[Superteam Earn Bounty Deadline & CN-Eligibility EV Queue (Live USDC Pool Tracker)](https://shah-limon.github.io/devcrypto-hub/tools/superteam-earn-bounty-deadline-countdown-ev-queu.html)** (`Solana`) — Live-tracks open Superteam Earn USDC bounties, ranks by EV-per-hour with countdown, and flags CN-eligible/HUMAN_ONLY submission constraints.
+- **[Superteam Earn Bounty EV & Deadline-Decay Ranker (Live USDC, China-Eligible Filter)](https://shah-limon.github.io/devcrypto-hub/tools/superteam-bounty-ev-deadline-decay-ranker.html)** (`Solana`) — Rank live Superteam Earn bounties by risk-adjusted EV with submission-count competition weighting and deadline decay, filtered for Mainland-China-eligible USDC payouts.
 - **[Indie Horror Steam Creator Outreach Email Generator (Wishlist Campaign Kit)](https://shah-limon.github.io/devcrypto-hub/tools/steam-creator-outreach-email-generator-indie-hor.html)** (`AI Agents`) — Generate personalized curator and horror-YouTuber outreach emails from a paste-in creator list, with itch.io wishlist CTA and Bilibili/Chinese-platform variants for Sector Zero 2007.
 - **[Startup Idea Killer - Instant Viability Score](https://shah-limon.github.io/devcrypto-hub/tools/startup-idea-killer.html)** (`DevTools`) — Enter a startup idea description and get a heuristic viability score based on market signals, competition density, and moat factors
 - **[SQL Explain Plan Visualizer - 浏览器端SQL执行计划可视化](https://shah-limon.github.io/devcrypto-hub/tools/sql-explain-visualizer.html)** (`DevTools`) — 纯前端PostgreSQL 17+DuckDB-WASM SQL调优工作台，可视化EXPLAIN ANALYZE树形图
