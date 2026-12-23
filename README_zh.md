@@ -4,9 +4,9 @@
 
 在线站点：**https://shah-limon.github.io/devcrypto-hub/** ｜ RSS：**https://shah-limon.github.io/devcrypto-hub/feed.xml** ｜ AI 索引：**https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **1057 款免费开发/链上/AI 计算器**、**1335 篇实战安全与无 KYC 变现蓝图**，以及 **77 套免版权游戏音乐与音效包**。
+> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **1058 款免费开发/链上/AI 计算器**、**1335 篇实战安全与无 KYC 变现蓝图**，以及 **77 套免版权游戏音乐与音效包**。
 
-## 免费在线工具（已上线 1057 款）
+## 免费在线工具（已上线 1058 款）
 | 工具名称 | 分类 | 在线直达 |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -340,6 +340,7 @@
 | **Skill Dependency Supply Chain Risk Checker** | `Security` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/skill-supply-chain-checker.html) |
 | **AI Skill Supply Chain Poison Checker** | `Security` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/skill-poison-checker.html) |
 | **SheerID Student Verification Bypass Generator** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/sheerid-student-verification-bypass-generator.html) |
+| **SEO & Metadata Analyzer** | `DevTools` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/seo-metadata-analyzer.html) |
 | **Semiconductor Supply Chain Explorer** | `DevTools` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/semiconductor-supply-map.html) |
 | **Self-Hosted Web Scraping Cost Calculator & Proxy ROI Estimator** | `DevTools` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/self-hosted-scraping-cost-calculator.html) |
 | **Self-Hosted Collaboration TCO Calculator** | `Security` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/self-hosted-collaboration-tco-calculator.html) |
