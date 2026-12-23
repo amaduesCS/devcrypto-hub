@@ -4,9 +4,9 @@
 
 在线站点：**https://shah-limon.github.io/devcrypto-hub/** ｜ RSS：**https://shah-limon.github.io/devcrypto-hub/feed.xml** ｜ AI 索引：**https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **1126 款免费开发/链上/AI 计算器**、**1410 篇实战安全与无 KYC 变现蓝图**，以及 **77 套免版权游戏音乐与音效包**。
+> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **1127 款免费开发/链上/AI 计算器**、**1410 篇实战安全与无 KYC 变现蓝图**，以及 **77 套免版权游戏音乐与音效包**。
 
-## 免费在线工具（已上线 1126 款）
+## 免费在线工具（已上线 1127 款）
 | 工具名称 | 分类 | 在线直达 |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -614,6 +614,7 @@
 | **Open Source License Change Tracker - Detect MITNC to MIT Reverts** | `DevTools` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/license-change-tracker.html) |
 | **L2 Shutdown Deadline & Fund Withdrawal Checklist** | `EVM` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/l2-winddown-checker.html) |
 | **L2 Shutdown Risk Checker - 检查L2资产安全风险** | `DeFi` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/l2-shutdown-checker.html) |
+| **Keenable 100K Free AI Search API Quota Tracker & MCP Key Config Generator** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/keenable-free-search-quota-tracker-mcp.html) |
 | **Kaggle Free GPU/TPU Quota Arbitrage Calculator** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/kaggle-gpu-tpu-quota-arbitrage-calculator.html) |
 | **Kaggle Free GPU/TPU Quota & Cost Savings Calculator** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/kaggle-free-gpu-tpu-quota-calculator.html) |
 | **JWT Security Auditor: alg=none, Expiry & Claim Inspector** | `Security` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/jwt-security-auditor-workbench.html) |
