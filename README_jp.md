@@ -4,9 +4,9 @@
 
 ライブサイト: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah-limon.github.io/devcrypto-hub/feed.xml** | AIインデックス: **https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% ブラウザ完結・登録不要・Cookieゼロ。**1036 個の開発者ツール**、**1320 本のセキュリティ・AI収益化ガイド**、**77 セットのロイヤリティフリー音源**を無料公開中。
+> 100% ブラウザ完結・登録不要・Cookieゼロ。**1037 個の開発者ツール**、**1320 本のセキュリティ・AI収益化ガイド**、**77 セットのロイヤリティフリー音源**を無料公開中。
 
-## インタラクティブツール一覧 (1036)
+## インタラクティブツール一覧 (1037)
 - **[Solana Lamports, SOL & Priority Fee Calculator](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html)** (`Solana`) — Convert SOL to Lamports, estimate Solana compute unit priority fees in micro-lamports, and calculate USD cost instantly.
 - **[EVM Wei / Gwei / ETH & Gas Cost Calculator](https://shah-limon.github.io/devcrypto-hub/tools/evm-gas-calculator.html)** (`EVM / Solidity`) — Convert Wei, Gwei, and ETH accurately and estimate EIP-1559 Ethereum, Base, and Arbitrum transaction gas costs.
 - **[DeFi Impermanent Loss & APY/APR Compounding Calculator](https://shah-limon.github.io/devcrypto-hub/tools/defi-il-calculator.html)** (`DeFi Math`) — Simulate Uniswap v2/v3 / Raydium 50-50 liquidity pool impermanent loss vs HODL and compute exact daily compounding APY.
@@ -905,6 +905,7 @@
 - **[AIRC-20 Mint Prompt Generator & Cost Estimator](https://shah-limon.github.io/devcrypto-hub/tools/airc20-mint-prompt-generator.html)** (`Solana`) — Generate the exact Claude prompt to mint free AIRC-20 inscriptions to your Solana wallet and estimate your Claude session cost.
 - **[AIRC-20 Inscription Mint Cost & Profitability Calculator](https://shah-limon.github.io/devcrypto-hub/tools/airc20-inscription-mint-cost-calculator.html)** (`Solana`) — Calculate the SOL cost, token yield, and break-even price for minting AIRC-20 inscriptions via AI agents.
 - **[AI Year in Review Roast Generator - 让AI毒舌总结你的一年](https://shah-limon.github.io/devcrypto-hub/tools/ai-year-roast.html)** (`AI Agents`) — 输入个人信息让AI生成犀利毒舌年度总结,支持中英双语,零后端纯前端
+- **[AI Video Model Cost & Latency Comparator](https://shah-limon.github.io/devcrypto-hub/tools/ai-video-model-cost-latency-comparator.html)** (`AI Agents`) — Compare Kling 4.5, Muse 2, and other AI video models on cost per second, latency, and quality tier to choose the best model for your budget.
 - **[AI TTS Provider Cost & Latency Comparator (2024)](https://shah-limon.github.io/devcrypto-hub/tools/ai-tts-provider-cost-latency-comparator.html)** (`DevTools`) — Compare TTS API costs, latency, and quality across OpenAI, ElevenLabs, Azure, Google, and lightweight models like Kokoro to find the cheapest option for your monthly character volume.
 - **[AI Token Counter - Count GPT/Claude Tokens Free](https://shah-limon.github.io/devcrypto-hub/tools/ai-token-counter.html)** (`AI Agents`) — Client-side token counter for OpenAI/Anthropic models with cost estimation
 - **[AI Text Compressor - 智能文本压缩工具](https://shah-limon.github.io/devcrypto-hub/tools/ai-text-compressor.html)** (`AI Agents`) — 客户端AI压缩文本，减少token消耗
