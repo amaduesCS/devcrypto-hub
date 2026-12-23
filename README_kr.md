@@ -4,9 +4,9 @@
 
 라이브 사이트: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah-limon.github.io/devcrypto-hub/feed.xml** | AI 인덱스: **https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% 브라우저 로컬 실행 · 로그인/쿠키 없음. **982개 개발자 유틸리티**, **1267개 보안·AI 수익화 가이드**, **77개 로열티 프리 오디오 팩** 무료 제공.
+> 100% 브라우저 로컬 실행 · 로그인/쿠키 없음. **983개 개발자 유틸리티**, **1267개 보안·AI 수익화 가이드**, **77개 로열티 프리 오디오 팩** 무료 제공.
 
-## 무료 온라인 도구 (982개 라이브)
+## 무료 온라인 도구 (983개 라이브)
 - **[Solana Lamports, SOL & Priority Fee Calculator](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html)** (`Solana`) — Convert SOL to Lamports, estimate Solana compute unit priority fees in micro-lamports, and calculate USD cost instantly.
 - **[EVM Wei / Gwei / ETH & Gas Cost Calculator](https://shah-limon.github.io/devcrypto-hub/tools/evm-gas-calculator.html)** (`EVM / Solidity`) — Convert Wei, Gwei, and ETH accurately and estimate EIP-1559 Ethereum, Base, and Arbitrum transaction gas costs.
 - **[DeFi Impermanent Loss & APY/APR Compounding Calculator](https://shah-limon.github.io/devcrypto-hub/tools/defi-il-calculator.html)** (`DeFi Math`) — Simulate Uniswap v2/v3 / Raydium 50-50 liquidity pool impermanent loss vs HODL and compute exact daily compounding APY.
@@ -556,6 +556,7 @@
 - **[LLM Context Extractor - Paste URL, Get LLM-Ready Text](https://shah-limon.github.io/devcrypto-hub/tools/llm-context-extractor.html)** (`AI Agents`) — Fetch any URL client-side, strip HTML, output clean Markdown context block ready for LLM prompt injection
 - **[LLM API Key Validator & Cost Estimator](https://shah-limon.github.io/devcrypto-hub/tools/llm-api-key-validator.html)** (`DevTools`) — Paste an API key + base URL, client-side validates format and estimates remaining quota/cost based on known pricing tiers
 - **[2026 LLM API vs Local GPU Cost & Break-Even Calculator](https://shah-limon.github.io/devcrypto-hub/tools/llm-api-cost-comparator.html)** (`Local AI`) — Compare monthly token spend across hosted LLM APIs vs self-hosting DeepSeek/Qwen on Mac Studio or NVIDIA GB10.
+- **[LLM API Cost Calculator](https://shah-limon.github.io/devcrypto-hub/tools/llm-api-cost-calculator.html)** (`AI Agents`) — Estimate API costs for popular LLM providers based on token usage.
 - **[LLM API Cost Calculator – Compare GPT-4o, Claude, Gemini Monthly Spend](https://shah-limon.github.io/devcrypto-hub/tools/llm-api-cost-calc.html)** (`AI Agents`) — Client-side calculator that estimates monthly LLM API costs across providers based on token volume and model selection
 - **[Liquid Glass CSS效果生成器](https://shah-limon.github.io/devcrypto-hub/tools/liquid-glass-generator.html)** (`DevTools`) — 输入参数实时生成Apple风格毛玻璃CSS代码
 - **[Lightpanda vs Chrome AI Agent Scraping Cost & Memory Calculator](https://shah-limon.github.io/devcrypto-hub/tools/lightpanda-agent-scraping-cost-calculator.html)** (`AI Agents`) — Calculate time, memory, and cloud cost savings when switching AI agent web scraping from Chrome to Lightpanda.
