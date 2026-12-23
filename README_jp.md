@@ -4,9 +4,9 @@
 
 ライブサイト: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah-limon.github.io/devcrypto-hub/feed.xml** | AIインデックス: **https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% ブラウザ完結・登録不要・Cookieゼロ。**938 個の開発者ツール**、**1245 本のセキュリティ・AI収益化ガイド**、**77 セットのロイヤリティフリー音源**を無料公開中。
+> 100% ブラウザ完結・登録不要・Cookieゼロ。**939 個の開発者ツール**、**1245 本のセキュリティ・AI収益化ガイド**、**77 セットのロイヤリティフリー音源**を無料公開中。
 
-## インタラクティブツール一覧 (938)
+## インタラクティブツール一覧 (939)
 - **[Solana Lamports, SOL & Priority Fee Calculator](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html)** (`Solana`) — Convert SOL to Lamports, estimate Solana compute unit priority fees in micro-lamports, and calculate USD cost instantly.
 - **[EVM Wei / Gwei / ETH & Gas Cost Calculator](https://shah-limon.github.io/devcrypto-hub/tools/evm-gas-calculator.html)** (`EVM / Solidity`) — Convert Wei, Gwei, and ETH accurately and estimate EIP-1559 Ethereum, Base, and Arbitrum transaction gas costs.
 - **[DeFi Impermanent Loss & APY/APR Compounding Calculator](https://shah-limon.github.io/devcrypto-hub/tools/defi-il-calculator.html)** (`DeFi Math`) — Simulate Uniswap v2/v3 / Raydium 50-50 liquidity pool impermanent loss vs HODL and compute exact daily compounding APY.
@@ -541,6 +541,7 @@
 - **[Hyperliquid大额空单实时追踪器](https://shah-limon.github.io/devcrypto-hub/tools/hyperliquid-short-tracker.html)** (`DeFi`) — 可视化Hyperliquid上>$500K的空单仓位分布与建仓均价
 - **[HTML Digest Header Strip Validator — Verify no-transform & Content-Digest Compliance](https://shah-limon.github.io/devcrypto-hub/tools/html-digest-header-strip-validator.html)** (`Security`) — Paste HTTP response headers and HTML body to validate that no-transform Cache-Control is honored and modern digest headers (Digest, Content-Digest, Profile, Accept-CH) are correctly stripped during HTML rewriting — directly solves UbiquityOS issue #37
 - **[Grok Build vs Cursor vs Alternatives — Migration Cost Calculator](https://shah-limon.github.io/devcrypto-hub/tools/grok-build-vs-cursor-migration-cost-calculator.html)** (`AI Agents`) — Compare seat, token, and cloud-agent costs when migrating from Cursor to Grok Build or alternatives.
+- **[Grok Build vs Cursor Cost Calculator & Migration Savings Estimator](https://shah-limon.github.io/devcrypto-hub/tools/grok-build-vs-cursor-cost-calculator.html)** (`AI Agents`) — Compare monthly AI coding assistant costs across Grok Build, Cursor, and alternatives with a free client-side calculator.
 - **[GPU Rental vs Mining Profit Calculator](https://shah-limon.github.io/devcrypto-hub/tools/gpu-rental-vs-mining-profit-calculator.html)** (`DeFi`) — Calculate and compare daily net profit from GPU mining versus renting your GPU for AI compute.
 - **[GPU Mining vs AI Rental Revenue Calculator (Per Card Model)](https://shah-limon.github.io/devcrypto-hub/tools/gpu-mine-vs-rent-revenue-calculator.html)** (`DevTools`) — Calculate whether your GPU earns more mining crypto or renting to AI workloads—compare daily/monthly revenue for RTX 4070 Ti SUPER, 4080, 4090, 5090 with real-time electricity and coin prices.
 - **[GPU Mine vs Rent Arbitrage Calculator](https://shah-limon.github.io/devcrypto-hub/tools/gpu-mine-vs-rent-arbitrage-calculator.html)** (`DeFi`) — Compare GPU mining revenue vs AI compute rental revenue per card model, factoring electricity and rental rates.

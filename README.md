@@ -6,7 +6,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 
 > 100% client-side developer calculators, smart contract security tools, x402 / MCP utilities, and royalty-free studio audio packs. Zero cookies, zero logins, zero trackers.
 
-## Interactive Tools (938 Live)
+## Interactive Tools (939 Live)
 | Tool | Category | Live Link |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -543,6 +543,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 | **Hyperliquid大额空单实时追踪器** | `DeFi` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/hyperliquid-short-tracker.html) |
 | **HTML Digest Header Strip Validator — Verify no-transform & Content-Digest Compliance** | `Security` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/html-digest-header-strip-validator.html) |
 | **Grok Build vs Cursor vs Alternatives — Migration Cost Calculator** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/grok-build-vs-cursor-migration-cost-calculator.html) |
+| **Grok Build vs Cursor Cost Calculator & Migration Savings Estimator** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/grok-build-vs-cursor-cost-calculator.html) |
 | **GPU Rental vs Mining Profit Calculator** | `DeFi` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/gpu-rental-vs-mining-profit-calculator.html) |
 | **GPU Mining vs AI Rental Revenue Calculator (Per Card Model)** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/gpu-mine-vs-rent-revenue-calculator.html) |
 | **GPU Mine vs Rent Arbitrage Calculator** | `DeFi` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/gpu-mine-vs-rent-arbitrage-calculator.html) |
