@@ -6,7 +6,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 
 > 100% client-side developer calculators, smart contract security tools, x402 / MCP utilities, and royalty-free studio audio packs. Zero cookies, zero logins, zero trackers.
 
-## Interactive Tools (1150 Live)
+## Interactive Tools (1151 Live)
 | Tool | Category | Live Link |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -630,6 +630,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 | **JSON to TypeScript Interface & Zod Schema Generator** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/json-schema-typescript-converter.html) |
 | **Web iperf3 TUI** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/iperf3-tui-web.html) |
 | **iOS HTTPS 流量篡改自检工具** | `Security` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/ios-https-tamper-check.html) |
+| **InfiniteGPU LLM Split Calculator** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/infinitegpu-split-calculator.html) |
 | **Inferrax 95B MoE VRAM & Throughput Calculator** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/inferrax-moe-vram-throughput-calculator.html) |
 | **Image to Link & 2FA Code Generator** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/image-to-link-2fa.html) |
 | **Ideogram Layerize: Image to Editable Layers** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/ideogram-layerize.html) |

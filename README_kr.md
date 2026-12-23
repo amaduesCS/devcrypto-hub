@@ -4,9 +4,9 @@
 
 라이브 사이트: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah-limon.github.io/devcrypto-hub/feed.xml** | AI 인덱스: **https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% 브라우저 로컬 실행 · 로그인/쿠키 없음. **1150개 개발자 유틸리티**, **1439개 보안·AI 수익화 가이드**, **77개 로열티 프리 오디오 팩** 무료 제공.
+> 100% 브라우저 로컬 실행 · 로그인/쿠키 없음. **1151개 개발자 유틸리티**, **1439개 보안·AI 수익화 가이드**, **77개 로열티 프리 오디오 팩** 무료 제공.
 
-## 무료 온라인 도구 (1150개 라이브)
+## 무료 온라인 도구 (1151개 라이브)
 - **[Solana Lamports, SOL & Priority Fee Calculator](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html)** (`Solana`) — Convert SOL to Lamports, estimate Solana compute unit priority fees in micro-lamports, and calculate USD cost instantly.
 - **[EVM Wei / Gwei / ETH & Gas Cost Calculator](https://shah-limon.github.io/devcrypto-hub/tools/evm-gas-calculator.html)** (`EVM / Solidity`) — Convert Wei, Gwei, and ETH accurately and estimate EIP-1559 Ethereum, Base, and Arbitrum transaction gas costs.
 - **[DeFi Impermanent Loss & APY/APR Compounding Calculator](https://shah-limon.github.io/devcrypto-hub/tools/defi-il-calculator.html)** (`DeFi Math`) — Simulate Uniswap v2/v3 / Raydium 50-50 liquidity pool impermanent loss vs HODL and compute exact daily compounding APY.
@@ -628,6 +628,7 @@
 - **[JSON to TypeScript Interface & Zod Schema Generator](https://shah-limon.github.io/devcrypto-hub/tools/json-schema-typescript-converter.html)** (`DevTools`) — Paste any JSON API response to generate strict TypeScript interfaces and Zod validation schemas instantly offline.
 - **[Web iperf3 TUI](https://shah-limon.github.io/devcrypto-hub/tools/iperf3-tui-web.html)** (`DevTools`) — Browser-based iperf3 speed test interface with server selection and real-time results.
 - **[iOS HTTPS 流量篡改自检工具](https://shah-limon.github.io/devcrypto-hub/tools/ios-https-tamper-check.html)** (`Security`) — 检测当前网络是否存在 TLS 中间人攻击迹象，提醒更新 iOS。
+- **[InfiniteGPU LLM Split Calculator](https://shah-limon.github.io/devcrypto-hub/tools/infinitegpu-split-calculator.html)** (`AI Agents`) — Estimate sharding a large LLM across multiple local PCs by VRAM.
 - **[Inferrax 95B MoE VRAM & Throughput Calculator](https://shah-limon.github.io/devcrypto-hub/tools/inferrax-moe-vram-throughput-calculator.html)** (`AI Agents`) — Calculate exact VRAM requirements and token throughput for running 95B MoE models like Inferrax on Apple Silicon and DGX hardware.
 - **[Image to Link & 2FA Code Generator](https://shah-limon.github.io/devcrypto-hub/tools/image-to-link-2fa.html)** (`DevTools`) — Client-side tool to convert images to data URLs and generate TOTP 2FA codes.
 - **[Ideogram Layerize: Image to Editable Layers](https://shah-limon.github.io/devcrypto-hub/tools/ideogram-layerize.html)** (`AI Agents`) — Convert flat images into editable layers with text recognition.
