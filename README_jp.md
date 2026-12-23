@@ -4,9 +4,9 @@
 
 ライブサイト: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah-limon.github.io/devcrypto-hub/feed.xml** | AIインデックス: **https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% ブラウザ完結・登録不要・Cookieゼロ。**1123 個の開発者ツール**、**1402 本のセキュリティ・AI収益化ガイド**、**77 セットのロイヤリティフリー音源**を無料公開中。
+> 100% ブラウザ完結・登録不要・Cookieゼロ。**1124 個の開発者ツール**、**1402 本のセキュリティ・AI収益化ガイド**、**77 セットのロイヤリティフリー音源**を無料公開中。
 
-## インタラクティブツール一覧 (1123)
+## インタラクティブツール一覧 (1124)
 - **[Solana Lamports, SOL & Priority Fee Calculator](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html)** (`Solana`) — Convert SOL to Lamports, estimate Solana compute unit priority fees in micro-lamports, and calculate USD cost instantly.
 - **[EVM Wei / Gwei / ETH & Gas Cost Calculator](https://shah-limon.github.io/devcrypto-hub/tools/evm-gas-calculator.html)** (`EVM / Solidity`) — Convert Wei, Gwei, and ETH accurately and estimate EIP-1559 Ethereum, Base, and Arbitrum transaction gas costs.
 - **[DeFi Impermanent Loss & APY/APR Compounding Calculator](https://shah-limon.github.io/devcrypto-hub/tools/defi-il-calculator.html)** (`DeFi Math`) — Simulate Uniswap v2/v3 / Raydium 50-50 liquidity pool impermanent loss vs HODL and compute exact daily compounding APY.
@@ -656,6 +656,7 @@
 - **[Free Residential Proxy Arbitrage Calculator](https://shah-limon.github.io/devcrypto-hub/tools/free-residential-proxy-arbitrage-calculator.html)** (`DevTools`) — Calculate potential savings and ROI from using free residential proxy tiers for scraping and AI agent traffic.
 - **[Free Remote Mac Mini Queue Arbitrage Calculator](https://shah-limon.github.io/devcrypto-hub/tools/free-remote-mac-mini-queue-arbitrage-calculator.html)** (`AI Agents`) — Calculate potential profit from reselling or automating free remote Mac mini access slots, including waitlist timing and AI API cost savings.
 - **[Free LLM Account Pool Tracker - Muse & Magpie](https://shah-limon.github.io/devcrypto-hub/tools/free-llm-account-pool.html)** (`AI Agents`) — Track free Muse/Magpie accounts, captcha and expiry in one pool.
+- **[Free API Quota Tracker](https://shah-limon.github.io/devcrypto-hub/tools/free-api-quota-tracker.html)** (`DevTools`) — Track remaining free tier quotas for multiple AI/search APIs in one dashboard.
 - **[Free AI API Quota Tracker & Expiry Countdown](https://shah-limon.github.io/devcrypto-hub/tools/free-ai-quota-tracker.html)** (`AI Agents`) — Track multiple free LLM API quotas, show expiry countdown and burn-rate alerts
 - **[Foundry Test Selector Differential Fuzz Regression Generator](https://shah-limon.github.io/devcrypto-hub/tools/foundry-test-selector-differential-fuzz-regr.html)** (`Security`) — Generate Foundry differential fuzz regression tests from failing calldata, selectors, and pre/post-state snapshots to reproduce contract bugs deterministically.
 - **[Foundry Storage Layout Upgrade Slot Collision Checker](https://shah-limon.github.io/devcrypto-hub/tools/foundry-storage-layout-upgrade-slot-collisio.html)** (`Security`) — Compare two Solidity contract storage layouts from forge inspect output to detect slot collisions, shifted offsets, and packed-variable overwrites before upgrading a proxy.

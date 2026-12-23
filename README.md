@@ -6,7 +6,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 
 > 100% client-side developer calculators, smart contract security tools, x402 / MCP utilities, and royalty-free studio audio packs. Zero cookies, zero logins, zero trackers.
 
-## Interactive Tools (1123 Live)
+## Interactive Tools (1124 Live)
 | Tool | Category | Live Link |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -658,6 +658,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 | **Free Residential Proxy Arbitrage Calculator** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/free-residential-proxy-arbitrage-calculator.html) |
 | **Free Remote Mac Mini Queue Arbitrage Calculator** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/free-remote-mac-mini-queue-arbitrage-calculator.html) |
 | **Free LLM Account Pool Tracker - Muse & Magpie** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/free-llm-account-pool.html) |
+| **Free API Quota Tracker** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/free-api-quota-tracker.html) |
 | **Free AI API Quota Tracker & Expiry Countdown** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/free-ai-quota-tracker.html) |
 | **Foundry Test Selector Differential Fuzz Regression Generator** | `Security` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/foundry-test-selector-differential-fuzz-regr.html) |
 | **Foundry Storage Layout Upgrade Slot Collision Checker** | `Security` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/foundry-storage-layout-upgrade-slot-collisio.html) |

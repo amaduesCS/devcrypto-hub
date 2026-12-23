@@ -4,9 +4,9 @@
 
 在线站点：**https://shah-limon.github.io/devcrypto-hub/** ｜ RSS：**https://shah-limon.github.io/devcrypto-hub/feed.xml** ｜ AI 索引：**https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **1123 款免费开发/链上/AI 计算器**、**1402 篇实战安全与无 KYC 变现蓝图**，以及 **77 套免版权游戏音乐与音效包**。
+> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **1124 款免费开发/链上/AI 计算器**、**1402 篇实战安全与无 KYC 变现蓝图**，以及 **77 套免版权游戏音乐与音效包**。
 
-## 免费在线工具（已上线 1123 款）
+## 免费在线工具（已上线 1124 款）
 | 工具名称 | 分类 | 在线直达 |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -658,6 +658,7 @@
 | **Free Residential Proxy Arbitrage Calculator** | `DevTools` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/free-residential-proxy-arbitrage-calculator.html) |
 | **Free Remote Mac Mini Queue Arbitrage Calculator** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/free-remote-mac-mini-queue-arbitrage-calculator.html) |
 | **Free LLM Account Pool Tracker - Muse & Magpie** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/free-llm-account-pool.html) |
+| **Free API Quota Tracker** | `DevTools` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/free-api-quota-tracker.html) |
 | **Free AI API Quota Tracker & Expiry Countdown** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/free-ai-quota-tracker.html) |
 | **Foundry Test Selector Differential Fuzz Regression Generator** | `Security` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/foundry-test-selector-differential-fuzz-regr.html) |
 | **Foundry Storage Layout Upgrade Slot Collision Checker** | `Security` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/foundry-storage-layout-upgrade-slot-collisio.html) |
