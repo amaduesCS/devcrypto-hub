@@ -6,7 +6,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 
 > 100% client-side developer calculators, smart contract security tools, x402 / MCP utilities, and royalty-free studio audio packs. Zero cookies, zero logins, zero trackers.
 
-## Interactive Tools (1029 Live)
+## Interactive Tools (1030 Live)
 | Tool | Category | Live Link |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -105,6 +105,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 | **VPS Spec to AI Workload Compatibility Checker** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/vps-deploy-checker.html) |
 | **VPS Deal Aggregator & Price Alert** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/vps-deal-tracker.html) |
 | **VPS Deal Comparator** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/vps-deal-comparator.html) |
+| **VPS Deal Calculator** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/vps-deal-calculator.html) |
 | **VPS Deal Alert** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/vps-deal-alert.html) |
 | **VPS Cost per GB Calculator** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/vps-cost-per-gb-calculator.html) |
 | **VPS Monthly Cost Calculator - Compare Residential IP Providers** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/vps-cost-compare.html) |
