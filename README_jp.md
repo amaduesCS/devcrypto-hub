@@ -4,9 +4,9 @@
 
 ライブサイト: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah-limon.github.io/devcrypto-hub/feed.xml** | AIインデックス: **https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% ブラウザ完結・登録不要・Cookieゼロ。**906 個の開発者ツール**、**1222 本のセキュリティ・AI収益化ガイド**、**77 セットのロイヤリティフリー音源**を無料公開中。
+> 100% ブラウザ完結・登録不要・Cookieゼロ。**907 個の開発者ツール**、**1222 本のセキュリティ・AI収益化ガイド**、**77 セットのロイヤリティフリー音源**を無料公開中。
 
-## インタラクティブツール一覧 (906)
+## インタラクティブツール一覧 (907)
 - **[Solana Lamports, SOL & Priority Fee Calculator](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html)** (`Solana`) — Convert SOL to Lamports, estimate Solana compute unit priority fees in micro-lamports, and calculate USD cost instantly.
 - **[EVM Wei / Gwei / ETH & Gas Cost Calculator](https://shah-limon.github.io/devcrypto-hub/tools/evm-gas-calculator.html)** (`EVM / Solidity`) — Convert Wei, Gwei, and ETH accurately and estimate EIP-1559 Ethereum, Base, and Arbitrum transaction gas costs.
 - **[DeFi Impermanent Loss & APY/APR Compounding Calculator](https://shah-limon.github.io/devcrypto-hub/tools/defi-il-calculator.html)** (`DeFi Math`) — Simulate Uniswap v2/v3 / Raydium 50-50 liquidity pool impermanent loss vs HODL and compute exact daily compounding APY.
@@ -374,6 +374,7 @@
 - **[Nostr Zap Goal Calculator — Lightning Creator Funding Target Estimator](https://shah-limon.github.io/devcrypto-hub/tools/nostr-zap-goal-calculator-lightning-creator-.html)** (`DeFi`) — Calculate how many Nostr zaps you need to reach a funding goal, estimate sats per zap from follower count, and visualize lightning payment progress for zero-KYC creator monetization.
 - **[Nostr Relay Publish Readiness Checker](https://shah-limon.github.io/devcrypto-hub/tools/nostr-relay-publish-readiness-checker.html)** (`Security`) — Enter a NIP-01 event JSON and a relay wss:// URL to validate signature, event id, and relay acceptance preconditions before publishing — fixes the '0 Nostr relays' publish failure.
 - **[Nostr Relay Diversity & Zap Receipt Coverage Auditor](https://shah-limon.github.io/devcrypto-hub/tools/nostr-relay-diversity-scoring-zap-receipt-co.html)** (`DevTools`) — Paste your Nostr pubkey or NIP-05 identifier to audit relay distribution, analyze zap receipt coverage across relays, and get a diversity score with actionable recommendations for maximum message delivery.
+- **[Nostr NWC Budget Cap Calculator](https://shah-limon.github.io/devcrypto-hub/tools/nostr-nwc-budget-cap-calculator.html)** (`Solana`) — Calculate the maximum sats you can safely auto-spend per day via Nostr Wallet Connect (NWC) without draining your Lightning balance.
 - **[Nostr npub/nsec/note Encoder-Decoder & Key Validator](https://shah-limon.github.io/devcrypto-hub/tools/nostr-nprofile-json-key-validation-generator.html)** (`DevTools`) — Instantly convert Nostr hex public/private keys and event IDs to npub/nsec/note bech32 format and back, validate NIP-19 entities, derive npub from nsec, and verify key checksums — 100% client-side with zero server calls.
 - **[Nostr NIP-46 Bunker Permission Scope Auditor](https://shah-limon.github.io/devcrypto-hub/tools/nostr-nip46-bunker-permission-scope-audit.html)** (`Security`) — Audit a NIP-46 remote signer connection's declared permissions, event kinds, and expiry to detect over-broad or indefinite bunker authorizations before approving them.
 - **[Nostr Gift-Wrap & DM Decryption Inspector (NIP-17/NIP-44/NIP-59)](https://shah-limon.github.io/devcrypto-hub/tools/nostr-nip44-nip59-gift-wrap-nip17-dm-decrypt.html)** (`DevTools`) — Decrypt and validate Nostr NIP-59 gift-wrapped DMs and NIP-44 v2 ciphertexts entirely client-side using nsec or hex secret keys, surfacing untrusted timestamps, wrap/rumor signatures, and replay risks.
