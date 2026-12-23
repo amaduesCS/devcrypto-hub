@@ -4,9 +4,9 @@
 
 在线站点：**https://shah-limon.github.io/devcrypto-hub/** ｜ RSS：**https://shah-limon.github.io/devcrypto-hub/feed.xml** ｜ AI 索引：**https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **1066 款免费开发/链上/AI 计算器**、**1343 篇实战安全与无 KYC 变现蓝图**，以及 **77 套免版权游戏音乐与音效包**。
+> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **1067 款免费开发/链上/AI 计算器**、**1343 篇实战安全与无 KYC 变现蓝图**，以及 **77 套免版权游戏音乐与音效包**。
 
-## 免费在线工具（已上线 1066 款）
+## 免费在线工具（已上线 1067 款）
 | 工具名称 | 分类 | 在线直达 |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -664,6 +664,7 @@
 | **Foundry/Anchor Account Constraint Verifier** | `Solana` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/foundry-anchor-idl-account-constraint-verify.html) |
 | **Foundry ABI Encode/Decode Calldata Visual Inspector** | `Security` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/foundry-abi-encode-decode-calldata-visual-in.html) |
 | **Flash Loan Attack Simulator – DeFi Price Oracle Stress Test** | `DeFi` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/flash-loan-attack-simulator.html) |
+| **Lossless EXIF/GPS Metadata Stripper** | `Security` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/exif-gps-stripper.html) |
 | **Uniswap v3 Concentrated Liquidity Position Calculator (IL & Fee Yield)** | `DeFi` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/evm-uniswap-v3-liquidity-position-il-imperma.html) |
 | **EVM Trace Opcode Gas Cost Analyzer** | `DevTools` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/evm-trace-opcode-gas-cost-analyzer-browser.html) |
 | **EVM Trace Decoder & 4byte Selector Parser** | `DevTools` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/evm-trace-decoder-selector4-input-data-parse.html) |
