@@ -4,9 +4,9 @@
 
 在线站点：**https://shah-limon.github.io/devcrypto-hub/** ｜ RSS：**https://shah-limon.github.io/devcrypto-hub/feed.xml** ｜ AI 索引：**https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **1119 款免费开发/链上/AI 计算器**、**1398 篇实战安全与无 KYC 变现蓝图**，以及 **77 套免版权游戏音乐与音效包**。
+> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **1120 款免费开发/链上/AI 计算器**、**1398 篇实战安全与无 KYC 变现蓝图**，以及 **77 套免版权游戏音乐与音效包**。
 
-## 免费在线工具（已上线 1119 款）
+## 免费在线工具（已上线 1120 款）
 | 工具名称 | 分类 | 在线直达 |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -144,6 +144,7 @@
 | **TTS Cost Per Minute Calculator – Compare Cloud vs Self-Hosted Voice AI Pricing** | `DevTools` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/tts-cost-per-minute-calculator.html) |
 | **TTS Cost Comparison Calculator** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/tts-cost-comparison-calculator.html) |
 | **Token-2022 Transfer Hook & Extensions Live Decoder** | `Solana` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/token2022-transfer-hook-extension-decode-live.html) |
+| **Token-2022 Extension Init Config Generator (Transfer Hook / Transfer Fee / Permanent Delegate)** | `Solana` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/token2022-extension-config-generator.html) |
 | **AI Token Subsidy Calculator** | `DevTools` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/token-subsidy-calculator.html) |
 | **Token Approval Risk Scanner — 一键检测钱包授权风险** | `Security` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/token-approval-risk-scanner.html) |
 | **Token Allowance Auditor** | `EVM` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/token-allowance-auditor.html) |
