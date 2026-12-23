@@ -4,9 +4,9 @@
 
 在线站点：**https://shah-limon.github.io/devcrypto-hub/** ｜ RSS：**https://shah-limon.github.io/devcrypto-hub/feed.xml** ｜ AI 索引：**https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **921 款免费开发/链上/AI 计算器**、**1235 篇实战安全与无 KYC 变现蓝图**，以及 **77 套免版权游戏音乐与音效包**。
+> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **922 款免费开发/链上/AI 计算器**、**1235 篇实战安全与无 KYC 变现蓝图**，以及 **77 套免版权游戏音乐与音效包**。
 
-## 免费在线工具（已上线 921 款）
+## 免费在线工具（已上线 922 款）
 | 工具名称 | 分类 | 在线直达 |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -18,6 +18,7 @@
 | **x402 Paywall Readiness Checker — Is Your Tool Actually Monetizable?** | `x402` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/x402-paywall-readiness-checker.html) |
 | **x402 HTTP 402 Payment Requirements Parser & Cost Estimator** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/x402-payment-requirements-parser-cost-estima.html) |
 | **x402 Payment-Requirements Offer Negotiation Simulator** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/x402-payment-requirements-offer-negotiation-.html) |
+| **X402 Payment Required Header Validator (Live)** | `x402` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/x402-payment-required-header-validator-live.html) |
 | **x402 HTTP 402 Payment Required Header Inspector & Debugger** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/x402-payment-required-header-inspector-debug.html) |
 | **HTTP 402 Payment Required Inspector & x402 Agent Billing Debugger** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/x402-payment-required-header-inspector-402-r.html) |
 | **x402 HTTP 402 Payment Retry Cost Budget Simulator** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/x402-payment-required-402-retry-cost-budget-.html) |
