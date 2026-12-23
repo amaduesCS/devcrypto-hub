@@ -6,7 +6,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 
 > 100% client-side developer calculators, smart contract security tools, x402 / MCP utilities, and royalty-free studio audio packs. Zero cookies, zero logins, zero trackers.
 
-## Interactive Tools (1021 Live)
+## Interactive Tools (1022 Live)
 | Tool | Category | Live Link |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -353,6 +353,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 | **Prompt Injection Attack Surface Tester & Scorer (Free)** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/prompt-injection-surface-tester.html) |
 | **Prompt Injection Scanner - Detect Hidden Instructions in Emails & Documents** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/prompt-injection-scanner.html) |
 | **Post-Quantum Crypto Migration Impact Checker** | `Security` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/pq-crypto-migration-checker.html) |
+| **Placefeed: Local Business Data to JSON** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/placefeed-json.html) |
 | **PHP2Shell Vulnerability Scanner** | `Security` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/php2shell-scanner.html) |
 | **Perpetual Funding Rate PnL & Profit Balancer Calculator** | `DeFi` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/perps-funding-rate-pnl-calculator-profit-bal.html) |
 | **Perpetual Funding Rate PnL & Liquidation Distance Calculator** | `DeFi` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/perps-funding-rate-pnl-calculator-cross-marg.html) |

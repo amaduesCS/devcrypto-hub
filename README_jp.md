@@ -4,9 +4,9 @@
 
 ライブサイト: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah-limon.github.io/devcrypto-hub/feed.xml** | AIインデックス: **https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% ブラウザ完結・登録不要・Cookieゼロ。**1021 個の開発者ツール**、**1303 本のセキュリティ・AI収益化ガイド**、**77 セットのロイヤリティフリー音源**を無料公開中。
+> 100% ブラウザ完結・登録不要・Cookieゼロ。**1022 個の開発者ツール**、**1303 本のセキュリティ・AI収益化ガイド**、**77 セットのロイヤリティフリー音源**を無料公開中。
 
-## インタラクティブツール一覧 (1021)
+## インタラクティブツール一覧 (1022)
 - **[Solana Lamports, SOL & Priority Fee Calculator](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html)** (`Solana`) — Convert SOL to Lamports, estimate Solana compute unit priority fees in micro-lamports, and calculate USD cost instantly.
 - **[EVM Wei / Gwei / ETH & Gas Cost Calculator](https://shah-limon.github.io/devcrypto-hub/tools/evm-gas-calculator.html)** (`EVM / Solidity`) — Convert Wei, Gwei, and ETH accurately and estimate EIP-1559 Ethereum, Base, and Arbitrum transaction gas costs.
 - **[DeFi Impermanent Loss & APY/APR Compounding Calculator](https://shah-limon.github.io/devcrypto-hub/tools/defi-il-calculator.html)** (`DeFi Math`) — Simulate Uniswap v2/v3 / Raydium 50-50 liquidity pool impermanent loss vs HODL and compute exact daily compounding APY.
@@ -351,6 +351,7 @@
 - **[Prompt Injection Attack Surface Tester & Scorer (Free)](https://shah-limon.github.io/devcrypto-hub/tools/prompt-injection-surface-tester.html)** (`AI Agents`) — Test your AI agent's system prompt against 20+ categorized prompt injection attacks instantly. Get a security score and hardening recommendations—free, no signup, runs in your browser.
 - **[Prompt Injection Scanner - Detect Hidden Instructions in Emails & Documents](https://shah-limon.github.io/devcrypto-hub/tools/prompt-injection-scanner.html)** (`AI Agents`) — Client-side tool that scans email/document text for common prompt injection patterns and outputs a risk score with highlighted suspicious segments
 - **[Post-Quantum Crypto Migration Impact Checker](https://shah-limon.github.io/devcrypto-hub/tools/pq-crypto-migration-checker.html)** (`Security`) — 输入当前使用的签名/哈希算法,输出后量子迁移难度评级及替代方案
+- **[Placefeed: Local Business Data to JSON](https://shah-limon.github.io/devcrypto-hub/tools/placefeed-json.html)** (`DevTools`) — Fetch local business data as JSON via simple API.
 - **[PHP2Shell Vulnerability Scanner](https://shah-limon.github.io/devcrypto-hub/tools/php2shell-scanner.html)** (`Security`) — Client-side tool to detect signs of PHP2Shell webshell in PHP code snippets.
 - **[Perpetual Funding Rate PnL & Profit Balancer Calculator](https://shah-limon.github.io/devcrypto-hub/tools/perps-funding-rate-pnl-calculator-profit-bal.html)** (`DeFi`) — Calculate accumulated funding rate PnL across multiple periods for any perp position size, simulate compound funding scenarios, and preview the profit-balancer mechanism used by GMX and similar protocols.
 - **[Perpetual Funding Rate PnL & Liquidation Distance Calculator](https://shah-limon.github.io/devcrypto-hub/tools/perps-funding-rate-pnl-calculator-cross-marg.html)** (`DeFi`) — Calculate accumulated funding rate payments, effective borrow cost, and liquidation distance for perpetual futures positions across Binance, Bybit, GMX, and Hyperliquid with multi-period compounding.
