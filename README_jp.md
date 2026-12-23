@@ -4,9 +4,9 @@
 
 ライブサイト: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah-limon.github.io/devcrypto-hub/feed.xml** | AIインデックス: **https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% ブラウザ完結・登録不要・Cookieゼロ。**1143 個の開発者ツール**、**1430 本のセキュリティ・AI収益化ガイド**、**77 セットのロイヤリティフリー音源**を無料公開中。
+> 100% ブラウザ完結・登録不要・Cookieゼロ。**1144 個の開発者ツール**、**1430 本のセキュリティ・AI収益化ガイド**、**77 セットのロイヤリティフリー音源**を無料公開中。
 
-## インタラクティブツール一覧 (1143)
+## インタラクティブツール一覧 (1144)
 - **[Solana Lamports, SOL & Priority Fee Calculator](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html)** (`Solana`) — Convert SOL to Lamports, estimate Solana compute unit priority fees in micro-lamports, and calculate USD cost instantly.
 - **[EVM Wei / Gwei / ETH & Gas Cost Calculator](https://shah-limon.github.io/devcrypto-hub/tools/evm-gas-calculator.html)** (`EVM / Solidity`) — Convert Wei, Gwei, and ETH accurately and estimate EIP-1559 Ethereum, Base, and Arbitrum transaction gas costs.
 - **[DeFi Impermanent Loss & APY/APR Compounding Calculator](https://shah-limon.github.io/devcrypto-hub/tools/defi-il-calculator.html)** (`DeFi Math`) — Simulate Uniswap v2/v3 / Raydium 50-50 liquidity pool impermanent loss vs HODL and compute exact daily compounding APY.
@@ -1001,6 +1001,7 @@
 - **[AI Relay Daily Claim Stack Optimizer & Token Arbitrage Calculator](https://shah-limon.github.io/devcrypto-hub/tools/ai-relay-daily-claim-stack-optimizer-v2.html)** (`AI Agents`) — Calculate optimal daily free-token claim schedules across multiple AI relay stations to maximize arbitrage profit with zero KYC.
 - **[AI Relay Daily Claim Stack Optimizer & Arbitrage Calculator](https://shah-limon.github.io/devcrypto-hub/tools/ai-relay-daily-claim-stack-optimizer-v11.html)** (`AI Agents`) — Calculate and optimize daily free-token claims across multiple AI API relay providers to minimize effective cost per 1M tokens.
 - **[AI Relay Daily Claim Stack Optimizer & Token Arbitrage Calculator](https://shah-limon.github.io/devcrypto-hub/tools/ai-relay-daily-claim-stack-optimizer-v10.html)** (`AI Agents`) — Calculate the optimal daily free-token claim stack across AI API relays and estimate arbitrage profit from routing prompts through the cheapest effective source.
+- **[AI Relay Daily Claim Stack Arbitrage Calculator](https://shah-limon.github.io/devcrypto-hub/tools/ai-relay-daily-claim-stack-arbitrage-calculator-.html)** (`AI Agents`) — Calculate effective cost per 1M tokens across AI API relays by stacking daily free claims, comparing prices, and optimizing token arbitrage.
 - **[AI Refusal Proof Compliance Pack Generator](https://shah-limon.github.io/devcrypto-hub/tools/ai-refusal-proof-compliance-pack-generator.html)** (`AI Agents`) — Generate a compliant audit trail and customer-facing explanation for AI agent refusals, with exportable proof documents.
 - **[AI Refusal Pattern Analyzer & Fallback Config Generator](https://shah-limon.github.io/devcrypto-hub/tools/ai-refusal-pattern-analyzer-config-generator.html)** (`AI Agents`) — Paste your AI agent conversation logs to detect refusal triggers, classify refusal types, and auto-generate a fallback model routing config — free, client-side, no signup.
 - **[AI Model Refusal Fallback Switch Config Generator (Claude / GPT / OpenCode)](https://shah-limon.github.io/devcrypto-hub/tools/ai-refusal-fallback-switch-config-generator.html)** (`AI Agents`) — Generate a production-ready refusal fallback routing config for Claude Code, OpenCode, or custom AI agent stacks — input your models, get an auto-wired fallback chain with cost estimates.
