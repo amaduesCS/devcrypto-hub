@@ -4,9 +4,9 @@
 
 在线站点：**https://shah-limon.github.io/devcrypto-hub/** ｜ RSS：**https://shah-limon.github.io/devcrypto-hub/feed.xml** ｜ AI 索引：**https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **929 款免费开发/链上/AI 计算器**、**1238 篇实战安全与无 KYC 变现蓝图**，以及 **77 套免版权游戏音乐与音效包**。
+> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **930 款免费开发/链上/AI 计算器**、**1238 篇实战安全与无 KYC 变现蓝图**，以及 **77 套免版权游戏音乐与音效包**。
 
-## 免费在线工具（已上线 929 款）
+## 免费在线工具（已上线 930 款）
 | 工具名称 | 分类 | 在线直达 |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -255,6 +255,7 @@
 | **Solana Ed25519 Precompile Signer Verification & Message Offset Audit** | `Solana` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-ed25519-precompile-signer-verificatio.html) |
 | **Solana CPI Return Data Length & Truncation Audit Tool** | `Solana` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-cpi-return-data-max-length-truncation.html) |
 | **Solana CPI Inner Instruction Account Write-Lock Escalation Audit** | `Solana` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-cpi-inner-instruction-account-write-l.html) |
+| **Solana CPI Account Realloc Slice Overlap Auditor** | `Solana` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-cpi-account-realloc-slice-overlap-auditor.html) |
 | **Solana CPI Account Meta Writable Signer Escalation Audit** | `Solana` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-cpi-account-meta-writable-signer-esca.html) |
 | **Solana CPI Account Meta Privilege Escalation Audit Simulator** | `Solana` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-cpi-account-meta-privilege-escalation.html) |
 | **Solana CPI Account Meta Duplicate Writable Signer Privilege Escalation Audit** | `Solana` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-cpi-account-meta-duplicate-writable-s.html) |

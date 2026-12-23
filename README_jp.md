@@ -4,9 +4,9 @@
 
 ライブサイト: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah-limon.github.io/devcrypto-hub/feed.xml** | AIインデックス: **https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% ブラウザ完結・登録不要・Cookieゼロ。**929 個の開発者ツール**、**1238 本のセキュリティ・AI収益化ガイド**、**77 セットのロイヤリティフリー音源**を無料公開中。
+> 100% ブラウザ完結・登録不要・Cookieゼロ。**930 個の開発者ツール**、**1238 本のセキュリティ・AI収益化ガイド**、**77 セットのロイヤリティフリー音源**を無料公開中。
 
-## インタラクティブツール一覧 (929)
+## インタラクティブツール一覧 (930)
 - **[Solana Lamports, SOL & Priority Fee Calculator](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html)** (`Solana`) — Convert SOL to Lamports, estimate Solana compute unit priority fees in micro-lamports, and calculate USD cost instantly.
 - **[EVM Wei / Gwei / ETH & Gas Cost Calculator](https://shah-limon.github.io/devcrypto-hub/tools/evm-gas-calculator.html)** (`EVM / Solidity`) — Convert Wei, Gwei, and ETH accurately and estimate EIP-1559 Ethereum, Base, and Arbitrum transaction gas costs.
 - **[DeFi Impermanent Loss & APY/APR Compounding Calculator](https://shah-limon.github.io/devcrypto-hub/tools/defi-il-calculator.html)** (`DeFi Math`) — Simulate Uniswap v2/v3 / Raydium 50-50 liquidity pool impermanent loss vs HODL and compute exact daily compounding APY.
@@ -253,6 +253,7 @@
 - **[Solana Ed25519 Precompile Signer Verification & Message Offset Audit](https://shah-limon.github.io/devcrypto-hub/tools/solana-ed25519-precompile-signer-verificatio.html)** (`Solana`) — Verify Ed25519 precompile instruction data layout, signature-to-message offsets, and signer coverage to detect verification bypasses in Solana programs.
 - **[Solana CPI Return Data Length & Truncation Audit Tool](https://shah-limon.github.io/devcrypto-hub/tools/solana-cpi-return-data-max-length-truncation.html)** (`Solana`) — Audit Solana CPI return data for max length limits, truncation, reallocation safety, and memory corruption risks with interactive static checks and simulated outcomes.
 - **[Solana CPI Inner Instruction Account Write-Lock Escalation Audit](https://shah-limon.github.io/devcrypto-hub/tools/solana-cpi-inner-instruction-account-write-l.html)** (`Solana`) — Detect cross-program invocation inner instructions that escalate account write locks beyond the caller's declared privileges or violate runtime lock ordering rules.
+- **[Solana CPI Account Realloc Slice Overlap Auditor](https://shah-limon.github.io/devcrypto-hub/tools/solana-cpi-account-realloc-slice-overlap-auditor.html)** (`Solana`) — Detect slice borrow-mut overlap and stale length bugs in Solana CPI account reallocation code.
 - **[Solana CPI Account Meta Writable Signer Escalation Audit](https://shah-limon.github.io/devcrypto-hub/tools/solana-cpi-account-meta-writable-signer-esca.html)** (`Solana`) — Audit Solana CPI account metas for missing signer/writable flags, duplicate writable privilege escalation, and account ordering mismatches before deployment.
 - **[Solana CPI Account Meta Privilege Escalation Audit Simulator](https://shah-limon.github.io/devcrypto-hub/tools/solana-cpi-account-meta-privilege-escalation.html)** (`Solana`) — Simulate Solana CPI account metas to detect signer, writable, and program privilege escalation paths before deployment.
 - **[Solana CPI Account Meta Duplicate Writable Signer Privilege Escalation Audit](https://shah-limon.github.io/devcrypto-hub/tools/solana-cpi-account-meta-duplicate-writable-s.html)** (`Solana`) — Detect duplicate and privilege-escalation-prone account metas in Solana CPI instruction payloads by comparing declared is_signer and is_writable flags across every instruction account list.
