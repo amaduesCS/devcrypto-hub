@@ -6,7 +6,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 
 > 100% client-side developer calculators, smart contract security tools, x402 / MCP utilities, and royalty-free studio audio packs. Zero cookies, zero logins, zero trackers.
 
-## Interactive Tools (1153 Live)
+## Interactive Tools (1154 Live)
 | Tool | Category | Live Link |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -954,6 +954,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 | **Captcha Complexity Score Estimator** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/captcha-bypass-score.html) |
 | **Bug Root Cause Analyzer** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/bug-root-cause-analyzer.html) |
 | **Browser ARM64 Sandbox — Run ARM Binaries in WebAssembly** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/browser-arm64-sandbox.html) |
+| **Bounty Submission Ledger — Stop Rescanning, Start Shipping (Zero-Duplicate PR Tracker)** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/bounty-submission-ledger-tracker.html) |
 | **GitHub Bounty EV/Hour Calculator — Filter Funded Issues by Real Payout** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/bounty-ev-hour-calculator-live.html) |
 | **Bitcoin PSBT Multisig Step-by-Step Construction & Co-Signer Flow Visualizer** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/bitcoin-psbt-multisig-construction-co-signer.html) |
 | **Batch Image Paster - 批量图片粘贴到AI对话工具** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/batch-image-paster.html) |
