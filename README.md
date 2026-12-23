@@ -6,7 +6,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 
 > 100% client-side developer calculators, smart contract security tools, x402 / MCP utilities, and royalty-free studio audio packs. Zero cookies, zero logins, zero trackers.
 
-## Interactive Tools (1063 Live)
+## Interactive Tools (1064 Live)
 | Tool | Category | Live Link |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -593,6 +593,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 | **2026 LLM API vs Local GPU Cost & Break-Even Calculator** | `Local AI` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/llm-api-cost-comparator.html) |
 | **LLM API Cost Calculator** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/llm-api-cost-calculator.html) |
 | **LLM API Cost Calculator – Compare GPT-4o, Claude, Gemini Monthly Spend** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/llm-api-cost-calc.html) |
+| **LiteCa VRAM Compression Savings Calculator** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/liteca-vram-compression-savings-calculator.html) |
 | **Liquid Glass CSS效果生成器** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/liquid-glass-generator.html) |
 | **Lightpanda vs Chrome AI Agent Scraping Cost & Memory Calculator** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/lightpanda-agent-scraping-cost-calculator.html) |
 | **Open Source License Change Tracker - Detect MITNC to MIT Reverts** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/license-change-tracker.html) |

@@ -4,9 +4,9 @@
 
 在线站点：**https://shah-limon.github.io/devcrypto-hub/** ｜ RSS：**https://shah-limon.github.io/devcrypto-hub/feed.xml** ｜ AI 索引：**https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **1063 款免费开发/链上/AI 计算器**、**1341 篇实战安全与无 KYC 变现蓝图**，以及 **77 套免版权游戏音乐与音效包**。
+> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **1064 款免费开发/链上/AI 计算器**、**1341 篇实战安全与无 KYC 变现蓝图**，以及 **77 套免版权游戏音乐与音效包**。
 
-## 免费在线工具（已上线 1063 款）
+## 免费在线工具（已上线 1064 款）
 | 工具名称 | 分类 | 在线直达 |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -593,6 +593,7 @@
 | **2026 LLM API vs Local GPU Cost & Break-Even Calculator** | `Local AI` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/llm-api-cost-comparator.html) |
 | **LLM API Cost Calculator** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/llm-api-cost-calculator.html) |
 | **LLM API Cost Calculator – Compare GPT-4o, Claude, Gemini Monthly Spend** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/llm-api-cost-calc.html) |
+| **LiteCa VRAM Compression Savings Calculator** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/liteca-vram-compression-savings-calculator.html) |
 | **Liquid Glass CSS效果生成器** | `DevTools` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/liquid-glass-generator.html) |
 | **Lightpanda vs Chrome AI Agent Scraping Cost & Memory Calculator** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/lightpanda-agent-scraping-cost-calculator.html) |
 | **Open Source License Change Tracker - Detect MITNC to MIT Reverts** | `DevTools` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/license-change-tracker.html) |
