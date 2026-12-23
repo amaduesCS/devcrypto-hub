@@ -4,9 +4,9 @@
 
 라이브 사이트: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah-limon.github.io/devcrypto-hub/feed.xml** | AI 인덱스: **https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% 브라우저 로컬 실행 · 로그인/쿠키 없음. **1010개 개발자 유틸리티**, **1293개 보안·AI 수익화 가이드**, **77개 로열티 프리 오디오 팩** 무료 제공.
+> 100% 브라우저 로컬 실행 · 로그인/쿠키 없음. **1011개 개발자 유틸리티**, **1293개 보안·AI 수익화 가이드**, **77개 로열티 프리 오디오 팩** 무료 제공.
 
-## 무료 온라인 도구 (1010개 라이브)
+## 무료 온라인 도구 (1011개 라이브)
 - **[Solana Lamports, SOL & Priority Fee Calculator](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html)** (`Solana`) — Convert SOL to Lamports, estimate Solana compute unit priority fees in micro-lamports, and calculate USD cost instantly.
 - **[EVM Wei / Gwei / ETH & Gas Cost Calculator](https://shah-limon.github.io/devcrypto-hub/tools/evm-gas-calculator.html)** (`EVM / Solidity`) — Convert Wei, Gwei, and ETH accurately and estimate EIP-1559 Ethereum, Base, and Arbitrum transaction gas costs.
 - **[DeFi Impermanent Loss & APY/APR Compounding Calculator](https://shah-limon.github.io/devcrypto-hub/tools/defi-il-calculator.html)** (`DeFi Math`) — Simulate Uniswap v2/v3 / Raydium 50-50 liquidity pool impermanent loss vs HODL and compute exact daily compounding APY.
@@ -34,6 +34,7 @@
 - **[x402 Payment Channel & Solana Vault Cost Optimizer](https://shah-limon.github.io/devcrypto-hub/tools/x402-payment-channel-solana-vault-cost-optim.html)** (`AI Agents`) — Calculate optimal payment channel duration, on-chain vault allocation, and compare x402 micro-payment costs vs traditional API billing for AI agent workflows.
 - **[x402 Payment Channel Replay Window Auditor](https://shah-limon.github.io/devcrypto-hub/tools/x402-payment-channel-replay-window-auditor.html)** (`x402`) — Audit x402 payment channel configurations for replay window vulnerabilities and nonce reuse.
 - **[x402 Payment Channel Replay Auditor](https://shah-limon.github.io/devcrypto-hub/tools/x402-payment-channel-replay-auditor.html)** (`x402`) — Detect replay vulnerabilities in x402 payment channels by simulating nonce reuse and double-spend scenarios.
+- **[x402 Payment Channel Replay Attack Cost Calculator](https://shah-limon.github.io/devcrypto-hub/tools/x402-payment-channel-replay-audit-calculator.html)** (`x402`) — Calculate the financial exposure of replay attacks on x402 payment channels and estimate mitigation costs.
 - **[x402 Payment Channel Micrometering Cost Estimator](https://shah-limon.github.io/devcrypto-hub/tools/x402-payment-channel-micrometering-cost-esti.html)** (`AI Agents`) — Estimate per-call costs, optimal channel duration, and on-chain settlement fees for x402 HTTP 402 payment channel micropayments between AI agents and API providers.
 - **[x402 Payment Channel Budget Burn Rate Calculator](https://shah-limon.github.io/devcrypto-hub/tools/x402-payment-budget-burn-rate-ai-agent-cost-.html)** (`AI Agents`) — Estimate how long your AI agent wallet will last on x402 HTTP 402 micropayments by modeling per-call costs, streaming rates, and monthly token spend in real time.
 - **[x402 Payment Protocol Cost Estimator & 402 Flow Simulator](https://shah-limon.github.io/devcrypto-hub/tools/x402-payment-402-status-code-ai-agent-middle.html)** (`AI Agents`) — Estimate per-request costs and simulate x402 HTTP 402 payment flows for AI agent API monetization across Solana and EVM chains.
