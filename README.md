@@ -6,7 +6,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 
 > 100% client-side developer calculators, smart contract security tools, x402 / MCP utilities, and royalty-free studio audio packs. Zero cookies, zero logins, zero trackers.
 
-## Interactive Tools (1047 Live)
+## Interactive Tools (1048 Live)
 | Tool | Category | Live Link |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -170,6 +170,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 | **Solana Compute Unit Budget and Instruction Profile Auditor** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-transaction-cu-budget-instruction-dyn.html) |
 | **Solana Transaction Cost Estimator & Compute Unit Budget Planner** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-transaction-cost-estimator-compute-un.html) |
 | **Solana Transaction Base64 Wire Format Byte-Offset Decoder** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-transaction-base64-wire-format-byte-o.html) |
+| **Solana Token-2022 Transfer Hook Fee Auditor** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-token2022-transfer-hook-fee-auditor.html) |
 | **Token-2022 Transfer Hook Allowlist Diff Audit** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-token2022-transfer-hook-allowlist-dif.html) |
 | **Solana Token-2022 Transfer Fee & Fee Recipient Split Calculator** | `DeFi` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-token2022-transfer-fee-split-calculat.html) |
 | **Solana Token-2022 Transfer Fee Revenue Split Calculator** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-token2022-transfer-fee-revenue-split-calc.html) |
