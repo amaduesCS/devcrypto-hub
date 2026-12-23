@@ -4,9 +4,9 @@
 
 라이브 사이트: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah-limon.github.io/devcrypto-hub/feed.xml** | AI 인덱스: **https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% 브라우저 로컬 실행 · 로그인/쿠키 없음. **1045개 개발자 유틸리티**, **1328개 보안·AI 수익화 가이드**, **77개 로열티 프리 오디오 팩** 무료 제공.
+> 100% 브라우저 로컬 실행 · 로그인/쿠키 없음. **1046개 개발자 유틸리티**, **1328개 보안·AI 수익화 가이드**, **77개 로열티 프리 오디오 팩** 무료 제공.
 
-## 무료 온라인 도구 (1045개 라이브)
+## 무료 온라인 도구 (1046개 라이브)
 - **[Solana Lamports, SOL & Priority Fee Calculator](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html)** (`Solana`) — Convert SOL to Lamports, estimate Solana compute unit priority fees in micro-lamports, and calculate USD cost instantly.
 - **[EVM Wei / Gwei / ETH & Gas Cost Calculator](https://shah-limon.github.io/devcrypto-hub/tools/evm-gas-calculator.html)** (`EVM / Solidity`) — Convert Wei, Gwei, and ETH accurately and estimate EIP-1559 Ethereum, Base, and Arbitrum transaction gas costs.
 - **[DeFi Impermanent Loss & APY/APR Compounding Calculator](https://shah-limon.github.io/devcrypto-hub/tools/defi-il-calculator.html)** (`DeFi Math`) — Simulate Uniswap v2/v3 / Raydium 50-50 liquidity pool impermanent loss vs HODL and compute exact daily compounding APY.
@@ -1041,6 +1041,7 @@
 - **[AI Agent Attention Cost Per Decision Calculator — Quantify Human Review Overhead](https://shah-limon.github.io/devcrypto-hub/tools/ai-agent-attention-cost-per-decision-calculator.html)** (`AI Agents`) — Calculate the hidden human attention cost of AI agent decision review, approval loops, and context-switching overhead — and see ROI of automating each step.
 - **[AI Agent Attention Cost Calculator & ROI Estimator](https://shah-limon.github.io/devcrypto-hub/tools/ai-agent-attention-cost-calculator.html)** (`AI Agents`) — Calculate the hidden human attention costs of AI agent fleets and estimate true automation ROI including review time, context switching, and error correction overhead
 - **[EU AI Act Art.50 Disclosure Badge Generator](https://shah-limon.github.io/devcrypto-hub/tools/ai-act-disclosure-badge.html)** (`DevTools`) — 输入AI系统描述，生成合规披露徽章HTML+hash链验证
+- **[AgentMob SMS Verification Arbitrage Calculator](https://shah-limon.github.io/devcrypto-hub/tools/agentmob-sms-verification-arbitrage-calculator.html)** (`AI Agents`) — Calculate profit from automating SMS verification using AgentMob US numbers for account registrations.
 - **[AI代理购物风险评分器](https://shah-limon.github.io/devcrypto-hub/tools/agentic-commerce-risk-scorer.html)** (`AI Agents`) — 评估AI代理自主下单的信任度和风险等级
 - **[Agent Execution Trace Visualizer](https://shah-limon.github.io/devcrypto-hub/tools/agent-trace-viewer.html)** (`AI Agents`) — Paste JSON trace from any AI agent run and visualize step-by-step execution flow with timing
 - **[AI Agent Swarm Task Visualizer - Multi-Agent Coordination Demo](https://shah-limon.github.io/devcrypto-hub/tools/agent-swarm-visualizer.html)** (`AI Agents`) — Zero-backend canvas tool that visualizes how 100+ AI agents split and complete tasks in parallel.

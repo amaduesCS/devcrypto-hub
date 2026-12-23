@@ -6,7 +6,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 
 > 100% client-side developer calculators, smart contract security tools, x402 / MCP utilities, and royalty-free studio audio packs. Zero cookies, zero logins, zero trackers.
 
-## Interactive Tools (1045 Live)
+## Interactive Tools (1046 Live)
 | Tool | Category | Live Link |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -1043,6 +1043,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 | **AI Agent Attention Cost Per Decision Calculator — Quantify Human Review Overhead** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/ai-agent-attention-cost-per-decision-calculator.html) |
 | **AI Agent Attention Cost Calculator & ROI Estimator** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/ai-agent-attention-cost-calculator.html) |
 | **EU AI Act Art.50 Disclosure Badge Generator** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/ai-act-disclosure-badge.html) |
+| **AgentMob SMS Verification Arbitrage Calculator** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/agentmob-sms-verification-arbitrage-calculator.html) |
 | **AI代理购物风险评分器** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/agentic-commerce-risk-scorer.html) |
 | **Agent Execution Trace Visualizer** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/agent-trace-viewer.html) |
 | **AI Agent Swarm Task Visualizer - Multi-Agent Coordination Demo** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/agent-swarm-visualizer.html) |
