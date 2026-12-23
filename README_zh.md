@@ -4,9 +4,9 @@
 
 在线站点：**https://shah-limon.github.io/devcrypto-hub/** ｜ RSS：**https://shah-limon.github.io/devcrypto-hub/feed.xml** ｜ AI 索引：**https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **1056 款免费开发/链上/AI 计算器**、**1335 篇实战安全与无 KYC 变现蓝图**，以及 **77 套免版权游戏音乐与音效包**。
+> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **1057 款免费开发/链上/AI 计算器**、**1335 篇实战安全与无 KYC 变现蓝图**，以及 **77 套免版权游戏音乐与音效包**。
 
-## 免费在线工具（已上线 1056 款）
+## 免费在线工具（已上线 1057 款）
 | 工具名称 | 分类 | 在线直达 |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -601,6 +601,7 @@
 | **JWT Security Auditor: alg=none, Expiry & Claim Inspector** | `Security` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/jwt-security-auditor-workbench.html) |
 | **JSON to TypeScript Interface & Zod Schema Generator** | `DevTools` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/json-schema-typescript-converter.html) |
 | **Web iperf3 TUI** | `DevTools` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/iperf3-tui-web.html) |
+| **Image to Link & 2FA Code Generator** | `DevTools` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/image-to-link-2fa.html) |
 | **Ideogram Layerize: Image to Editable Layers** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/ideogram-layerize.html) |
 | **Hyperliquid大额空单实时追踪器** | `DeFi` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/hyperliquid-short-tracker.html) |
 | **HTML Digest Header Strip Validator — Verify no-transform & Content-Digest Compliance** | `Security` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/html-digest-header-strip-validator.html) |
