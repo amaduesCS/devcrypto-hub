@@ -4,9 +4,9 @@
 
 ライブサイト: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah-limon.github.io/devcrypto-hub/feed.xml** | AIインデックス: **https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% ブラウザ完結・登録不要・Cookieゼロ。**1090 個の開発者ツール**、**1361 本のセキュリティ・AI収益化ガイド**、**77 セットのロイヤリティフリー音源**を無料公開中。
+> 100% ブラウザ完結・登録不要・Cookieゼロ。**1091 個の開発者ツール**、**1361 本のセキュリティ・AI収益化ガイド**、**77 セットのロイヤリティフリー音源**を無料公開中。
 
-## インタラクティブツール一覧 (1090)
+## インタラクティブツール一覧 (1091)
 - **[Solana Lamports, SOL & Priority Fee Calculator](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html)** (`Solana`) — Convert SOL to Lamports, estimate Solana compute unit priority fees in micro-lamports, and calculate USD cost instantly.
 - **[EVM Wei / Gwei / ETH & Gas Cost Calculator](https://shah-limon.github.io/devcrypto-hub/tools/evm-gas-calculator.html)** (`EVM / Solidity`) — Convert Wei, Gwei, and ETH accurately and estimate EIP-1559 Ethereum, Base, and Arbitrum transaction gas costs.
 - **[DeFi Impermanent Loss & APY/APR Compounding Calculator](https://shah-limon.github.io/devcrypto-hub/tools/defi-il-calculator.html)** (`DeFi Math`) — Simulate Uniswap v2/v3 / Raydium 50-50 liquidity pool impermanent loss vs HODL and compute exact daily compounding APY.
@@ -368,6 +368,7 @@
 - **[Zero-Upload Regex Live Debugger & Capture Group Inspector](https://shah-limon.github.io/devcrypto-hub/tools/regex-live-debugger-cheat-sheet.html)** (`DevTools`) — Test JavaScript regular expressions with flags, highlight matches, inspect capture groups, and generate code snippets.
 - **[Go Regex Deadlock & Fatal Error Detector](https://shah-limon.github.io/devcrypto-hub/tools/regex-deadlock-goroutine-fatal-error-detecto.html)** (`DevTools`) — Client-side tool that parses Go source code to detect regex compilation errors, potential deadlocks in goroutine/channel patterns, and unhandled fatal errors before runtime.
 - **[Regex Backreference Catastrophic Backtracking (ReDoS) Audit](https://shah-limon.github.io/devcrypto-hub/tools/regex-backreference-catastrophic-backtrackin.html)** (`Security`) — Detect explosive quantifier nesting, overlapping alternation, and backreference-driven catastrophic backtracking in JavaScript regex patterns with live step-count probing.
+- **[Rain Riot - 单文件 HTML5 摩托竞速游戏](https://shah-limon.github.io/devcrypto-hub/tools/rain-riot-html5-game.html)** (`DevTools`) — 纯前端实现的 Road Rash 风格浏览器游戏，无需后端，即开即玩。
 - **[Quantum Wallet Risk Checker - secp256k1 & Sapling](https://shah-limon.github.io/devcrypto-hub/tools/quantum-wallet-risk-checker.html)** (`Security`) — Check BTC/Zcash quantum exposure before 2027 fork and migration deadline.
 - **[Quantum Readiness Risk Checker for Chains](https://shah-limon.github.io/devcrypto-hub/tools/quantum-chain-risk-checker.html)** (`Security`) — Input a chain name to see its quantum exposure status, key exposure timeline, and proposed post-quantum migration scheme from DefiLlama data
 - **[Proxy Protocol Latency Comparator](https://shah-limon.github.io/devcrypto-hub/tools/proxy-protocol-benchmark.html)** (`DevTools`) — Compare latency and throughput of proxy protocols like Hysteria2 and Reality.
