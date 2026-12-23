@@ -4,9 +4,9 @@
 
 ライブサイト: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah-limon.github.io/devcrypto-hub/feed.xml** | AIインデックス: **https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% ブラウザ完結・登録不要・Cookieゼロ。**1012 個の開発者ツール**、**1294 本のセキュリティ・AI収益化ガイド**、**77 セットのロイヤリティフリー音源**を無料公開中。
+> 100% ブラウザ完結・登録不要・Cookieゼロ。**1013 個の開発者ツール**、**1294 本のセキュリティ・AI収益化ガイド**、**77 セットのロイヤリティフリー音源**を無料公開中。
 
-## インタラクティブツール一覧 (1012)
+## インタラクティブツール一覧 (1013)
 - **[Solana Lamports, SOL & Priority Fee Calculator](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html)** (`Solana`) — Convert SOL to Lamports, estimate Solana compute unit priority fees in micro-lamports, and calculate USD cost instantly.
 - **[EVM Wei / Gwei / ETH & Gas Cost Calculator](https://shah-limon.github.io/devcrypto-hub/tools/evm-gas-calculator.html)** (`EVM / Solidity`) — Convert Wei, Gwei, and ETH accurately and estimate EIP-1559 Ethereum, Base, and Arbitrum transaction gas costs.
 - **[DeFi Impermanent Loss & APY/APR Compounding Calculator](https://shah-limon.github.io/devcrypto-hub/tools/defi-il-calculator.html)** (`DeFi Math`) — Simulate Uniswap v2/v3 / Raydium 50-50 liquidity pool impermanent loss vs HODL and compute exact daily compounding APY.
@@ -575,6 +575,7 @@
 - **[Open Source License Change Tracker - Detect MITNC to MIT Reverts](https://shah-limon.github.io/devcrypto-hub/tools/license-change-tracker.html)** (`DevTools`) — Client-side tool that scans GitHub/npm package.json history to detect license reverts (MITNC→MIT).
 - **[L2 Shutdown Deadline & Fund Withdrawal Checklist](https://shah-limon.github.io/devcrypto-hub/tools/l2-winddown-checker.html)** (`EVM`) — Input an L2 name to see shutdown status, bridge deposit deadline, and step-by-step withdrawal checklist
 - **[L2 Shutdown Risk Checker - 检查L2资产安全风险](https://shah-limon.github.io/devcrypto-hub/tools/l2-shutdown-checker.html)** (`DeFi`) — 输入钱包地址和L2网络,检查是否有资产暴露在已关闭/风险L2上
+- **[Kaggle Free GPU/TPU Quota Arbitrage Calculator](https://shah-limon.github.io/devcrypto-hub/tools/kaggle-gpu-tpu-quota-arbitrage-calculator.html)** (`AI Agents`) — Calculate your weekly Kaggle GPU/TPU free-tier hours, effective cost savings, and optimal job-splitting strategy for LLM inference and fine-tuning.
 - **[Kaggle Free GPU/TPU Quota & Cost Savings Calculator](https://shah-limon.github.io/devcrypto-hub/tools/kaggle-free-gpu-tpu-quota-calculator.html)** (`AI Agents`) — Calculate your weekly Kaggle GPU/TPU free quota usage and estimated cloud cost savings for AI workloads.
 - **[JWT Security Auditor: alg=none, Expiry & Claim Inspector](https://shah-limon.github.io/devcrypto-hub/tools/jwt-security-auditor-workbench.html)** (`Security`) — Inspect JSON Web Tokens offline and flag weak algorithms (HS256/none), missing exp/aud/iss claims, and sensitive payload leaks.
 - **[JSON to TypeScript Interface & Zod Schema Generator](https://shah-limon.github.io/devcrypto-hub/tools/json-schema-typescript-converter.html)** (`DevTools`) — Paste any JSON API response to generate strict TypeScript interfaces and Zod validation schemas instantly offline.
