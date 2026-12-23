@@ -4,9 +4,9 @@
 
 ライブサイト: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah-limon.github.io/devcrypto-hub/feed.xml** | AIインデックス: **https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% ブラウザ完結・登録不要・Cookieゼロ。**1112 個の開発者ツール**、**1389 本のセキュリティ・AI収益化ガイド**、**77 セットのロイヤリティフリー音源**を無料公開中。
+> 100% ブラウザ完結・登録不要・Cookieゼロ。**1113 個の開発者ツール**、**1389 本のセキュリティ・AI収益化ガイド**、**77 セットのロイヤリティフリー音源**を無料公開中。
 
-## インタラクティブツール一覧 (1112)
+## インタラクティブツール一覧 (1113)
 - **[Solana Lamports, SOL & Priority Fee Calculator](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html)** (`Solana`) — Convert SOL to Lamports, estimate Solana compute unit priority fees in micro-lamports, and calculate USD cost instantly.
 - **[EVM Wei / Gwei / ETH & Gas Cost Calculator](https://shah-limon.github.io/devcrypto-hub/tools/evm-gas-calculator.html)** (`EVM / Solidity`) — Convert Wei, Gwei, and ETH accurately and estimate EIP-1559 Ethereum, Base, and Arbitrum transaction gas costs.
 - **[DeFi Impermanent Loss & APY/APR Compounding Calculator](https://shah-limon.github.io/devcrypto-hub/tools/defi-il-calculator.html)** (`DeFi Math`) — Simulate Uniswap v2/v3 / Raydium 50-50 liquidity pool impermanent loss vs HODL and compute exact daily compounding APY.
@@ -272,6 +272,7 @@
 - **[Solana Priority Fee & CU Price Local Fee Estimator](https://shah-limon.github.io/devcrypto-hub/tools/solana-priority-fee-cu-price-local-fee-estim.html)** (`Solana`) — Estimate Solana priority fees in lamports from compute-unit price, CU limit, signatures, and base fee, then model percentile auction outbids and VRAM-safe budget caps locally.
 - **[Solana Priority Fee + Jito Tip MEV Net Profit Calculator](https://shah-limon.github.io/devcrypto-hub/tools/solana-priority-fee-cu-price-jito-tip-mev-ne.html)** (`DeFi`) — Calculate Solana transaction net profit after base fee, priority fee, compute-unit price, Jito tip, and simulated MEV opportunity cost.
 - **[Solana Post-Quantum Anchor Migration Validator — Check TxV2 & Off-Curve ATA Compatibility](https://shah-limon.github.io/devcrypto-hub/tools/solana-post-quantum-anchor-migration-validator.html)** (`Solana`) — Paste your Anchor IDL JSON or Cargo.toml to instantly validate post-quantum signature readiness, TxV2 compatibility, and off-curve ATA usage for Solana programs.
+- **[Solana PDA Seed Collision Auditor — Detect Cross-Program PDA Derivation Conflicts](https://shah-limon.github.io/devcrypto-hub/tools/solana-pda-seed-collision-auditor.html)** (`Solana`) — Paste two Anchor PDA seed definitions and instantly detect cross-program seed collisions, bump-cache staleness, and canonical derivation bypass risks.
 - **[Solana PDA Seed & Bump Account Derivation Verification Tool](https://shah-limon.github.io/devcrypto-hub/tools/solana-pda-seed-bump-account-derivation-veri.html)** (`Solana`) — Derive and verify Solana Program Derived Addresses from program ID and seed list, detecting bump collisions, invalid seed lengths, and off-curve canonical bump mismatches entirely in your browser.
 - **[Solana MEV Sandwich Profit & Jito Tip Break-Even Calculator](https://shah-limon.github.io/devcrypto-hub/tools/solana-mev-sandwich-profit-jito-tip-breakeve.html)** (`DeFi`) — Calculate net sandwich attack profit on Solana including swap fees, slippage impact, Jito tip break-even threshold, and rent/priority fee overhead.
 - **[Solana MEV Priority Fee & Jito Tip Breakeven Calculator](https://shah-limon.github.io/devcrypto-hub/tools/solana-mev-priority-fee-tip-breakeven-calcul.html)** (`DeFi`) — Calculate the minimum outbound swap size and priority fee/tip budget needed for a Solana arbitrage or sandwich trade to break even after compute fees, Jito bundle tip, and AMM slippage.
