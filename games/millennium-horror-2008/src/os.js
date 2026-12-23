@@ -403,7 +403,7 @@ class MillenniumOS {
     const res = validateChapter2Code(raw);
     if (!res.ok) {
       Audio2008.xpError();
-      return { ok: false, msg: '❌ 兑换码无效！请核对爱发电订单内兑换码（示例格式：LX2009-AFDIAN-01）。' };
+      return { ok: false, msg: '❌ 兑换码无效！请核对爱发电订单内兑换码（格式：LX2009-XXXXXX-00）。' };
     }
     this.ch2Unlocked = true;
     localStorage.setItem('ma2008_ch2_unlocked', '1');
@@ -429,7 +429,7 @@ class MillenniumOS {
            <a href="${AFDIAN_URL}" target="_blank" rel="noopener noreferrer" style="color:#6d28d9;font-weight:bold;">👉 前往爱发电支持作者获取兑换码 (${AFDIAN_URL})</a>
          </div>
          <div style="display:flex;gap:6px;margin-bottom:6px;">
-           <input id="modalCh2Code" type="text" placeholder="输入兑换码（如 LX2009-AFDIAN-01）" style="flex:1;padding:4px 6px;border:1px solid #7f9db9;font-family:Consolas,SimSun,monospace;font-size:12px;" />
+           <input id="modalCh2Code" type="text" placeholder="输入爱发电兑换码（如 LX2009-XXXXXX-00）" style="flex:1;padding:4px 6px;border:1px solid #7f9db9;font-family:Consolas,SimSun,monospace;font-size:12px;" />
            <button id="modalCh2Verify" class="xp-btn" style="font-weight:bold;color:#b91c1c;">验证解锁</button>
          </div>
          <div id="modalCh2Msg" style="min-height:18px;font-size:11px;color:#b91c1c;margin-bottom:8px;"></div>
@@ -1433,7 +1433,7 @@ class MillenniumOS {
       </div>
       <div class="ch2-controls">
         <a class="ch2-btn-afdian" href="${AFDIAN_URL}" target="_blank" rel="noopener noreferrer">⚡ 爱发电获取解锁码</a>
-        <input id="endCh2CodeInput" class="ch2-input" type="text" placeholder="输入兑换码（如 LX2009-AFDIAN-01）" />
+        <input id="endCh2CodeInput" class="ch2-input" type="text" placeholder="输入爱发电兑换码（如 LX2009-XXXXXX-00）" />
         <button id="endCh2UnlockBtn" class="ch2-btn-unlock">立即解锁</button>
       </div>
       <div id="endCh2Msg" class="ch2-msg"></div>

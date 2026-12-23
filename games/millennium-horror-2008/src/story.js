@@ -242,23 +242,14 @@ export const QQ_REPLIES = [
 
 export const AFDIAN_URL = 'https://afdian.com/a/aiefficiencylab';
 
-export const CH2_BUILTIN_CODES = new Set([
-  'LX2009-AFDIAN-01',
-  'LX2009-VIP-0314',
-  'TEST-CH2',
-]);
-
 /**
  * Offline checksum verifier for Chapter 2 unlock codes.
- * Accepts:
- *  1) Any built-in code: LX2009-AFDIAN-01, LX2009-VIP-0314, TEST-CH2
- *  2) Any future offline-minted code matching `LX2009-<4-8 ALNUM>-<2-DIGIT CHECKSUM>`
- *     where checksum = ((sum(charCode(i) * (i + 7)) + 19) % 97), zero-padded to 2 digits.
+ * Format: `LX2009-<4-8 ALNUM>-<2-DIGIT CHECKSUM>`
+ * where checksum = ((sum(charCode(i) * (i + 7)) + 19) % 97), zero-padded to 2 digits.
  */
 export function validateChapter2Code(raw) {
   const code = String(raw || '').trim().toUpperCase();
   if (!code) return { ok: false, normalized: '' };
-  if (CH2_BUILTIN_CODES.has(code)) return { ok: true, normalized: code };
 
   const m = code.match(/^LX2009-([A-Z0-9]{4,8})-(\d{2})$/);
   if (!m) return { ok: false, normalized: code };
