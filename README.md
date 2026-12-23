@@ -6,7 +6,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 
 > 100% client-side developer calculators, smart contract security tools, x402 / MCP utilities, and royalty-free studio audio packs. Zero cookies, zero logins, zero trackers.
 
-## Interactive Tools (1053 Live)
+## Interactive Tools (1054 Live)
 | Tool | Category | Live Link |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -129,6 +129,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 | **Ubiquity Bounty Triage Live — Filter Unassigned USD Issues by EV/Hour** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/ubiquity-bounty-triage-live.html) |
 | **UbiquityOS Bounty PR Readiness Scorer — Auto-Check Before Submitting** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/ubiquity-bounty-pr-readiness-scorer.html) |
 | **UbiquityOS Bounty Net Profit Calculator — After Gas, Time & Permit2 Claim Fees** | `DeFi` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/ubiquity-bounty-net-profit-after-gas-calculator.html) |
+| **UbiquityOS Bounty Label Query Builder — Fix Empty Feed Filters** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/ubiquity-bounty-label-query-builder.html) |
 | **Ubiquity Bounty EV/Hour Ranker (Live)** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/ubiquity-bounty-ev-per-hour-ranker-live-v2.html) |
 | **Ubiquity Bounty EV-Per-Hour Live Ranker v6** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/ubiquity-bounty-ev-per-hour-live-v6.html) |
 | **UbiquityOS Bounty EV/Hour Live Ranker** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/ubiquity-bounty-ev-hour-ranker-live.html) |
