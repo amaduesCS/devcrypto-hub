@@ -6,7 +6,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 
 > 100% client-side developer calculators, smart contract security tools, x402 / MCP utilities, and royalty-free studio audio packs. Zero cookies, zero logins, zero trackers.
 
-## Interactive Tools (1092 Live)
+## Interactive Tools (1093 Live)
 | Tool | Category | Live Link |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -1003,6 +1003,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 | **AI Certification Subsidy Eligibility Calculator & Grant Matcher** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/ai-certification-subsidy-eligibility-calculator.html) |
 | **AI App Store Listing SEO Optimizer & Keyword Generator** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/ai-app-store-listing-seo-optimizer.html) |
 | **AI API Relay Free-Token Arbitrage Calculator** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/ai-api-relay-free-token-arbitrage-calculator.html) |
+| **AI API Relay Daily Token Arbitrage Calculator** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/ai-api-relay-daily-token-arbitrage-calculator.html) |
 | **AI API Relay Credit Arbitrage & Free-Tier Stacking Calculator** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/ai-api-relay-credit-arbitrage-calculator.html) |
 | **AI API Relay Credit Arbitrage Calculator & Daily Claim Tracker** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/ai-api-relay-credit-arbitrage-calculator-v2.html) |
 | **AI API Free-Tier Credit Stack Comparator & Arbitrage Calculator** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/ai-api-free-tier-credit-stack-comparator.html) |
