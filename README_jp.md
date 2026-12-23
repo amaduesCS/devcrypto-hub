@@ -4,9 +4,9 @@
 
 ライブサイト: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah-limon.github.io/devcrypto-hub/feed.xml** | AIインデックス: **https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% ブラウザ完結・登録不要・Cookieゼロ。**1044 個の開発者ツール**、**1328 本のセキュリティ・AI収益化ガイド**、**77 セットのロイヤリティフリー音源**を無料公開中。
+> 100% ブラウザ完結・登録不要・Cookieゼロ。**1045 個の開発者ツール**、**1328 本のセキュリティ・AI収益化ガイド**、**77 セットのロイヤリティフリー音源**を無料公開中。
 
-## インタラクティブツール一覧 (1044)
+## インタラクティブツール一覧 (1045)
 - **[Solana Lamports, SOL & Priority Fee Calculator](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html)** (`Solana`) — Convert SOL to Lamports, estimate Solana compute unit priority fees in micro-lamports, and calculate USD cost instantly.
 - **[EVM Wei / Gwei / ETH & Gas Cost Calculator](https://shah-limon.github.io/devcrypto-hub/tools/evm-gas-calculator.html)** (`EVM / Solidity`) — Convert Wei, Gwei, and ETH accurately and estimate EIP-1559 Ethereum, Base, and Arbitrum transaction gas costs.
 - **[DeFi Impermanent Loss & APY/APR Compounding Calculator](https://shah-limon.github.io/devcrypto-hub/tools/defi-il-calculator.html)** (`DeFi Math`) — Simulate Uniswap v2/v3 / Raydium 50-50 liquidity pool impermanent loss vs HODL and compute exact daily compounding APY.
@@ -878,6 +878,7 @@
 - **[Content Slop Score — Instant AI Content Quality Checker](https://shah-limon.github.io/devcrypto-hub/tools/content-slop-score.html)** (`DevTools`) — Client-side heuristic that scores pasted text for AI-generated slop patterns (repetition, filler phrases, low information density)
 - **[Free Content Pipeline Builder - Auto-Configure OSS Tool Stacks](https://shah-limon.github.io/devcrypto-hub/tools/content-pipeline-configurator.html)** (`DevTools`) — Select desired pipeline stages (topic discovery, transcription, translation, dubbing, scheduling) and get a ready-to-deploy docker-compose + config for free OSS tools
 - **[Code Tx - AI代码变更事务预览器](https://shah-limon.github.io/devcrypto-hub/tools/code-tx-preview.html)** (`DevTools`) — 粘贴AI生成的代码diff，可视化预览变更并支持一键回滚
+- **[Cloudflare Turnstile Bypass Checker](https://shah-limon.github.io/devcrypto-hub/tools/cloudflare-turnstile-bypass-checker.html)** (`DevTools`) — Check if a URL's Cloudflare challenge can be bypassed with synthetic fingerprints.
 - **[CLMM Liquidity Range IL & Fee Yield Calculator](https://shah-limon.github.io/devcrypto-hub/tools/clmm-liquidity-range-il-fee-yield-calculator.html)** (`DeFi`) — Compute impermanent loss, fee APR, and net yield for any concentrated liquidity range in Uniswap v3-style pools.
 - **[Claude Quota Tracker](https://shah-limon.github.io/devcrypto-hub/tools/claude-quota-tracker.html)** (`AI Agents`) — Track Claude API usage and reset times client-side to avoid overage.
 - **[Claude API Quota & Cost Calculator](https://shah-limon.github.io/devcrypto-hub/tools/claude-quota-calculator.html)** (`AI Agents`) — 计算Claude Pro/Max用户月度token配额、重置卡价值及升级ROI

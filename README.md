@@ -6,7 +6,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 
 > 100% client-side developer calculators, smart contract security tools, x402 / MCP utilities, and royalty-free studio audio packs. Zero cookies, zero logins, zero trackers.
 
-## Interactive Tools (1044 Live)
+## Interactive Tools (1045 Live)
 | Tool | Category | Live Link |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -880,6 +880,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 | **Content Slop Score — Instant AI Content Quality Checker** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/content-slop-score.html) |
 | **Free Content Pipeline Builder - Auto-Configure OSS Tool Stacks** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/content-pipeline-configurator.html) |
 | **Code Tx - AI代码变更事务预览器** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/code-tx-preview.html) |
+| **Cloudflare Turnstile Bypass Checker** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/cloudflare-turnstile-bypass-checker.html) |
 | **CLMM Liquidity Range IL & Fee Yield Calculator** | `DeFi` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/clmm-liquidity-range-il-fee-yield-calculator.html) |
 | **Claude Quota Tracker** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/claude-quota-tracker.html) |
 | **Claude API Quota & Cost Calculator** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/claude-quota-calculator.html) |
