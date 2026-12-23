@@ -4,9 +4,9 @@
 
 在线站点：**https://shah-limon.github.io/devcrypto-hub/** ｜ RSS：**https://shah-limon.github.io/devcrypto-hub/feed.xml** ｜ AI 索引：**https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **943 款免费开发/链上/AI 计算器**、**1249 篇实战安全与无 KYC 变现蓝图**，以及 **77 套免版权游戏音乐与音效包**。
+> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **944 款免费开发/链上/AI 计算器**、**1249 篇实战安全与无 KYC 变现蓝图**，以及 **77 套免版权游戏音乐与音效包**。
 
-## 免费在线工具（已上线 943 款）
+## 免费在线工具（已上线 944 款）
 | 工具名称 | 分类 | 在线直达 |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -329,6 +329,7 @@
 | **Go Regex Deadlock & Fatal Error Detector** | `DevTools` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/regex-deadlock-goroutine-fatal-error-detecto.html) |
 | **Regex Backreference Catastrophic Backtracking (ReDoS) Audit** | `Security` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/regex-backreference-catastrophic-backtrackin.html) |
 | **Quantum Readiness Risk Checker for Chains** | `Security` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/quantum-chain-risk-checker.html) |
+| **Proxy Coupon Aggregator** | `DevTools` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/proxy-coupon-aggregator.html) |
 | **Prompt Injection Attack Surface Tester & Scorer (Free)** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/prompt-injection-surface-tester.html) |
 | **Prompt Injection Scanner - Detect Hidden Instructions in Emails & Documents** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/prompt-injection-scanner.html) |
 | **Post-Quantum Crypto Migration Impact Checker** | `Security` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/pq-crypto-migration-checker.html) |

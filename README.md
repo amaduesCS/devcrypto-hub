@@ -6,7 +6,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 
 > 100% client-side developer calculators, smart contract security tools, x402 / MCP utilities, and royalty-free studio audio packs. Zero cookies, zero logins, zero trackers.
 
-## Interactive Tools (943 Live)
+## Interactive Tools (944 Live)
 | Tool | Category | Live Link |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -329,6 +329,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 | **Go Regex Deadlock & Fatal Error Detector** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/regex-deadlock-goroutine-fatal-error-detecto.html) |
 | **Regex Backreference Catastrophic Backtracking (ReDoS) Audit** | `Security` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/regex-backreference-catastrophic-backtrackin.html) |
 | **Quantum Readiness Risk Checker for Chains** | `Security` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/quantum-chain-risk-checker.html) |
+| **Proxy Coupon Aggregator** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/proxy-coupon-aggregator.html) |
 | **Prompt Injection Attack Surface Tester & Scorer (Free)** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/prompt-injection-surface-tester.html) |
 | **Prompt Injection Scanner - Detect Hidden Instructions in Emails & Documents** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/prompt-injection-scanner.html) |
 | **Post-Quantum Crypto Migration Impact Checker** | `Security` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/pq-crypto-migration-checker.html) |

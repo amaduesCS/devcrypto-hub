@@ -4,9 +4,9 @@
 
 ライブサイト: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah-limon.github.io/devcrypto-hub/feed.xml** | AIインデックス: **https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% ブラウザ完結・登録不要・Cookieゼロ。**943 個の開発者ツール**、**1249 本のセキュリティ・AI収益化ガイド**、**77 セットのロイヤリティフリー音源**を無料公開中。
+> 100% ブラウザ完結・登録不要・Cookieゼロ。**944 個の開発者ツール**、**1249 本のセキュリティ・AI収益化ガイド**、**77 セットのロイヤリティフリー音源**を無料公開中。
 
-## インタラクティブツール一覧 (943)
+## インタラクティブツール一覧 (944)
 - **[Solana Lamports, SOL & Priority Fee Calculator](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html)** (`Solana`) — Convert SOL to Lamports, estimate Solana compute unit priority fees in micro-lamports, and calculate USD cost instantly.
 - **[EVM Wei / Gwei / ETH & Gas Cost Calculator](https://shah-limon.github.io/devcrypto-hub/tools/evm-gas-calculator.html)** (`EVM / Solidity`) — Convert Wei, Gwei, and ETH accurately and estimate EIP-1559 Ethereum, Base, and Arbitrum transaction gas costs.
 - **[DeFi Impermanent Loss & APY/APR Compounding Calculator](https://shah-limon.github.io/devcrypto-hub/tools/defi-il-calculator.html)** (`DeFi Math`) — Simulate Uniswap v2/v3 / Raydium 50-50 liquidity pool impermanent loss vs HODL and compute exact daily compounding APY.
@@ -327,6 +327,7 @@
 - **[Go Regex Deadlock & Fatal Error Detector](https://shah-limon.github.io/devcrypto-hub/tools/regex-deadlock-goroutine-fatal-error-detecto.html)** (`DevTools`) — Client-side tool that parses Go source code to detect regex compilation errors, potential deadlocks in goroutine/channel patterns, and unhandled fatal errors before runtime.
 - **[Regex Backreference Catastrophic Backtracking (ReDoS) Audit](https://shah-limon.github.io/devcrypto-hub/tools/regex-backreference-catastrophic-backtrackin.html)** (`Security`) — Detect explosive quantifier nesting, overlapping alternation, and backreference-driven catastrophic backtracking in JavaScript regex patterns with live step-count probing.
 - **[Quantum Readiness Risk Checker for Chains](https://shah-limon.github.io/devcrypto-hub/tools/quantum-chain-risk-checker.html)** (`Security`) — Input a chain name to see its quantum exposure status, key exposure timeline, and proposed post-quantum migration scheme from DefiLlama data
+- **[Proxy Coupon Aggregator](https://shah-limon.github.io/devcrypto-hub/tools/proxy-coupon-aggregator.html)** (`DevTools`) — Aggregate current proxy/VPS discount codes and free trials for AI scraping infrastructure.
 - **[Prompt Injection Attack Surface Tester & Scorer (Free)](https://shah-limon.github.io/devcrypto-hub/tools/prompt-injection-surface-tester.html)** (`AI Agents`) — Test your AI agent's system prompt against 20+ categorized prompt injection attacks instantly. Get a security score and hardening recommendations—free, no signup, runs in your browser.
 - **[Prompt Injection Scanner - Detect Hidden Instructions in Emails & Documents](https://shah-limon.github.io/devcrypto-hub/tools/prompt-injection-scanner.html)** (`AI Agents`) — Client-side tool that scans email/document text for common prompt injection patterns and outputs a risk score with highlighted suspicious segments
 - **[Post-Quantum Crypto Migration Impact Checker](https://shah-limon.github.io/devcrypto-hub/tools/pq-crypto-migration-checker.html)** (`Security`) — 输入当前使用的签名/哈希算法,输出后量子迁移难度评级及替代方案
