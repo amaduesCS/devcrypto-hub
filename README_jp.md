@@ -4,9 +4,9 @@
 
 ライブサイト: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah-limon.github.io/devcrypto-hub/feed.xml** | AIインデックス: **https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% ブラウザ完結・登録不要・Cookieゼロ。**1059 個の開発者ツール**、**1336 本のセキュリティ・AI収益化ガイド**、**77 セットのロイヤリティフリー音源**を無料公開中。
+> 100% ブラウザ完結・登録不要・Cookieゼロ。**1060 個の開発者ツール**、**1336 本のセキュリティ・AI収益化ガイド**、**77 セットのロイヤリティフリー音源**を無料公開中。
 
-## インタラクティブツール一覧 (1059)
+## インタラクティブツール一覧 (1060)
 - **[Solana Lamports, SOL & Priority Fee Calculator](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html)** (`Solana`) — Convert SOL to Lamports, estimate Solana compute unit priority fees in micro-lamports, and calculate USD cost instantly.
 - **[EVM Wei / Gwei / ETH & Gas Cost Calculator](https://shah-limon.github.io/devcrypto-hub/tools/evm-gas-calculator.html)** (`EVM / Solidity`) — Convert Wei, Gwei, and ETH accurately and estimate EIP-1559 Ethereum, Base, and Arbitrum transaction gas costs.
 - **[DeFi Impermanent Loss & APY/APR Compounding Calculator](https://shah-limon.github.io/devcrypto-hub/tools/defi-il-calculator.html)** (`DeFi Math`) — Simulate Uniswap v2/v3 / Raydium 50-50 liquidity pool impermanent loss vs HODL and compute exact daily compounding APY.
@@ -600,6 +600,7 @@
 - **[JWT Security Auditor: alg=none, Expiry & Claim Inspector](https://shah-limon.github.io/devcrypto-hub/tools/jwt-security-auditor-workbench.html)** (`Security`) — Inspect JSON Web Tokens offline and flag weak algorithms (HS256/none), missing exp/aud/iss claims, and sensitive payload leaks.
 - **[JSON to TypeScript Interface & Zod Schema Generator](https://shah-limon.github.io/devcrypto-hub/tools/json-schema-typescript-converter.html)** (`DevTools`) — Paste any JSON API response to generate strict TypeScript interfaces and Zod validation schemas instantly offline.
 - **[Web iperf3 TUI](https://shah-limon.github.io/devcrypto-hub/tools/iperf3-tui-web.html)** (`DevTools`) — Browser-based iperf3 speed test interface with server selection and real-time results.
+- **[Inferrax 95B MoE VRAM & Throughput Calculator](https://shah-limon.github.io/devcrypto-hub/tools/inferrax-moe-vram-throughput-calculator.html)** (`AI Agents`) — Calculate exact VRAM requirements and token throughput for running 95B MoE models like Inferrax on Apple Silicon and DGX hardware.
 - **[Image to Link & 2FA Code Generator](https://shah-limon.github.io/devcrypto-hub/tools/image-to-link-2fa.html)** (`DevTools`) — Client-side tool to convert images to data URLs and generate TOTP 2FA codes.
 - **[Ideogram Layerize: Image to Editable Layers](https://shah-limon.github.io/devcrypto-hub/tools/ideogram-layerize.html)** (`AI Agents`) — Convert flat images into editable layers with text recognition.
 - **[Hyperliquid大额空单实时追踪器](https://shah-limon.github.io/devcrypto-hub/tools/hyperliquid-short-tracker.html)** (`DeFi`) — 可视化Hyperliquid上>$500K的空单仓位分布与建仓均价
