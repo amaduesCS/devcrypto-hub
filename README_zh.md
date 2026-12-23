@@ -4,9 +4,9 @@
 
 在线站点：**https://shah-limon.github.io/devcrypto-hub/** ｜ RSS：**https://shah-limon.github.io/devcrypto-hub/feed.xml** ｜ AI 索引：**https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **999 款免费开发/链上/AI 计算器**、**1279 篇实战安全与无 KYC 变现蓝图**，以及 **77 套免版权游戏音乐与音效包**。
+> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **1000 款免费开发/链上/AI 计算器**、**1279 篇实战安全与无 KYC 变现蓝图**，以及 **77 套免版权游戏音乐与音效包**。
 
-## 免费在线工具（已上线 999 款）
+## 免费在线工具（已上线 1000 款）
 | 工具名称 | 分类 | 在线直达 |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -453,6 +453,7 @@
 | **Muse Invite Code Token Farming Calculator & Tracker** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/muse-invite-code-token-farming-calculator.html) |
 | **Muse Invite Code Referral Tracker & Token Farming Calculator** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/muse-invite-code-referral-tracker.html) |
 | **Muse Invite Code Token Farming Calculator & Pool Optimizer** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/muse-invite-code-farming-calculator.html) |
+| **Multi-Mac LLM Cluster VRAM & Speed Calculator** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/multi-mac-llm-cluster-vram-calculator.html) |
 | **Multi-Agent Cost Efficiency Calculator** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/multi-agent-cost-calculator.html) |
 | **MIT-NC License Generator (No-AI Clause)** | `DevTools` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/mitnc-license-generator.html) |
 | **MEV Sandwich Profit & Slippage Calculator for Constant-Product AMMs** | `DeFi` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/mev-sandwich-profit-slippage-calculator-amms.html) |
