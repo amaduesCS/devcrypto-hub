@@ -6,7 +6,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 
 > 100% client-side developer calculators, smart contract security tools, x402 / MCP utilities, and royalty-free studio audio packs. Zero cookies, zero logins, zero trackers.
 
-## Interactive Tools (1162 Live)
+## Interactive Tools (1163 Live)
 | Tool | Category | Live Link |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -161,6 +161,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 | **SVG Complexity Estimator - Preview LLM SVG Generation Cost** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/svg-complexity-estimator.html) |
 | **Superteam Earn Bounty Deadline & CN-Eligibility EV Queue (Live USDC Pool Tracker)** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/superteam-earn-bounty-deadline-countdown-ev-queu.html) |
 | **Superteam Earn Bounty EV & Deadline-Decay Ranker (Live USDC, China-Eligible Filter)** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/superteam-bounty-ev-deadline-decay-ranker.html) |
+| **Superteam Earn Bounty Deadline EV Sprint Planner** | `Solana|Monetization|AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/superteam-bounty-deadline-ev-sprint-planner.html) |
 | **Indie Horror Steam Creator Outreach Email Generator (Wishlist Campaign Kit)** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/steam-creator-outreach-email-generator-indie-hor.html) |
 | **Startup Idea Killer - Instant Viability Score** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/startup-idea-killer.html) |
 | **SQL Explain Plan Visualizer - 浏览器端SQL执行计划可视化** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/sql-explain-visualizer.html) |
