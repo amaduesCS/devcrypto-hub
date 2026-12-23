@@ -4,9 +4,9 @@
 
 在线站点：**https://shah-limon.github.io/devcrypto-hub/** ｜ RSS：**https://shah-limon.github.io/devcrypto-hub/feed.xml** ｜ AI 索引：**https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **1135 款免费开发/链上/AI 计算器**、**1425 篇实战安全与无 KYC 变现蓝图**，以及 **77 套免版权游戏音乐与音效包**。
+> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **1136 款免费开发/链上/AI 计算器**、**1425 篇实战安全与无 KYC 变现蓝图**，以及 **77 套免版权游戏音乐与音效包**。
 
-## 免费在线工具（已上线 1135 款）
+## 免费在线工具（已上线 1136 款）
 | 工具名称 | 分类 | 在线直达 |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -924,6 +924,7 @@
 | **Code Tx - AI代码变更事务预览器** | `DevTools` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/code-tx-preview.html) |
 | **CN AI Relay Key Arbitrage Calculator** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/cn-ai-relay-key-arbitrage-calculator.html) |
 | **CN AI Relay Daily Claim Stack & Key Arbitrage Calculator** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/cn-ai-relay-daily-claim-stack-arbitrage-calculat.html) |
+| **CN AI Relay Free-Tier Claim Stack Tracker — Daily 10M+ Token Arbitrage (V2EX/NodeSeek Verified)** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/cn-ai-relay-claim-stack-live-tracker.html) |
 | **Cloudflare Turnstile Bypass Checker** | `DevTools` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/cloudflare-turnstile-bypass-checker.html) |
 | **Cloudflare Email Client** | `DevTools` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/cloudflare-email-client.html) |
 | **CLMM Liquidity Range IL & Fee Yield Calculator** | `DeFi` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/clmm-liquidity-range-il-fee-yield-calculator.html) |

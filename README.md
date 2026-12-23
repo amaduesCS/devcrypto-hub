@@ -6,7 +6,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 
 > 100% client-side developer calculators, smart contract security tools, x402 / MCP utilities, and royalty-free studio audio packs. Zero cookies, zero logins, zero trackers.
 
-## Interactive Tools (1135 Live)
+## Interactive Tools (1136 Live)
 | Tool | Category | Live Link |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -924,6 +924,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 | **Code Tx - AI代码变更事务预览器** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/code-tx-preview.html) |
 | **CN AI Relay Key Arbitrage Calculator** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/cn-ai-relay-key-arbitrage-calculator.html) |
 | **CN AI Relay Daily Claim Stack & Key Arbitrage Calculator** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/cn-ai-relay-daily-claim-stack-arbitrage-calculat.html) |
+| **CN AI Relay Free-Tier Claim Stack Tracker — Daily 10M+ Token Arbitrage (V2EX/NodeSeek Verified)** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/cn-ai-relay-claim-stack-live-tracker.html) |
 | **Cloudflare Turnstile Bypass Checker** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/cloudflare-turnstile-bypass-checker.html) |
 | **Cloudflare Email Client** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/cloudflare-email-client.html) |
 | **CLMM Liquidity Range IL & Fee Yield Calculator** | `DeFi` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/clmm-liquidity-range-il-fee-yield-calculator.html) |
