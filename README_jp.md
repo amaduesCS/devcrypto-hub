@@ -4,9 +4,9 @@
 
 ライブサイト: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah-limon.github.io/devcrypto-hub/feed.xml** | AIインデックス: **https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% ブラウザ完結・登録不要・Cookieゼロ。**1089 個の開発者ツール**、**1359 本のセキュリティ・AI収益化ガイド**、**77 セットのロイヤリティフリー音源**を無料公開中。
+> 100% ブラウザ完結・登録不要・Cookieゼロ。**1090 個の開発者ツール**、**1359 本のセキュリティ・AI収益化ガイド**、**77 セットのロイヤリティフリー音源**を無料公開中。
 
-## インタラクティブツール一覧 (1089)
+## インタラクティブツール一覧 (1090)
 - **[Solana Lamports, SOL & Priority Fee Calculator](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html)** (`Solana`) — Convert SOL to Lamports, estimate Solana compute unit priority fees in micro-lamports, and calculate USD cost instantly.
 - **[EVM Wei / Gwei / ETH & Gas Cost Calculator](https://shah-limon.github.io/devcrypto-hub/tools/evm-gas-calculator.html)** (`EVM / Solidity`) — Convert Wei, Gwei, and ETH accurately and estimate EIP-1559 Ethereum, Base, and Arbitrum transaction gas costs.
 - **[DeFi Impermanent Loss & APY/APR Compounding Calculator](https://shah-limon.github.io/devcrypto-hub/tools/defi-il-calculator.html)** (`DeFi Math`) — Simulate Uniswap v2/v3 / Raydium 50-50 liquidity pool impermanent loss vs HODL and compute exact daily compounding APY.
@@ -1053,6 +1053,7 @@
 - **[AI Agent Guardrail Audit Report Generator](https://shah-limon.github.io/devcrypto-hub/tools/ai-agent-guardrail-audit-report-generator.html)** (`AI Agents`) — Generate a compliance-ready audit report for your AI agent's guardrails, identifying gaps and risks in minutes.
 - **[AI Agent Guardrail Audit Log Generator & Compliance Checker](https://shah-limon.github.io/devcrypto-hub/tools/ai-agent-guardrail-audit-log-generator.html)** (`AI Agents`) — Generate compliant audit logs and guardrail policies for AI agent decisions to prove why an action was taken or declined.
 - **[AI Agent Free Tier Credit Stacker & Arbitrage Calculator](https://shah-limon.github.io/devcrypto-hub/tools/ai-agent-free-tier-credit-stacker.html)** (`AI Agents`) — Calculate and stack free AI cloud credits, API tokens, and compute quotas across multiple providers to maximize zero-cost agent operations.
+- **[AI Agent Fleet Video Log Verifier & Compliance Reporter](https://shah-limon.github.io/devcrypto-hub/tools/ai-agent-fleet-video-log-verifier.html)** (`AI Agents`) — Verify and generate compliance reports for AI agent fleet video logs, screenshots, and execution traces to ensure audit readiness.
 - **[AI Agent Fleet Parallelism Cost Optimizer – Calculate Optimal Agent Count & Model Mix](https://shah-limon.github.io/devcrypto-hub/tools/ai-agent-fleet-parallelism-cost-optimizer.html)** (`AI Agents`) — Calculate the optimal number of parallel AI coding agents and model tier mix to minimize cost-per-completed-task while meeting your deadline, using real cloud machine pricing and token rates.
 - **[AI Agent Fleet Job Orchestrator & Cost Calculator](https://shah-limon.github.io/devcrypto-hub/tools/ai-agent-fleet-job-orchestrator-cost-calculator.html)** (`AI Agents`) — Estimate cloud VM costs and orchestration overhead for running fleets of autonomous coding agents with per-job isolation.
 - **[AI Agent Fleet Job Cost Calculator](https://shah-limon.github.io/devcrypto-hub/tools/ai-agent-fleet-job-cost-calculator.html)** (`AI Agents`) — Calculate the total cloud cost of running a fleet of AI coding agents for a given job, including compute, storage, and API usage.
