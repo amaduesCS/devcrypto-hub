@@ -6,7 +6,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 
 > 100% client-side developer calculators, smart contract security tools, x402 / MCP utilities, and royalty-free studio audio packs. Zero cookies, zero logins, zero trackers.
 
-## Interactive Tools (935 Live)
+## Interactive Tools (936 Live)
 | Tool | Category | Live Link |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -433,6 +433,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 | **Nostr Event ID & Schnorr Signature Relay Verification Tool** | `Security` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/nostr-event-id-schnorr-signature-relay-verif.html) |
 | **Nostr Event ID and Schnorr Signature Verification Workbench (NIP-01 / NIP-19)** | `Security` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/nostr-event-id-schnorr-signature-nip01-nip19.html) |
 | **Muse Invite Code Token Farming Calculator & Tracker** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/muse-invite-code-token-farming-calculator.html) |
+| **Muse Invite Code Referral Tracker & Token Farming Calculator** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/muse-invite-code-referral-tracker.html) |
 | **Multi-Agent Cost Efficiency Calculator** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/multi-agent-cost-calculator.html) |
 | **MIT-NC License Generator (No-AI Clause)** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/mitnc-license-generator.html) |
 | **MEV Sandwich Profit & Slippage Calculator for Constant-Product AMMs** | `DeFi` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/mev-sandwich-profit-slippage-calculator-amms.html) |

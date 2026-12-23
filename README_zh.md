@@ -4,9 +4,9 @@
 
 在线站点：**https://shah-limon.github.io/devcrypto-hub/** ｜ RSS：**https://shah-limon.github.io/devcrypto-hub/feed.xml** ｜ AI 索引：**https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **935 款免费开发/链上/AI 计算器**、**1243 篇实战安全与无 KYC 变现蓝图**，以及 **77 套免版权游戏音乐与音效包**。
+> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **936 款免费开发/链上/AI 计算器**、**1243 篇实战安全与无 KYC 变现蓝图**，以及 **77 套免版权游戏音乐与音效包**。
 
-## 免费在线工具（已上线 935 款）
+## 免费在线工具（已上线 936 款）
 | 工具名称 | 分类 | 在线直达 |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -433,6 +433,7 @@
 | **Nostr Event ID & Schnorr Signature Relay Verification Tool** | `Security` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/nostr-event-id-schnorr-signature-relay-verif.html) |
 | **Nostr Event ID and Schnorr Signature Verification Workbench (NIP-01 / NIP-19)** | `Security` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/nostr-event-id-schnorr-signature-nip01-nip19.html) |
 | **Muse Invite Code Token Farming Calculator & Tracker** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/muse-invite-code-token-farming-calculator.html) |
+| **Muse Invite Code Referral Tracker & Token Farming Calculator** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/muse-invite-code-referral-tracker.html) |
 | **Multi-Agent Cost Efficiency Calculator** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/multi-agent-cost-calculator.html) |
 | **MIT-NC License Generator (No-AI Clause)** | `DevTools` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/mitnc-license-generator.html) |
 | **MEV Sandwich Profit & Slippage Calculator for Constant-Product AMMs** | `DeFi` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/mev-sandwich-profit-slippage-calculator-amms.html) |

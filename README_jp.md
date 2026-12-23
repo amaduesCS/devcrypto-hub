@@ -4,9 +4,9 @@
 
 ライブサイト: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah-limon.github.io/devcrypto-hub/feed.xml** | AIインデックス: **https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% ブラウザ完結・登録不要・Cookieゼロ。**935 個の開発者ツール**、**1243 本のセキュリティ・AI収益化ガイド**、**77 セットのロイヤリティフリー音源**を無料公開中。
+> 100% ブラウザ完結・登録不要・Cookieゼロ。**936 個の開発者ツール**、**1243 本のセキュリティ・AI収益化ガイド**、**77 セットのロイヤリティフリー音源**を無料公開中。
 
-## インタラクティブツール一覧 (935)
+## インタラクティブツール一覧 (936)
 - **[Solana Lamports, SOL & Priority Fee Calculator](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html)** (`Solana`) — Convert SOL to Lamports, estimate Solana compute unit priority fees in micro-lamports, and calculate USD cost instantly.
 - **[EVM Wei / Gwei / ETH & Gas Cost Calculator](https://shah-limon.github.io/devcrypto-hub/tools/evm-gas-calculator.html)** (`EVM / Solidity`) — Convert Wei, Gwei, and ETH accurately and estimate EIP-1559 Ethereum, Base, and Arbitrum transaction gas costs.
 - **[DeFi Impermanent Loss & APY/APR Compounding Calculator](https://shah-limon.github.io/devcrypto-hub/tools/defi-il-calculator.html)** (`DeFi Math`) — Simulate Uniswap v2/v3 / Raydium 50-50 liquidity pool impermanent loss vs HODL and compute exact daily compounding APY.
@@ -431,6 +431,7 @@
 - **[Nostr Event ID & Schnorr Signature Relay Verification Tool](https://shah-limon.github.io/devcrypto-hub/tools/nostr-event-id-schnorr-signature-relay-verif.html)** (`Security`) — Verify Nostr event IDs, Schnorr signatures, and relay-submitted event integrity entirely client-side for zero-trust publishing and auditing.
 - **[Nostr Event ID and Schnorr Signature Verification Workbench (NIP-01 / NIP-19)](https://shah-limon.github.io/devcrypto-hub/tools/nostr-event-id-schnorr-signature-nip01-nip19.html)** (`Security`) — Verify Nostr event ID hashes and BIP-340 Schnorr signatures client-side, and decode npub/nsec/note/nevent/nprofile/NIP-19 entities offline.
 - **[Muse Invite Code Token Farming Calculator & Tracker](https://shah-limon.github.io/devcrypto-hub/tools/muse-invite-code-token-farming-calculator.html)** (`AI Agents`) — Calculate potential token rewards from Muse invite code farming and track invite code availability in real time.
+- **[Muse Invite Code Referral Tracker & Token Farming Calculator](https://shah-limon.github.io/devcrypto-hub/tools/muse-invite-code-referral-tracker.html)** (`AI Agents`) — Track Muse invite codes, estimate 40B token farming yield, and compare referral stacking strategies.
 - **[Multi-Agent Cost Efficiency Calculator](https://shah-limon.github.io/devcrypto-hub/tools/multi-agent-cost-calculator.html)** (`AI Agents`) — Compare cost-efficiency of multi-agent setups vs single-agent for coding tasks.
 - **[MIT-NC License Generator (No-AI Clause)](https://shah-limon.github.io/devcrypto-hub/tools/mitnc-license-generator.html)** (`DevTools`) — Generate MIT-NC license text that explicitly prohibits AI training/comprehension of code
 - **[MEV Sandwich Profit & Slippage Calculator for Constant-Product AMMs](https://shah-limon.github.io/devcrypto-hub/tools/mev-sandwich-profit-slippage-calculator-amms.html)** (`DeFi`) — Calculate a sandwich attack's optimal front-run size, victim slippage, and attacker profit on Uniswap-style constant-product pools with dynamic fees.
