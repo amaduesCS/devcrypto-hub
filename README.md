@@ -6,7 +6,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 
 > 100% client-side developer calculators, smart contract security tools, x402 / MCP utilities, and royalty-free studio audio packs. Zero cookies, zero logins, zero trackers.
 
-## Interactive Tools (991 Live)
+## Interactive Tools (992 Live)
 | Tool | Category | Live Link |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -523,6 +523,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 | **MCP App Manifest Security Audit Generator & Risk Scorer** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/mcp-app-manifest-security-audit-generator.html) |
 | **MCP App Manifest Risk Scanner & Permission Auditor** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/mcp-app-manifest-risk-scanner-v4.html) |
 | **MCP App Manifest & Permission Risk Scorer** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/mcp-app-manifest-permission-risk-scorer.html) |
+| **MCP App Manifest Permission Risk Scorer & Audit Report Generator** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/mcp-app-manifest-permission-risk-scorer-v6.html) |
 | **MCP App Manifest Permission Risk Scorer & Security Audit Generator** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/mcp-app-manifest-permission-risk-scorer-v5.html) |
 | **MCP App Manifest Permission Risk Scorer & Remediation Advisor** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/mcp-app-manifest-permission-risk-scorer-v3.html) |
 | **MCP App Manifest Permission Risk Scorer & Validator** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/mcp-app-manifest-permission-risk-scorer-v2.html) |

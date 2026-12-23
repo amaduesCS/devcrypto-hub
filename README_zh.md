@@ -4,9 +4,9 @@
 
 在线站点：**https://shah-limon.github.io/devcrypto-hub/** ｜ RSS：**https://shah-limon.github.io/devcrypto-hub/feed.xml** ｜ AI 索引：**https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **991 款免费开发/链上/AI 计算器**、**1275 篇实战安全与无 KYC 变现蓝图**，以及 **77 套免版权游戏音乐与音效包**。
+> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **992 款免费开发/链上/AI 计算器**、**1275 篇实战安全与无 KYC 变现蓝图**，以及 **77 套免版权游戏音乐与音效包**。
 
-## 免费在线工具（已上线 991 款）
+## 免费在线工具（已上线 992 款）
 | 工具名称 | 分类 | 在线直达 |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -523,6 +523,7 @@
 | **MCP App Manifest Security Audit Generator & Risk Scorer** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/mcp-app-manifest-security-audit-generator.html) |
 | **MCP App Manifest Risk Scanner & Permission Auditor** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/mcp-app-manifest-risk-scanner-v4.html) |
 | **MCP App Manifest & Permission Risk Scorer** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/mcp-app-manifest-permission-risk-scorer.html) |
+| **MCP App Manifest Permission Risk Scorer & Audit Report Generator** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/mcp-app-manifest-permission-risk-scorer-v6.html) |
 | **MCP App Manifest Permission Risk Scorer & Security Audit Generator** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/mcp-app-manifest-permission-risk-scorer-v5.html) |
 | **MCP App Manifest Permission Risk Scorer & Remediation Advisor** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/mcp-app-manifest-permission-risk-scorer-v3.html) |
 | **MCP App Manifest Permission Risk Scorer & Validator** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/mcp-app-manifest-permission-risk-scorer-v2.html) |
