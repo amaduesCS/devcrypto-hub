@@ -4,9 +4,9 @@
 
 ライブサイト: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah-limon.github.io/devcrypto-hub/feed.xml** | AIインデックス: **https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% ブラウザ完結・登録不要・Cookieゼロ。**1022 個の開発者ツール**、**1303 本のセキュリティ・AI収益化ガイド**、**77 セットのロイヤリティフリー音源**を無料公開中。
+> 100% ブラウザ完結・登録不要・Cookieゼロ。**1023 個の開発者ツール**、**1303 本のセキュリティ・AI収益化ガイド**、**77 セットのロイヤリティフリー音源**を無料公開中。
 
-## インタラクティブツール一覧 (1022)
+## インタラクティブツール一覧 (1023)
 - **[Solana Lamports, SOL & Priority Fee Calculator](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html)** (`Solana`) — Convert SOL to Lamports, estimate Solana compute unit priority fees in micro-lamports, and calculate USD cost instantly.
 - **[EVM Wei / Gwei / ETH & Gas Cost Calculator](https://shah-limon.github.io/devcrypto-hub/tools/evm-gas-calculator.html)** (`EVM / Solidity`) — Convert Wei, Gwei, and ETH accurately and estimate EIP-1559 Ethereum, Base, and Arbitrum transaction gas costs.
 - **[DeFi Impermanent Loss & APY/APR Compounding Calculator](https://shah-limon.github.io/devcrypto-hub/tools/defi-il-calculator.html)** (`DeFi Math`) — Simulate Uniswap v2/v3 / Raydium 50-50 liquidity pool impermanent loss vs HODL and compute exact daily compounding APY.
@@ -185,6 +185,7 @@
 - **[Token-2022 Transfer Fee Withheld Amount & Pending Claim CPI Accounting Audit](https://shah-limon.github.io/devcrypto-hub/tools/solana-token-2022-transfer-fee-withheld-amou-v8z.html)** (`Solana`) — Calculate and audit Token-2022 transfer-fee withheld balances, pending claimable amounts, and CPI post-transfer accounting discrepancies for recipient and mint accounts.
 - **[Solana Token-2022 Transfer Fee & Interest-Bearing Supply Calculator](https://shah-limon.github.io/devcrypto-hub/tools/solana-token-2022-transfer-fee-staking-calc.html)** (`Solana`) — Calculate Token-2022 transfer fees, net received amounts, and interest-bearing token balances with configurable fee rates and epoch compounding.
 - **[Solana Token-2022 Transfer Fee & Fee Recipient Split Calculator](https://shah-limon.github.io/devcrypto-hub/tools/solana-token-2022-transfer-fee-splitter-calc.html)** (`Solana`) — Calculate exact token transfer amounts after Token-2022 transfer fees, fee recipient distributions, and simulate multi-recipient splits with basis-point precision for Solana SPL Token-2022 programs.
+- **[Solana Token-2022 Transfer Fee Split Calculator](https://shah-limon.github.io/devcrypto-hub/tools/solana-token-2022-transfer-fee-split-calculator.html)** (`Solana`) — Computes net recipient amount, withheld fee, and royalty split for Token-2022 transfer-fee extensions with rounding-audit warnings.
 - **[Token-2022 Transfer Fee Split Calculator](https://shah-limon.github.io/devcrypto-hub/tools/solana-token-2022-transfer-fee-split-calcula.html)** (`Solana`) — Calculate exact source and destination token amounts after Token-2022 TransferFee with fee recipient deduction, no-transfer-fee, and burn configurations.
 - **[Solana Token-2022 Transfer Fee & Seller Fee Split Calculator](https://shah-limon.github.io/devcrypto-hub/tools/solana-token-2022-transfer-fee-seller-fee-re.html)** (`Solana`) — Calculate exact token amounts after transfer fees, seller fees, and fee recipient deductions on Solana Token-2022 SPL tokens to simulate real settlement amounts.
 - **[Token-2022 Transfer Fee & Royalty Calculator](https://shah-limon.github.io/devcrypto-hub/tools/solana-token-2022-transfer-fee-royalty-calcu.html)** (`Solana`) — Calculate exact Token-2022 transfer fee amounts, net received tokens, and royalty distributions for any transfer amount and fee configuration.
