@@ -4,9 +4,9 @@
 
 ライブサイト: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah-limon.github.io/devcrypto-hub/feed.xml** | AIインデックス: **https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% ブラウザ完結・登録不要・Cookieゼロ。**944 個の開発者ツール**、**1249 本のセキュリティ・AI収益化ガイド**、**77 セットのロイヤリティフリー音源**を無料公開中。
+> 100% ブラウザ完結・登録不要・Cookieゼロ。**945 個の開発者ツール**、**1249 本のセキュリティ・AI収益化ガイド**、**77 セットのロイヤリティフリー音源**を無料公開中。
 
-## インタラクティブツール一覧 (944)
+## インタラクティブツール一覧 (945)
 - **[Solana Lamports, SOL & Priority Fee Calculator](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html)** (`Solana`) — Convert SOL to Lamports, estimate Solana compute unit priority fees in micro-lamports, and calculate USD cost instantly.
 - **[EVM Wei / Gwei / ETH & Gas Cost Calculator](https://shah-limon.github.io/devcrypto-hub/tools/evm-gas-calculator.html)** (`EVM / Solidity`) — Convert Wei, Gwei, and ETH accurately and estimate EIP-1559 Ethereum, Base, and Arbitrum transaction gas costs.
 - **[DeFi Impermanent Loss & APY/APR Compounding Calculator](https://shah-limon.github.io/devcrypto-hub/tools/defi-il-calculator.html)** (`DeFi Math`) — Simulate Uniswap v2/v3 / Raydium 50-50 liquidity pool impermanent loss vs HODL and compute exact daily compounding APY.
@@ -880,6 +880,7 @@
 - **[AI Client One-Click Config Generator](https://shah-limon.github.io/devcrypto-hub/tools/ai-client-config-generator.html)** (`DevTools`) — Generate one-click config files for Claude Code, Codex, and other AI clients from a single JSON spec
 - **[AI Certification Subsidy ROI Calculator](https://shah-limon.github.io/devcrypto-hub/tools/ai-certification-subsidy-roi-calculator.html)** (`AI Agents`) — Calculate your net profit from AI certification subsidies and course costs in seconds.
 - **[AI Certification Subsidy Eligibility Calculator & Grant Matcher](https://shah-limon.github.io/devcrypto-hub/tools/ai-certification-subsidy-eligibility-calculator.html)** (`AI Agents`) — Calculate your net cost for AI certifications after government subsidies and match eligible upskilling grants in seconds—free, no signup.
+- **[AI App Store Listing SEO Optimizer & Keyword Generator](https://shah-limon.github.io/devcrypto-hub/tools/ai-app-store-listing-seo-optimizer.html)** (`AI Agents`) — Optimize your AI app store listing with keyword suggestions, competitor analysis, and SEO scoring to maximize discoverability.
 - **[AI Agent Anomaly Detector - Deterministic Output Validator](https://shah-limon.github.io/devcrypto-hub/tools/ai-anomaly-detector.html)** (`AI Agents`) — Paste AI agent outputs and get deterministic anomaly scores for hallucination, drift, and rule violations — zero backend, pure JS.
 - **[AI Agent Token Cost Per User Journey Mapper & Optimizer](https://shah-limon.github.io/devcrypto-hub/tools/ai-agent-token-cost-per-user-journey-mapper.html)** (`AI Agents`) — Map every step in your AI agent's user journey, calculate cumulative token costs per path, and identify the most expensive branches to optimize—free client-side tool.
 - **[AI Agent Token Cost Calculator – Compare OpenAI, Anthropic & Gemini API Pricing](https://shah-limon.github.io/devcrypto-hub/tools/ai-agent-token-cost-calculator-openai-anthro.html)** (`AI Agents`) — Calculate and compare real API costs for GPT-4o, Claude 3.5 Sonnet, Gemini 1.5 Pro, and more by token usage, context window size, and monthly agent call volume – no signup required.
