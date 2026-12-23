@@ -6,7 +6,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 
 > 100% client-side developer calculators, smart contract security tools, x402 / MCP utilities, and royalty-free studio audio packs. Zero cookies, zero logins, zero trackers.
 
-## Interactive Tools (1147 Live)
+## Interactive Tools (1148 Live)
 | Tool | Category | Live Link |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -159,6 +159,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 | **SVG Optimizer & Minifier - Compress SVG Files Client-Side** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/svg-optimizer.html) |
 | **SVG Model Arena - AI模型SVG生成对比** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/svg-model-compare.html) |
 | **SVG Complexity Estimator - Preview LLM SVG Generation Cost** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/svg-complexity-estimator.html) |
+| **Indie Horror Steam Creator Outreach Email Generator (Wishlist Campaign Kit)** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/steam-creator-outreach-email-generator-indie-hor.html) |
 | **Startup Idea Killer - Instant Viability Score** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/startup-idea-killer.html) |
 | **SQL Explain Plan Visualizer - 浏览器端SQL执行计划可视化** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/sql-explain-visualizer.html) |
 | **Solidity Storage Slot & ERC-7201 Namespace Calculator** | `EVM / Security` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solidity-storage-slot-calculator.html) |
