@@ -4,9 +4,9 @@
 
 라이브 사이트: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah-limon.github.io/devcrypto-hub/feed.xml** | AI 인덱스: **https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% 브라우저 로컬 실행 · 로그인/쿠키 없음. **908개 개발자 유틸리티**, **1225개 보안·AI 수익화 가이드**, **77개 로열티 프리 오디오 팩** 무료 제공.
+> 100% 브라우저 로컬 실행 · 로그인/쿠키 없음. **909개 개발자 유틸리티**, **1225개 보안·AI 수익화 가이드**, **77개 로열티 프리 오디오 팩** 무료 제공.
 
-## 무료 온라인 도구 (908개 라이브)
+## 무료 온라인 도구 (909개 라이브)
 - **[Solana Lamports, SOL & Priority Fee Calculator](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html)** (`Solana`) — Convert SOL to Lamports, estimate Solana compute unit priority fees in micro-lamports, and calculate USD cost instantly.
 - **[EVM Wei / Gwei / ETH & Gas Cost Calculator](https://shah-limon.github.io/devcrypto-hub/tools/evm-gas-calculator.html)** (`EVM / Solidity`) — Convert Wei, Gwei, and ETH accurately and estimate EIP-1559 Ethereum, Base, and Arbitrum transaction gas costs.
 - **[DeFi Impermanent Loss & APY/APR Compounding Calculator](https://shah-limon.github.io/devcrypto-hub/tools/defi-il-calculator.html)** (`DeFi Math`) — Simulate Uniswap v2/v3 / Raydium 50-50 liquidity pool impermanent loss vs HODL and compute exact daily compounding APY.
@@ -430,6 +430,7 @@
 - **[MEV Sandwich & Backrun Profit Calculator](https://shah-limon.github.io/devcrypto-hub/tools/mev-bundle-profit-sandwich-backrun-calculato.html)** (`DeFi`) — Calculate net MEV extraction profit after DEX fees, pool price impact, gas, validator tip, and failed-landing probability for sandwich and backrun strategies.
 - **[MEV Bribe Profitability Simulator](https://shah-limon.github.io/devcrypto-hub/tools/mev-bribe-profitability-simulator.html)** (`EVM`) — Simulate MEV arbitrage profitability after builder bribes and gas costs to see if your strategy nets positive.
 - **[MEV Bribe Profitability Calculator & Simulator](https://shah-limon.github.io/devcrypto-hub/tools/mev-bribe-profitability-calculator.html)** (`EVM`) — Calculate net MEV arbitrage profit after builder bribes, gas costs, and flash loan fees for any on-chain opportunity.
+- **[Meta广告ROAS真实利润计算器](https://shah-limon.github.io/devcrypto-hub/tools/meta-ad-roas-calculator.html)** (`AI Agents`) — 输入广告数据计算扣除成本后的真实ROAS
 - **[MCP Tool Schema Validator & JSON Schema Linter](https://shah-limon.github.io/devcrypto-hub/tools/mcp-tool-schema-validator.html)** (`AI Agents`) — Validate MCP tool definitions against JSON Schema, catch unsafe input patterns, and generate hardened schemas in your browser.
 - **[MCP Tool Schema Token Cost & Context Window Overflow Estimator](https://shah-limon.github.io/devcrypto-hub/tools/mcp-tool-schema-token-cost-estimator-context.html)** (`DevTools`) — Estimate the exact token overhead of your MCP server's tool definitions against any LLM's context window, find schema bloat, and get optimization recommendations before it degrades agent performance.
 - **[MCP Tool Schema Poisoning Audit Checklist](https://shah-limon.github.io/devcrypto-hub/tools/mcp-tool-schema-poisoning-audit-checklist.html)** (`AI Agents`) — Audit MCP server tool definitions for schema poisoning, description injection, and argument-confusion risks before exposing them to local LLMs.

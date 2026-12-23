@@ -6,7 +6,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 
 > 100% client-side developer calculators, smart contract security tools, x402 / MCP utilities, and royalty-free studio audio packs. Zero cookies, zero logins, zero trackers.
 
-## Interactive Tools (908 Live)
+## Interactive Tools (909 Live)
 | Tool | Category | Live Link |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -432,6 +432,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 | **MEV Sandwich & Backrun Profit Calculator** | `DeFi` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/mev-bundle-profit-sandwich-backrun-calculato.html) |
 | **MEV Bribe Profitability Simulator** | `EVM` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/mev-bribe-profitability-simulator.html) |
 | **MEV Bribe Profitability Calculator & Simulator** | `EVM` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/mev-bribe-profitability-calculator.html) |
+| **Meta广告ROAS真实利润计算器** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/meta-ad-roas-calculator.html) |
 | **MCP Tool Schema Validator & JSON Schema Linter** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/mcp-tool-schema-validator.html) |
 | **MCP Tool Schema Token Cost & Context Window Overflow Estimator** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/mcp-tool-schema-token-cost-estimator-context.html) |
 | **MCP Tool Schema Poisoning Audit Checklist** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/mcp-tool-schema-poisoning-audit-checklist.html) |
