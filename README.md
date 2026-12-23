@@ -6,7 +6,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 
 > 100% client-side developer calculators, smart contract security tools, x402 / MCP utilities, and royalty-free studio audio packs. Zero cookies, zero logins, zero trackers.
 
-## Interactive Tools (1037 Live)
+## Interactive Tools (1038 Live)
 | Tool | Category | Live Link |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -139,6 +139,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 | **Timezone & Day/Night Terminator Map** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/timezone-terminator-map.html) |
 | **Watch TikTok Anonymously - No Account Needed** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/tiktok-anon-viewer.html) |
 | **Three.js 3D Card Preview Generator** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/threejs-3d-card-preview.html) |
+| **Terminal to MP4 Converter** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/terminal-to-mp4.html) |
 | **SVG Optimizer & Minifier - Compress SVG Files Client-Side** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/svg-optimizer.html) |
 | **SVG Model Arena - AI模型SVG生成对比** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/svg-model-compare.html) |
 | **SVG Complexity Estimator - Preview LLM SVG Generation Cost** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/svg-complexity-estimator.html) |
