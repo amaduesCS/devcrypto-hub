@@ -6,7 +6,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 
 > 100% client-side developer calculators, smart contract security tools, x402 / MCP utilities, and royalty-free studio audio packs. Zero cookies, zero logins, zero trackers.
 
-## Interactive Tools (1013 Live)
+## Interactive Tools (1014 Live)
 | Tool | Category | Live Link |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -594,6 +594,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 | **Google Workspace Account Risk Score - Check Ban Probability** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/google-account-risk-checker.html) |
 | **GitHub Bounty Regression Test Checklist Generator** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/github-bounty-regression-test-checklist-generato.html) |
 | **GitHub Bounty Qualifier Scorer — Is This Issue Actually Funded?** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/github-bounty-qualifier-scorer.html) |
+| **GitHub Bounty PR Readiness Gate** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/github-bounty-pr-readiness-gate.html) |
 | **GitHub Bounty Net Profit Calculator — Estimate Real Hourly Rate After Agent Costs** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/github-bounty-net-profit-calculator.html) |
 | **GitHub Bounty Net Profit Calculator — After Gas, Time & KYC Cost** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/github-bounty-net-profit-after-gas-calculator.html) |
 | **GitHub Bounty EV/Hour Ranker — Filter Unassigned Priced Issues** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/github-bounty-ev-per-hour-ranker.html) |

@@ -4,9 +4,9 @@
 
 ライブサイト: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah-limon.github.io/devcrypto-hub/feed.xml** | AIインデックス: **https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% ブラウザ完結・登録不要・Cookieゼロ。**1013 個の開発者ツール**、**1295 本のセキュリティ・AI収益化ガイド**、**77 セットのロイヤリティフリー音源**を無料公開中。
+> 100% ブラウザ完結・登録不要・Cookieゼロ。**1014 個の開発者ツール**、**1295 本のセキュリティ・AI収益化ガイド**、**77 セットのロイヤリティフリー音源**を無料公開中。
 
-## インタラクティブツール一覧 (1013)
+## インタラクティブツール一覧 (1014)
 - **[Solana Lamports, SOL & Priority Fee Calculator](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html)** (`Solana`) — Convert SOL to Lamports, estimate Solana compute unit priority fees in micro-lamports, and calculate USD cost instantly.
 - **[EVM Wei / Gwei / ETH & Gas Cost Calculator](https://shah-limon.github.io/devcrypto-hub/tools/evm-gas-calculator.html)** (`EVM / Solidity`) — Convert Wei, Gwei, and ETH accurately and estimate EIP-1559 Ethereum, Base, and Arbitrum transaction gas costs.
 - **[DeFi Impermanent Loss & APY/APR Compounding Calculator](https://shah-limon.github.io/devcrypto-hub/tools/defi-il-calculator.html)** (`DeFi Math`) — Simulate Uniswap v2/v3 / Raydium 50-50 liquidity pool impermanent loss vs HODL and compute exact daily compounding APY.
@@ -592,6 +592,7 @@
 - **[Google Workspace Account Risk Score - Check Ban Probability](https://shah-limon.github.io/devcrypto-hub/tools/google-account-risk-checker.html)** (`DevTools`) — Score your Google account ban risk based on region, payment method, usage patterns, and student verification status
 - **[GitHub Bounty Regression Test Checklist Generator](https://shah-limon.github.io/devcrypto-hub/tools/github-bounty-regression-test-checklist-generato.html)** (`AI Agents`) — Generate the exact regression test checklist a maintainer will demand before merging your bounty PR, based on issue labels and changed files.
 - **[GitHub Bounty Qualifier Scorer — Is This Issue Actually Funded?](https://shah-limon.github.io/devcrypto-hub/tools/github-bounty-qualifier-scorer.html)** (`AI Agents`) — Paste any GitHub issue URL and get an instant qualification score: is it funded, unassigned, from an active repo, and what's the estimated payout range based on label patterns and maintainer history.
+- **[GitHub Bounty PR Readiness Gate](https://shah-limon.github.io/devcrypto-hub/tools/github-bounty-pr-readiness-gate.html)** (`AI Agents`) — Paste a GitHub issue URL and get an instant go/no-go score for submitting a bounty PR based on assignee status, USD price label, effort label, and repo activity.
 - **[GitHub Bounty Net Profit Calculator — Estimate Real Hourly Rate After Agent Costs](https://shah-limon.github.io/devcrypto-hub/tools/github-bounty-net-profit-calculator.html)** (`AI Agents`) — Calculate your true hourly rate on GitHub bounties after subtracting LLM API costs, compute time, and rejection risk — stop chasing $18 bounties that cost $12 in tokens.
 - **[GitHub Bounty Net Profit Calculator — After Gas, Time & KYC Cost](https://shah-limon.github.io/devcrypto-hub/tools/github-bounty-net-profit-after-gas-calculator.html)** (`AI Agents`) — Calculate real take-home profit from crypto GitHub bounties after gas fees, time cost, and opportunity cost — supports Solana, EVM, and UbiquityOS Permit2 payouts.
 - **[GitHub Bounty EV/Hour Ranker — Filter Unassigned Priced Issues](https://shah-limon.github.io/devcrypto-hub/tools/github-bounty-ev-per-hour-ranker.html)** (`AI Agents`) — Paste a list of GitHub issue URLs or labels; tool parses price label, time label, assignee status, and KYC requirement, then ranks by EV/hour and flags claimable zero-KYC bounties.
