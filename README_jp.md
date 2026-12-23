@@ -4,9 +4,9 @@
 
 ライブサイト: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah-limon.github.io/devcrypto-hub/feed.xml** | AIインデックス: **https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% ブラウザ完結・登録不要・Cookieゼロ。**1073 個の開発者ツール**、**1344 本のセキュリティ・AI収益化ガイド**、**77 セットのロイヤリティフリー音源**を無料公開中。
+> 100% ブラウザ完結・登録不要・Cookieゼロ。**1074 個の開発者ツール**、**1344 本のセキュリティ・AI収益化ガイド**、**77 セットのロイヤリティフリー音源**を無料公開中。
 
-## インタラクティブツール一覧 (1073)
+## インタラクティブツール一覧 (1074)
 - **[Solana Lamports, SOL & Priority Fee Calculator](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html)** (`Solana`) — Convert SOL to Lamports, estimate Solana compute unit priority fees in micro-lamports, and calculate USD cost instantly.
 - **[EVM Wei / Gwei / ETH & Gas Cost Calculator](https://shah-limon.github.io/devcrypto-hub/tools/evm-gas-calculator.html)** (`EVM / Solidity`) — Convert Wei, Gwei, and ETH accurately and estimate EIP-1559 Ethereum, Base, and Arbitrum transaction gas costs.
 - **[DeFi Impermanent Loss & APY/APR Compounding Calculator](https://shah-limon.github.io/devcrypto-hub/tools/defi-il-calculator.html)** (`DeFi Math`) — Simulate Uniswap v2/v3 / Raydium 50-50 liquidity pool impermanent loss vs HODL and compute exact daily compounding APY.
@@ -1056,6 +1056,7 @@
 - **[AI Agent Decline Reason Classifier & Compliance Audit Exporter](https://shah-limon.github.io/devcrypto-hub/tools/ai-agent-decline-reason-classifier-auditor.html)** (`AI Agents`) — Instantly classify and audit why your AI agent declined customers—generate EU AI Act-ready compliance reports with one click.
 - **[AI Agent Decline Proof Report Generator](https://shah-limon.github.io/devcrypto-hub/tools/ai-agent-decline-proof-report-generator.html)** (`AI Agents`) — Generate compliance-ready decline proof reports for AI agents to satisfy audit and customer transparency requirements.
 - **[AI Agent Decline Proof Export Pack Generator](https://shah-limon.github.io/devcrypto-hub/tools/ai-agent-decline-proof-export-pack-generator.html)** (`AI Agents`) — Generate a compliance-ready export pack that documents why your AI agent declined a customer, including decision logs, guardrail triggers, and audit trails.
+- **[AI Agent Decline Proof Audit Report Generator](https://shah-limon.github.io/devcrypto-hub/tools/ai-agent-decline-proof-audit-report-generator.html)** (`AI Agents`) — Generate a compliance-ready audit report proving why your AI agent declined a customer, with customizable templates and export options.
 - **[AI Agent Decline Proof Audit Generator](https://shah-limon.github.io/devcrypto-hub/tools/ai-agent-decline-proof-audit-generator.html)** (`AI Agents`) — Generate a compliance-ready audit trail proving why your AI agent declined a customer, with exportable reports and risk scores.
 - **[AI Agent Decline Proof Audit Checklist Generator](https://shah-limon.github.io/devcrypto-hub/tools/ai-agent-decline-proof-audit-checklist-generator.html)** (`AI Agents`) — Generate a client-side audit checklist and evidence pack for proving why an AI agent declined or blocked a customer action.
 - **[AI Agent Decline Explanation & EU AI Act Compliance Widget Generator](https://shah-limon.github.io/devcrypto-hub/tools/ai-agent-decline-compliance-explainer-widget.html)** (`AI Agents`) — Instantly generate human-readable AI decline explanations and EU AI Act-compliant audit exports from your agent's refusal logs—free client-side tool, no signup required.
