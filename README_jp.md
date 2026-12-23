@@ -4,9 +4,9 @@
 
 ライブサイト: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah-limon.github.io/devcrypto-hub/feed.xml** | AIインデックス: **https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% ブラウザ完結・登録不要・Cookieゼロ。**988 個の開発者ツール**、**1271 本のセキュリティ・AI収益化ガイド**、**77 セットのロイヤリティフリー音源**を無料公開中。
+> 100% ブラウザ完結・登録不要・Cookieゼロ。**989 個の開発者ツール**、**1271 本のセキュリティ・AI収益化ガイド**、**77 セットのロイヤリティフリー音源**を無料公開中。
 
-## インタラクティブツール一覧 (988)
+## インタラクティブツール一覧 (989)
 - **[Solana Lamports, SOL & Priority Fee Calculator](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html)** (`Solana`) — Convert SOL to Lamports, estimate Solana compute unit priority fees in micro-lamports, and calculate USD cost instantly.
 - **[EVM Wei / Gwei / ETH & Gas Cost Calculator](https://shah-limon.github.io/devcrypto-hub/tools/evm-gas-calculator.html)** (`EVM / Solidity`) — Convert Wei, Gwei, and ETH accurately and estimate EIP-1559 Ethereum, Base, and Arbitrum transaction gas costs.
 - **[DeFi Impermanent Loss & APY/APR Compounding Calculator](https://shah-limon.github.io/devcrypto-hub/tools/defi-il-calculator.html)** (`DeFi Math`) — Simulate Uniswap v2/v3 / Raydium 50-50 liquidity pool impermanent loss vs HODL and compute exact daily compounding APY.
@@ -953,6 +953,7 @@
 - **[AI Agent Guardrail Violation Risk Scorer & Compliance Gap Analyzer](https://shah-limon.github.io/devcrypto-hub/tools/ai-agent-guardrail-violation-risk-scorer.html)** (`AI Agents`) — Score your AI agent's guardrail coverage against 40+ real-world violation scenarios, identify compliance gaps, and generate a remediation priority matrix — free, instant, no signup.
 - **[AI Agent Guardrail Test Suite Generator – Instant Edge-Case Coverage](https://shah-limon.github.io/devcrypto-hub/tools/ai-agent-guardrail-test-suite-generator.html)** (`AI Agents`) — Paste your AI agent system prompt and instantly generate a comprehensive test suite of prompt injection attacks, edge cases, and refusal scenarios to validate guardrails before deployment.
 - **[AI Agent Guardrail Policy Builder](https://shah-limon.github.io/devcrypto-hub/tools/ai-agent-guardrail-policy-builder.html)** (`AI Agents`) — Configure guardrail policies for AI agents and export as YAML/JSON for popular frameworks like LangChain, CrewAI, and AutoGen.
+- **[AI Agent Guardrail False-Positive ROI Calculator](https://shah-limon.github.io/devcrypto-hub/tools/ai-agent-guardrail-false-positive-roi-calculator.html)** (`AI Agents`) — Calculate the exact revenue lost to over-aggressive AI guardrails and the ROI of tuning false-positive thresholds.
 - **[AI Agent Guardrail False-Positive Cost Calculator](https://shah-limon.github.io/devcrypto-hub/tools/ai-agent-guardrail-false-positive-cost-calculato.html)** (`AI Agents`) — Estimate revenue lost when AI agent guardrails falsely block legitimate customer actions, with interactive inputs and instant cost breakdown.
 - **[AI Agent Guardrail Failure Simulator & Edge-Case Tester](https://shah-limon.github.io/devcrypto-hub/tools/ai-agent-guardrail-failure-simulator.html)** (`AI Agents`) — Simulate edge-case prompts against your AI agent guardrails to discover failure modes before deployment — free interactive tester with visual decision-tree output.
 - **[AI Agent Guardrail Compliance Checker – Test & Score Your Agent's Safety Rules](https://shah-limon.github.io/devcrypto-hub/tools/ai-agent-guardrail-compliance-checker.html)** (`AI Agents`) — Free interactive tool to define, test, and score AI agent guardrails against 50+ real-world failure scenarios. Identify gaps before deployment and export a compliance report.
