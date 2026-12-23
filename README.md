@@ -972,7 +972,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 | **AI Agent Guardrail Violation Risk Scorer & Compliance Gap Analyzer** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/ai-agent-guardrail-violation-risk-scorer.html) |
 | **AI Agent Guardrail Test Suite Generator – Instant Edge-Case Coverage** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/ai-agent-guardrail-test-suite-generator.html) |
 | **AI Agent Guardrail Policy Builder** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/ai-agent-guardrail-policy-builder.html) |
-| **AI Agent Guardrail False-Positive ROI Calculator** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/ai-agent-guardrail-false-positive-roi-calculator.html) |
+| **AI Agent Guardrail False Positive ROI Calculator** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/ai-agent-guardrail-false-positive-roi-calculator.html) |
 | **AI Agent Guardrail False Positive Revenue Loss Calculator** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/ai-agent-guardrail-false-positive-revenue-loss-c.html) |
 | **AI Agent Guardrail False-Positive Cost Calculator** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/ai-agent-guardrail-false-positive-cost-calculato.html) |
 | **AI Agent Guardrail Failure Simulator & Edge-Case Tester** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/ai-agent-guardrail-failure-simulator.html) |
