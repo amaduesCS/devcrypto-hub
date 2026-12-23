@@ -4,9 +4,9 @@
 
 在线站点：**https://shah-limon.github.io/devcrypto-hub/** ｜ RSS：**https://shah-limon.github.io/devcrypto-hub/feed.xml** ｜ AI 索引：**https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **931 款免费开发/链上/AI 计算器**、**1240 篇实战安全与无 KYC 变现蓝图**，以及 **77 套免版权游戏音乐与音效包**。
+> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **932 款免费开发/链上/AI 计算器**、**1240 篇实战安全与无 KYC 变现蓝图**，以及 **77 套免版权游戏音乐与音效包**。
 
-## 免费在线工具（已上线 931 款）
+## 免费在线工具（已上线 932 款）
 | 工具名称 | 分类 | 在线直达 |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -515,6 +515,7 @@
 | **LLM中转站掺水检测器 - 输入API响应批量检测模型一致性** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/llm-relay-watermark-detector.html) |
 | **LLM Subscription Region Risk Checker** | `DevTools` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/llm-region-risk-checker.html) |
 | **Multi-LLM Free Quota Optimizer** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/llm-quota-optimizer.html) |
+| **LLM Token Quota Usage Comparator** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/llm-quota-comparator.html) |
 | **LLM API Quota & Cost Calculator** | `DevTools` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/llm-quota-calculator.html) |
 | **LLM Model Capability Comparison Matrix** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/llm-model-compare.html) |
 | **LLM .env Secret Leak Scanner - 检测AI配置中泄露的API Key** | `Security` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/llm-env-leak-scanner.html) |

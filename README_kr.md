@@ -4,9 +4,9 @@
 
 라이브 사이트: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah-limon.github.io/devcrypto-hub/feed.xml** | AI 인덱스: **https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% 브라우저 로컬 실행 · 로그인/쿠키 없음. **931개 개발자 유틸리티**, **1240개 보안·AI 수익화 가이드**, **77개 로열티 프리 오디오 팩** 무료 제공.
+> 100% 브라우저 로컬 실행 · 로그인/쿠키 없음. **932개 개발자 유틸리티**, **1240개 보안·AI 수익화 가이드**, **77개 로열티 프리 오디오 팩** 무료 제공.
 
-## 무료 온라인 도구 (931개 라이브)
+## 무료 온라인 도구 (932개 라이브)
 - **[Solana Lamports, SOL & Priority Fee Calculator](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html)** (`Solana`) — Convert SOL to Lamports, estimate Solana compute unit priority fees in micro-lamports, and calculate USD cost instantly.
 - **[EVM Wei / Gwei / ETH & Gas Cost Calculator](https://shah-limon.github.io/devcrypto-hub/tools/evm-gas-calculator.html)** (`EVM / Solidity`) — Convert Wei, Gwei, and ETH accurately and estimate EIP-1559 Ethereum, Base, and Arbitrum transaction gas costs.
 - **[DeFi Impermanent Loss & APY/APR Compounding Calculator](https://shah-limon.github.io/devcrypto-hub/tools/defi-il-calculator.html)** (`DeFi Math`) — Simulate Uniswap v2/v3 / Raydium 50-50 liquidity pool impermanent loss vs HODL and compute exact daily compounding APY.
@@ -513,6 +513,7 @@
 - **[LLM中转站掺水检测器 - 输入API响应批量检测模型一致性](https://shah-limon.github.io/devcrypto-hub/tools/llm-relay-watermark-detector.html)** (`AI Agents`) — 粘贴多组LLM API响应，客户端JS分析token分布/响应模式差异，判断是否被中转站掺入低质量模型
 - **[LLM Subscription Region Risk Checker](https://shah-limon.github.io/devcrypto-hub/tools/llm-region-risk-checker.html)** (`DevTools`) — Input a Google/OpenAI subscription region + payment method type, output risk score for regional cancellation based on known purge patterns
 - **[Multi-LLM Free Quota Optimizer](https://shah-limon.github.io/devcrypto-hub/tools/llm-quota-optimizer.html)** (`AI Agents`) — 追踪Anthropic/Kiro/Gemini等免费额度,自动分配任务到最优免费API
+- **[LLM Token Quota Usage Comparator](https://shah-limon.github.io/devcrypto-hub/tools/llm-quota-comparator.html)** (`AI Agents`) — 对比不同LLM账户/模型的token消耗效率，识别异常额度差异
 - **[LLM API Quota & Cost Calculator](https://shah-limon.github.io/devcrypto-hub/tools/llm-quota-calculator.html)** (`DevTools`) — 输入模型名、token量、单价，计算月成本与剩余额度，支持多模型对比
 - **[LLM Model Capability Comparison Matrix](https://shah-limon.github.io/devcrypto-hub/tools/llm-model-compare.html)** (`AI Agents`) — Client-side tool to compare LLM model specs, pricing, and community-reported quality scores side-by-side
 - **[LLM .env Secret Leak Scanner - 检测AI配置中泄露的API Key](https://shah-limon.github.io/devcrypto-hub/tools/llm-env-leak-scanner.html)** (`Security`) — 粘贴.env或配置文件，客户端正则扫描OpenAI/Anthropic/Solana等常见key格式并高亮风险项
