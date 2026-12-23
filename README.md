@@ -6,7 +6,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 
 > 100% client-side developer calculators, smart contract security tools, x402 / MCP utilities, and royalty-free studio audio packs. Zero cookies, zero logins, zero trackers.
 
-## Interactive Tools (1140 Live)
+## Interactive Tools (1141 Live)
 | Tool | Category | Live Link |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -574,6 +574,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 | **MCP App Live-Demo Security Auditor & Manifest Risk Scorer** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/mcp-app-live-demo-security-auditor-v2.html) |
 | **MCP App Landing Page Generator – Instant Marketing Site from Manifest** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/mcp-app-landing-page-generator.html) |
 | **Markdown to Nostr NIP-23 Event JSON & Tag Builder** | `Web3 / Nostr` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/markdown-to-nostr-nip23-formatter.html) |
+| **Magic Number Timestamp and Cron Decoder** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/magic-number-timestamp-cron-decoder.html) |
 | **Mac Local LLM VRAM & Context Window Calculator** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/mac-local-llm-vram-context-calculator.html) |
 | **Mac Key Remapper (Web)** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/mac-key-remapper.html) |
 | **SEO-friendly Tool Title (e.g. MCP Server Config Generator & Validator)** | `AI Agents|Solana|EVM|DeFi|DevTools|x402` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/lowercase-hyphen-tool-slug.html) |

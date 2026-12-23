@@ -4,9 +4,9 @@
 
 在线站点：**https://shah-limon.github.io/devcrypto-hub/** ｜ RSS：**https://shah-limon.github.io/devcrypto-hub/feed.xml** ｜ AI 索引：**https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **1140 款免费开发/链上/AI 计算器**、**1429 篇实战安全与无 KYC 变现蓝图**，以及 **77 套免版权游戏音乐与音效包**。
+> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **1141 款免费开发/链上/AI 计算器**、**1429 篇实战安全与无 KYC 变现蓝图**，以及 **77 套免版权游戏音乐与音效包**。
 
-## 免费在线工具（已上线 1140 款）
+## 免费在线工具（已上线 1141 款）
 | 工具名称 | 分类 | 在线直达 |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -574,6 +574,7 @@
 | **MCP App Live-Demo Security Auditor & Manifest Risk Scorer** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/mcp-app-live-demo-security-auditor-v2.html) |
 | **MCP App Landing Page Generator – Instant Marketing Site from Manifest** | `DevTools` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/mcp-app-landing-page-generator.html) |
 | **Markdown to Nostr NIP-23 Event JSON & Tag Builder** | `Web3 / Nostr` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/markdown-to-nostr-nip23-formatter.html) |
+| **Magic Number Timestamp and Cron Decoder** | `DevTools` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/magic-number-timestamp-cron-decoder.html) |
 | **Mac Local LLM VRAM & Context Window Calculator** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/mac-local-llm-vram-context-calculator.html) |
 | **Mac Key Remapper (Web)** | `DevTools` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/mac-key-remapper.html) |
 | **SEO-friendly Tool Title (e.g. MCP Server Config Generator & Validator)** | `AI Agents|Solana|EVM|DeFi|DevTools|x402` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/lowercase-hyphen-tool-slug.html) |
