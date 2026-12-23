@@ -4,9 +4,9 @@
 
 ライブサイト: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah-limon.github.io/devcrypto-hub/feed.xml** | AIインデックス: **https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% ブラウザ完結・登録不要・Cookieゼロ。**920 個の開発者ツール**、**1235 本のセキュリティ・AI収益化ガイド**、**77 セットのロイヤリティフリー音源**を無料公開中。
+> 100% ブラウザ完結・登録不要・Cookieゼロ。**921 個の開発者ツール**、**1235 本のセキュリティ・AI収益化ガイド**、**77 セットのロイヤリティフリー音源**を無料公開中。
 
-## インタラクティブツール一覧 (920)
+## インタラクティブツール一覧 (921)
 - **[Solana Lamports, SOL & Priority Fee Calculator](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html)** (`Solana`) — Convert SOL to Lamports, estimate Solana compute unit priority fees in micro-lamports, and calculate USD cost instantly.
 - **[EVM Wei / Gwei / ETH & Gas Cost Calculator](https://shah-limon.github.io/devcrypto-hub/tools/evm-gas-calculator.html)** (`EVM / Solidity`) — Convert Wei, Gwei, and ETH accurately and estimate EIP-1559 Ethereum, Base, and Arbitrum transaction gas costs.
 - **[DeFi Impermanent Loss & APY/APR Compounding Calculator](https://shah-limon.github.io/devcrypto-hub/tools/defi-il-calculator.html)** (`DeFi Math`) — Simulate Uniswap v2/v3 / Raydium 50-50 liquidity pool impermanent loss vs HODL and compute exact daily compounding APY.
@@ -221,6 +221,7 @@
 - **[Solana Rent-Exempt Lamport Calculator — Account Storage Cost Estimator](https://shah-limon.github.io/devcrypto-hub/tools/solana-rent-exemption-lamport-calculator-acc.html)** (`Solana`) — Calculate the exact minimum lamport balance (rent-exempt reserve) needed to create or store a Solana account based on data size, accounting for recent rent schedule changes and token extensions overhead.
 - **[Solana Rent-Exempt Lamport Calculator](https://shah-limon.github.io/devcrypto-hub/tools/solana-rent-exemption-lamport-calculator-202.html)** (`Solana`) — Calculate the exact minimum lamport balance required for any Solana account rent exemption based on account data size and owner program, with batch multi-account support.
 - **[Solana Account Size & Rent-Exemption Lamports Calculator](https://shah-limon.github.io/devcrypto-hub/tools/solana-rent-exemption-calculator.html)** (`Solana`) — Estimate exact Solana rent-exempt minimum SOL balance for Anchor PDAs, SPL token accounts, and Token-2022 extensions.
+- **[Solana Rent Exemption Calculator (Live)](https://shah-limon.github.io/devcrypto-hub/tools/solana-rent-exemption-calculator-live.html)** (`Solana`) — Calculate rent exemption lamports for any account size; includes current rent rate and 2-year projection.
 - **[Solana Rent-Exemption Lamport Calculator](https://shah-limon.github.io/devcrypto-hub/tools/solana-rent-exemption-calculator-live-lampor.html)** (`DevTools`) — Calculate the exact rent-exemption minimum lamports for any Solana account size, including Token-2022 extension overhead, with real-time lamport/SOL conversion and close-account SOL recovery estimates.
 - **[Solana Rent-Exempt Balance Calculator](https://shah-limon.github.io/devcrypto-hub/tools/solana-rent-exemption-calculator-account-cre.html)** (`Solana`) — Calculate the exact minimum SOL balance required to create a Solana account rent-exempt based on account data size, owner program, and current rent parameters.
 - **[Solana Rent-Exempt Balance Calculator](https://shah-limon.github.io/devcrypto-hub/tools/solana-rent-exemption-balance-calculator-too.html)** (`Solana`) — Calculate the exact rent-exempt lamport balance needed for any Solana or SPL Token account size using the on-chain rent-exemption formula with live lamport and SOL conversion.
