@@ -4,9 +4,9 @@
 
 在线站点：**https://shah-limon.github.io/devcrypto-hub/** ｜ RSS：**https://shah-limon.github.io/devcrypto-hub/feed.xml** ｜ AI 索引：**https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **1110 款免费开发/链上/AI 计算器**、**1388 篇实战安全与无 KYC 变现蓝图**，以及 **77 套免版权游戏音乐与音效包**。
+> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **1111 款免费开发/链上/AI 计算器**、**1388 篇实战安全与无 KYC 变现蓝图**，以及 **77 套免版权游戏音乐与音效包**。
 
-## 免费在线工具（已上线 1110 款）
+## 免费在线工具（已上线 1111 款）
 | 工具名称 | 分类 | 在线直达 |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -942,6 +942,7 @@
 | **Multi-Radix Encoder/Decoder: Base58, Base64, Hex, Base32 Converter & Validator** | `DevTools` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/base58-base64-hex-base32-multi-radix-encoder.html) |
 | **Base58 ↔ Base32 Validator Address Converter & Decoder** | `DevTools` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/base58-base32-convert-validator-address-deco.html) |
 | **Audit Finding → GitHub Issue Auto-Publisher** | `Security` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/audit-finding-to-github-issue-auto-publisher.html) |
+| **Audit Target Payout Verifier — Confirm a Real Bounty Exists Before You Audit** | `Security` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/audit-disclosure-payout-verifier-hats-immunefi.html) |
 | **BS.1770-4 Loudness & True Peak Checker** | `DevTools` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/audio-loudness-checker.html) |
 | **反重力加密货币价格预测器** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/antigravity-price-predictor.html) |
 | **AnimCut Clone: Browser Explainer Video Maker** | `DevTools` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/animcut-clone.html) |

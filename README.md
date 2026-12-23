@@ -6,7 +6,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 
 > 100% client-side developer calculators, smart contract security tools, x402 / MCP utilities, and royalty-free studio audio packs. Zero cookies, zero logins, zero trackers.
 
-## Interactive Tools (1110 Live)
+## Interactive Tools (1111 Live)
 | Tool | Category | Live Link |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -942,6 +942,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 | **Multi-Radix Encoder/Decoder: Base58, Base64, Hex, Base32 Converter & Validator** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/base58-base64-hex-base32-multi-radix-encoder.html) |
 | **Base58 ↔ Base32 Validator Address Converter & Decoder** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/base58-base32-convert-validator-address-deco.html) |
 | **Audit Finding → GitHub Issue Auto-Publisher** | `Security` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/audit-finding-to-github-issue-auto-publisher.html) |
+| **Audit Target Payout Verifier — Confirm a Real Bounty Exists Before You Audit** | `Security` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/audit-disclosure-payout-verifier-hats-immunefi.html) |
 | **BS.1770-4 Loudness & True Peak Checker** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/audio-loudness-checker.html) |
 | **反重力加密货币价格预测器** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/antigravity-price-predictor.html) |
 | **AnimCut Clone: Browser Explainer Video Maker** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/animcut-clone.html) |

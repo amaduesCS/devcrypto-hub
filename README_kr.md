@@ -4,9 +4,9 @@
 
 라이브 사이트: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah-limon.github.io/devcrypto-hub/feed.xml** | AI 인덱스: **https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% 브라우저 로컬 실행 · 로그인/쿠키 없음. **1110개 개발자 유틸리티**, **1388개 보안·AI 수익화 가이드**, **77개 로열티 프리 오디오 팩** 무료 제공.
+> 100% 브라우저 로컬 실행 · 로그인/쿠키 없음. **1111개 개발자 유틸리티**, **1388개 보안·AI 수익화 가이드**, **77개 로열티 프리 오디오 팩** 무료 제공.
 
-## 무료 온라인 도구 (1110개 라이브)
+## 무료 온라인 도구 (1111개 라이브)
 - **[Solana Lamports, SOL & Priority Fee Calculator](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html)** (`Solana`) — Convert SOL to Lamports, estimate Solana compute unit priority fees in micro-lamports, and calculate USD cost instantly.
 - **[EVM Wei / Gwei / ETH & Gas Cost Calculator](https://shah-limon.github.io/devcrypto-hub/tools/evm-gas-calculator.html)** (`EVM / Solidity`) — Convert Wei, Gwei, and ETH accurately and estimate EIP-1559 Ethereum, Base, and Arbitrum transaction gas costs.
 - **[DeFi Impermanent Loss & APY/APR Compounding Calculator](https://shah-limon.github.io/devcrypto-hub/tools/defi-il-calculator.html)** (`DeFi Math`) — Simulate Uniswap v2/v3 / Raydium 50-50 liquidity pool impermanent loss vs HODL and compute exact daily compounding APY.
@@ -940,6 +940,7 @@
 - **[Multi-Radix Encoder/Decoder: Base58, Base64, Hex, Base32 Converter & Validator](https://shah-limon.github.io/devcrypto-hub/tools/base58-base64-hex-base32-multi-radix-encoder.html)** (`DevTools`) — Convert and validate encoded strings between Base58Check, Base64, Hex, and Base32 formats instantly in your browser with checksum verification and Solana/EVM/Bitcoin address decoding.
 - **[Base58 ↔ Base32 Validator Address Converter & Decoder](https://shah-limon.github.io/devcrypto-hub/tools/base58-base32-convert-validator-address-deco.html)** (`DevTools`) — Free browser tool that converts Solana Base58 addresses, Bitcoin Base58Check addresses, and IPFS Base32 CIDs between encodings, decodes raw bytes to hex, validates checksums, and shows byte-length — no server, no install.
 - **[Audit Finding → GitHub Issue Auto-Publisher](https://shah-limon.github.io/devcrypto-hub/tools/audit-finding-to-github-issue-auto-publisher.html)** (`Security`) — Paste a raw audit finding (severity, description, affected code) and auto-generate a formatted GitHub issue with CVSS-style scoring, PoC code block, and suggested fix — ready to submit to any repo
+- **[Audit Target Payout Verifier — Confirm a Real Bounty Exists Before You Audit](https://shah-limon.github.io/devcrypto-hub/tools/audit-disclosure-payout-verifier-hats-immunefi.html)** (`Security`) — Paste a repo URL and instantly verify whether a real payout path (Hats, Immunefi, maintainer bounty, on-chain escrow) exists before spending audit hours.
 - **[BS.1770-4 Loudness & True Peak Checker](https://shah-limon.github.io/devcrypto-hub/tools/audio-loudness-checker.html)** (`DevTools`) — Browser-side EBU R128 loudness measurement for podcast/audio creators
 - **[反重力加密货币价格预测器](https://shah-limon.github.io/devcrypto-hub/tools/antigravity-price-predictor.html)** (`AI Agents`) — 基于Google Antigravity概念的多因子价格趋势分析
 - **[AnimCut Clone: Browser Explainer Video Maker](https://shah-limon.github.io/devcrypto-hub/tools/animcut-clone.html)** (`DevTools`) — Create animated 3D maps, bar races, and canvas 2D videos client-side.
