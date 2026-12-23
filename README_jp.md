@@ -4,9 +4,9 @@
 
 ライブサイト: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah-limon.github.io/devcrypto-hub/feed.xml** | AIインデックス: **https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% ブラウザ完結・登録不要・Cookieゼロ。**910 個の開発者ツール**、**1226 本のセキュリティ・AI収益化ガイド**、**77 セットのロイヤリティフリー音源**を無料公開中。
+> 100% ブラウザ完結・登録不要・Cookieゼロ。**911 個の開発者ツール**、**1226 本のセキュリティ・AI収益化ガイド**、**77 セットのロイヤリティフリー音源**を無料公開中。
 
-## インタラクティブツール一覧 (910)
+## インタラクティブツール一覧 (911)
 - **[Solana Lamports, SOL & Priority Fee Calculator](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html)** (`Solana`) — Convert SOL to Lamports, estimate Solana compute unit priority fees in micro-lamports, and calculate USD cost instantly.
 - **[EVM Wei / Gwei / ETH & Gas Cost Calculator](https://shah-limon.github.io/devcrypto-hub/tools/evm-gas-calculator.html)** (`EVM / Solidity`) — Convert Wei, Gwei, and ETH accurately and estimate EIP-1559 Ethereum, Base, and Arbitrum transaction gas costs.
 - **[DeFi Impermanent Loss & APY/APR Compounding Calculator](https://shah-limon.github.io/devcrypto-hub/tools/defi-il-calculator.html)** (`DeFi Math`) — Simulate Uniswap v2/v3 / Raydium 50-50 liquidity pool impermanent loss vs HODL and compute exact daily compounding APY.
@@ -472,6 +472,7 @@
 - **[MCP Server Local LLM JSON-RPC Tool Schema Audit Checklist](https://shah-limon.github.io/devcrypto-hub/tools/mcp-server-local-llm-json-rpc-tool-schema-au.html)** (`AI Agents`) — Audit a local MCP server's JSON-RPC tool manifest for schema drift, unsafe parameter types, missing auth boundaries, and prompt-injection exposure before connecting an LLM client.
 - **[MCP Server Tool Schema & JSON-RPC Validation Audit](https://shah-limon.github.io/devcrypto-hub/tools/mcp-server-llm-tool-schema-jsonrpc-validatio.html)** (`AI Agents`) — Paste an MCP server tool manifest or JSON-RPC payload to validate schemas, protocol versions, and security pitfalls before shipping an agent integration.
 - **[MCP Sampling Regression Eval Harness](https://shah-limon.github.io/devcrypto-hub/tools/mcp-server-llm-sampling-regression-eval-harn.html)** (`AI Agents`) — Deterministically replay recorded MCP sampling requests against your local LLM and diff outputs, tool calls, and JSON schema conformance to catch model-upgrade regressions.
+- **[MCP Server Directory Browser - Search & Filter Awesome MCP Servers](https://shah-limon.github.io/devcrypto-hub/tools/mcp-server-directory.html)** (`AI Agents`) — Client-side searchable directory of MCP servers from awesome-mcp-servers repo with filtering by capability
 - **[MCP Server Config Generator & Validator](https://shah-limon.github.io/devcrypto-hub/tools/mcp-server-config-generator.html)** (`AI Agents`) — Generate and validate MCP server configuration files for AI agent integration with built-in security checks.
 - **[MCP Server Security Scanner & Permission Auditor](https://shah-limon.github.io/devcrypto-hub/tools/mcp-security-scanner.html)** (`AI Agents`) — Scan MCP server manifests for over-permissive scopes, exposed secrets, and unsafe tool definitions with instant client-side risk scoring.
 - **[MCP Manifest Security Audit Badge Generator](https://shah-limon.github.io/devcrypto-hub/tools/mcp-manifest-security-audit-badge.html)** (`Security`) — Generate a free security audit badge for your MCP app manifest, with optional paid PDF compliance report.
