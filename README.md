@@ -6,7 +6,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 
 > 100% client-side developer calculators, smart contract security tools, x402 / MCP utilities, and royalty-free studio audio packs. Zero cookies, zero logins, zero trackers.
 
-## Interactive Tools (1017 Live)
+## Interactive Tools (1018 Live)
 | Tool | Category | Live Link |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -582,6 +582,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 | **Kaggle Free GPU/TPU Quota & Cost Savings Calculator** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/kaggle-free-gpu-tpu-quota-calculator.html) |
 | **JWT Security Auditor: alg=none, Expiry & Claim Inspector** | `Security` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/jwt-security-auditor-workbench.html) |
 | **JSON to TypeScript Interface & Zod Schema Generator** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/json-schema-typescript-converter.html) |
+| **Web iperf3 TUI** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/iperf3-tui-web.html) |
 | **Hyperliquid大额空单实时追踪器** | `DeFi` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/hyperliquid-short-tracker.html) |
 | **HTML Digest Header Strip Validator — Verify no-transform & Content-Digest Compliance** | `Security` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/html-digest-header-strip-validator.html) |
 | **Hot Wallet Exposure Calculator - Paribu Hack Risk Checker** | `Security` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/hot-wallet-exposure-calculator.html) |
