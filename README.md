@@ -6,7 +6,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 
 > 100% client-side developer calculators, smart contract security tools, x402 / MCP utilities, and royalty-free studio audio packs. Zero cookies, zero logins, zero trackers.
 
-## Interactive Tools (954 Live)
+## Interactive Tools (955 Live)
 | Tool | Category | Live Link |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -514,6 +514,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 | **MCP App Landing Page Generator – Instant Marketing Site from Manifest** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/mcp-app-landing-page-generator.html) |
 | **Markdown to Nostr NIP-23 Event JSON & Tag Builder** | `Web3 / Nostr` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/markdown-to-nostr-nip23-formatter.html) |
 | **Mac Local LLM VRAM & Context Window Calculator** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/mac-local-llm-vram-context-calculator.html) |
+| **SEO-friendly Tool Title (e.g. MCP Server Config Generator & Validator)** | `AI Agents|Solana|EVM|DeFi|DevTools|x402` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/lowercase-hyphen-tool-slug.html) |
 | **Lockfree Programming Mental Model Visualizer** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/lockfree-visualizer.html) |
 | **Local LLM VRAM & KV Cache Budget Calculator** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/local-llm-vram-kv-cache-quantization-memory-.html) |
 | **Local LLM Quantization ROI Calculator** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/local-llm-quantization-roi-calculator.html) |
