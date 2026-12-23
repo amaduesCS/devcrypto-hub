@@ -6,7 +6,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 
 > 100% client-side developer calculators, smart contract security tools, x402 / MCP utilities, and royalty-free studio audio packs. Zero cookies, zero logins, zero trackers.
 
-## Interactive Tools (1003 Live)
+## Interactive Tools (1004 Live)
 | Tool | Category | Live Link |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -866,6 +866,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 | **Browser-Side Gemini Nano Scam Text Detector — Zero API Cost Demo** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/chrome-gemini-nano-scam-detector-demo.html) |
 | **Smartest Chess Country - No-Login Country Chess Ranking** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/chess-country-rank.html) |
 | **Local Chat Archive Viewer - Telegram/ChatGPT/Claude Export Parser** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/chat-archive-viewer.html) |
+| **Cloudflare Turnstile Solver** | `Security` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/cf-turnstile-solver.html) |
 | **Captcha Complexity Score Estimator** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/captcha-bypass-score.html) |
 | **Bug Root Cause Analyzer** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/bug-root-cause-analyzer.html) |
 | **Browser ARM64 Sandbox — Run ARM Binaries in WebAssembly** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/browser-arm64-sandbox.html) |
