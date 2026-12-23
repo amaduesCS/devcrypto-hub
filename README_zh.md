@@ -4,9 +4,9 @@
 
 在线站点：**https://shah-limon.github.io/devcrypto-hub/** ｜ RSS：**https://shah-limon.github.io/devcrypto-hub/feed.xml** ｜ AI 索引：**https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **1067 款免费开发/链上/AI 计算器**、**1343 篇实战安全与无 KYC 变现蓝图**，以及 **77 套免版权游戏音乐与音效包**。
+> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **1068 款免费开发/链上/AI 计算器**、**1343 篇实战安全与无 KYC 变现蓝图**，以及 **77 套免版权游戏音乐与音效包**。
 
-## 免费在线工具（已上线 1067 款）
+## 免费在线工具（已上线 1068 款）
 | 工具名称 | 分类 | 在线直达 |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -349,6 +349,7 @@
 | **Self-Hosted Collaboration TCO Calculator** | `Security` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/self-hosted-collaboration-tco-calculator.html) |
 | **Privacy-First Secret Santa Generator** | `DevTools` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/secret-santa-generator.html) |
 | **Safe Bash Validator - AI Agent命令安全检测** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/safe-bash-validator.html) |
+| **SaaS Pricing Comparison Tool** | `DevTools` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/saas-price-compare.html) |
 | **Robots.txt Generator & Validator** | `DevTools` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/robots-txt-generator.html) |
 | **Regex to TypeScript/Zod Runtime Validator Generator** | `DevTools` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/regex-to-typescript-zod-runtime-type-validat.html) |
 | **Regex ReDoS Catastrophic Backtracking Tester** | `DevTools` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/regex-redos-catastrophic-backtracking-tester.html) |
