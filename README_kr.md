@@ -4,9 +4,9 @@
 
 라이브 사이트: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah-limon.github.io/devcrypto-hub/feed.xml** | AI 인덱스: **https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% 브라우저 로컬 실행 · 로그인/쿠키 없음. **1111개 개발자 유틸리티**, **1389개 보안·AI 수익화 가이드**, **77개 로열티 프리 오디오 팩** 무료 제공.
+> 100% 브라우저 로컬 실행 · 로그인/쿠키 없음. **1112개 개발자 유틸리티**, **1389개 보안·AI 수익화 가이드**, **77개 로열티 프리 오디오 팩** 무료 제공.
 
-## 무료 온라인 도구 (1111개 라이브)
+## 무료 온라인 도구 (1112개 라이브)
 - **[Solana Lamports, SOL & Priority Fee Calculator](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html)** (`Solana`) — Convert SOL to Lamports, estimate Solana compute unit priority fees in micro-lamports, and calculate USD cost instantly.
 - **[EVM Wei / Gwei / ETH & Gas Cost Calculator](https://shah-limon.github.io/devcrypto-hub/tools/evm-gas-calculator.html)** (`EVM / Solidity`) — Convert Wei, Gwei, and ETH accurately and estimate EIP-1559 Ethereum, Base, and Arbitrum transaction gas costs.
 - **[DeFi Impermanent Loss & APY/APR Compounding Calculator](https://shah-limon.github.io/devcrypto-hub/tools/defi-il-calculator.html)** (`DeFi Math`) — Simulate Uniswap v2/v3 / Raydium 50-50 liquidity pool impermanent loss vs HODL and compute exact daily compounding APY.
@@ -956,6 +956,7 @@
 - **[AI Subscription Refund Risk & Arbitrage Calculator](https://shah-limon.github.io/devcrypto-hub/tools/ai-subscription-refund-risk-calculator.html)** (`AI Agents`) — Calculate refund risk exposure and arbitrage savings across AI subscription plans before you commit annual prepayments.
 - **[AI Subscription Refund Arbitrage Calculator](https://shah-limon.github.io/devcrypto-hub/tools/ai-subscription-refund-arbitrage-calculator.html)** (`AI Agents`) — Calculate expected profit from buying discounted AI subscriptions and claiming refunds when terms change, with no-KYC arbitrage scenarios.
 - **[AI Subscription Cost Calculator - GPT Pro vs Claude vs Gemini](https://shah-limon.github.io/devcrypto-hub/tools/ai-subscription-cost-calculator.html)** (`AI Agents`) — Calculate true monthly AI subscription cost and find cheapest GPT Pro/Claude/Gemini channel.
+- **[AI Sticker Pack Prompt Generator - Batch 16/24](https://shah-limon.github.io/devcrypto-hub/tools/ai-sticker-pack-generator.html)** (`AI Agents`) — Generate a full consistent sticker set from one character description.
 - **[AI Slop Detector](https://shah-limon.github.io/devcrypto-hub/tools/ai-slop-detector.html)** (`AI Agents`) — Detect common AI clichés in English text and highlight them.
 - **[AI Skill Supply-Chain Auditor & Malicious Config Scanner](https://shah-limon.github.io/devcrypto-hub/tools/ai-skill-supply-chain-auditor.html)** (`AI Agents`) — Scan your local AI skill folders and agent config files for poisoned skills, fake installs, and malicious CLAUDE.md/AGENTS.md/.cursorrules payloads.
 - **[AI Skill Pack Marketplace Pricing & Revenue Calculator](https://shah-limon.github.io/devcrypto-hub/tools/ai-skill-pack-marketplace-pricing-calculator.html)** (`AI Agents`) — Calculate optimal pricing, break-even units, and net revenue for selling AI agent skill packs on marketplaces like Gumroad, Lemon Squeezy, or self-hosted Stripe.
