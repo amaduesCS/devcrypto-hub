@@ -4,9 +4,9 @@
 
 ライブサイト: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah-limon.github.io/devcrypto-hub/feed.xml** | AIインデックス: **https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% ブラウザ完結・登録不要・Cookieゼロ。**1096 個の開発者ツール**、**1368 本のセキュリティ・AI収益化ガイド**、**77 セットのロイヤリティフリー音源**を無料公開中。
+> 100% ブラウザ完結・登録不要・Cookieゼロ。**1097 個の開発者ツール**、**1368 本のセキュリティ・AI収益化ガイド**、**77 セットのロイヤリティフリー音源**を無料公開中。
 
-## インタラクティブツール一覧 (1096)
+## インタラクティブツール一覧 (1097)
 - **[Solana Lamports, SOL & Priority Fee Calculator](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html)** (`Solana`) — Convert SOL to Lamports, estimate Solana compute unit priority fees in micro-lamports, and calculate USD cost instantly.
 - **[EVM Wei / Gwei / ETH & Gas Cost Calculator](https://shah-limon.github.io/devcrypto-hub/tools/evm-gas-calculator.html)** (`EVM / Solidity`) — Convert Wei, Gwei, and ETH accurately and estimate EIP-1559 Ethereum, Base, and Arbitrum transaction gas costs.
 - **[DeFi Impermanent Loss & APY/APR Compounding Calculator](https://shah-limon.github.io/devcrypto-hub/tools/defi-il-calculator.html)** (`DeFi Math`) — Simulate Uniswap v2/v3 / Raydium 50-50 liquidity pool impermanent loss vs HODL and compute exact daily compounding APY.
@@ -647,6 +647,7 @@
 - **[Google AI Credit Expiry Tracker](https://shah-limon.github.io/devcrypto-hub/tools/gemini-credit-tracker.html)** (`AI Agents`) — Simple countdown tool to track Google AI Studio free credit expiry and usage pace
 - **[Gemini Pro订阅替代方案成本计算器](https://shah-limon.github.io/devcrypto-hub/tools/gemini-cost-calculator.html)** (`AI Agents`) — 对比Gemini Pro订阅/VPS自建/API直付三种方案的实际月成本
 - **[GCP Region Price Lookup by Account Region](https://shah-limon.github.io/devcrypto-hub/tools/gcp-region-price-lookup.html)** (`DevTools`) — Quick lookup of GCP VPS pricing differences by account billing region
+- **[Free Residential Proxy Arbitrage Calculator](https://shah-limon.github.io/devcrypto-hub/tools/free-residential-proxy-arbitrage-calculator.html)** (`DevTools`) — Calculate potential savings and ROI from using free residential proxy tiers for scraping and AI agent traffic.
 - **[Free Remote Mac Mini Queue Arbitrage Calculator](https://shah-limon.github.io/devcrypto-hub/tools/free-remote-mac-mini-queue-arbitrage-calculator.html)** (`AI Agents`) — Calculate potential profit from reselling or automating free remote Mac mini access slots, including waitlist timing and AI API cost savings.
 - **[Free LLM Account Pool Tracker - Muse & Magpie](https://shah-limon.github.io/devcrypto-hub/tools/free-llm-account-pool.html)** (`AI Agents`) — Track free Muse/Magpie accounts, captcha and expiry in one pool.
 - **[Free AI API Quota Tracker & Expiry Countdown](https://shah-limon.github.io/devcrypto-hub/tools/free-ai-quota-tracker.html)** (`AI Agents`) — Track multiple free LLM API quotas, show expiry countdown and burn-rate alerts

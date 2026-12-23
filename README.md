@@ -6,7 +6,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 
 > 100% client-side developer calculators, smart contract security tools, x402 / MCP utilities, and royalty-free studio audio packs. Zero cookies, zero logins, zero trackers.
 
-## Interactive Tools (1096 Live)
+## Interactive Tools (1097 Live)
 | Tool | Category | Live Link |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -649,6 +649,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 | **Google AI Credit Expiry Tracker** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/gemini-credit-tracker.html) |
 | **Gemini Pro订阅替代方案成本计算器** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/gemini-cost-calculator.html) |
 | **GCP Region Price Lookup by Account Region** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/gcp-region-price-lookup.html) |
+| **Free Residential Proxy Arbitrage Calculator** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/free-residential-proxy-arbitrage-calculator.html) |
 | **Free Remote Mac Mini Queue Arbitrage Calculator** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/free-remote-mac-mini-queue-arbitrage-calculator.html) |
 | **Free LLM Account Pool Tracker - Muse & Magpie** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/free-llm-account-pool.html) |
 | **Free AI API Quota Tracker & Expiry Countdown** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/free-ai-quota-tracker.html) |
