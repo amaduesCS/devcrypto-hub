@@ -6,7 +6,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 
 > 100% client-side developer calculators, smart contract security tools, x402 / MCP utilities, and royalty-free studio audio packs. Zero cookies, zero logins, zero trackers.
 
-## Interactive Tools (1072 Live)
+## Interactive Tools (1073 Live)
 | Tool | Category | Live Link |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -1003,6 +1003,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 | **AI Agent Skill Marketplace SEO Audit Generator** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/ai-agent-skill-marketplace-seo-audit-generator.html) |
 | **AI Agent Skill Marketplace Revenue Estimator** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/ai-agent-skill-marketplace-revenue-estimator.html) |
 | **AI Agent Side-Hustle Revenue Pathway Mapper (Quiz Flow)** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/ai-agent-side-hustle-revenue-pathway-mapper.html) |
+| **AI Agent 搜索 API 对比器** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/ai-agent-search-api-compare.html) |
 | **AI Agent Sandbox Resource Estimator - Size Your Agent Fleet** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/ai-agent-sandbox-estimator.html) |
 | **AI Agent Revenue Model Picker & Monetization Simulator** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/ai-agent-revenue-model-picker.html) |
 | **AI Agent Revenue Case Study Extractor & Monetization Model Analyzer** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/ai-agent-revenue-case-study-extractor.html) |

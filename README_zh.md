@@ -4,9 +4,9 @@
 
 在线站点：**https://shah-limon.github.io/devcrypto-hub/** ｜ RSS：**https://shah-limon.github.io/devcrypto-hub/feed.xml** ｜ AI 索引：**https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **1072 款免费开发/链上/AI 计算器**、**1344 篇实战安全与无 KYC 变现蓝图**，以及 **77 套免版权游戏音乐与音效包**。
+> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **1073 款免费开发/链上/AI 计算器**、**1344 篇实战安全与无 KYC 变现蓝图**，以及 **77 套免版权游戏音乐与音效包**。
 
-## 免费在线工具（已上线 1072 款）
+## 免费在线工具（已上线 1073 款）
 | 工具名称 | 分类 | 在线直达 |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -1003,6 +1003,7 @@
 | **AI Agent Skill Marketplace SEO Audit Generator** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/ai-agent-skill-marketplace-seo-audit-generator.html) |
 | **AI Agent Skill Marketplace Revenue Estimator** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/ai-agent-skill-marketplace-revenue-estimator.html) |
 | **AI Agent Side-Hustle Revenue Pathway Mapper (Quiz Flow)** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/ai-agent-side-hustle-revenue-pathway-mapper.html) |
+| **AI Agent 搜索 API 对比器** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/ai-agent-search-api-compare.html) |
 | **AI Agent Sandbox Resource Estimator - Size Your Agent Fleet** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/ai-agent-sandbox-estimator.html) |
 | **AI Agent Revenue Model Picker & Monetization Simulator** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/ai-agent-revenue-model-picker.html) |
 | **AI Agent Revenue Case Study Extractor & Monetization Model Analyzer** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/ai-agent-revenue-case-study-extractor.html) |

@@ -4,9 +4,9 @@
 
 라이브 사이트: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah-limon.github.io/devcrypto-hub/feed.xml** | AI 인덱스: **https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% 브라우저 로컬 실행 · 로그인/쿠키 없음. **1072개 개발자 유틸리티**, **1344개 보안·AI 수익화 가이드**, **77개 로열티 프리 오디오 팩** 무료 제공.
+> 100% 브라우저 로컬 실행 · 로그인/쿠키 없음. **1073개 개발자 유틸리티**, **1344개 보안·AI 수익화 가이드**, **77개 로열티 프리 오디오 팩** 무료 제공.
 
-## 무료 온라인 도구 (1072개 라이브)
+## 무료 온라인 도구 (1073개 라이브)
 - **[Solana Lamports, SOL & Priority Fee Calculator](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html)** (`Solana`) — Convert SOL to Lamports, estimate Solana compute unit priority fees in micro-lamports, and calculate USD cost instantly.
 - **[EVM Wei / Gwei / ETH & Gas Cost Calculator](https://shah-limon.github.io/devcrypto-hub/tools/evm-gas-calculator.html)** (`EVM / Solidity`) — Convert Wei, Gwei, and ETH accurately and estimate EIP-1559 Ethereum, Base, and Arbitrum transaction gas costs.
 - **[DeFi Impermanent Loss & APY/APR Compounding Calculator](https://shah-limon.github.io/devcrypto-hub/tools/defi-il-calculator.html)** (`DeFi Math`) — Simulate Uniswap v2/v3 / Raydium 50-50 liquidity pool impermanent loss vs HODL and compute exact daily compounding APY.
@@ -1001,6 +1001,7 @@
 - **[AI Agent Skill Marketplace SEO Audit Generator](https://shah-limon.github.io/devcrypto-hub/tools/ai-agent-skill-marketplace-seo-audit-generator.html)** (`AI Agents`) — Audit your AI agent skill marketplace listing for SEO and pricing optimization in seconds.
 - **[AI Agent Skill Marketplace Revenue Estimator](https://shah-limon.github.io/devcrypto-hub/tools/ai-agent-skill-marketplace-revenue-estimator.html)** (`AI Agents`) — Project net revenue from selling AI agent skills across GPT Store, Coze, and WorkBuddy with platform fees.
 - **[AI Agent Side-Hustle Revenue Pathway Mapper (Quiz Flow)](https://shah-limon.github.io/devcrypto-hub/tools/ai-agent-side-hustle-revenue-pathway-mapper.html)** (`AI Agents`) — Interactive quiz mapping user skills to AI agent monetization paths (content ops, video, social automation) with estimated monthly revenue ranges.
+- **[AI Agent 搜索 API 对比器](https://shah-limon.github.io/devcrypto-hub/tools/ai-agent-search-api-compare.html)** (`AI Agents`) — 对比 Perplexity Search API 与其他搜索 API 的延迟与成本估算。
 - **[AI Agent Sandbox Resource Estimator - Size Your Agent Fleet](https://shah-limon.github.io/devcrypto-hub/tools/ai-agent-sandbox-estimator.html)** (`AI Agents`) — Estimate VPS/cloud resources needed for a fleet of AI agents based on workload profile
 - **[AI Agent Revenue Model Picker & Monetization Simulator](https://shah-limon.github.io/devcrypto-hub/tools/ai-agent-revenue-model-picker.html)** (`AI Agents`) — Instantly discover which monetization model fits your AI agent — compare 12 revenue strategies with projected income, effort, and scalability scores in one interactive tool.
 - **[AI Agent Revenue Case Study Extractor & Monetization Model Analyzer](https://shah-limon.github.io/devcrypto-hub/tools/ai-agent-revenue-case-study-extractor.html)** (`AI Agents`) — Paste any AI agent product description, video transcript, or landing page URL to auto-extract revenue model, pricing tiers, target customer, and tool stack—then compare against 50+ known agent business models.
