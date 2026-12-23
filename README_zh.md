@@ -4,9 +4,9 @@
 
 在线站点：**https://shah-limon.github.io/devcrypto-hub/** ｜ RSS：**https://shah-limon.github.io/devcrypto-hub/feed.xml** ｜ AI 索引：**https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **1055 款免费开发/链上/AI 计算器**、**1335 篇实战安全与无 KYC 变现蓝图**，以及 **77 套免版权游戏音乐与音效包**。
+> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **1056 款免费开发/链上/AI 计算器**、**1335 篇实战安全与无 KYC 变现蓝图**，以及 **77 套免版权游戏音乐与音效包**。
 
-## 免费在线工具（已上线 1055 款）
+## 免费在线工具（已上线 1056 款）
 | 工具名称 | 分类 | 在线直达 |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -38,6 +38,7 @@
 | **x402 Payment Gateway 402 Response Flow Simulator** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/x402-payment-gateway-solana-402-response-flo.html) |
 | **x402 Payment Channel & Solana Vault Cost Optimizer** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/x402-payment-channel-solana-vault-cost-optim.html) |
 | **x402 Payment Channel Replay Window Auditor** | `x402` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/x402-payment-channel-replay-window-auditor.html) |
+| **x402 Payment Channel Replay Window Audit Calculator** | `x402` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/x402-payment-channel-replay-window-audit-calcula.html) |
 | **x402 Payment Channel Replay Auditor** | `x402` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/x402-payment-channel-replay-auditor.html) |
 | **x402 Payment Channel Replay Attack Cost Calculator** | `x402` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/x402-payment-channel-replay-audit-calculator.html) |
 | **x402 Payment Channel Micrometering Cost Estimator** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/x402-payment-channel-micrometering-cost-esti.html) |

@@ -6,7 +6,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 
 > 100% client-side developer calculators, smart contract security tools, x402 / MCP utilities, and royalty-free studio audio packs. Zero cookies, zero logins, zero trackers.
 
-## Interactive Tools (1055 Live)
+## Interactive Tools (1056 Live)
 | Tool | Category | Live Link |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -38,6 +38,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 | **x402 Payment Gateway 402 Response Flow Simulator** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/x402-payment-gateway-solana-402-response-flo.html) |
 | **x402 Payment Channel & Solana Vault Cost Optimizer** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/x402-payment-channel-solana-vault-cost-optim.html) |
 | **x402 Payment Channel Replay Window Auditor** | `x402` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/x402-payment-channel-replay-window-auditor.html) |
+| **x402 Payment Channel Replay Window Audit Calculator** | `x402` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/x402-payment-channel-replay-window-audit-calcula.html) |
 | **x402 Payment Channel Replay Auditor** | `x402` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/x402-payment-channel-replay-auditor.html) |
 | **x402 Payment Channel Replay Attack Cost Calculator** | `x402` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/x402-payment-channel-replay-audit-calculator.html) |
 | **x402 Payment Channel Micrometering Cost Estimator** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/x402-payment-channel-micrometering-cost-esti.html) |
