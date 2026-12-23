@@ -4,9 +4,9 @@
 
 在线站点：**https://shah-limon.github.io/devcrypto-hub/** ｜ RSS：**https://shah-limon.github.io/devcrypto-hub/feed.xml** ｜ AI 索引：**https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **1002 款免费开发/链上/AI 计算器**、**1282 篇实战安全与无 KYC 变现蓝图**，以及 **77 套免版权游戏音乐与音效包**。
+> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **1003 款免费开发/链上/AI 计算器**、**1282 篇实战安全与无 KYC 变现蓝图**，以及 **77 套免版权游戏音乐与音效包**。
 
-## 免费在线工具（已上线 1002 款）
+## 免费在线工具（已上线 1003 款）
 | 工具名称 | 分类 | 在线直达 |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -373,6 +373,7 @@
 | **Perpetual Funding Rate PnL Calculator & APR Equivalent Tool** | `DeFi` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/perp-funding-rate-pnl-accumulation-calculato.html) |
 | **Perpetual Funding Rate Carry Trade APY/APR Calculator** | `DeFi` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/perp-funding-rate-carry-trade-calculator-apy.html) |
 | **Perpetual Funding Rate PnL Calculator & Liquidation Distance Estimator** | `DeFi` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/perp-funding-rate-calculator-liquidation-dis.html) |
+| **Permit2 Claim Readiness Checker for Zero-KYC Bounties** | `Security` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/permit2-claim-readiness-checker.html) |
 | **Zero-Backend PDF Invoice Generator for Web3 Projects** | `DevTools` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/pdf-invoice-generator.html) |
 | **PCB/DC Online Compiler** | `DevTools` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/pcbdc-online-compiler.html) |
 | **OTLP Trace Viewer — 本地AI Agent调用链可视化** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/otlp-trace-viewer.html) |

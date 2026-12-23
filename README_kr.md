@@ -4,9 +4,9 @@
 
 라이브 사이트: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah-limon.github.io/devcrypto-hub/feed.xml** | AI 인덱스: **https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% 브라우저 로컬 실행 · 로그인/쿠키 없음. **1002개 개발자 유틸리티**, **1282개 보안·AI 수익화 가이드**, **77개 로열티 프리 오디오 팩** 무료 제공.
+> 100% 브라우저 로컬 실행 · 로그인/쿠키 없음. **1003개 개발자 유틸리티**, **1282개 보안·AI 수익화 가이드**, **77개 로열티 프리 오디오 팩** 무료 제공.
 
-## 무료 온라인 도구 (1002개 라이브)
+## 무료 온라인 도구 (1003개 라이브)
 - **[Solana Lamports, SOL & Priority Fee Calculator](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html)** (`Solana`) — Convert SOL to Lamports, estimate Solana compute unit priority fees in micro-lamports, and calculate USD cost instantly.
 - **[EVM Wei / Gwei / ETH & Gas Cost Calculator](https://shah-limon.github.io/devcrypto-hub/tools/evm-gas-calculator.html)** (`EVM / Solidity`) — Convert Wei, Gwei, and ETH accurately and estimate EIP-1559 Ethereum, Base, and Arbitrum transaction gas costs.
 - **[DeFi Impermanent Loss & APY/APR Compounding Calculator](https://shah-limon.github.io/devcrypto-hub/tools/defi-il-calculator.html)** (`DeFi Math`) — Simulate Uniswap v2/v3 / Raydium 50-50 liquidity pool impermanent loss vs HODL and compute exact daily compounding APY.
@@ -371,6 +371,7 @@
 - **[Perpetual Funding Rate PnL Calculator & APR Equivalent Tool](https://shah-limon.github.io/devcrypto-hub/tools/perp-funding-rate-pnl-accumulation-calculato.html)** (`DeFi`) — Calculate cumulative funding rate payments, breakeven holding duration, and annualized funding APR for any perpetual futures position to optimize yield strategies on GMX, Hyperliquid, and dYdX.
 - **[Perpetual Funding Rate Carry Trade APY/APR Calculator](https://shah-limon.github.io/devcrypto-hub/tools/perp-funding-rate-carry-trade-calculator-apy.html)** (`DeFi`) — Calculate funding rate carry trade profitability, annualized APY/APR, and breakeven holding period across perpetual DEX pairs with compounding simulation.
 - **[Perpetual Funding Rate PnL Calculator & Liquidation Distance Estimator](https://shah-limon.github.io/devcrypto-hub/tools/perp-funding-rate-calculator-liquidation-dis.html)** (`DeFi`) — Calculate cumulative perp funding rate payments, breakeven holding duration, and liquidation distance with cross-margin or isolated-margin logic directly in your browser.
+- **[Permit2 Claim Readiness Checker for Zero-KYC Bounties](https://shah-limon.github.io/devcrypto-hub/tools/permit2-claim-readiness-checker.html)** (`Security`) — Check whether a GitHub bounty issue has an explicit USD price, unassigned status, and a zero-KYC Permit2/on-chain claim path before submitting a PR.
 - **[Zero-Backend PDF Invoice Generator for Web3 Projects](https://shah-limon.github.io/devcrypto-hub/tools/pdf-invoice-generator.html)** (`DevTools`) — Client-side single-binary PDF generator for crypto project invoices and reports inspired by Ratpress architecture
 - **[PCB/DC Online Compiler](https://shah-limon.github.io/devcrypto-hub/tools/pcbdc-online-compiler.html)** (`DevTools`) — Client-side Python-to-KiCad PCB compiler with automatic placement and routing.
 - **[OTLP Trace Viewer — 本地AI Agent调用链可视化](https://shah-limon.github.io/devcrypto-hub/tools/otlp-trace-viewer.html)** (`AI Agents`) — Paste OTLP JSON trace data, render as interactive timeline waterfall in browser with no backend
