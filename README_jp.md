@@ -4,9 +4,9 @@
 
 ライブサイト: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah-limon.github.io/devcrypto-hub/feed.xml** | AIインデックス: **https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% ブラウザ完結・登録不要・Cookieゼロ。**919 個の開発者ツール**、**1234 本のセキュリティ・AI収益化ガイド**、**77 セットのロイヤリティフリー音源**を無料公開中。
+> 100% ブラウザ完結・登録不要・Cookieゼロ。**920 個の開発者ツール**、**1234 本のセキュリティ・AI収益化ガイド**、**77 セットのロイヤリティフリー音源**を無料公開中。
 
-## インタラクティブツール一覧 (919)
+## インタラクティブツール一覧 (920)
 - **[Solana Lamports, SOL & Priority Fee Calculator](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html)** (`Solana`) — Convert SOL to Lamports, estimate Solana compute unit priority fees in micro-lamports, and calculate USD cost instantly.
 - **[EVM Wei / Gwei / ETH & Gas Cost Calculator](https://shah-limon.github.io/devcrypto-hub/tools/evm-gas-calculator.html)** (`EVM / Solidity`) — Convert Wei, Gwei, and ETH accurately and estimate EIP-1559 Ethereum, Base, and Arbitrum transaction gas costs.
 - **[DeFi Impermanent Loss & APY/APR Compounding Calculator](https://shah-limon.github.io/devcrypto-hub/tools/defi-il-calculator.html)** (`DeFi Math`) — Simulate Uniswap v2/v3 / Raydium 50-50 liquidity pool impermanent loss vs HODL and compute exact daily compounding APY.
@@ -823,6 +823,7 @@
 - **[AI Token Counter - Count GPT/Claude Tokens Free](https://shah-limon.github.io/devcrypto-hub/tools/ai-token-counter.html)** (`AI Agents`) — Client-side token counter for OpenAI/Anthropic models with cost estimation
 - **[AI Text Compressor - 智能文本压缩工具](https://shah-limon.github.io/devcrypto-hub/tools/ai-text-compressor.html)** (`AI Agents`) — 客户端AI压缩文本，减少token消耗
 - **[AI Subscription Refund Risk & Arbitrage Calculator](https://shah-limon.github.io/devcrypto-hub/tools/ai-subscription-refund-risk-calculator.html)** (`AI Agents`) — Calculate refund risk exposure and arbitrage savings across AI subscription plans before you commit annual prepayments.
+- **[AI Subscription Refund Arbitrage Calculator](https://shah-limon.github.io/devcrypto-hub/tools/ai-subscription-refund-arbitrage-calculator.html)** (`AI Agents`) — Calculate expected profit from buying discounted AI subscriptions and claiming refunds when terms change, with no-KYC arbitrage scenarios.
 - **[AI Skill Supply-Chain Auditor & Malicious Config Scanner](https://shah-limon.github.io/devcrypto-hub/tools/ai-skill-supply-chain-auditor.html)** (`AI Agents`) — Scan your local AI skill folders and agent config files for poisoned skills, fake installs, and malicious CLAUDE.md/AGENTS.md/.cursorrules payloads.
 - **[AI Skill Pack Marketplace Pricing & Revenue Calculator](https://shah-limon.github.io/devcrypto-hub/tools/ai-skill-pack-marketplace-pricing-calculator.html)** (`AI Agents`) — Calculate optimal pricing, break-even units, and net revenue for selling AI agent skill packs on marketplaces like Gumroad, Lemon Squeezy, or self-hosted Stripe.
 - **[AI Search Free-Tier Quota Arbitrage Calculator](https://shah-limon.github.io/devcrypto-hub/tools/ai-search-free-tier-quota-arbitrage-calculator.html)** (`AI Agents`) — Calculate how much profit you can extract from free AI search and scraping API tiers by reselling quota to paying developers.
