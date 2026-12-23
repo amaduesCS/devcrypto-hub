@@ -4,9 +4,9 @@
 
 在线站点：**https://shah-limon.github.io/devcrypto-hub/** ｜ RSS：**https://shah-limon.github.io/devcrypto-hub/feed.xml** ｜ AI 索引：**https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **1076 款免费开发/链上/AI 计算器**、**1349 篇实战安全与无 KYC 变现蓝图**，以及 **77 套免版权游戏音乐与音效包**。
+> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **1077 款免费开发/链上/AI 计算器**、**1349 篇实战安全与无 KYC 变现蓝图**，以及 **77 套免版权游戏音乐与音效包**。
 
-## 免费在线工具（已上线 1076 款）
+## 免费在线工具（已上线 1077 款）
 | 工具名称 | 分类 | 在线直达 |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -993,6 +993,7 @@
 | **AI Certification Subsidy Eligibility Calculator & Grant Matcher** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/ai-certification-subsidy-eligibility-calculator.html) |
 | **AI App Store Listing SEO Optimizer & Keyword Generator** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/ai-app-store-listing-seo-optimizer.html) |
 | **AI API Relay Credit Arbitrage & Free-Tier Stacking Calculator** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/ai-api-relay-credit-arbitrage-calculator.html) |
+| **AI API Free-Tier Credit Stack Comparator & Arbitrage Calculator** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/ai-api-free-tier-credit-stack-comparator.html) |
 | **AI API Cost Calculator** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/ai-api-cost-calculator.html) |
 | **AI Agent Anomaly Detector - Deterministic Output Validator** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/ai-anomaly-detector.html) |
 | **AI Agent Token Cost Per User Journey Mapper & Optimizer** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/ai-agent-token-cost-per-user-journey-mapper.html) |
