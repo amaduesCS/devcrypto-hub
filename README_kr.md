@@ -4,9 +4,9 @@
 
 라이브 사이트: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah-limon.github.io/devcrypto-hub/feed.xml** | AI 인덱스: **https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% 브라우저 로컬 실행 · 로그인/쿠키 없음. **993개 개발자 유틸리티**, **1277개 보안·AI 수익화 가이드**, **77개 로열티 프리 오디오 팩** 무료 제공.
+> 100% 브라우저 로컬 실행 · 로그인/쿠키 없음. **994개 개발자 유틸리티**, **1277개 보안·AI 수익화 가이드**, **77개 로열티 프리 오디오 팩** 무료 제공.
 
-## 무료 온라인 도구 (993개 라이브)
+## 무료 온라인 도구 (994개 라이브)
 - **[Solana Lamports, SOL & Priority Fee Calculator](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html)** (`Solana`) — Convert SOL to Lamports, estimate Solana compute unit priority fees in micro-lamports, and calculate USD cost instantly.
 - **[EVM Wei / Gwei / ETH & Gas Cost Calculator](https://shah-limon.github.io/devcrypto-hub/tools/evm-gas-calculator.html)** (`EVM / Solidity`) — Convert Wei, Gwei, and ETH accurately and estimate EIP-1559 Ethereum, Base, and Arbitrum transaction gas costs.
 - **[DeFi Impermanent Loss & APY/APR Compounding Calculator](https://shah-limon.github.io/devcrypto-hub/tools/defi-il-calculator.html)** (`DeFi Math`) — Simulate Uniswap v2/v3 / Raydium 50-50 liquidity pool impermanent loss vs HODL and compute exact daily compounding APY.
@@ -809,6 +809,7 @@
 - **[Douyin Mini-Station Interactive Game Template Generator](https://shah-limon.github.io/devcrypto-hub/tools/douyin-mini-station-game-template-generator.html)** (`AI Agents`) — Generate compliant interactive mini-game templates for Douyin Mini-Station with one click, ready for submission and monetization.
 - **[Free Domain Tier Comparator](https://shah-limon.github.io/devcrypto-hub/tools/domain-free-tier-compare.html)** (`DevTools`) — 对比各平台免费域名(FreeDNS/DNSHE/JSORG等)的限制、TTL、Cloudflare兼容性
 - **[Docker Container Health Quick-Check Dashboard](https://shah-limon.github.io/devcrypto-hub/tools/docker-health-dashboard.html)** (`DevTools`) — Paste docker ps output to instantly highlight unhealthy/restarting containers with color-coded status
+- **[Docker Command Cheatsheet](https://shah-limon.github.io/devcrypto-hub/tools/docker-command-cheatsheet.html)** (`DevTools`) — Client-side tool to quickly look up common Docker commands and flags.
 - **[Free DNS Redirect Checker - Verify DNS-only Redirects](https://shah-limon.github.io/devcrypto-hub/tools/dns-redirect-checker.html)** (`DevTools`) — Check if a domain uses pure DNS redirect vs server-side redirect, validate FreeDNS subdomain setup
 - **[Distilled TTS Cost-Per-Character Benchmark](https://shah-limon.github.io/devcrypto-hub/tools/distilled-tts-cost-per-character-benchmark.html)** (`AI Agents`) — Compare monthly TTS costs across OpenAI, ElevenLabs, Kokoro, and Azure by character volume and latency tradeoffs.
 - **[Dependency Diff Viewer – AI-ready package changelog](https://shah-limon.github.io/devcrypto-hub/tools/dep-diff-viewer.html)** (`DevTools`) — Client-side tool that fetches two versions of any npm/PyPI package and renders a structured diff summary for AI agents
