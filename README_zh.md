@@ -4,9 +4,9 @@
 
 在线站点：**https://shah-limon.github.io/devcrypto-hub/** ｜ RSS：**https://shah-limon.github.io/devcrypto-hub/feed.xml** ｜ AI 索引：**https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **1051 款免费开发/链上/AI 计算器**、**1332 篇实战安全与无 KYC 变现蓝图**，以及 **77 套免版权游戏音乐与音效包**。
+> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **1052 款免费开发/链上/AI 计算器**、**1332 篇实战安全与无 KYC 变现蓝图**，以及 **77 套免版权游戏音乐与音效包**。
 
-## 免费在线工具（已上线 1051 款）
+## 免费在线工具（已上线 1052 款）
 | 工具名称 | 分类 | 在线直达 |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -558,6 +558,7 @@
 | **Mac Key Remapper (Web)** | `DevTools` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/mac-key-remapper.html) |
 | **SEO-friendly Tool Title (e.g. MCP Server Config Generator & Validator)** | `AI Agents|Solana|EVM|DeFi|DevTools|x402` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/lowercase-hyphen-tool-slug.html) |
 | **Lockfree Programming Mental Model Visualizer** | `DevTools` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/lockfree-visualizer.html) |
+| **LocalLeaf Clone: PDF/Resume/Image Tools** | `DevTools` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/localleaf-clone.html) |
 | **Local LLM VRAM & KV Cache Budget Calculator** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/local-llm-vram-kv-cache-quantization-memory-.html) |
 | **Local LLM Quantization ROI Calculator** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/local-llm-quantization-roi-calculator.html) |
 | **Local LLM MCP Server Stdio Frame & stderr Buffer Deadlock Auditor** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/local-llm-mcp-server-jsonrpc-stdio-frame-std.html) |
