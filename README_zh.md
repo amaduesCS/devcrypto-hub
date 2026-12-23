@@ -4,9 +4,9 @@
 
 在线站点：**https://shah-limon.github.io/devcrypto-hub/** ｜ RSS：**https://shah-limon.github.io/devcrypto-hub/feed.xml** ｜ AI 索引：**https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **926 款免费开发/链上/AI 计算器**、**1238 篇实战安全与无 KYC 变现蓝图**，以及 **77 套免版权游戏音乐与音效包**。
+> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **928 款免费开发/链上/AI 计算器**、**1238 篇实战安全与无 KYC 变现蓝图**，以及 **77 套免版权游戏音乐与音效包**。
 
-## 免费在线工具（已上线 926 款）
+## 免费在线工具（已上线 928 款）
 | 工具名称 | 分类 | 在线直达 |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -86,6 +86,7 @@
 | **x402 AI Agent Payment Budget & Runway Calculator** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/x402-ai-agent-payment-budget-burn-rate-runwa.html) |
 | **x402 402 Payment-Required Header Validator** | `DevTools` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/x402-402-payment-required-response-header-va.html) |
 | **x402 HTTP 402 Payment Header & WWW-Authenticate Negotiation Auditor** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/x402-402-payment-required-header-www-authent.html) |
+| **x402 402 Payment-Required Header Builder & Validator** | `x402` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/x402-402-payment-required-header-builder.html) |
 | **Webpage to Structured JSON Extractor for AI Agents** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/webpage-to-structured-json-agent-extractor.html) |
 | **WebGPU Linux Terminal Demo - Browser VM Playground** | `DevTools` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/webgpu-linux-terminal.html) |
 | **VPS Spec Value Comparator - Price per Performance** | `DevTools` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/vps-spec-compare.html) |
@@ -709,6 +710,7 @@
 | **ERC-7540 Async Vault Gas Cost & Fee-on-Transfer Safety Auditor** | `DeFi` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/erc7540-async-vault-gas-cost-auditor.html) |
 | **ERC-4626 Vault Yield Comparison Calculator — Compare APY After Fees Across Multiple Vaults** | `DeFi` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/erc4626-vault-yield-comparison-calculator.html) |
 | **ERC-4626 Vault Cost Basis & Tax Lot Profit Calculator** | `DeFi` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/erc4626-vault-shares-cost-basis-tax-lot-prof.html) |
+| **ERC4626 Vault Share-Price Manipulation Simulator** | `DeFi` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/erc4626-vault-share-price-manipulation-simulator.html) |
 | **ERC-4626 Vault Share Price Dilution Attack Simulator** | `DeFi` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/erc4626-vault-share-price-dilution-attack-si.html) |
 | **ERC-4626 Vault Fee Impact & Net APY Simulator** | `DeFi` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/erc4626-vault-fee-impact-simulator.html) |
 | **ERC-4626 Vault Fee Drag Calculator — Compare Net APY After All Fees** | `DeFi` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/erc4626-vault-fee-drag-calculator.html) |
