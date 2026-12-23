@@ -4,9 +4,9 @@
 
 라이브 사이트: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah-limon.github.io/devcrypto-hub/feed.xml** | AI 인덱스: **https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% 브라우저 로컬 실행 · 로그인/쿠키 없음. **1127개 개발자 유틸리티**, **1417개 보안·AI 수익화 가이드**, **77개 로열티 프리 오디오 팩** 무료 제공.
+> 100% 브라우저 로컬 실행 · 로그인/쿠키 없음. **1128개 개발자 유틸리티**, **1417개 보안·AI 수익화 가이드**, **77개 로열티 프리 오디오 팩** 무료 제공.
 
-## 무료 온라인 도구 (1127개 라이브)
+## 무료 온라인 도구 (1128개 라이브)
 - **[Solana Lamports, SOL & Priority Fee Calculator](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html)** (`Solana`) — Convert SOL to Lamports, estimate Solana compute unit priority fees in micro-lamports, and calculate USD cost instantly.
 - **[EVM Wei / Gwei / ETH & Gas Cost Calculator](https://shah-limon.github.io/devcrypto-hub/tools/evm-gas-calculator.html)** (`EVM / Solidity`) — Convert Wei, Gwei, and ETH accurately and estimate EIP-1559 Ethereum, Base, and Arbitrum transaction gas costs.
 - **[DeFi Impermanent Loss & APY/APR Compounding Calculator](https://shah-limon.github.io/devcrypto-hub/tools/defi-il-calculator.html)** (`DeFi Math`) — Simulate Uniswap v2/v3 / Raydium 50-50 liquidity pool impermanent loss vs HODL and compute exact daily compounding APY.
@@ -608,6 +608,7 @@
 - **[LLM API Cost Calculator – Compare GPT-4o, Claude, Gemini Monthly Spend](https://shah-limon.github.io/devcrypto-hub/tools/llm-api-cost-calc.html)** (`AI Agents`) — Client-side calculator that estimates monthly LLM API costs across providers based on token volume and model selection
 - **[LiteCa VRAM Compression Savings Calculator](https://shah-limon.github.io/devcrypto-hub/tools/liteca-vram-compression-savings-calculator.html)** (`AI Agents`) — Calculate VRAM savings and speedup from LiteCa feature-cache compression for local AI video models like MiniMax-H3, FLUX, and Wan2.1.
 - **[Liquid Glass CSS效果生成器](https://shah-limon.github.io/devcrypto-hub/tools/liquid-glass-generator.html)** (`DevTools`) — 输入参数实时生成Apple风格毛玻璃CSS代码
+- **[Lightpanda PandaScript Token Savings & Automation ROI Calculator](https://shah-limon.github.io/devcrypto-hub/tools/lightpanda-pandascript-token-savings-calculator.html)** (`AI Agents`) — Calculate how much AI token cost and time you save by converting repetitive browser automation into Lightpanda PandaScript workflows.
 - **[Lightpanda vs Chrome AI Agent Scraping Cost & Memory Calculator](https://shah-limon.github.io/devcrypto-hub/tools/lightpanda-agent-scraping-cost-calculator.html)** (`AI Agents`) — Calculate time, memory, and cloud cost savings when switching AI agent web scraping from Chrome to Lightpanda.
 - **[Open Source License Change Tracker - Detect MITNC to MIT Reverts](https://shah-limon.github.io/devcrypto-hub/tools/license-change-tracker.html)** (`DevTools`) — Client-side tool that scans GitHub/npm package.json history to detect license reverts (MITNC→MIT).
 - **[L2 Shutdown Deadline & Fund Withdrawal Checklist](https://shah-limon.github.io/devcrypto-hub/tools/l2-winddown-checker.html)** (`EVM`) — Input an L2 name to see shutdown status, bridge deposit deadline, and step-by-step withdrawal checklist

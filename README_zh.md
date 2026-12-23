@@ -4,9 +4,9 @@
 
 在线站点：**https://shah-limon.github.io/devcrypto-hub/** ｜ RSS：**https://shah-limon.github.io/devcrypto-hub/feed.xml** ｜ AI 索引：**https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **1127 款免费开发/链上/AI 计算器**、**1417 篇实战安全与无 KYC 变现蓝图**，以及 **77 套免版权游戏音乐与音效包**。
+> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **1128 款免费开发/链上/AI 计算器**、**1417 篇实战安全与无 KYC 变现蓝图**，以及 **77 套免版权游戏音乐与音效包**。
 
-## 免费在线工具（已上线 1127 款）
+## 免费在线工具（已上线 1128 款）
 | 工具名称 | 分类 | 在线直达 |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -610,6 +610,7 @@
 | **LLM API Cost Calculator – Compare GPT-4o, Claude, Gemini Monthly Spend** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/llm-api-cost-calc.html) |
 | **LiteCa VRAM Compression Savings Calculator** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/liteca-vram-compression-savings-calculator.html) |
 | **Liquid Glass CSS效果生成器** | `DevTools` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/liquid-glass-generator.html) |
+| **Lightpanda PandaScript Token Savings & Automation ROI Calculator** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/lightpanda-pandascript-token-savings-calculator.html) |
 | **Lightpanda vs Chrome AI Agent Scraping Cost & Memory Calculator** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/lightpanda-agent-scraping-cost-calculator.html) |
 | **Open Source License Change Tracker - Detect MITNC to MIT Reverts** | `DevTools` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/license-change-tracker.html) |
 | **L2 Shutdown Deadline & Fund Withdrawal Checklist** | `EVM` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/l2-winddown-checker.html) |
