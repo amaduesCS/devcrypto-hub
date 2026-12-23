@@ -6,7 +6,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 
 > 100% client-side developer calculators, smart contract security tools, x402 / MCP utilities, and royalty-free studio audio packs. Zero cookies, zero logins, zero trackers.
 
-## Interactive Tools (1025 Live)
+## Interactive Tools (1026 Live)
 | Tool | Category | Live Link |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -329,6 +329,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 | **Semiconductor Supply Chain Explorer** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/semiconductor-supply-map.html) |
 | **Self-Hosted Web Scraping Cost Calculator & Proxy ROI Estimator** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/self-hosted-scraping-cost-calculator.html) |
 | **Self-Hosted Collaboration TCO Calculator** | `Security` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/self-hosted-collaboration-tco-calculator.html) |
+| **Privacy-First Secret Santa Generator** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/secret-santa-generator.html) |
 | **Safe Bash Validator - AI Agent命令安全检测** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/safe-bash-validator.html) |
 | **Robots.txt Generator & Validator** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/robots-txt-generator.html) |
 | **Regex to TypeScript/Zod Runtime Validator Generator** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/regex-to-typescript-zod-runtime-type-validat.html) |
