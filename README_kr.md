@@ -4,9 +4,9 @@
 
 라이브 사이트: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah-limon.github.io/devcrypto-hub/feed.xml** | AI 인덱스: **https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% 브라우저 로컬 실행 · 로그인/쿠키 없음. **936개 개발자 유틸리티**, **1243개 보안·AI 수익화 가이드**, **77개 로열티 프리 오디오 팩** 무료 제공.
+> 100% 브라우저 로컬 실행 · 로그인/쿠키 없음. **937개 개발자 유틸리티**, **1243개 보안·AI 수익화 가이드**, **77개 로열티 프리 오디오 팩** 무료 제공.
 
-## 무료 온라인 도구 (936개 라이브)
+## 무료 온라인 도구 (937개 라이브)
 - **[Solana Lamports, SOL & Priority Fee Calculator](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html)** (`Solana`) — Convert SOL to Lamports, estimate Solana compute unit priority fees in micro-lamports, and calculate USD cost instantly.
 - **[EVM Wei / Gwei / ETH & Gas Cost Calculator](https://shah-limon.github.io/devcrypto-hub/tools/evm-gas-calculator.html)** (`EVM / Solidity`) — Convert Wei, Gwei, and ETH accurately and estimate EIP-1559 Ethereum, Base, and Arbitrum transaction gas costs.
 - **[DeFi Impermanent Loss & APY/APR Compounding Calculator](https://shah-limon.github.io/devcrypto-hub/tools/defi-il-calculator.html)** (`DeFi Math`) — Simulate Uniswap v2/v3 / Raydium 50-50 liquidity pool impermanent loss vs HODL and compute exact daily compounding APY.
@@ -545,6 +545,7 @@
 - **[GPU Mining vs AI Rental Revenue Calculator (Per Card Model)](https://shah-limon.github.io/devcrypto-hub/tools/gpu-mine-vs-rent-revenue-calculator.html)** (`DevTools`) — Calculate whether your GPU earns more mining crypto or renting to AI workloads—compare daily/monthly revenue for RTX 4070 Ti SUPER, 4080, 4090, 5090 with real-time electricity and coin prices.
 - **[GPU Mine vs Rent Arbitrage Calculator](https://shah-limon.github.io/devcrypto-hub/tools/gpu-mine-vs-rent-arbitrage-calculator.html)** (`DeFi`) — Compare GPU mining revenue vs AI compute rental revenue per card model, factoring electricity and rental rates.
 - **[Google AI Pro Student Perk Arbitrage Calculator](https://shah-limon.github.io/devcrypto-hub/tools/google-ai-pro-student-perk-arbitrage-calculator.html)** (`AI Agents`) — Calculate potential savings and ROI from regional Google AI Pro student discounts and arbitrage opportunities.
+- **[Google AI Pro Refund Risk & Perk Stack Calculator](https://shah-limon.github.io/devcrypto-hub/tools/google-ai-pro-refund-risk-calculator.html)** (`AI Agents`) — Calculate your net Google AI Pro value after refunds, stacked perks, and regional pricing—free client-side tool.
 - **[Google Workspace Account Risk Score - Check Ban Probability](https://shah-limon.github.io/devcrypto-hub/tools/google-account-risk-checker.html)** (`DevTools`) — Score your Google account ban risk based on region, payment method, usage patterns, and student verification status
 - **[GitHub Bounty Regression Test Checklist Generator](https://shah-limon.github.io/devcrypto-hub/tools/github-bounty-regression-test-checklist-generato.html)** (`AI Agents`) — Generate the exact regression test checklist a maintainer will demand before merging your bounty PR, based on issue labels and changed files.
 - **[GitHub Bounty Qualifier Scorer — Is This Issue Actually Funded?](https://shah-limon.github.io/devcrypto-hub/tools/github-bounty-qualifier-scorer.html)** (`AI Agents`) — Paste any GitHub issue URL and get an instant qualification score: is it funded, unassigned, from an active repo, and what's the estimated payout range based on label patterns and maintainer history.

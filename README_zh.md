@@ -4,9 +4,9 @@
 
 在线站点：**https://shah-limon.github.io/devcrypto-hub/** ｜ RSS：**https://shah-limon.github.io/devcrypto-hub/feed.xml** ｜ AI 索引：**https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **936 款免费开发/链上/AI 计算器**、**1243 篇实战安全与无 KYC 变现蓝图**，以及 **77 套免版权游戏音乐与音效包**。
+> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **937 款免费开发/链上/AI 计算器**、**1243 篇实战安全与无 KYC 变现蓝图**，以及 **77 套免版权游戏音乐与音效包**。
 
-## 免费在线工具（已上线 936 款）
+## 免费在线工具（已上线 937 款）
 | 工具名称 | 分类 | 在线直达 |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -547,6 +547,7 @@
 | **GPU Mining vs AI Rental Revenue Calculator (Per Card Model)** | `DevTools` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/gpu-mine-vs-rent-revenue-calculator.html) |
 | **GPU Mine vs Rent Arbitrage Calculator** | `DeFi` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/gpu-mine-vs-rent-arbitrage-calculator.html) |
 | **Google AI Pro Student Perk Arbitrage Calculator** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/google-ai-pro-student-perk-arbitrage-calculator.html) |
+| **Google AI Pro Refund Risk & Perk Stack Calculator** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/google-ai-pro-refund-risk-calculator.html) |
 | **Google Workspace Account Risk Score - Check Ban Probability** | `DevTools` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/google-account-risk-checker.html) |
 | **GitHub Bounty Regression Test Checklist Generator** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/github-bounty-regression-test-checklist-generato.html) |
 | **GitHub Bounty Qualifier Scorer — Is This Issue Actually Funded?** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/github-bounty-qualifier-scorer.html) |
