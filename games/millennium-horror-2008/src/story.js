@@ -240,7 +240,7 @@ export const QQ_REPLIES = [
    第 2 章：《2009 校内网相册 · 404号自习室》(2009-05-14 01:42)
    ========================================================================== */
 
-export const AFDIAN_URL = 'https://afdian.com/a/aiefficiencylab';
+export const AFDIAN_URL = 'https://afdian.com/item/b7df8b6efec711f1826852540083324c';
 
 /**
  * Offline checksum verifier for Chapter 2 unlock codes.
