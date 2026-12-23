@@ -4,9 +4,9 @@
 
 라이브 사이트: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah-limon.github.io/devcrypto-hub/feed.xml** | AI 인덱스: **https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% 브라우저 로컬 실행 · 로그인/쿠키 없음. **1081개 개발자 유틸리티**, **1353개 보안·AI 수익화 가이드**, **77개 로열티 프리 오디오 팩** 무료 제공.
+> 100% 브라우저 로컬 실행 · 로그인/쿠키 없음. **1082개 개발자 유틸리티**, **1353개 보안·AI 수익화 가이드**, **77개 로열티 프리 오디오 팩** 무료 제공.
 
-## 무료 온라인 도구 (1081개 라이브)
+## 무료 온라인 도구 (1082개 라이브)
 - **[Solana Lamports, SOL & Priority Fee Calculator](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html)** (`Solana`) — Convert SOL to Lamports, estimate Solana compute unit priority fees in micro-lamports, and calculate USD cost instantly.
 - **[EVM Wei / Gwei / ETH & Gas Cost Calculator](https://shah-limon.github.io/devcrypto-hub/tools/evm-gas-calculator.html)** (`EVM / Solidity`) — Convert Wei, Gwei, and ETH accurately and estimate EIP-1559 Ethereum, Base, and Arbitrum transaction gas costs.
 - **[DeFi Impermanent Loss & APY/APR Compounding Calculator](https://shah-limon.github.io/devcrypto-hub/tools/defi-il-calculator.html)** (`DeFi Math`) — Simulate Uniswap v2/v3 / Raydium 50-50 liquidity pool impermanent loss vs HODL and compute exact daily compounding APY.
@@ -907,6 +907,7 @@
 - **[Claude Quota Tracker](https://shah-limon.github.io/devcrypto-hub/tools/claude-quota-tracker.html)** (`AI Agents`) — Track Claude API usage and reset times client-side to avoid overage.
 - **[Claude API Quota & Cost Calculator](https://shah-limon.github.io/devcrypto-hub/tools/claude-quota-calculator.html)** (`AI Agents`) — 计算Claude Pro/Max用户月度token配额、重置卡价值及升级ROI
 - **[Claude Prompt Language Checker](https://shah-limon.github.io/devcrypto-hub/tools/claude-prompt-language-checker.html)** (`AI Agents`) — Detects non-English characters in prompts to avoid Claude degradation.
+- **[Claude Max Voucher Eligibility & Stacking Calculator](https://shah-limon.github.io/devcrypto-hub/tools/claude-max-voucher-eligibility-calculator.html)** (`AI Agents`) — Calculate your eligibility for free Claude Max vouchers from training courses and estimate stacked savings across multiple accounts.
 - **[Claude Pro KYC Risk Checker](https://shah-limon.github.io/devcrypto-hub/tools/claude-kyc-risk-checker.html)** (`AI Agents`) — Assess likelihood of KYC when subscribing to Claude Pro via gift cards.
 - **[Claude Code Wrapped - Year in Review Generator](https://shah-limon.github.io/devcrypto-hub/tools/claude-code-wrapped.html)** (`DevTools`) — Paste your Claude Code session logs and get a visual year-in-review card with stats, top commands, and shareable image
 - **[Claude Code Multi-Window Quota Calculator](https://shah-limon.github.io/devcrypto-hub/tools/claude-code-quota-calculator.html)** (`AI Agents`) — 计算多窗口并行时的最优任务分配策略

@@ -6,7 +6,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 
 > 100% client-side developer calculators, smart contract security tools, x402 / MCP utilities, and royalty-free studio audio packs. Zero cookies, zero logins, zero trackers.
 
-## Interactive Tools (1081 Live)
+## Interactive Tools (1082 Live)
 | Tool | Category | Live Link |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -909,6 +909,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 | **Claude Quota Tracker** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/claude-quota-tracker.html) |
 | **Claude API Quota & Cost Calculator** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/claude-quota-calculator.html) |
 | **Claude Prompt Language Checker** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/claude-prompt-language-checker.html) |
+| **Claude Max Voucher Eligibility & Stacking Calculator** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/claude-max-voucher-eligibility-calculator.html) |
 | **Claude Pro KYC Risk Checker** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/claude-kyc-risk-checker.html) |
 | **Claude Code Wrapped - Year in Review Generator** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/claude-code-wrapped.html) |
 | **Claude Code Multi-Window Quota Calculator** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/claude-code-quota-calculator.html) |
