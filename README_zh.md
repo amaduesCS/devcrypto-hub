@@ -4,9 +4,9 @@
 
 在线站点：**https://shah-limon.github.io/devcrypto-hub/** ｜ RSS：**https://shah-limon.github.io/devcrypto-hub/feed.xml** ｜ AI 索引：**https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **1132 款免费开发/链上/AI 计算器**、**1422 篇实战安全与无 KYC 变现蓝图**，以及 **77 套免版权游戏音乐与音效包**。
+> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **1133 款免费开发/链上/AI 计算器**、**1422 篇实战安全与无 KYC 变现蓝图**，以及 **77 套免版权游戏音乐与音效包**。
 
-## 免费在线工具（已上线 1132 款）
+## 免费在线工具（已上线 1133 款）
 | 工具名称 | 分类 | 在线直达 |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -1010,6 +1010,7 @@
 | **AI Model Price Comparator** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/ai-model-price-comparator.html) |
 | **AI Model Fingerprint Checker** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/ai-model-fingerprint-checker.html) |
 | **AI Model Cost-per-Task Comparator & Budget Planner** | `DevTools` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/ai-model-cost-per-task-comparator.html) |
+| **AI Model Cost vs Intelligence 3D Chart** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/ai-model-cost-frontier-3d.html) |
 | **AI Model Cost Calculator - Compare GPT/Claude/Gemini API Pricing** | `DevTools` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/ai-model-cost-compare.html) |
 | **AI模型能力对比测试工具** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/ai-model-compare.html) |
 | **AI Guardrail False-Decline Revenue Loss Calculator** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/ai-guardrail-false-decline-revenue-loss-calculat.html) |
