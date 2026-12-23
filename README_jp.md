@@ -4,9 +4,9 @@
 
 ライブサイト: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah-limon.github.io/devcrypto-hub/feed.xml** | AIインデックス: **https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% ブラウザ完結・登録不要・Cookieゼロ。**1014 個の開発者ツール**、**1296 本のセキュリティ・AI収益化ガイド**、**77 セットのロイヤリティフリー音源**を無料公開中。
+> 100% ブラウザ完結・登録不要・Cookieゼロ。**1015 個の開発者ツール**、**1296 本のセキュリティ・AI収益化ガイド**、**77 セットのロイヤリティフリー音源**を無料公開中。
 
-## インタラクティブツール一覧 (1014)
+## インタラクティブツール一覧 (1015)
 - **[Solana Lamports, SOL & Priority Fee Calculator](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html)** (`Solana`) — Convert SOL to Lamports, estimate Solana compute unit priority fees in micro-lamports, and calculate USD cost instantly.
 - **[EVM Wei / Gwei / ETH & Gas Cost Calculator](https://shah-limon.github.io/devcrypto-hub/tools/evm-gas-calculator.html)** (`EVM / Solidity`) — Convert Wei, Gwei, and ETH accurately and estimate EIP-1559 Ethereum, Base, and Arbitrum transaction gas costs.
 - **[DeFi Impermanent Loss & APY/APR Compounding Calculator](https://shah-limon.github.io/devcrypto-hub/tools/defi-il-calculator.html)** (`DeFi Math`) — Simulate Uniswap v2/v3 / Raydium 50-50 liquidity pool impermanent loss vs HODL and compute exact daily compounding APY.
@@ -898,6 +898,7 @@
 - **[AI Subscription Cost Calculator - GPT Pro vs Claude vs Gemini](https://shah-limon.github.io/devcrypto-hub/tools/ai-subscription-cost-calculator.html)** (`AI Agents`) — Calculate true monthly AI subscription cost and find cheapest GPT Pro/Claude/Gemini channel.
 - **[AI Skill Supply-Chain Auditor & Malicious Config Scanner](https://shah-limon.github.io/devcrypto-hub/tools/ai-skill-supply-chain-auditor.html)** (`AI Agents`) — Scan your local AI skill folders and agent config files for poisoned skills, fake installs, and malicious CLAUDE.md/AGENTS.md/.cursorrules payloads.
 - **[AI Skill Pack Marketplace Pricing & Revenue Calculator](https://shah-limon.github.io/devcrypto-hub/tools/ai-skill-pack-marketplace-pricing-calculator.html)** (`AI Agents`) — Calculate optimal pricing, break-even units, and net revenue for selling AI agent skill packs on marketplaces like Gumroad, Lemon Squeezy, or self-hosted Stripe.
+- **[AI Skill Marketplace Payout & Fee Calculator](https://shah-limon.github.io/devcrypto-hub/tools/ai-skill-marketplace-payout-calculator.html)** (`AI Agents`) — Calculate your net earnings from selling AI skills on marketplaces like Workbuddy, including fees, taxes, and revenue share.
 - **[AI Skill Marketplace Listing Optimizer & Pricing Calculator](https://shah-limon.github.io/devcrypto-hub/tools/ai-skill-marketplace-listing-optimizer.html)** (`AI Agents`) — Optimize your AI skill marketplace listings with SEO-friendly titles, descriptions, and competitive pricing based on real-time demand.
 - **[AI Skill Marketplace Fee & Payout Comparator](https://shah-limon.github.io/devcrypto-hub/tools/ai-skill-marketplace-fee-comparator.html)** (`AI Agents`) — Compare fees, payout times, and net revenue across no-KYC marketplaces for selling AI skills and agent packages.
 - **[AI Skill Marketplace Fee Comparator & Profit Calculator](https://shah-limon.github.io/devcrypto-hub/tools/ai-skill-marketplace-fee-comparator-v2.html)** (`AI Agents`) — Compare fees and net profits across AI skill marketplaces like WorkBuddy, Gumroad, and Lemon Squeezy to maximize your earnings.
