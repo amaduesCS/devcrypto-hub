@@ -6,7 +6,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 
 > 100% client-side developer calculators, smart contract security tools, x402 / MCP utilities, and royalty-free studio audio packs. Zero cookies, zero logins, zero trackers.
 
-## Interactive Tools (1155 Live)
+## Interactive Tools (1156 Live)
 | Tool | Category | Live Link |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -893,6 +893,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 | **Free DNS Redirect Checker - Verify DNS-only Redirects** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/dns-redirect-checker.html) |
 | **Distilled TTS Cost-Per-Character Benchmark** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/distilled-tts-cost-per-character-benchmark.html) |
 | **DGX Spark Disk Savings Calculator for Local LLM Deployment** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/dgx-spark-disk-savings-calculator.html) |
+| **Devin & Grok Build Free Trial Stack Calculator** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/devin-grok-free-trial-stack-calculator.html) |
 | **Dependency Diff Viewer – AI-ready package changelog** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/dep-diff-viewer.html) |
 | **Quantum Readiness Checker** | `Security` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/defillama-quantum-readiness-checker.html) |
 | **Token Vesting Cliff & Linear Unlock Schedule Calculator** | `DeFi` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/defi-token-vesting-cliff-schedule-calculator.html) |

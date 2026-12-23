@@ -4,9 +4,9 @@
 
 ライブサイト: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah-limon.github.io/devcrypto-hub/feed.xml** | AIインデックス: **https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% ブラウザ完結・登録不要・Cookieゼロ。**1155 個の開発者ツール**、**1444 本のセキュリティ・AI収益化ガイド**、**77 セットのロイヤリティフリー音源**を無料公開中。
+> 100% ブラウザ完結・登録不要・Cookieゼロ。**1156 個の開発者ツール**、**1444 本のセキュリティ・AI収益化ガイド**、**77 セットのロイヤリティフリー音源**を無料公開中。
 
-## インタラクティブツール一覧 (1155)
+## インタラクティブツール一覧 (1156)
 - **[Solana Lamports, SOL & Priority Fee Calculator](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html)** (`Solana`) — Convert SOL to Lamports, estimate Solana compute unit priority fees in micro-lamports, and calculate USD cost instantly.
 - **[EVM Wei / Gwei / ETH & Gas Cost Calculator](https://shah-limon.github.io/devcrypto-hub/tools/evm-gas-calculator.html)** (`EVM / Solidity`) — Convert Wei, Gwei, and ETH accurately and estimate EIP-1559 Ethereum, Base, and Arbitrum transaction gas costs.
 - **[DeFi Impermanent Loss & APY/APR Compounding Calculator](https://shah-limon.github.io/devcrypto-hub/tools/defi-il-calculator.html)** (`DeFi Math`) — Simulate Uniswap v2/v3 / Raydium 50-50 liquidity pool impermanent loss vs HODL and compute exact daily compounding APY.
@@ -891,6 +891,7 @@
 - **[Free DNS Redirect Checker - Verify DNS-only Redirects](https://shah-limon.github.io/devcrypto-hub/tools/dns-redirect-checker.html)** (`DevTools`) — Check if a domain uses pure DNS redirect vs server-side redirect, validate FreeDNS subdomain setup
 - **[Distilled TTS Cost-Per-Character Benchmark](https://shah-limon.github.io/devcrypto-hub/tools/distilled-tts-cost-per-character-benchmark.html)** (`AI Agents`) — Compare monthly TTS costs across OpenAI, ElevenLabs, Kokoro, and Azure by character volume and latency tradeoffs.
 - **[DGX Spark Disk Savings Calculator for Local LLM Deployment](https://shah-limon.github.io/devcrypto-hub/tools/dgx-spark-disk-savings-calculator.html)** (`DevTools`) — Calculate disk space saved by enabling PREPARED_ONLY=1 on DGX Spark nodes for DeepSeek V4.1 Flash deployment.
+- **[Devin & Grok Build Free Trial Stack Calculator](https://shah-limon.github.io/devcrypto-hub/tools/devin-grok-free-trial-stack-calculator.html)** (`AI Agents`) — Calculate combined free-trial value, token limits, and arbitrage profit from stacking Devin Max and Grok Build offers for AI coding agent gigs.
 - **[Dependency Diff Viewer – AI-ready package changelog](https://shah-limon.github.io/devcrypto-hub/tools/dep-diff-viewer.html)** (`DevTools`) — Client-side tool that fetches two versions of any npm/PyPI package and renders a structured diff summary for AI agents
 - **[Quantum Readiness Checker](https://shah-limon.github.io/devcrypto-hub/tools/defillama-quantum-readiness-checker.html)** (`Security`) — Check chain quantum readiness status using DefiLlama data via MCP.
 - **[Token Vesting Cliff & Linear Unlock Schedule Calculator](https://shah-limon.github.io/devcrypto-hub/tools/defi-token-vesting-cliff-schedule-calculator.html)** (`DeFi`) — Calculate token vesting schedules with cliff periods, linear unlocks, and TGE allocations to visualize and quantify emission timelines for DeFi tokenomics.
