@@ -6,7 +6,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 
 > 100% client-side developer calculators, smart contract security tools, x402 / MCP utilities, and royalty-free studio audio packs. Zero cookies, zero logins, zero trackers.
 
-## Interactive Tools (917 Live)
+## Interactive Tools (918 Live)
 | Tool | Category | Live Link |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -758,6 +758,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 | **DraftBlind 盲选体育求解器** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/draftblind-solver.html) |
 | **Douyin Mini-Station Interactive Game Template Generator** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/douyin-mini-station-game-template-generator.html) |
 | **Free Domain Tier Comparator** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/domain-free-tier-compare.html) |
+| **Docker Container Health Quick-Check Dashboard** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/docker-health-dashboard.html) |
 | **Free DNS Redirect Checker - Verify DNS-only Redirects** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/dns-redirect-checker.html) |
 | **Distilled TTS Cost-Per-Character Benchmark** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/distilled-tts-cost-per-character-benchmark.html) |
 | **Dependency Diff Viewer – AI-ready package changelog** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/dep-diff-viewer.html) |
