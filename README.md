@@ -6,7 +6,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 
 > 100% client-side developer calculators, smart contract security tools, x402 / MCP utilities, and royalty-free studio audio packs. Zero cookies, zero logins, zero trackers.
 
-## Interactive Tools (1100 Live)
+## Interactive Tools (1101 Live)
 | Tool | Category | Live Link |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -583,6 +583,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 | **LLM Token Cost Estimator - 估算AI API调用成本** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/llm-token-cost-estimator.html) |
 | **LLM Token Cost Comparator - Compare API Pricing** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/llm-token-cost-compare.html) |
 | **LLM API Token Budget Planner - Estimate Monthly AI Costs** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/llm-token-budget.html) |
+| **LLM RL Sandbox** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/llm-rl-sandbox.html) |
 | **LLM中转站掺水检测器 - 输入API响应批量检测模型一致性** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/llm-relay-watermark-detector.html) |
 | **LLM Subscription Region Risk Checker** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/llm-region-risk-checker.html) |
 | **Multi-LLM Free Quota Optimizer** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/llm-quota-optimizer.html) |

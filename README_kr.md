@@ -4,9 +4,9 @@
 
 라이브 사이트: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah-limon.github.io/devcrypto-hub/feed.xml** | AI 인덱스: **https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% 브라우저 로컬 실행 · 로그인/쿠키 없음. **1100개 개발자 유틸리티**, **1374개 보안·AI 수익화 가이드**, **77개 로열티 프리 오디오 팩** 무료 제공.
+> 100% 브라우저 로컬 실행 · 로그인/쿠키 없음. **1101개 개발자 유틸리티**, **1374개 보안·AI 수익화 가이드**, **77개 로열티 프리 오디오 팩** 무료 제공.
 
-## 무료 온라인 도구 (1100개 라이브)
+## 무료 온라인 도구 (1101개 라이브)
 - **[Solana Lamports, SOL & Priority Fee Calculator](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html)** (`Solana`) — Convert SOL to Lamports, estimate Solana compute unit priority fees in micro-lamports, and calculate USD cost instantly.
 - **[EVM Wei / Gwei / ETH & Gas Cost Calculator](https://shah-limon.github.io/devcrypto-hub/tools/evm-gas-calculator.html)** (`EVM / Solidity`) — Convert Wei, Gwei, and ETH accurately and estimate EIP-1559 Ethereum, Base, and Arbitrum transaction gas costs.
 - **[DeFi Impermanent Loss & APY/APR Compounding Calculator](https://shah-limon.github.io/devcrypto-hub/tools/defi-il-calculator.html)** (`DeFi Math`) — Simulate Uniswap v2/v3 / Raydium 50-50 liquidity pool impermanent loss vs HODL and compute exact daily compounding APY.
@@ -581,6 +581,7 @@
 - **[LLM Token Cost Estimator - 估算AI API调用成本](https://shah-limon.github.io/devcrypto-hub/tools/llm-token-cost-estimator.html)** (`DevTools`) — 输入模型名+预估token量，实时计算各厂商API费用对比
 - **[LLM Token Cost Comparator - Compare API Pricing](https://shah-limon.github.io/devcrypto-hub/tools/llm-token-cost-compare.html)** (`AI Agents`) — Client-side tool to compare token costs across Claude/GPT/Gemini models for same prompt
 - **[LLM API Token Budget Planner - Estimate Monthly AI Costs](https://shah-limon.github.io/devcrypto-hub/tools/llm-token-budget.html)** (`AI Agents`) — Calculate monthly LLM API costs based on daily requests, avg tokens, and model pricing tiers
+- **[LLM RL Sandbox](https://shah-limon.github.io/devcrypto-hub/tools/llm-rl-sandbox.html)** (`AI Agents`) — Interactive client-side RL environment to train small LLMs.
 - **[LLM中转站掺水检测器 - 输入API响应批量检测模型一致性](https://shah-limon.github.io/devcrypto-hub/tools/llm-relay-watermark-detector.html)** (`AI Agents`) — 粘贴多组LLM API响应，客户端JS分析token分布/响应模式差异，判断是否被中转站掺入低质量模型
 - **[LLM Subscription Region Risk Checker](https://shah-limon.github.io/devcrypto-hub/tools/llm-region-risk-checker.html)** (`DevTools`) — Input a Google/OpenAI subscription region + payment method type, output risk score for regional cancellation based on known purge patterns
 - **[Multi-LLM Free Quota Optimizer](https://shah-limon.github.io/devcrypto-hub/tools/llm-quota-optimizer.html)** (`AI Agents`) — 追踪Anthropic/Kiro/Gemini等免费额度,自动分配任务到最优免费API
