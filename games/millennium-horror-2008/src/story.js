@@ -234,3 +234,300 @@ export const QQ_REPLIES = [
     ],
   },
 ];
+
+/* ==========================================================================
+   商业化第 2 章解锁系统（零服务器成本 · 离线校验码 + 爱发电即时兑换）
+   第 2 章：《2009 校内网相册 · 404号自习室》(2009-05-14 01:42)
+   ========================================================================== */
+
+export const AFDIAN_URL = 'https://afdian.com/a/aiefficiencylab';
+
+export const CH2_BUILTIN_CODES = new Set([
+  'LX2009-AFDIAN-01',
+  'LX2009-VIP-0314',
+  'TEST-CH2',
+]);
+
+/**
+ * Offline checksum verifier for Chapter 2 unlock codes.
+ * Accepts:
+ *  1) Any built-in code: LX2009-AFDIAN-01, LX2009-VIP-0314, TEST-CH2
+ *  2) Any future offline-minted code matching `LX2009-<4-8 ALNUM>-<2-DIGIT CHECKSUM>`
+ *     where checksum = ((sum(charCode(i) * (i + 7)) + 19) % 97), zero-padded to 2 digits.
+ */
+export function validateChapter2Code(raw) {
+  const code = String(raw || '').trim().toUpperCase();
+  if (!code) return { ok: false, normalized: '' };
+  if (CH2_BUILTIN_CODES.has(code)) return { ok: true, normalized: code };
+
+  const m = code.match(/^LX2009-([A-Z0-9]{4,8})-(\d{2})$/);
+  if (!m) return { ok: false, normalized: code };
+  const token = m[1];
+  const expected = Number(m[2]);
+  let sum = 19;
+  for (let i = 0; i < token.length; i++) {
+    sum += token.charCodeAt(i) * (i + 7);
+  }
+  return { ok: (sum % 97) === expected, normalized: code };
+}
+
+/* ==========================================================================
+   CHAPTER 2 CONTENT: 《2009 校内网相册 · 404号自习室》 (2009-05-14 01:42)
+   ========================================================================== */
+
+export const CH2_FILES = {
+  readme: {
+    id: 'readme',
+    name: '2009-05-14_值班备忘.txt',
+    content: `2009-05-14 宿舍备忘：
+1. 离去年 11 月零溪镇那件事已经过去半年了，我转来零溪大学读大一，以为一切都结束了。
+2. 昨晚全班 12 个人在旧教学楼【404号自习室】拍了毕业季留影，不知谁用已注销的账号传到了【校内网相册】。
+3. 打开 IE 浏览器进校内网相册看看，点一下【查看 EXIF 信息】和【查看源代码】，那张合影最右边的门缝里绝对不对劲！
+4. D 盘【404自习室档案】里多出了一个加密文件《点名册_13.enc》，密码是四位数字日期，应该藏在相册 EXIF 或 01:42 的自习室录音里。`,
+  },
+  trash_note: {
+    id: 'trash_note',
+    name: '已删除_宿管查寝登记_0514.txt',
+    content: `[旧教学楼 2009-05-14 凌晨保卫科巡楼抄录 — 宿管王叔]
+23:00  旧教学楼准时拉闸熄灯，四层 404 号自习室锁门确认空无一人。
+01:15  对面宿舍楼有学生举报 404 自习室灯还亮着，且靠窗第 13 号座位屏幕反光。
+01:42  我带手电筒开门检查：全屋 12 张课桌空荡荡，可最后一排靠门多摆了一张没编号的木凳。
+01:43  墙上黑板刚写满的粉笔字被人擦掉，只留下一串数字：0514。
+备注：监控拍到走廊尽头站着一个穿去年秋装的人，校内网照片却刚好在这分钟自动上传了。`,
+  },
+  locked_archive: {
+    id: 'locked_archive',
+    name: 'D:\\404自习室档案\\点名册_13.enc',
+    locked: true,
+    password: '0514',
+    content: `================ 零溪大学旧教学楼 404 自习室异常点名册 ================
+[档案编号] 2009-05-14 01:42:13 | 源节点：574120983 -> 404051413
+[登记班级] 09春夜读互助组（实际在册人数：12 人）
+----------------------------------------------------------------------
+01. 李航       02. 周晓敏     03. 赵宇       04. 孙晴
+05. 钱磊       06. 郑婷       07. 吴凯       08. 冯雪
+09. 褚峰       10. 卫然       11. 蒋雯       12. 沈策
+----------------------------------------------------------------------
+[异常新增记录 #13]
+座位号：13（门口暗影位）
+状态：照片已写入 · 像素校对中
+关联身份：2008-11-21 极速网吧 17 号机幸存者【夜猫】
+[相册人脸核验密钥] XN-2009-0514-013
+※ 警告：回到 IE6【校内网相册】第 3 张损坏照片，输入核验密钥【XN-2009-0514-013】以还原第 13 张脸的真实像素！`,
+  },
+  cursed_txt: {
+    id: 'cursed_txt',
+    name: '第13个座位.txt',
+    autoTypeLines: [
+      '你数清楚了吗？',
+      '2009年5月14日 01:42，旧教学楼 404 号自习室。',
+      '全班明明只有 12 个人，为什么照片的 EXIF 识别出了 13 张脸？',
+      '你以为去年 11 月把端口封存了，就真的走出零溪镇了吗？',
+      '烫烫烫烫烫烫烫烫烫烫烫烫烫烫',
+      '锟斤拷锟斤拷锟斤拷 EXIF_ERR_0514',
+      '放大校内网相册第 3 张照片吧。',
+      '看看站在门口暗影里的第 13 个人——到底穿着谁的衣服。',
+    ],
+  },
+};
+
+export const CH2_XIAONEI_PHOTOS = [
+  {
+    id: 'class_group',
+    idx: 1,
+    title: '09毕业留影_全班12人.jpg',
+    src: 'assets/xiaonei-class-photo.jpg',
+    caption: '拍摄于旧教学楼 404 号自习室门口。全班一共 12 名同学到齐，没人注意到最右边漆黑门框里站着谁。',
+    exif: [
+      ['Camera Model', 'Canon PowerShot A590 IS (2009)'],
+      ['DateTimeOriginal', '2009:05:14 01:42:13'],
+      ['Exposure / ISO', '1/8 sec · f/2.6 · ISO-1600 (强闪光)'],
+      ['FaceCount_Detected', '13 （⚠ 警告：人工点名 12 人，检测到第 13 张异常人脸！）'],
+      ['GPS / Upload IP', '221.10.77.404（与 2008-11-18 零溪镇节点同网段）'],
+      ['UserComment (隐藏)', '0514 / 不要回头数第13个人 / 加密点名册密码: 0514'],
+    ],
+    comments: [
+      { user: '李航', time: '2009-05-14 01:12', text: '沙发！咱组不是一共就 12 个人吗？最右边黑门框里面是不是多站了一个人啊？谁瞎 P 图吓人呢？' },
+      { user: '林小雨 [该账号已于2008-11-18注销]', time: '2009-05-14 01:28', cursed: true, text: '别圈我。照片里站在门口的，不是我。' },
+      { user: '╰☆404自习室学姐', time: '2009-05-14 01:42', cursed: true, text: '再数一遍吧。当你数到第 13 个人的时候，他也在屏幕里数着你。' },
+    ],
+  },
+  {
+    id: 'room_404',
+    idx: 2,
+    title: '404自习室_0142.jpg',
+    src: 'assets/xiaonei-404-room.jpg',
+    caption: '23:00 拉闸熄灯后的 404 号自习室。最后一排第 13 号靠窗座位上，一台老式电脑屏幕却自己亮着。',
+    exif: [
+      ['Camera Model', 'Nokia N73 校园夜拍模式'],
+      ['DateTimeOriginal', '2009:05:14 01:42:00'],
+      ['LocationTag', '旧教学楼四层 404 号自习室 · 13 号座位'],
+      ['LightMeter', '0.1 lux（熄灯状态异常光源）'],
+      ['UserComment (隐藏)', '宿管王叔的查寝记录被删进了回收站；点名册密码是日期 0514'],
+    ],
+    comments: [
+      { user: '周晓敏', time: '2009-05-14 01:21', text: '天啊，404 不是昨晚 11 点就锁门了吗？那台亮着的电脑界面好像还是 XP 蓝天白云壁纸……' },
+      { user: '陈志 [已注销]', time: '2009-05-14 01:39', cursed: true, text: '去【回收站】和【千千静听】里听 01:42 的那段录音，千万别坐第 13 号位。' },
+    ],
+  },
+  {
+    id: 'corrupted_13',
+    idx: 3,
+    title: '胶片扫描_EXIF损坏_13.jpg',
+    src: 'assets/xiaonei-corrupted-13.jpg',
+    caption: '对合影最右侧门框区域放大 400% 后的损坏底片扫描。JPEG 像素块严重错位，需要【点名册_13.enc】中的人脸核验密钥才能还原。',
+    exif: [
+      ['FileStatus', 'CORRUPTED_JPEG_BLOCK (0x0514)'],
+      ['DateTimeOriginal', '2009:05:14 01:42:13'],
+      ['FaceMatch_Hash', '99.7% 匹配当前登录用户【夜猫】'],
+      ['RequiredKey', 'XN-2009-0514-013（请用密码 0514 解锁 D:\\404自习室档案\\点名册_13.enc 获取）'],
+    ],
+    comments: [
+      { user: '校内网系统提示', time: '2009-05-14 01:42', cursed: true, text: '该照片触发异常圈人请求：有人试图将【夜猫】标记为本相册第 13 位成员。' },
+    ],
+    isClimaxPhoto: true,
+  },
+];
+
+export const CH2_PAGES = {
+  xiaonei_album: {
+    url: 'http://photo.xiaonei.com/getalbum.do?id=4040514',
+    title: '校内网 - 《2009春 · 404号自习室夜拍与毕业留影》(3张)',
+    keywords: ['校内网', '校内', '人人网', '相册', '404', '404自习室', '0514', '毕业照', 'xiaonei'],
+    snippet: '校内网 xiaonei.com —— 陈志(已注销)的加密相册《404号自习室毕业留影》：全班12人合影中多出第13张无法删除的损坏人脸……',
+    sourceComment: `<!-- ============================================================
+     [校内网后台日志 2009-05-14 01:42:13]
+     上传者：陈志 (UID: 183920441 · 已于 2008-11-12 注销)
+     异常警报：FACE_COUNT = 13 (班级名册仅 12 人)
+     D:\\404自习室档案\\点名册_13.enc 解密密码：0514
+     解开后获取密钥 XN-2009-0514-013，切到第 3 张照片即可还原第 13 个人！
+     ============================================================ -->`,
+    onVisitClue: 'album',
+  },
+  campus_bbs: {
+    url: 'http://bbs.lingxi-u.edu.cn/thread-404-1-1.html',
+    title: '【校园灵异】旧教学楼404自习室半夜千万别拍照 - 零溪大学BBS (2009)',
+    keywords: ['校园BBS', 'bbs', '学姐', '点名册', '零溪大学', '教学楼'],
+    snippet: '零溪大学校园网论坛 2009-05-14 —— 谁建的那个校内网相册？404自习室明明只有12张桌子，昨晚01:42居然有人传了第13张脸……',
+    sourceComment: '<!-- 零溪大学BBS 2009-05-14 | 线索：请回到校内网相册查看照片 EXIF 信息，并使用密码 0514 解密点名册_13.enc -->',
+    render: () => `
+      <div class="tb-hdr" style="background:#e6eef8;border-color:#7aa0ce;"><b>零溪大学校园网 BBS · 午夜灌水区</b> <span>2009-05-14 01:42</span></div>
+      <div class="tb-title">【慎入】旧教学楼 404 自习室的校内网毕业照，有人数出 13 个人吗？</div>
+      <div class="tb-post">
+        <div class="tb-user"><b>夜读潜水员</b><br><span class="ip">楼主 · 00:58<br>宿舍网 10.14.4.*</span></div>
+        <div class="tb-body">刚在 <a href="#" data-page="xiaonei_album">校内网 404 相册</a> 刷到一张咱班今晚拍的毕业合影，我数了三遍：前排 6 个，后排 6 个，加起来 12 个。可最右边黑门框里明显站着第 13 个人！而且点开【查看 EXIF 信息】，里面写着 <b>FaceCount: 13</b>！！</div>
+      </div>
+      <div class="tb-post">
+        <div class="tb-user"><b>电子系老学长</b><br><span class="ip">2楼 · 01:19<br>IP: 221.10.77.*</span></div>
+        <div class="tb-body">卧槽别提 404 了！听说去年 11 月零溪镇 404 路末班车失踪的那批人里，有个叫 <a href="#" data-page="xiaonei_profile">林小雨</a> 的，她校内网账号早就注销了，刚才居然在那个相册底下留了言！</div>
+      </div>
+      <div class="tb-post">
+        <div class="tb-user"><b>╰☆404自习室学姐</b><br><span class="ip">3楼 · 01:42<br>IP: 127.0.0.1</span></div>
+        <div class="tb-body" style="color:#990000;font-weight:bold;">别猜了，第 13 个座位一直留给你。密码是今天日期 0514，解开你的点名册看看吧。</div>
+      </div>
+    `,
+    onVisitClue: 'bbs',
+  },
+  xiaonei_profile: {
+    url: 'http://xiaonei.com/profile.do?id=574120983',
+    title: '校内网 - 林小雨的个人主页 (账号已注销快照)',
+    keywords: ['林小雨', '574120983', '小雨', '注销'],
+    snippet: '该用户已于 2008-11-18 注销校内网账号，但最近一次访问足迹显示：2009-05-14 01:42 浏览了《404号自习室相册》。',
+    sourceComment: '<!-- 历史关联记录：2008-11-18 零溪镇404路 -> 2009-05-14 零溪大学404自习室 | 密码：0514 -->',
+    render: () => `
+      <div class="xn-topbar"><b>校内 xiaonei.com</b><span>历史归档快照 · 2009-05-14</span></div>
+      <div style="border:1px solid #cbd7e6;background:#f8fafd;padding:12px;margin-top:8px;">
+        <div style="font-size:15px;font-weight:bold;color:#005eac;margin-bottom:6px;">林小雨 <span style="font-size:11px;color:#b91c1c;">[账号已于 2008-11-18 注销]</span></div>
+        <div style="font-size:12px;color:#444;line-height:1.7;">
+          <b>最后状态 (2008-11-18 03:14)：</b> 雾好大，404 路怎么还没来。<br>
+          <b>异常系统足迹 (2009-05-14 01:42)：</b> 刚刚访问了 <a href="#" data-page="xiaonei_album">《404号自习室夜拍与毕业留影》</a>，并留下评论：“站在门口的，不是我。”<br>
+          <b>站内信残留：</b> “夜猫，404 从来不是公交车号，也不是教室门牌号。快去查看 <a href="#" data-page="xiaonei_album">校内网相册第 3 张照片</a>！”
+        </div>
+      </div>
+    `,
+    onVisitClue: 'bbs',
+  },
+};
+
+export const CH2_QQ_INITIAL_HISTORY = {
+  xiaoyu: [
+    { sender: '╰☆404自习室学姐', time: '01:36:14', text: '学弟，凌晨一点多还没睡呢？还在宿舍刷校内网？', isMe: false },
+    { sender: '夜猫', time: '01:37:08', text: '嗯，刚复习完准备睡了，学姐你怎么也还没休息', isMe: true },
+    { sender: '╰☆404自习室学姐', time: '01:38:52', text: '刚把 404 号自习室那张毕业留影传到【校内网相册】了。', isMe: false },
+    { sender: '╰☆404自习室学姐', time: '01:41:59', text: '你打开 IE 帮我数一数，照片里到底有几个人？我们班明明只有 12 个呀……', isMe: false },
+  ],
+  group: [
+    { sender: '李航', time: '01:20:09', text: '卧槽谁把昨晚 404 自习室的照片传校内网了？？', isMe: false },
+    { sender: '周晓敏', time: '01:25:43', text: '别点开看！最右边黑门框里站着第 13 个人，而且上传者显示【陈志(已注销)】！', isMe: false },
+    { sender: '李航', time: '01:33:12', text: '听说去查一下那张照片的【EXIF 信息】就能看到拍摄时间和隐藏备注……', isMe: false },
+  ],
+};
+
+export const CH2_QQ_REPLIES = [
+  {
+    stageReq: 0,
+    options: [
+      {
+        label: '等一下，学姐你头像也是灰色的……我这就去 IE 校内网相册看看',
+        replySequence: [
+          { delay: 800, text: '我一直坐在 404 最后一排，信号不太好，所以显示离线。' },
+          { delay: 2000, text: '打开 IE 浏览器直接进【校内网相册】吧，记得点一下【查看 EXIF 信息】哦。' },
+        ],
+      },
+      {
+        label: '404 号自习室？去年我听过这个数字……照片里真有第 13 个人吗？',
+        replySequence: [
+          { delay: 900, text: '嘘……别急着问。' },
+          { delay: 2100, text: '打开 IE 里的【校内网相册】自己数一数，从左到右，1、2、3……看看第 13 个站在哪。' },
+        ],
+      },
+    ],
+  },
+  {
+    stageReq: 1,
+    options: [
+      {
+        label: 'EXIF 里写着 FaceCount=13！而且林小雨的注销账号刚在底下留了言！！',
+        triggerCursed: true,
+        replySequence: [
+          { delay: 650, text: '烫烫烫烫烫烫烫烫烫烫烫烫', cursed: true },
+          { delay: 1550, text: '锟斤拷锟斤拷 EXIF_0514 · 12 + 1 = 13', cursed: true },
+          { delay: 2650, text: '你终于发现不对劲了。', cursed: true },
+          { delay: 3800, text: '去【回收站】看宿管王叔的查寝记录，再去【千千静听】听 01:42 的录音，然后解开 D 盘的《点名册_13.enc》吧。', cursed: true },
+        ],
+      },
+      {
+        label: '你根本不是我们学校的人！谁把 404 的照片传上去的？',
+        triggerCursed: true,
+        replySequence: [
+          { delay: 700, text: '錦贱縒閹鵑啾 锟斤拷锟斤拷', cursed: true },
+          { delay: 1800, text: '去年 11 月 21 号你在极速网吧 17 号机把门关上了，可照片早就拍好了。', cursed: true },
+          { delay: 3000, text: '密码是 0514，去【我的电脑】解锁《点名册_13.enc》看看第 13 行写的名字吧。', cursed: true },
+        ],
+      },
+    ],
+  },
+  {
+    stageReq: 2,
+    options: [
+      {
+        label: '点名册上第 13 个人写着我的名字……这不可能！',
+        triggerClimax: true,
+        replySequence: [
+          { delay: 700, text: '已经太迟了。', cursed: true },
+          { delay: 1800, text: '像素正在还原，桌面多出来的《第13个座位.txt》看一眼吧。', cursed: true },
+          { delay: 2900, text: '然后回校内网相册第 3 张照片输入核验密钥，看清第 13 张脸是谁。', cursed: true },
+        ],
+      },
+    ],
+  },
+];
+
+export const CH2_TAPE_LINES = [
+  '[00:01] （沙沙电流声……空荡教学楼走廊的滴水回音）',
+  '[00:04] ……2009年5月14日，凌晨一点四十二分，旧教学楼 404……',
+  '[00:08] （相机快门声“咔嚓”）“奇怪，怎么闪光灯照到了门框后面？”',
+  '[00:12] （低语数数声）“一、二、三……十一、十二……十三……”',
+  '[00:16] （刺耳高频杂音）“点名册密码……零、五、一、四……第 13 个人就是你……”',
+  '[00:20] （循环低鸣：滴—滴—校内网相册上传成功……）',
+];

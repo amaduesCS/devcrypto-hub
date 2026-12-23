@@ -148,11 +148,11 @@ class RetroAudio {
     this.currentTrack = -1;
   }
 
-  playTrack(trackIdx, onTapeSubtitle) {
+  playTrack(trackIdx, onTapeSubtitle, customTapeLines = null) {
     this.stopMusic();
     this.currentTrack = trackIdx;
     if (trackIdx === 0) {
-      // Melancholic 2008 late-night Mandopop-style music box loop
+      // Melancholic 2008/2009 late-night Mandopop-style music box loop
       const melody = [523.25, 659.25, 783.99, 659.25, 587.33, 659.25, 493.88, 392.0, 440.0, 523.25, 659.25, 587.33];
       let step = 0;
       const playNote = () => {
@@ -164,8 +164,8 @@ class RetroAudio {
       playNote();
       this.musicTimer = setInterval(playNote, 560);
     } else if (trackIdx === 1) {
-      // Cursed 2008-11-18 03:14 tape recording: static hiss + heartbeat + broken dial tone + whispered log lines
-      const lines = [
+      // Cursed tape recording: static hiss + heartbeat + broken dial tone + whispered log lines
+      const lines = customTapeLines || [
         '[00:01] （沙沙磁带底噪……老旧公交站风声）',
         '[00:04] ……滴……滴……2008年11月18日，凌晨三点十四分……',
         '[00:08] （急促脚步声）“404路末班车怎么停在这不动了？”',
