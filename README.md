@@ -6,7 +6,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 
 > 100% client-side developer calculators, smart contract security tools, x402 / MCP utilities, and royalty-free studio audio packs. Zero cookies, zero logins, zero trackers.
 
-## Interactive Tools (1039 Live)
+## Interactive Tools (1040 Live)
 | Tool | Category | Live Link |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -16,6 +16,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 | **Zero-Upload Dev Workbench: JSON, Base64, JWT & SHA-256** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/dev-workbench.html) |
 | **ZKsync BN254 Elliptic Curve Migration Checker — Verify Your Rollup Contracts** | `EVM` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/zksync-bn254-migration-checker.html) |
 | **x402 Paywall Revenue Simulator — Estimate Micro-Payment Income** | `x402` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/x402-paywall-revenue-simulator.html) |
+| **x402 Paywall Revenue Simulator — Pay-Per-Call API Income Calculator** | `x402` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/x402-paywall-revenue-simulator-live.html) |
 | **x402 Paywall Readiness Checker — Is Your Tool Actually Monetizable?** | `x402` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/x402-paywall-readiness-checker.html) |
 | **x402 Paywall Live Endpoint Checker — Verify 402 Payment Headers on Any AI Agent API** | `x402` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/x402-paywall-live-endpoint-checker.html) |
 | **x402 Paywall Click-to-Pay Auditor** | `x402` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/x402-paywall-click-to-pay-auditor.html) |

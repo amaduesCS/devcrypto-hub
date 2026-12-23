@@ -4,9 +4,9 @@
 
 在线站点：**https://shah-limon.github.io/devcrypto-hub/** ｜ RSS：**https://shah-limon.github.io/devcrypto-hub/feed.xml** ｜ AI 索引：**https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **1039 款免费开发/链上/AI 计算器**、**1320 篇实战安全与无 KYC 变现蓝图**，以及 **77 套免版权游戏音乐与音效包**。
+> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **1040 款免费开发/链上/AI 计算器**、**1320 篇实战安全与无 KYC 变现蓝图**，以及 **77 套免版权游戏音乐与音效包**。
 
-## 免费在线工具（已上线 1039 款）
+## 免费在线工具（已上线 1040 款）
 | 工具名称 | 分类 | 在线直达 |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -16,6 +16,7 @@
 | **Zero-Upload Dev Workbench: JSON, Base64, JWT & SHA-256** | `DevTools` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/dev-workbench.html) |
 | **ZKsync BN254 Elliptic Curve Migration Checker — Verify Your Rollup Contracts** | `EVM` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/zksync-bn254-migration-checker.html) |
 | **x402 Paywall Revenue Simulator — Estimate Micro-Payment Income** | `x402` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/x402-paywall-revenue-simulator.html) |
+| **x402 Paywall Revenue Simulator — Pay-Per-Call API Income Calculator** | `x402` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/x402-paywall-revenue-simulator-live.html) |
 | **x402 Paywall Readiness Checker — Is Your Tool Actually Monetizable?** | `x402` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/x402-paywall-readiness-checker.html) |
 | **x402 Paywall Live Endpoint Checker — Verify 402 Payment Headers on Any AI Agent API** | `x402` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/x402-paywall-live-endpoint-checker.html) |
 | **x402 Paywall Click-to-Pay Auditor** | `x402` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/x402-paywall-click-to-pay-auditor.html) |
