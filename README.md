@@ -6,7 +6,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 
 > 100% client-side developer calculators, smart contract security tools, x402 / MCP utilities, and royalty-free studio audio packs. Zero cookies, zero logins, zero trackers.
 
-## Interactive Tools (1138 Live)
+## Interactive Tools (1139 Live)
 | Tool | Category | Live Link |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -1117,6 +1117,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 | **AI Agent Fleet Cloud Cost Estimator – Calculate Monthly Coding Agent Infrastructure Spend** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/ai-agent-fleet-cloud-cost-estimator.html) |
 | **AI Agent Fleet Burn-Rate Forecaster & Cost Anomaly Detector** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/ai-agent-fleet-burn-rate-forecaster.html) |
 | **AI Agent Escalation Policy Generator & Safety Checklist** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/ai-agent-escalation-policy-generator.html) |
+| **AI Agent Escalation Policy Generator & Audit Pack Builder** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/ai-agent-escalation-policy-generator-v2.html) |
 | **AI Agent Decline Reason Classifier & Compliance Audit Exporter** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/ai-agent-decline-reason-classifier-auditor.html) |
 | **AI Agent Decline Proof Report Generator** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/ai-agent-decline-proof-report-generator.html) |
 | **AI Agent Decline Proof Export Pack Generator** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/ai-agent-decline-proof-export-pack-generator.html) |
