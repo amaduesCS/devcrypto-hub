@@ -6,7 +6,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 
 > 100% client-side developer calculators, smart contract security tools, x402 / MCP utilities, and royalty-free studio audio packs. Zero cookies, zero logins, zero trackers.
 
-## Interactive Tools (995 Live)
+## Interactive Tools (996 Live)
 | Tool | Category | Live Link |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -19,6 +19,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 | **x402 Paywall Readiness Checker — Is Your Tool Actually Monetizable?** | `x402` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/x402-paywall-readiness-checker.html) |
 | **x402 HTTP 402 Payment Requirements Parser & Cost Estimator** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/x402-payment-requirements-parser-cost-estima.html) |
 | **x402 Payment-Requirements Offer Negotiation Simulator** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/x402-payment-requirements-offer-negotiation-.html) |
+| **x402 Payment Required Header Validator** | `x402` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/x402-payment-required-header-validator.html) |
 | **X402 Payment Required Header Validator (Live)** | `x402` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/x402-payment-required-header-validator-live.html) |
 | **x402 402 Payment-Required Header Replay Checker** | `x402` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/x402-payment-required-header-replay-checker.html) |
 | **x402 HTTP 402 Payment Required Header Inspector & Debugger** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/x402-payment-required-header-inspector-debug.html) |
