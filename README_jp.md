@@ -4,9 +4,9 @@
 
 ライブサイト: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah-limon.github.io/devcrypto-hub/feed.xml** | AIインデックス: **https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% ブラウザ完結・登録不要・Cookieゼロ。**1015 個の開発者ツール**、**1296 本のセキュリティ・AI収益化ガイド**、**77 セットのロイヤリティフリー音源**を無料公開中。
+> 100% ブラウザ完結・登録不要・Cookieゼロ。**1016 個の開発者ツール**、**1296 本のセキュリティ・AI収益化ガイド**、**77 セットのロイヤリティフリー音源**を無料公開中。
 
-## インタラクティブツール一覧 (1015)
+## インタラクティブツール一覧 (1016)
 - **[Solana Lamports, SOL & Priority Fee Calculator](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html)** (`Solana`) — Convert SOL to Lamports, estimate Solana compute unit priority fees in micro-lamports, and calculate USD cost instantly.
 - **[EVM Wei / Gwei / ETH & Gas Cost Calculator](https://shah-limon.github.io/devcrypto-hub/tools/evm-gas-calculator.html)** (`EVM / Solidity`) — Convert Wei, Gwei, and ETH accurately and estimate EIP-1559 Ethereum, Base, and Arbitrum transaction gas costs.
 - **[DeFi Impermanent Loss & APY/APR Compounding Calculator](https://shah-limon.github.io/devcrypto-hub/tools/defi-il-calculator.html)** (`DeFi Math`) — Simulate Uniswap v2/v3 / Raydium 50-50 liquidity pool impermanent loss vs HODL and compute exact daily compounding APY.
@@ -15,6 +15,7 @@
 - **[ZKsync BN254 Elliptic Curve Migration Checker — Verify Your Rollup Contracts](https://shah-limon.github.io/devcrypto-hub/tools/zksync-bn254-migration-checker.html)** (`EVM`) — Instantly check if your ZK Rollup contracts depend on the vulnerable BN254 elliptic curve verifier and get migration steps to Airbender Prime — built from the Dec 22 2026 emergency security patch.
 - **[x402 Paywall Revenue Simulator — Estimate Micro-Payment Income](https://shah-limon.github.io/devcrypto-hub/tools/x402-paywall-revenue-simulator.html)** (`x402`) — Simulate monthly revenue from x402 pay-per-call APIs based on traffic, conversion rate, and price per call.
 - **[x402 Paywall Readiness Checker — Is Your Tool Actually Monetizable?](https://shah-limon.github.io/devcrypto-hub/tools/x402-paywall-readiness-checker.html)** (`x402`) — Paste any tool's HTTP response headers and get a pass/fail score on whether it correctly implements x402 402-Payment-Required negotiation, with a fix checklist.
+- **[x402 Paywall Click-to-Pay Auditor](https://shah-limon.github.io/devcrypto-hub/tools/x402-paywall-click-to-pay-auditor.html)** (`x402`) — Audit an x402 402-response flow for conversion leaks: missing WWW-Authenticate, non-idempotent retry, and unclear price display.
 - **[x402 HTTP 402 Payment Requirements Parser & Cost Estimator](https://shah-limon.github.io/devcrypto-hub/tools/x402-payment-requirements-parser-cost-estima.html)** (`AI Agents`) — Paste any HTTP 402 response body to decode x402 payment requirements, validate token/chain configs, and estimate total agent spending across multi-step API workflows.
 - **[x402 Payment-Requirements Offer Negotiation Simulator](https://shah-limon.github.io/devcrypto-hub/tools/x402-payment-requirements-offer-negotiation-.html)** (`AI Agents`) — Simulate x402 HTTP 402 payment-required offers against a buyer agent budget policy to detect overpricing, asset mismatches, and settlement-rail conflicts before an autonomous agent pays.
 - **[x402 Payment Required Header Validator](https://shah-limon.github.io/devcrypto-hub/tools/x402-payment-required-header-validator.html)** (`x402`) — Validate x402 HTTP 402 Payment Required headers for AI agent billing conformance and detect replay or nonce issues.
