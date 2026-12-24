@@ -4,9 +4,9 @@
 
 ライブサイト: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah-limon.github.io/devcrypto-hub/feed.xml** | AIインデックス: **https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% ブラウザ完結・登録不要・Cookieゼロ。**1194 個の開発者ツール**、**1481 本のセキュリティ・AI収益化ガイド**、**77 セットのロイヤリティフリー音源**を無料公開中。
+> 100% ブラウザ完結・登録不要・Cookieゼロ。**1195 個の開発者ツール**、**1481 本のセキュリティ・AI収益化ガイド**、**77 セットのロイヤリティフリー音源**を無料公開中。
 
-## インタラクティブツール一覧 (1194)
+## インタラクティブツール一覧 (1195)
 - **[Solana Lamports, SOL & Priority Fee Calculator](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html)** (`Solana`) — Convert SOL to Lamports, estimate Solana compute unit priority fees in micro-lamports, and calculate USD cost instantly.
 - **[EVM Wei / Gwei / ETH & Gas Cost Calculator](https://shah-limon.github.io/devcrypto-hub/tools/evm-gas-calculator.html)** (`EVM / Solidity`) — Convert Wei, Gwei, and ETH accurately and estimate EIP-1559 Ethereum, Base, and Arbitrum transaction gas costs.
 - **[DeFi Impermanent Loss & APY/APR Compounding Calculator](https://shah-limon.github.io/devcrypto-hub/tools/defi-il-calculator.html)** (`DeFi Math`) — Simulate Uniswap v2/v3 / Raydium 50-50 liquidity pool impermanent loss vs HODL and compute exact daily compounding APY.
@@ -645,6 +645,7 @@
 - **[Hyperliquid大额空单实时追踪器](https://shah-limon.github.io/devcrypto-hub/tools/hyperliquid-short-tracker.html)** (`DeFi`) — 可视化Hyperliquid上>$500K的空单仓位分布与建仓均价
 - **[HTML Digest Header Strip Validator — Verify no-transform & Content-Digest Compliance](https://shah-limon.github.io/devcrypto-hub/tools/html-digest-header-strip-validator.html)** (`Security`) — Paste HTTP response headers and HTML body to validate that no-transform Cache-Control is honored and modern digest headers (Digest, Content-Digest, Profile, Accept-CH) are correctly stripped during HTML rewriting — directly solves UbiquityOS issue #37
 - **[Hot Wallet Exposure Calculator - Paribu Hack Risk Checker](https://shah-limon.github.io/devcrypto-hub/tools/hot-wallet-exposure-calculator.html)** (`Security`) — Estimate hack loss exposure from hot vs cold wallet allocation after Paribu breach.
+- **[Hats Finance Vault Max Bounty Decay & EV Calculator](https://shah-limon.github.io/devcrypto-hub/tools/hats-finance-vault-max-bounty-decay-ev-calculato.html)** (`DeFi`) — Calculate first-1000-USDC Hats vault bounty EV decay by submissions, deadline and China-eligible payout rail.
 - **[Hats Finance Live Vault Audit EV & Time-Decay Ranker (No-KYC USDC)](https://shah-limon.github.io/devcrypto-hub/tools/hats-finance-vault-ev-decay-ranker-live.html)** (`Security`) — Rank live Hats Finance audit vaults by payout max, days remaining, and competitor submission density to find the highest expected-value no-KYC smart contract audit right now.
 - **[Guitar Tab Follower](https://shah-limon.github.io/devcrypto-hub/tools/guitar-tab-follower.html)** (`DevTools`) — Client-side guitar tab player that listens to your mic and scrolls tabs in real-time.
 - **[GrokBot LocalMCP Bridge Configurator](https://shah-limon.github.io/devcrypto-hub/tools/grokbot-localmcp-bridge.html)** (`DevTools`) — Generate webhook + localmcp bot registration config for GrokBot to Muse/local agents.

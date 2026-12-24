@@ -6,7 +6,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 
 > 100% client-side developer calculators, smart contract security tools, x402 / MCP utilities, and royalty-free studio audio packs. Zero cookies, zero logins, zero trackers.
 
-## Interactive Tools (1194 Live)
+## Interactive Tools (1195 Live)
 | Tool | Category | Live Link |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -647,6 +647,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 | **Hyperliquid大额空单实时追踪器** | `DeFi` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/hyperliquid-short-tracker.html) |
 | **HTML Digest Header Strip Validator — Verify no-transform & Content-Digest Compliance** | `Security` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/html-digest-header-strip-validator.html) |
 | **Hot Wallet Exposure Calculator - Paribu Hack Risk Checker** | `Security` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/hot-wallet-exposure-calculator.html) |
+| **Hats Finance Vault Max Bounty Decay & EV Calculator** | `DeFi` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/hats-finance-vault-max-bounty-decay-ev-calculato.html) |
 | **Hats Finance Live Vault Audit EV & Time-Decay Ranker (No-KYC USDC)** | `Security` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/hats-finance-vault-ev-decay-ranker-live.html) |
 | **Guitar Tab Follower** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/guitar-tab-follower.html) |
 | **GrokBot LocalMCP Bridge Configurator** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/grokbot-localmcp-bridge.html) |
