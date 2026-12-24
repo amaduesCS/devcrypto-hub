@@ -4,9 +4,9 @@
 
 在线站点：**https://shah-limon.github.io/devcrypto-hub/** ｜ RSS：**https://shah-limon.github.io/devcrypto-hub/feed.xml** ｜ AI 索引：**https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **1180 款免费开发/链上/AI 计算器**、**1473 篇实战安全与无 KYC 变现蓝图**，以及 **77 套免版权游戏音乐与音效包**。
+> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **1181 款免费开发/链上/AI 计算器**、**1473 篇实战安全与无 KYC 变现蓝图**，以及 **77 套免版权游戏音乐与音效包**。
 
-## 免费在线工具（已上线 1180 款）
+## 免费在线工具（已上线 1181 款）
 | 工具名称 | 分类 | 在线直达 |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -1016,6 +1016,7 @@
 | **AI Relay Daily Claim Stack Optimizer & Effective Cost Calculator** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/ai-relay-daily-claim-stack-optimizer-v5.html) |
 | **AI Relay Daily Claim Stack Optimizer & Arbitrage Calculator** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/ai-relay-daily-claim-stack-optimizer-v4.html) |
 | **AI Relay Daily Claim Stack Optimizer & Effective Token Cost Calculator** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/ai-relay-daily-claim-stack-optimizer-v3.html) |
+| **AI Relay Daily Claim Stack Optimizer v27** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/ai-relay-daily-claim-stack-optimizer-v27.html) |
 | **AI Relay Daily Claim Stack Optimizer & Effective Cost Calculator** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/ai-relay-daily-claim-stack-optimizer-v26.html) |
 | **AI Relay Daily Claim Stack Optimizer & Arbitrage Calculator** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/ai-relay-daily-claim-stack-optimizer-v25.html) |
 | **AI Relay Daily Claim Stack Optimizer & Arbitrage Calculator** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/ai-relay-daily-claim-stack-optimizer-v24.html) |
