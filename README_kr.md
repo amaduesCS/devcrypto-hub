@@ -4,9 +4,9 @@
 
 라이브 사이트: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah-limon.github.io/devcrypto-hub/feed.xml** | AI 인덱스: **https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% 브라우저 로컬 실행 · 로그인/쿠키 없음. **1192개 개발자 유틸리티**, **1481개 보안·AI 수익화 가이드**, **77개 로열티 프리 오디오 팩** 무료 제공.
+> 100% 브라우저 로컬 실행 · 로그인/쿠키 없음. **1193개 개발자 유틸리티**, **1481개 보안·AI 수익화 가이드**, **77개 로열티 프리 오디오 팩** 무료 제공.
 
-## 무료 온라인 도구 (1192개 라이브)
+## 무료 온라인 도구 (1193개 라이브)
 - **[Solana Lamports, SOL & Priority Fee Calculator](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html)** (`Solana`) — Convert SOL to Lamports, estimate Solana compute unit priority fees in micro-lamports, and calculate USD cost instantly.
 - **[EVM Wei / Gwei / ETH & Gas Cost Calculator](https://shah-limon.github.io/devcrypto-hub/tools/evm-gas-calculator.html)** (`EVM / Solidity`) — Convert Wei, Gwei, and ETH accurately and estimate EIP-1559 Ethereum, Base, and Arbitrum transaction gas costs.
 - **[DeFi Impermanent Loss & APY/APR Compounding Calculator](https://shah-limon.github.io/devcrypto-hub/tools/defi-il-calculator.html)** (`DeFi Math`) — Simulate Uniswap v2/v3 / Raydium 50-50 liquidity pool impermanent loss vs HODL and compute exact daily compounding APY.
@@ -646,6 +646,7 @@
 - **[Hot Wallet Exposure Calculator - Paribu Hack Risk Checker](https://shah-limon.github.io/devcrypto-hub/tools/hot-wallet-exposure-calculator.html)** (`Security`) — Estimate hack loss exposure from hot vs cold wallet allocation after Paribu breach.
 - **[Hats Finance Live Vault Audit EV & Time-Decay Ranker (No-KYC USDC)](https://shah-limon.github.io/devcrypto-hub/tools/hats-finance-vault-ev-decay-ranker-live.html)** (`Security`) — Rank live Hats Finance audit vaults by payout max, days remaining, and competitor submission density to find the highest expected-value no-KYC smart contract audit right now.
 - **[Guitar Tab Follower](https://shah-limon.github.io/devcrypto-hub/tools/guitar-tab-follower.html)** (`DevTools`) — Client-side guitar tab player that listens to your mic and scrolls tabs in real-time.
+- **[GrokBot LocalMCP Bridge Configurator](https://shah-limon.github.io/devcrypto-hub/tools/grokbot-localmcp-bridge.html)** (`DevTools`) — Generate webhook + localmcp bot registration config for GrokBot to Muse/local agents.
 - **[Grok Build vs Cursor vs Alternatives — Migration Cost Calculator](https://shah-limon.github.io/devcrypto-hub/tools/grok-build-vs-cursor-migration-cost-calculator.html)** (`AI Agents`) — Compare seat, token, and cloud-agent costs when migrating from Cursor to Grok Build or alternatives.
 - **[Grok Build vs Cursor Cost Calculator & Migration Savings Estimator](https://shah-limon.github.io/devcrypto-hub/tools/grok-build-vs-cursor-cost-calculator.html)** (`AI Agents`) — Compare monthly AI coding assistant costs across Grok Build, Cursor, and alternatives with a free client-side calculator.
 - **[Grok Build (Cursor Rebrand) Migration Effort & Risk Scorer](https://shah-limon.github.io/devcrypto-hub/tools/grok-build-migration-effort-risk-scorer.html)** (`DevTools`) — Score your Cursor-to-Grok Build migration effort, cost impact, and security risk in seconds with a free client-side calculator.
