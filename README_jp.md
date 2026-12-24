@@ -4,9 +4,9 @@
 
 ライブサイト: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah-limon.github.io/devcrypto-hub/feed.xml** | AIインデックス: **https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% ブラウザ完結・登録不要・Cookieゼロ。**1191 個の開発者ツール**、**1481 本のセキュリティ・AI収益化ガイド**、**77 セットのロイヤリティフリー音源**を無料公開中。
+> 100% ブラウザ完結・登録不要・Cookieゼロ。**1192 個の開発者ツール**、**1481 本のセキュリティ・AI収益化ガイド**、**77 セットのロイヤリティフリー音源**を無料公開中。
 
-## インタラクティブツール一覧 (1191)
+## インタラクティブツール一覧 (1192)
 - **[Solana Lamports, SOL & Priority Fee Calculator](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html)** (`Solana`) — Convert SOL to Lamports, estimate Solana compute unit priority fees in micro-lamports, and calculate USD cost instantly.
 - **[EVM Wei / Gwei / ETH & Gas Cost Calculator](https://shah-limon.github.io/devcrypto-hub/tools/evm-gas-calculator.html)** (`EVM / Solidity`) — Convert Wei, Gwei, and ETH accurately and estimate EIP-1559 Ethereum, Base, and Arbitrum transaction gas costs.
 - **[DeFi Impermanent Loss & APY/APR Compounding Calculator](https://shah-limon.github.io/devcrypto-hub/tools/defi-il-calculator.html)** (`DeFi Math`) — Simulate Uniswap v2/v3 / Raydium 50-50 liquidity pool impermanent loss vs HODL and compute exact daily compounding APY.
@@ -494,6 +494,7 @@
 - **[Nostr Event ID & Signature Verification Tool (NIP-01/NIP-19)](https://shah-limon.github.io/devcrypto-hub/tools/nostr-event-id-signature-nip01-nip19-verific.html)** (`DevTools`) — Verify Nostr event IDs, Schnorr signatures over secp256k1, and NIP-19 bech32 encodings client-side with zero network calls.
 - **[Nostr Event ID & Schnorr Signature Relay Verification Tool](https://shah-limon.github.io/devcrypto-hub/tools/nostr-event-id-schnorr-signature-relay-verif.html)** (`Security`) — Verify Nostr event IDs, Schnorr signatures, and relay-submitted event integrity entirely client-side for zero-trust publishing and auditing.
 - **[Nostr Event ID and Schnorr Signature Verification Workbench (NIP-01 / NIP-19)](https://shah-limon.github.io/devcrypto-hub/tools/nostr-event-id-schnorr-signature-nip01-nip19.html)** (`Security`) — Verify Nostr event ID hashes and BIP-340 Schnorr signatures client-side, and decode npub/nsec/note/nevent/nprofile/NIP-19 entities offline.
+- **[Muse Multi-Account Linker Checker](https://shah-limon.github.io/devcrypto-hub/tools/muse-multi-account-linker.html)** (`AI Agents`) — Check if multiple Muse accounts can share info via new interlink feature.
 - **[Muse Invite Code Token Farming Calculator & Tracker](https://shah-limon.github.io/devcrypto-hub/tools/muse-invite-code-token-farming-calculator.html)** (`AI Agents`) — Calculate potential token rewards from Muse invite code farming and track invite code availability in real time.
 - **[Muse Invite Code Referral Tracker & Token Farming Calculator](https://shah-limon.github.io/devcrypto-hub/tools/muse-invite-code-referral-tracker.html)** (`AI Agents`) — Track Muse invite codes, estimate 40B token farming yield, and compare referral stacking strategies.
 - **[Muse Invite Code Token Farming Calculator & Pool Optimizer](https://shah-limon.github.io/devcrypto-hub/tools/muse-invite-code-farming-calculator.html)** (`AI Agents`) — Calculate potential token earnings from Muse invite code farming and optimize referral pool distribution for maximum 40B token rewards.
