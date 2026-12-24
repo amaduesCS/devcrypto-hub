@@ -6,7 +6,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 
 > 100% client-side developer calculators, smart contract security tools, x402 / MCP utilities, and royalty-free studio audio packs. Zero cookies, zero logins, zero trackers.
 
-## Interactive Tools (1193 Live)
+## Interactive Tools (1194 Live)
 | Tool | Category | Live Link |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -636,6 +636,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 | **JWT Security Auditor: alg=none, Expiry & Claim Inspector** | `Security` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/jwt-security-auditor-workbench.html) |
 | **Judge.pics - 图片对比投票工具** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/judge-pics-voting.html) |
 | **JSON to TypeScript Interface & Zod Schema Generator** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/json-schema-typescript-converter.html) |
+| **JEPA vs CNN Behavior Cloning Success Rate Calculator** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/jepa-vs-cnn-behavior-cloning-success-rate-calcul.html) |
 | **Web iperf3 TUI** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/iperf3-tui-web.html) |
 | **IP Quality Checker - Residential vs Datacenter** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/ip-quality-checker.html) |
 | **iOS HTTPS 流量篡改自检工具** | `Security` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/ios-https-tamper-check.html) |
