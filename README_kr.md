@@ -4,9 +4,9 @@
 
 라이브 사이트: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah-limon.github.io/devcrypto-hub/feed.xml** | AI 인덱스: **https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% 브라우저 로컬 실행 · 로그인/쿠키 없음. **1183개 개발자 유틸리티**, **1473개 보안·AI 수익화 가이드**, **77개 로열티 프리 오디오 팩** 무료 제공.
+> 100% 브라우저 로컬 실행 · 로그인/쿠키 없음. **1184개 개발자 유틸리티**, **1473개 보안·AI 수익화 가이드**, **77개 로열티 프리 오디오 팩** 무료 제공.
 
-## 무료 온라인 도구 (1183개 라이브)
+## 무료 온라인 도구 (1184개 라이브)
 - **[Solana Lamports, SOL & Priority Fee Calculator](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html)** (`Solana`) — Convert SOL to Lamports, estimate Solana compute unit priority fees in micro-lamports, and calculate USD cost instantly.
 - **[EVM Wei / Gwei / ETH & Gas Cost Calculator](https://shah-limon.github.io/devcrypto-hub/tools/evm-gas-calculator.html)** (`EVM / Solidity`) — Convert Wei, Gwei, and ETH accurately and estimate EIP-1559 Ethereum, Base, and Arbitrum transaction gas costs.
 - **[DeFi Impermanent Loss & APY/APR Compounding Calculator](https://shah-limon.github.io/devcrypto-hub/tools/defi-il-calculator.html)** (`DeFi Math`) — Simulate Uniswap v2/v3 / Raydium 50-50 liquidity pool impermanent loss vs HODL and compute exact daily compounding APY.
@@ -157,6 +157,7 @@
 - **[SVG Optimizer & Minifier - Compress SVG Files Client-Side](https://shah-limon.github.io/devcrypto-hub/tools/svg-optimizer.html)** (`DevTools`) — Zero-backend SVG compression tool inspired by Hyvector launch; strip metadata, optimize paths in-browser
 - **[SVG Model Arena - AI模型SVG生成对比](https://shah-limon.github.io/devcrypto-hub/tools/svg-model-compare.html)** (`AI Agents`) — 输入prompt，并排展示多个AI模型生成的SVG结果对比
 - **[SVG Complexity Estimator - Preview LLM SVG Generation Cost](https://shah-limon.github.io/devcrypto-hub/tools/svg-complexity-estimator.html)** (`DevTools`) — Paste SVG code to estimate rendering complexity, node count, and approximate LLM token cost for generation
+- **[Superteam Earn China Eligibility & Payout Rail Verifier](https://shah-limon.github.io/devcrypto-hub/tools/superteam-earn-eligibility-cn-payout-verifier.html)** (`Solana|AI Agents|Monetization`) — Paste a Superteam Earn listing slug/JSON to check HUMAN_ONLY flags, sponsor verification, USDC payout rail, and Mainland-China eligibility before you build.
 - **[Superteam Earn Bounty Deadline & CN-Eligibility EV Queue (Live USDC Pool Tracker)](https://shah-limon.github.io/devcrypto-hub/tools/superteam-earn-bounty-deadline-countdown-ev-queu.html)** (`Solana`) — Live-tracks open Superteam Earn USDC bounties, ranks by EV-per-hour with countdown, and flags CN-eligible/HUMAN_ONLY submission constraints.
 - **[Superteam Bounty Win Probability & Dilution Calculator (USDC EV per Hour)](https://shah-limon.github.io/devcrypto-hub/tools/superteam-bounty-win-probability-dilution-calcul.html)** (`DeFi|Monetization`) — Estimate real expected USDC from Superteam Earn bounties after submission dilution, tier splits, and time cost.
 - **[Superteam Earn Bounty EV & Deadline-Decay Ranker (Live USDC, China-Eligible Filter)](https://shah-limon.github.io/devcrypto-hub/tools/superteam-bounty-ev-deadline-decay-ranker.html)** (`Solana`) — Rank live Superteam Earn bounties by risk-adjusted EV with submission-count competition weighting and deadline decay, filtered for Mainland-China-eligible USDC payouts.

@@ -4,9 +4,9 @@
 
 在线站点：**https://shah-limon.github.io/devcrypto-hub/** ｜ RSS：**https://shah-limon.github.io/devcrypto-hub/feed.xml** ｜ AI 索引：**https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **1183 款免费开发/链上/AI 计算器**、**1473 篇实战安全与无 KYC 变现蓝图**，以及 **77 套免版权游戏音乐与音效包**。
+> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **1184 款免费开发/链上/AI 计算器**、**1473 篇实战安全与无 KYC 变现蓝图**，以及 **77 套免版权游戏音乐与音效包**。
 
-## 免费在线工具（已上线 1183 款）
+## 免费在线工具（已上线 1184 款）
 | 工具名称 | 分类 | 在线直达 |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -159,6 +159,7 @@
 | **SVG Optimizer & Minifier - Compress SVG Files Client-Side** | `DevTools` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/svg-optimizer.html) |
 | **SVG Model Arena - AI模型SVG生成对比** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/svg-model-compare.html) |
 | **SVG Complexity Estimator - Preview LLM SVG Generation Cost** | `DevTools` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/svg-complexity-estimator.html) |
+| **Superteam Earn China Eligibility & Payout Rail Verifier** | `Solana|AI Agents|Monetization` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/superteam-earn-eligibility-cn-payout-verifier.html) |
 | **Superteam Earn Bounty Deadline & CN-Eligibility EV Queue (Live USDC Pool Tracker)** | `Solana` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/superteam-earn-bounty-deadline-countdown-ev-queu.html) |
 | **Superteam Bounty Win Probability & Dilution Calculator (USDC EV per Hour)** | `DeFi|Monetization` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/superteam-bounty-win-probability-dilution-calcul.html) |
 | **Superteam Earn Bounty EV & Deadline-Decay Ranker (Live USDC, China-Eligible Filter)** | `Solana` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/superteam-bounty-ev-deadline-decay-ranker.html) |
