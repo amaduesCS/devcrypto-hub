@@ -4,9 +4,9 @@
 
 在线站点：**https://shah-limon.github.io/devcrypto-hub/** ｜ RSS：**https://shah-limon.github.io/devcrypto-hub/feed.xml** ｜ AI 索引：**https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **1181 款免费开发/链上/AI 计算器**、**1473 篇实战安全与无 KYC 变现蓝图**，以及 **77 套免版权游戏音乐与音效包**。
+> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **1182 款免费开发/链上/AI 计算器**、**1473 篇实战安全与无 KYC 变现蓝图**，以及 **77 套免版权游戏音乐与音效包**。
 
-## 免费在线工具（已上线 1181 款）
+## 免费在线工具（已上线 1182 款）
 | 工具名称 | 分类 | 在线直达 |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -1153,6 +1153,7 @@
 | **AI Agent Fleet Cost Audit Calculator & Savings Estimator** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/ai-agent-fleet-cost-audit-calculator.html) |
 | **AI Agent Fleet Cloud Cost Estimator – Calculate Monthly Coding Agent Infrastructure Spend** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/ai-agent-fleet-cloud-cost-estimator.html) |
 | **AI Agent Fleet Burn-Rate Forecaster & Cost Anomaly Detector** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/ai-agent-fleet-burn-rate-forecaster.html) |
+| **AI Agent File Lock Checker** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/ai-agent-file-lock-checker.html) |
 | **AI Agent Escalation Policy Generator & Safety Checklist** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/ai-agent-escalation-policy-generator.html) |
 | **AI Agent Escalation Policy Generator & Audit Pack Builder** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/ai-agent-escalation-policy-generator-v2.html) |
 | **AI Agent Decline Reason Classifier & Compliance Audit Exporter** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/ai-agent-decline-reason-classifier-auditor.html) |

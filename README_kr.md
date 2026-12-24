@@ -4,9 +4,9 @@
 
 라이브 사이트: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah-limon.github.io/devcrypto-hub/feed.xml** | AI 인덱스: **https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% 브라우저 로컬 실행 · 로그인/쿠키 없음. **1181개 개발자 유틸리티**, **1473개 보안·AI 수익화 가이드**, **77개 로열티 프리 오디오 팩** 무료 제공.
+> 100% 브라우저 로컬 실행 · 로그인/쿠키 없음. **1182개 개발자 유틸리티**, **1473개 보안·AI 수익화 가이드**, **77개 로열티 프리 오디오 팩** 무료 제공.
 
-## 무료 온라인 도구 (1181개 라이브)
+## 무료 온라인 도구 (1182개 라이브)
 - **[Solana Lamports, SOL & Priority Fee Calculator](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html)** (`Solana`) — Convert SOL to Lamports, estimate Solana compute unit priority fees in micro-lamports, and calculate USD cost instantly.
 - **[EVM Wei / Gwei / ETH & Gas Cost Calculator](https://shah-limon.github.io/devcrypto-hub/tools/evm-gas-calculator.html)** (`EVM / Solidity`) — Convert Wei, Gwei, and ETH accurately and estimate EIP-1559 Ethereum, Base, and Arbitrum transaction gas costs.
 - **[DeFi Impermanent Loss & APY/APR Compounding Calculator](https://shah-limon.github.io/devcrypto-hub/tools/defi-il-calculator.html)** (`DeFi Math`) — Simulate Uniswap v2/v3 / Raydium 50-50 liquidity pool impermanent loss vs HODL and compute exact daily compounding APY.
@@ -1151,6 +1151,7 @@
 - **[AI Agent Fleet Cost Audit Calculator & Savings Estimator](https://shah-limon.github.io/devcrypto-hub/tools/ai-agent-fleet-cost-audit-calculator.html)** (`AI Agents`) — Estimate token, VM, and orchestration costs for fleets of AI agents and see potential savings from optimization.
 - **[AI Agent Fleet Cloud Cost Estimator – Calculate Monthly Coding Agent Infrastructure Spend](https://shah-limon.github.io/devcrypto-hub/tools/ai-agent-fleet-cloud-cost-estimator.html)** (`AI Agents`) — Estimate monthly cloud costs for scaling AI coding agent fleets — input agent count, machine specs, and task patterns to get per-agent and total fleet cost breakdowns instantly.
 - **[AI Agent Fleet Burn-Rate Forecaster & Cost Anomaly Detector](https://shah-limon.github.io/devcrypto-hub/tools/ai-agent-fleet-burn-rate-forecaster.html)** (`AI Agents`) — Forecast your coding-agent fleet's monthly burn rate, detect cost anomalies, and get a per-task cost breakdown — all client-side, no signup.
+- **[AI Agent File Lock Checker](https://shah-limon.github.io/devcrypto-hub/tools/ai-agent-file-lock-checker.html)** (`AI Agents`) — Client-side tool to detect potential file conflicts between multiple AI coding agents.
 - **[AI Agent Escalation Policy Generator & Safety Checklist](https://shah-limon.github.io/devcrypto-hub/tools/ai-agent-escalation-policy-generator.html)** (`AI Agents`) — Generate a concrete escalation policy for AI agents that must decide when to override narrow instructions in safety-critical situations.
 - **[AI Agent Escalation Policy Generator & Audit Pack Builder](https://shah-limon.github.io/devcrypto-hub/tools/ai-agent-escalation-policy-generator-v2.html)** (`AI Agents`) — Generate human-escalation policies, fallback chains, and audit-ready refusal logs for AI agents in seconds.
 - **[AI Agent Decline Reason Classifier & Compliance Audit Exporter](https://shah-limon.github.io/devcrypto-hub/tools/ai-agent-decline-reason-classifier-auditor.html)** (`AI Agents`) — Instantly classify and audit why your AI agent declined customers—generate EU AI Act-ready compliance reports with one click.
