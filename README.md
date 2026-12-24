@@ -6,7 +6,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 
 > 100% client-side developer calculators, smart contract security tools, x402 / MCP utilities, and royalty-free studio audio packs. Zero cookies, zero logins, zero trackers.
 
-## Interactive Tools (1182 Live)
+## Interactive Tools (1183 Live)
 | Tool | Category | Live Link |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -420,6 +420,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 | **Zero-Backend PDF Invoice Generator for Web3 Projects** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/pdf-invoice-generator.html) |
 | **PCB/DC Online Compiler** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/pcbdc-online-compiler.html) |
 | **OTLP Trace Viewer — 本地AI Agent调用链可视化** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/otlp-trace-viewer.html) |
+| **Online Calculator Suite** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/online-calculator-suite.html) |
 | **Ollama MCP Tool Call Schema Validator** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/ollama-mcp-tool-call-schema-validator-audit.html) |
 | **Ollama MCP Server Tool Schema Compatibility Audit** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/ollama-mcp-server-tool-schema-compatibility-.html) |
 | **Ollama MCP Local Server Context Window Budget Audit** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/ollama-mcp-local-server-context-window-budge.html) |

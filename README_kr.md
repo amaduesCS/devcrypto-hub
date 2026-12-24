@@ -4,9 +4,9 @@
 
 라이브 사이트: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah-limon.github.io/devcrypto-hub/feed.xml** | AI 인덱스: **https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% 브라우저 로컬 실행 · 로그인/쿠키 없음. **1182개 개발자 유틸리티**, **1473개 보안·AI 수익화 가이드**, **77개 로열티 프리 오디오 팩** 무료 제공.
+> 100% 브라우저 로컬 실행 · 로그인/쿠키 없음. **1183개 개발자 유틸리티**, **1473개 보안·AI 수익화 가이드**, **77개 로열티 프리 오디오 팩** 무료 제공.
 
-## 무료 온라인 도구 (1182개 라이브)
+## 무료 온라인 도구 (1183개 라이브)
 - **[Solana Lamports, SOL & Priority Fee Calculator](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html)** (`Solana`) — Convert SOL to Lamports, estimate Solana compute unit priority fees in micro-lamports, and calculate USD cost instantly.
 - **[EVM Wei / Gwei / ETH & Gas Cost Calculator](https://shah-limon.github.io/devcrypto-hub/tools/evm-gas-calculator.html)** (`EVM / Solidity`) — Convert Wei, Gwei, and ETH accurately and estimate EIP-1559 Ethereum, Base, and Arbitrum transaction gas costs.
 - **[DeFi Impermanent Loss & APY/APR Compounding Calculator](https://shah-limon.github.io/devcrypto-hub/tools/defi-il-calculator.html)** (`DeFi Math`) — Simulate Uniswap v2/v3 / Raydium 50-50 liquidity pool impermanent loss vs HODL and compute exact daily compounding APY.
@@ -418,6 +418,7 @@
 - **[Zero-Backend PDF Invoice Generator for Web3 Projects](https://shah-limon.github.io/devcrypto-hub/tools/pdf-invoice-generator.html)** (`DevTools`) — Client-side single-binary PDF generator for crypto project invoices and reports inspired by Ratpress architecture
 - **[PCB/DC Online Compiler](https://shah-limon.github.io/devcrypto-hub/tools/pcbdc-online-compiler.html)** (`DevTools`) — Client-side Python-to-KiCad PCB compiler with automatic placement and routing.
 - **[OTLP Trace Viewer — 本地AI Agent调用链可视化](https://shah-limon.github.io/devcrypto-hub/tools/otlp-trace-viewer.html)** (`AI Agents`) — Paste OTLP JSON trace data, render as interactive timeline waterfall in browser with no backend
+- **[Online Calculator Suite](https://shah-limon.github.io/devcrypto-hub/tools/online-calculator-suite.html)** (`DevTools`) — Free collection of client-side calculators for quick math, finance, and unit conversions.
 - **[Ollama MCP Tool Call Schema Validator](https://shah-limon.github.io/devcrypto-hub/tools/ollama-mcp-tool-call-schema-validator-audit.html)** (`AI Agents`) — Validate MCP tool JSON schemas against Ollama function-calling constraints and catch common tool-call schema errors before deployment.
 - **[Ollama MCP Server Tool Schema Compatibility Audit](https://shah-limon.github.io/devcrypto-hub/tools/ollama-mcp-server-tool-schema-compatibility-.html)** (`AI Agents`) — Audit local LLM tool-calling schemas against Ollama and MCP server expectations to catch unsupported JSON Schema constructs before runtime failures.
 - **[Ollama MCP Local Server Context Window Budget Audit](https://shah-limon.github.io/devcrypto-hub/tools/ollama-mcp-local-server-context-window-budge.html)** (`DevTools`) — Audit how much of your local LLM context window an MCP server's tool schemas and responses consume before hitting Ollama truncation.
