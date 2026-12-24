@@ -6,7 +6,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 
 > 100% client-side developer calculators, smart contract security tools, x402 / MCP utilities, and royalty-free studio audio packs. Zero cookies, zero logins, zero trackers.
 
-## Interactive Tools (1179 Live)
+## Interactive Tools (1180 Live)
 | Tool | Category | Live Link |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -991,6 +991,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 | **AI Skill Supply-Chain Auditor & Malicious Config Scanner** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/ai-skill-supply-chain-auditor.html) |
 | **AI Skill Pack Marketplace Pricing & Revenue Calculator** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/ai-skill-pack-marketplace-pricing-calculator.html) |
 | **AI Skill Marketplace Payout & Fee Calculator** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/ai-skill-marketplace-payout-calculator.html) |
+| **AI Skill Marketplace Listing SEO Auditor & Optimizer** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/ai-skill-marketplace-listing-seo-auditor.html) |
 | **AI Skill Marketplace Listing Optimizer & Pricing Calculator** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/ai-skill-marketplace-listing-optimizer.html) |
 | **AI Skill Marketplace Listing Audit & Pricing Optimizer** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/ai-skill-marketplace-listing-audit.html) |
 | **AI Skill Marketplace Listing Audit & SEO Optimizer** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/ai-skill-marketplace-listing-audit-generator.html) |

@@ -4,9 +4,9 @@
 
 ライブサイト: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah-limon.github.io/devcrypto-hub/feed.xml** | AIインデックス: **https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% ブラウザ完結・登録不要・Cookieゼロ。**1179 個の開発者ツール**、**1472 本のセキュリティ・AI収益化ガイド**、**77 セットのロイヤリティフリー音源**を無料公開中。
+> 100% ブラウザ完結・登録不要・Cookieゼロ。**1180 個の開発者ツール**、**1472 本のセキュリティ・AI収益化ガイド**、**77 セットのロイヤリティフリー音源**を無料公開中。
 
-## インタラクティブツール一覧 (1179)
+## インタラクティブツール一覧 (1180)
 - **[Solana Lamports, SOL & Priority Fee Calculator](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html)** (`Solana`) — Convert SOL to Lamports, estimate Solana compute unit priority fees in micro-lamports, and calculate USD cost instantly.
 - **[EVM Wei / Gwei / ETH & Gas Cost Calculator](https://shah-limon.github.io/devcrypto-hub/tools/evm-gas-calculator.html)** (`EVM / Solidity`) — Convert Wei, Gwei, and ETH accurately and estimate EIP-1559 Ethereum, Base, and Arbitrum transaction gas costs.
 - **[DeFi Impermanent Loss & APY/APR Compounding Calculator](https://shah-limon.github.io/devcrypto-hub/tools/defi-il-calculator.html)** (`DeFi Math`) — Simulate Uniswap v2/v3 / Raydium 50-50 liquidity pool impermanent loss vs HODL and compute exact daily compounding APY.
@@ -989,6 +989,7 @@
 - **[AI Skill Supply-Chain Auditor & Malicious Config Scanner](https://shah-limon.github.io/devcrypto-hub/tools/ai-skill-supply-chain-auditor.html)** (`AI Agents`) — Scan your local AI skill folders and agent config files for poisoned skills, fake installs, and malicious CLAUDE.md/AGENTS.md/.cursorrules payloads.
 - **[AI Skill Pack Marketplace Pricing & Revenue Calculator](https://shah-limon.github.io/devcrypto-hub/tools/ai-skill-pack-marketplace-pricing-calculator.html)** (`AI Agents`) — Calculate optimal pricing, break-even units, and net revenue for selling AI agent skill packs on marketplaces like Gumroad, Lemon Squeezy, or self-hosted Stripe.
 - **[AI Skill Marketplace Payout & Fee Calculator](https://shah-limon.github.io/devcrypto-hub/tools/ai-skill-marketplace-payout-calculator.html)** (`AI Agents`) — Calculate your net earnings from selling AI skills on marketplaces like Workbuddy, including fees, taxes, and revenue share.
+- **[AI Skill Marketplace Listing SEO Auditor & Optimizer](https://shah-limon.github.io/devcrypto-hub/tools/ai-skill-marketplace-listing-seo-auditor.html)** (`AI Agents`) — Audit and optimize your AI skill marketplace listings for maximum visibility and conversions with actionable SEO recommendations.
 - **[AI Skill Marketplace Listing Optimizer & Pricing Calculator](https://shah-limon.github.io/devcrypto-hub/tools/ai-skill-marketplace-listing-optimizer.html)** (`AI Agents`) — Optimize your AI skill marketplace listings with SEO-friendly titles, descriptions, and competitive pricing based on real-time demand.
 - **[AI Skill Marketplace Listing Audit & Pricing Optimizer](https://shah-limon.github.io/devcrypto-hub/tools/ai-skill-marketplace-listing-audit.html)** (`AI Agents`) — Score your AI skill/agent listing title, tags, and pricing against top-performing CN marketplace listings and get an actionable optimization report.
 - **[AI Skill Marketplace Listing Audit & SEO Optimizer](https://shah-limon.github.io/devcrypto-hub/tools/ai-skill-marketplace-listing-audit-generator.html)** (`AI Agents`) — Audit your AI skill marketplace listing for SEO, pricing, and conversion potential with actionable fixes.
