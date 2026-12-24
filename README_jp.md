@@ -4,9 +4,9 @@
 
 ライブサイト: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah-limon.github.io/devcrypto-hub/feed.xml** | AIインデックス: **https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% ブラウザ完結・登録不要・Cookieゼロ。**1168 個の開発者ツール**、**1462 本のセキュリティ・AI収益化ガイド**、**77 セットのロイヤリティフリー音源**を無料公開中。
+> 100% ブラウザ完結・登録不要・Cookieゼロ。**1169 個の開発者ツール**、**1462 本のセキュリティ・AI収益化ガイド**、**77 セットのロイヤリティフリー音源**を無料公開中。
 
-## インタラクティブツール一覧 (1168)
+## インタラクティブツール一覧 (1169)
 - **[Solana Lamports, SOL & Priority Fee Calculator](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html)** (`Solana`) — Convert SOL to Lamports, estimate Solana compute unit priority fees in micro-lamports, and calculate USD cost instantly.
 - **[EVM Wei / Gwei / ETH & Gas Cost Calculator](https://shah-limon.github.io/devcrypto-hub/tools/evm-gas-calculator.html)** (`EVM / Solidity`) — Convert Wei, Gwei, and ETH accurately and estimate EIP-1559 Ethereum, Base, and Arbitrum transaction gas costs.
 - **[DeFi Impermanent Loss & APY/APR Compounding Calculator](https://shah-limon.github.io/devcrypto-hub/tools/defi-il-calculator.html)** (`DeFi Math`) — Simulate Uniswap v2/v3 / Raydium 50-50 liquidity pool impermanent loss vs HODL and compute exact daily compounding APY.
@@ -1010,6 +1010,7 @@
 - **[AI Relay Daily Claim Stack Optimizer & Effective Cost Calculator](https://shah-limon.github.io/devcrypto-hub/tools/ai-relay-daily-claim-stack-optimizer-v5.html)** (`AI Agents`) — Calculate the optimal daily free-token claim stack across multiple AI API relay stations to minimize effective cost per 1M tokens.
 - **[AI Relay Daily Claim Stack Optimizer & Arbitrage Calculator](https://shah-limon.github.io/devcrypto-hub/tools/ai-relay-daily-claim-stack-optimizer-v4.html)** (`AI Agents`) — Calculate optimal daily token claim stacking across multiple AI API relay providers to maximize free inference arbitrage.
 - **[AI Relay Daily Claim Stack Optimizer & Effective Token Cost Calculator](https://shah-limon.github.io/devcrypto-hub/tools/ai-relay-daily-claim-stack-optimizer-v3.html)** (`AI Agents`) — Calculate the optimal daily claim stacking strategy across multiple AI API relay stations and compare effective cost per 1M tokens.
+- **[AI Relay Daily Claim Stack Optimizer & Arbitrage Calculator](https://shah-limon.github.io/devcrypto-hub/tools/ai-relay-daily-claim-stack-optimizer-v22.html)** (`AI Agents`) — Calculate the optimal daily free-token claim stack across AI relay providers to maximize effective token value and minimize cost per million tokens.
 - **[AI Relay Daily Claim Stack Optimizer & Arbitrage Calculator](https://shah-limon.github.io/devcrypto-hub/tools/ai-relay-daily-claim-stack-optimizer-v21.html)** (`AI Agents`) — Optimize daily free token claims across AI API relays and calculate effective cost per 1M tokens with claim schedule.
 - **[AI Relay Daily Claim Stack Optimizer & Arbitrage Calculator](https://shah-limon.github.io/devcrypto-hub/tools/ai-relay-daily-claim-stack-optimizer-v20.html)** (`AI Agents`) — Maximize free AI API token claims across multiple relay platforms with real-time arbitrage calculations and daily claim scheduling.
 - **[AI Relay Daily Claim Stack Optimizer & Token Arbitrage Calculator](https://shah-limon.github.io/devcrypto-hub/tools/ai-relay-daily-claim-stack-optimizer-v2.html)** (`AI Agents`) — Calculate optimal daily free-token claim schedules across multiple AI relay stations to maximize arbitrage profit with zero KYC.
