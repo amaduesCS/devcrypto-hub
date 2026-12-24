@@ -4,9 +4,9 @@
 
 라이브 사이트: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah-limon.github.io/devcrypto-hub/feed.xml** | AI 인덱스: **https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% 브라우저 로컬 실행 · 로그인/쿠키 없음. **1175개 개발자 유틸리티**, **1469개 보안·AI 수익화 가이드**, **77개 로열티 프리 오디오 팩** 무료 제공.
+> 100% 브라우저 로컬 실행 · 로그인/쿠키 없음. **1176개 개발자 유틸리티**, **1469개 보안·AI 수익화 가이드**, **77개 로열티 프리 오디오 팩** 무료 제공.
 
-## 무료 온라인 도구 (1175개 라이브)
+## 무료 온라인 도구 (1176개 라이브)
 - **[Solana Lamports, SOL & Priority Fee Calculator](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html)** (`Solana`) — Convert SOL to Lamports, estimate Solana compute unit priority fees in micro-lamports, and calculate USD cost instantly.
 - **[EVM Wei / Gwei / ETH & Gas Cost Calculator](https://shah-limon.github.io/devcrypto-hub/tools/evm-gas-calculator.html)** (`EVM / Solidity`) — Convert Wei, Gwei, and ETH accurately and estimate EIP-1559 Ethereum, Base, and Arbitrum transaction gas costs.
 - **[DeFi Impermanent Loss & APY/APR Compounding Calculator](https://shah-limon.github.io/devcrypto-hub/tools/defi-il-calculator.html)** (`DeFi Math`) — Simulate Uniswap v2/v3 / Raydium 50-50 liquidity pool impermanent loss vs HODL and compute exact daily compounding APY.
@@ -620,6 +620,7 @@
 - **[Lightpanda PandaScript Token Savings & Automation ROI Calculator](https://shah-limon.github.io/devcrypto-hub/tools/lightpanda-pandascript-token-savings-calculator.html)** (`AI Agents`) — Calculate how much AI token cost and time you save by converting repetitive browser automation into Lightpanda PandaScript workflows.
 - **[Lightpanda vs Chrome AI Agent Scraping Cost & Memory Calculator](https://shah-limon.github.io/devcrypto-hub/tools/lightpanda-agent-scraping-cost-calculator.html)** (`AI Agents`) — Calculate time, memory, and cloud cost savings when switching AI agent web scraping from Chrome to Lightpanda.
 - **[Open Source License Change Tracker - Detect MITNC to MIT Reverts](https://shah-limon.github.io/devcrypto-hub/tools/license-change-tracker.html)** (`DevTools`) — Client-side tool that scans GitHub/npm package.json history to detect license reverts (MITNC→MIT).
+- **[LibreDub: 开源视频配音与口型同步工具](https://shah-limon.github.io/devcrypto-hub/tools/libredub-video-dubbing.html)** (`AI Agents`) — 在浏览器中体验开源视频配音和口型同步，无需安装。
 - **[L2 Shutdown Deadline & Fund Withdrawal Checklist](https://shah-limon.github.io/devcrypto-hub/tools/l2-winddown-checker.html)** (`EVM`) — Input an L2 name to see shutdown status, bridge deposit deadline, and step-by-step withdrawal checklist
 - **[L2 Shutdown Risk Checker - 检查L2资产安全风险](https://shah-limon.github.io/devcrypto-hub/tools/l2-shutdown-checker.html)** (`DeFi`) — 输入钱包地址和L2网络,检查是否有资产暴露在已关闭/风险L2上
 - **[Keenable 100K Free AI Search API Quota Tracker & MCP Key Config Generator](https://shah-limon.github.io/devcrypto-hub/tools/keenable-free-search-quota-tracker-mcp.html)** (`AI Agents`) — Track your Keenable free monthly AI-search quota across keys and generate a ready-to-paste MCP server config for X/GitHub/Bilibili scraping.
