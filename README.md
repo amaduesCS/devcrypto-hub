@@ -6,7 +6,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 
 > 100% client-side developer calculators, smart contract security tools, x402 / MCP utilities, and royalty-free studio audio packs. Zero cookies, zero logins, zero trackers.
 
-## Interactive Tools (1188 Live)
+## Interactive Tools (1189 Live)
 | Tool | Category | Live Link |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -705,6 +705,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 | **Foundry ABI Encode/Decode Calldata Visual Inspector** | `Security` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/foundry-abi-encode-decode-calldata-visual-in.html) |
 | **Flash Loan Attack Simulator – DeFi Price Oracle Stress Test** | `DeFi` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/flash-loan-attack-simulator.html) |
 | **FITQ2 Quantization VRAM & Fidelity Calculator** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/fitq2-quantization-vram-fidelity-calculator.html) |
+| **First Sky Visualizer** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/first-sky-visualizer.html) |
 | **Lossless EXIF/GPS Metadata Stripper** | `Security` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/exif-gps-stripper.html) |
 | **Uniswap v3 Concentrated Liquidity Position Calculator (IL & Fee Yield)** | `DeFi` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/evm-uniswap-v3-liquidity-position-il-imperma.html) |
 | **EVM Trace Opcode Gas Cost Analyzer** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/evm-trace-opcode-gas-cost-analyzer-browser.html) |
