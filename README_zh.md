@@ -4,9 +4,9 @@
 
 在线站点：**https://shah-limon.github.io/devcrypto-hub/** ｜ RSS：**https://shah-limon.github.io/devcrypto-hub/feed.xml** ｜ AI 索引：**https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **1169 款免费开发/链上/AI 计算器**、**1462 篇实战安全与无 KYC 变现蓝图**，以及 **77 套免版权游戏音乐与音效包**。
+> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **1170 款免费开发/链上/AI 计算器**、**1462 篇实战安全与无 KYC 变现蓝图**，以及 **77 套免版权游戏音乐与音效包**。
 
-## 免费在线工具（已上线 1169 款）
+## 免费在线工具（已上线 1170 款）
 | 工具名称 | 分类 | 在线直达 |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -1176,6 +1176,7 @@
 | **Agent Chat Memory Viewer - 本地AI对话记录可视化** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/agent-chat-memory-viewer.html) |
 | **AI Agent Capability Matcher - Find Compatible Agent Pairs** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/agent-capability-matcher.html) |
 | **Afdian 赞助档位定价收入模拟器 — Tier Pricing Revenue Simulator for Creators** | `Monetization` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/afdian-tier-pricing-revenue-simulator.html) |
+| **Afdian CTA Above-the-Fold ROI Split Tester (Paid Conversion Calculator for Chinese Creator Tools)** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/afdian-cta-above-fold-roi-split-tester.html) |
 | **Afdian Tier CTA Revenue Impact Estimator — How Much Your Free Tool Page Loses Without a Pay Rail** | `Monetization|AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/afdian-conversion-cta-revenue-impact-estimator.html) |
 | **Aave Protocol Version Support Checker** | `DeFi` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/aave-version-checker.html) |
 

@@ -6,7 +6,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 
 > 100% client-side developer calculators, smart contract security tools, x402 / MCP utilities, and royalty-free studio audio packs. Zero cookies, zero logins, zero trackers.
 
-## Interactive Tools (1169 Live)
+## Interactive Tools (1170 Live)
 | Tool | Category | Live Link |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -1176,6 +1176,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 | **Agent Chat Memory Viewer - 本地AI对话记录可视化** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/agent-chat-memory-viewer.html) |
 | **AI Agent Capability Matcher - Find Compatible Agent Pairs** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/agent-capability-matcher.html) |
 | **Afdian 赞助档位定价收入模拟器 — Tier Pricing Revenue Simulator for Creators** | `Monetization` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/afdian-tier-pricing-revenue-simulator.html) |
+| **Afdian CTA Above-the-Fold ROI Split Tester (Paid Conversion Calculator for Chinese Creator Tools)** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/afdian-cta-above-fold-roi-split-tester.html) |
 | **Afdian Tier CTA Revenue Impact Estimator — How Much Your Free Tool Page Loses Without a Pay Rail** | `Monetization|AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/afdian-conversion-cta-revenue-impact-estimator.html) |
 | **Aave Protocol Version Support Checker** | `DeFi` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/aave-version-checker.html) |
 
