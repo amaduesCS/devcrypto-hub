@@ -6,7 +6,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 
 > 100% client-side developer calculators, smart contract security tools, x402 / MCP utilities, and royalty-free studio audio packs. Zero cookies, zero logins, zero trackers.
 
-## Interactive Tools (1173 Live)
+## Interactive Tools (1174 Live)
 | Tool | Category | Live Link |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -970,6 +970,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 | **Audit Target Payout Verifier — Confirm a Real Bounty Exists Before You Audit** | `Security` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/audit-disclosure-payout-verifier-hats-immunefi.html) |
 | **BS.1770-4 Loudness & True Peak Checker** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/audio-loudness-checker.html) |
 | **反重力加密货币价格预测器** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/antigravity-price-predictor.html) |
+| **Antigravity AI 免费 playground 镜像** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/antigravity-ai-playground.html) |
 | **AnimCut Clone: Browser Explainer Video Maker** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/animcut-clone.html) |
 | **Anchor IDL to TypeScript Client Generator** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/anchor-idl-to-typescript-client-generator.html) |
 | **Anchor IDL 8-Byte Discriminator & CPI Cross-Program Serialization Mismatch Checker** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/anchor-idl-discriminator-8-byte-prefix-cpi-c.html) |
