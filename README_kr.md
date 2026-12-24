@@ -4,9 +4,9 @@
 
 라이브 사이트: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah-limon.github.io/devcrypto-hub/feed.xml** | AI 인덱스: **https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% 브라우저 로컬 실행 · 로그인/쿠키 없음. **1178개 개발자 유틸리티**, **1470개 보안·AI 수익화 가이드**, **77개 로열티 프리 오디오 팩** 무료 제공.
+> 100% 브라우저 로컬 실행 · 로그인/쿠키 없음. **1179개 개발자 유틸리티**, **1470개 보안·AI 수익화 가이드**, **77개 로열티 프리 오디오 팩** 무료 제공.
 
-## 무료 온라인 도구 (1178개 라이브)
+## 무료 온라인 도구 (1179개 라이브)
 - **[Solana Lamports, SOL & Priority Fee Calculator](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html)** (`Solana`) — Convert SOL to Lamports, estimate Solana compute unit priority fees in micro-lamports, and calculate USD cost instantly.
 - **[EVM Wei / Gwei / ETH & Gas Cost Calculator](https://shah-limon.github.io/devcrypto-hub/tools/evm-gas-calculator.html)** (`EVM / Solidity`) — Convert Wei, Gwei, and ETH accurately and estimate EIP-1559 Ethereum, Base, and Arbitrum transaction gas costs.
 - **[DeFi Impermanent Loss & APY/APR Compounding Calculator](https://shah-limon.github.io/devcrypto-hub/tools/defi-il-calculator.html)** (`DeFi Math`) — Simulate Uniswap v2/v3 / Raydium 50-50 liquidity pool impermanent loss vs HODL and compute exact daily compounding APY.
@@ -1181,6 +1181,7 @@
 - **[Agent Chat Memory Viewer - 本地AI对话记录可视化](https://shah-limon.github.io/devcrypto-hub/tools/agent-chat-memory-viewer.html)** (`AI Agents`) — 零后端浏览器端工具, 粘贴AI对话JSON即可可视化时间线与token用量统计
 - **[AI Agent Capability Matcher - Find Compatible Agent Pairs](https://shah-limon.github.io/devcrypto-hub/tools/agent-capability-matcher.html)** (`AI Agents`) — Input two AI agent capability profiles and get a compatibility score with suggested collaboration patterns inspired by Meta Muse Network
 - **[Afdian 赞助档位定价收入模拟器 — Tier Pricing Revenue Simulator for Creators](https://shah-limon.github.io/devcrypto-hub/tools/afdian-tier-pricing-revenue-simulator.html)** (`Monetization`) — Simulate monthly RMB/USDT revenue across Afdian sponsor tiers with fan-count, conversion-rate, and churn inputs — the missing pricing calculator for Chinese indie creators.
+- **[Afdian Creator Page Conversion Friction Auditor (Baidu SEO + CTA Placement)](https://shah-limon.github.io/devcrypto-hub/tools/afdian-page-conversion-friction-audit-tool.html)** (`Monetization`) — Paste your Afdian page URL checklist inputs and get a prioritized CTA/placement friction score with revenue-impact estimates.
 - **[Afdian CTA Above-the-Fold ROI Split Tester (Paid Conversion Calculator for Chinese Creator Tools)](https://shah-limon.github.io/devcrypto-hub/tools/afdian-cta-above-fold-roi-split-tester.html)** (`AI Agents`) — Simulates monthly Afdian revenue lift from moving a paid CTA above the fold across N tool pages, with impressions, CTR, and tier-price inputs.
 - **[Afdian Tier CTA Revenue Impact Estimator — How Much Your Free Tool Page Loses Without a Pay Rail](https://shah-limon.github.io/devcrypto-hub/tools/afdian-conversion-cta-revenue-impact-estimator.html)** (`Monetization|AI Agents`) — Estimate monthly revenue lift from adding Afdian/xiaobot CTAs to your free tool pages by traffic, CTR, and tier price — in CNY and USD.
 - **[爱发电页面百度SEO关键词排名自查工具 — Afdian Page Baidu Keyword Rank Checker](https://shah-limon.github.io/devcrypto-hub/tools/afdian-baidu-seo-keyword-rank-checker.html)** (`Monetization`) — Check whether your Afdian creator page and tool pages rank for target Baidu keywords, with a prioritized fix list to boost zero-KYC CN traffic.
