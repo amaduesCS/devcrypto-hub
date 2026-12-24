@@ -6,7 +6,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 
 > 100% client-side developer calculators, smart contract security tools, x402 / MCP utilities, and royalty-free studio audio packs. Zero cookies, zero logins, zero trackers.
 
-## Interactive Tools (1184 Live)
+## Interactive Tools (1185 Live)
 | Tool | Category | Live Link |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -852,6 +852,7 @@ Live Site: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah
 | **ERC-8004 Agent Wallet & Verification Eligibility Checker** | `AI Agents` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/erc-8004-agent-wallet-verification-eligibili.html) |
 | **ERC-7702 Delegation Scope & Permission Auditor** | `EVM` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/erc-7702-delegation-scope-permission-auditor.html) |
 | **File Character Encoding Detector – Free Online Tool** | `DevTools` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/encoding-detector.html) |
+| **Empty Feed Recon Backoff & Source Health Checker** | `AI Agents|Security` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/empty-feed-recon-backoff-status-logger.html) |
 | **EIP-7702 Delegation Designator & Authorization Validation Auditor** | `EVM` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/eip7702-delegation-designator-code-validatio.html) |
 | **EIP-7702 Delegation Authority & Revocation Risk Auditor** | `EVM` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/eip7702-delegation-code-authority-revocation.html) |
 | **EIP-7702 Delegation Code Approval & Execution Audit Tool** | `EVM` | [Open Tool →](https://shah-limon.github.io/devcrypto-hub/tools/eip7702-delegation-code-approval-execution-a.html) |

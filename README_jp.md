@@ -4,9 +4,9 @@
 
 ライブサイト: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah-limon.github.io/devcrypto-hub/feed.xml** | AIインデックス: **https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% ブラウザ完結・登録不要・Cookieゼロ。**1184 個の開発者ツール**、**1473 本のセキュリティ・AI収益化ガイド**、**77 セットのロイヤリティフリー音源**を無料公開中。
+> 100% ブラウザ完結・登録不要・Cookieゼロ。**1185 個の開発者ツール**、**1473 本のセキュリティ・AI収益化ガイド**、**77 セットのロイヤリティフリー音源**を無料公開中。
 
-## インタラクティブツール一覧 (1184)
+## インタラクティブツール一覧 (1185)
 - **[Solana Lamports, SOL & Priority Fee Calculator](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html)** (`Solana`) — Convert SOL to Lamports, estimate Solana compute unit priority fees in micro-lamports, and calculate USD cost instantly.
 - **[EVM Wei / Gwei / ETH & Gas Cost Calculator](https://shah-limon.github.io/devcrypto-hub/tools/evm-gas-calculator.html)** (`EVM / Solidity`) — Convert Wei, Gwei, and ETH accurately and estimate EIP-1559 Ethereum, Base, and Arbitrum transaction gas costs.
 - **[DeFi Impermanent Loss & APY/APR Compounding Calculator](https://shah-limon.github.io/devcrypto-hub/tools/defi-il-calculator.html)** (`DeFi Math`) — Simulate Uniswap v2/v3 / Raydium 50-50 liquidity pool impermanent loss vs HODL and compute exact daily compounding APY.
@@ -850,6 +850,7 @@
 - **[ERC-8004 Agent Wallet & Verification Eligibility Checker](https://shah-limon.github.io/devcrypto-hub/tools/erc-8004-agent-wallet-verification-eligibili.html)** (`AI Agents`) — Check if your AI agent qualifies for ERC-8004 on-chain identity, wallet ownership, and verification requirements across EVM chains.
 - **[ERC-7702 Delegation Scope & Permission Auditor](https://shah-limon.github.io/devcrypto-hub/tools/erc-7702-delegation-scope-permission-auditor.html)** (`EVM`) — Interactive tool that audits ERC-7702 EOA delegation code for dangerous permission scopes including code re-delegation, self-destruct, arbitrary call, and fund-drain risks before signing a B2 transaction.
 - **[File Character Encoding Detector – Free Online Tool](https://shah-limon.github.io/devcrypto-hub/tools/encoding-detector.html)** (`DevTools`) — Detect text file encoding (UTF-8, GBK, Shift-JIS, etc.) from first 1024 bytes entirely client-side with zero upload.
+- **[Empty Feed Recon Backoff & Source Health Checker](https://shah-limon.github.io/devcrypto-hub/tools/empty-feed-recon-backoff-status-logger.html)** (`AI Agents|Security`) — Diagnose why your recon/scanner feeds return empty arrays — HTTP status, rate-limit headers, query window analysis, and exponential backoff schedule generator.
 - **[EIP-7702 Delegation Designator & Authorization Validation Auditor](https://shah-limon.github.io/devcrypto-hub/tools/eip7702-delegation-designator-code-validatio.html)** (`EVM`) — Paste an EIP-7702 authorization tuple or account code to validate delegation designator format, chain ID, nonce, signature, and detect replay or takeover risks.
 - **[EIP-7702 Delegation Authority & Revocation Risk Auditor](https://shah-limon.github.io/devcrypto-hub/tools/eip7702-delegation-code-authority-revocation.html)** (`EVM`) — Analyze EIP-7702 delegation designators, authority chains, and revocation gaps to flag privilege-escalation and drain risks in browser.
 - **[EIP-7702 Delegation Code Approval & Execution Audit Tool](https://shah-limon.github.io/devcrypto-hub/tools/eip7702-delegation-code-approval-execution-a.html)** (`EVM`) — Audit EIP-7702 set-code transactions for delegation target safety, initialization replay, and account abstraction execution risks entirely client-side.

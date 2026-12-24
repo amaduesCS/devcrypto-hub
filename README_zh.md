@@ -4,9 +4,9 @@
 
 在线站点：**https://shah-limon.github.io/devcrypto-hub/** ｜ RSS：**https://shah-limon.github.io/devcrypto-hub/feed.xml** ｜ AI 索引：**https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **1184 款免费开发/链上/AI 计算器**、**1473 篇实战安全与无 KYC 变现蓝图**，以及 **77 套免版权游戏音乐与音效包**。
+> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **1185 款免费开发/链上/AI 计算器**、**1473 篇实战安全与无 KYC 变现蓝图**，以及 **77 套免版权游戏音乐与音效包**。
 
-## 免费在线工具（已上线 1184 款）
+## 免费在线工具（已上线 1185 款）
 | 工具名称 | 分类 | 在线直达 |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -852,6 +852,7 @@
 | **ERC-8004 Agent Wallet & Verification Eligibility Checker** | `AI Agents` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/erc-8004-agent-wallet-verification-eligibili.html) |
 | **ERC-7702 Delegation Scope & Permission Auditor** | `EVM` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/erc-7702-delegation-scope-permission-auditor.html) |
 | **File Character Encoding Detector – Free Online Tool** | `DevTools` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/encoding-detector.html) |
+| **Empty Feed Recon Backoff & Source Health Checker** | `AI Agents|Security` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/empty-feed-recon-backoff-status-logger.html) |
 | **EIP-7702 Delegation Designator & Authorization Validation Auditor** | `EVM` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/eip7702-delegation-designator-code-validatio.html) |
 | **EIP-7702 Delegation Authority & Revocation Risk Auditor** | `EVM` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/eip7702-delegation-code-authority-revocation.html) |
 | **EIP-7702 Delegation Code Approval & Execution Audit Tool** | `EVM` | [立即使用 →](https://shah-limon.github.io/devcrypto-hub/tools/eip7702-delegation-code-approval-execution-a.html) |
