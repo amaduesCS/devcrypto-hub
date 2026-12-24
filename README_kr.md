@@ -4,9 +4,9 @@
 
 라이브 사이트: **https://shah-limon.github.io/devcrypto-hub/** | RSS: **https://shah-limon.github.io/devcrypto-hub/feed.xml** | AI 인덱스: **https://shah-limon.github.io/devcrypto-hub/llms.txt**
 
-> 100% 브라우저 로컬 실행 · 로그인/쿠키 없음. **1187개 개발자 유틸리티**, **1477개 보안·AI 수익화 가이드**, **77개 로열티 프리 오디오 팩** 무료 제공.
+> 100% 브라우저 로컬 실행 · 로그인/쿠키 없음. **1188개 개발자 유틸리티**, **1477개 보안·AI 수익화 가이드**, **77개 로열티 프리 오디오 팩** 무료 제공.
 
-## 무료 온라인 도구 (1187개 라이브)
+## 무료 온라인 도구 (1188개 라이브)
 - **[Solana Lamports, SOL & Priority Fee Calculator](https://shah-limon.github.io/devcrypto-hub/tools/solana-calculator.html)** (`Solana`) — Convert SOL to Lamports, estimate Solana compute unit priority fees in micro-lamports, and calculate USD cost instantly.
 - **[EVM Wei / Gwei / ETH & Gas Cost Calculator](https://shah-limon.github.io/devcrypto-hub/tools/evm-gas-calculator.html)** (`EVM / Solidity`) — Convert Wei, Gwei, and ETH accurately and estimate EIP-1559 Ethereum, Base, and Arbitrum transaction gas costs.
 - **[DeFi Impermanent Loss & APY/APR Compounding Calculator](https://shah-limon.github.io/devcrypto-hub/tools/defi-il-calculator.html)** (`DeFi Math`) — Simulate Uniswap v2/v3 / Raydium 50-50 liquidity pool impermanent loss vs HODL and compute exact daily compounding APY.
@@ -618,6 +618,7 @@
 - **[2026 LLM API vs Local GPU Cost & Break-Even Calculator](https://shah-limon.github.io/devcrypto-hub/tools/llm-api-cost-comparator.html)** (`Local AI`) — Compare monthly token spend across hosted LLM APIs vs self-hosting DeepSeek/Qwen on Mac Studio or NVIDIA GB10.
 - **[LLM API Cost Calculator](https://shah-limon.github.io/devcrypto-hub/tools/llm-api-cost-calculator.html)** (`AI Agents`) — Estimate API costs for popular LLM providers based on token usage.
 - **[LLM API Cost Calculator – Compare GPT-4o, Claude, Gemini Monthly Spend](https://shah-limon.github.io/devcrypto-hub/tools/llm-api-cost-calc.html)** (`AI Agents`) — Client-side calculator that estimates monthly LLM API costs across providers based on token volume and model selection
+- **[Lithophane STL Generator](https://shah-limon.github.io/devcrypto-hub/tools/lithophane-stl-generator.html)** (`DevTools`) — Convert any image to 3D-printable lithophane STL in browser.
 - **[LiteCa VRAM Compression Savings Calculator](https://shah-limon.github.io/devcrypto-hub/tools/liteca-vram-compression-savings-calculator.html)** (`AI Agents`) — Calculate VRAM savings and speedup from LiteCa feature-cache compression for local AI video models like MiniMax-H3, FLUX, and Wan2.1.
 - **[Liquid Glass CSS效果生成器](https://shah-limon.github.io/devcrypto-hub/tools/liquid-glass-generator.html)** (`DevTools`) — 输入参数实时生成Apple风格毛玻璃CSS代码
 - **[Lightpanda PandaScript Token Savings & Automation ROI Calculator](https://shah-limon.github.io/devcrypto-hub/tools/lightpanda-pandascript-token-savings-calculator.html)** (`AI Agents`) — Calculate how much AI token cost and time you save by converting repetitive browser automation into Lightpanda PandaScript workflows.
