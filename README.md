@@ -6,7 +6,7 @@ Live Site: **https://amaduescs.github.io/devcrypto-hub/** | RSS: **https://amadu
 
 > 100% client-side developer calculators, smart contract security tools, x402 / MCP utilities, and royalty-free studio audio packs. Zero cookies, zero logins, zero trackers.
 
-## Interactive Tools (1379 Live)
+## Interactive Tools (1380 Live)
 | Tool | Category | Live Link |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [Open Tool →](https://amaduescs.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -389,6 +389,7 @@ Live Site: **https://amaduescs.github.io/devcrypto-hub/** | RSS: **https://amadu
 | **Self-Hosted Collaboration TCO Calculator** | `Security` | [Open Tool →](https://amaduescs.github.io/devcrypto-hub/tools/self-hosted-collaboration-tco-calculator.html) |
 | **Seedance 2.5 Contest Credit ROI Calculator & Eligibility Checker** | `AI Agents` | [Open Tool →](https://amaduescs.github.io/devcrypto-hub/tools/seedance-25-contest-credit-roi-calculator.html) |
 | **Seedance 2.5 30000 Free Points + $36k ADC Contest ROI Planner** | `AI Agents` | [Open Tool →](https://amaduescs.github.io/devcrypto-hub/tools/seedance-25-30000-points-capcut-contest-roi-plan.html) |
+| **SecretShield Cursor/VSCode Key Leak Checker with Afdian USDT CTA** | `Security` | [Open Tool →](https://amaduescs.github.io/devcrypto-hub/tools/secretshield-vscode-cursor-key-leak-afdian-check.html) |
 | **SecretShield + MCP Guard AI Bundle ROI Calculator — Afdian Conversion** | `AI Agents` | [Open Tool →](https://amaduescs.github.io/devcrypto-hub/tools/secretshield-mcp-guard-bundle-afdian-roi-calcula.html) |
 | **SecretShield MCP Env Leak Scanner** | `Security` | [Open Tool →](https://amaduescs.github.io/devcrypto-hub/tools/secretshield-mcp-env-leak-scanner.html) |
 | **SecretShield Cursor/VSCode API Key Leak Checker + Afdian USDT Converter** | `Security` | [Open Tool →](https://amaduescs.github.io/devcrypto-hub/tools/secretshield-cursor-vscode-key-leak-afdian-conve.html) |

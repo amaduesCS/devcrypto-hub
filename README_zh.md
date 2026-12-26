@@ -4,9 +4,9 @@
 
 在线站点：**https://amaduescs.github.io/devcrypto-hub/** ｜ RSS：**https://amaduescs.github.io/devcrypto-hub/feed.xml** ｜ AI 索引：**https://amaduescs.github.io/devcrypto-hub/llms.txt**
 
-> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **1379 款免费开发/链上/AI 计算器**、**1612 篇实战安全与无 KYC 变现蓝图**，以及 **77 套免版权游戏音乐与音效包**。
+> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **1380 款免费开发/链上/AI 计算器**、**1612 篇实战安全与无 KYC 变现蓝图**，以及 **77 套免版权游戏音乐与音效包**。
 
-## 免费在线工具（已上线 1379 款）
+## 免费在线工具（已上线 1380 款）
 | 工具名称 | 分类 | 在线直达 |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -389,6 +389,7 @@
 | **Self-Hosted Collaboration TCO Calculator** | `Security` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/self-hosted-collaboration-tco-calculator.html) |
 | **Seedance 2.5 Contest Credit ROI Calculator & Eligibility Checker** | `AI Agents` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/seedance-25-contest-credit-roi-calculator.html) |
 | **Seedance 2.5 30000 Free Points + $36k ADC Contest ROI Planner** | `AI Agents` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/seedance-25-30000-points-capcut-contest-roi-plan.html) |
+| **SecretShield Cursor/VSCode Key Leak Checker with Afdian USDT CTA** | `Security` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/secretshield-vscode-cursor-key-leak-afdian-check.html) |
 | **SecretShield + MCP Guard AI Bundle ROI Calculator — Afdian Conversion** | `AI Agents` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/secretshield-mcp-guard-bundle-afdian-roi-calcula.html) |
 | **SecretShield MCP Env Leak Scanner** | `Security` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/secretshield-mcp-env-leak-scanner.html) |
 | **SecretShield Cursor/VSCode API Key Leak Checker + Afdian USDT Converter** | `Security` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/secretshield-cursor-vscode-key-leak-afdian-conve.html) |

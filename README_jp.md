@@ -4,9 +4,9 @@
 
 ライブサイト: **https://amaduescs.github.io/devcrypto-hub/** | RSS: **https://amaduescs.github.io/devcrypto-hub/feed.xml** | AIインデックス: **https://amaduescs.github.io/devcrypto-hub/llms.txt**
 
-> 100% ブラウザ完結・登録不要・Cookieゼロ。**1379 個の開発者ツール**、**1612 本のセキュリティ・AI収益化ガイド**、**77 セットのロイヤリティフリー音源**を無料公開中。
+> 100% ブラウザ完結・登録不要・Cookieゼロ。**1380 個の開発者ツール**、**1612 本のセキュリティ・AI収益化ガイド**、**77 セットのロイヤリティフリー音源**を無料公開中。
 
-## インタラクティブツール一覧 (1379)
+## インタラクティブツール一覧 (1380)
 - **[Solana Lamports, SOL & Priority Fee Calculator](https://amaduescs.github.io/devcrypto-hub/tools/solana-calculator.html)** (`Solana`) — Convert SOL to Lamports, estimate Solana compute unit priority fees in micro-lamports, and calculate USD cost instantly.
 - **[EVM Wei / Gwei / ETH & Gas Cost Calculator](https://amaduescs.github.io/devcrypto-hub/tools/evm-gas-calculator.html)** (`EVM / Solidity`) — Convert Wei, Gwei, and ETH accurately and estimate EIP-1559 Ethereum, Base, and Arbitrum transaction gas costs.
 - **[DeFi Impermanent Loss & APY/APR Compounding Calculator](https://amaduescs.github.io/devcrypto-hub/tools/defi-il-calculator.html)** (`DeFi Math`) — Simulate Uniswap v2/v3 / Raydium 50-50 liquidity pool impermanent loss vs HODL and compute exact daily compounding APY.
@@ -387,6 +387,7 @@
 - **[Self-Hosted Collaboration TCO Calculator](https://amaduescs.github.io/devcrypto-hub/tools/self-hosted-collaboration-tco-calculator.html)** (`Security`) — Compare Google Workspace, Notion, and self-hosted alternatives (e.g., Paraph) total cost of ownership.
 - **[Seedance 2.5 Contest Credit ROI Calculator & Eligibility Checker](https://amaduescs.github.io/devcrypto-hub/tools/seedance-25-contest-credit-roi-calculator.html)** (`AI Agents`) — Calculate Seedance 2.5 free 30,000 credit value, contest eligibility, and prize ROI before the 2027-02-20 deadline.
 - **[Seedance 2.5 30000 Free Points + $36k ADC Contest ROI Planner](https://amaduescs.github.io/devcrypto-hub/tools/seedance-25-30000-points-capcut-contest-roi-plan.html)** (`AI Agents`) — Calculate Seedance 2.5 free-point burn, CapCut generation cost and $36,000 ADC prize EV before 2027-02-20 deadline.
+- **[SecretShield Cursor/VSCode Key Leak Checker with Afdian USDT CTA](https://amaduescs.github.io/devcrypto-hub/tools/secretshield-vscode-cursor-key-leak-afdian-check.html)** (`Security`) — Paste .env / settings.json and instantly detect OpenAI, Claude, GLM and MCP env leaks before they ship.
 - **[SecretShield + MCP Guard AI Bundle ROI Calculator — Afdian Conversion](https://amaduescs.github.io/devcrypto-hub/tools/secretshield-mcp-guard-bundle-afdian-roi-calcula.html)** (`AI Agents`) — Calculate bundle savings and Afdian tier ROI for SecretShield AI + MCP Guard AI secret-leak protection.
 - **[SecretShield MCP Env Leak Scanner](https://amaduescs.github.io/devcrypto-hub/tools/secretshield-mcp-env-leak-scanner.html)** (`Security`) — Client-side scanner for OpenAI, Claude, GLM and Solana keys leaked in MCP configs, .env and VS Code settings.
 - **[SecretShield Cursor/VSCode API Key Leak Checker + Afdian USDT Converter](https://amaduescs.github.io/devcrypto-hub/tools/secretshield-cursor-vscode-key-leak-afdian-conve.html)** (`Security`) — Paste .cursorrules / settings.json to detect leaked OpenAI/Claude/GLM keys and convert findings to SecretShield AI paid scan via Afdian USDT.
