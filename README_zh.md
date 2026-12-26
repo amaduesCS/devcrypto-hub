@@ -4,9 +4,9 @@
 
 在线站点：**https://amaduescs.github.io/devcrypto-hub/** ｜ RSS：**https://amaduescs.github.io/devcrypto-hub/feed.xml** ｜ AI 索引：**https://amaduescs.github.io/devcrypto-hub/llms.txt**
 
-> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **1378 款免费开发/链上/AI 计算器**、**1612 篇实战安全与无 KYC 变现蓝图**，以及 **77 套免版权游戏音乐与音效包**。
+> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **1379 款免费开发/链上/AI 计算器**、**1612 篇实战安全与无 KYC 变现蓝图**，以及 **77 套免版权游戏音乐与音效包**。
 
-## 免费在线工具（已上线 1378 款）
+## 免费在线工具（已上线 1379 款）
 | 工具名称 | 分类 | 在线直达 |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -1224,6 +1224,7 @@
 | **AI Decline Reason Audit Trail Generator & Compliance Exporter** | `AI Agents` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/ai-decline-reason-audit-generator.html) |
 | **AI Decline Proof Pack Generator** | `AI Agents` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/ai-decline-proof-pack-generator.html) |
 | **AI Decline Proof Compliance Pack Generator** | `AI Agents` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/ai-decline-proof-compliance-pack-generator.html) |
+| **AI Decline Proof Audit Trail Generator** | `AI Agents` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/ai-decline-proof-audit-trail-generator.html) |
 | **AI Decline Proof Audit Document Generator – EU AI Act Compliance Export** | `AI Agents` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/ai-decline-proof-audit-document-generator.html) |
 | **AI Decline Explanation Compliance Report Generator (EU AI Act Ready)** | `AI Agents` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/ai-decline-explanation-compliance-exporter.html) |
 | **AI Decision Explainer & Decline Reason Generator** | `AI Agents` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/ai-decision-explainer.html) |

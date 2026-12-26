@@ -4,9 +4,9 @@
 
 ライブサイト: **https://amaduescs.github.io/devcrypto-hub/** | RSS: **https://amaduescs.github.io/devcrypto-hub/feed.xml** | AIインデックス: **https://amaduescs.github.io/devcrypto-hub/llms.txt**
 
-> 100% ブラウザ完結・登録不要・Cookieゼロ。**1378 個の開発者ツール**、**1612 本のセキュリティ・AI収益化ガイド**、**77 セットのロイヤリティフリー音源**を無料公開中。
+> 100% ブラウザ完結・登録不要・Cookieゼロ。**1379 個の開発者ツール**、**1612 本のセキュリティ・AI収益化ガイド**、**77 セットのロイヤリティフリー音源**を無料公開中。
 
-## インタラクティブツール一覧 (1378)
+## インタラクティブツール一覧 (1379)
 - **[Solana Lamports, SOL & Priority Fee Calculator](https://amaduescs.github.io/devcrypto-hub/tools/solana-calculator.html)** (`Solana`) — Convert SOL to Lamports, estimate Solana compute unit priority fees in micro-lamports, and calculate USD cost instantly.
 - **[EVM Wei / Gwei / ETH & Gas Cost Calculator](https://amaduescs.github.io/devcrypto-hub/tools/evm-gas-calculator.html)** (`EVM / Solidity`) — Convert Wei, Gwei, and ETH accurately and estimate EIP-1559 Ethereum, Base, and Arbitrum transaction gas costs.
 - **[DeFi Impermanent Loss & APY/APR Compounding Calculator](https://amaduescs.github.io/devcrypto-hub/tools/defi-il-calculator.html)** (`DeFi Math`) — Simulate Uniswap v2/v3 / Raydium 50-50 liquidity pool impermanent loss vs HODL and compute exact daily compounding APY.
@@ -1222,6 +1222,7 @@
 - **[AI Decline Reason Audit Trail Generator & Compliance Exporter](https://amaduescs.github.io/devcrypto-hub/tools/ai-decline-reason-audit-generator.html)** (`AI Agents`) — Instantly generate a human-readable audit trail explaining why your AI agent declined a customer request — export as PDF/JSON for regulatory compliance.
 - **[AI Decline Proof Pack Generator](https://amaduescs.github.io/devcrypto-hub/tools/ai-decline-proof-pack-generator.html)** (`AI Agents`) — Generate a compliance-ready explanation document from AI refusal logs to prove why a customer was declined.
 - **[AI Decline Proof Compliance Pack Generator](https://amaduescs.github.io/devcrypto-hub/tools/ai-decline-proof-compliance-pack-generator.html)** (`AI Agents`) — Generate a complete compliance pack to prove why your AI declined a customer, including audit logs, refusal reason templates, and guardrail policy documents.
+- **[AI Decline Proof Audit Trail Generator](https://amaduescs.github.io/devcrypto-hub/tools/ai-decline-proof-audit-trail-generator.html)** (`AI Agents`) — Generate a verifiable audit trail for every AI refusal or decline, with timestamps, reasons, and compliance-ready proof.
 - **[AI Decline Proof Audit Document Generator – EU AI Act Compliance Export](https://amaduescs.github.io/devcrypto-hub/tools/ai-decline-proof-audit-document-generator.html)** (`AI Agents`) — Generate audit-ready decline proof documents from AI agent rejection logs to satisfy EU AI Act Article 13 transparency requirements. Free client-side tool, no signup.
 - **[AI Decline Explanation Compliance Report Generator (EU AI Act Ready)](https://amaduescs.github.io/devcrypto-hub/tools/ai-decline-explanation-compliance-exporter.html)** (`AI Agents`) — Paste your AI agent's decline log, get a timestamped, exportable compliance report proving why each customer was declined—ready for EU AI Act audits.
 - **[AI Decision Explainer & Decline Reason Generator](https://amaduescs.github.io/devcrypto-hub/tools/ai-decision-explainer.html)** (`AI Agents`) — Paste an AI decision log or JSON to generate a human-readable explanation of why the AI declined a customer, with confidence factors and exportable compliance notes.

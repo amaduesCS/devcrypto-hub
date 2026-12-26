@@ -6,7 +6,7 @@ Live Site: **https://amaduescs.github.io/devcrypto-hub/** | RSS: **https://amadu
 
 > 100% client-side developer calculators, smart contract security tools, x402 / MCP utilities, and royalty-free studio audio packs. Zero cookies, zero logins, zero trackers.
 
-## Interactive Tools (1378 Live)
+## Interactive Tools (1379 Live)
 | Tool | Category | Live Link |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [Open Tool →](https://amaduescs.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -1224,6 +1224,7 @@ Live Site: **https://amaduescs.github.io/devcrypto-hub/** | RSS: **https://amadu
 | **AI Decline Reason Audit Trail Generator & Compliance Exporter** | `AI Agents` | [Open Tool →](https://amaduescs.github.io/devcrypto-hub/tools/ai-decline-reason-audit-generator.html) |
 | **AI Decline Proof Pack Generator** | `AI Agents` | [Open Tool →](https://amaduescs.github.io/devcrypto-hub/tools/ai-decline-proof-pack-generator.html) |
 | **AI Decline Proof Compliance Pack Generator** | `AI Agents` | [Open Tool →](https://amaduescs.github.io/devcrypto-hub/tools/ai-decline-proof-compliance-pack-generator.html) |
+| **AI Decline Proof Audit Trail Generator** | `AI Agents` | [Open Tool →](https://amaduescs.github.io/devcrypto-hub/tools/ai-decline-proof-audit-trail-generator.html) |
 | **AI Decline Proof Audit Document Generator – EU AI Act Compliance Export** | `AI Agents` | [Open Tool →](https://amaduescs.github.io/devcrypto-hub/tools/ai-decline-proof-audit-document-generator.html) |
 | **AI Decline Explanation Compliance Report Generator (EU AI Act Ready)** | `AI Agents` | [Open Tool →](https://amaduescs.github.io/devcrypto-hub/tools/ai-decline-explanation-compliance-exporter.html) |
 | **AI Decision Explainer & Decline Reason Generator** | `AI Agents` | [Open Tool →](https://amaduescs.github.io/devcrypto-hub/tools/ai-decision-explainer.html) |
