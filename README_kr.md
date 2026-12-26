@@ -4,9 +4,9 @@
 
 라이브 사이트: **https://amaduescs.github.io/devcrypto-hub/** | RSS: **https://amaduescs.github.io/devcrypto-hub/feed.xml** | AI 인덱스: **https://amaduescs.github.io/devcrypto-hub/llms.txt**
 
-> 100% 브라우저 로컬 실행 · 로그인/쿠키 없음. **1380개 개발자 유틸리티**, **1612개 보안·AI 수익화 가이드**, **77개 로열티 프리 오디오 팩** 무료 제공.
+> 100% 브라우저 로컬 실행 · 로그인/쿠키 없음. **1381개 개발자 유틸리티**, **1612개 보안·AI 수익화 가이드**, **77개 로열티 프리 오디오 팩** 무료 제공.
 
-## 무료 온라인 도구 (1380개 라이브)
+## 무료 온라인 도구 (1381개 라이브)
 - **[Solana Lamports, SOL & Priority Fee Calculator](https://amaduescs.github.io/devcrypto-hub/tools/solana-calculator.html)** (`Solana`) — Convert SOL to Lamports, estimate Solana compute unit priority fees in micro-lamports, and calculate USD cost instantly.
 - **[EVM Wei / Gwei / ETH & Gas Cost Calculator](https://amaduescs.github.io/devcrypto-hub/tools/evm-gas-calculator.html)** (`EVM / Solidity`) — Convert Wei, Gwei, and ETH accurately and estimate EIP-1559 Ethereum, Base, and Arbitrum transaction gas costs.
 - **[DeFi Impermanent Loss & APY/APR Compounding Calculator](https://amaduescs.github.io/devcrypto-hub/tools/defi-il-calculator.html)** (`DeFi Math`) — Simulate Uniswap v2/v3 / Raydium 50-50 liquidity pool impermanent loss vs HODL and compute exact daily compounding APY.
@@ -1121,6 +1121,7 @@
 - **[Apify Zero-Browser HTTP/RPC Scraper PPE Cost Calculator](https://amaduescs.github.io/devcrypto-hub/tools/apify-zero-browser-http-rpc-scraper-cost-calcula.html)** (`AI Agents`) — Price Apify PPE actors using pure HTTP/RPC scraping with no browser, for DeFi, GitHub and MCP directory data.
 - **[Apify PPE Zero-Browser HTTP/RPC Actor Margin Optimizer](https://amaduescs.github.io/devcrypto-hub/tools/apify-ppe-zero-browser-rpc-margin-optimizer.html)** (`AI Agents`) — Price Apify Pay-Per-Event actors using zero-browser HTTP/RPC scrapers to maximize margin over browser-based competitors.
 - **[Apify PPE Zero-Browser HTTP/RPC Actor Margin Calculator](https://amaduescs.github.io/devcrypto-hub/tools/apify-ppe-zero-browser-http-rpc-actor-margin-cal.html)** (`AI Agents`) — Model Apify PPE actor margin for zero-browser HTTP/RC scrapers with no Playwright cost and China-compatible payout.
+- **[Apify PPE Solana RPC Zero-Browser Actor Margin Calculator](https://amaduescs.github.io/devcrypto-hub/tools/apify-ppe-solana-rpc-zero-browser-margin-2027.html)** (`AI Agents`) — Calculate Apify PPE margin for zero-browser HTTP/RPC Solana actors with no Playwright cost.
 - **[AI API Key Deal Calculator - KeyB Price Checker](https://amaduescs.github.io/devcrypto-hub/tools/api-key-deal-calculator.html)** (`DevTools`) — Compare OpenAI/Anthropic/Azure/Vertex key prices by consumption tier.
 - **[反重力加密货币价格预测器](https://amaduescs.github.io/devcrypto-hub/tools/antigravity-price-predictor.html)** (`AI Agents`) — 基于Google Antigravity概念的多因子价格趋势分析
 - **[Antigravity AI 免费 playground 镜像](https://amaduescs.github.io/devcrypto-hub/tools/antigravity-ai-playground.html)** (`DevTools`) — 零后端调用Google Antigravity免费API的简易前端界面。

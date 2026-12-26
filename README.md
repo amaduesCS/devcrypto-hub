@@ -6,7 +6,7 @@ Live Site: **https://amaduescs.github.io/devcrypto-hub/** | RSS: **https://amadu
 
 > 100% client-side developer calculators, smart contract security tools, x402 / MCP utilities, and royalty-free studio audio packs. Zero cookies, zero logins, zero trackers.
 
-## Interactive Tools (1380 Live)
+## Interactive Tools (1381 Live)
 | Tool | Category | Live Link |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [Open Tool →](https://amaduescs.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -1123,6 +1123,7 @@ Live Site: **https://amaduescs.github.io/devcrypto-hub/** | RSS: **https://amadu
 | **Apify Zero-Browser HTTP/RPC Scraper PPE Cost Calculator** | `AI Agents` | [Open Tool →](https://amaduescs.github.io/devcrypto-hub/tools/apify-zero-browser-http-rpc-scraper-cost-calcula.html) |
 | **Apify PPE Zero-Browser HTTP/RPC Actor Margin Optimizer** | `AI Agents` | [Open Tool →](https://amaduescs.github.io/devcrypto-hub/tools/apify-ppe-zero-browser-rpc-margin-optimizer.html) |
 | **Apify PPE Zero-Browser HTTP/RPC Actor Margin Calculator** | `AI Agents` | [Open Tool →](https://amaduescs.github.io/devcrypto-hub/tools/apify-ppe-zero-browser-http-rpc-actor-margin-cal.html) |
+| **Apify PPE Solana RPC Zero-Browser Actor Margin Calculator** | `AI Agents` | [Open Tool →](https://amaduescs.github.io/devcrypto-hub/tools/apify-ppe-solana-rpc-zero-browser-margin-2027.html) |
 | **AI API Key Deal Calculator - KeyB Price Checker** | `DevTools` | [Open Tool →](https://amaduescs.github.io/devcrypto-hub/tools/api-key-deal-calculator.html) |
 | **反重力加密货币价格预测器** | `AI Agents` | [Open Tool →](https://amaduescs.github.io/devcrypto-hub/tools/antigravity-price-predictor.html) |
 | **Antigravity AI 免费 playground 镜像** | `DevTools` | [Open Tool →](https://amaduescs.github.io/devcrypto-hub/tools/antigravity-ai-playground.html) |

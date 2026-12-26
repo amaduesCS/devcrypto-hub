@@ -4,9 +4,9 @@
 
 在线站点：**https://amaduescs.github.io/devcrypto-hub/** ｜ RSS：**https://amaduescs.github.io/devcrypto-hub/feed.xml** ｜ AI 索引：**https://amaduescs.github.io/devcrypto-hub/llms.txt**
 
-> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **1380 款免费开发/链上/AI 计算器**、**1612 篇实战安全与无 KYC 变现蓝图**，以及 **77 套免版权游戏音乐与音效包**。
+> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **1381 款免费开发/链上/AI 计算器**、**1612 篇实战安全与无 KYC 变现蓝图**，以及 **77 套免版权游戏音乐与音效包**。
 
-## 免费在线工具（已上线 1380 款）
+## 免费在线工具（已上线 1381 款）
 | 工具名称 | 分类 | 在线直达 |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -1123,6 +1123,7 @@
 | **Apify Zero-Browser HTTP/RPC Scraper PPE Cost Calculator** | `AI Agents` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/apify-zero-browser-http-rpc-scraper-cost-calcula.html) |
 | **Apify PPE Zero-Browser HTTP/RPC Actor Margin Optimizer** | `AI Agents` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/apify-ppe-zero-browser-rpc-margin-optimizer.html) |
 | **Apify PPE Zero-Browser HTTP/RPC Actor Margin Calculator** | `AI Agents` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/apify-ppe-zero-browser-http-rpc-actor-margin-cal.html) |
+| **Apify PPE Solana RPC Zero-Browser Actor Margin Calculator** | `AI Agents` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/apify-ppe-solana-rpc-zero-browser-margin-2027.html) |
 | **AI API Key Deal Calculator - KeyB Price Checker** | `DevTools` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/api-key-deal-calculator.html) |
 | **反重力加密货币价格预测器** | `AI Agents` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/antigravity-price-predictor.html) |
 | **Antigravity AI 免费 playground 镜像** | `DevTools` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/antigravity-ai-playground.html) |
