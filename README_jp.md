@@ -4,9 +4,9 @@
 
 ライブサイト: **https://amaduescs.github.io/devcrypto-hub/** | RSS: **https://amaduescs.github.io/devcrypto-hub/feed.xml** | AIインデックス: **https://amaduescs.github.io/devcrypto-hub/llms.txt**
 
-> 100% ブラウザ完結・登録不要・Cookieゼロ。**1382 個の開発者ツール**、**1612 本のセキュリティ・AI収益化ガイド**、**77 セットのロイヤリティフリー音源**を無料公開中。
+> 100% ブラウザ完結・登録不要・Cookieゼロ。**1383 個の開発者ツール**、**1612 本のセキュリティ・AI収益化ガイド**、**77 セットのロイヤリティフリー音源**を無料公開中。
 
-## インタラクティブツール一覧 (1382)
+## インタラクティブツール一覧 (1383)
 - **[Solana Lamports, SOL & Priority Fee Calculator](https://amaduescs.github.io/devcrypto-hub/tools/solana-calculator.html)** (`Solana`) — Convert SOL to Lamports, estimate Solana compute unit priority fees in micro-lamports, and calculate USD cost instantly.
 - **[EVM Wei / Gwei / ETH & Gas Cost Calculator](https://amaduescs.github.io/devcrypto-hub/tools/evm-gas-calculator.html)** (`EVM / Solidity`) — Convert Wei, Gwei, and ETH accurately and estimate EIP-1559 Ethereum, Base, and Arbitrum transaction gas costs.
 - **[DeFi Impermanent Loss & APY/APR Compounding Calculator](https://amaduescs.github.io/devcrypto-hub/tools/defi-il-calculator.html)** (`DeFi Math`) — Simulate Uniswap v2/v3 / Raydium 50-50 liquidity pool impermanent loss vs HODL and compute exact daily compounding APY.
@@ -649,6 +649,7 @@
 - **[SEO-friendly Tool Title (e.g. MCP Server Config Generator & Validator)](https://amaduescs.github.io/devcrypto-hub/tools/lowercase-hyphen-tool-slug.html)** (`AI Agents|Solana|EVM|DeFi|DevTools|x402`) — 1-sentence high-intent meta description
 - **[Lockfree Programming Mental Model Visualizer](https://amaduescs.github.io/devcrypto-hub/tools/lockfree-visualizer.html)** (`DevTools`) — Interactive visualization of lockfree/lock-based concurrency patterns to teach mental models from xorvoid.com article
 - **[LocalLeaf Clone: PDF/Resume/Image Tools](https://amaduescs.github.io/devcrypto-hub/tools/localleaf-clone.html)** (`DevTools`) — In-browser PDF merge, resume builder, image converter, video trimmer.
+- **[Local Old Photo Restorer - No Upload Free](https://amaduescs.github.io/devcrypto-hub/tools/local-photo-restorer.html)** (`DevTools`) — Restore old photos 100% client-side with WASM, no server upload.
 - **[Local LLM VRAM & KV Cache Budget Calculator](https://amaduescs.github.io/devcrypto-hub/tools/local-llm-vram-kv-cache-quantization-memory-.html)** (`AI Agents`) — Calculate whether a quantized local LLM fits in your GPU VRAM after weights, KV cache, activations, and context length, with quantization and batch-size tradeoffs.
 - **[Local LLM Quantization ROI Calculator](https://amaduescs.github.io/devcrypto-hub/tools/local-llm-quantization-roi-calculator.html)** (`AI Agents`) — Calculate VRAM usage, tokens/sec, and cloud cost savings for running quantized LLMs locally on consumer GPUs.
 - **[Local LLM MCP Server Stdio Frame & stderr Buffer Deadlock Auditor](https://amaduescs.github.io/devcrypto-hub/tools/local-llm-mcp-server-jsonrpc-stdio-frame-std.html)** (`AI Agents`) — Audit a local MCP server's JSON-RPC over stdio framing, stderr backpressure, and buffered-write limits to find deadlocks and message corruption before deployment.

@@ -6,7 +6,7 @@ Live Site: **https://amaduescs.github.io/devcrypto-hub/** | RSS: **https://amadu
 
 > 100% client-side developer calculators, smart contract security tools, x402 / MCP utilities, and royalty-free studio audio packs. Zero cookies, zero logins, zero trackers.
 
-## Interactive Tools (1382 Live)
+## Interactive Tools (1383 Live)
 | Tool | Category | Live Link |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [Open Tool →](https://amaduescs.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -651,6 +651,7 @@ Live Site: **https://amaduescs.github.io/devcrypto-hub/** | RSS: **https://amadu
 | **SEO-friendly Tool Title (e.g. MCP Server Config Generator & Validator)** | `AI Agents|Solana|EVM|DeFi|DevTools|x402` | [Open Tool →](https://amaduescs.github.io/devcrypto-hub/tools/lowercase-hyphen-tool-slug.html) |
 | **Lockfree Programming Mental Model Visualizer** | `DevTools` | [Open Tool →](https://amaduescs.github.io/devcrypto-hub/tools/lockfree-visualizer.html) |
 | **LocalLeaf Clone: PDF/Resume/Image Tools** | `DevTools` | [Open Tool →](https://amaduescs.github.io/devcrypto-hub/tools/localleaf-clone.html) |
+| **Local Old Photo Restorer - No Upload Free** | `DevTools` | [Open Tool →](https://amaduescs.github.io/devcrypto-hub/tools/local-photo-restorer.html) |
 | **Local LLM VRAM & KV Cache Budget Calculator** | `AI Agents` | [Open Tool →](https://amaduescs.github.io/devcrypto-hub/tools/local-llm-vram-kv-cache-quantization-memory-.html) |
 | **Local LLM Quantization ROI Calculator** | `AI Agents` | [Open Tool →](https://amaduescs.github.io/devcrypto-hub/tools/local-llm-quantization-roi-calculator.html) |
 | **Local LLM MCP Server Stdio Frame & stderr Buffer Deadlock Auditor** | `AI Agents` | [Open Tool →](https://amaduescs.github.io/devcrypto-hub/tools/local-llm-mcp-server-jsonrpc-stdio-frame-std.html) |
