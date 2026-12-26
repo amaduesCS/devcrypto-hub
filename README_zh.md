@@ -4,9 +4,9 @@
 
 在线站点：**https://amaduescs.github.io/devcrypto-hub/** ｜ RSS：**https://amaduescs.github.io/devcrypto-hub/feed.xml** ｜ AI 索引：**https://amaduescs.github.io/devcrypto-hub/llms.txt**
 
-> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **1195 款免费开发/链上/AI 计算器**、**1481 篇实战安全与无 KYC 变现蓝图**，以及 **77 套免版权游戏音乐与音效包**。
+> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **1378 款免费开发/链上/AI 计算器**、**1612 篇实战安全与无 KYC 变现蓝图**，以及 **77 套免版权游戏音乐与音效包**。
 
-## 免费在线工具（已上线 1195 款）
+## 免费在线工具（已上线 1378 款）
 | 工具名称 | 分类 | 在线直达 |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -100,8 +100,10 @@
 | **x402 402 Payment-Required Header Validator** | `DevTools` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/x402-402-payment-required-response-header-va.html) |
 | **x402 HTTP 402 Payment Header & WWW-Authenticate Negotiation Auditor** | `AI Agents` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/x402-402-payment-required-header-www-authent.html) |
 | **x402 402 Payment-Required Header Builder & Validator** | `x402` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/x402-402-payment-required-header-builder.html) |
+| **X Layer TapeOut Circuit Game Revenue & Airdrop Calculator** | `EVM` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/x-layer-tapeout-circuit-game-revenue-calculator.html) |
 | **Street Wikipedia Cards** | `DevTools` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/wikimile-street-cards.html) |
 | **Wikimile Clone: 街道维基卡片** | `DevTools` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/wikimile-clone.html) |
+| **WEEX Christmas Card Pool Tracker** | `DeFi` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/weex-christmas-card-tracker.html) |
 | **Webpage to Structured JSON Extractor for AI Agents** | `AI Agents` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/webpage-to-structured-json-agent-extractor.html) |
 | **WebGPU Linux Terminal Demo - Browser VM Playground** | `DevTools` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/webgpu-linux-terminal.html) |
 | **VPS Spec Value Comparator - Price per Performance** | `DevTools` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/vps-spec-compare.html) |
@@ -111,6 +113,7 @@
 | **VPS IP Cleanliness Checker - Check if IP is Blocked by AI Services** | `DevTools` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/vps-ip-cleanliness-checker.html) |
 | **VPS Spec to AI Workload Compatibility Checker** | `DevTools` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/vps-deploy-checker.html) |
 | **VPS Deal Aggregator & Price Alert** | `DevTools` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/vps-deal-tracker.html) |
+| **VPS Deal Premium Calculator** | `DevTools` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/vps-deal-premium-calculator.html) |
 | **VPS Deal Comparator** | `DevTools` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/vps-deal-comparator.html) |
 | **VPS Deal Calculator** | `DevTools` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/vps-deal-calculator.html) |
 | **VPS Deal Alert** | `DevTools` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/vps-deal-alert.html) |
@@ -120,6 +123,7 @@
 | **VPS Cost Calculator for AI Fleets** | `DevTools` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/vps-cost-calculator.html) |
 | **VPS vs CDN 决策工具** | `DevTools` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/vps-cdn-decision.html) |
 | **Video Frame Extractor** | `DevTools` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/video-frame-extractor.html) |
+| **Bitcoin & Ether ETF Flow Tracker** | `DeFi` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/us-etf-flow-tracker.html) |
 | **URL Tracker Stripper** | `DevTools` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/url-tracker-stripper.html) |
 | **Ultra TTS Generator - 0.7MB Offline Text-to-Speech** | `DevTools` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/ultra-tts-generator.html) |
 | **UGC Bot Vote Detector & Trust Score Calculator** | `AI Agents` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/ugc-bot-vote-detector.html) |
@@ -143,6 +147,7 @@
 | **TTS Model Size & Cost Calculator** | `AI Agents` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/tts-size-calculator.html) |
 | **TTS Cost Per Minute Calculator – Compare Cloud vs Self-Hosted Voice AI Pricing** | `DevTools` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/tts-cost-per-minute-calculator.html) |
 | **TTS Cost Comparison Calculator** | `AI Agents` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/tts-cost-comparison-calculator.html) |
+| **Weather-Aware Travel Packing Checklist Generator** | `DevTools` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/travel-packing-checklist.html) |
 | **Token-2022 Transfer Hook & Extensions Live Decoder** | `Solana` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/token2022-transfer-hook-extension-decode-live.html) |
 | **Token-2022 Extension Init Config Generator (Transfer Hook / Transfer Fee / Permanent Delegate)** | `Solana` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/token2022-extension-config-generator.html) |
 | **AI Token Subsidy Calculator** | `DevTools` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/token-subsidy-calculator.html) |
@@ -152,21 +157,32 @@
 | **Timezone & Day/Night Terminator Map** | `DevTools` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/timezone-terminator-map.html) |
 | **Watch TikTok Anonymously - No Account Needed** | `DevTools` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/tiktok-anon-viewer.html) |
 | **Three.js 3D Card Preview Generator** | `DevTools` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/threejs-3d-card-preview.html) |
+| **Text to Handwriting PDF Generator** | `DevTools` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/text-to-handwriting-pdf.html) |
 | **Text to 3D Printable Model Prompt Builder** | `DevTools` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/text-to-3d-print-prompt.html) |
 | **Terminal to MP4 Converter** | `DevTools` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/terminal-to-mp4.html) |
 | **Telegram Channel Fake-Sub Audit** | `DevTools` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/telegram-fake-sub-audit.html) |
 | **Telegram Channel Fake Subscriber Audit — Client-Side (No Login, No KYC)** | `AI Agents` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/telegram-channel-fake-sub-audit.html) |
+| **Tambour Embroidery Stitch Count & Digitizing Cost Calculator** | `DevTools` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/tambour-embroidery-stitch-count-cost-calculator.html) |
+| **Symptom Map - Zero-Login Doctor Visit Prep** | `DevTools` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/symptom-map-doctor-prep.html) |
+| **TON Bridge Signature Amount Tamper & Race Claim Calculator** | `x402` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/symbiosis-ton-bridge-signature-amount-tamper-cal.html) |
 | **SVG Optimizer & Minifier - Compress SVG Files Client-Side** | `DevTools` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/svg-optimizer.html) |
 | **SVG Model Arena - AI模型SVG生成对比** | `AI Agents` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/svg-model-compare.html) |
 | **SVG Complexity Estimator - Preview LLM SVG Generation Cost** | `DevTools` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/svg-complexity-estimator.html) |
+| **Superteam HUMAN_ONLY Bounty Agent Relay Planner — CN Eligibility & Submission Handoff** | `Solana` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/superteam-human-only-bounty-agent-relay-planner.html) |
+| **Superteam Earn Human-Only Deadline EV Ranker for China-Eligible USDC Bounties** | `AI Agents` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/superteam-earn-human-only-deadline-ev-ranker.html) |
+| **Superteam Earn Human-Only Bounty Submission Readiness Calculator** | `Solana` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/superteam-earn-human-only-bounty-submission-read.html) |
 | **Superteam Earn China Eligibility & Payout Rail Verifier** | `Solana|AI Agents|Monetization` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/superteam-earn-eligibility-cn-payout-verifier.html) |
+| **Superteam Earn Mainland-China Eligibility & Payout-Rail Verifier** | `Solana` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/superteam-earn-cn-eligibility-payout-rail-verifi.html) |
 | **Superteam Earn Bounty Deadline & CN-Eligibility EV Queue (Live USDC Pool Tracker)** | `Solana` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/superteam-earn-bounty-deadline-countdown-ev-queu.html) |
 | **Superteam Bounty Win Probability & Dilution Calculator (USDC EV per Hour)** | `DeFi|Monetization` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/superteam-bounty-win-probability-dilution-calcul.html) |
 | **Superteam Earn Bounty EV & Deadline-Decay Ranker (Live USDC, China-Eligible Filter)** | `Solana` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/superteam-bounty-ev-deadline-decay-ranker.html) |
 | **Superteam Earn Bounty Deadline EV Sprint Planner** | `Solana|Monetization|AI Agents` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/superteam-bounty-deadline-ev-sprint-planner.html) |
+| **Superteam Bounty China-Eligibility & KYC Verifier** | `Solana` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/superteam-bounty-cn-eligibility-kyc-verifier.html) |
 | **Indie Horror Steam Creator Outreach Email Generator (Wishlist Campaign Kit)** | `AI Agents` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/steam-creator-outreach-email-generator-indie-hor.html) |
 | **Startup Idea Killer - Instant Viability Score** | `DevTools` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/startup-idea-killer.html) |
 | **SQL Explain Plan Visualizer - 浏览器端SQL执行计划可视化** | `DevTools` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/sql-explain-visualizer.html) |
+| **Spec to Agent Prompt Generator** | `AI Agents` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/spec-to-agent-prompt.html) |
+| **Solo Rust Exchange AI Token Burn Calculator & Matching Engine ROI** | `DevTools` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/solo-rust-exchange-ai-token-burn-calculator.html) |
 | **Solidity Storage Slot & ERC-7201 Namespace Calculator** | `EVM / Security` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/solidity-storage-slot-calculator.html) |
 | **Solidity Storage Layout Upgrade Safety Validator** | `Security` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/solidity-storage-layout-upgrade-safety-valid.html) |
 | **Solidity Storage Layout Upgrade Breakage Finder** | `Security` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/solidity-storage-layout-upgrade-breakage-fin.html) |
@@ -328,6 +344,7 @@
 | **Solana Compute Unit Budget Estimator & Callback Exhaustion Analyzer** | `Solana` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/solana-compute-budget-cu-estimator-callback-.html) |
 | **Solana Compute Budget & Unit Price Calculator** | `Solana` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/solana-compute-budget-calculator-fund-transa.html) |
 | **Solana Bounty ROI Calculator — 计算各链bounty时薪** | `Solana` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/solana-bounty-tracker.html) |
+| **Solana Bounty Payout Rail Eligibility Checker (China-Compatible)** | `Solana` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/solana-bounty-payout-rail-eligibility-checker.html) |
 | **Solana Boundary Memory Account Borrow Violation and Syscall Length Audit** | `Solana` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/solana-boundary-memory-account-borrow-violat.html) |
 | **Solana Base58 / Hex / Byte-Array Converter & Validator** | `Solana` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/solana-base58-hex-key-converter.html) |
 | **Solana Base58 vs Base64 Encoding Detection and Decoder** | `Solana` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/solana-base58-base64-format-encoding-detecti.html) |
@@ -351,20 +368,37 @@
 | **Solana Account Data Borsh Deserialization Offset & Length Validation Audit** | `Solana` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/solana-account-data-borsh-deserialization-of.html) |
 | **Solana Account Closure Rent Lamport Consistency Audit** | `Security` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/solana-account-closure-rent-lamport-rent-rec.html) |
 | **Solana Account-Close Rent Reclaim Simulator** | `Solana` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/solana-account-close-rent-reclaim-drain-cpi-.html) |
+| **SOL Whale Transfer Tracker - Kyle Samani Wallet Watcher** | `Solana` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/sol-whale-transfer-tracker.html) |
+| **SnapBlur EXIF/GPS Strip Verifier for CN Privacy Sharing** | `Security` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/snapblur-exif-gps-strip-verifier-cn.html) |
+| **SnapBlur EXIF/GPS Stripper CN Afdian Checkout** | `Security` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/snapblur-exif-gps-strip-afdian-cn-checkout.html) |
+| **SnapBlur CN Photo EXIF/GPS Strip Verifier with Afdian Checkout** | `AI Agents` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/snapblur-cn-photo-exif-clean-afdian-checkout.html) |
 | **DeFi Smart Contract Risk Matrix - Visual Audit Checklist** | `Security` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/smart-contract-risk-matrix.html) |
 | **Small VPS OOM Prevention Calculator - Swap/zram Sizing Tool** | `DevTools` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/small-vps-oom-prevention-calculator.html) |
 | **Skills.sh Poisoning Scanner — Detect Fake AI Agent Skills** | `Security` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/skills-sh-poisoning-scanner.html) |
+| **Skills.sh Hash Pinner & Audit Expiry Checker** | `Security` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/skills-sh-hash-pinner.html) |
 | **Skill Dependency Supply Chain Risk Checker** | `Security` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/skill-supply-chain-checker.html) |
 | **AI Skill Supply Chain Poison Checker** | `Security` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/skill-poison-checker.html) |
+| **SixCat Eval Token Efficiency Calculator - DeepSeek V4.1 Flash vs Smaller Models** | `AI Agents` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/sixcat-eval-token-efficiency-calculator.html) |
+| **Shredproof Shredder Word Recovery Calculator - How Many Words Survive?** | `DevTools` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/shredproof-shredder-word-recovery-calculator.html) |
+| **Short Drama Highlight Finder** | `DevTools` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/short-drama-highlight-finder.html) |
+| **S.H.I.T. Spec-with-Agents Workflow Clone Checker** | `AI Agents` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/shit-spec-agent-workflow-clone.html) |
 | **SheerID Student Verification Bypass Generator** | `AI Agents` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/sheerid-student-verification-bypass-generator.html) |
 | **SEO & Metadata Analyzer** | `DevTools` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/seo-metadata-analyzer.html) |
 | **Semiconductor Supply Chain Explorer** | `DevTools` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/semiconductor-supply-map.html) |
 | **Self-Hosted Web Scraping Cost Calculator & Proxy ROI Estimator** | `DevTools` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/self-hosted-scraping-cost-calculator.html) |
 | **Self-Hosted Collaboration TCO Calculator** | `Security` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/self-hosted-collaboration-tco-calculator.html) |
+| **Seedance 2.5 Contest Credit ROI Calculator & Eligibility Checker** | `AI Agents` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/seedance-25-contest-credit-roi-calculator.html) |
+| **Seedance 2.5 30000 Free Points + $36k ADC Contest ROI Planner** | `AI Agents` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/seedance-25-30000-points-capcut-contest-roi-plan.html) |
+| **SecretShield + MCP Guard AI Bundle ROI Calculator — Afdian Conversion** | `AI Agents` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/secretshield-mcp-guard-bundle-afdian-roi-calcula.html) |
+| **SecretShield MCP Env Leak Scanner** | `Security` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/secretshield-mcp-env-leak-scanner.html) |
+| **SecretShield Cursor/VSCode API Key Leak Checker + Afdian USDT Converter** | `Security` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/secretshield-cursor-vscode-key-leak-afdian-conve.html) |
 | **Privacy-First Secret Santa Generator** | `DevTools` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/secret-santa-generator.html) |
+| **Scroll Binance Deposit Deadline Checker** | `DeFi` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/scroll-binance-deadline-checker.html) |
 | **Safe Bash Validator - AI Agent命令安全检测** | `AI Agents` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/safe-bash-validator.html) |
 | **SaaS Pricing Comparison Tool** | `DevTools` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/saas-price-compare.html) |
 | **Robots.txt Generator & Validator** | `DevTools` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/robots-txt-generator.html) |
+| **Bridged USDT on Bitcoin RGB Explainer** | `DeFi` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/rgb-usdt-bitcoin-explainer.html) |
+| **Revolut ChatGPT Go Free Months Calculator & Guest Pass Planner** | `AI Agents` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/revolut-chatgpt-go-free-months-calculator.html) |
 | **Remote Desktop Latency Estimator** | `DevTools` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/remote-desktop-latency-estimator.html) |
 | **Regex to TypeScript/Zod Runtime Validator Generator** | `DevTools` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/regex-to-typescript-zod-runtime-type-validat.html) |
 | **Regex ReDoS Catastrophic Backtracking Tester** | `DevTools` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/regex-redos-catastrophic-backtracking-tester.html) |
@@ -385,14 +419,20 @@
 | **Rain Riot - 单文件 HTML5 摩托竞速游戏** | `DevTools` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/rain-riot-html5-game.html) |
 | **Quantum Wallet Risk Checker - secp256k1 & Sapling** | `Security` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/quantum-wallet-risk-checker.html) |
 | **Quantum Readiness Risk Checker for Chains** | `Security` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/quantum-chain-risk-checker.html) |
+| **QClaw 12/24 Shutdown Migration & Refund Deadline Checker** | `Security` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/qclaw-migration-export-deadline-checker.html) |
 | **Free Public Holiday Annual Leave Planner** | `DevTools` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/public-holiday-leave-planner.html) |
+| **Free PSL Scale Test - Measure Photo in Browser** | `DevTools` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/psl-scale-clone.html) |
 | **Proxy Protocol Latency Comparator** | `DevTools` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/proxy-protocol-benchmark.html) |
 | **Proxy Coupon Aggregator** | `DevTools` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/proxy-coupon-aggregator.html) |
+| **PromptVault Prompt Leak Diff Checker** | `AI Agents` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/promptvault-prompt-leak-diff-checker.html) |
 | **Prompt Injection Attack Surface Tester & Scorer (Free)** | `AI Agents` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/prompt-injection-surface-tester.html) |
 | **Prompt Injection Scanner - Detect Hidden Instructions in Emails & Documents** | `AI Agents` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/prompt-injection-scanner.html) |
 | **Post-Quantum Crypto Migration Impact Checker** | `Security` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/pq-crypto-migration-checker.html) |
+| **Polymarket PnL Calculator - Median -7.4 USD, 70% Lose** | `DeFi` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/polymarket-pnl-calculator.html) |
+| **PlainReq - Git-Native .http API Client** | `DevTools` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/plainreq-http-client.html) |
 | **Placefeed: Local Business Data to JSON** | `DevTools` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/placefeed-json.html) |
 | **PHP2Shell Vulnerability Scanner** | `Security` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/php2shell-scanner.html) |
+| **Photo Similarity Map - In-Browser Visual Search** | `DevTools` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/photo-similarity-map.html) |
 | **Perpetual Funding Rate PnL & Profit Balancer Calculator** | `DeFi` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/perps-funding-rate-pnl-calculator-profit-bal.html) |
 | **Perpetual Funding Rate PnL & Liquidation Distance Calculator** | `DeFi` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/perps-funding-rate-pnl-calculator-cross-marg.html) |
 | **Perps Funding Rate PnL & Breakeven Profit Calculator** | `DeFi` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/perps-funding-rate-pnl-breakeven-profit-calc.html) |
@@ -420,11 +460,17 @@
 | **Permit2 Claim Readiness Checker for Zero-KYC Bounties** | `Security` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/permit2-claim-readiness-checker.html) |
 | **Zero-Backend PDF Invoice Generator for Web3 Projects** | `DevTools` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/pdf-invoice-generator.html) |
 | **PCB/DC Online Compiler** | `DevTools` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/pcbdc-online-compiler.html) |
+| **P99 Tower Defense - System Architecture Game** | `DevTools` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/p99-tower-defense.html) |
+| **Ourano Audit API First-Finding Estimator** | `DeFi` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/ourano-audit-api-first-finding-afdian-pricing.html) |
 | **OTLP Trace Viewer — 本地AI Agent调用链可视化** | `AI Agents` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/otlp-trace-viewer.html) |
+| **Orra Local Multi-Model Workspace Cost Arbitrage Calculator** | `AI Agents` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/orra-local-multimodel-workspace-cost-arbitrage-c.html) |
+| **Order of Magnitude Daily Number Guessing Game** | `DevTools` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/order-of-magnitude.html) |
+| **OpenRouter Free Model Picker - 1M Context Finder** | `AI Agents` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/openrouter-free-model-picker.html) |
 | **Online Calculator Suite** | `DevTools` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/online-calculator-suite.html) |
 | **Ollama MCP Tool Call Schema Validator** | `AI Agents` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/ollama-mcp-tool-call-schema-validator-audit.html) |
 | **Ollama MCP Server Tool Schema Compatibility Audit** | `AI Agents` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/ollama-mcp-server-tool-schema-compatibility-.html) |
 | **Ollama MCP Local Server Context Window Budget Audit** | `DevTools` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/ollama-mcp-local-server-context-window-budge.html) |
+| **Old Photo Restore & Future-Proof Checker** | `DevTools` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/old-photo-restore-checker.html) |
 | **NPM Supply Chain Risk Checker - Verify Package Authenticity** | `Security` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/npm-supply-chain-checker.html) |
 | **Nostr Zap Revenue-per-Character Optimizer** | `DevTools` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/nostr-zap-sats-per-character-creator-revenue.html) |
 | **Nostr Zap Sats-Per-Character Creator Revenue Efficiency Calculator** | `DeFi` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/nostr-zap-sats-per-char-creator-revenue-tipp.html) |
@@ -496,19 +542,27 @@
 | **Nostr Event ID & Signature Verification Tool (NIP-01/NIP-19)** | `DevTools` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/nostr-event-id-signature-nip01-nip19-verific.html) |
 | **Nostr Event ID & Schnorr Signature Relay Verification Tool** | `Security` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/nostr-event-id-schnorr-signature-relay-verif.html) |
 | **Nostr Event ID and Schnorr Signature Verification Workbench (NIP-01 / NIP-19)** | `Security` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/nostr-event-id-schnorr-signature-nip01-nip19.html) |
+| **NBAPI 13B Free Token Multi-Key Rotation Calculator** | `AI Agents` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/nbapi-13b-free-token-multi-key-rotation-calculat.html) |
+| **MUSE Quota Burn Calculator** | `AI Agents` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/muse-quota-calculator.html) |
 | **Muse Multi-Account Linker Checker** | `AI Agents` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/muse-multi-account-linker.html) |
 | **Muse Invite Code Token Farming Calculator & Tracker** | `AI Agents` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/muse-invite-code-token-farming-calculator.html) |
 | **Muse Invite Code Referral Tracker & Token Farming Calculator** | `AI Agents` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/muse-invite-code-referral-tracker.html) |
 | **Muse Invite Code Token Farming Calculator & Pool Optimizer** | `AI Agents` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/muse-invite-code-farming-calculator.html) |
+| **SharedKeys Multiplayer Piano in Browser** | `DevTools` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/multiplayer-piano.html) |
+| **Multi-Model Brainstorm Arena** | `AI Agents` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/multi-model-brainstorm-arena.html) |
 | **Multi-Mac LLM Cluster VRAM & Speed Calculator** | `AI Agents` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/multi-mac-llm-cluster-vram-calculator.html) |
 | **Multi-Agent Cost Efficiency Calculator** | `AI Agents` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/multi-agent-cost-calculator.html) |
 | **LLM Mood Detector** | `AI Agents` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/mood-detection-llm.html) |
+| **MoE VRAM & Quantization Fit Calculator (95B in 23GiB)** | `AI Agents` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/moe-vram-quantization-fit-calculator.html) |
 | **MIT-NC License Generator (No-AI Clause)** | `DevTools` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/mitnc-license-generator.html) |
 | **MEV Sandwich Profit & Slippage Calculator for Constant-Product AMMs** | `DeFi` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/mev-sandwich-profit-slippage-calculator-amms.html) |
 | **MEV Sandwich & Backrun Profit Calculator** | `DeFi` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/mev-bundle-profit-sandwich-backrun-calculato.html) |
 | **MEV Bribe Profitability Simulator** | `EVM` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/mev-bribe-profitability-simulator.html) |
 | **MEV Bribe Profitability Calculator & Simulator** | `EVM` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/mev-bribe-profitability-calculator.html) |
 | **Meta广告ROAS真实利润计算器** | `AI Agents` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/meta-ad-roas-calculator.html) |
+| **Claude Code vs Codex Overwrite Risk Calculator & Memro Fix Generator** | `AI Agents` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/memro-claude-code-codex-overwrite-risk-calculato.html) |
+| **MegaSeek 100M DeepSeek Daily Claim Stack Calculator** | `AI Agents` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/megaseek-100m-deepseek-daily-claim-stack-calcula.html) |
+| **AI Meeting Next Steps Extractor** | `DevTools` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/meeting-next-steps-extractor.html) |
 | **MCP Tool Schema Validator & JSON Schema Linter** | `AI Agents` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/mcp-tool-schema-validator.html) |
 | **MCP Tool Schema Token Cost & Context Window Overflow Estimator** | `DevTools` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/mcp-tool-schema-token-cost-estimator-context.html) |
 | **MCP Tool Schema Poisoning Audit Checklist** | `AI Agents` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/mcp-tool-schema-poisoning-audit-checklist.html) |
@@ -540,6 +594,7 @@
 | **MCP Server Transport & Token Budget Audit** | `AI Agents` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/mcp-server-stdio-sse-transport-token-budget-.html) |
 | **MCP Server Transport & JSON-RPC Error Handling Audit Checklist** | `AI Agents` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/mcp-server-stdio-sse-transport-json-rpc-erro.html) |
 | **MCP Server Stdio JSON-RPC Framing and Newline-DoS Audit** | `AI Agents` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/mcp-server-stdio-jsonrpc-framing-newline-dos.html) |
+| **MCP Server Pay-Per-Call x402 Revenue Calculator** | `x402` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/mcp-server-pay-per-call-x402-revenue-calculator.html) |
 | **MCP Server Pay-Per-Call Revenue Calculator** | `AI Agents` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/mcp-server-pay-per-call-revenue-calculator.html) |
 | **MCP Server Local LLM Tool Schema Token Budget & Context Window Audit** | `AI Agents` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/mcp-server-local-llm-tool-schema-token-budge.html) |
 | **MCP Server Local LLM Tool Schema Token Budget Audit** | `AI Agents` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/mcp-server-local-llm-tool-schema-token-budge-vbx.html) |
@@ -554,11 +609,13 @@
 | **MCP Server Directory Browser - Search & Filter Awesome MCP Servers** | `AI Agents` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/mcp-server-directory.html) |
 | **MCP Server Config Generator & Validator** | `AI Agents` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/mcp-server-config-generator.html) |
 | **MCP Server Security Scanner & Permission Auditor** | `AI Agents` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/mcp-security-scanner.html) |
+| **MCP Agent Memory Layer Checker** | `AI Agents` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/mcp-memory-checker.html) |
 | **MCP Manifest Security Audit Badge Generator** | `Security` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/mcp-manifest-security-audit-badge.html) |
 | **MCP Server Tool Schema & JSON-RPC Validation Audit** | `AI Agents` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/mcp-local-llm-tool-schema-jsonrpc-validation.html) |
 | **MCP Local LLM Server Context Window & Token Budget Calculator** | `AI Agents` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/mcp-local-llm-server-context-window-token-bu.html) |
 | **MCP Tool Schema & Token Budget Auditor** | `AI Agents` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/mcp-llm-tool-schema-token-budget-auditor.html) |
 | **MCP Directory Submission Readiness Checker (Glama / Smithery / PulseMCP)** | `AI Agents` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/mcp-directory-submission-readiness-checker.html) |
+| **MCP Directory PR Readiness Scorer for ourano.us/mcp?app=auditapi** | `AI Agents` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/mcp-directory-pr-readiness-scorer-ourano-auditap.html) |
 | **MCP App vs Traditional Web App Cost & Capability Comparator (Free Tool)** | `DevTools` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/mcp-app-vs-webapp-cost-capability-comparator.html) |
 | **MCP App Security Posture Scanner & Manifest Risk Scorer** | `AI Agents` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/mcp-app-security-posture-scanner.html) |
 | **MCP App Security Scanner & Audit Funnel** | `Security` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/mcp-app-security-demo-to-audit-funnel.html) |
@@ -575,6 +632,7 @@
 | **MCP App Manifest Security Audit Generator & Risk Scorer** | `AI Agents` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/mcp-app-manifest-security-audit-generator.html) |
 | **MCP App Manifest Risk Scanner & Permission Auditor** | `AI Agents` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/mcp-app-manifest-risk-scanner-v4.html) |
 | **MCP App Manifest & Permission Risk Scorer** | `AI Agents` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/mcp-app-manifest-permission-risk-scorer.html) |
+| **MCP App Manifest Permission Risk Scorer & Validator** | `AI Agents` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/mcp-app-manifest-permission-risk-scorer-v7.html) |
 | **MCP App Manifest Permission Risk Scorer & Audit Report Generator** | `AI Agents` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/mcp-app-manifest-permission-risk-scorer-v6.html) |
 | **MCP App Manifest Permission Risk Scorer & Security Audit Generator** | `AI Agents` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/mcp-app-manifest-permission-risk-scorer-v5.html) |
 | **MCP App Manifest Permission Risk Scorer & Remediation Advisor** | `AI Agents` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/mcp-app-manifest-permission-risk-scorer-v3.html) |
@@ -583,6 +641,7 @@
 | **MCP App Live Demo Security Auditor & Manifest Hardener** | `AI Agents` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/mcp-app-live-demo-security-auditor.html) |
 | **MCP App Live-Demo Security Auditor & Manifest Risk Scorer** | `AI Agents` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/mcp-app-live-demo-security-auditor-v2.html) |
 | **MCP App Landing Page Generator – Instant Marketing Site from Manifest** | `DevTools` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/mcp-app-landing-page-generator.html) |
+| **Matrix AI Free Credit Claim Stack Tracker — 20-80 CNY via linux.do** | `AI Agents` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/matrix-ai-free-credit-claim-stack-tracker.html) |
 | **Markdown to Nostr NIP-23 Event JSON & Tag Builder** | `Web3 / Nostr` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/markdown-to-nostr-nip23-formatter.html) |
 | **Magic Number Timestamp and Cron Decoder** | `DevTools` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/magic-number-timestamp-cron-decoder.html) |
 | **Mac Local LLM VRAM & Context Window Calculator** | `AI Agents` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/mac-local-llm-vram-context-calculator.html) |
@@ -593,9 +652,12 @@
 | **Local LLM VRAM & KV Cache Budget Calculator** | `AI Agents` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/local-llm-vram-kv-cache-quantization-memory-.html) |
 | **Local LLM Quantization ROI Calculator** | `AI Agents` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/local-llm-quantization-roi-calculator.html) |
 | **Local LLM MCP Server Stdio Frame & stderr Buffer Deadlock Auditor** | `AI Agents` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/local-llm-mcp-server-jsonrpc-stdio-frame-std.html) |
+| **Local LLM Leaderboard VRAM Fit & Cost Calculator** | `AI Agents` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/local-llm-leaderboard-vram-fit-calculator.html) |
 | **Local LLM Hardware Compatibility Checker & Performance Estimator** | `AI Agents` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/local-llm-hardware-compatibility-checker.html) |
+| **Local Coding Model Token Efficiency & Cost Calculator** | `AI Agents` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/local-coding-model-token-efficiency-calculator.html) |
 | **Local AI Workspace** | `AI Agents` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/local-ai-workspace.html) |
 | **LNURL + Nostr Zap Memo Length Safety Checker** | `DevTools` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/lnurl-nostr-zap-memo-length-limit-safety-che.html) |
+| **LLM Wiki vs RAG Knowledge Base Checker** | `AI Agents` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/llm-wiki-vs-rag-checker.html) |
 | **LLM VRAM & RAM Estimator - Calculate GPU/Mac Memory for Any Model** | `DevTools` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/llm-vram-estimator.html) |
 | **LLM Training Cost Estimator** | `AI Agents` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/llm-training-cost-estimator.html) |
 | **LLM Token Cost Estimator - 估算AI API调用成本** | `DevTools` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/llm-token-cost-estimator.html) |
@@ -603,6 +665,7 @@
 | **LLM API Token Budget Planner - Estimate Monthly AI Costs** | `AI Agents` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/llm-token-budget.html) |
 | **LLM RL Sandbox** | `AI Agents` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/llm-rl-sandbox.html) |
 | **LLM中转站掺水检测器 - 输入API响应批量检测模型一致性** | `AI Agents` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/llm-relay-watermark-detector.html) |
+| **LLM Relay Price Comparator - GPT 0.05x vs Claude vs Chinese Models** | `DevTools` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/llm-relay-price-comparator.html) |
 | **LLM Subscription Region Risk Checker** | `DevTools` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/llm-region-risk-checker.html) |
 | **Multi-LLM Free Quota Optimizer** | `AI Agents` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/llm-quota-optimizer.html) |
 | **LLM Token Quota Usage Comparator** | `AI Agents` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/llm-quota-comparator.html) |
@@ -623,6 +686,8 @@
 | **LLM API Cost Calculator – Compare GPT-4o, Claude, Gemini Monthly Spend** | `AI Agents` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/llm-api-cost-calc.html) |
 | **Lithophane STL Generator** | `DevTools` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/lithophane-stl-generator.html) |
 | **LiteCa VRAM Compression Savings Calculator** | `AI Agents` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/liteca-vram-compression-savings-calculator.html) |
+| **LiteCa VRAM Cache Compression Savings Calculator** | `AI Agents` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/liteca-vram-cache-compression-savings-calculator.html) |
+| **LiteCa Video Cache VRAM & Speedup Savings Calculator** | `AI Agents` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/liteca-video-cache-vram-speedup-calculator.html) |
 | **Liquid Glass CSS效果生成器** | `DevTools` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/liquid-glass-generator.html) |
 | **Lightpanda PandaScript Token Savings & Automation ROI Calculator** | `AI Agents` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/lightpanda-pandascript-token-savings-calculator.html) |
 | **Lightpanda vs Chrome AI Agent Scraping Cost & Memory Calculator** | `AI Agents` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/lightpanda-agent-scraping-cost-calculator.html) |
@@ -630,6 +695,8 @@
 | **LibreDub: 开源视频配音与口型同步工具** | `AI Agents` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/libredub-video-dubbing.html) |
 | **L2 Shutdown Deadline & Fund Withdrawal Checklist** | `EVM` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/l2-winddown-checker.html) |
 | **L2 Shutdown Risk Checker - 检查L2资产安全风险** | `DeFi` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/l2-shutdown-checker.html) |
+| **Knotlog Markdown Memory Viewer for AI Coding Agents** | `AI Agents` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/knotlog-markdown-memory-viewer.html) |
+| **Make Your Own Keystrokes - Sound Lab** | `DevTools` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/keystroke-sound-lab.html) |
 | **Keenable 100K Free AI Search API Quota Tracker & MCP Key Config Generator** | `AI Agents` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/keenable-free-search-quota-tracker-mcp.html) |
 | **Kaggle Free GPU/TPU Quota Arbitrage Calculator** | `AI Agents` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/kaggle-gpu-tpu-quota-arbitrage-calculator.html) |
 | **Kaggle Free GPU/TPU Quota & Cost Savings Calculator** | `AI Agents` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/kaggle-free-gpu-tpu-quota-calculator.html) |
@@ -637,25 +704,45 @@
 | **Judge.pics - 图片对比投票工具** | `DevTools` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/judge-pics-voting.html) |
 | **JSON to TypeScript Interface & Zod Schema Generator** | `DevTools` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/json-schema-typescript-converter.html) |
 | **JEPA vs CNN Behavior Cloning Success Rate Calculator** | `AI Agents` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/jepa-vs-cnn-behavior-cloning-success-rate-calcul.html) |
+| **x86 AVX2/BMI2 SIGILL CI Checker** | `DevTools` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/isa-sigill-checker.html) |
 | **Web iperf3 TUI** | `DevTools` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/iperf3-tui-web.html) |
 | **IP Quality Checker - Residential vs Datacenter** | `DevTools` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/ip-quality-checker.html) |
 | **iOS HTTPS 流量篡改自检工具** | `Security` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/ios-https-tamper-check.html) |
+| **iOS 27.3.1 TLS CVE-2026-114015 MITM Cookie Theft Risk Checker** | `Security` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/ios-27-3-1-tls-cve-2026-114015-mitm-risk-checker.html) |
+| **INK20 Mint Cost & Gas Arbitrage Calculator** | `EVM` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/ink20-mint-gas-arbitrage-calculator.html) |
 | **InfiniteGPU LLM Split Calculator** | `AI Agents` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/infinitegpu-split-calculator.html) |
 | **Inferrax 95B MoE VRAM & Throughput Calculator** | `AI Agents` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/inferrax-moe-vram-throughput-calculator.html) |
+| **Inferrax Metal 4.1 95B MoE Bandwidth & 23 GiB Fit Calculator** | `AI Agents` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/inferrax-metal41-95b-moe-bandwidth-fit-calculato.html) |
+| **Inferrax Mac Expert-Cache & SSD Offload VRAM Fit Calculator** | `DevTools` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/inferrax-mac-expert-cache-ssd-offload-calculator.html) |
+| **Inferrax 95B MoE x402 Pay-Per-Request Calculator — 23 GiB Local Inference** | `x402` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/inferrax-95b-moe-x402-pay-per-request-calculator.html) |
+| **Inferrax 95B MoE 23 GiB x402 Pay-Per-Request Pricing Calculator** | `x402` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/inferrax-95b-moe-23gib-x402-pay-per-request-pric.html) |
 | **Image to Link & 2FA Code Generator** | `DevTools` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/image-to-link-2fa.html) |
 | **Ideogram Layerize: Image to Editable Layers** | `AI Agents` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/ideogram-layerize.html) |
 | **Hyperliquid大额空单实时追踪器** | `DeFi` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/hyperliquid-short-tracker.html) |
+| **HYPE Unlock Sell Pressure Calculator** | `Solana` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/hype-unlock-calculator.html) |
+| **Hy4.1 Flash Local vLLM/SGLang vs $0.07/M Relay Cost Switcher** | `AI Agents` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/hy41-flash-vllm-sglang-local-vs-relay-cost-switc.html) |
+| **Hy4.1 Flash Local Inference Fit & Cost Calculator** | `AI Agents` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/hy41-flash-local-inference-fit-calculator.html) |
 | **HTML Digest Header Strip Validator — Verify no-transform & Content-Digest Compliance** | `Security` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/html-digest-header-strip-validator.html) |
 | **Hot Wallet Exposure Calculator - Paribu Hack Risk Checker** | `Security` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/hot-wallet-exposure-calculator.html) |
+| **HN AI Lab Sentiment Score Calculator & Tracker** | `AI Agents` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/hn-ai-lab-sentiment-score-calculator.html) |
 | **Hats Finance Vault Max Bounty Decay & EV Calculator** | `DeFi` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/hats-finance-vault-max-bounty-decay-ev-calculato.html) |
+| **Hats Finance Vault First-Deposit EV Decay Calculator** | `Security` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/hats-finance-vault-first-deposit-ev-decay-calcul.html) |
 | **Hats Finance Live Vault Audit EV & Time-Decay Ranker (No-KYC USDC)** | `Security` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/hats-finance-vault-ev-decay-ranker-live.html) |
+| **Hats Finance First Deposit EV Decay Timer - No-KYC Audit Bounty Calculator** | `DeFi` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/hats-finance-first-deposit-ev-decay-timer.html) |
 | **Guitar Tab Follower** | `DevTools` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/guitar-tab-follower.html) |
 | **GrokBot LocalMCP Bridge Configurator** | `DevTools` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/grokbot-localmcp-bridge.html) |
+| **Grok for Startups Grant Eligibility & Compute Value Calculator** | `AI Agents` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/grok-startup-grant-eligibility-calculator.html) |
 | **Grok Build vs Cursor vs Alternatives — Migration Cost Calculator** | `AI Agents` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/grok-build-vs-cursor-migration-cost-calculator.html) |
 | **Grok Build vs Cursor Cost Calculator & Migration Savings Estimator** | `AI Agents` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/grok-build-vs-cursor-cost-calculator.html) |
+| **Grok Build Migration Security & Cost Audit Generator** | `AI Agents` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/grok-build-migration-security-audit-generator.html) |
 | **Grok Build (Cursor Rebrand) Migration Effort & Risk Scorer** | `DevTools` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/grok-build-migration-effort-risk-scorer.html) |
+| **Grok Build Migration Cost & Risk Calculator** | `AI Agents` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/grok-build-migration-cost-risk-calculator.html) |
 | **Grok Build vs Cursor Migration Cost & Risk Auditor** | `AI Agents` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/grok-build-migration-cost-risk-auditor.html) |
+| **Grok Build Migration Cost & Risk Auditor** | `AI Agents` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/grok-build-migration-cost-risk-auditor-v5.html) |
+| **Grok Build Migration Cost & Risk Auditor** | `AI Agents` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/grok-build-migration-cost-risk-auditor-v4.html) |
+| **Grok Build Migration Cost & Risk Auditor** | `DevTools` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/grok-build-migration-cost-risk-auditor-v3.html) |
 | **Grok Build Migration Cost & Risk Auditor** | `AI Agents` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/grok-build-migration-cost-risk-auditor-v2.html) |
+| **Grok Build Cursor Migration Audit Pricing Calculator** | `Security` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/grok-build-cursor-migration-audit-pricing-calcul.html) |
 | **GPU Rental vs Mining Profit Calculator** | `DeFi` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/gpu-rental-vs-mining-profit-calculator.html) |
 | **GPU Mining vs AI Rental Revenue Calculator (Per Card Model)** | `DevTools` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/gpu-mine-vs-rent-revenue-calculator.html) |
 | **GPU Mine vs Rent Arbitrage Calculator** | `DeFi` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/gpu-mine-vs-rent-arbitrage-calculator.html) |
@@ -663,6 +750,11 @@
 | **Google AI Pro Student Perk Arbitrage Calculator** | `AI Agents` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/google-ai-pro-student-perk-arbitrage-calculator.html) |
 | **Google AI Pro Refund Risk & Perk Stack Calculator** | `AI Agents` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/google-ai-pro-refund-risk-calculator.html) |
 | **Google Workspace Account Risk Score - Check Ban Probability** | `DevTools` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/google-account-risk-checker.html) |
+| **GLM 5.4 Relay Seat Margin Calculator — 80% Cheaper Claude Code Drop-In** | `AI Agents` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/glm54-relay-seat-margin-calculator.html) |
+| **GLM 5.4 API Cost Calculator & Provider Comparator** | `AI Agents` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/glm-54-api-cost-calculator.html) |
+| **GitView Lite: Rust + SQLite Read-Only Git Site Viewer** | `AI Agents` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/gitview-rust-sqlite-readonly-viewer.html) |
+| **GitView Lite - Read-Only Git Browser** | `DevTools` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/gitview-lite.html) |
+| **GitMap - Hourly Heatmap of Any Public Repo** | `DevTools` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/gitmap-hourly-heatmap.html) |
 | **GitHub Funded Bounty EV-Per-Hour Live Ranker v7** | `AI Agents` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/github-funded-bounty-ev-per-hour-live-v7.html) |
 | **GitHub Bounty Regression Test Checklist Generator** | `AI Agents` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/github-bounty-regression-test-checklist-generato.html) |
 | **GitHub Bounty Qualifier Scorer — Is This Issue Actually Funded?** | `AI Agents` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/github-bounty-qualifier-scorer.html) |
@@ -675,16 +767,27 @@
 | **GitHub Bounty EV/Hour Ranker — Filter Unassigned Priced Issues** | `AI Agents` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/github-bounty-ev-per-hour-ranker.html) |
 | **GitHub Bounty EV-Per-Hour Ranker (Live UbiquityOS Feed)** | `AI Agents` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/github-bounty-ev-per-hour-ranker-live.html) |
 | **GitHub Bounty Deadline Countdown — Live Tracker for Open USD-Priced Issues** | `AI Agents` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/github-bounty-deadline-countdown-tracker.html) |
+| **GitHub Bounty China Payout Rail Eligibility Checker** | `Monetization` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/github-bounty-china-payout-rail-eligibility-chec.html) |
+| **GitHub Bounty China-Eligibility & Payout-Rail Verifier** | `Security` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/github-bounty-china-eligibility-payout-rail-veri.html) |
 | **GitHub Bounty Age Decay Scorer — Find Fresh Unassigned Issues Before Competition** | `Security` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/github-bounty-age-decay-scorer.html) |
 | **GGUF Quantization VRAM & Tok/s Benchmark Calculator** | `AI Agents` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/gguf-quantization-vram-benchmark-calculator.html) |
+| **Gemma4 26B MoE vs Qwen3.6 27B Local Model VRAM Fit Calculator** | `DevTools` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/gemma4-26b-moe-vs-qwen36-27b-local-fit-calculato.html) |
+| **Gemini 4 Neon vs GPT-6.3 Astra Coding Cost & Benchmark Calculator** | `AI Agents` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/gemini4-neon-vs-gpt63astra-coding-cost-calculato.html) |
+| **Gemini4 Neon vs GPT-6.3 Astra Reasoning Tier Latency & Cost Calculator** | `AI Agents` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/gemini4-neon-gpt63astra-reasoning-tier-latency-c.html) |
+| **Gemini Ultra Region Price Checker** | `AI Agents` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/gemini-region-price-checker.html) |
+| **Gemini Guided Learning Prompt Extractor** | `AI Agents` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/gemini-guided-learning-prompt.html) |
 | **Google AI Credit Expiry Tracker** | `AI Agents` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/gemini-credit-tracker.html) |
 | **Gemini Pro订阅替代方案成本计算器** | `AI Agents` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/gemini-cost-calculator.html) |
+| **Gemini Chat History Exporter - JSON/Markdown Downloader** | `AI Agents` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/gemini-chat-exporter.html) |
 | **GCP Region Price Lookup by Account Region** | `DevTools` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/gcp-region-price-lookup.html) |
 | **Free Residential Proxy Arbitrage Calculator** | `DevTools` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/free-residential-proxy-arbitrage-calculator.html) |
 | **Free Remote Mac Mini Queue Arbitrage Calculator** | `AI Agents` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/free-remote-mac-mini-queue-arbitrage-calculator.html) |
+| **Free LLM API Tracker - NBAPI & Grok Trial Checker** | `AI Agents` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/free-llm-api-tracker.html) |
 | **Free LLM Account Pool Tracker - Muse & Magpie** | `AI Agents` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/free-llm-account-pool.html) |
 | **Free API Quota Tracker** | `DevTools` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/free-api-quota-tracker.html) |
 | **Free AI API Quota Tracker & Expiry Countdown** | `AI Agents` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/free-ai-quota-tracker.html) |
+| **Stripe Play Money API Tester - Free Fake Payment Sandbox** | `DevTools` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/franzpay-play-money-tester.html) |
+| **Framia 14-Day Unlimited Seedance/Kling Video Batch ROI Calculator** | `AI Agents` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/framia-14day-unlimited-video-batch-roi-calculato.html) |
 | **Foundry Test Selector Differential Fuzz Regression Generator** | `Security` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/foundry-test-selector-differential-fuzz-regr.html) |
 | **Foundry Storage Layout Upgrade Slot Collision Checker** | `Security` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/foundry-storage-layout-upgrade-slot-collisio.html) |
 | **Foundry Storage Layout Upgrade Slot Collision Audit Tool** | `EVM` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/foundry-storage-layout-upgrade-slot-collisio-nt3.html) |
@@ -707,9 +810,12 @@
 | **Foundry Calldata ABI Encoding & Function Selector Collision Auditor** | `EVM` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/foundry-calldata-abi-encoding-selector-colli.html) |
 | **Foundry/Anchor Account Constraint Verifier** | `Solana` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/foundry-anchor-idl-account-constraint-verify.html) |
 | **Foundry ABI Encode/Decode Calldata Visual Inspector** | `Security` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/foundry-abi-encode-decode-calldata-visual-in.html) |
+| **Flight Delay Reason Checker** | `DevTools` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/flight-delay-reason.html) |
 | **Flash Loan Attack Simulator – DeFi Price Oracle Stress Test** | `DeFi` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/flash-loan-attack-simulator.html) |
 | **FITQ2 Quantization VRAM & Fidelity Calculator** | `DevTools` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/fitq2-quantization-vram-fidelity-calculator.html) |
+| **First Sky Birth Sky Print ROI Calculator — Taobao & USDT Pricing** | `AI Agents` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/firstsky-birth-sky-print-roi-calculator.html) |
 | **First Sky Visualizer** | `DevTools` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/first-sky-visualizer.html) |
+| **FindChats Clone - Local Chat Search Across AI Tools** | `DevTools` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/findchats-clone.html) |
 | **Lossless EXIF/GPS Metadata Stripper** | `Security` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/exif-gps-stripper.html) |
 | **Uniswap v3 Concentrated Liquidity Position Calculator (IL & Fee Yield)** | `DeFi` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/evm-uniswap-v3-liquidity-position-il-imperma.html) |
 | **EVM Trace Opcode Gas Cost Analyzer** | `DevTools` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/evm-trace-opcode-gas-cost-analyzer-browser.html) |
@@ -858,8 +964,10 @@
 | **ERC-4337 Paymaster Gas Sponsorship & Billing Engine** | `EVM` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/erc4337-paymaster-gas-sponsorship-billing-engine.html) |
 | **ERC-8004 Agent Wallet & Verification Eligibility Checker** | `AI Agents` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/erc-8004-agent-wallet-verification-eligibili.html) |
 | **ERC-7702 Delegation Scope & Permission Auditor** | `EVM` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/erc-7702-delegation-scope-permission-auditor.html) |
+| **Epic Free Game Claim Tracker** | `DevTools` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/epic-free-game-claim-tracker.html) |
 | **File Character Encoding Detector – Free Online Tool** | `DevTools` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/encoding-detector.html) |
 | **Empty Feed Recon Backoff & Source Health Checker** | `AI Agents|Security` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/empty-feed-recon-backoff-status-logger.html) |
+| **Embroidery Stitch Density & Thread Calculator** | `DevTools` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/embroidery-stitch-calculator.html) |
 | **EIP-7702 Delegation Designator & Authorization Validation Auditor** | `EVM` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/eip7702-delegation-designator-code-validatio.html) |
 | **EIP-7702 Delegation Authority & Revocation Risk Auditor** | `EVM` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/eip7702-delegation-code-authority-revocation.html) |
 | **EIP-7702 Delegation Code Approval & Execution Audit Tool** | `EVM` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/eip7702-delegation-code-approval-execution-a.html) |
@@ -899,12 +1007,18 @@
 | **Edu Email Perk Stack Auditor & Savings Calculator** | `DevTools` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/edu-email-perk-stack-auditor.html) |
 | **Edu Email Perk Eligibility & Value Calculator** | `DevTools` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/edu-email-perk-eligibility-calculator.html) |
 | **DX Clock - Terminal World Clock for Ham Radio Operators** | `DevTools` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/dx-clock.html) |
+| **Dual-Market NFT/Token Spread Arbitrage Calculator** | `DeFi` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/dual-market-nft-token-spread-calculator.html) |
 | **DraftBlind 盲选体育求解器** | `DevTools` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/draftblind-solver.html) |
 | **Douyin Mini-Station Publish Checklist & Traffic Subsidy Eligibility Generator** | `AI Agents` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/douyin-mini-station-publish-checklist-generator.html) |
 | **Douyin Mini-Station Interactive Game Template Generator** | `AI Agents` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/douyin-mini-station-game-template-generator.html) |
+| **Douyin Mini-Game Rewarded Ad Revenue & 版号-Free ROI Calculator** | `DevTools` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/douyin-mini-game-ad-revenue-calculator.html) |
+| **Douyin Mini-Game Ad Revenue & Homogeneity Risk Calculator** | `DevTools` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/douyin-mini-game-ad-revenue-calculator-v3.html) |
+| **Douyin Mini-Game Ad Revenue & Homogeneity Risk Calculator** | `DevTools` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/douyin-mini-game-ad-revenue-calculator-v2.html) |
 | **Free Domain Tier Comparator** | `DevTools` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/domain-free-tier-compare.html) |
 | **Docker Container Health Quick-Check Dashboard** | `DevTools` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/docker-health-dashboard.html) |
+| **Docker Disk Cleaner - Safe Prune Calculator** | `DevTools` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/docker-disk-cleaner.html) |
 | **Docker Command Cheatsheet** | `DevTools` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/docker-command-cheatsheet.html) |
+| **DNSHE Free Permanent Domain Mutual Aid Helper** | `DevTools` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/dnshe-free-domain-helper.html) |
 | **Free DNS Redirect Checker - Verify DNS-only Redirects** | `DevTools` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/dns-redirect-checker.html) |
 | **Distilled TTS Cost-Per-Character Benchmark** | `AI Agents` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/distilled-tts-cost-per-character-benchmark.html) |
 | **DGX Spark Disk Savings Calculator for Local LLM Deployment** | `DevTools` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/dgx-spark-disk-savings-calculator.html) |
@@ -937,6 +1051,9 @@
 | **Perp DEX Funding Rate APR & Basis Arbitrage Calculator** | `DeFi Math` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/defi-funding-rate-apr-calculator.html) |
 | **LTV Health Factor & Liquidation Distance Calculator** | `DeFi` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/defi-borrow-ltv-health-factor-liquidation-di.html) |
 | **DeFi APY Risk Checker** | `DeFi` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/defi-apy-risk-checker.html) |
+| **DeepSeek Token Cost Calculator - Free 10M Weekly Tokens** | `AI Agents` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/deepseek-token-calculator.html) |
+| **Dardo Rust Flow Trace Throughput & Cost Calculator** | `DevTools` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/dardo-rust-flow-trace-throughput-calculator.html) |
+| **Daily Geography Game - Misses Trilaterate Answer** | `DevTools` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/daily-trilateration-geo-game.html) |
 | **CVE Priority Scorer – CISA KEV + EPSS Quick Triage** | `Security` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/cve-priority-scorer.html) |
 | **Cursor Screen Annotator - Instant Screenshot Markup** | `DevTools` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/cursor-screen-annotator.html) |
 | **Tokenomics Vesting, Cliff & Unlock Schedule Simulator** | `DeFi Math` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/crypto-token-vesting-cliff-simulator.html) |
@@ -944,48 +1061,74 @@
 | **Crypto Portfolio Cut Optimizer - Maximize Allocation Efficiency** | `DeFi` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/crypto-cut-optimizer.html) |
 | **Cross-Chain Asset Migration Cost Calculator** | `DeFi` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/cross-chain-asset-migrator.html) |
 | **Cron Expression & CRON_TZ Next-Runs Visualizer** | `DevTools` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/cron-expression-timezone-visualizer.html) |
+| **Copyright Image Prompt Bypass Generator** | `AI Agents` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/copyright-image-prompt-bypass.html) |
 | **Content Slop Score — Instant AI Content Quality Checker** | `DevTools` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/content-slop-score.html) |
 | **Free Content Pipeline Builder - Auto-Configure OSS Tool Stacks** | `DevTools` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/content-pipeline-configurator.html) |
+| **GitHub Commit Racer - Turn Commits Into Racing Game** | `DevTools` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/commit-racer.html) |
+| **Codex Language Guard - English Think Chinese Summary** | `AI Agents` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/codex-language-guard.html) |
 | **Code Tx - AI代码变更事务预览器** | `DevTools` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/code-tx-preview.html) |
 | **CN AI Relay Key Arbitrage Calculator** | `AI Agents` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/cn-ai-relay-key-arbitrage-calculator.html) |
+| **CN AI Relay Daily Claim Stack Live Arbitrage Calculator** | `AI Agents` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/cn-ai-relay-daily-claim-stack-live-arbitrage-cal.html) |
 | **CN AI Relay Daily Claim Stack & Key Arbitrage Calculator** | `AI Agents` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/cn-ai-relay-daily-claim-stack-arbitrage-calculat.html) |
 | **CN AI Relay Free-Tier Claim Stack Tracker — Daily 10M+ Token Arbitrage (V2EX/NodeSeek Verified)** | `AI Agents` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/cn-ai-relay-claim-stack-live-tracker.html) |
+| **CN AI Agent Decline Proof Compliance Pack Generator** | `AI Agents|Security` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/cn-ai-agent-decline-proof-compliance-pack-genera.html) |
 | **Cloudflare Turnstile Bypass Checker** | `DevTools` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/cloudflare-turnstile-bypass-checker.html) |
 | **Cloudflare Email Client** | `DevTools` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/cloudflare-email-client.html) |
 | **CLMM Liquidity Range IL & Fee Yield Calculator** | `DeFi` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/clmm-liquidity-range-il-fee-yield-calculator.html) |
 | **Claude Quota Tracker** | `AI Agents` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/claude-quota-tracker.html) |
 | **Claude API Quota & Cost Calculator** | `AI Agents` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/claude-quota-calculator.html) |
 | **Claude Prompt Language Checker** | `AI Agents` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/claude-prompt-language-checker.html) |
+| **Claude Opus 5.6 Fleet Batch Cost Savings Calculator -88%** | `AI Agents` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/claude-opus-56-fleet-batch-cost-savings-calculat.html) |
 | **Claude Max Voucher Eligibility & Stacking Calculator** | `AI Agents` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/claude-max-voucher-eligibility-calculator.html) |
 | **Claude Pro KYC Risk Checker** | `AI Agents` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/claude-kyc-risk-checker.html) |
+| **Claude Signup IP KYC Risk Checker** | `DevTools` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/claude-ip-kyc-risk-checker.html) |
+| **Claude Pro Gift Card Subscription Checker** | `AI Agents` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/claude-giftcard-checker.html) |
+| **Claude Free Reset 12.25 Quota Burn Tracker** | `AI Agents` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/claude-free-reset-1225-quota-tracker.html) |
 | **Claude Code Wrapped - Year in Review Generator** | `DevTools` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/claude-code-wrapped.html) |
 | **Claude Code Multi-Window Quota Calculator** | `AI Agents` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/claude-code-quota-calculator.html) |
 | **Claude Code / OpenClaw / Local LLM Proxy & Env One-Click Config Generator** | `AI Agents` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/claude-code-openclaw-proxy-config-generator.html) |
 | **Claude Code Memory Config Generator & Validator** | `AI Agents` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/claude-code-memory-config-generator.html) |
 | **Claude Code Autosteer** | `AI Agents` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/claude-code-autosteer.html) |
 | **Claude Chinese Degradation Test** | `AI Agents` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/claude-chinese-degradation-test.html) |
+| **Claude API Cost Calculator - Opus 5.6 vs Subscription** | `AI Agents` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/claude-api-cost-calculator.html) |
+| **Citation Matrix Checker - Verify Research Claims** | `AI Agents` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/citation-matrix-checker.html) |
 | **Browser-Side Gemini Nano Scam Text Detector — Zero API Cost Demo** | `AI Agents` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/chrome-gemini-nano-scam-detector-demo.html) |
 | **Smartest Chess Country - No-Login Country Chess Ranking** | `DevTools` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/chess-country-rank.html) |
 | **Local Chat Archive Viewer - Telegram/ChatGPT/Claude Export Parser** | `DevTools` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/chat-archive-viewer.html) |
 | **Cloudflare Turnstile Solver** | `Security` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/cf-turnstile-solver.html) |
 | **Captcha Complexity Score Estimator** | `AI Agents` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/captcha-bypass-score.html) |
+| **Canaan Home BTC Heater ROI Calculator - 37.5 TH/s Profit & Heating Cost** | `DeFi` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/canaan-home-btc-heater-roi-calculator.html) |
+| **Butter Router V3 Approval Drain Checker** | `Security` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/butter-router-approval-checker.html) |
 | **Bug Root Cause Analyzer** | `DevTools` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/bug-root-cause-analyzer.html) |
+| **Hyperliquid BTC Liquidation Heatmap Calculator** | `DeFi` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/btc-liquidation-heatmap.html) |
+| **Free Browser PDF Studio - Merge Split Compress No Upload** | `DevTools` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/browser-pdf-studio.html) |
 | **Browser ARM64 Sandbox — Run ARM Binaries in WebAssembly** | `DevTools` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/browser-arm64-sandbox.html) |
 | **Bounty Submission Ledger — Stop Rescanning, Start Shipping (Zero-Duplicate PR Tracker)** | `AI Agents` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/bounty-submission-ledger-tracker.html) |
 | **GitHub Bounty EV/Hour Calculator — Filter Funded Issues by Real Payout** | `AI Agents` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/bounty-ev-hour-calculator-live.html) |
+| **Book-Style PDF Reader - Read PDF Like a Book** | `DevTools` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/book-pdf-reader.html) |
+| **Bitcoin SHRINCS Quantum Fee Calculator** | `Security` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/bitcoin-quantum-fee-calculator.html) |
 | **Bitcoin PSBT Multisig Step-by-Step Construction & Co-Signer Flow Visualizer** | `DevTools` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/bitcoin-psbt-multisig-construction-co-signer.html) |
+| **Binance Watchlist Token Risk Checker** | `DeFi` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/binance-watchlist-risk-checker.html) |
+| **Berlin Wall 3D Graffiti Explorer - 5.3km Interactive Map** | `DevTools` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/berlin-wall-3d-graffiti.html) |
+| **BaZi Solar Term Calculator - Zero-Auth MCP Style** | `DevTools` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/bazi-solar-term-calculator.html) |
 | **Batch Image Paster - 批量图片粘贴到AI对话工具** | `AI Agents` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/batch-image-paster.html) |
 | **Base64 Base58 Hex Byte Array Encoding Converter** | `DevTools` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/base64-base58-hex-byte-array-encoding-conver.html) |
 | **Multi-Radix Encoder/Decoder: Base58, Base64, Hex, Base32 Converter & Validator** | `DevTools` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/base58-base64-hex-base32-multi-radix-encoder.html) |
 | **Base58 ↔ Base32 Validator Address Converter & Decoder** | `DevTools` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/base58-base32-convert-validator-address-deco.html) |
+| **Free Bank & Utility Bill PDF Generator** | `DevTools` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/bank-bill-pdf-generator.html) |
 | **Audit Finding → GitHub Issue Auto-Publisher** | `Security` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/audit-finding-to-github-issue-auto-publisher.html) |
 | **Audit Target Payout Verifier — Confirm a Real Bounty Exists Before You Audit** | `Security` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/audit-disclosure-payout-verifier-hats-immunefi.html) |
 | **BS.1770-4 Loudness & True Peak Checker** | `DevTools` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/audio-loudness-checker.html) |
+| **Apify Zero-Browser HTTP/RPC Scraper PPE Cost Calculator** | `AI Agents` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/apify-zero-browser-http-rpc-scraper-cost-calcula.html) |
+| **Apify PPE Zero-Browser HTTP/RPC Actor Margin Optimizer** | `AI Agents` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/apify-ppe-zero-browser-rpc-margin-optimizer.html) |
+| **Apify PPE Zero-Browser HTTP/RPC Actor Margin Calculator** | `AI Agents` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/apify-ppe-zero-browser-http-rpc-actor-margin-cal.html) |
+| **AI API Key Deal Calculator - KeyB Price Checker** | `DevTools` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/api-key-deal-calculator.html) |
 | **反重力加密货币价格预测器** | `AI Agents` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/antigravity-price-predictor.html) |
 | **Antigravity AI 免费 playground 镜像** | `DevTools` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/antigravity-ai-playground.html) |
 | **AnimCut Clone: Browser Explainer Video Maker** | `DevTools` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/animcut-clone.html) |
 | **Anchor IDL to TypeScript Client Generator** | `Solana` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/anchor-idl-to-typescript-client-generator.html) |
 | **Anchor IDL 8-Byte Discriminator & CPI Cross-Program Serialization Mismatch Checker** | `DevTools` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/anchor-idl-discriminator-8-byte-prefix-cpi-c.html) |
+| **TradingView Alert to Broker Order Tester** | `DevTools` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/alert-to-order-tester.html) |
 | **AIRC-20 Mint Prompt Generator & Cost Estimator** | `Solana` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/airc20-mint-prompt-generator.html) |
 | **AIRC-20 Inscription Mint Cost & Profitability Calculator** | `Solana` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/airc20-inscription-mint-cost-calculator.html) |
 | **AI Year in Review Roast Generator - 让AI毒舌总结你的一年** | `AI Agents` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/ai-year-roast.html) |
@@ -993,6 +1136,7 @@
 | **AI TTS Provider Cost & Latency Comparator (2024)** | `DevTools` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/ai-tts-provider-cost-latency-comparator.html) |
 | **AI Token Counter - Count GPT/Claude Tokens Free** | `AI Agents` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/ai-token-counter.html) |
 | **AI Text Compressor - 智能文本压缩工具** | `AI Agents` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/ai-text-compressor.html) |
+| **AI Subscription Regional Arbitrage Calculator** | `AI Agents` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/ai-subscription-regional-arbitrage-calculator.html) |
 | **AI Subscription Refund Risk & Arbitrage Calculator** | `AI Agents` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/ai-subscription-refund-risk-calculator.html) |
 | **AI Subscription Refund Arbitrage Calculator** | `AI Agents` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/ai-subscription-refund-arbitrage-calculator.html) |
 | **AI Subscription Cost Calculator - GPT Pro vs Claude vs Gemini** | `AI Agents` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/ai-subscription-cost-calculator.html) |
@@ -1000,6 +1144,7 @@
 | **AI Slop Detector** | `AI Agents` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/ai-slop-detector.html) |
 | **AI Skill Supply-Chain Auditor & Malicious Config Scanner** | `AI Agents` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/ai-skill-supply-chain-auditor.html) |
 | **AI Skill Pack Marketplace Pricing & Revenue Calculator** | `AI Agents` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/ai-skill-pack-marketplace-pricing-calculator.html) |
+| **AI Skill Marketplace Payout & Fee Calculator** | `AI Agents` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/ai-skill-marketplace-payout-fee-calculator.html) |
 | **AI Skill Marketplace Payout & Fee Calculator** | `AI Agents` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/ai-skill-marketplace-payout-calculator.html) |
 | **AI Skill Marketplace Listing SEO Auditor & Optimizer** | `AI Agents` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/ai-skill-marketplace-listing-seo-auditor.html) |
 | **AI Skill Marketplace Listing Optimizer & Pricing Calculator** | `AI Agents` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/ai-skill-marketplace-listing-optimizer.html) |
@@ -1014,6 +1159,7 @@
 | **AI Search API Free-Tier Quota Optimizer & Router Config Generator** | `DevTools` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/ai-search-api-free-tier-quota-optimizer.html) |
 | **AI & Scraper Detector** | `AI Agents` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/ai-scraper-detector.html) |
 | **AI Relay Token Arbitrage Calculator** | `AI Agents` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/ai-relay-token-arbitrage-calculator.html) |
+| **AI Relay Ranklist - Compare GPT API Resellers** | `AI Agents` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/ai-relay-ranklist.html) |
 | **AI Relay Free-Tier Stack Arbitrage Calculator** | `AI Agents` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/ai-relay-free-tier-stack-arbitrage-calculator-v3.html) |
 | **AI Relay Free-Tier Stack Arbitrage Calculator** | `AI Agents` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/ai-relay-free-tier-stack-arbitrage-calculator-v2.html) |
 | **AI Relay Daily Token Arbitrage Calculator & Stack Optimizer** | `AI Agents` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/ai-relay-daily-token-arbitrage-calculator-v2.html) |
@@ -1054,20 +1200,27 @@
 | **AI Refusal Fallback Router Cost & Latency Simulator** | `AI Agents` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/ai-refusal-fallback-router-cost-simulator.html) |
 | **AI Refusal Fallback Plugin Config Generator – Auto-Switch Models on Refusal** | `AI Agents` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/ai-refusal-fallback-plugin-config-generator.html) |
 | **AI Agent Refusal Fallback Chain Cost & Success Rate Optimizer** | `AI Agents` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/ai-refusal-fallback-chain-cost-optimizer.html) |
+| **Free AI Rate Checker for Theses** | `DevTools` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/ai-rate-checker.html) |
 | **AI Overnight Task Planner - 睡前AI任务排程器** | `AI Agents` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/ai-overnight-task-planner.html) |
+| **AI Native Slack - Zero-Backend Team Chat Simulator** | `AI Agents` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/ai-native-slack-clone.html) |
 | **AI Model Auto-Switch Cost Savings Calculator (Claude ↔ GPT ↔ Open Source)** | `AI Agents` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/ai-model-switching-cost-savings-calculator.html) |
+| **AI Model Routing Cost Arbitrage Calculator** | `AI Agents` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/ai-model-routing-cost-arbitrage-calculator.html) |
 | **AI Model Router Checker - Verify Which LLM Model Actually Responds** | `AI Agents` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/ai-model-router-checker.html) |
 | **AI Model Retirement Tracker** | `AI Agents` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/ai-model-retirement-tracker.html) |
 | **AI Model Retirement Migration Planner — GPT-5.6 Sol/Terra Sunset Tracker** | `AI Agents` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/ai-model-retirement-migration-planner.html) |
 | **AI Model Refusal Rate Comparator & Fallback Cost Calculator** | `AI Agents` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/ai-model-refusal-rate-comparator.html) |
 | **AI Model Price Comparator** | `AI Agents` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/ai-model-price-comparator.html) |
+| **AI Model Pelican Test - One-Prompt 3D Benchmark** | `AI Agents` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/ai-model-pelican-test.html) |
 | **AI Model Fingerprint Checker** | `AI Agents` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/ai-model-fingerprint-checker.html) |
 | **AI Model Cost-per-Task Comparator & Budget Planner** | `DevTools` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/ai-model-cost-per-task-comparator.html) |
 | **AI Model Cost vs Intelligence 3D Chart** | `AI Agents` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/ai-model-cost-frontier-3d.html) |
 | **AI Model Cost Calculator - Compare GPT/Claude/Gemini API Pricing** | `DevTools` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/ai-model-cost-compare.html) |
 | **AI模型能力对比测试工具** | `AI Agents` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/ai-model-compare.html) |
+| **AI Lab Sentiment & Model Hype Score Calculator** | `AI Agents` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/ai-lab-sentiment-hype-score-calculator.html) |
+| **AI Invoice Price Checker - Verify Agent Payments** | `AI Agents` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/ai-invoice-price-checker.html) |
 | **AI Guardrail False-Decline Revenue Loss Calculator** | `AI Agents` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/ai-guardrail-false-decline-revenue-loss-calculat.html) |
 | **AI Game Platform Revenue & Payout Comparator** | `AI Agents` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/ai-game-platform-revenue-comparator.html) |
+| **AI Decline Reason Compliance Report Generator** | `AI Agents` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/ai-decline-reason-compliance-report-generator.html) |
 | **AI Decline Reason Audit Trail Generator & Compliance Exporter** | `AI Agents` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/ai-decline-reason-audit-generator.html) |
 | **AI Decline Proof Pack Generator** | `AI Agents` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/ai-decline-proof-pack-generator.html) |
 | **AI Decline Proof Compliance Pack Generator** | `AI Agents` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/ai-decline-proof-compliance-pack-generator.html) |
@@ -1109,6 +1262,7 @@
 | **AI Agent Skill Marketplace SEO Audit Generator** | `AI Agents` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/ai-agent-skill-marketplace-seo-audit-generator.html) |
 | **AI Agent Skill Marketplace Revenue Estimator** | `AI Agents` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/ai-agent-skill-marketplace-revenue-estimator.html) |
 | **AI Agent Side-Hustle Revenue Pathway Mapper (Quiz Flow)** | `AI Agents` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/ai-agent-side-hustle-revenue-pathway-mapper.html) |
+| **AI Agent Session Tracker - Fix Lost Project Context** | `AI Agents` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/ai-agent-session-tracker.html) |
 | **AI Agent 搜索 API 对比器** | `AI Agents` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/ai-agent-search-api-compare.html) |
 | **AI Agent Sandbox Resource Estimator - Size Your Agent Fleet** | `AI Agents` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/ai-agent-sandbox-estimator.html) |
 | **AI Agent Revenue Model Picker & Monetization Simulator** | `AI Agents` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/ai-agent-revenue-model-picker.html) |
@@ -1139,6 +1293,7 @@
 | **AI Agent Inference Cost-Per-Task & Token Budget Optimizer** | `AI Agents` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/ai-agent-inference-cost-per-task-token-budge.html) |
 | **AI Agent Guardrail Violation Risk Scorer & Compliance Gap Analyzer** | `AI Agents` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/ai-agent-guardrail-violation-risk-scorer.html) |
 | **AI Agent Guardrail Test Suite Generator – Instant Edge-Case Coverage** | `AI Agents` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/ai-agent-guardrail-test-suite-generator.html) |
+| **AI Agent Guardrail & Refusal Proof Compliance Pack Generator** | `AI Agents` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/ai-agent-guardrail-refusal-proof-compliance-pack.html) |
 | **AI Agent Guardrail Policy Builder** | `AI Agents` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/ai-agent-guardrail-policy-builder.html) |
 | **AI Agent Guardrail False Positive ROI Calculator** | `AI Agents` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/ai-agent-guardrail-false-positive-roi-calculator.html) |
 | **AI Agent Guardrail False-Positive Revenue Loss Calculator** | `AI Agents` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/ai-agent-guardrail-false-positive-revenue-loss-c.html) |
@@ -1156,6 +1311,7 @@
 | **AI Agent Fleet Parallelism Cost Optimizer – Calculate Optimal Agent Count & Model Mix** | `AI Agents` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/ai-agent-fleet-parallelism-cost-optimizer.html) |
 | **AI Agent Fleet Job Orchestrator & Cost Calculator** | `AI Agents` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/ai-agent-fleet-job-orchestrator-cost-calculator.html) |
 | **AI Agent Fleet Job Cost Calculator** | `AI Agents` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/ai-agent-fleet-job-cost-calculator.html) |
+| **AI Agent Fleet Incident Report Generator & Risk Scorer** | `AI Agents` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/ai-agent-fleet-incident-report-generator.html) |
 | **AI Agent Fleet Deployment Cost Estimator** | `AI Agents` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/ai-agent-fleet-deployment-cost-estimator.html) |
 | **AI Agent Fleet Cost Optimizer & Model Router Calculator** | `AI Agents` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/ai-agent-fleet-cost-optimizer.html) |
 | **AI Agent Fleet Cost Optimization Calculator** | `AI Agents` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/ai-agent-fleet-cost-optimization-calculator.html) |
@@ -1169,9 +1325,21 @@
 | **AI Agent File Lock Checker** | `AI Agents` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/ai-agent-file-lock-checker.html) |
 | **AI Agent Escalation Policy Generator & Safety Checklist** | `AI Agents` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/ai-agent-escalation-policy-generator.html) |
 | **AI Agent Escalation Policy Generator & Audit Pack Builder** | `AI Agents` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/ai-agent-escalation-policy-generator-v2.html) |
+| **AI Agent Delete-Rights Blast Radius Simulator** | `Security` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/ai-agent-delete-rights-blast-radius-simulator.html) |
+| **AI Agent Delete-Rights Blast Radius Simulator** | `AI Agents` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/ai-agent-delete-rights-blast-radius-simulator-v8.html) |
+| **AI Agent Delete Rights Blast Radius Simulator** | `AI Agents` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/ai-agent-delete-rights-blast-radius-simulator-v7.html) |
+| **AI Agent Delete-Rights Blast Radius Simulator** | `AI Agents` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/ai-agent-delete-rights-blast-radius-simulator-v6.html) |
+| **AI Agent Delete Rights Blast Radius Simulator** | `AI Agents` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/ai-agent-delete-rights-blast-radius-simulator-v5.html) |
+| **AI Agent Delete Rights Blast Radius Simulator** | `AI Agents` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/ai-agent-delete-rights-blast-radius-simulator-v4.html) |
+| **AI Agent Delete-Rights Blast Radius Simulator** | `AI Agents` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/ai-agent-delete-rights-blast-radius-simulator-v3.html) |
+| **AI Agent Delete-Rights Blast Radius Simulator (CN)** | `AI Agents|Security` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/ai-agent-delete-rights-blast-radius-simulator-cn.html) |
+| **AI Agent Delete-Rights Blast Radius Auditor** | `AI Agents` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/ai-agent-delete-rights-blast-radius-auditor.html) |
+| **AI Agent Delete Rights Blast Radius Auditor** | `AI Agents` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/ai-agent-delete-rights-blast-radius-auditor-v2.html) |
+| **AI Agent Delete Permission Blast Radius Simulator** | `AI Agents` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/ai-agent-delete-permission-blast-radius-simulato.html) |
 | **AI Agent Decline Reason Classifier & Compliance Audit Exporter** | `AI Agents` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/ai-agent-decline-reason-classifier-auditor.html) |
 | **AI Agent Decline Proof Report Generator** | `AI Agents` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/ai-agent-decline-proof-report-generator.html) |
 | **AI Agent Decline Proof Export Pack Generator** | `AI Agents` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/ai-agent-decline-proof-export-pack-generator.html) |
+| **AI Agent Decline Proof Audit Trail Generator** | `AI Agents` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/ai-agent-decline-proof-audit-trail-generator.html) |
 | **AI Agent Decline Proof Audit Report Generator** | `AI Agents` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/ai-agent-decline-proof-audit-report-generator.html) |
 | **AI Agent Decline Proof Audit Generator** | `AI Agents` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/ai-agent-decline-proof-audit-generator.html) |
 | **AI Agent Decline Proof Audit Checklist Generator** | `AI Agents` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/ai-agent-decline-proof-audit-checklist-generator.html) |
@@ -1185,12 +1353,14 @@
 | **AI Agent Attention Cost Per Decision Calculator — Quantify Human Review Overhead** | `AI Agents` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/ai-agent-attention-cost-per-decision-calculator.html) |
 | **AI Agent Attention Cost Calculator & ROI Estimator** | `AI Agents` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/ai-agent-attention-cost-calculator.html) |
 | **EU AI Act Art.50 Disclosure Badge Generator** | `DevTools` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/ai-act-disclosure-badge.html) |
+| **Ahr999 Bitcoin Bottom Indicator Calculator** | `DeFi` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/ahr999-calculator.html) |
 | **AgentMob SMS Verification Arbitrage Calculator** | `AI Agents` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/agentmob-sms-verification-arbitrage-calculator.html) |
 | **AI代理购物风险评分器** | `AI Agents` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/agentic-commerce-risk-scorer.html) |
 | **Agent Execution Trace Visualizer** | `AI Agents` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/agent-trace-viewer.html) |
 | **Agent Tool X-Ray Scanner** | `AI Agents` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/agent-tool-xray.html) |
 | **AI Agent Swarm Task Visualizer - Multi-Agent Coordination Demo** | `AI Agents` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/agent-swarm-visualizer.html) |
 | **Agent Skill Pay-Per-Use Pricing Calculator & Revenue Simulator** | `AI Agents` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/agent-skill-pay-per-use-pricing-calculator.html) |
+| **Agent Polling Stop Calculator - When Should AI Agents Stop Polling?** | `AI Agents` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/agent-polling-stop-calculator.html) |
 | **Lumio Clone: 刘海像素办公室** | `AI Agents` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/agent-notch-office.html) |
 | **AI Agent Memory Graph Visualizer** | `AI Agents` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/agent-memory-visualizer.html) |
 | **Agent Memory Store Preview - Visualize Markdown Knowledge Base** | `AI Agents` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/agent-memory-preview.html) |
@@ -1198,14 +1368,27 @@
 | **Agent Context Share** | `AI Agents` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/agent-context-share.html) |
 | **Agent Chat Memory Viewer - 本地AI对话记录可视化** | `AI Agents` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/agent-chat-memory-viewer.html) |
 | **AI Agent Capability Matcher - Find Compatible Agent Pairs** | `AI Agents` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/agent-capability-matcher.html) |
+| **Afdian / Xiaobot / USDT Checkout CTA Above-Fold Converter** | `Monetization` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/afdian-xiaobot-usdt-checkout-cta-above-fold-conv.html) |
+| **Afdian / Xiaobot / MBD / USDT Paid CTA Above-Fold Conversion Auditor** | `Monetization` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/afdian-xiaobot-mbd-usdt-paid-cta-above-fold-conv.html) |
+| **Afdian/Xiaobot/MBD Paid CTA Above-Fold Converter** | `Monetization` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/afdian-xiaobot-mbd-paid-cta-above-fold-converter.html) |
+| **Afdian/Xiaobot/MBD Paid CTA Above-Fold Conversion Auditor** | `AI Agents` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/afdian-xiaobot-mbd-paid-cta-above-fold-conversio.html) |
+| **Afdian / Xiaobot / MBD CN Paid-CTA Above-Fold Conversion Auditor** | `Monetization` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/afdian-xiaobot-mbd-cn-paid-cta-above-fold-conver.html) |
+| **Afdian USDT CTA Above-Fold Conversion Auditor (Live)** | `Monetization` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/afdian-usdt-cta-above-fold-conversion-auditor-li.html) |
+| **Afdian USDT Checkout Wiring Auditor — 1,359 Live Tools Conversion Gap Scanner** | `Monetization` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/afdian-usdt-checkout-wiring-auditor-1359-tools.html) |
+| **Afdian USDT Checkout CTA Above-Fold Converter** | `Monetization` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/afdian-usdt-checkout-cta-above-fold-converter.html) |
+| **Afdian USDT Checkout CTA Above-Fold Conversion Auditor** | `Monetization` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/afdian-usdt-checkout-cta-above-fold-conversion-a.html) |
+| **Afdian USDT Checkout Conversion Funnel Auditor** | `Monetization` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/afdian-usdt-checkout-conversion-funnel-auditor.html) |
 | **Afdian 赞助档位定价收入模拟器 — Tier Pricing Revenue Simulator for Creators** | `Monetization` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/afdian-tier-pricing-revenue-simulator.html) |
 | **Afdian Creator Page Conversion Friction Auditor (Baidu SEO + CTA Placement)** | `Monetization` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/afdian-page-conversion-friction-audit-tool.html) |
 | **Afdian CTA Above-the-Fold ROI Split Tester (Paid Conversion Calculator for Chinese Creator Tools)** | `AI Agents` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/afdian-cta-above-fold-roi-split-tester.html) |
 | **Afdian Tier CTA Revenue Impact Estimator — How Much Your Free Tool Page Loses Without a Pay Rail** | `Monetization|AI Agents` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/afdian-conversion-cta-revenue-impact-estimator.html) |
 | **爱发电页面百度SEO关键词排名自查工具 — Afdian Page Baidu Keyword Rank Checker** | `Monetization` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/afdian-baidu-seo-keyword-rank-checker.html) |
+| **Crypto Address Ownership Proof Checker** | `Security` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/address-proof.html) |
+| **ACC Lifetime Membership Coupon & Credit Union Eligibility Checker** | `DevTools` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/acc-lifetime-membership-coupon-eligibility-check.html) |
 | **Aave Protocol Version Support Checker** | `DeFi` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/aave-version-checker.html) |
+| **A6API 10M Daily + 10M Comment Bonus Token Stack Calculator** | `AI Agents` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/a6api-10m-daily-comment-bonus-stack-calculator.html) |
 
-## 深度安全研究与 AI 自动化变现蓝图（已发布 1481 篇）
+## 深度安全研究与 AI 自动化变现蓝图（已发布 1612 篇）
 - **[ZKsync BN254 Emergency Patch: Complete Audit Checklist for Rollup Contract Migration](https://amaduescs.github.io/devcrypto-hub/articles/zksync-bn254-emergency-patch-audit-checklist.html)** (`Security`) — Code-rich checklist for auditors: identify all BN254-dependent contracts, verify Airbender Prime migration completeness, test pairing precompile replacement edge cases, and generate a sign-off report template for protocol teams.
 - **[Zero-KYC x402 + MCP Monetization Blueprint for AI Agent Tools](https://amaduescs.github.io/devcrypto-hub/articles/zero-kyc-x402-mcp-monetization-blueprint-2026.html)** (`Monetization`) — Wrap MCP tools with x402 USDC-on-Solana middleware on Cloudflare Workers; zero-KYC, Stripe fallback, $0.01/call, <1mo payback.
 - **[Zero-KYC UbiquityOS PR Conversion: 2026 Q4 Live Execution Playbook](https://amaduescs.github.io/devcrypto-hub/articles/zero-kyc-ubiquityos-pr-conversion-2026-q4-live-e.html)** (`Monetization`) — Zero-KYC UbiquityOS PR-to-Permit2 payout playbook: issue filters, merge-survival checklist, #78/#81/#93 worked example, and full business ledger.
@@ -1222,6 +1405,7 @@
 - **[Zero-KYC GitHub Bounty PR Conversion Playbook](https://amaduescs.github.io/devcrypto-hub/articles/zero-kyc-github-bounty-pr-conversion-playbook.html)** (`Monetization`) — Step-by-step playbook for landing paid GitHub bounty PRs without KYC—discover USD-labeled issues, reproduce bugs, ship minimal fixes, and collect on-chain via Permit2.
 - **[Zero-KYC GitHub Bounty PR Conversion Playbook 2026 Q4 (Live)](https://amaduescs.github.io/devcrypto-hub/articles/zero-kyc-github-bounty-pr-conversion-2026-q4-liv.html)** (`Monetization`) — Step-by-step guide with code templates to convert Ubiquity and other funded bounties into merged PRs within 24 hours, including automated PR submission script.
 - **[Zero-KYC First Dollar: Audit Finding to Paid Report Funnel](https://amaduescs.github.io/devcrypto-hub/articles/zero-kyc-first-dollar-audit-finding-to-paid-repo.html)** (`Monetization`) — Step-by-step code-rich playbook: take a verified HIGH finding from the audit swarm (e.g., hats-finance chunk1), write a 1-page PoC-backed summary, identify the protocol's security contact via GitHub/Immunefi, and send a paid-report offer with a $500–$2,000 price band. Include exact DM template, PoC Foundry test skeleton, and payment-rail options (USDC on-chain, x402, Lightning) with zero KYC.
+- **[Zero-KYC Conversion Wiring Playbook: Attach Afdian/Xiaobot/MBD CTAs to 1281 Live Tools](https://amaduescs.github.io/devcrypto-hub/articles/zero-kyc-conversion-wiring-playbook-2027.html)** (`Monetization`) — Zero-KYC wiring: inject Afdian/Xiaobot/MBD CTAs into 1281 static tools with A/B + UTM, Alipay/WeChat payout.
 - **[Zero-KYC GitHub Bounty PR Execution Playbook: From Scan to Permit2 Claim in 4 Hours](https://amaduescs.github.io/devcrypto-hub/articles/zero-kyc-bounty-pr-execution-playbook-2026.html)** (`Monetization`) — Code-rich walkthrough: (1) filter issues by 'Price: X USD' + 'Time: <1 Day' + unassigned via GitHub API query, (2) clone + reproduce + minimal diff, (3) PR template with issue link and test evidence, (4) Permit2 on-chain claim flow with exact contract calls and gas estimates, (5) dedup cache to avoid rescanning same 16 bounties. Include runnable script snippets for scan, rank, and claim.
 - **[Zero-KYC Bounty PR Execution Playbook 2026 (Updated)](https://amaduescs.github.io/devcrypto-hub/articles/zero-kyc-bounty-pr-execution-playbook-2026-updat.html)** (`Monetization`) — Step-by-step guide to identify, qualify, and execute GitHub bounties with on-chain USD payouts; includes templates for PR descriptions, time estimates, and risk mitigation.
 - **[Zero-KYC GitHub Bounty PR Execution Playbook (Q4 2026): From Scan to Merged PR in <2 Hours](https://amaduescs.github.io/devcrypto-hub/articles/zero-kyc-bounty-pr-execution-playbook-2026-q4.html)** (`Monetization`) — Zero-KYC GitHub bounty playbook: scan, score EV/hr, fork, patch, ping cadence — merged PR in <2h with $0 startup and $60–90/hr yield.
@@ -1230,7 +1414,6 @@
 - **[Zero-KYC Bounty PR Conversion Playbook: From 7 PRs to First $1k](https://amaduescs.github.io/devcrypto-hub/articles/zero-kyc-bounty-pr-conversion-playbook.html)** (`Monetization`) — Stop submitting cold PRs. Score bounties ≥7, pre-signal maintainers, cap scope at 400 lines, and convert 9 qualified PRs into $1k in 3–4 weeks.
 - **[Zero-KYC Bounty PR Conversion Playbook 2026](https://amaduescs.github.io/devcrypto-hub/articles/zero-kyc-bounty-pr-conversion-playbook-2026.html)** (`Monetization`) — Step-by-step guide with code snippets for claiming UbiquityOS bounties, passing CI, and getting paid via Permit2; include a checklist of common rejection reasons and how to avoid them.
 - **[Zero-KYC GitHub Bounty PR Conversion Playbook (Q4 2026)](https://amaduescs.github.io/devcrypto-hub/articles/zero-kyc-bounty-pr-conversion-playbook-2026-q4.html)** (`Monetization`) — Step-by-step guide to find USD-priced GitHub bounties, reproduce bugs fast, ship minimal PRs, and claim USDC payouts on-chain via Permit2 with zero KYC.
-- **[Zero-KYC Bounty PR Conversion Playbook 2026 Q4 (Updated)](https://amaduescs.github.io/devcrypto-hub/articles/zero-kyc-bounty-pr-conversion-playbook-2026-q4-u.html)** (`Monetization`) — Step-by-step guide to convert Ubiquity and other on-chain USD bounties into paid PRs without KYC: includes exact GitHub API queries to find unassigned USD-priced issues, a template for PR description with test evidence, and a checklist for Permit2 settlement via Ubiquity Verify. Code snippets for fetching labels dynamically and filtering by 'Price: X USD'.
 
 ## 免版权 AI 工作室音频与游戏音效包（77 套）
 在线试听 CC0 音频或通过 Solana USDC 解锁商业授权：[音频商店 →](https://amaduescs.github.io/devcrypto-hub/audio/)
