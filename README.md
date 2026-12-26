@@ -6,7 +6,7 @@ Live Site: **https://amaduescs.github.io/devcrypto-hub/** | RSS: **https://amadu
 
 > 100% client-side developer calculators, smart contract security tools, x402 / MCP utilities, and royalty-free studio audio packs. Zero cookies, zero logins, zero trackers.
 
-## Interactive Tools (1385 Live)
+## Interactive Tools (1386 Live)
 | Tool | Category | Live Link |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [Open Tool →](https://amaduescs.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -1069,6 +1069,7 @@ Live Site: **https://amaduescs.github.io/devcrypto-hub/** | RSS: **https://amadu
 | **Content Slop Score — Instant AI Content Quality Checker** | `DevTools` | [Open Tool →](https://amaduescs.github.io/devcrypto-hub/tools/content-slop-score.html) |
 | **Free Content Pipeline Builder - Auto-Configure OSS Tool Stacks** | `DevTools` | [Open Tool →](https://amaduescs.github.io/devcrypto-hub/tools/content-pipeline-configurator.html) |
 | **GitHub Commit Racer - Turn Commits Into Racing Game** | `DevTools` | [Open Tool →](https://amaduescs.github.io/devcrypto-hub/tools/commit-racer.html) |
+| **Codex for Open Source Pro Eligibility & Value Calculator** | `AI Agents` | [Open Tool →](https://amaduescs.github.io/devcrypto-hub/tools/codex-open-source-pro-eligibility-calculator.html) |
 | **Codex Language Guard - English Think Chinese Summary** | `AI Agents` | [Open Tool →](https://amaduescs.github.io/devcrypto-hub/tools/codex-language-guard.html) |
 | **Code Tx - AI代码变更事务预览器** | `DevTools` | [Open Tool →](https://amaduescs.github.io/devcrypto-hub/tools/code-tx-preview.html) |
 | **CN AI Relay Key Arbitrage Calculator** | `AI Agents` | [Open Tool →](https://amaduescs.github.io/devcrypto-hub/tools/cn-ai-relay-key-arbitrage-calculator.html) |

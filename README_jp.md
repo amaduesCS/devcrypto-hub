@@ -4,9 +4,9 @@
 
 ライブサイト: **https://amaduescs.github.io/devcrypto-hub/** | RSS: **https://amaduescs.github.io/devcrypto-hub/feed.xml** | AIインデックス: **https://amaduescs.github.io/devcrypto-hub/llms.txt**
 
-> 100% ブラウザ完結・登録不要・Cookieゼロ。**1385 個の開発者ツール**、**1618 本のセキュリティ・AI収益化ガイド**、**77 セットのロイヤリティフリー音源**を無料公開中。
+> 100% ブラウザ完結・登録不要・Cookieゼロ。**1386 個の開発者ツール**、**1618 本のセキュリティ・AI収益化ガイド**、**77 セットのロイヤリティフリー音源**を無料公開中。
 
-## インタラクティブツール一覧 (1385)
+## インタラクティブツール一覧 (1386)
 - **[Solana Lamports, SOL & Priority Fee Calculator](https://amaduescs.github.io/devcrypto-hub/tools/solana-calculator.html)** (`Solana`) — Convert SOL to Lamports, estimate Solana compute unit priority fees in micro-lamports, and calculate USD cost instantly.
 - **[EVM Wei / Gwei / ETH & Gas Cost Calculator](https://amaduescs.github.io/devcrypto-hub/tools/evm-gas-calculator.html)** (`EVM / Solidity`) — Convert Wei, Gwei, and ETH accurately and estimate EIP-1559 Ethereum, Base, and Arbitrum transaction gas costs.
 - **[DeFi Impermanent Loss & APY/APR Compounding Calculator](https://amaduescs.github.io/devcrypto-hub/tools/defi-il-calculator.html)** (`DeFi Math`) — Simulate Uniswap v2/v3 / Raydium 50-50 liquidity pool impermanent loss vs HODL and compute exact daily compounding APY.
@@ -1067,6 +1067,7 @@
 - **[Content Slop Score — Instant AI Content Quality Checker](https://amaduescs.github.io/devcrypto-hub/tools/content-slop-score.html)** (`DevTools`) — Client-side heuristic that scores pasted text for AI-generated slop patterns (repetition, filler phrases, low information density)
 - **[Free Content Pipeline Builder - Auto-Configure OSS Tool Stacks](https://amaduescs.github.io/devcrypto-hub/tools/content-pipeline-configurator.html)** (`DevTools`) — Select desired pipeline stages (topic discovery, transcription, translation, dubbing, scheduling) and get a ready-to-deploy docker-compose + config for free OSS tools
 - **[GitHub Commit Racer - Turn Commits Into Racing Game](https://amaduescs.github.io/devcrypto-hub/tools/commit-racer.html)** (`DevTools`) — Paste GitHub username/repo and race commits as cars on a track.
+- **[Codex for Open Source Pro Eligibility & Value Calculator](https://amaduescs.github.io/devcrypto-hub/tools/codex-open-source-pro-eligibility-calculator.html)** (`AI Agents`) — Calculate your eligibility and total savings for OpenAI's Codex for Open Source 6-month ChatGPT Pro 20x program.
 - **[Codex Language Guard - English Think Chinese Summary](https://amaduescs.github.io/devcrypto-hub/tools/codex-language-guard.html)** (`AI Agents`) — Fix Codex Chinese degradation with English-think Chinese-summary AGENTS.md rule.
 - **[Code Tx - AI代码变更事务预览器](https://amaduescs.github.io/devcrypto-hub/tools/code-tx-preview.html)** (`DevTools`) — 粘贴AI生成的代码diff，可视化预览变更并支持一键回滚
 - **[CN AI Relay Key Arbitrage Calculator](https://amaduescs.github.io/devcrypto-hub/tools/cn-ai-relay-key-arbitrage-calculator.html)** (`AI Agents`) — Calculate net arbitrage profit from buying low-tier Azure/GPT keys and reselling token access via CN relay stations, including daily free-token claim stacks.

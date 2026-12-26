@@ -4,9 +4,9 @@
 
 在线站点：**https://amaduescs.github.io/devcrypto-hub/** ｜ RSS：**https://amaduescs.github.io/devcrypto-hub/feed.xml** ｜ AI 索引：**https://amaduescs.github.io/devcrypto-hub/llms.txt**
 
-> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **1385 款免费开发/链上/AI 计算器**、**1618 篇实战安全与无 KYC 变现蓝图**，以及 **77 套免版权游戏音乐与音效包**。
+> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **1386 款免费开发/链上/AI 计算器**、**1618 篇实战安全与无 KYC 变现蓝图**，以及 **77 套免版权游戏音乐与音效包**。
 
-## 免费在线工具（已上线 1385 款）
+## 免费在线工具（已上线 1386 款）
 | 工具名称 | 分类 | 在线直达 |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -1069,6 +1069,7 @@
 | **Content Slop Score — Instant AI Content Quality Checker** | `DevTools` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/content-slop-score.html) |
 | **Free Content Pipeline Builder - Auto-Configure OSS Tool Stacks** | `DevTools` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/content-pipeline-configurator.html) |
 | **GitHub Commit Racer - Turn Commits Into Racing Game** | `DevTools` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/commit-racer.html) |
+| **Codex for Open Source Pro Eligibility & Value Calculator** | `AI Agents` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/codex-open-source-pro-eligibility-calculator.html) |
 | **Codex Language Guard - English Think Chinese Summary** | `AI Agents` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/codex-language-guard.html) |
 | **Code Tx - AI代码变更事务预览器** | `DevTools` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/code-tx-preview.html) |
 | **CN AI Relay Key Arbitrage Calculator** | `AI Agents` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/cn-ai-relay-key-arbitrage-calculator.html) |
