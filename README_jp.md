@@ -4,9 +4,9 @@
 
 ライブサイト: **https://amaduescs.github.io/devcrypto-hub/** | RSS: **https://amaduescs.github.io/devcrypto-hub/feed.xml** | AIインデックス: **https://amaduescs.github.io/devcrypto-hub/llms.txt**
 
-> 100% ブラウザ完結・登録不要・Cookieゼロ。**1381 個の開発者ツール**、**1612 本のセキュリティ・AI収益化ガイド**、**77 セットのロイヤリティフリー音源**を無料公開中。
+> 100% ブラウザ完結・登録不要・Cookieゼロ。**1382 個の開発者ツール**、**1612 本のセキュリティ・AI収益化ガイド**、**77 セットのロイヤリティフリー音源**を無料公開中。
 
-## インタラクティブツール一覧 (1381)
+## インタラクティブツール一覧 (1382)
 - **[Solana Lamports, SOL & Priority Fee Calculator](https://amaduescs.github.io/devcrypto-hub/tools/solana-calculator.html)** (`Solana`) — Convert SOL to Lamports, estimate Solana compute unit priority fees in micro-lamports, and calculate USD cost instantly.
 - **[EVM Wei / Gwei / ETH & Gas Cost Calculator](https://amaduescs.github.io/devcrypto-hub/tools/evm-gas-calculator.html)** (`EVM / Solidity`) — Convert Wei, Gwei, and ETH accurately and estimate EIP-1559 Ethereum, Base, and Arbitrum transaction gas costs.
 - **[DeFi Impermanent Loss & APY/APR Compounding Calculator](https://amaduescs.github.io/devcrypto-hub/tools/defi-il-calculator.html)** (`DeFi Math`) — Simulate Uniswap v2/v3 / Raydium 50-50 liquidity pool impermanent loss vs HODL and compute exact daily compounding APY.
@@ -399,6 +399,7 @@
 - **[Bridged USDT on Bitcoin RGB Explainer](https://amaduescs.github.io/devcrypto-hub/tools/rgb-usdt-bitcoin-explainer.html)** (`DeFi`) — Explain Utexo RGB bridged USDT private transfers vs ERC20 USDT.
 - **[Revolut ChatGPT Go Free Months Calculator & Guest Pass Planner](https://amaduescs.github.io/devcrypto-hub/tools/revolut-chatgpt-go-free-months-calculator.html)** (`AI Agents`) — Calculate free ChatGPT Go months from your Revolut Standard, Plus, Premium, Metal or Ultra plan, stack Guest Passes, and check 3-month eligibility instantly.
 - **[Remote Desktop Latency Estimator](https://amaduescs.github.io/devcrypto-hub/tools/remote-desktop-latency-estimator.html)** (`DevTools`) — Estimate WebRTC connection latency and bandwidth needs for remote desktop tools like FluxDesk.
+- **[AI Relay Model Verifier - Detect Fake GPT Versions](https://amaduescs.github.io/devcrypto-hub/tools/relay-model-verifier.html)** (`DevTools`) — Paste relay response and verify claimed vs actual model version.
 - **[Regex to TypeScript/Zod Runtime Validator Generator](https://amaduescs.github.io/devcrypto-hub/tools/regex-to-typescript-zod-runtime-type-validat.html)** (`DevTools`) — Paste any regex pattern and instantly generate TypeScript type guards, Zod schemas, or runtime validator functions with named capture group extraction and inline comments.
 - **[Regex ReDoS Catastrophic Backtracking Tester](https://amaduescs.github.io/devcrypto-hub/tools/regex-redos-catastrophic-backtracking-tester.html)** (`DevTools`) — Test any JavaScript regex for catastrophic backtracking with adversarial input generators and per-pattern step counts, entirely in your browser.
 - **[Regex ReDoS Catastrophic Backtracking Fuzzer (Client-Side)](https://amaduescs.github.io/devcrypto-hub/tools/regex-redos-catastrophic-backtracking-fuzzer.html)** (`DevTools`) — Detect catastrophic backtracking and ReDoS-prone regular expressions in your browser by fuzzing suspect patterns against adversarial inputs with step-count and timeout measurement.
