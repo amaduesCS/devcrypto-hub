@@ -6,7 +6,7 @@ Live Site: **https://amaduescs.github.io/devcrypto-hub/** | RSS: **https://amadu
 
 > 100% client-side developer calculators, smart contract security tools, x402 / MCP utilities, and royalty-free studio audio packs. Zero cookies, zero logins, zero trackers.
 
-## Interactive Tools (1383 Live)
+## Interactive Tools (1384 Live)
 | Tool | Category | Live Link |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [Open Tool →](https://amaduescs.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -398,6 +398,7 @@ Live Site: **https://amaduescs.github.io/devcrypto-hub/** | RSS: **https://amadu
 | **Safe Bash Validator - AI Agent命令安全检测** | `AI Agents` | [Open Tool →](https://amaduescs.github.io/devcrypto-hub/tools/safe-bash-validator.html) |
 | **SaaS Pricing Comparison Tool** | `DevTools` | [Open Tool →](https://amaduescs.github.io/devcrypto-hub/tools/saas-price-compare.html) |
 | **Robots.txt Generator & Validator** | `DevTools` | [Open Tool →](https://amaduescs.github.io/devcrypto-hub/tools/robots-txt-generator.html) |
+| **Robot Fall to Regression Test Generator** | `DevTools` | [Open Tool →](https://amaduescs.github.io/devcrypto-hub/tools/robot-fall-regression-generator.html) |
 | **Bridged USDT on Bitcoin RGB Explainer** | `DeFi` | [Open Tool →](https://amaduescs.github.io/devcrypto-hub/tools/rgb-usdt-bitcoin-explainer.html) |
 | **Revolut ChatGPT Go Free Months Calculator & Guest Pass Planner** | `AI Agents` | [Open Tool →](https://amaduescs.github.io/devcrypto-hub/tools/revolut-chatgpt-go-free-months-calculator.html) |
 | **Remote Desktop Latency Estimator** | `DevTools` | [Open Tool →](https://amaduescs.github.io/devcrypto-hub/tools/remote-desktop-latency-estimator.html) |

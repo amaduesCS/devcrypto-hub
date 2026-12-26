@@ -4,9 +4,9 @@
 
 ライブサイト: **https://amaduescs.github.io/devcrypto-hub/** | RSS: **https://amaduescs.github.io/devcrypto-hub/feed.xml** | AIインデックス: **https://amaduescs.github.io/devcrypto-hub/llms.txt**
 
-> 100% ブラウザ完結・登録不要・Cookieゼロ。**1383 個の開発者ツール**、**1612 本のセキュリティ・AI収益化ガイド**、**77 セットのロイヤリティフリー音源**を無料公開中。
+> 100% ブラウザ完結・登録不要・Cookieゼロ。**1384 個の開発者ツール**、**1612 本のセキュリティ・AI収益化ガイド**、**77 セットのロイヤリティフリー音源**を無料公開中。
 
-## インタラクティブツール一覧 (1383)
+## インタラクティブツール一覧 (1384)
 - **[Solana Lamports, SOL & Priority Fee Calculator](https://amaduescs.github.io/devcrypto-hub/tools/solana-calculator.html)** (`Solana`) — Convert SOL to Lamports, estimate Solana compute unit priority fees in micro-lamports, and calculate USD cost instantly.
 - **[EVM Wei / Gwei / ETH & Gas Cost Calculator](https://amaduescs.github.io/devcrypto-hub/tools/evm-gas-calculator.html)** (`EVM / Solidity`) — Convert Wei, Gwei, and ETH accurately and estimate EIP-1559 Ethereum, Base, and Arbitrum transaction gas costs.
 - **[DeFi Impermanent Loss & APY/APR Compounding Calculator](https://amaduescs.github.io/devcrypto-hub/tools/defi-il-calculator.html)** (`DeFi Math`) — Simulate Uniswap v2/v3 / Raydium 50-50 liquidity pool impermanent loss vs HODL and compute exact daily compounding APY.
@@ -396,6 +396,7 @@
 - **[Safe Bash Validator - AI Agent命令安全检测](https://amaduescs.github.io/devcrypto-hub/tools/safe-bash-validator.html)** (`AI Agents`) — 客户端验证AI Agent生成的bash命令是否安全,标记危险操作(rm -rf, curl|sh等)
 - **[SaaS Pricing Comparison Tool](https://amaduescs.github.io/devcrypto-hub/tools/saas-price-compare.html)** (`DevTools`) — Compare dated SaaS pricing pages side-by-side client-side.
 - **[Robots.txt Generator & Validator](https://amaduescs.github.io/devcrypto-hub/tools/robots-txt-generator.html)** (`DevTools`) — Generate and validate robots.txt with AI-crawler rules for GPTBot/ClaudeBot
+- **[Robot Fall to Regression Test Generator](https://amaduescs.github.io/devcrypto-hub/tools/robot-fall-regression-generator.html)** (`DevTools`) — Paste robot fall/crash log and generate a reproducible regression test case instantly.
 - **[Bridged USDT on Bitcoin RGB Explainer](https://amaduescs.github.io/devcrypto-hub/tools/rgb-usdt-bitcoin-explainer.html)** (`DeFi`) — Explain Utexo RGB bridged USDT private transfers vs ERC20 USDT.
 - **[Revolut ChatGPT Go Free Months Calculator & Guest Pass Planner](https://amaduescs.github.io/devcrypto-hub/tools/revolut-chatgpt-go-free-months-calculator.html)** (`AI Agents`) — Calculate free ChatGPT Go months from your Revolut Standard, Plus, Premium, Metal or Ultra plan, stack Guest Passes, and check 3-month eligibility instantly.
 - **[Remote Desktop Latency Estimator](https://amaduescs.github.io/devcrypto-hub/tools/remote-desktop-latency-estimator.html)** (`DevTools`) — Estimate WebRTC connection latency and bandwidth needs for remote desktop tools like FluxDesk.
