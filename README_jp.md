@@ -4,9 +4,9 @@
 
 ライブサイト: **https://amaduescs.github.io/devcrypto-hub/** | RSS: **https://amaduescs.github.io/devcrypto-hub/feed.xml** | AIインデックス: **https://amaduescs.github.io/devcrypto-hub/llms.txt**
 
-> 100% ブラウザ完結・登録不要・Cookieゼロ。**1384 個の開発者ツール**、**1612 本のセキュリティ・AI収益化ガイド**、**77 セットのロイヤリティフリー音源**を無料公開中。
+> 100% ブラウザ完結・登録不要・Cookieゼロ。**1385 個の開発者ツール**、**1612 本のセキュリティ・AI収益化ガイド**、**77 セットのロイヤリティフリー音源**を無料公開中。
 
-## インタラクティブツール一覧 (1384)
+## インタラクティブツール一覧 (1385)
 - **[Solana Lamports, SOL & Priority Fee Calculator](https://amaduescs.github.io/devcrypto-hub/tools/solana-calculator.html)** (`Solana`) — Convert SOL to Lamports, estimate Solana compute unit priority fees in micro-lamports, and calculate USD cost instantly.
 - **[EVM Wei / Gwei / ETH & Gas Cost Calculator](https://amaduescs.github.io/devcrypto-hub/tools/evm-gas-calculator.html)** (`EVM / Solidity`) — Convert Wei, Gwei, and ETH accurately and estimate EIP-1559 Ethereum, Base, and Arbitrum transaction gas costs.
 - **[DeFi Impermanent Loss & APY/APR Compounding Calculator](https://amaduescs.github.io/devcrypto-hub/tools/defi-il-calculator.html)** (`DeFi Math`) — Simulate Uniswap v2/v3 / Raydium 50-50 liquidity pool impermanent loss vs HODL and compute exact daily compounding APY.
@@ -1204,6 +1204,7 @@
 - **[AI Refusal Fallback Plugin Config Generator – Auto-Switch Models on Refusal](https://amaduescs.github.io/devcrypto-hub/tools/ai-refusal-fallback-plugin-config-generator.html)** (`AI Agents`) — Generate a ready-to-deploy plugin config that automatically switches AI models when refusals are detected, supporting Claude, GPT-4, Gemini, and local LLMs. Free, no signup, client-side.
 - **[AI Agent Refusal Fallback Chain Cost & Success Rate Optimizer](https://amaduescs.github.io/devcrypto-hub/tools/ai-refusal-fallback-chain-cost-optimizer.html)** (`AI Agents`) — Configure multi-model fallback chains for AI agent refusals, instantly calculate cost-per-resolution, success probability, and latency tradeoffs across GPT-4o, Claude, Gemini, and open-source models.
 - **[Free AI Rate Checker for Theses](https://amaduescs.github.io/devcrypto-hub/tools/ai-rate-checker.html)** (`DevTools`) — Client-side heuristic AI-text detector as universities drop AI-rate checks.
+- **[AI Quota Burner Prompt Generator](https://amaduescs.github.io/devcrypto-hub/tools/ai-quota-burner-prompt.html)** (`AI Agents`) — Generate persistent overnight tasks to burn Codex/Claude quota before reset.
 - **[AI Overnight Task Planner - 睡前AI任务排程器](https://amaduescs.github.io/devcrypto-hub/tools/ai-overnight-task-planner.html)** (`AI Agents`) — 输入多个AI任务+预估时长，生成最优睡眠期间执行排程
 - **[AI Native Slack - Zero-Backend Team Chat Simulator](https://amaduescs.github.io/devcrypto-hub/tools/ai-native-slack-clone.html)** (`AI Agents`) — Replicate Offloop concept as client-side AI Slack with channels, threads and AI summaries.
 - **[AI Model Auto-Switch Cost Savings Calculator (Claude ↔ GPT ↔ Open Source)](https://amaduescs.github.io/devcrypto-hub/tools/ai-model-switching-cost-savings-calculator.html)** (`AI Agents`) — Calculate exact cost savings when auto-switching AI models on refusal events—compare Claude, GPT-4, Grok, and open-source fallback chains with real token pricing.

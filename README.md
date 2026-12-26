@@ -6,7 +6,7 @@ Live Site: **https://amaduescs.github.io/devcrypto-hub/** | RSS: **https://amadu
 
 > 100% client-side developer calculators, smart contract security tools, x402 / MCP utilities, and royalty-free studio audio packs. Zero cookies, zero logins, zero trackers.
 
-## Interactive Tools (1384 Live)
+## Interactive Tools (1385 Live)
 | Tool | Category | Live Link |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [Open Tool →](https://amaduescs.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -1206,6 +1206,7 @@ Live Site: **https://amaduescs.github.io/devcrypto-hub/** | RSS: **https://amadu
 | **AI Refusal Fallback Plugin Config Generator – Auto-Switch Models on Refusal** | `AI Agents` | [Open Tool →](https://amaduescs.github.io/devcrypto-hub/tools/ai-refusal-fallback-plugin-config-generator.html) |
 | **AI Agent Refusal Fallback Chain Cost & Success Rate Optimizer** | `AI Agents` | [Open Tool →](https://amaduescs.github.io/devcrypto-hub/tools/ai-refusal-fallback-chain-cost-optimizer.html) |
 | **Free AI Rate Checker for Theses** | `DevTools` | [Open Tool →](https://amaduescs.github.io/devcrypto-hub/tools/ai-rate-checker.html) |
+| **AI Quota Burner Prompt Generator** | `AI Agents` | [Open Tool →](https://amaduescs.github.io/devcrypto-hub/tools/ai-quota-burner-prompt.html) |
 | **AI Overnight Task Planner - 睡前AI任务排程器** | `AI Agents` | [Open Tool →](https://amaduescs.github.io/devcrypto-hub/tools/ai-overnight-task-planner.html) |
 | **AI Native Slack - Zero-Backend Team Chat Simulator** | `AI Agents` | [Open Tool →](https://amaduescs.github.io/devcrypto-hub/tools/ai-native-slack-clone.html) |
 | **AI Model Auto-Switch Cost Savings Calculator (Claude ↔ GPT ↔ Open Source)** | `AI Agents` | [Open Tool →](https://amaduescs.github.io/devcrypto-hub/tools/ai-model-switching-cost-savings-calculator.html) |

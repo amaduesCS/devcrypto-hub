@@ -4,9 +4,9 @@
 
 在线站点：**https://amaduescs.github.io/devcrypto-hub/** ｜ RSS：**https://amaduescs.github.io/devcrypto-hub/feed.xml** ｜ AI 索引：**https://amaduescs.github.io/devcrypto-hub/llms.txt**
 
-> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **1384 款免费开发/链上/AI 计算器**、**1612 篇实战安全与无 KYC 变现蓝图**，以及 **77 套免版权游戏音乐与音效包**。
+> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **1385 款免费开发/链上/AI 计算器**、**1612 篇实战安全与无 KYC 变现蓝图**，以及 **77 套免版权游戏音乐与音效包**。
 
-## 免费在线工具（已上线 1384 款）
+## 免费在线工具（已上线 1385 款）
 | 工具名称 | 分类 | 在线直达 |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -1206,6 +1206,7 @@
 | **AI Refusal Fallback Plugin Config Generator – Auto-Switch Models on Refusal** | `AI Agents` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/ai-refusal-fallback-plugin-config-generator.html) |
 | **AI Agent Refusal Fallback Chain Cost & Success Rate Optimizer** | `AI Agents` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/ai-refusal-fallback-chain-cost-optimizer.html) |
 | **Free AI Rate Checker for Theses** | `DevTools` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/ai-rate-checker.html) |
+| **AI Quota Burner Prompt Generator** | `AI Agents` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/ai-quota-burner-prompt.html) |
 | **AI Overnight Task Planner - 睡前AI任务排程器** | `AI Agents` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/ai-overnight-task-planner.html) |
 | **AI Native Slack - Zero-Backend Team Chat Simulator** | `AI Agents` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/ai-native-slack-clone.html) |
 | **AI Model Auto-Switch Cost Savings Calculator (Claude ↔ GPT ↔ Open Source)** | `AI Agents` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/ai-model-switching-cost-savings-calculator.html) |
