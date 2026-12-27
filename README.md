@@ -6,7 +6,7 @@ Live Site: **https://amaduescs.github.io/devcrypto-hub/** | RSS: **https://amadu
 
 > 100% client-side developer calculators, smart contract security tools, x402 / MCP utilities, and royalty-free studio audio packs. Zero cookies, zero logins, zero trackers.
 
-## Interactive Tools (1386 Live)
+## Interactive Tools (1387 Live)
 | Tool | Category | Live Link |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [Open Tool →](https://amaduescs.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -1381,6 +1381,7 @@ Live Site: **https://amaduescs.github.io/devcrypto-hub/** | RSS: **https://amadu
 | **Afdian/Xiaobot/MBD Paid CTA Above-Fold Converter** | `Monetization` | [Open Tool →](https://amaduescs.github.io/devcrypto-hub/tools/afdian-xiaobot-mbd-paid-cta-above-fold-converter.html) |
 | **Afdian/Xiaobot/MBD Paid CTA Above-Fold Conversion Auditor** | `AI Agents` | [Open Tool →](https://amaduescs.github.io/devcrypto-hub/tools/afdian-xiaobot-mbd-paid-cta-above-fold-conversio.html) |
 | **Afdian / Xiaobot / MBD CN Paid-CTA Above-Fold Conversion Auditor** | `Monetization` | [Open Tool →](https://amaduescs.github.io/devcrypto-hub/tools/afdian-xiaobot-mbd-cn-paid-cta-above-fold-conver.html) |
+| **Afdian USDT CTA Click-Through & Conversion Auditor** | `Monetization` | [Open Tool →](https://amaduescs.github.io/devcrypto-hub/tools/afdian-usdt-cta-click-through-conversion-auditor.html) |
 | **Afdian USDT CTA Above-Fold Conversion Auditor (Live)** | `Monetization` | [Open Tool →](https://amaduescs.github.io/devcrypto-hub/tools/afdian-usdt-cta-above-fold-conversion-auditor-li.html) |
 | **Afdian USDT Checkout Wiring Auditor — 1,359 Live Tools Conversion Gap Scanner** | `Monetization` | [Open Tool →](https://amaduescs.github.io/devcrypto-hub/tools/afdian-usdt-checkout-wiring-auditor-1359-tools.html) |
 | **Afdian USDT Checkout CTA Above-Fold Converter** | `Monetization` | [Open Tool →](https://amaduescs.github.io/devcrypto-hub/tools/afdian-usdt-checkout-cta-above-fold-converter.html) |
