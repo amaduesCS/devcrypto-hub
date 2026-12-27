@@ -4,9 +4,9 @@
 
 ライブサイト: **https://amaduescs.github.io/devcrypto-hub/** | RSS: **https://amaduescs.github.io/devcrypto-hub/feed.xml** | AIインデックス: **https://amaduescs.github.io/devcrypto-hub/llms.txt**
 
-> 100% ブラウザ完結・登録不要・Cookieゼロ。**1388 個の開発者ツール**、**1618 本のセキュリティ・AI収益化ガイド**、**77 セットのロイヤリティフリー音源**を無料公開中。
+> 100% ブラウザ完結・登録不要・Cookieゼロ。**1389 個の開発者ツール**、**1618 本のセキュリティ・AI収益化ガイド**、**77 セットのロイヤリティフリー音源**を無料公開中。
 
-## インタラクティブツール一覧 (1388)
+## インタラクティブツール一覧 (1389)
 - **[Solana Lamports, SOL & Priority Fee Calculator](https://amaduescs.github.io/devcrypto-hub/tools/solana-calculator.html)** (`Solana`) — Convert SOL to Lamports, estimate Solana compute unit priority fees in micro-lamports, and calculate USD cost instantly.
 - **[EVM Wei / Gwei / ETH & Gas Cost Calculator](https://amaduescs.github.io/devcrypto-hub/tools/evm-gas-calculator.html)** (`EVM / Solidity`) — Convert Wei, Gwei, and ETH accurately and estimate EIP-1559 Ethereum, Base, and Arbitrum transaction gas costs.
 - **[DeFi Impermanent Loss & APY/APR Compounding Calculator](https://amaduescs.github.io/devcrypto-hub/tools/defi-il-calculator.html)** (`DeFi Math`) — Simulate Uniswap v2/v3 / Raydium 50-50 liquidity pool impermanent loss vs HODL and compute exact daily compounding APY.
@@ -1382,6 +1382,7 @@
 - **[Afdian USDT CTA Conversion Audit — Live Queue Ranker](https://amaduescs.github.io/devcrypto-hub/tools/afdian-usdt-cta-conversion-audit-live-queue.html)** (`Monetization`) — Rank your live SEO tools by Afdian USDT CTA click-through potential and get a prioritized wiring queue for the next 20 minutes.
 - **[Afdian USDT CTA Click-Through & Conversion Auditor](https://amaduescs.github.io/devcrypto-hub/tools/afdian-usdt-cta-click-through-conversion-auditor.html)** (`Monetization`) — Audit whether your top traffic tools have above-the-fold Afdian USDT/Xiaobot/MBD paid CTAs and estimate click-through conversion lift.
 - **[Afdian USDT CTA Above-Fold Conversion Auditor (Live)](https://amaduescs.github.io/devcrypto-hub/tools/afdian-usdt-cta-above-fold-conversion-auditor-li.html)** (`Monetization`) — Audit any live tool page for above-the-fold Afdian/Xiaobot/MBD USDT CTA placement and score conversion readiness in one click.
+- **[Afdian USDT CTA Above-Fold Conversion Auditor](https://amaduescs.github.io/devcrypto-hub/tools/afdian-usdt-cta-above-fold-audit-2027.html)** (`Monetization`) — Audit any live tool page for Afdian/Xiaobot/MBD/USDT paid CTA placement above the fold and estimate conversion lift.
 - **[Afdian USDT Checkout Wiring Auditor — 1,359 Live Tools Conversion Gap Scanner](https://amaduescs.github.io/devcrypto-hub/tools/afdian-usdt-checkout-wiring-auditor-1359-tools.html)** (`Monetization`) — Audit any live tool URL for a wired Afdian/Xiaobot/MBD USDT paid CTA and output the exact missing checkout block to paste.
 - **[Afdian USDT Checkout CTA Above-Fold Converter](https://amaduescs.github.io/devcrypto-hub/tools/afdian-usdt-checkout-cta-above-fold-converter.html)** (`Monetization`) — Paste any tool/article URL and get an above-fold Afdian/Xiaobot USDT CTA block plus Baidu-indexable Chinese title tag ready to ship.
 - **[Afdian USDT Checkout CTA Above-Fold Conversion Auditor](https://amaduescs.github.io/devcrypto-hub/tools/afdian-usdt-checkout-cta-above-fold-conversion-a.html)** (`Monetization`) — Audit whether your Afdian/Xiaobot/MBD paid CTA is above the fold and estimate conversion lift from moving it.
