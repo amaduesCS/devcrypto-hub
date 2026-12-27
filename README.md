@@ -6,7 +6,7 @@ Live Site: **https://amaduescs.github.io/devcrypto-hub/** | RSS: **https://amadu
 
 > 100% client-side developer calculators, smart contract security tools, x402 / MCP utilities, and royalty-free studio audio packs. Zero cookies, zero logins, zero trackers.
 
-## Interactive Tools (1392 Live)
+## Interactive Tools (1393 Live)
 | Tool | Category | Live Link |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [Open Tool →](https://amaduescs.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -748,6 +748,7 @@ Live Site: **https://amaduescs.github.io/devcrypto-hub/** | RSS: **https://amadu
 | **Grok Build Migration Cost & Risk Auditor** | `AI Agents` | [Open Tool →](https://amaduescs.github.io/devcrypto-hub/tools/grok-build-migration-cost-risk-auditor-v4.html) |
 | **Grok Build Migration Cost & Risk Auditor** | `DevTools` | [Open Tool →](https://amaduescs.github.io/devcrypto-hub/tools/grok-build-migration-cost-risk-auditor-v3.html) |
 | **Grok Build Migration Cost & Risk Auditor** | `AI Agents` | [Open Tool →](https://amaduescs.github.io/devcrypto-hub/tools/grok-build-migration-cost-risk-auditor-v2.html) |
+| **Grok Build vs Cursor Migration Cost & Risk Calculator** | `AI Agents` | [Open Tool →](https://amaduescs.github.io/devcrypto-hub/tools/grok-build-cursor-migration-cost-risk-calculator.html) |
 | **Grok Build Cursor Migration Audit Pricing Calculator** | `Security` | [Open Tool →](https://amaduescs.github.io/devcrypto-hub/tools/grok-build-cursor-migration-audit-pricing-calcul.html) |
 | **GPU Rental vs Mining Profit Calculator** | `DeFi` | [Open Tool →](https://amaduescs.github.io/devcrypto-hub/tools/gpu-rental-vs-mining-profit-calculator.html) |
 | **GPU Mining vs AI Rental Revenue Calculator (Per Card Model)** | `DevTools` | [Open Tool →](https://amaduescs.github.io/devcrypto-hub/tools/gpu-mine-vs-rent-revenue-calculator.html) |
