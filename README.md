@@ -6,7 +6,7 @@ Live Site: **https://amaduescs.github.io/devcrypto-hub/** | RSS: **https://amadu
 
 > 100% client-side developer calculators, smart contract security tools, x402 / MCP utilities, and royalty-free studio audio packs. Zero cookies, zero logins, zero trackers.
 
-## Interactive Tools (1391 Live)
+## Interactive Tools (1392 Live)
 | Tool | Category | Live Link |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [Open Tool →](https://amaduescs.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -1082,6 +1082,7 @@ Live Site: **https://amaduescs.github.io/devcrypto-hub/** | RSS: **https://amadu
 | **Cloudflare Turnstile Bypass Checker** | `DevTools` | [Open Tool →](https://amaduescs.github.io/devcrypto-hub/tools/cloudflare-turnstile-bypass-checker.html) |
 | **Cloudflare Email Client** | `DevTools` | [Open Tool →](https://amaduescs.github.io/devcrypto-hub/tools/cloudflare-email-client.html) |
 | **CLMM Liquidity Range IL & Fee Yield Calculator** | `DeFi` | [Open Tool →](https://amaduescs.github.io/devcrypto-hub/tools/clmm-liquidity-range-il-fee-yield-calculator.html) |
+| **Claude Telemetry Checker - What Claude Desktop Collects** | `Security` | [Open Tool →](https://amaduescs.github.io/devcrypto-hub/tools/claude-telemetry-checker.html) |
 | **Claude Quota Tracker** | `AI Agents` | [Open Tool →](https://amaduescs.github.io/devcrypto-hub/tools/claude-quota-tracker.html) |
 | **Claude API Quota & Cost Calculator** | `AI Agents` | [Open Tool →](https://amaduescs.github.io/devcrypto-hub/tools/claude-quota-calculator.html) |
 | **Claude Prompt Language Checker** | `AI Agents` | [Open Tool →](https://amaduescs.github.io/devcrypto-hub/tools/claude-prompt-language-checker.html) |
