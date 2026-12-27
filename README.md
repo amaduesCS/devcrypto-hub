@@ -6,7 +6,7 @@ Live Site: **https://amaduescs.github.io/devcrypto-hub/** | RSS: **https://amadu
 
 > 100% client-side developer calculators, smart contract security tools, x402 / MCP utilities, and royalty-free studio audio packs. Zero cookies, zero logins, zero trackers.
 
-## Interactive Tools (1393 Live)
+## Interactive Tools (1394 Live)
 | Tool | Category | Live Link |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [Open Tool →](https://amaduescs.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -744,6 +744,7 @@ Live Site: **https://amaduescs.github.io/devcrypto-hub/** | RSS: **https://amadu
 | **Grok Build (Cursor Rebrand) Migration Effort & Risk Scorer** | `DevTools` | [Open Tool →](https://amaduescs.github.io/devcrypto-hub/tools/grok-build-migration-effort-risk-scorer.html) |
 | **Grok Build Migration Cost & Risk Calculator** | `AI Agents` | [Open Tool →](https://amaduescs.github.io/devcrypto-hub/tools/grok-build-migration-cost-risk-calculator.html) |
 | **Grok Build vs Cursor Migration Cost & Risk Auditor** | `AI Agents` | [Open Tool →](https://amaduescs.github.io/devcrypto-hub/tools/grok-build-migration-cost-risk-auditor.html) |
+| **Grok Build Migration Cost & Risk Auditor** | `DevTools` | [Open Tool →](https://amaduescs.github.io/devcrypto-hub/tools/grok-build-migration-cost-risk-auditor-v6.html) |
 | **Grok Build Migration Cost & Risk Auditor** | `AI Agents` | [Open Tool →](https://amaduescs.github.io/devcrypto-hub/tools/grok-build-migration-cost-risk-auditor-v5.html) |
 | **Grok Build Migration Cost & Risk Auditor** | `AI Agents` | [Open Tool →](https://amaduescs.github.io/devcrypto-hub/tools/grok-build-migration-cost-risk-auditor-v4.html) |
 | **Grok Build Migration Cost & Risk Auditor** | `DevTools` | [Open Tool →](https://amaduescs.github.io/devcrypto-hub/tools/grok-build-migration-cost-risk-auditor-v3.html) |

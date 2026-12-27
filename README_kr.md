@@ -4,9 +4,9 @@
 
 라이브 사이트: **https://amaduescs.github.io/devcrypto-hub/** | RSS: **https://amaduescs.github.io/devcrypto-hub/feed.xml** | AI 인덱스: **https://amaduescs.github.io/devcrypto-hub/llms.txt**
 
-> 100% 브라우저 로컬 실행 · 로그인/쿠키 없음. **1393개 개발자 유틸리티**, **1624개 보안·AI 수익화 가이드**, **77개 로열티 프리 오디오 팩** 무료 제공.
+> 100% 브라우저 로컬 실행 · 로그인/쿠키 없음. **1394개 개발자 유틸리티**, **1624개 보안·AI 수익화 가이드**, **77개 로열티 프리 오디오 팩** 무료 제공.
 
-## 무료 온라인 도구 (1393개 라이브)
+## 무료 온라인 도구 (1394개 라이브)
 - **[Solana Lamports, SOL & Priority Fee Calculator](https://amaduescs.github.io/devcrypto-hub/tools/solana-calculator.html)** (`Solana`) — Convert SOL to Lamports, estimate Solana compute unit priority fees in micro-lamports, and calculate USD cost instantly.
 - **[EVM Wei / Gwei / ETH & Gas Cost Calculator](https://amaduescs.github.io/devcrypto-hub/tools/evm-gas-calculator.html)** (`EVM / Solidity`) — Convert Wei, Gwei, and ETH accurately and estimate EIP-1559 Ethereum, Base, and Arbitrum transaction gas costs.
 - **[DeFi Impermanent Loss & APY/APR Compounding Calculator](https://amaduescs.github.io/devcrypto-hub/tools/defi-il-calculator.html)** (`DeFi Math`) — Simulate Uniswap v2/v3 / Raydium 50-50 liquidity pool impermanent loss vs HODL and compute exact daily compounding APY.
@@ -742,6 +742,7 @@
 - **[Grok Build (Cursor Rebrand) Migration Effort & Risk Scorer](https://amaduescs.github.io/devcrypto-hub/tools/grok-build-migration-effort-risk-scorer.html)** (`DevTools`) — Score your Cursor-to-Grok Build migration effort, cost impact, and security risk in seconds with a free client-side calculator.
 - **[Grok Build Migration Cost & Risk Calculator](https://amaduescs.github.io/devcrypto-hub/tools/grok-build-migration-cost-risk-calculator.html)** (`AI Agents`) — Estimate Cursor-to-Grok Build migration cost, effort, and risk exposure in seconds, then unlock a $19 detailed risk report via x402/crypto checkout.
 - **[Grok Build vs Cursor Migration Cost & Risk Auditor](https://amaduescs.github.io/devcrypto-hub/tools/grok-build-migration-cost-risk-auditor.html)** (`AI Agents`) — Compare Cursor and Grok Build seat costs, cloud-agent usage, and data-policy risk before migrating your team.
+- **[Grok Build Migration Cost & Risk Auditor](https://amaduescs.github.io/devcrypto-hub/tools/grok-build-migration-cost-risk-auditor-v6.html)** (`DevTools`) — Estimate the cost, effort, and security risk of migrating from Cursor to Grok Build with a client-side auditor.
 - **[Grok Build Migration Cost & Risk Auditor](https://amaduescs.github.io/devcrypto-hub/tools/grok-build-migration-cost-risk-auditor-v5.html)** (`AI Agents`) — Calculate the exact cost, risk, and effort of migrating from Cursor to Grok Build with this free client-side auditor.
 - **[Grok Build Migration Cost & Risk Auditor](https://amaduescs.github.io/devcrypto-hub/tools/grok-build-migration-cost-risk-auditor-v4.html)** (`AI Agents`) — Calculate Cursor-to-Grok Build migration costs, seat savings, cloud-agent spend, and security risk before switching.
 - **[Grok Build Migration Cost & Risk Auditor](https://amaduescs.github.io/devcrypto-hub/tools/grok-build-migration-cost-risk-auditor-v3.html)** (`DevTools`) — Calculate Cursor-to-Grok Build migration cost, seat impact, and workflow risk with a free client-side auditor.
