@@ -4,9 +4,9 @@
 
 ライブサイト: **https://amaduescs.github.io/devcrypto-hub/** | RSS: **https://amaduescs.github.io/devcrypto-hub/feed.xml** | AIインデックス: **https://amaduescs.github.io/devcrypto-hub/llms.txt**
 
-> 100% ブラウザ完結・登録不要・Cookieゼロ。**1389 個の開発者ツール**、**1618 本のセキュリティ・AI収益化ガイド**、**77 セットのロイヤリティフリー音源**を無料公開中。
+> 100% ブラウザ完結・登録不要・Cookieゼロ。**1390 個の開発者ツール**、**1618 本のセキュリティ・AI収益化ガイド**、**77 セットのロイヤリティフリー音源**を無料公開中。
 
-## インタラクティブツール一覧 (1389)
+## インタラクティブツール一覧 (1390)
 - **[Solana Lamports, SOL & Priority Fee Calculator](https://amaduescs.github.io/devcrypto-hub/tools/solana-calculator.html)** (`Solana`) — Convert SOL to Lamports, estimate Solana compute unit priority fees in micro-lamports, and calculate USD cost instantly.
 - **[EVM Wei / Gwei / ETH & Gas Cost Calculator](https://amaduescs.github.io/devcrypto-hub/tools/evm-gas-calculator.html)** (`EVM / Solidity`) — Convert Wei, Gwei, and ETH accurately and estimate EIP-1559 Ethereum, Base, and Arbitrum transaction gas costs.
 - **[DeFi Impermanent Loss & APY/APR Compounding Calculator](https://amaduescs.github.io/devcrypto-hub/tools/defi-il-calculator.html)** (`DeFi Math`) — Simulate Uniswap v2/v3 / Raydium 50-50 liquidity pool impermanent loss vs HODL and compute exact daily compounding APY.
@@ -644,6 +644,7 @@
 - **[MCP App Landing Page Generator – Instant Marketing Site from Manifest](https://amaduescs.github.io/devcrypto-hub/tools/mcp-app-landing-page-generator.html)** (`DevTools`) — Generate a production-ready MCP app landing page with hero, features, pricing, and install snippet from your manifest JSON – free, client-side, no signup.
 - **[Matrix AI Free Credit Claim Stack Tracker — 20-80 CNY via linux.do](https://amaduescs.github.io/devcrypto-hub/tools/matrix-ai-free-credit-claim-stack-tracker.html)** (`AI Agents`) — Track linux.do registration + reply claims for 20-80 CNY Matrix AI relay credit and stack it with A6API daily 10M tokens.
 - **[Markdown to Nostr NIP-23 Event JSON & Tag Builder](https://amaduescs.github.io/devcrypto-hub/tools/markdown-to-nostr-nip23-formatter.html)** (`Web3 / Nostr`) — Format Markdown articles into valid NIP-23 kind-30023 Nostr event JSON with d-tag, summary, hashtags, and reading time.
+- **[make.fun Grader Preflight: Environment Secret & Repo File Checker](https://amaduescs.github.io/devcrypto-hub/tools/makefun-env-secret-grader-preflight.html)** (`AI Agents`) — Check a make.fun entry for hidden environment-secret dependencies and missing repo files before submission to avoid grader failures.
 - **[Magic Number Timestamp and Cron Decoder](https://amaduescs.github.io/devcrypto-hub/tools/magic-number-timestamp-cron-decoder.html)** (`DevTools`) — Decode magic numbers, Unix timestamps and cron schedules instantly in browser.
 - **[Mac Local LLM VRAM & Context Window Calculator](https://amaduescs.github.io/devcrypto-hub/tools/mac-local-llm-vram-context-calculator.html)** (`AI Agents`) — Calculate whether a local LLM fits your Mac's unified memory and estimate maximum context length without double-counting KV cache.
 - **[Mac Key Remapper (Web)](https://amaduescs.github.io/devcrypto-hub/tools/mac-key-remapper.html)** (`DevTools`) — Client-side tool to remap keyboard/mouse/remote inputs for Mac, no backend.

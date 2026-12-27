@@ -6,7 +6,7 @@ Live Site: **https://amaduescs.github.io/devcrypto-hub/** | RSS: **https://amadu
 
 > 100% client-side developer calculators, smart contract security tools, x402 / MCP utilities, and royalty-free studio audio packs. Zero cookies, zero logins, zero trackers.
 
-## Interactive Tools (1389 Live)
+## Interactive Tools (1390 Live)
 | Tool | Category | Live Link |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [Open Tool →](https://amaduescs.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -646,6 +646,7 @@ Live Site: **https://amaduescs.github.io/devcrypto-hub/** | RSS: **https://amadu
 | **MCP App Landing Page Generator – Instant Marketing Site from Manifest** | `DevTools` | [Open Tool →](https://amaduescs.github.io/devcrypto-hub/tools/mcp-app-landing-page-generator.html) |
 | **Matrix AI Free Credit Claim Stack Tracker — 20-80 CNY via linux.do** | `AI Agents` | [Open Tool →](https://amaduescs.github.io/devcrypto-hub/tools/matrix-ai-free-credit-claim-stack-tracker.html) |
 | **Markdown to Nostr NIP-23 Event JSON & Tag Builder** | `Web3 / Nostr` | [Open Tool →](https://amaduescs.github.io/devcrypto-hub/tools/markdown-to-nostr-nip23-formatter.html) |
+| **make.fun Grader Preflight: Environment Secret & Repo File Checker** | `AI Agents` | [Open Tool →](https://amaduescs.github.io/devcrypto-hub/tools/makefun-env-secret-grader-preflight.html) |
 | **Magic Number Timestamp and Cron Decoder** | `DevTools` | [Open Tool →](https://amaduescs.github.io/devcrypto-hub/tools/magic-number-timestamp-cron-decoder.html) |
 | **Mac Local LLM VRAM & Context Window Calculator** | `AI Agents` | [Open Tool →](https://amaduescs.github.io/devcrypto-hub/tools/mac-local-llm-vram-context-calculator.html) |
 | **Mac Key Remapper (Web)** | `DevTools` | [Open Tool →](https://amaduescs.github.io/devcrypto-hub/tools/mac-key-remapper.html) |
