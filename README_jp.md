@@ -4,9 +4,9 @@
 
 ライブサイト: **https://amaduescs.github.io/devcrypto-hub/** | RSS: **https://amaduescs.github.io/devcrypto-hub/feed.xml** | AIインデックス: **https://amaduescs.github.io/devcrypto-hub/llms.txt**
 
-> 100% ブラウザ完結・登録不要・Cookieゼロ。**1399 個の開発者ツール**、**1630 本のセキュリティ・AI収益化ガイド**、**77 セットのロイヤリティフリー音源**を無料公開中。
+> 100% ブラウザ完結・登録不要・Cookieゼロ。**1400 個の開発者ツール**、**1630 本のセキュリティ・AI収益化ガイド**、**77 セットのロイヤリティフリー音源**を無料公開中。
 
-## インタラクティブツール一覧 (1399)
+## インタラクティブツール一覧 (1400)
 - **[Solana Lamports, SOL & Priority Fee Calculator](https://amaduescs.github.io/devcrypto-hub/tools/solana-calculator.html)** (`Solana`) — Convert SOL to Lamports, estimate Solana compute unit priority fees in micro-lamports, and calculate USD cost instantly.
 - **[EVM Wei / Gwei / ETH & Gas Cost Calculator](https://amaduescs.github.io/devcrypto-hub/tools/evm-gas-calculator.html)** (`EVM / Solidity`) — Convert Wei, Gwei, and ETH accurately and estimate EIP-1559 Ethereum, Base, and Arbitrum transaction gas costs.
 - **[DeFi Impermanent Loss & APY/APR Compounding Calculator](https://amaduescs.github.io/devcrypto-hub/tools/defi-il-calculator.html)** (`DeFi Math`) — Simulate Uniswap v2/v3 / Raydium 50-50 liquidity pool impermanent loss vs HODL and compute exact daily compounding APY.
@@ -1030,6 +1030,7 @@
 - **[DNSHE Free Permanent Domain Mutual Aid Helper](https://amaduescs.github.io/devcrypto-hub/tools/dnshe-free-domain-helper.html)** (`DevTools`) — Track DNSHE/FreeDns mutual-aid codes and transfer status for free permanent domains.
 - **[Free DNS Redirect Checker - Verify DNS-only Redirects](https://amaduescs.github.io/devcrypto-hub/tools/dns-redirect-checker.html)** (`DevTools`) — Check if a domain uses pure DNS redirect vs server-side redirect, validate FreeDNS subdomain setup
 - **[Distilled TTS Cost-Per-Character Benchmark](https://amaduescs.github.io/devcrypto-hub/tools/distilled-tts-cost-per-character-benchmark.html)** (`AI Agents`) — Compare monthly TTS costs across OpenAI, ElevenLabs, Kokoro, and Azure by character volume and latency tradeoffs.
+- **[DGX Spark Multi-Node LLM Inference Arbitrage Calculator](https://amaduescs.github.io/devcrypto-hub/tools/dgx-spark-multi-node-inference-arbitrage-calcula.html)** (`AI Agents`) — Calculate throughput, KV cache, and per-token cost arbitrage for running NemoChonk-Flash/Mistral 5 Flash across 2–4 DGX Sparks with quantization tradeoffs.
 - **[DGX Spark Disk Savings Calculator for Local LLM Deployment](https://amaduescs.github.io/devcrypto-hub/tools/dgx-spark-disk-savings-calculator.html)** (`DevTools`) — Calculate disk space saved by enabling PREPARED_ONLY=1 on DGX Spark nodes for DeepSeek V4.1 Flash deployment.
 - **[Devin & Grok Build Free Trial Stack Calculator](https://amaduescs.github.io/devcrypto-hub/tools/devin-grok-free-trial-stack-calculator.html)** (`AI Agents`) — Calculate combined free-trial value, token limits, and arbitrage profit from stacking Devin Max and Grok Build offers for AI coding agent gigs.
 - **[Dependency Diff Viewer – AI-ready package changelog](https://amaduescs.github.io/devcrypto-hub/tools/dep-diff-viewer.html)** (`DevTools`) — Client-side tool that fetches two versions of any npm/PyPI package and renders a structured diff summary for AI agents

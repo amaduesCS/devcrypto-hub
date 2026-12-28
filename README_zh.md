@@ -4,9 +4,9 @@
 
 在线站点：**https://amaduescs.github.io/devcrypto-hub/** ｜ RSS：**https://amaduescs.github.io/devcrypto-hub/feed.xml** ｜ AI 索引：**https://amaduescs.github.io/devcrypto-hub/llms.txt**
 
-> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **1399 款免费开发/链上/AI 计算器**、**1630 篇实战安全与无 KYC 变现蓝图**，以及 **77 套免版权游戏音乐与音效包**。
+> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **1400 款免费开发/链上/AI 计算器**、**1630 篇实战安全与无 KYC 变现蓝图**，以及 **77 套免版权游戏音乐与音效包**。
 
-## 免费在线工具（已上线 1399 款）
+## 免费在线工具（已上线 1400 款）
 | 工具名称 | 分类 | 在线直达 |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -1032,6 +1032,7 @@
 | **DNSHE Free Permanent Domain Mutual Aid Helper** | `DevTools` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/dnshe-free-domain-helper.html) |
 | **Free DNS Redirect Checker - Verify DNS-only Redirects** | `DevTools` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/dns-redirect-checker.html) |
 | **Distilled TTS Cost-Per-Character Benchmark** | `AI Agents` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/distilled-tts-cost-per-character-benchmark.html) |
+| **DGX Spark Multi-Node LLM Inference Arbitrage Calculator** | `AI Agents` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/dgx-spark-multi-node-inference-arbitrage-calcula.html) |
 | **DGX Spark Disk Savings Calculator for Local LLM Deployment** | `DevTools` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/dgx-spark-disk-savings-calculator.html) |
 | **Devin & Grok Build Free Trial Stack Calculator** | `AI Agents` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/devin-grok-free-trial-stack-calculator.html) |
 | **Dependency Diff Viewer – AI-ready package changelog** | `DevTools` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/dep-diff-viewer.html) |

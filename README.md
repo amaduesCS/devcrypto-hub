@@ -6,7 +6,7 @@ Live Site: **https://amaduescs.github.io/devcrypto-hub/** | RSS: **https://amadu
 
 > 100% client-side developer calculators, smart contract security tools, x402 / MCP utilities, and royalty-free studio audio packs. Zero cookies, zero logins, zero trackers.
 
-## Interactive Tools (1399 Live)
+## Interactive Tools (1400 Live)
 | Tool | Category | Live Link |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [Open Tool →](https://amaduescs.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -1032,6 +1032,7 @@ Live Site: **https://amaduescs.github.io/devcrypto-hub/** | RSS: **https://amadu
 | **DNSHE Free Permanent Domain Mutual Aid Helper** | `DevTools` | [Open Tool →](https://amaduescs.github.io/devcrypto-hub/tools/dnshe-free-domain-helper.html) |
 | **Free DNS Redirect Checker - Verify DNS-only Redirects** | `DevTools` | [Open Tool →](https://amaduescs.github.io/devcrypto-hub/tools/dns-redirect-checker.html) |
 | **Distilled TTS Cost-Per-Character Benchmark** | `AI Agents` | [Open Tool →](https://amaduescs.github.io/devcrypto-hub/tools/distilled-tts-cost-per-character-benchmark.html) |
+| **DGX Spark Multi-Node LLM Inference Arbitrage Calculator** | `AI Agents` | [Open Tool →](https://amaduescs.github.io/devcrypto-hub/tools/dgx-spark-multi-node-inference-arbitrage-calcula.html) |
 | **DGX Spark Disk Savings Calculator for Local LLM Deployment** | `DevTools` | [Open Tool →](https://amaduescs.github.io/devcrypto-hub/tools/dgx-spark-disk-savings-calculator.html) |
 | **Devin & Grok Build Free Trial Stack Calculator** | `AI Agents` | [Open Tool →](https://amaduescs.github.io/devcrypto-hub/tools/devin-grok-free-trial-stack-calculator.html) |
 | **Dependency Diff Viewer – AI-ready package changelog** | `DevTools` | [Open Tool →](https://amaduescs.github.io/devcrypto-hub/tools/dep-diff-viewer.html) |
