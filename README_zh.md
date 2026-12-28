@@ -4,9 +4,9 @@
 
 在线站点：**https://amaduescs.github.io/devcrypto-hub/** ｜ RSS：**https://amaduescs.github.io/devcrypto-hub/feed.xml** ｜ AI 索引：**https://amaduescs.github.io/devcrypto-hub/llms.txt**
 
-> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **1395 款免费开发/链上/AI 计算器**、**1628 篇实战安全与无 KYC 变现蓝图**，以及 **77 套免版权游戏音乐与音效包**。
+> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **1396 款免费开发/链上/AI 计算器**、**1628 篇实战安全与无 KYC 变现蓝图**，以及 **77 套免版权游戏音乐与音效包**。
 
-## 免费在线工具（已上线 1395 款）
+## 免费在线工具（已上线 1396 款）
 | 工具名称 | 分类 | 在线直达 |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -110,6 +110,7 @@
 | **VPS供应商风控评分器 - 输入VPS商名称输出端口/邮件/IP风险评级** | `DevTools` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/vps-risk-scorer.html) |
 | **VPS续费陷阱计算器 - 24月总成本对比** | `DevTools` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/vps-renewal-cost-calc.html) |
 | **VPS Price/Performance Calculator - Compare VPS Deals by $/GB RAM** | `DevTools` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/vps-price-compare.html) |
+| **VPS IP Quality Checker - Fraud & Streaming Score** | `DevTools` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/vps-ip-quality-checker.html) |
 | **VPS IP Cleanliness Checker - Check if IP is Blocked by AI Services** | `DevTools` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/vps-ip-cleanliness-checker.html) |
 | **VPS Spec to AI Workload Compatibility Checker** | `DevTools` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/vps-deploy-checker.html) |
 | **VPS Deal Aggregator & Price Alert** | `DevTools` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/vps-deal-tracker.html) |
