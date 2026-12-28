@@ -4,9 +4,9 @@
 
 ライブサイト: **https://amaduescs.github.io/devcrypto-hub/** | RSS: **https://amaduescs.github.io/devcrypto-hub/feed.xml** | AIインデックス: **https://amaduescs.github.io/devcrypto-hub/llms.txt**
 
-> 100% ブラウザ完結・登録不要・Cookieゼロ。**1400 個の開発者ツール**、**1630 本のセキュリティ・AI収益化ガイド**、**77 セットのロイヤリティフリー音源**を無料公開中。
+> 100% ブラウザ完結・登録不要・Cookieゼロ。**1401 個の開発者ツール**、**1630 本のセキュリティ・AI収益化ガイド**、**77 セットのロイヤリティフリー音源**を無料公開中。
 
-## インタラクティブツール一覧 (1400)
+## インタラクティブツール一覧 (1401)
 - **[Solana Lamports, SOL & Priority Fee Calculator](https://amaduescs.github.io/devcrypto-hub/tools/solana-calculator.html)** (`Solana`) — Convert SOL to Lamports, estimate Solana compute unit priority fees in micro-lamports, and calculate USD cost instantly.
 - **[EVM Wei / Gwei / ETH & Gas Cost Calculator](https://amaduescs.github.io/devcrypto-hub/tools/evm-gas-calculator.html)** (`EVM / Solidity`) — Convert Wei, Gwei, and ETH accurately and estimate EIP-1559 Ethereum, Base, and Arbitrum transaction gas costs.
 - **[DeFi Impermanent Loss & APY/APR Compounding Calculator](https://amaduescs.github.io/devcrypto-hub/tools/defi-il-calculator.html)** (`DeFi Math`) — Simulate Uniswap v2/v3 / Raydium 50-50 liquidity pool impermanent loss vs HODL and compute exact daily compounding APY.
@@ -1177,6 +1177,7 @@
 - **[AI Relay Free-Tier Stack Arbitrage Calculator](https://amaduescs.github.io/devcrypto-hub/tools/ai-relay-free-tier-stack-arbitrage-calculator-v3.html)** (`AI Agents`) — Calculate the optimal daily free-tier token stack across Chinese AI API relay stations and estimate monthly savings.
 - **[AI Relay Free-Tier Stack Arbitrage Calculator](https://amaduescs.github.io/devcrypto-hub/tools/ai-relay-free-tier-stack-arbitrage-calculator-v2.html)** (`AI Agents`) — Calculate the maximum daily free token stack across multiple AI API relays and compare effective cost per 1M tokens.
 - **[AI Relay Daily Token Arbitrage Calculator & Stack Optimizer](https://amaduescs.github.io/devcrypto-hub/tools/ai-relay-daily-token-arbitrage-calculator-v2.html)** (`AI Agents`) — Calculate daily free-token arbitrage profits across multiple AI relay providers (A6API, HyperAPI, etc.) with real-time stacking and cost optimization.
+- **[AI Relay Daily Quota Arbitrage Calculator](https://amaduescs.github.io/devcrypto-hub/tools/ai-relay-daily-quota-arbitrage-calculator.html)** (`AI Agents`) — Calculate daily free-token arbitrage across AI relay platforms and optimize claim stacking for maximum passive yield.
 - **[AI Relay Daily Claim Stack Tracker & Arbitrage Calculator](https://amaduescs.github.io/devcrypto-hub/tools/ai-relay-daily-claim-stack-tracker.html)** (`AI Agents`) — Track daily free token claims across AI API relays and calculate stacked arbitrage value in real time.
 - **[AI API Relay Daily-Claim Stack Optimizer & Token Arbitrage Calculator](https://amaduescs.github.io/devcrypto-hub/tools/ai-relay-daily-claim-stack-optimizer.html)** (`AI Agents`) — Calculate the optimal daily free-token claim stack across AI API relay stations and estimate monthly arbitrage savings for agent workloads.
 - **[AI Relay Daily Claim Stack Optimizer v9](https://amaduescs.github.io/devcrypto-hub/tools/ai-relay-daily-claim-stack-optimizer-v9.html)** (`AI Agents`) — Compare daily free-token claims across AI relay providers and calculate the optimal claim stack for maximum effective token value.
