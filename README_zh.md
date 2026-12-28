@@ -4,9 +4,9 @@
 
 在线站点：**https://amaduescs.github.io/devcrypto-hub/** ｜ RSS：**https://amaduescs.github.io/devcrypto-hub/feed.xml** ｜ AI 索引：**https://amaduescs.github.io/devcrypto-hub/llms.txt**
 
-> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **1396 款免费开发/链上/AI 计算器**、**1629 篇实战安全与无 KYC 变现蓝图**，以及 **77 套免版权游戏音乐与音效包**。
+> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **1397 款免费开发/链上/AI 计算器**、**1629 篇实战安全与无 KYC 变现蓝图**，以及 **77 套免版权游戏音乐与音效包**。
 
-## 免费在线工具（已上线 1396 款）
+## 免费在线工具（已上线 1397 款）
 | 工具名称 | 分类 | 在线直达 |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -420,6 +420,7 @@
 | **Zero-Upload Regex Live Debugger & Capture Group Inspector** | `DevTools` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/regex-live-debugger-cheat-sheet.html) |
 | **Go Regex Deadlock & Fatal Error Detector** | `DevTools` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/regex-deadlock-goroutine-fatal-error-detecto.html) |
 | **Regex Backreference Catastrophic Backtracking (ReDoS) Audit** | `Security` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/regex-backreference-catastrophic-backtrackin.html) |
+| **Red Packet Password Payment Gateway Generator** | `DevTools` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/redpacket-password-gateway.html) |
 | **Rain Riot - 单文件 HTML5 摩托竞速游戏** | `DevTools` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/rain-riot-html5-game.html) |
 | **Quantum Wallet Risk Checker - secp256k1 & Sapling** | `Security` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/quantum-wallet-risk-checker.html) |
 | **Quantum Readiness Risk Checker for Chains** | `Security` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/quantum-chain-risk-checker.html) |

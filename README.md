@@ -6,7 +6,7 @@ Live Site: **https://amaduescs.github.io/devcrypto-hub/** | RSS: **https://amadu
 
 > 100% client-side developer calculators, smart contract security tools, x402 / MCP utilities, and royalty-free studio audio packs. Zero cookies, zero logins, zero trackers.
 
-## Interactive Tools (1396 Live)
+## Interactive Tools (1397 Live)
 | Tool | Category | Live Link |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [Open Tool →](https://amaduescs.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -420,6 +420,7 @@ Live Site: **https://amaduescs.github.io/devcrypto-hub/** | RSS: **https://amadu
 | **Zero-Upload Regex Live Debugger & Capture Group Inspector** | `DevTools` | [Open Tool →](https://amaduescs.github.io/devcrypto-hub/tools/regex-live-debugger-cheat-sheet.html) |
 | **Go Regex Deadlock & Fatal Error Detector** | `DevTools` | [Open Tool →](https://amaduescs.github.io/devcrypto-hub/tools/regex-deadlock-goroutine-fatal-error-detecto.html) |
 | **Regex Backreference Catastrophic Backtracking (ReDoS) Audit** | `Security` | [Open Tool →](https://amaduescs.github.io/devcrypto-hub/tools/regex-backreference-catastrophic-backtrackin.html) |
+| **Red Packet Password Payment Gateway Generator** | `DevTools` | [Open Tool →](https://amaduescs.github.io/devcrypto-hub/tools/redpacket-password-gateway.html) |
 | **Rain Riot - 单文件 HTML5 摩托竞速游戏** | `DevTools` | [Open Tool →](https://amaduescs.github.io/devcrypto-hub/tools/rain-riot-html5-game.html) |
 | **Quantum Wallet Risk Checker - secp256k1 & Sapling** | `Security` | [Open Tool →](https://amaduescs.github.io/devcrypto-hub/tools/quantum-wallet-risk-checker.html) |
 | **Quantum Readiness Risk Checker for Chains** | `Security` | [Open Tool →](https://amaduescs.github.io/devcrypto-hub/tools/quantum-chain-risk-checker.html) |
