@@ -4,9 +4,9 @@
 
 라이브 사이트: **https://amaduescs.github.io/devcrypto-hub/** | RSS: **https://amaduescs.github.io/devcrypto-hub/feed.xml** | AI 인덱스: **https://amaduescs.github.io/devcrypto-hub/llms.txt**
 
-> 100% 브라우저 로컬 실행 · 로그인/쿠키 없음. **1398개 개발자 유틸리티**, **1630개 보안·AI 수익화 가이드**, **77개 로열티 프리 오디오 팩** 무료 제공.
+> 100% 브라우저 로컬 실행 · 로그인/쿠키 없음. **1399개 개발자 유틸리티**, **1630개 보안·AI 수익화 가이드**, **77개 로열티 프리 오디오 팩** 무료 제공.
 
-## 무료 온라인 도구 (1398개 라이브)
+## 무료 온라인 도구 (1399개 라이브)
 - **[Solana Lamports, SOL & Priority Fee Calculator](https://amaduescs.github.io/devcrypto-hub/tools/solana-calculator.html)** (`Solana`) — Convert SOL to Lamports, estimate Solana compute unit priority fees in micro-lamports, and calculate USD cost instantly.
 - **[EVM Wei / Gwei / ETH & Gas Cost Calculator](https://amaduescs.github.io/devcrypto-hub/tools/evm-gas-calculator.html)** (`EVM / Solidity`) — Convert Wei, Gwei, and ETH accurately and estimate EIP-1559 Ethereum, Base, and Arbitrum transaction gas costs.
 - **[DeFi Impermanent Loss & APY/APR Compounding Calculator](https://amaduescs.github.io/devcrypto-hub/tools/defi-il-calculator.html)** (`DeFi Math`) — Simulate Uniswap v2/v3 / Raydium 50-50 liquidity pool impermanent loss vs HODL and compute exact daily compounding APY.
@@ -1130,6 +1130,7 @@
 - **[Audit Finding → GitHub Issue Auto-Publisher](https://amaduescs.github.io/devcrypto-hub/tools/audit-finding-to-github-issue-auto-publisher.html)** (`Security`) — Paste a raw audit finding (severity, description, affected code) and auto-generate a formatted GitHub issue with CVSS-style scoring, PoC code block, and suggested fix — ready to submit to any repo
 - **[Audit Target Payout Verifier — Confirm a Real Bounty Exists Before You Audit](https://amaduescs.github.io/devcrypto-hub/tools/audit-disclosure-payout-verifier-hats-immunefi.html)** (`Security`) — Paste a repo URL and instantly verify whether a real payout path (Hats, Immunefi, maintainer bounty, on-chain escrow) exists before spending audit hours.
 - **[BS.1770-4 Loudness & True Peak Checker](https://amaduescs.github.io/devcrypto-hub/tools/audio-loudness-checker.html)** (`DevTools`) — Browser-side EBU R128 loudness measurement for podcast/audio creators
+- **[Free AI Key Claim Risk Checker](https://amaduescs.github.io/devcrypto-hub/tools/astra-key-claim-checker.html)** (`AI Agents`) — Check if a free LLM key offer is data-for-compute before claiming.
 - **[Apify Zero-Browser HTTP/RPC Scraper PPE Cost Calculator](https://amaduescs.github.io/devcrypto-hub/tools/apify-zero-browser-http-rpc-scraper-cost-calcula.html)** (`AI Agents`) — Price Apify PPE actors using pure HTTP/RPC scraping with no browser, for DeFi, GitHub and MCP directory data.
 - **[Apify PPE Zero-Browser HTTP/RPC Actor Margin Optimizer](https://amaduescs.github.io/devcrypto-hub/tools/apify-ppe-zero-browser-rpc-margin-optimizer.html)** (`AI Agents`) — Price Apify Pay-Per-Event actors using zero-browser HTTP/RPC scrapers to maximize margin over browser-based competitors.
 - **[Apify PPE Zero-Browser HTTP/RPC Actor Margin Calculator](https://amaduescs.github.io/devcrypto-hub/tools/apify-ppe-zero-browser-http-rpc-actor-margin-cal.html)** (`AI Agents`) — Model Apify PPE actor margin for zero-browser HTTP/RC scrapers with no Playwright cost and China-compatible payout.

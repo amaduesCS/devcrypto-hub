@@ -6,7 +6,7 @@ Live Site: **https://amaduescs.github.io/devcrypto-hub/** | RSS: **https://amadu
 
 > 100% client-side developer calculators, smart contract security tools, x402 / MCP utilities, and royalty-free studio audio packs. Zero cookies, zero logins, zero trackers.
 
-## Interactive Tools (1398 Live)
+## Interactive Tools (1399 Live)
 | Tool | Category | Live Link |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [Open Tool →](https://amaduescs.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -1132,6 +1132,7 @@ Live Site: **https://amaduescs.github.io/devcrypto-hub/** | RSS: **https://amadu
 | **Audit Finding → GitHub Issue Auto-Publisher** | `Security` | [Open Tool →](https://amaduescs.github.io/devcrypto-hub/tools/audit-finding-to-github-issue-auto-publisher.html) |
 | **Audit Target Payout Verifier — Confirm a Real Bounty Exists Before You Audit** | `Security` | [Open Tool →](https://amaduescs.github.io/devcrypto-hub/tools/audit-disclosure-payout-verifier-hats-immunefi.html) |
 | **BS.1770-4 Loudness & True Peak Checker** | `DevTools` | [Open Tool →](https://amaduescs.github.io/devcrypto-hub/tools/audio-loudness-checker.html) |
+| **Free AI Key Claim Risk Checker** | `AI Agents` | [Open Tool →](https://amaduescs.github.io/devcrypto-hub/tools/astra-key-claim-checker.html) |
 | **Apify Zero-Browser HTTP/RPC Scraper PPE Cost Calculator** | `AI Agents` | [Open Tool →](https://amaduescs.github.io/devcrypto-hub/tools/apify-zero-browser-http-rpc-scraper-cost-calcula.html) |
 | **Apify PPE Zero-Browser HTTP/RPC Actor Margin Optimizer** | `AI Agents` | [Open Tool →](https://amaduescs.github.io/devcrypto-hub/tools/apify-ppe-zero-browser-rpc-margin-optimizer.html) |
 | **Apify PPE Zero-Browser HTTP/RPC Actor Margin Calculator** | `AI Agents` | [Open Tool →](https://amaduescs.github.io/devcrypto-hub/tools/apify-ppe-zero-browser-http-rpc-actor-margin-cal.html) |
