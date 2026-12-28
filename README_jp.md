@@ -4,9 +4,9 @@
 
 ライブサイト: **https://amaduescs.github.io/devcrypto-hub/** | RSS: **https://amaduescs.github.io/devcrypto-hub/feed.xml** | AIインデックス: **https://amaduescs.github.io/devcrypto-hub/llms.txt**
 
-> 100% ブラウザ完結・登録不要・Cookieゼロ。**1394 個の開発者ツール**、**1625 本のセキュリティ・AI収益化ガイド**、**77 セットのロイヤリティフリー音源**を無料公開中。
+> 100% ブラウザ完結・登録不要・Cookieゼロ。**1395 個の開発者ツール**、**1625 本のセキュリティ・AI収益化ガイド**、**77 セットのロイヤリティフリー音源**を無料公開中。
 
-## インタラクティブツール一覧 (1394)
+## インタラクティブツール一覧 (1395)
 - **[Solana Lamports, SOL & Priority Fee Calculator](https://amaduescs.github.io/devcrypto-hub/tools/solana-calculator.html)** (`Solana`) — Convert SOL to Lamports, estimate Solana compute unit priority fees in micro-lamports, and calculate USD cost instantly.
 - **[EVM Wei / Gwei / ETH & Gas Cost Calculator](https://amaduescs.github.io/devcrypto-hub/tools/evm-gas-calculator.html)** (`EVM / Solidity`) — Convert Wei, Gwei, and ETH accurately and estimate EIP-1559 Ethereum, Base, and Arbitrum transaction gas costs.
 - **[DeFi Impermanent Loss & APY/APR Compounding Calculator](https://amaduescs.github.io/devcrypto-hub/tools/defi-il-calculator.html)** (`DeFi Math`) — Simulate Uniswap v2/v3 / Raydium 50-50 liquidity pool impermanent loss vs HODL and compute exact daily compounding APY.
@@ -710,6 +710,7 @@
 - **[JEPA vs CNN Behavior Cloning Success Rate Calculator](https://amaduescs.github.io/devcrypto-hub/tools/jepa-vs-cnn-behavior-cloning-success-rate-calcul.html)** (`AI Agents`) — Compare 18M JEPA vs 1.8M CNN behavior cloning on real robot arms: input trajectories, lighting/camera shifts, and compute real-world success rate and cost per success.
 - **[x86 AVX2/BMI2 SIGILL CI Checker](https://amaduescs.github.io/devcrypto-hub/tools/isa-sigill-checker.html)** (`DevTools`) — Explain ISA-Check Rust tool to catch AVX2/BMI2 SIGILL leaks in CI.
 - **[Web iperf3 TUI](https://amaduescs.github.io/devcrypto-hub/tools/iperf3-tui-web.html)** (`DevTools`) — Browser-based iperf3 speed test interface with server selection and real-time results.
+- **[IP Quality Tester - BlossomHost Seattle Wave Script](https://amaduescs.github.io/devcrypto-hub/tools/ip-quality-tester.html)** (`DevTools`) — Run IP quality checks inspired by BlossomHost Seattle Wave script.
 - **[IP Quality Checker - Residential vs Datacenter](https://amaduescs.github.io/devcrypto-hub/tools/ip-quality-checker.html)** (`DevTools`) — Score whether a VPS IP looks residential for AI account pools.
 - **[iOS HTTPS 流量篡改自检工具](https://amaduescs.github.io/devcrypto-hub/tools/ios-https-tamper-check.html)** (`Security`) — 检测当前网络是否存在 TLS 中间人攻击迹象，提醒更新 iOS。
 - **[iOS 27.3.1 TLS CVE-2026-114015 MITM Cookie Theft Risk Checker](https://amaduescs.github.io/devcrypto-hub/tools/ios-27-3-1-tls-cve-2026-114015-mitm-risk-checker.html)** (`Security`) — Check if dirty proxy / Surge / Loon MITM can steal Cookie and Token on iOS 27.3.1 without CA.

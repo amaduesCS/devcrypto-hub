@@ -6,7 +6,7 @@ Live Site: **https://amaduescs.github.io/devcrypto-hub/** | RSS: **https://amadu
 
 > 100% client-side developer calculators, smart contract security tools, x402 / MCP utilities, and royalty-free studio audio packs. Zero cookies, zero logins, zero trackers.
 
-## Interactive Tools (1394 Live)
+## Interactive Tools (1395 Live)
 | Tool | Category | Live Link |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [Open Tool →](https://amaduescs.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -712,6 +712,7 @@ Live Site: **https://amaduescs.github.io/devcrypto-hub/** | RSS: **https://amadu
 | **JEPA vs CNN Behavior Cloning Success Rate Calculator** | `AI Agents` | [Open Tool →](https://amaduescs.github.io/devcrypto-hub/tools/jepa-vs-cnn-behavior-cloning-success-rate-calcul.html) |
 | **x86 AVX2/BMI2 SIGILL CI Checker** | `DevTools` | [Open Tool →](https://amaduescs.github.io/devcrypto-hub/tools/isa-sigill-checker.html) |
 | **Web iperf3 TUI** | `DevTools` | [Open Tool →](https://amaduescs.github.io/devcrypto-hub/tools/iperf3-tui-web.html) |
+| **IP Quality Tester - BlossomHost Seattle Wave Script** | `DevTools` | [Open Tool →](https://amaduescs.github.io/devcrypto-hub/tools/ip-quality-tester.html) |
 | **IP Quality Checker - Residential vs Datacenter** | `DevTools` | [Open Tool →](https://amaduescs.github.io/devcrypto-hub/tools/ip-quality-checker.html) |
 | **iOS HTTPS 流量篡改自检工具** | `Security` | [Open Tool →](https://amaduescs.github.io/devcrypto-hub/tools/ios-https-tamper-check.html) |
 | **iOS 27.3.1 TLS CVE-2026-114015 MITM Cookie Theft Risk Checker** | `Security` | [Open Tool →](https://amaduescs.github.io/devcrypto-hub/tools/ios-27-3-1-tls-cve-2026-114015-mitm-risk-checker.html) |

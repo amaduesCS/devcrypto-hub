@@ -4,9 +4,9 @@
 
 在线站点：**https://amaduescs.github.io/devcrypto-hub/** ｜ RSS：**https://amaduescs.github.io/devcrypto-hub/feed.xml** ｜ AI 索引：**https://amaduescs.github.io/devcrypto-hub/llms.txt**
 
-> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **1394 款免费开发/链上/AI 计算器**、**1625 篇实战安全与无 KYC 变现蓝图**，以及 **77 套免版权游戏音乐与音效包**。
+> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **1395 款免费开发/链上/AI 计算器**、**1625 篇实战安全与无 KYC 变现蓝图**，以及 **77 套免版权游戏音乐与音效包**。
 
-## 免费在线工具（已上线 1394 款）
+## 免费在线工具（已上线 1395 款）
 | 工具名称 | 分类 | 在线直达 |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -712,6 +712,7 @@
 | **JEPA vs CNN Behavior Cloning Success Rate Calculator** | `AI Agents` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/jepa-vs-cnn-behavior-cloning-success-rate-calcul.html) |
 | **x86 AVX2/BMI2 SIGILL CI Checker** | `DevTools` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/isa-sigill-checker.html) |
 | **Web iperf3 TUI** | `DevTools` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/iperf3-tui-web.html) |
+| **IP Quality Tester - BlossomHost Seattle Wave Script** | `DevTools` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/ip-quality-tester.html) |
 | **IP Quality Checker - Residential vs Datacenter** | `DevTools` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/ip-quality-checker.html) |
 | **iOS HTTPS 流量篡改自检工具** | `Security` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/ios-https-tamper-check.html) |
 | **iOS 27.3.1 TLS CVE-2026-114015 MITM Cookie Theft Risk Checker** | `Security` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/ios-27-3-1-tls-cve-2026-114015-mitm-risk-checker.html) |
