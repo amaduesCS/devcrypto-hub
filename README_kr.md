@@ -4,9 +4,9 @@
 
 라이브 사이트: **https://amaduescs.github.io/devcrypto-hub/** | RSS: **https://amaduescs.github.io/devcrypto-hub/feed.xml** | AI 인덱스: **https://amaduescs.github.io/devcrypto-hub/llms.txt**
 
-> 100% 브라우저 로컬 실행 · 로그인/쿠키 없음. **1397개 개발자 유틸리티**, **1630개 보안·AI 수익화 가이드**, **77개 로열티 프리 오디오 팩** 무료 제공.
+> 100% 브라우저 로컬 실행 · 로그인/쿠키 없음. **1398개 개발자 유틸리티**, **1630개 보안·AI 수익화 가이드**, **77개 로열티 프리 오디오 팩** 무료 제공.
 
-## 무료 온라인 도구 (1397개 라이브)
+## 무료 온라인 도구 (1398개 라이브)
 - **[Solana Lamports, SOL & Priority Fee Calculator](https://amaduescs.github.io/devcrypto-hub/tools/solana-calculator.html)** (`Solana`) — Convert SOL to Lamports, estimate Solana compute unit priority fees in micro-lamports, and calculate USD cost instantly.
 - **[EVM Wei / Gwei / ETH & Gas Cost Calculator](https://amaduescs.github.io/devcrypto-hub/tools/evm-gas-calculator.html)** (`EVM / Solidity`) — Convert Wei, Gwei, and ETH accurately and estimate EIP-1559 Ethereum, Base, and Arbitrum transaction gas costs.
 - **[DeFi Impermanent Loss & APY/APR Compounding Calculator](https://amaduescs.github.io/devcrypto-hub/tools/defi-il-calculator.html)** (`DeFi Math`) — Simulate Uniswap v2/v3 / Raydium 50-50 liquidity pool impermanent loss vs HODL and compute exact daily compounding APY.
@@ -1370,6 +1370,7 @@
 - **[Ahr999 Bitcoin Bottom Indicator Calculator](https://amaduescs.github.io/devcrypto-hub/tools/ahr999-calculator.html)** (`DeFi`) — Client-side Ahr999 calculator to judge BTC extreme undervaluation vs 200-day cost.
 - **[AgentMob SMS Verification Arbitrage Calculator](https://amaduescs.github.io/devcrypto-hub/tools/agentmob-sms-verification-arbitrage-calculator.html)** (`AI Agents`) — Calculate profit from automating SMS verification using AgentMob US numbers for account registrations.
 - **[AI代理购物风险评分器](https://amaduescs.github.io/devcrypto-hub/tools/agentic-commerce-risk-scorer.html)** (`AI Agents`) — 评估AI代理自主下单的信任度和风险等级
+- **[AI Agent Trajectory Evidence Checker](https://amaduescs.github.io/devcrypto-hub/tools/agent-trajectory-evidence-checker.html)** (`AI Agents`) — Paste agent steps and answers to flag claims without evidence links.
 - **[Agent Execution Trace Visualizer](https://amaduescs.github.io/devcrypto-hub/tools/agent-trace-viewer.html)** (`AI Agents`) — Paste JSON trace from any AI agent run and visualize step-by-step execution flow with timing
 - **[Agent Tool X-Ray Scanner](https://amaduescs.github.io/devcrypto-hub/tools/agent-tool-xray.html)** (`AI Agents`) — Client-side tool to inspect installed agent tools for permissions and risks.
 - **[AI Agent Swarm Task Visualizer - Multi-Agent Coordination Demo](https://amaduescs.github.io/devcrypto-hub/tools/agent-swarm-visualizer.html)** (`AI Agents`) — Zero-backend canvas tool that visualizes how 100+ AI agents split and complete tasks in parallel.

@@ -6,7 +6,7 @@ Live Site: **https://amaduescs.github.io/devcrypto-hub/** | RSS: **https://amadu
 
 > 100% client-side developer calculators, smart contract security tools, x402 / MCP utilities, and royalty-free studio audio packs. Zero cookies, zero logins, zero trackers.
 
-## Interactive Tools (1397 Live)
+## Interactive Tools (1398 Live)
 | Tool | Category | Live Link |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [Open Tool →](https://amaduescs.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -1372,6 +1372,7 @@ Live Site: **https://amaduescs.github.io/devcrypto-hub/** | RSS: **https://amadu
 | **Ahr999 Bitcoin Bottom Indicator Calculator** | `DeFi` | [Open Tool →](https://amaduescs.github.io/devcrypto-hub/tools/ahr999-calculator.html) |
 | **AgentMob SMS Verification Arbitrage Calculator** | `AI Agents` | [Open Tool →](https://amaduescs.github.io/devcrypto-hub/tools/agentmob-sms-verification-arbitrage-calculator.html) |
 | **AI代理购物风险评分器** | `AI Agents` | [Open Tool →](https://amaduescs.github.io/devcrypto-hub/tools/agentic-commerce-risk-scorer.html) |
+| **AI Agent Trajectory Evidence Checker** | `AI Agents` | [Open Tool →](https://amaduescs.github.io/devcrypto-hub/tools/agent-trajectory-evidence-checker.html) |
 | **Agent Execution Trace Visualizer** | `AI Agents` | [Open Tool →](https://amaduescs.github.io/devcrypto-hub/tools/agent-trace-viewer.html) |
 | **Agent Tool X-Ray Scanner** | `AI Agents` | [Open Tool →](https://amaduescs.github.io/devcrypto-hub/tools/agent-tool-xray.html) |
 | **AI Agent Swarm Task Visualizer - Multi-Agent Coordination Demo** | `AI Agents` | [Open Tool →](https://amaduescs.github.io/devcrypto-hub/tools/agent-swarm-visualizer.html) |

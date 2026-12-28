@@ -4,9 +4,9 @@
 
 在线站点：**https://amaduescs.github.io/devcrypto-hub/** ｜ RSS：**https://amaduescs.github.io/devcrypto-hub/feed.xml** ｜ AI 索引：**https://amaduescs.github.io/devcrypto-hub/llms.txt**
 
-> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **1397 款免费开发/链上/AI 计算器**、**1630 篇实战安全与无 KYC 变现蓝图**，以及 **77 套免版权游戏音乐与音效包**。
+> 100% 纯浏览器端运行，无需登录、零 Cookie、零追踪。收录 **1398 款免费开发/链上/AI 计算器**、**1630 篇实战安全与无 KYC 变现蓝图**，以及 **77 套免版权游戏音乐与音效包**。
 
-## 免费在线工具（已上线 1397 款）
+## 免费在线工具（已上线 1398 款）
 | 工具名称 | 分类 | 在线直达 |
 | :--- | :--- | :--- |
 | **Solana Lamports, SOL & Priority Fee Calculator** | `Solana` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/solana-calculator.html) |
@@ -1372,6 +1372,7 @@
 | **Ahr999 Bitcoin Bottom Indicator Calculator** | `DeFi` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/ahr999-calculator.html) |
 | **AgentMob SMS Verification Arbitrage Calculator** | `AI Agents` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/agentmob-sms-verification-arbitrage-calculator.html) |
 | **AI代理购物风险评分器** | `AI Agents` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/agentic-commerce-risk-scorer.html) |
+| **AI Agent Trajectory Evidence Checker** | `AI Agents` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/agent-trajectory-evidence-checker.html) |
 | **Agent Execution Trace Visualizer** | `AI Agents` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/agent-trace-viewer.html) |
 | **Agent Tool X-Ray Scanner** | `AI Agents` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/agent-tool-xray.html) |
 | **AI Agent Swarm Task Visualizer - Multi-Agent Coordination Demo** | `AI Agents` | [立即使用 →](https://amaduescs.github.io/devcrypto-hub/tools/agent-swarm-visualizer.html) |
